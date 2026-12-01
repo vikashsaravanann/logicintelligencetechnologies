@@ -40,12 +40,12 @@ describe("Admin & Payment Workflows Verification", () => {
       assert.equal(COMPANY.registration.enterpriseName, "LOGIC INTELLIGENCE TECHNOLOGIES");
     });
 
-    it("ensures Beneficiary account holder matches S VIKASH and UPI ID 9342877474@ptyes", () => {
+    it("ensures Beneficiary account holder matches S VIKASH and UPI ID 9342877474@ptaxis", () => {
       assert.equal(COMPANY.beneficiary.accountHolder, "S VIKASH");
-      assert.equal(COMPANY.beneficiary.upiId, "9342877474@ptyes");
+      assert.equal(COMPANY.beneficiary.upiId, "9342877474@ptaxis");
       assert.equal(LIT_PAYEE_CONFIG.accountHolder, "S VIKASH");
-      assert.equal(LIT_PAYEE_CONFIG.upiId, "9342877474@ptyes");
-      assert.ok(COMPANY.beneficiary.bankName.includes("YES BANK"));
+      assert.equal(LIT_PAYEE_CONFIG.upiId, "9342877474@ptaxis");
+      assert.ok(COMPANY.beneficiary.bankName.includes("AXIS BANK"));
     });
 
     it("ensures SAC code for IT & Software Services is 998315", () => {
@@ -70,7 +70,7 @@ describe("Admin & Payment Workflows Verification", () => {
       assert.ok(emailText.includes("Dr. Rajesh Sundaram"), "Must include client contact name");
       assert.ok(emailText.includes("/engagement/LIT-ENG-2026-TEST"), "Must include portal URL");
       assert.ok(emailText.includes("UDYAM-TN-03-0345274"), "Must include official MSME number");
-      assert.ok(emailText.includes("9342877474@ptyes"), "Must include verified UPI ID");
+      assert.ok(emailText.includes("9342877474@ptaxis"), "Must include verified UPI ID");
       assert.ok(emailText.includes("S VIKASH"), "Must include beneficiary name");
       assert.ok(emailText.includes("13-stage engineering governance process"), "Must outline 13-stage governance");
       assert.ok(emailText.includes("Zero third-party payment gateways"), "Must state zero 3rd-party gateway policy");
@@ -217,7 +217,7 @@ describe("Admin & Payment Workflows Verification", () => {
       });
 
       assert.ok(upiUri.startsWith("upi://pay?"), "URI must begin with upi://pay?");
-      assert.ok(upiUri.includes("pa=9342877474%40ptyes") || upiUri.includes("pa=9342877474@ptyes"), "Must contain payee VPA");
+      assert.ok(upiUri.includes("pa=9342877474%40ptaxis") || upiUri.includes("pa=9342877474@ptaxis"), "Must contain payee VPA");
       assert.ok(upiUri.includes("pn=S%20VIKASH") || upiUri.includes("pn=S+VIKASH"), "Must contain payee name");
       assert.ok(upiUri.includes("am=177000.00"), "Must contain formatted 2-decimal amount");
       assert.ok(upiUri.includes("cu=INR"), "Must specify currency INR");
@@ -300,7 +300,7 @@ describe("Admin & Payment Workflows Verification", () => {
             paymentMethod: "UPI Manual Transfer",
             paymentDate: "October 15, 2026",
             utrReference: "428910398471",
-            receivingBankRef: "YES BANK / PTYES (S VIKASH)",
+            receivingBankRef: "AXIS BANK / PTAXIS (S VIKASH)",
             amountPaid: 177000.0,
             receiptNumber: "LIT-REC-2026-UNIT",
           },

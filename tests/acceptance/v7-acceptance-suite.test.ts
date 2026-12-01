@@ -461,7 +461,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       });
 
       assert.ok(uri.startsWith("upi://pay?"), "Must be valid upi://pay URI");
-      assert.ok(uri.includes("pa=9342877474%40ptyes") || uri.includes("pa=9342877474@ptyes"));
+      assert.ok(uri.includes("pa=9342877474%40ptaxis") || uri.includes("pa=9342877474@ptaxis"));
       assert.ok(uri.includes("pn=S+VIKASH") || uri.includes("pn=S%20VIKASH"));
       assert.ok(uri.includes("am=1062000.00"));
       assert.ok(uri.includes("cu=INR"));
@@ -508,7 +508,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
         payload: {
           bankCreditReference: "YES-CR-20261015-889123",
           bankCreditAmountPaise: 106200000n,
-          receivingBank: "YES BANK / PTYES",
+          receivingBank: "AXIS BANK / PTAXIS",
         },
       });
 
@@ -550,7 +550,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
             paymentMethod: "UPI Manual Transfer",
             paymentDate: "15 Oct 2026",
             utrReference: "628910472910",
-            receivingBankRef: "YES BANK / PTYES",
+            receivingBankRef: "AXIS BANK / PTAXIS",
             amountPaid: 1062000,
             receiptNumber: "LIT-REC-2026-ACCP-001",
           },
@@ -705,7 +705,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
         payload: {
           bankCreditReference: "YES-CR-20261015-992341",
           bankCreditAmountPaise: 106200000n,
-          receivingBank: "YES BANK / PTYES",
+          receivingBank: "AXIS BANK / PTAXIS",
         },
       });
 
@@ -905,7 +905,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
             paymentMethod: "UPI Manual Transfer",
             paymentDate: "15 Oct 2026",
             utrReference: "628910472911",
-            receivingBankRef: "YES BANK / PTYES",
+            receivingBankRef: "AXIS BANK / PTAXIS",
             amountPaid: 1062000,
             receiptNumber: "LIT-REC-2026-ACCP-002",
           },
@@ -922,7 +922,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
 
     it("T58: validates mobile deep link generation for all 5 major Indian UPI applications", () => {
       const uri = buildUpiUri({
-        pa: "9342877474@ptyes",
+        pa: "9342877474@ptaxis",
         pn: "S VIKASH",
         am: 1062000.0,
         tr: "LIT2026M1001",
@@ -1020,7 +1020,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
           payload: {
             bankCreditReference: `CR-${i}`,
             bankCreditAmountPaise: 106200000n,
-            receivingBank: "YES BANK / PTYES",
+            receivingBank: "AXIS BANK / PTAXIS",
           },
         });
 

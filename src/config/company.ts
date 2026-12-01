@@ -25,9 +25,9 @@ export const COMPANY = {
   },
   beneficiary: {
     accountHolder: 'S VIKASH',
-    upiId: '9342877474@ptyes',
+    upiId: '9342877474@ptaxis',
     brandName: 'Logic Intelligence Technologies',
-    bankName: 'YES BANK (PTYES)',
+    bankName: 'AXIS BANK (PTAXIS)',
   },
   email: 'hello@logicintelligencetechnologies.in',
   contactEmail: 'contact@logicintelligencetechnologies.in',

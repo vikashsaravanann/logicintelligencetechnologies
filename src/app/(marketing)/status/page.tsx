@@ -312,7 +312,7 @@ export default async function StatusPage() {
                   href="/support/new"
                   className="inline-flex items-center gap-1.5 text-[#1565C0] font-semibold hover:underline"
                 >
-                  <span>Submit Ticket</span>
+                  <span>Open Support Ticket</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <a
@@ -333,7 +333,7 @@ export default async function StatusPage() {
             title="Need Guaranteed Enterprise Uptime SLAs?"
             subtitle="Explore our custom private VPC clusters, multi-region failover deployments, and dedicated on-call engineering SLAs."
             primaryCta={{
-              label: "Schedule Technical Review",
+              label: "Book Consultation",
               href: "/book-consultation",
             }}
             secondaryCta={{

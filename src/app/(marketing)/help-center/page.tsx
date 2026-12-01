@@ -141,11 +141,11 @@ export default function HelpCenterPage() {
             title="Need Dedicated SLA Engineering Support?"
             subtitle="Connect with our site reliability engineering desk for custom enterprise onboarding, VPC deployment assistance, or SLA guarantees."
             primaryCta={{
-              label: "Submit Engineering Ticket",
+              label: "Open Support Ticket",
               href: "/support/new",
             }}
             secondaryCta={{
-              label: "Explore API Reference",
+              label: "API Docs",
               href: "/docs/api",
             }}
           />

@@ -356,7 +356,7 @@ export default function HelpCenterInteractive() {
                   href="/support/new"
                   className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
                 >
-                  <span>Submit Engineering Ticket</span>
+                  <span>Open Support Ticket</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -407,7 +407,7 @@ export default function HelpCenterInteractive() {
               href="/docs/api"
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] font-semibold text-xs tracking-wider uppercase transition-all"
             >
-              <span>Explore API Reference</span>
+              <span>API Docs</span>
               <ArrowRight className="w-4 h-4 text-slate-400" />
             </Link>
           </div>
@@ -430,7 +430,7 @@ export default function HelpCenterInteractive() {
               href="/status"
               className="inline-flex items-center gap-1 text-xs font-medium text-[#1565C0] hover:underline"
             >
-              <span>View Status</span>
+              <span>System Status</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

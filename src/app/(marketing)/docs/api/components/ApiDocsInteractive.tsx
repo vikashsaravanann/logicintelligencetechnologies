@@ -689,7 +689,7 @@ export default function ApiDocsInteractive() {
                 href="/contact"
                 className="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#153e75] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm"
               >
-                <span>Request API Credentials</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

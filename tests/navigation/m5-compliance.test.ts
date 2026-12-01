@@ -53,22 +53,16 @@ test("NAV04: isActiveNav supports URL hash fragments and suppresses base route w
 });
 
 test("NAV01: Portal Shell and Headers enforce pure white surfaces and unbreakable uppercase wordmark", () => {
-  const portalShellPath = path.join(process.cwd(), "src/components/navigation/portal-shell.tsx");
-  const portalHeaderPath = path.join(process.cwd(), "src/components/navigation/portal-header.tsx");
   const adminShellPath = path.join(process.cwd(), "src/app/admin/components/AdminShell.tsx");
+  const staffShellPath = path.join(process.cwd(), "src/app/staff/components/StaffShell.tsx");
   const clientLayoutPath = path.join(process.cwd(), "src/app/client/layout.tsx");
-
-  assert.ok(fs.existsSync(portalShellPath), "portal-shell.tsx must exist");
-  assert.ok(fs.existsSync(portalHeaderPath), "portal-header.tsx must exist");
-
-  const portalHeaderContent = fs.readFileSync(portalHeaderPath, "utf-8");
-  assert.match(portalHeaderContent, /bg-white/, "portal-header must use bg-white");
-  assert.match(portalHeaderContent, /LOGIC INTELLIGENCE TECHNOLOGIES/, "portal-header must display brand wordmark");
-  assert.match(portalHeaderContent, /whitespace-nowrap/, "brand wordmark must have whitespace-nowrap");
 
   const adminShellContent = fs.readFileSync(adminShellPath, "utf-8");
   assert.match(adminShellContent, /bg-white/, "AdminShell must use bg-white");
   assert.match(adminShellContent, /LOGIC INTELLIGENCE TECHNOLOGIES/, "AdminShell must display brand wordmark");
+
+  const staffShellContent = fs.readFileSync(staffShellPath, "utf-8");
+  assert.match(staffShellContent, /bg-white/, "StaffShell must use bg-white");
 
   const clientLayoutContent = fs.readFileSync(clientLayoutPath, "utf-8");
   assert.match(clientLayoutContent, /bg-white/, "client layout must use bg-white");

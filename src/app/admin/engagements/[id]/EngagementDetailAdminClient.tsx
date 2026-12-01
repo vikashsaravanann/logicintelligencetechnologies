@@ -748,10 +748,10 @@ export default function EngagementDetailAdminClient({
                     isVerified ? 'text-emerald-700' : 'text-amber-800'
                   }`}
                 >
-                  {isVerified ? '✓ Verified in YES BANK / PTYES' : 'Awaiting Super Admin Verification'}
+                  {isVerified ? '✓ Verified in AXIS BANK / PTAXIS' : 'Awaiting Super Admin Verification'}
                 </span>
                 <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  Beneficiary: S VIKASH (9342877474@ptyes)
+                  Beneficiary: S VIKASH (9342877474@ptaxis)
                 </span>
               </div>
             </div>
@@ -765,7 +765,7 @@ export default function EngagementDetailAdminClient({
                     <span>Reconcile Payment &amp; Issue Legal Documents</span>
                   </span>
                   <p className="text-[11px] text-slate-600">
-                    Verify receiving bank credit in YES BANK, generate Tax Invoice &amp; Payment Receipt PDFs, advance to {isInitial ? 'Stage 07 Onboarding' : 'Stage 12 Handover'}, and dispatch email with both PDF attachments.
+                    Verify receiving bank credit in Axis Bank, generate Tax Invoice &amp; Payment Receipt PDFs, advance to {isInitial ? 'Stage 07 Onboarding' : 'Stage 12 Handover'}, and dispatch email with both PDF attachments.
                   </p>
                 </div>
                 <button

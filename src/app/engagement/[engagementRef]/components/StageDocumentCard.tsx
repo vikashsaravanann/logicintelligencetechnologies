@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import PdfPreviewModal from '@/components/pdf/PdfPreviewModal';
+import { DigitalAgreementWorkspace } from '@/components/agreements/DigitalAgreementWorkspace';
+import {
+  DIGITAL_AGREEMENT_CATALOG,
+  type AgreementCategoryKey,
+} from '@/lib/agreements/agreement-catalog';
+import { COMPANY } from '@/config/company';
 
 interface StageDocumentCardProps {
   title: string;
@@ -16,6 +21,40 @@ interface StageDocumentCardProps {
   fileSizeBytes?: number;
   requiresSignature?: boolean;
   status?: string;
+  agreementCategory?: AgreementCategoryKey;
+  recipientName?: string;
+  recipientEmail?: string;
+  recipientOrg?: string;
+}
+
+function resolveAgreementCategory(
+  explicit?: AgreementCategoryKey,
+  hint?: string
+): AgreementCategoryKey {
+  if (explicit && DIGITAL_AGREEMENT_CATALOG[explicit]) return explicit;
+  const text = (hint || '').toLowerCase();
+  if (text.includes('sow') || text.includes('statement of work') || text.includes('lit-01')) {
+    return 'sow';
+  }
+  if (text.includes('proposal') || text.includes('quotation') || text.includes('lit-02')) {
+    return 'commercial_proposal';
+  }
+  if (text.includes('onboarding') || text.includes('lit-03')) {
+    return 'client_onboarding_guide';
+  }
+  if (text.includes('technical') || text.includes('tech-spec') || text.includes('lit-04')) {
+    return 'technical_specification';
+  }
+  if (text.includes('delivery') || text.includes('acceptance') || text.includes('lit-05')) {
+    return 'delivery_acceptance_report';
+  }
+  if (text.includes('change') || text.includes('cr-') || text.includes('lit-06')) {
+    return 'change_request';
+  }
+  if (text.includes('maintenance') || text.includes('support') || text.includes('sla') || text.includes('lit-07')) {
+    return 'maintenance_sla';
+  }
+  return 'service_agreement';
 }
 
 export default function StageDocumentCard({
@@ -28,33 +67,46 @@ export default function StageDocumentCard({
   documentMasterPath,
   description,
   sha256,
-  fileSizeBytes,
   requiresSignature = false,
   status,
+  agreementCategory,
+  recipientName = 'Authorized Client Representative',
+  recipientEmail = COMPANY.email,
+  recipientOrg = 'Client Organization',
 }: StageDocumentCardProps) {
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const resolvedFilename = filename || documentRef || 'document.pdf';
-  const resolvedUrl = fileUrl || documentMasterPath || '';
-  const isAvailable = Boolean(resolvedUrl && resolvedUrl !== '#');
-  const formattedSize = fileSizeBytes
-    ? `${(fileSizeBytes / 1024).toFixed(0)} KB`
-    : isAvailable ? 'Enterprise PDF Master' : 'Pending Milestone Issue';
+  const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(false);
+
+  const hintText = `${title} ${filename || ''} ${documentRef || ''} ${fileUrl || ''} ${documentMasterPath || ''}`;
+  const isFinancialInvoice =
+    hintText.toLowerCase().includes('invoice') || hintText.toLowerCase().includes('receipt');
+
+  const category = resolveAgreementCategory(agreementCategory, hintText);
+  const template = DIGITAL_AGREEMENT_CATALOG[category];
+  const resolvedRef = documentRef || `${template.referencePrefix}-${version || versionLabel}`;
 
   return (
     <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#B9DCFF] text-[#1565C0] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-slate-50 border border-[#DFE7EF] text-[#121826] flex items-center justify-center shrink-0">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
             </svg>
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-[#0B2545]">{title}</h3>
-              {requiresSignature && (
-                <span className="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded font-semibold">
-                  Signature Required
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-bold text-[#121826]">{title}</h3>
+              <span className="bg-slate-100 text-[#121826] border border-[#DFE7EF] text-[10px] px-2 py-0.5 rounded font-semibold uppercase">
+                100% Digital Agreement
+              </span>
+              {(requiresSignature || template.requiresElectronicSignature) && (
+                <span className="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] px-2 py-0.5 rounded font-semibold">
+                  Electronic Signature
                 </span>
               )}
               {status && (
@@ -66,69 +118,57 @@ export default function StageDocumentCard({
             {description && (
               <p className="text-xs text-slate-600 mt-1 max-w-xl">{description}</p>
             )}
-            <p className="text-xs font-mono text-slate-500 mt-1">{resolvedFilename}</p>
-            <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-1">
-              <span>Size: {formattedSize}</span>
-              {sha256 && (
-                <>
-                  <span>•</span>
-                  <span className="font-mono truncate max-w-[200px]" title={sha256}>
-                    SHA-256: {sha256}
-                  </span>
-                </>
-              )}
-            </div>
+            <p className="text-xs font-mono text-slate-500 mt-1">
+              {resolvedRef} · {template.code}
+            </p>
+            {sha256 && (
+              <div className="text-[11px] text-slate-400 mt-1 font-mono truncate max-w-[320px]" title={sha256}>
+                SHA-256: {sha256}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Document Action Buttons */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {isAvailable ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setIsPreviewOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DFE7EF] bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition-colors cursor-pointer"
-              >
-                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                <span>Preview PDF</span>
-              </button>
-              <a
-                href={resolvedUrl}
-                download={resolvedFilename}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0B2545] hover:bg-[#1565C0] text-xs font-semibold text-white shadow-xs transition-colors"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>Download Master</span>
-              </a>
-
-              {/* In-page 2:3 PDF Preview Modal */}
-              <PdfPreviewModal
-                isOpen={isPreviewOpen}
-                onClose={() => setIsPreviewOpen(false)}
-                documentTitle={title}
-                pdfUrl={resolvedUrl}
-                downloadFilename={resolvedFilename}
-                versionLabel={version}
-              />
-            </>
+          {isFinancialInvoice && fileUrl && fileUrl.startsWith('/api/') ? (
+            <a
+              href={fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#121826] hover:bg-slate-800 text-xs font-semibold text-white shadow-xs transition-colors"
+            >
+              <span>Download B&amp;W Tax Invoice PDF</span>
+            </a>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-xs font-medium">
-                <svg className="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>Document not yet issued</span>
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsWorkspaceOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#121826] hover:bg-slate-800 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+            >
+              <span>{isWorkspaceOpen ? 'Hide Digital Agreement' : 'Open Digital Agreement'}</span>
+            </button>
           )}
         </div>
       </div>
+
+      {isWorkspaceOpen && (
+        <div className="pt-4 border-t border-[#DFE7EF]">
+          <DigitalAgreementWorkspace
+            referenceCode={resolvedRef}
+            agreementType={template.key}
+            eyebrow={template.eyebrow}
+            title={template.title}
+            subtitle={template.subtitle}
+            effectiveDate={new Date().toISOString().slice(0, 10)}
+            issuerName={COMPANY.legalName}
+            recipientName={recipientName}
+            recipientEmail={recipientEmail}
+            recipientOrg={recipientOrg}
+            clauses={template.defaultClauses}
+            requiresSignature={requiresSignature || template.requiresElectronicSignature}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { UploadCloud, File, Trash2, Loader2 } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { saveClientFileMetadata } from "../actions/portal";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 
 const containerVariants = {
   hidden: { opacity: 0 },

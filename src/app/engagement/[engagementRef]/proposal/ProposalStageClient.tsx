@@ -505,7 +505,7 @@ export default function ProposalStageClient({
               <ul className="text-slate-300 space-y-1 text-[11px]">
                 <li>• Groq LPU Ultra-Low Latency Inference</li>
                 <li>• FastEmbed bge-small-en-v1.5 Embeddings</li>
-                <li>• Direct Manual UPI Clearance (9342877474@ptyes)</li>
+                <li>• Direct Manual UPI Clearance (9342877474@ptaxis)</li>
                 <li>• Cryptographic SHA-256 Audit Digests</li>
               </ul>
             </div>

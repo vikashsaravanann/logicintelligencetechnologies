@@ -290,7 +290,7 @@ export default function ExpertisePage() {
                 href="/about/founder"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#133966] text-white text-sm font-semibold transition-all shadow-xs"
               >
-                <span>Meet the Founder</span>
+                <span>Founder Profile</span>
                 <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
               </Link>
             </div>
@@ -302,8 +302,8 @@ export default function ExpertisePage() {
       <CTASection
         title="Put this engineering capability to work"
         subtitle="Book a consultation with our systems architect or review our live production architectures."
-        primaryCta={{ label: "Book a consultation", href: "/book-consultation" }}
-        secondaryCta={{ label: "Explore services", href: "/services" }}
+        primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+        secondaryCta={{ label: "Solutions", href: "/services" }}
       />
     </div>
   );

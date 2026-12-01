@@ -25,10 +25,6 @@ const NOT_IN_MENU = [
   /^\/booking\//,
   /^\/onboard$/, // token-gated client onboarding flow, not a menu page
   /^\/auth(\/|$)/,
-  /^\/privacy-policy$/, // same content as /privacy
-  /^\/terms-of-service$/, // same content as /terms
-  /^\/docs\/api$/,
-  /^\/roi-calculator$/,
   /^\/engagement(\/|$)/, // private admin-issued client lifecycle portal, not in public menu
 ];
 

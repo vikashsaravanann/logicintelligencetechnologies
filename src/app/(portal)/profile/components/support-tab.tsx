@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { MessageSquare, Send, Loader2 } from "lucide-react";
 import { createSupportTicket } from "../actions/portal";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 
 const containerVariants = {
   hidden: { opacity: 0 },

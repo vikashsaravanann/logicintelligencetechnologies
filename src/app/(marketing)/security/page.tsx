@@ -347,7 +347,7 @@ export default function SecurityPage() {
                 href="/architecture"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] hover:text-[var(--lit-teal,#1FA9A2)] font-semibold text-xs uppercase tracking-wider transition-all shadow-xs"
               >
-                System Architecture
+                Architecture
                 <ArrowRight className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
               </Link>
             </div>
@@ -358,11 +358,11 @@ export default function SecurityPage() {
             title="Deploy Enterprise AI with Complete Cryptographic Confidence"
             subtitle="Request our complete vendor risk assessment package, system architecture whitepaper, or schedule an executive security briefing with our infrastructure architects."
             primaryCta={{
-              label: "Schedule Security Briefing",
+              label: "Contact Us",
               href: "/contact",
             }}
             secondaryCta={{
-              label: "Explore System Architecture",
+              label: "Architecture",
               href: "/architecture",
             }}
           />

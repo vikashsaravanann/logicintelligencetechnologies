@@ -69,6 +69,18 @@ const SCHEDULE_REGISTRY: ScheduleItem[] = [
     status: "Active",
   },
   {
+    id: "cron-payment-reconcile",
+    name: "Axis Bank DKIM & iCloud IMAP Payment Reconciliation",
+    cronExpr: "0 6 * * *",
+    frequency: "Daily fallback (24/7 worker every 10s)",
+    targetEndpoint: "/api/internal/payments/reconcile",
+    siteKey: "corporate",
+    siteName: "Corporate LIT",
+    timezone: "Asia/Kolkata (IST)",
+    lockStatus: "Idle",
+    status: "Active",
+  },
+  {
     id: "cron-outreach-followups",
     name: "Client Outreach Follow-Up Sequencer",
     cronExpr: "0 9-18 * * 1-5",

@@ -78,7 +78,7 @@ export interface PaymentHistoryRecord {
   paymentMethod: string; // e.g. "UPI Manual Transfer"
   paymentDate: string; // e.g. "October 14, 2026"
   utrReference: string; // e.g. "428910398471"
-  receivingBankRef?: string; // e.g. "YES BANK / PTYES"
+  receivingBankRef?: string; // e.g. "AXIS BANK / PTAXIS"
   amountPaid: number;
   receiptNumber: string;
 }
@@ -306,24 +306,8 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
     fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   }
 
-  let logoImage: any = null;
-  try {
-    const circleLogoPath =
-      resolveAssetPath("assets/lit_logo_circle.png") ||
-      resolveAssetPath("assets/lit_logo_full.png") ||
-      resolveAssetPath("public/assets/logo-icon.jpg");
-
-    if (circleLogoPath) {
-      const bytes = fs.readFileSync(circleLogoPath);
-      if (circleLogoPath.endsWith(".png")) {
-        logoImage = await doc.embedPng(bytes);
-      } else {
-        logoImage = await doc.embedJpg(bytes);
-      }
-    }
-  } catch (err) {
-    console.warn("Could not embed logo image:", err);
-  }
+  // Strict Pure Black & White Monochrome: no colored raster logos
+  const logoImage: any = null;
 
   return { fontBold, fontMedium, fontRegular, logoImage, isStandardFont };
 }
@@ -345,12 +329,12 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
   };
   const { width, height } = page.getSize();
 
-  // Color Palette
-  const colorDark = rgb(17 / 255, 24 / 255, 39 / 255); // #111827
-  const colorMuted = rgb(107 / 255, 114 / 255, 128 / 255); // #6B7280
-  const colorLightBorder = rgb(229 / 255, 231 / 255, 235 / 255); // #E5E7EB
-  const colorDarkBorder = rgb(17 / 255, 24 / 255, 39 / 255); // #111827
-  const colorPrimary = rgb(14 / 255, 116 / 255, 144 / 255); // #0E7490 (Tech Cyan/Blue)
+  // Strict Pure Black & White Monochrome Palette
+  const colorDark = rgb(0, 0, 0); // #000000
+  const colorMuted = rgb(61 / 255, 69 / 255, 82 / 255); // #3D4552
+  const colorLightBorder = rgb(209 / 255, 213 / 255, 219 / 255); // #D1D5DB
+  const colorDarkBorder = rgb(0, 0, 0); // #000000
+  const colorPrimary = rgb(0, 0, 0); // #000000 (Pure Monochrome)
 
   const leftMargin = 40;
   const rightMargin = width - 40;
@@ -858,13 +842,13 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
   };
   const { width, height } = page.getSize();
 
-  // Color Palette
-  const colorDark = rgb(17 / 255, 24 / 255, 39 / 255); // #111827
-  const colorMuted = rgb(107 / 255, 114 / 255, 128 / 255); // #6B7280
-  const colorLightBorder = rgb(229 / 255, 231 / 255, 235 / 255); // #E5E7EB
-  const colorDarkBorder = rgb(17 / 255, 24 / 255, 39 / 255); // #111827
-  const emeraldBg = rgb(220 / 255, 252 / 255, 231 / 255); // #DCFCE7
-  const emeraldText = rgb(22 / 255, 101 / 255, 52 / 255); // #166534
+  // Strict Pure Black & White Monochrome Palette
+  const colorDark = rgb(0, 0, 0); // #000000
+  const colorMuted = rgb(61 / 255, 69 / 255, 82 / 255); // #3D4552
+  const colorLightBorder = rgb(209 / 255, 213 / 255, 219 / 255); // #D1D5DB
+  const colorDarkBorder = rgb(0, 0, 0); // #000000
+  const emeraldBg = rgb(245 / 255, 245 / 255, 245 / 255); // #F5F5F5 Monochrome Fill
+  const emeraldText = rgb(0, 0, 0); // #000000 Monochrome Ink
 
   const leftMargin = 40;
   const rightMargin = width - 40;

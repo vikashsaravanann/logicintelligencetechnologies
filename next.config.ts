@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
       { source: '/payment', destination: '/engagement', permanent: false },
       { source: '/handover', destination: '/engagement', permanent: false },
       { source: '/onboarding', destination: '/engagement', permanent: false },
+      { source: '/onboarding/:token', destination: '/onboard?token=:token', permanent: true },
+      { source: '/privacy-policy', destination: '/privacy', permanent: true },
+      { source: '/terms-of-service', destination: '/terms', permanent: true },
+      { source: '/products/lit-healthcare', destination: '/healthcare', permanent: true },
+      { source: '/products/voice-shield', destination: '/voice-shield', permanent: true },
+      { source: '/admin/checklists', destination: '/admin/checklist-invitations', permanent: true },
+      { source: '/admin/checklists/:id', destination: '/admin/checklist-invitations/:id', permanent: true },
       { source: '/admin/contracts', destination: '/admin/proposals', permanent: false },
     ];
   },

@@ -84,7 +84,7 @@ export default function TechnicalSpecStageClient({
     {
       id: 'FR-03',
       title: 'Dynamic Correct-Amount UPI Payment QR Engine',
-      description: 'The system shall generate localized UPI payment strings with exact paise amounts linked to 9342877474@ptyes.',
+      description: 'The system shall generate localized UPI payment strings with exact paise amounts linked to 9342877474@ptaxis.',
       priority: 'Critical',
       acRef: 'AC-03',
     },

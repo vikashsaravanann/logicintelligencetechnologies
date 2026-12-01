@@ -129,14 +129,14 @@ export default function ServicesPage() {
               href="/contact"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#133966] text-white font-semibold text-sm transition-all shadow-xs"
             >
-              <span>Initiate Project</span>
+              <span>Contact Us</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
             </Link>
             <Link
               href="/packages"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-[#F7F9FC] border border-[#DFE7EF] text-[var(--lit-navy,#0B2545)] font-semibold text-sm transition-all shadow-2xs"
             >
-              <span>View Pricing Packages</span>
+              <span>View Packages</span>
             </Link>
             <Link
               href="/book-consultation"
@@ -244,7 +244,7 @@ export default function ServicesPage() {
                       href="/book-consultation"
                       className="text-xs text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] font-medium transition-colors"
                     >
-                      Consultation →
+                      Book Consultation
                     </Link>
                   </div>
                 </div>
@@ -270,14 +270,14 @@ export default function ServicesPage() {
               href="/book-consultation"
               className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#133966] transition-all shadow-xs"
             >
-              <span>Schedule Architecture Review</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
             </Link>
             <Link
               href="/contact"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F7F9FC] hover:bg-[#F1ECFF]/50 border border-[#DFE7EF] text-sm font-semibold text-[var(--lit-navy,#0B2545)] transition-all"
             >
-              <span>Contact Engineering</span>
+              <span>Contact Us</span>
             </Link>
           </div>
         </div>

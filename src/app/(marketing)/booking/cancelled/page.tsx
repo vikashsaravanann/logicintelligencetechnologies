@@ -74,7 +74,7 @@ export default function BookingCancelledPage() {
               className="px-6 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
             >
               <Calendar className="w-4 h-4" />
-              <span>Select New Time Slot</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
             <Link
@@ -82,7 +82,7 @@ export default function BookingCancelledPage() {
               className="px-6 py-3.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-sm transition-colors flex items-center justify-center gap-2"
             >
               <MessageSquare className="w-4 h-4 text-[var(--lit-text-muted,#52677C)]" />
-              <span>Send Asynchronous Inquiry</span>
+              <span>Contact Us</span>
             </Link>
           </div>
 

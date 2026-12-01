@@ -51,10 +51,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/roi-calculator`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/docs/api`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/privacy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/privacy-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/security`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/terms`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/terms-of-service`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/refund-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/accessibility`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/cookie-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
@@ -84,12 +82,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const productRoutes: MetadataRoute.Sitemap = productsData.map((prod) => ({
-    url: `${baseUrl}/products/${prod.slug}`,
-    lastModified: LAST_RELEASE_DATE,
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
+  const DEDUPED_STATIC_PRODUCT_SLUGS = new Set(['logic-voice', 'lit-healthcare', 'voice-shield']);
+  const productRoutes: MetadataRoute.Sitemap = productsData
+    .filter((prod) => !DEDUPED_STATIC_PRODUCT_SLUGS.has(prod.slug))
+    .map((prod) => ({
+      url: `${baseUrl}/products/${prod.slug}`,
+      lastModified: LAST_RELEASE_DATE,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    }));
 
   const resourceRoutes: MetadataRoute.Sitemap = PDF_RESOURCES.map((res) => ({
     url: `${baseUrl}/resources/${res.slug}`,

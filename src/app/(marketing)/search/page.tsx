@@ -234,7 +234,7 @@ export default async function SearchPage({
                       href="/products"
                       className="text-xs font-mono text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-teal,#1FA9A2)] transition-colors flex items-center gap-1"
                     >
-                      <span>View All</span>
+                      <span>Products</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -284,7 +284,7 @@ export default async function SearchPage({
                       href="/packages"
                       className="text-xs font-mono text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-teal,#1FA9A2)] transition-colors flex items-center gap-1"
                     >
-                      <span>View All</span>
+                      <span>View Packages</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -337,7 +337,7 @@ export default async function SearchPage({
                       href="/services"
                       className="text-xs font-mono text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-teal,#1FA9A2)] transition-colors flex items-center gap-1"
                     >
-                      <span>View All</span>
+                      <span>Solutions</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -425,11 +425,11 @@ export default async function SearchPage({
             title="Looking for a Tailored Enterprise Solution?"
             subtitle="Speak directly with our technical leads to scope a customized architecture or fixed-price sprint."
             primaryCta={{
-              label: "Schedule Technical Review",
+              label: "Book Consultation",
               href: "/book-consultation",
             }}
             secondaryCta={{
-              label: "Browse All Packages",
+              label: "View Packages",
               href: "/packages",
             }}
           />

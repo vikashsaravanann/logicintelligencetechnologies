@@ -116,14 +116,14 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
                 href="/contact"
                 className="px-8 py-3.5 rounded-xl font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] shadow-sm transition-all w-full sm:w-auto text-xs uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <span>Start Project</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/book-consultation"
                 className="px-8 py-3.5 rounded-xl font-bold text-[var(--lit-navy,#0B2545)] bg-white hover:bg-slate-50 transition-all w-full sm:w-auto border border-[var(--lit-border-light,#DFE7EF)] text-xs uppercase tracking-wider shadow-2xs"
               >
-                Schedule Architecture Call
+                Book Consultation
               </Link>
             </div>
           </section>
@@ -190,8 +190,8 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
             <CTASection
               title="Ready to Launch This Package?"
               subtitle="Schedule an onboarding call with our technical lead or request a working demo before any payment."
-              primaryCta={{ label: "Start This Package", href: "/contact" }}
-              secondaryCta={{ label: "Schedule Architecture Call", href: "/book-consultation" }}
+              primaryCta={{ label: "Contact Us", href: "/contact" }}
+              secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
             />
           </div>
         </div>
@@ -247,14 +247,14 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
                 href="/contact"
                 className="px-8 py-3.5 rounded-xl font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] shadow-sm transition-all w-full sm:w-auto text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <span>Start Project</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/book-consultation"
                 className="px-8 py-3.5 rounded-xl font-bold text-[var(--lit-navy,#0B2545)] bg-white hover:bg-slate-50 transition-all w-full sm:w-auto border border-[var(--lit-border-light,#DFE7EF)] text-center text-xs uppercase tracking-wider shadow-2xs"
               >
-                Schedule Consultation
+                Book Consultation
               </Link>
             </div>
           </section>
@@ -364,7 +364,7 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
                         href="/contact"
                         className="w-full block text-center py-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] hover:bg-[var(--lit-navy,#0B2545)] hover:text-white text-[var(--lit-navy,#0B2545)] font-bold transition-all text-xs uppercase tracking-wider border border-[var(--lit-border-light,#DFE7EF)]"
                       >
-                        Inquire Now
+                        Contact Us
                       </Link>
                     </div>
                   </div>
@@ -395,8 +395,8 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
             <CTASection
               title="Ready to Build With Us?"
               subtitle="Schedule an engineering review or request a working prototype before payment."
-              primaryCta={{ label: "Schedule Consultation", href: "/book-consultation" }}
-              secondaryCta={{ label: "Contact Engineering", href: "/contact" }}
+              primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+              secondaryCta={{ label: "Contact Us", href: "/contact" }}
             />
           </div>
         </div>

@@ -36,7 +36,6 @@ const NAV_HIDDEN: Record<string, string> = {
   "/admin/profile": "redirects to user's own workspace profile",
   "/admin/invoices/new": "reached from the Invoices page",
   "/admin/clients/[id]": "reached from Clients",
-  "/admin/checklists": "redirects to /admin/checklist-invitations",
   "/admin/documents/[id]": "reached from Documents",
   "/admin/contracts/[id]/record-signature": "reached from a client's contracts",
   "/admin/automations/catalog": "reached from Automations",

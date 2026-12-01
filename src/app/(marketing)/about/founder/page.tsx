@@ -190,14 +190,14 @@ export default function FounderPage() {
                   href="/contact"
                   className="lit-btn lit-btn-primary lit-btn-md"
                 >
-                  Start a Project Brief <ArrowRight className="w-4 h-4 ml-1.5" />
+                  Contact Us <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Link>
                 <Link
                   href="/book-consultation"
                   className="lit-btn bg-white border border-[#DFE7EF] text-[var(--lit-ink)] hover:border-[#BFDBFE] hover:bg-[#F7F9FC] lit-btn-md shadow-2xs"
                 >
                   <Calendar className="w-4 h-4 mr-2 text-[var(--lit-blue)]" />
-                  Book Technical Consultation
+                  Book Consultation
                 </Link>
               </div>
 
@@ -513,14 +513,14 @@ export default function FounderPage() {
                 href="/contact"
                 className="lit-btn lit-btn-primary lit-btn-lg justify-center"
               >
-                Submit Project Brief <ArrowRight className="w-4 h-4 ml-1.5" />
+                Contact Us <ArrowRight className="w-4 h-4 ml-1.5" />
               </Link>
               <Link
                 href="/book-consultation"
                 className="lit-btn bg-white/10 hover:bg-white/20 text-white border border-white/20 lit-btn-lg justify-center"
               >
                 <Calendar className="w-4 h-4 mr-2 text-[#45D9D2]" />
-                Book Technical Consultation
+                Book Consultation
               </Link>
             </div>
           </div>

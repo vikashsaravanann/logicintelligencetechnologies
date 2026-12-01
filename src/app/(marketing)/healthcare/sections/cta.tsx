@@ -44,7 +44,7 @@ export default function HealthcareCTA() {
               Organization Store <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
             <Link href="/contact" className="inline-flex items-center gap-2 underline decoration-[#9bd8f5] underline-offset-4 hover:text-[#173d59]">
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden /> Request a Discussion
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden /> Contact Us
             </Link>
           </div>
           <p className="mx-auto mt-8 max-w-4xl text-sm leading-relaxed text-[#56647a]">

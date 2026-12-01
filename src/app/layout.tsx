@@ -4,7 +4,7 @@ import Script from 'next/script';
 import './globals.css';
 import { COMPANY } from '@/config/company';
 import { organizationNode, websiteNode } from '@/lib/seo/schema';
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import GlobalBackground from '@/components/ui/global-background';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -166,7 +166,7 @@ export default function RootLayout({
           <RouteTransitionHost />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <GlobalBackground />
-          <Toaster position="top-right" toastOptions={{ style: { background: '#0B2545', color: '#FFFFFF', border: '1px solid #DFE7EF' } }} />
+          <Toaster position="top-right" richColors />
           {children}
           <Footer />
           <SpeedInsights />

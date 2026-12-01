@@ -19,10 +19,14 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+const STATIC_DEDUPED_SLUGS = new Set(["logic-voice", "lit-healthcare", "voice-shield"]);
+
 export async function generateStaticParams() {
-  return productsData.map((prod) => ({
-    slug: prod.slug,
-  }));
+  return productsData
+    .filter((prod) => !STATIC_DEDUPED_SLUGS.has(prod.slug))
+    .map((prod) => ({
+      slug: prod.slug,
+    }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -151,7 +155,7 @@ export default async function ProductDetailPage({ params }: Props) {
               href="/book-consultation"
               className="inline-flex min-h-[44px] items-center gap-2 px-6 py-3 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider hover:bg-[#F7F9FC] transition-all shadow-2xs"
             >
-              <span>Schedule Architecture Review</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-4 h-4 text-[#1FA9A2]" />
             </Link>
 
@@ -230,8 +234,8 @@ export default async function ProductDetailPage({ params }: Props) {
         <CTASection
           title={`Interested in Licensing or Deploying ${prod.name}?`}
           subtitle="Speak with our engineering directors to evaluate technical architecture, security requirements, and production rollout schedules."
-          primaryCta={{ label: "Request Deployment Consultation", href: "/book-consultation" }}
-          secondaryCta={{ label: "Contact Enterprise Desk", href: "/contact" }}
+          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+          secondaryCta={{ label: "Contact Us", href: "/contact" }}
         />
       </div>
     </div>

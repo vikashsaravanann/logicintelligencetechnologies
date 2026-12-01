@@ -105,14 +105,14 @@ describe("Tier 4: Scenario 2 — Maintenance Plan Purchase, UPI Reconciliation, 
       orderRef: "LIT-MNT-2026-TR01",
       planId: plan.id,
       totalAmountPaise: plan.totalPricePaise,
-      upiUri: `upi://pay?pa=9342877474%40ptyes&pn=S+VIKASH&am=20.00&cu=INR&tr=LIT-MNT-2026-TR01&tn=Free+Trial+Verification`,
+      upiUri: `upi://pay?pa=9342877474%40ptaxis&pn=S+VIKASH&am=20.00&cu=INR&tr=LIT-MNT-2026-TR01&tn=Free+Trial+Verification`,
       status: "pending" as "pending" | "declared" | "verified" | "refunded",
       declaredUtr: null as string | null,
       verifiedPaise: 0,
       subscriptionId: null as string | null,
     };
     assert.ok(order.upiUri.includes("am=20.00"));
-    assert.ok(order.upiUri.includes("9342877474%40ptyes"));
+    assert.ok(order.upiUri.includes("9342877474%40ptaxis"));
 
     // Step 3: Client declares 12-digit UTR
     order.declaredUtr = "AXIS8899001122";

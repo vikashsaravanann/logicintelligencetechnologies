@@ -74,11 +74,11 @@ export default function BlogListPage() {
               title="Have a Complex Software Architecture Question?"
               subtitle="Discuss your system requirements, performance bottlenecks, or build-vs-buy decisions directly with our lead architects."
               primaryCta={{
-                label: "Book Architecture Consultation",
+                label: "Book Consultation",
                 href: "/book-consultation",
               }}
               secondaryCta={{
-                label: "Explore Resources Library",
+                label: "Resources",
                 href: "/resources",
               }}
             />

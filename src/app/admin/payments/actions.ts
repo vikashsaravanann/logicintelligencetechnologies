@@ -49,7 +49,7 @@ export async function approveAndIssueDocumentsAction(
   const paymentAttemptId = String(formData.get("paymentAttemptId") ?? "").trim();
   const bankCreditReference = String(formData.get("bankCreditReference") ?? "").trim();
   const verifiedAmountRaw = String(formData.get("verifiedAmountPaise") ?? "").trim();
-  const receivingBank = (String(formData.get("receivingBank") ?? "").trim() || "YES BANK / PTYES");
+  const receivingBank = (String(formData.get("receivingBank") ?? "").trim() || "AXIS BANK / PTAXIS");
   const reconciliationNotes = String(formData.get("reconciliationNotes") ?? "").trim();
 
   const isEngagementAttempt = paymentAttemptId.startsWith("att-");

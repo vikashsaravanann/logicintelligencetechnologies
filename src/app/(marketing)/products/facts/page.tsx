@@ -270,14 +270,14 @@ export default function ProductFactsPage() {
                 href="/products"
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1FA9A2] to-[#45D9D2] text-[var(--lit-navy,#0B2545)] font-bold text-sm hover:brightness-105 shadow-md transition-all"
               >
-                <span>Explore All Products</span>
+                <span>Products</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/contact"
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white font-semibold text-sm hover:bg-white/20 transition-all"
               >
-                <span>Contact Enterprise Desk</span>
+                <span>Contact Us</span>
               </Link>
             </div>
           </div>

@@ -135,7 +135,7 @@ export default async function BookingSuccessPage({ searchParams }: Props) {
               href="/resources"
               className="lit-btn lit-btn-secondary w-full sm:w-auto justify-center text-xs"
             >
-              Explore Whitepapers
+              Resources
             </Link>
           </div>
         </div>

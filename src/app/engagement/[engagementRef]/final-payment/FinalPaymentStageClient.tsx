@@ -101,11 +101,11 @@ export default function FinalPaymentStageClient({
     sgst: `${formatInr(settlementSgst)} (9%)`,
     totalPayable: financials.settlementFormatted,
     totalNumeric: financials.settlementNumeric,
-    beneficiaryVpa: '9342877474@ptyes',
+    beneficiaryVpa: '9342877474@ptaxis',
     beneficiaryName: 'S VIKASH',
     msmeRegistration: 'UDYAM-TN-03-0345274',
     brandName: 'Logic Intelligence Technologies',
-    upiDeepLink: upiDeepLink || `upi://pay?pa=9342877474@ptyes&pn=S%20VIKASH&am=${financials.settlementNumeric}&cu=INR&tr=${transactionRef}&tn=Final%20Settlement%2050`,
+    upiDeepLink: upiDeepLink || `upi://pay?pa=9342877474@ptaxis&pn=S%20VIKASH&am=${financials.settlementNumeric}&cu=INR&tr=${transactionRef}&tn=Final%20Settlement%2050`,
   };
 
   const handleCopy = (text: string, field: string) => {
@@ -230,7 +230,7 @@ export default function FinalPaymentStageClient({
             Direct UPI &amp; Bank Transfer Clearing · Zero Gateway Deductions · Super Admin Real-Time Reconciliation
           </span>
           <p className="mt-1 text-slate-600 leading-relaxed text-xs">
-            Final enterprise settlement is executed via direct bank-grade UPI, IMPS, NEFT, or RTGS transfer directly to our verified accounts (Axis Bank Current A/C: <strong className="font-mono text-slate-900">926010028731995</strong> · IFSC: <strong className="font-mono text-slate-900">UTIB0006356</strong> / YES Bank UPI: <strong className="font-mono text-slate-900">9342877474@ptyes</strong>). No third-party aggregator holds custody of client project funds. Upon bank ledger reconciliation, the final Tax Invoice and Receipt are issued, unlocking Stage 12 (Production Handover &amp; IP Transfer).
+            Final enterprise settlement is executed via direct bank-grade UPI, IMPS, NEFT, or RTGS transfer directly to our verified accounts (Axis Bank Current A/C: <strong className="font-mono text-slate-900">926010028731995</strong> · IFSC: <strong className="font-mono text-slate-900">UTIB0006356</strong> / Axis Bank UPI: <strong className="font-mono text-slate-900">9342877474@ptaxis</strong>). No third-party aggregator holds custody of client project funds. Upon bank ledger reconciliation, the final Tax Invoice and Receipt are issued, unlocking Stage 12 (Production Handover &amp; IP Transfer).
           </p>
         </div>
       </div>
@@ -445,7 +445,7 @@ export default function FinalPaymentStageClient({
               </div>
               <div>
                 <span className="text-slate-500 text-[11px] block">Receiving Bank</span>
-                <strong className="text-slate-900 font-semibold">YES BANK / PTYES</strong>
+                <strong className="text-slate-900 font-semibold">AXIS BANK / PTAXIS</strong>
               </div>
               <div>
                 <span className="text-slate-500 text-[11px] block">Corporate Brand</span>

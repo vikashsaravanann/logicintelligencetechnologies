@@ -126,8 +126,8 @@ export default function PackagesAndServicesPage() {
           <CTASection
             title="Need a Custom Enterprise Scope?"
             subtitle="Schedule a consultation with our solutions architects to tailor an engagement specifically to your team's architecture."
-            primaryCta={{ label: "Schedule Architecture Call", href: "/book-consultation" }}
-            secondaryCta={{ label: "Calculate Project ROI", href: "/roi-calculator" }}
+            primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+            secondaryCta={{ label: "ROI Calculator", href: "/roi-calculator" }}
           />
         </div>
       </div>

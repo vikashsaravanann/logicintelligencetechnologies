@@ -279,7 +279,7 @@ export default function SalesPage() {
                     href="/book-consultation"
                     className="lit-btn lit-btn-primary w-full sm:w-auto justify-center text-xs"
                   >
-                    <span>Book Direct Call</span>
+                    <span>Book Consultation</span>
                     <ArrowRight className="w-3.5 h-3.5 ml-1" />
                   </Link>
                 </div>
@@ -506,11 +506,11 @@ export default function SalesPage() {
           title="Looking for an Architecture Strategy Session?"
           subtitle="Book a direct 30-minute technical consultation with our engineering directors to evaluate feasibility, ROI, and delivery roadmap."
           primaryCta={{
-            label: "Schedule Strategy Call",
+            label: "Book Consultation",
             href: "/book-consultation",
           }}
           secondaryCta={{
-            label: "Calculate System ROI",
+            label: "ROI Calculator",
             href: "/roi-calculator",
           }}
         />

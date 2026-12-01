@@ -65,7 +65,7 @@ export default function WorkPage() {
             title="Ready to Build Something Exceptional?"
             subtitle="From intelligent AI workflows to high-scale digital platforms, we architect and ship production-ready systems tailored to your requirements."
             primaryCta={{ label: "Request Free Demo", href: "/free-demo" }}
-            secondaryCta={{ label: "Schedule Consultation", href: "/book-consultation" }}
+            secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
           />
         </div>
       </div>

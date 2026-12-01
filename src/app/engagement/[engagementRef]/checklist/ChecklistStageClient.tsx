@@ -355,7 +355,8 @@ export default function ChecklistStageClient({
                   <input
                     type="checkbox"
                     checked={isSelected}
-                    onChange={() => {}} // handled by parent div
+                    onChange={() => toggleItem(item.number)}
+                    onClick={(e) => e.stopPropagation()}
                     className="w-4 h-4 text-[#1565C0] rounded border-slate-300 focus:ring-[#1565C0]"
                   />
                 </div>

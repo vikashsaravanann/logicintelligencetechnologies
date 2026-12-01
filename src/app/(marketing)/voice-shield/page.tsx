@@ -208,14 +208,14 @@ export default function VoiceShieldPage() {
                 href="/book-consultation"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-xs uppercase tracking-wider hover:bg-[#1565C0] transition-all shadow-sm min-h-[48px]"
               >
-                <span>Request Audio Security Audit</span>
+                <span>Book Consultation</span>
                 <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
               </Link>
               <Link
                 href="/free-demo"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white text-[var(--lit-navy,#0B2545)] border border-[#DFE7EF] font-semibold text-xs uppercase tracking-wider hover:bg-[#F7F9FC] transition-all shadow-2xs min-h-[48px]"
               >
-                <span>Schedule Live Telephony Demo</span>
+                <span>Request Free Demo</span>
               </Link>
             </div>
           </div>
@@ -453,14 +453,14 @@ export default function VoiceShieldPage() {
                 href="/book-consultation"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#1FA9A2] text-slate-950 font-bold text-xs uppercase tracking-wider hover:bg-[#45D9D2] transition-colors duration-200 min-h-[48px] shadow-sm"
               >
-                <span>Book Technical Scoping Session</span>
+                <span>Book Consultation</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/contact"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-white/10 text-white border border-white/20 font-mono text-xs uppercase tracking-wider hover:bg-white/20 transition-colors duration-200 min-h-[48px]"
               >
-                <span>Contact Engineering Team</span>
+                <span>Contact Us</span>
               </Link>
             </div>
 

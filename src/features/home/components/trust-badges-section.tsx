@@ -32,7 +32,7 @@ export default function TrustBadgesSection() {
     },
     {
       icon: Presentation,
-      title: "Free Prototype Demo",
+      title: "Request Free Demo",
       desc: "Review your functional system architecture before financial commitment.",
       accent: "text-[var(--lit-teal)]",
       bg: "bg-[#ECFDF5]",
@@ -78,7 +78,7 @@ export default function TrustBadgesSection() {
                   >
                     {content}
                     <div className="mt-4 text-xs font-mono font-bold text-[var(--lit-teal)] flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
-                      Claim Free Prototype Demo <ArrowRight className="w-3.5 h-3.5" />
+                      Request Free Demo <ArrowRight className="w-3.5 h-3.5" />
                     </div>
                   </Link>
                 ) : (

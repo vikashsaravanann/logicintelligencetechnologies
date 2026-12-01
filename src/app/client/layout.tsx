@@ -93,14 +93,14 @@ export default async function ClientPortalLayout({
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors shadow-2xs"
               title="Meetings & Scoping"
             >
-              <span>Meetings</span>
+              <span>Meetings &amp; Scoping</span>
             </Link>
             <Link
               href="/client/dashboard#milestones"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors shadow-2xs"
-              title="Milestone Progression & Next Actions"
+              title="Milestone Journey"
             >
-              <span>Milestones</span>
+              <span>Milestone Journey</span>
             </Link>
 
             <Link
@@ -108,7 +108,7 @@ export default async function ClientPortalLayout({
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors shadow-2xs"
               title="Approvals & Tasks"
             >
-              <span>Approvals</span>
+              <span>Approvals &amp; Tasks</span>
             </Link>
 
             <Link

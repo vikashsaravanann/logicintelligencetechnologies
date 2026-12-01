@@ -25,12 +25,12 @@ export const PRIMARY_NAV: NavItem[] = [
   { href: "/industries", label: "INDUSTRIES" },
   { href: "/work", label: "WORK" },
   { href: "/about", label: "COMPANY" },
-  { href: "/contact", label: "CONTACT" },
+  { href: "/contact", label: "CONTACT US" },
 ];
 
 export const PRIMARY_CTA: NavItem = {
   href: "/book-consultation",
-  label: "BOOK A CONSULTATION",
+  label: "BOOK CONSULTATION",
 };
 
 /**
@@ -42,8 +42,8 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "company",
     label: "COMPANY",
     items: [
-      { href: "/about", label: "ABOUT US", description: "WHO WE ARE" },
-      { href: "/about/founder", label: "FOUNDER", description: "VIKASH SARAVANAN PROFILE" },
+      { href: "/about", label: "COMPANY", description: "WHO WE ARE" },
+      { href: "/about/founder", label: "FOUNDER PROFILE", description: "VIKASH SARAVANAN PROFILE" },
       { href: "/expertise", label: "EXPERTISE", description: "ENGINEERING CAPABILITIES" },
       { href: "/company/facts", label: "COMPANY FACTS", description: "FACT SHEET" },
       { href: "/careers", label: "CAREERS", description: "CULTURE AND OPEN PATHS" },
@@ -58,14 +58,14 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "products",
     label: "PRODUCTS",
     items: [
-      { href: "/products", label: "ALL PRODUCTS", description: "PRODUCT OVERVIEW" },
-      { href: "/healthcare", label: "LIT HEALTHCARE", description: "SMART HOSPITAL MANAGEMENT PLATFORM", highlight: true },
+      { href: "/products", label: "PRODUCTS", description: "PRODUCT OVERVIEW" },
+      { href: "/healthcare", label: "HEALTHCARE", description: "SMART HOSPITAL MANAGEMENT PLATFORM", highlight: true },
       { href: "/healthcare/plans", label: "HEALTHCARE PLANS", description: "SUBSCRIPTION TIERS AND PRICING" },
       { href: "/products/logic-voice", label: "LOGIC VOICE", description: "VOICE-FIRST PERSONAL AI ASSISTANT" },
       { href: "/voice-shield", label: "VOICE SHIELD", description: "AI VOICE BIOMETRICS & DEEPFAKE DEFENSE" },
       { href: "/products/ai-voice-agents", label: "AI VOICE AGENTS", description: "AI FRONT DESK FOR CALLS" },
       { href: "/products/ai-website-agents", label: "AI WEBSITE AGENTS", description: "TURN VISITORS INTO LEADS" },
-      { href: "/ai", label: "AI WEBSITE BUILDER", description: "BUILD AND GROW YOUR SITE" },
+      { href: "/ai", label: "LOGIC AI WORKSPACE", description: "BUILD AND GROW WITH AI" },
       { href: "/ai-assistant", label: "DOCUMENT AI", description: "ANSWERS FROM YOUR DOCUMENTS" },
       { href: "/products/facts", label: "PRODUCT FACTS", description: "PUBLIC FACT SHEET" },
     ],
@@ -76,11 +76,12 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/services", label: "SOLUTIONS", description: "WHAT WE BUILD" },
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
-      { href: "/work", label: "OUR WORK", description: "CASE STUDIES" },
-      { href: "/packages", label: "PACKAGES", description: "FIXED-SCOPE BUNDLES" },
-      { href: "/pricing", label: "PRICING", description: "PLANS IN USD / INR" },
+      { href: "/work", label: "WORK", description: "CASE STUDIES" },
+      { href: "/packages", label: "VIEW PACKAGES", description: "FIXED-SCOPE BUNDLES" },
+      { href: "/pricing", label: "VIEW PRICING", description: "PLANS IN USD / INR" },
       { href: "/maintenance/plans", label: "MAINTENANCE PLANS", description: "POST-LAUNCH SERVICE & SUPPORT TIERS" },
-      { href: "/free-demo", label: "FREE DEMO", description: "SEE THE WORK BEFORE PAYMENT" },
+      { href: "/free-demo", label: "REQUEST FREE DEMO", description: "SEE THE WORK BEFORE PAYMENT" },
+      { href: "/roi-calculator", label: "ROI CALCULATOR", description: "ESTIMATE SYSTEM VALUE" },
       { href: "/ai-discovery", label: "AI DISCOVERY", description: "DISCOVERY WORKSHOP" },
       { href: "/discovery", label: "PROJECT QUESTIONNAIRE", description: "SCOPE YOUR PROJECT" },
       { href: "/checklist", label: "PROJECT CHECKLIST", description: "PROJECT READINESS" },
@@ -90,10 +91,11 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "resources",
     label: "RESOURCES",
     items: [
-      { href: "/resources", label: "PDF RESOURCES", description: "FRAMEWORKS AND BRIEFS" },
+      { href: "/resources", label: "RESOURCES", description: "FRAMEWORKS AND BRIEFS" },
       { href: "/blog", label: "BLOG", description: "ENGINEERING AND BUSINESS" },
       { href: "/knowledge-base", label: "KNOWLEDGE BASE", description: "AI KNOWLEDGE HUB" },
       { href: "/architecture", label: "ARCHITECTURE", description: "HOW OUR SYSTEMS FIT" },
+      { href: "/docs/api", label: "API DOCS", description: "REST & WEBSOCKET SPECIFICATIONS" },
       { href: "/security", label: "SECURITY", description: "SECURITY PRACTICES" },
       { href: "/ai-ethics", label: "AI ETHICS", description: "RESPONSIBLE AI PRINCIPLES" },
       { href: "/status", label: "SYSTEM STATUS", description: "LIVE SERVICE CHECKS" },
@@ -104,11 +106,11 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "support",
     label: "CONTACT & SUPPORT",
     items: [
-      { href: "/contact", label: "CONTACT", description: "START YOUR PROJECT" },
+      { href: "/contact", label: "CONTACT US", description: "REACH OUR ENGINEERING TEAM" },
       { href: "/book-consultation", label: "BOOK CONSULTATION", description: "SCHEDULE A CALL" },
       { href: "/sales", label: "ENTERPRISE SALES", description: "LARGER ENGAGEMENTS" },
       { href: "/support", label: "SUPPORT", description: "HELP AND TICKETS" },
-      { href: "/support/new", label: "NEW TICKET", description: "REPORT AN ISSUE" },
+      { href: "/support/new", label: "OPEN SUPPORT TICKET", description: "REPORT AN ISSUE" },
       { href: "/help-center", label: "HELP CENTER", description: "GUIDES AND ANSWERS" },
     ],
   },

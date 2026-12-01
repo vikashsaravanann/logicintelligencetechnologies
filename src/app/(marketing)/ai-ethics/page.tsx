@@ -343,13 +343,13 @@ export default function AIEthicsPage() {
                 href="/security"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[var(--lit-teal,#1FA9A2)] font-semibold text-xs uppercase tracking-wider shadow-sm transition-all"
               >
-                Security Architecture
+                Security
               </Link>
               <Link
                 href="/contact"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] hover:text-[var(--lit-teal,#1FA9A2)] font-semibold text-xs uppercase tracking-wider transition-all shadow-xs"
               >
-                Contact Engineering
+                Contact Us
                 <ArrowRight className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
               </Link>
             </div>
@@ -360,11 +360,11 @@ export default function AIEthicsPage() {
             title="Deploy Responsible AI with Deterministic Safety Controls"
             subtitle="Engage our AI architects to audit model safety gates, review bias mitigation benchmarks, or configure custom governance policies for your enterprise."
             primaryCta={{
-              label: "Schedule Governance Review",
+              label: "Contact Us",
               href: "/contact",
             }}
             secondaryCta={{
-              label: "Explore Security Controls",
+              label: "Security",
               href: "/security",
             }}
           />

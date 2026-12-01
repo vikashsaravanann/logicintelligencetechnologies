@@ -150,7 +150,7 @@ export default function CompanyFactsPage() {
                 href="/about/founder"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#E7F3FF] border border-[#DFE7EF] text-sm font-semibold text-[var(--lit-ink)] transition-all shadow-2xs w-fit"
               >
-                <span>Full Executive Profile</span>
+                <span>Founder Profile</span>
                 <ArrowRight className="w-4 h-4 text-[var(--lit-blue)]" />
               </Link>
             </div>
@@ -314,7 +314,7 @@ export default function CompanyFactsPage() {
                 href="/contact"
                 className="lit-btn lit-btn-primary lit-btn-md inline-flex items-center gap-2"
               >
-                <span>Initiate Direct Consultation</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -326,8 +326,8 @@ export default function CompanyFactsPage() {
         <CTASection
           title="Work with Logic Intelligence Technologies"
           subtitle="Talk to us about an enterprise architecture, or explore the production platforms we build."
-          primaryCta={{ label: "Contact us", href: "/contact" }}
-          secondaryCta={{ label: "Explore products", href: "/products" }}
+          primaryCta={{ label: "Contact Us", href: "/contact" }}
+          secondaryCta={{ label: "Products", href: "/products" }}
         />
       </div>
     </div>

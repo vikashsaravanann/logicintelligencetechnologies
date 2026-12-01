@@ -182,7 +182,7 @@ export default function CaseStudyContent({
               href="/contact"
               className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] shadow-sm text-center flex items-center justify-center gap-2 transition-all"
             >
-              <span>Start a Similar Project</span>
+              <span>Contact Us</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             {project.externalUrl && (

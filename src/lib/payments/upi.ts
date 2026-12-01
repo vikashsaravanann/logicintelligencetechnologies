@@ -10,7 +10,7 @@ import type { MobileIntentLink } from "./types";
  */
 export const LIT_PAYEE_CONFIG = {
   accountHolder: "S VIKASH",
-  upiId: "9342877474@ptyes",
+  upiId: "9342877474@ptaxis",
   brandName: "Logic Intelligence Technologies",
   supportEmail: "hello@logicintelligencetechnologies.in",
   city: "Coimbatore",
@@ -68,7 +68,7 @@ export function validateUpiParams(raw: unknown): UpiPaymentParams {
 /**
  * Build standards-compatible dynamic UPI URI with strict percent encoding.
  * Example:
- * upi://pay?pa=9342877474@ptyes&pn=S%20VIKASH&am=59000.00&cu=INR&tr=LIT-PAY-2026-X8F9C2&tn=Milestone%20Deposit
+ * upi://pay?pa=9342877474@ptaxis&pn=S%20VIKASH&am=59000.00&cu=INR&tr=LIT-PAY-2026-X8F9C2&tn=Milestone%20Deposit
  */
 export function buildUpiUri(input: UpiPaymentInput): string {
   const raw = (input || {}) as Record<string, any>;

@@ -1,9 +1,0 @@
-# Machine Learning and Models
-.venv/
-adapters/
-data/
-__pycache__/
-*.safetensors
-*.pt
-*.bin
-*.gguf

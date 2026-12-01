@@ -43,10 +43,8 @@ export default function JobsPage() {
           ...jobPostings(),
         ]}
       />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+      <div
+        className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
       >
         {/* Hero Section */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
@@ -105,16 +103,16 @@ export default function JobsPage() {
             title="Have Questions Before Submitting?"
             subtitle="Connect directly with our engineering and leadership desk in Coimbatore to discuss architecture, roadmaps, or working terms."
             primaryCta={{
-              label: "Schedule Founder Call",
-              href: "/book",
+              label: "Book Consultation",
+              href: "/book-consultation",
             }}
             secondaryCta={{
-              label: "Explore Engineering Stack",
+              label: "Careers",
               href: "/careers",
             }}
           />
         </div>
-      </main>
+      </div>
     </PageShell>
   );
 }

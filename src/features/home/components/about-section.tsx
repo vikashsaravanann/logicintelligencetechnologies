@@ -73,14 +73,14 @@ export default function AboutSection() {
                 href="/contact"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#9bd8f5] px-6 py-2.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#12324a] shadow-sm transition-all hover:bg-[#83caee]"
               >
-                <span>Partner With Us</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
               <Link
                 href="/about"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-2.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[var(--lit-ink)] transition-all hover:bg-[#F8FAFC]"
               >
-                <span>Company Overview</span>
+                <span>Company</span>
               </Link>
             </div>
           </motion.div>

@@ -245,24 +245,8 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedFontsAndLogo> {
     fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   }
 
-  let logoImage: any = null;
-  try {
-    const logoPath =
-      resolveAssetPath("assets/lit_logo_circle.png") ||
-      resolveAssetPath("assets/lit_logo_full.png") ||
-      resolveAssetPath("public/assets/logo-icon.jpg");
-
-    if (logoPath) {
-      const fileBytes = fs.readFileSync(logoPath);
-      if (logoPath.endsWith(".png")) {
-        logoImage = await doc.embedPng(fileBytes);
-      } else {
-        logoImage = await doc.embedJpg(fileBytes);
-      }
-    }
-  } catch (err) {
-    console.warn("Logo loading warning:", err);
-  }
+  // Strict Pure Black & White Monochrome: no colored raster logos
+  const logoImage: any = null;
 
   return { fontBold, fontMedium, fontRegular, logoImage, isStandardFont };
 }
@@ -280,14 +264,14 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   const margin = 40;
   const contentWidth = pageWidth - margin * 2;
 
-  // Colors
-  const navy: RGB = rgb(0.043, 0.145, 0.271); // #0B2545
-  const slate: RGB = rgb(0.2, 0.25, 0.32);
-  const muted: RGB = rgb(0.45, 0.5, 0.58);
-  const borderGrey: RGB = rgb(0.85, 0.88, 0.92);
-  const tableHeaderBg: RGB = rgb(0.96, 0.975, 0.99);
-  const accentTeal: RGB = rgb(0.12, 0.66, 0.63); // #1FA9A2
-  const accentBlue: RGB = rgb(0.08, 0.39, 0.75); // #1565C0
+  // Strict Pure Black & White Monochrome Palette
+  const navy: RGB = rgb(0, 0, 0); // #000000
+  const slate: RGB = rgb(0.15, 0.15, 0.15);
+  const muted: RGB = rgb(0.35, 0.35, 0.35);
+  const borderGrey: RGB = rgb(0.82, 0.82, 0.82);
+  const tableHeaderBg: RGB = rgb(0.95, 0.95, 0.95);
+  const accentTeal: RGB = rgb(0, 0, 0); // #000000
+  const accentBlue: RGB = rgb(0, 0, 0); // #000000
   const white: RGB = rgb(1, 1, 1);
 
   // Helper to create and wrap a page with WinAnsi-safe drawText
@@ -402,7 +386,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     y: y - boxHeight,
     width: colWidth,
     height: boxHeight,
-    color: rgb(0.985, 0.99, 1),
+    color: rgb(0.97, 0.97, 0.97),
     borderColor: borderGrey,
     borderWidth: 0.8,
   });
@@ -452,7 +436,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     y: y - boxHeight,
     width: colWidth,
     height: boxHeight,
-    color: rgb(0.985, 0.99, 1),
+    color: rgb(0.97, 0.97, 0.97),
     borderColor: borderGrey,
     borderWidth: 0.8,
   });
@@ -502,7 +486,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     y: y - 42,
     width: contentWidth,
     height: 42,
-    color: rgb(0.95, 0.965, 0.985),
+    color: rgb(0.95, 0.95, 0.95),
     borderColor: borderGrey,
     borderWidth: 0.5,
   });
@@ -606,7 +590,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
       y: y - rowHeight,
       width: contentWidth,
       height: rowHeight,
-      color: itemIndex % 2 === 0 ? rgb(0.99, 0.995, 1) : white,
+      color: itemIndex % 2 === 0 ? rgb(0.97, 0.97, 0.97) : white,
       borderColor: borderGrey,
       borderWidth: 0.4,
     });
@@ -750,7 +734,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     y: y - 22,
     width: summaryWidth + 8,
     height: 26,
-    color: rgb(0.94, 0.97, 1),
+    color: rgb(0.96, 0.96, 0.96),
     borderColor: accentBlue,
     borderWidth: 1,
   });
@@ -790,7 +774,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     y: y - milestoneBoxHeight,
     width: contentWidth,
     height: milestoneBoxHeight,
-    color: rgb(0.975, 0.985, 0.995),
+    color: rgb(0.97, 0.97, 0.97),
     borderColor: borderGrey,
     borderWidth: 0.8,
   });

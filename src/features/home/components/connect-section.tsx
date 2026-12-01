@@ -38,8 +38,8 @@ export default function ConnectSection() {
     },
     {
       icon: Calendar,
-      label: "Discovery Booking",
-      val: "Schedule 30-Min Slot",
+      label: "Book Consultation",
+      val: "Book Consultation",
       href: "/book-consultation",
       desc: "Architecture scoping session",
       accent: "text-[var(--lit-teal)]",

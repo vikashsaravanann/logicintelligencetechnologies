@@ -1,8 +1,8 @@
 /* components-a: core layout + body */
 html.light body { color: #1C140E; }
 body {
-  background: var(--bg-primary, #0A0F1E);
-  color: #FFFFFF;
+  background: var(--bg-primary, #FFFFFF);
+  color: var(--lit-ink, #121826);
   font-family: var(--font-primary, Inter, system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
 }

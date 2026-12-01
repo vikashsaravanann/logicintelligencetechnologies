@@ -131,7 +131,7 @@ export default function CommunityPage() {
                 href="/architecture"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-slate-300 text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
               >
-                <span>System Architecture</span>
+                <span>Architecture</span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
               </Link>
             </div>
@@ -315,7 +315,7 @@ export default function CommunityPage() {
                     href="/architecture"
                     className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs text-[var(--lit-navy,#0B2545)] font-medium transition-colors"
                   >
-                    <span>System Architecture Overview</span>
+                    <span>Architecture</span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
                   <Link
@@ -329,7 +329,7 @@ export default function CommunityPage() {
                     href="/security"
                     className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs text-[var(--lit-navy,#0B2545)] font-medium transition-colors"
                   >
-                    <span>Security & Trust Center</span>
+                    <span>Security</span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
                   <Link
@@ -348,7 +348,7 @@ export default function CommunityPage() {
           <CTASection
             title="Explore the Code & Architecture"
             subtitle="Discover our technical documentation, public APIs, and foundational engineering principles."
-            primaryCta={{ label: "View Architecture", href: "/architecture" }}
+            primaryCta={{ label: "Architecture", href: "/architecture" }}
             secondaryCta={{ label: "Read Knowledge Base", href: "/knowledge-base" }}
           />
         </div>

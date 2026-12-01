@@ -1566,7 +1566,7 @@ export async function reconcileEngagementStagePayment(input: {
               paymentMethod: 'UPI Manual Transfer',
               paymentDate: formattedDate,
               utrReference: reconciliationData.transaction_ref,
-              receivingBankRef: 'YES BANK / PTYES',
+              receivingBankRef: 'AXIS BANK / PTAXIS',
               amountPaid: milestoneAmount,
               receiptNumber: receiptDocNumber,
             },

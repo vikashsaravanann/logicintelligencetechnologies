@@ -272,7 +272,7 @@ export default function CareersPage() {
               href: "/jobs",
             }}
             secondaryCta={{
-              label: "Explore Architecture",
+              label: "Architecture",
               href: "/architecture",
             }}
           />

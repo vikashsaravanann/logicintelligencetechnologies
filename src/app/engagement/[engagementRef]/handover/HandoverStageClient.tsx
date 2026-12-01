@@ -247,8 +247,9 @@ export default function HandoverStageClient({
                   type="checkbox"
                   checked={isChecked}
                   disabled={isHandedOver}
-                  onChange={() => {}}
-                  className="mt-1 rounded text-[#1565C0] focus:ring-[#1565C0] pointer-events-none"
+                  onChange={() => !isHandedOver && toggleAssetCheck(asset.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-1 rounded text-[#1565C0] focus:ring-[#1565C0]"
                 />
                 <div className="flex-1 text-xs space-y-1">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">

@@ -13,6 +13,11 @@ const CORE_VARS = [
 
 const SERVER_VARS = [
   { name: 'SUPABASE_SERVICE_ROLE_KEY', required: MODE === 'production', hint: 'Required on server for admin and backend tasks' },
+  { name: 'CRON_SECRET', required: MODE === 'production', hint: 'Protects /api/cron/* and internal scheduled routes' },
+  { name: 'ICLOUD_IMAP_USER', required: false, hint: 'iCloud IMAP mailbox for Axis Bank alert ingestion' },
+  { name: 'ICLOUD_IMAP_APP_PASSWORD', required: false, hint: 'Apple app-specific password for iCloud IMAP watcher' },
+  { name: 'LIT_PAYMENT_APPROVED_DKIM_DOMAINS', required: false, default: 'axis.bank.in,axisbank.com' },
+  { name: 'LIT_PAYMENT_RECONCILE_SECRET', required: false, hint: 'Bearer secret for Render 24/7 payment reconciliation worker' },
   { name: 'SMTP_HOST', required: false, default: 'smtp.zoho.in' },
   { name: 'SMTP_PORT', required: false, default: '465' },
   { name: 'SMTP_USER', required: false, hint: 'Zoho Mail user (e.g. no-reply@logicintelligencetechnologies.in)' },

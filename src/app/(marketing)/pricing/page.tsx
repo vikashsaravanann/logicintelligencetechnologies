@@ -453,7 +453,7 @@ export default function PricingPage() {
                   href="/contact"
                   className="w-full lg:w-60 text-center px-8 py-3.5 bg-white text-[var(--lit-navy,#0B2545)] font-bold tracking-wider uppercase text-xs sm:text-sm rounded-xl hover:bg-slate-100 transition-all shadow-md flex items-center justify-center gap-2"
                 >
-                  <span>Contact Sales</span>
+                  <span>Contact Us</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <p className="text-xs text-slate-400">Response within 1 business day</p>

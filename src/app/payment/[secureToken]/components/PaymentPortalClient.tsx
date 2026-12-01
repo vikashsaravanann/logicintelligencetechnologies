@@ -141,6 +141,83 @@ export function PaymentPortalClient({
   // Mobile UPI deep-links
   const mobileIntentLinks = upiUri ? getMobileIntentLinks(upiUri) : [];
 
+  // CSC-style 5-minute countdown + exponential backoff status polling + visibilitychange sync
+  const [verifyTimerStartedAt, setVerifyTimerStartedAt] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const saved = sessionStorage.getItem(`lit_verify_timer_${request.id}`);
+      return saved ? Number(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [verifySecondsLeft, setVerifySecondsLeft] = useState<number>(300);
+
+  React.useEffect(() => {
+    if (!verifyTimerStartedAt || status === "approved") return;
+    const tick = () => {
+      const elapsed = Math.floor((Date.now() - verifyTimerStartedAt) / 1000);
+      setVerifySecondsLeft(Math.max(0, 300 - elapsed));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [verifyTimerStartedAt, status]);
+
+  React.useEffect(() => {
+    if (status === "approved" || status === "awaiting_billing_details" || status === "rejected") return;
+    let cancelled = false;
+    let pollCount = 0;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const poll = async () => {
+      if (cancelled) return;
+      try {
+        const res = await fetch(`/api/payments/${encodeURIComponent(token)}/status`, { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as { status?: string; verificationStartedAt?: string | null };
+          if (data.verificationStartedAt && !verifyTimerStartedAt) {
+            const ms = Date.parse(data.verificationStartedAt);
+            if (Number.isFinite(ms)) setVerifyTimerStartedAt(ms);
+          }
+          if (data.status && data.status !== status) {
+            startTransition(() => router.refresh());
+            return;
+          }
+        }
+      } catch {
+        // Retry gracefully
+      }
+      pollCount++;
+      const delay = Math.min(8000, Math.round(2500 * Math.pow(1.2, pollCount)));
+      if (!cancelled) timerId = setTimeout(poll, delay);
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") poll();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    timerId = setTimeout(poll, 3500);
+
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [status, token, router, verifyTimerStartedAt]);
+
+  const startVerificationTimer = async () => {
+    if (verifyTimerStartedAt) return;
+    const now = Date.now();
+    setVerifyTimerStartedAt(now);
+    try {
+      sessionStorage.setItem(`lit_verify_timer_${request.id}`, String(now));
+      await fetch(`/api/payments/${encodeURIComponent(token)}/start-verification`, { method: "POST", cache: "no-store" });
+    } catch {
+      // Non-fatal
+    }
+  };
+
   const handleRefresh = () => {
     startTransition(() => {
       router.refresh();
@@ -716,7 +793,7 @@ export function PaymentPortalClient({
                     <div className="p-3.5 rounded-2xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
                       <span className="text-[var(--lit-text-muted,#52677C)] block">Receiving Bank</span>
                       <strong className="text-[var(--lit-ink,#121826)] block mt-0.5">
-                        YES BANK / PTYES
+                        AXIS BANK / PTAXIS
                       </strong>
                     </div>
                   </div>
@@ -847,7 +924,7 @@ export function PaymentPortalClient({
                       2
                     </span>
                     <span>
-                      Confirm that payee name displays <strong>S VIKASH</strong> and VPA is <strong>9342877474@ptyes</strong>.
+                      Confirm that payee name displays <strong>S VIKASH</strong> and VPA is <strong>9342877474@ptaxis</strong>.
                     </span>
                   </li>
                   <li className="flex items-start gap-3">
@@ -878,9 +955,19 @@ export function PaymentPortalClient({
                     Submit 12-Digit UTR Reference
                   </h3>
                 </div>
-                <p className="text-xs text-[var(--lit-text-muted,#52677C)] mb-5">
-                  Enter the transaction reference from your UPI receipt to trigger Super Admin bank verification.
+                <p className="text-xs text-[var(--lit-text-muted,#52677C)] mb-4">
+                  Enter the transaction reference from your UPI receipt to trigger instant Axis Bank DKIM verification.
                 </p>
+
+                {verifyTimerStartedAt && (
+                  <div className="mb-4 flex items-center justify-between rounded-2xl border border-[#dfe7ef] bg-[#f7f9fc] px-3.5 py-2.5 text-xs">
+                    <span className="font-medium text-[#121826]">Live Verification Window</span>
+                    <span className="font-mono font-bold text-[#6d4aff]">
+                      {String(Math.floor(verifySecondsLeft / 60)).padStart(2, "0")}:
+                      {String(verifySecondsLeft % 60).padStart(2, "0")}
+                    </span>
+                  </div>
+                )}
 
                 {paymentAttemptState?.error && (
                   <div className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
@@ -902,6 +989,7 @@ export function PaymentPortalClient({
                       type="text"
                       name="utr"
                       value={utrValue}
+                      onFocus={startVerificationTimer}
                       onChange={(e) => setUtrValue(e.target.value.replace(/[^a-zA-Z0-9]/g, "").slice(0, 22))}
                       placeholder="e.g. 428910398471"
                       required
@@ -1012,7 +1100,7 @@ export function PaymentPortalClient({
 
             <p className="mt-3 text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
               Your transaction reference has been recorded in our financial ledger. Our Super Admin team verifies bank credits against
-              our YES BANK statement within <strong>1 to 4 business hours</strong>.
+              our Axis Bank statement within <strong>1 to 4 business hours</strong>.
             </p>
 
             {/* Submitted Transaction Details Box */}
@@ -1037,7 +1125,7 @@ export function PaymentPortalClient({
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-xs text-[var(--lit-text-muted,#52677C)]">Receiving Bank</span>
-                <span className="text-xs font-semibold text-[var(--lit-ink,#121826)]">YES BANK / PTYES (S VIKASH)</span>
+                <span className="text-xs font-semibold text-[var(--lit-ink,#121826)]">AXIS BANK / PTAXIS (S VIKASH)</span>
               </div>
             </div>
 
@@ -1127,7 +1215,7 @@ export function PaymentPortalClient({
               <div className="flex items-center justify-between">
                 <span className="text-[var(--lit-text-muted,#52677C)]">Receiving Bank</span>
                 <span className="font-medium text-[var(--lit-ink,#121826)]">
-                  {latestReconciliation?.receiving_bank_account || "YES BANK / PTYES"}
+                  {latestReconciliation?.receiving_bank_account || "AXIS BANK / PTAXIS"}
                 </span>
               </div>
             </div>
@@ -1166,7 +1254,7 @@ export function PaymentPortalClient({
             <div className="mt-8 pt-6">
               {stageNumber === 6 ? (
                 <Link
-                  href={`/onboarding/${token}`}
+                  href={`/onboard?token=${encodeURIComponent(token)}`}
                   className="inline-flex items-center justify-center gap-3 rounded-2xl bg-[var(--lit-navy,#0B2545)] px-8 py-4 text-sm font-semibold uppercase tracking-wider text-white shadow-md hover:bg-[#123663] transition-all group"
                 >
                   <span>Proceed to Stage 07: Client Onboarding</span>
@@ -1198,7 +1286,7 @@ export function PaymentPortalClient({
 
             <p className="mt-3 text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
               {status === "rejected"
-                ? "The submitted UTR transaction reference could not be reconciled against our YES BANK bank credits. Please verify your transaction receipt or contact our accounts desk."
+                ? "The submitted UTR transaction reference could not be reconciled against our Axis Bank credits. Please verify your transaction receipt or contact our accounts desk."
                 : "This milestone payment session has been marked as cancelled. Please contact your LIT engagement lead for assistance."}
             </p>
 

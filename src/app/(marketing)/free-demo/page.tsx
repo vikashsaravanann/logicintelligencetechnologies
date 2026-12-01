@@ -267,7 +267,7 @@ export default function FreeDemoPage() {
               href="/packages"
               className="lit-btn lit-btn-primary justify-center text-xs"
             >
-              <span>Explore Packages</span>
+              <span>View Packages</span>
               <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </div>
@@ -649,11 +649,11 @@ export default function FreeDemoPage() {
           title="Prefer a Direct Technical Consultation First?"
           subtitle="Book a 30-minute architecture session with our engineering directors to talk through your systems topology before submitting a brief."
           primaryCta={{
-            label: "Schedule Strategy Call",
+            label: "Book Consultation",
             href: "/book-consultation",
           }}
           secondaryCta={{
-            label: "Explore ROI Calculator",
+            label: "ROI Calculator",
             href: "/roi-calculator",
           }}
         />

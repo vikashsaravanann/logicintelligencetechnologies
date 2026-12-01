@@ -208,7 +208,7 @@ export default function CookiePolicyPage() {
                 href="/privacy"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--lit-teal,#1FA9A2)] hover:underline"
               >
-                <span>Comprehensive Privacy Charter</span>
+                <span>Privacy Policy</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -243,7 +243,7 @@ export default function CookiePolicyPage() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[var(--lit-teal,#1FA9A2)] transition-colors shrink-0 shadow-xs"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Contact Privacy Desk</span>
+                <span>Contact Us</span>
               </Link>
             </div>
           </div>

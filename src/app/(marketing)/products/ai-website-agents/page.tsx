@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function AIWebsiteAgentsPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -79,7 +79,7 @@ export default function AIWebsiteAgentsPage() {
               href="/pricing"
               className="inline-flex min-h-[48px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] text-white font-semibold text-sm transition-all shadow-xs"
             >
-              <span>View Pricing &amp; Plans</span>
+              <span>View Pricing</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -432,19 +432,19 @@ export default function AIWebsiteAgentsPage() {
                 href="/contact"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-[#1FA9A2] to-[#45D9D2] text-[var(--lit-navy,#0B2545)] font-bold text-sm hover:brightness-105 shadow-md transition-all"
               >
-                <span>Request Custom Demo</span>
+                <span>Contact Us</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/pricing"
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl border border-white/20 bg-white/10 text-white font-semibold text-sm hover:bg-white/20 transition-all"
               >
-                <span>Compare Package Pricing</span>
+                <span>View Pricing</span>
               </Link>
             </div>
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

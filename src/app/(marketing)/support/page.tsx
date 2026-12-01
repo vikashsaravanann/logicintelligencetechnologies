@@ -175,7 +175,7 @@ export default function SupportHubPage() {
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-md"
               >
                 <Plus className="w-4 h-4" />
-                <span>Submit Support Ticket</span>
+                <span>Open Support Ticket</span>
               </Link>
               <Link
                 href="/help-center"
@@ -370,7 +370,7 @@ export default function SupportHubPage() {
             title="Need Direct Enterprise Architecture Escalation?"
             subtitle="Connect with our lead architects to review mission-critical deployments, SLA agreements, or custom private VPC topologies."
             primaryCta={{
-              label: "Submit Engineering Ticket",
+              label: "Open Support Ticket",
               href: "/support/new",
             }}
             secondaryCta={{

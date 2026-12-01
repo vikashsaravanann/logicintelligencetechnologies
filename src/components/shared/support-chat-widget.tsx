@@ -553,7 +553,7 @@ export default function SupportChatWidget() {
                     className="hover:text-white transition-colors text-zinc-200 flex items-center gap-1"
                   >
                     <Calendar className="w-3 h-3 text-cyan-400 shrink-0" />
-                    <span>Consultation</span>
+                    <span>Book Consultation</span>
                   </Link>
                   <span className="text-zinc-500">·</span>
                   <Link
@@ -562,7 +562,7 @@ export default function SupportChatWidget() {
                     className="hover:text-cyan-200 transition-colors text-cyan-300 font-semibold flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
-                    <span>Free Demo</span>
+                    <span>Request Free Demo</span>
                   </Link>
                 </div>
               </div>

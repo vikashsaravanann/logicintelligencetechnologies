@@ -95,14 +95,14 @@ export default async function IndustryDetailPage({ params }: Props) {
               href="/book-consultation"
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-sm font-semibold hover:bg-[#123663] transition-all shadow-sm group"
             >
-              <span>Schedule Technical Consultation</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
               href="/contact"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[var(--lit-navy,#0B2545)] text-sm font-semibold border border-[var(--lit-border-light,#DFE7EF)] hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs"
             >
-              Request RFP Review
+              Contact Us
             </Link>
           </div>
         </div>
@@ -199,8 +199,8 @@ export default async function IndustryDetailPage({ params }: Props) {
         <CTASection
           title="Ready to Build for Your Domain?"
           subtitle="Consult our industry systems architect to analyze requirements and deliver a structured roadmap."
-          primaryCta={{ label: "Schedule Consultation", href: "/book-consultation" }}
-          secondaryCta={{ label: "Contact Engineering", href: "/contact" }}
+          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+          secondaryCta={{ label: "Contact Us", href: "/contact" }}
         />
       </div>
     </main>

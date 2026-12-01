@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { submitBillingDetails, recordPaymentAttempt } from "@/lib/payments/db";
+import { reconcilePayments } from "@/lib/payments/reconciler";
 import { isValidGstin, isValidPan } from "@/lib/payments/calculations";
 import { isValidUtr } from "@/lib/payments/upi";
 import type { CustomerType } from "@/types/payments";
@@ -196,6 +197,14 @@ export async function submitPaymentAttemptAction(
       reportedAmountPaise,
       notes,
     });
+
+    if (process.env.NODE_ENV !== "test") {
+      try {
+        await reconcilePayments();
+      } catch (reconcileErr) {
+        console.warn("[submitPaymentAttemptAction] non-blocking reconcile error:", reconcileErr);
+      }
+    }
 
     if (token) {
       revalidatePath(`/payment/${token}`);

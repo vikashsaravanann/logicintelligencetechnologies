@@ -366,7 +366,7 @@ export default function ChecklistLeadMagnet() {
         title="Ready to Apply This Production Standard to Your Stack?"
         subtitle="Schedule an architecture session with our engineering directors to benchmark your current deployment against our 50 quality gates across 8 phases."
         primaryCta={{
-          label: "Book Strategy Session",
+          label: "Book Consultation",
           href: "/book-consultation",
         }}
         secondaryCta={{

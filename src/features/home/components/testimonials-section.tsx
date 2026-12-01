@@ -105,14 +105,14 @@ export default function TestimonialsSection() {
                   href="/free-demo"
                   className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#9bd8f5] px-6 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#12324a] shadow-md hover:bg-[#83caee] hover:shadow-lg transition-all"
                 >
-                  Request Free Prototype Demo
+                  Request Free Demo
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
                 <Link
                   href="/contact"
                   className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[var(--lit-ink)] hover:bg-[#F8FAFC] shadow-sm transition-all"
                 >
-                  Contact Systems Engineering
+                  Contact Us
                 </Link>
               </div>
             </div>

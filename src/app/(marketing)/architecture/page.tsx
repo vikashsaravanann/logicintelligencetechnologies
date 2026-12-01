@@ -339,13 +339,13 @@ export default function ArchitecturePage() {
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[#188a84] text-white font-mono font-bold text-xs uppercase tracking-wider shadow-sm transition-all"
                 >
                   <Terminal className="w-4 h-4" />
-                  API Documentation
+                  API Docs
                 </Link>
                 <Link
                   href="/security"
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all"
                 >
-                  <span>Security Overview</span>
+                  <span>Security</span>
                   <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
                 </Link>
               </div>
@@ -357,11 +357,11 @@ export default function ArchitecturePage() {
             title="Architected for Uncompromising Enterprise Standards"
             subtitle="Schedule an architectural deep dive with our Principal Systems Engineers or request custom deployment documentation."
             primaryCta={{
-              label: "Schedule Architecture Review",
+              label: "Book Consultation",
               href: "/book-consultation",
             }}
             secondaryCta={{
-              label: "View API Specifications",
+              label: "API Docs",
               href: "/docs/api",
             }}
           />

@@ -527,7 +527,7 @@ export async function reconcileAndApprovePayment(input: ReconcilePaymentInput): 
     p_admin_user_id: input.adminUserId,
     p_bank_credit_reference: input.bankCreditReference.trim(),
     p_bank_credit_amount_paise: Math.round(input.bankCreditAmountPaise),
-    p_receiving_bank: input.receivingBank?.trim() || "YES BANK / PTYES",
+    p_receiving_bank: input.receivingBank?.trim() || "AXIS BANK / PTAXIS",
     p_reconciliation_notes: input.reconciliationNotes?.trim() || null,
   });
 

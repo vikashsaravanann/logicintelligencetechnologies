@@ -221,7 +221,7 @@ export default async function ResourceDetailPage({ params }: Props) {
                 href: "/discovery",
               }}
               secondaryCta={{
-                label: "Browse All Resources",
+                label: "Resources",
                 href: "/resources",
               }}
             />

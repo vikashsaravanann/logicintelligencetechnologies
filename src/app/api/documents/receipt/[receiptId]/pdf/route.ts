@@ -85,7 +85,7 @@ export async function GET(
           paymentMethod: "UPI Manual Transfer",
           paymentDate: formatDate(new Date()),
           utrReference: "428910398471",
-          receivingBankRef: "YES BANK / PTYES (S VIKASH)",
+          receivingBankRef: "AXIS BANK / PTAXIS (S VIKASH)",
           amountPaid: 177000.0,
           receiptNumber: "LIT-REC-2026-0001",
         },
@@ -279,7 +279,7 @@ export async function GET(
         const docInvoiceNum = `LIT-INV-${year}-${paymentReq.id.slice(0, 8).toUpperCase()}`;
 
         const utrRef = attempt?.utr_number || reconciliation?.bank_credit_reference || "Verified Bank Credit";
-        const receivingBank = reconciliation?.receiving_bank_account || "YES BANK / PTYES";
+        const receivingBank = reconciliation?.receiving_bank_account || "AXIS BANK / PTAXIS";
         const paidDate = formatDate(reconciliation?.credited_at || attempt?.created_at || paymentReq.updated_at);
 
         const receiptData: PaymentReceiptData = {

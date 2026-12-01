@@ -465,11 +465,11 @@ export default function BookConsultationPage() {
           title="Looking to Explore Turnkey Engagement Models?"
           subtitle="Review our transparent engineering packages or test your parameters in the ROI calculator before booking."
           primaryCta={{
-            label: "Explore Packages",
+            label: "View Packages",
             href: "/packages",
           }}
           secondaryCta={{
-            label: "Calculate System ROI",
+            label: "ROI Calculator",
             href: "/roi-calculator",
           }}
         />

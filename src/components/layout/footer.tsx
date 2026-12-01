@@ -119,19 +119,21 @@ export default function Footer() {
 
   const menuLinks = [
     { label: "Products", href: "/products" },
-    { label: "Services", href: "/services" },
-    { label: "Our work", href: "/work" },
-    { label: "About us", href: "/about" },
+    { label: "Solutions", href: "/services" },
+    { label: "Work", href: "/work" },
+    { label: "Company", href: "/about" },
     { label: "Careers", href: "/careers" },
     { label: "Investors", href: "/investors" },
   ];
   const supportLinks = [
-    { label: "Contact", href: "/contact" },
-    { label: "Book a consultation", href: "/book-consultation" },
-    { label: "Help center", href: "/help-center" },
+    { label: "Contact Us", href: "/contact" },
+    { label: "Book Consultation", href: "/book-consultation" },
+    { label: "Help Center", href: "/help-center" },
     { label: "Resources", href: "/resources" },
-    { label: "System status", href: "/status" },
-    { label: "Privacy & terms", href: "/privacy" },
+    { label: "API Docs", href: "/docs/api" },
+    { label: "ROI Calculator", href: "/roi-calculator" },
+    { label: "System Status", href: "/status" },
+    { label: "Privacy Policy", href: "/privacy" },
   ];
 
   return (

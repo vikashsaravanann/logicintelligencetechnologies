@@ -877,7 +877,7 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
         subtotal_paise: 5000000,
         gst_paise: 900000,
         utr: '412345678901',
-        upi_vpa: '9342877474@ptyes',
+        upi_vpa: '9342877474@ptaxis',
         gstin: '33AAAAA0000A1Z5',
         nested: {
           moduleName: 'Auth Engine',

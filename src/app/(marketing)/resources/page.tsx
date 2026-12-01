@@ -99,7 +99,7 @@ export default function ResourcesPage() {
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0]/40 hover:bg-slate-50 transition-all shadow-sm"
               >
                 <MessageSquare className="h-4 w-4 text-[var(--lit-teal,#1FA9A2)]" aria-hidden />
-                <span>Request Custom Brief</span>
+                <span>Contact Us</span>
               </Link>
             </div>
 
@@ -143,7 +143,7 @@ export default function ResourcesPage() {
               title="Need Custom Technical Architecture or Private Briefs?"
               subtitle="Our principal engineers conduct bespoke technical feasibility reviews, data privacy assessments, and system design sessions for enterprise teams."
               primaryCta={{
-                label: "Book Technical Consultation",
+                label: "Book Consultation",
                 href: "/book-consultation",
               }}
               secondaryCta={{

@@ -225,7 +225,7 @@ export default function DiscoveryPage() {
                   className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
                 >
                   <Calendar className="w-4 h-4 text-[var(--lit-blue,#1565C0)]" />
-                  <span>Schedule Strategy Call</span>
+                  <span>Book Consultation</span>
                 </Link>
               </div>
             </motion.div>
@@ -410,7 +410,7 @@ export default function DiscoveryPage() {
         title="Ready to Build Your Engineering Advantage?"
         subtitle="Schedule a technical architecture review with our engineering leads or request a working prototype before payment."
         primaryCta={{
-          label: "Schedule Strategy Call",
+          label: "Book Consultation",
           href: "/book-consultation",
         }}
         secondaryCta={{

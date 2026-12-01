@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Digital Agreement Browser Print / Save-as-PDF Stylesheet
+   Allows signers to save a crisp offline copy via Ctrl/Cmd+P without static PDFs.
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .digital-agreement-sheet {
+    background: #ffffff !important;
+    border: 1px solid #dfe7ef !important;
+    box-shadow: none !important;
+  }
+
+  .agreement-clause-card,
+  .agreement-audit-certificate {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

@@ -146,7 +146,7 @@ export default function AiAssistantPage() {
                 href="/free-demo"
                 className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest text-[var(--lit-navy,#0B2545)] border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] transition-all shadow-xs"
               >
-                <span>Request Scoped Build</span>
+                <span>Request Free Demo</span>
               </Link>
             </div>
 
@@ -366,7 +366,7 @@ export default function AiAssistantPage() {
                 href="/free-demo"
                 className="px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest text-white bg-[var(--lit-teal,#1FA9A2)] hover:bg-[#188a84] transition-all shadow-sm"
               >
-                Start Free Demo
+                Request Free Demo
               </Link>
               <a
                 href={`https://wa.me/${COMPANY.whatsappNumber}?text=${encodeURIComponent(
@@ -387,11 +387,11 @@ export default function AiAssistantPage() {
             title="Evaluate on Your Organization's Documents"
             subtitle="Send us 10 real questions and your source PDF or URL. If our prototype answers all 10 accurately without hallucinating, we scope the deployment."
             primaryCta={{
-              label: "Request Free Prototype",
+              label: "Request Free Demo",
               href: "/free-demo",
             }}
             secondaryCta={{
-              label: "Explore Systems Architecture",
+              label: "Architecture",
               href: "/architecture",
             }}
           />

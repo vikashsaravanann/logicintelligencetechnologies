@@ -7,12 +7,12 @@ from reportlab.lib.utils import ImageReader
 reg_fonts()
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO = ImageReader(os.path.join(HERE, "assets", "lit_logo_circle.png"))
-TEAL = HexColor("#1FA9A2")
-MIST = HexColor("#EEF1F7")
-RED  = HexColor("#B4443A")
-GREEN = HexColor("#2E8B57")
+TEAL = HexColor("#000000")
+MIST = HexColor("#F5F5F5")
+RED  = HexColor("#000000")
+GREEN = HexColor("#000000")
 COMPANY = "LOGIC INTELLIGENCE TECHNOLOGIES"
-LEGAL_NAME = "Logic Intelligence Technologies Pvt. Ltd."
+LEGAL_NAME = "Logic Intelligence Technologies"
 
 BODY_TOP = 728
 BODY_BOT = 70

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { submitMaintenanceUtr } from '@/lib/subscriptions/service';
+import { reconcilePayments } from '@/lib/payments/reconciler';
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,6 +21,14 @@ export async function POST(req: NextRequest) {
       declaredPayeeName,
       paymentProofUrl,
     });
+
+    if (process.env.NODE_ENV !== 'test') {
+      try {
+        await reconcilePayments();
+      } catch (reconcileErr) {
+        console.warn('[subscriptions/submit-utr] non-blocking reconcile error:', reconcileErr);
+      }
+    }
 
     const safeOrder = updatedOrder ? {
       id: updatedOrder.id,

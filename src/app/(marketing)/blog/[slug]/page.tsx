@@ -222,11 +222,11 @@ export default async function BlogPostPage({
             title="Need Architecture Advice for Your Next Build?"
             subtitle="Book a 30-minute discovery call to evaluate tech stack options, cost estimates, and risk analysis."
             primaryCta={{
-              label: "Schedule Architecture Review",
+              label: "Book Consultation",
               href: "/book-consultation",
             }}
             secondaryCta={{
-              label: "Explore Resources Library",
+              label: "Resources",
               href: "/resources",
             }}
           />

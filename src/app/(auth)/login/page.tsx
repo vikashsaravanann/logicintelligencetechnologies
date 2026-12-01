@@ -358,7 +358,7 @@ export default function LoginPage() {
             <div className="mt-8 pt-6 border-t border-white/10 text-[11px] text-zinc-400 flex items-center justify-between">
               <span>Encrypted SSL • DPDPA / GDPR</span>
               <Link href="/security" className="text-cyan-300 hover:underline">
-                Security Charter
+                Security
               </Link>
             </div>
           </aside>

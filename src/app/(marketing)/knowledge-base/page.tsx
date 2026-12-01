@@ -275,11 +275,11 @@ export default function KnowledgeBasePage() {
             title="Need Direct Architectural Guidance for Your System?"
             subtitle="Our principal engineers conduct technical evaluations on latency reduction, model orchestration, and zero-persistence architectures."
             primaryCta={{
-              label: "Book Architecture Review",
+              label: "Book Consultation",
               href: "/book-consultation",
             }}
             secondaryCta={{
-              label: "Explore API Docs",
+              label: "API Docs",
               href: "/docs/api",
             }}
           />

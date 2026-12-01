@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ClipboardList, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { submitOnboardingForm } from "../actions/portal";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 
 export function OnboardingTab({ onboarding }: { onboarding: any[] }) {
   const [isLoading, setIsLoading] = useState(false);

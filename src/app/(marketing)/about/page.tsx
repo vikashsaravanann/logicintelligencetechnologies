@@ -234,7 +234,7 @@ export default function AboutPage() {
                   href="/about/founder"
                   className="lit-btn lit-btn-primary lit-btn-md inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-normal px-3 text-center leading-snug sm:w-auto sm:px-5"
                 >
-                  <span>View Full Executive Biography &amp; Credentials</span>
+                  <span>Founder Profile</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

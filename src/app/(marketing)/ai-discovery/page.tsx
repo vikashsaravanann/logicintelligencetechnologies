@@ -241,7 +241,7 @@ export default function AIDiscoveryPage() {
               href="/book-consultation"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm"
             >
-              <span>Schedule Architecture Review</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
@@ -259,7 +259,7 @@ export default function AIDiscoveryPage() {
         title="Deploy Autonomous Enterprise AI with Confidence"
         subtitle="Speak directly with our solutions architects to design a bespoke AI implementation plan for your data stack."
         primaryCta={{
-          label: "Schedule Architecture Call",
+          label: "Book Consultation",
           href: "/book-consultation",
         }}
         secondaryCta={{

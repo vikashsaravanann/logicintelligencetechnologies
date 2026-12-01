@@ -218,7 +218,7 @@ describe("Payment Client Portal - Unit Tests", () => {
 
       assert.ok(uri.startsWith("upi://pay?"));
       const parsed = new URL(uri);
-      assert.equal(parsed.searchParams.get("pa"), "9342877474@ptyes");
+      assert.equal(parsed.searchParams.get("pa"), "9342877474@ptaxis");
       assert.equal(parsed.searchParams.get("pn"), "S VIKASH");
       assert.equal(parsed.searchParams.get("am"), "59000.00");
       assert.equal(parsed.searchParams.get("cu"), "INR");
@@ -237,7 +237,7 @@ describe("Payment Client Portal - Unit Tests", () => {
 
       assert.ok(uri.startsWith("upi://pay?"));
       const parsed = new URL(uri);
-      assert.equal(parsed.searchParams.get("pa"), "9342877474@ptyes");
+      assert.equal(parsed.searchParams.get("pa"), "9342877474@ptaxis");
       assert.equal(parsed.searchParams.get("pn"), "S VIKASH");
       assert.equal(parsed.searchParams.get("am"), "59000.00");
       assert.equal(parsed.searchParams.get("cu"), "INR");
@@ -247,7 +247,7 @@ describe("Payment Client Portal - Unit Tests", () => {
 
     it("encodes special characters and spaces safely in transaction notes", () => {
       const uri = buildUpiUriFromParams({
-        pa: "9342877474@ptyes",
+        pa: "9342877474@ptaxis",
         pn: "S VIKASH",
         am: 1500.5,
         tr: "LIT-REF-001",
@@ -262,7 +262,7 @@ describe("Payment Client Portal - Unit Tests", () => {
 
   describe("Mobile Deep-Link Intent Generation", () => {
     it("generates 5 intent schemes for valid UPI URI", () => {
-      const upiUri = "upi://pay?pa=9342877474@ptyes&pn=S%20VIKASH&am=59000.00&cu=INR&tr=LIT-TEST";
+      const upiUri = "upi://pay?pa=9342877474@ptaxis&pn=S%20VIKASH&am=59000.00&cu=INR&tr=LIT-TEST";
       const links = getMobileIntentLinks(upiUri);
 
       assert.equal(links.length, 5);
@@ -273,10 +273,10 @@ describe("Payment Client Portal - Unit Tests", () => {
       const bhim = links.find((l) => l.appId === "bhim");
       const generic = links.find((l) => l.appId === "generic");
 
-      assert.ok(gpay?.url.startsWith("gpay://upi/pay?pa=9342877474@ptyes"));
-      assert.ok(phonepe?.url.startsWith("phonepe://upi/pay?pa=9342877474@ptyes"));
-      assert.ok(paytm?.url.startsWith("paytmmp://pay?pa=9342877474@ptyes"));
-      assert.ok(bhim?.url.startsWith("bhim://pay?pa=9342877474@ptyes"));
+      assert.ok(gpay?.url.startsWith("gpay://upi/pay?pa=9342877474@ptaxis"));
+      assert.ok(phonepe?.url.startsWith("phonepe://upi/pay?pa=9342877474@ptaxis"));
+      assert.ok(paytm?.url.startsWith("paytmmp://pay?pa=9342877474@ptaxis"));
+      assert.ok(bhim?.url.startsWith("bhim://pay?pa=9342877474@ptaxis"));
       assert.equal(generic?.url, upiUri);
     });
 
@@ -302,11 +302,11 @@ describe("Payment Client Portal - Unit Tests", () => {
 
     it("maintains verified beneficiary transparency constants", () => {
       assert.equal(LIT_PAYEE_CONFIG.accountHolder, "S VIKASH");
-      assert.equal(LIT_PAYEE_CONFIG.upiId, "9342877474@ptyes");
+      assert.equal(LIT_PAYEE_CONFIG.upiId, "9342877474@ptaxis");
       assert.equal(LIT_PAYEE_CONFIG.brandName, "Logic Intelligence Technologies");
 
       assert.equal(DEFAULT_BENEFICIARY_PROFILE.account_holder_name, "S VIKASH");
-      assert.equal(DEFAULT_BENEFICIARY_PROFILE.upi_id, "9342877474@ptyes");
+      assert.equal(DEFAULT_BENEFICIARY_PROFILE.upi_id, "9342877474@ptaxis");
     });
   });
 });

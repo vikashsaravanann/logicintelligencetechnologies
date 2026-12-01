@@ -131,65 +131,49 @@ const MASTER_PDF_REGISTRY = [
     id: 'LIT-00',
     title: '50-Point Enterprise Deployment Checklist',
     stage: 'Stage 01 (Dedicated Intake)',
-    file: '/assets/docs/LIT_50_Point_Enterprise_Deployment_Checklist.pdf',
-    size: '684 KB',
-    hash: '9a8d29b0f4c3...enterprise',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-01',
     title: 'Statement of Work & Master Service Agreement',
-    stage: 'Stage 04 (Merged with Proposal)',
-    file: '/assets/docs/masters/LIT-01-SOW-Service-Agreement.pdf',
-    size: '606 KB',
-    hash: 'a1b2c3d4e5f6...sow',
+    stage: 'Stage 04 (Digital Execution)',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-02',
     title: 'Proposal & Commercial Quotation',
-    stage: 'Stage 03 (Merged Quotation)',
-    file: '/assets/docs/masters/LIT-02-Proposal-Commercial-Quotation.pdf',
-    size: '614 KB',
-    hash: 'c4d5e6f7a8b9...prop',
+    stage: 'Stage 03 (Digital Proposal)',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-03',
     title: 'Client Technical Onboarding Guide',
-    stage: 'Stage 07 (Dedicated Credentials)',
-    file: '/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf',
-    size: '584 KB',
-    hash: 'b2c3d4e5f6a7...onb',
+    stage: 'Stage 07 (Credentials Charter)',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-04',
     title: 'Technical & Architecture Specification',
-    stage: 'Stage 05 (Architecture)',
-    file: '/assets/docs/masters/LIT-04-Technical-Specification.pdf',
-    size: '602 KB',
-    hash: 'c3d4e5f6a7b8...tech',
+    stage: 'Stage 05 (Digital Blueprint)',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-05',
-    title: 'Project Milestone Acceptance Certificate',
-    stage: 'Stage 10 (Sign-off)',
-    file: '/assets/docs/masters/LIT-05-Milestone-Acceptance-Certificate.pdf',
-    size: '575 KB',
-    hash: 'e5f6a7b8c9d0...acc',
+    title: 'Project Delivery & Acceptance Certificate',
+    stage: 'Stage 10 (Digital Sign-off)',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-06',
-    title: 'Tax Invoice & Official Payment Receipt',
-    stage: 'Stage 06 & 11 (Dedicated Invoicing)',
-    file: '/assets/docs/masters/LIT-06-Payment-Invoice-Receipt.pdf',
-    size: '612 KB',
-    hash: 'f6a7b8c9d0e1...inv',
+    title: 'Change Request & Additional Work Order',
+    stage: 'Stage 08 (Controlled Addendum)',
+    format: 'Interactive Digital',
   },
   {
     id: 'LIT-07',
     title: 'Maintenance & Service Level Agreement',
     stage: 'Stage 13 (SLA Support)',
-    file: '/assets/docs/masters/LIT-07-Maintenance-Support-Agreement.pdf',
-    size: '589 KB',
-    hash: 'd4e5f6a7b8c9...sup',
+    format: 'Interactive Digital',
   },
 ];
 
@@ -1092,10 +1076,10 @@ export default function EngagementHubClient({
           <div>
             <h2 className="text-lg font-bold font-poppins text-[#0B2545] tracking-tight flex items-center gap-2">
               <FileText className="w-4 h-4 text-[#1565C0]" />
-              Master Enterprise PDF Document Templates
+              Interactive Digital Agreement Registry
             </h2>
             <p className="text-xs text-[#52677C]">
-              Authoritative legal templates, technical guides, and official 50-point checklist PDF.
+              100% digital interactive contracts, technical specifications, and tamper-evident SHA-256 execution inside each engagement stage.
             </p>
           </div>
           <span className="text-[10px] font-mono text-slate-500">
@@ -1107,14 +1091,14 @@ export default function EngagementHubClient({
           {MASTER_PDF_REGISTRY.map((doc) => (
             <div
               key={doc.id}
-              className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-[#1565C0]/40 transition-all flex flex-col justify-between"
+              className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#1565C0]/40 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white border border-slate-200 text-[#0B2545]">
                     {doc.id}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-500">{doc.size}</span>
+                  <span className="text-[10px] font-mono text-emerald-700 font-semibold">{doc.format}</span>
                 </div>
                 <h4 className="text-xs font-bold text-[#0B2545] line-clamp-2 mb-1">
                   {doc.title}
@@ -1124,15 +1108,10 @@ export default function EngagementHubClient({
                 </span>
               </div>
 
-              <a
-                href={doc.file}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-between w-full pt-2 border-t border-slate-200 text-[11px] font-semibold text-[#1565C0] hover:underline"
-              >
-                <span>Download Master</span>
-                <Download className="w-3.5 h-3.5" />
-              </a>
+              <div className="inline-flex items-center justify-between w-full pt-2 border-t border-slate-200 text-[11px] font-semibold text-[#121826]">
+                <span>Opened per engagement stage</span>
+                <FileText className="w-3.5 h-3.5 text-slate-500" />
+              </div>
             </div>
           ))}
         </div>
@@ -1163,7 +1142,7 @@ export default function EngagementHubClient({
           </span>
           <span>·</span>
           <span>
-            UPI: <strong>9342877474@ptyes</strong>
+            UPI: <strong>9342877474@ptaxis</strong>
           </span>
         </div>
       </div>

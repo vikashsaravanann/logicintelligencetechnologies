@@ -5,6 +5,10 @@ import { AdminBackLink } from "../components/AdminBackLink";
 import PaymentVerificationClient, {
   type PaymentRequestListItem,
 } from "./payment-verification-client";
+import {
+  ReconciliationHealthPanel,
+  type ReconciliationHealthSnapshot,
+} from "@/components/admin/payments/reconciliation-health-panel";
 import { ShieldCheck, IndianRupee, Clock, CheckCircle2 } from "lucide-react";
 import { formatINR } from "@/lib/format/datetime";
 import { calculateEngagementFinancials } from "@/lib/engagements/financials";
@@ -190,7 +194,7 @@ export default async function AdminPaymentsPage() {
         {
           id: `att-${st.id}`,
           utr: utr,
-          payer_upi_id: snap.beneficiaryVpa || "9342877474@ptyes",
+          payer_upi_id: snap.beneficiaryVpa || "9342877474@ptaxis",
           payer_bank_name: remitterBank,
           reported_amount_paise: Math.round(milestoneAmount * 100),
           payment_proof_storage_path: snap.proofUrl || null,
@@ -212,7 +216,7 @@ export default async function AdminPaymentsPage() {
             bank_credit_amount_paise: Math.round(milestoneAmount * 100),
             credited_at:
               st.approved_at || st.updated_at || new Date().toISOString(),
-            receiving_bank_account: "YES BANK / PTYES",
+            receiving_bank_account: "AXIS BANK / PTAXIS",
             reconciliation_notes:
               snap.notes || "Verified by Super Admin in primary bank ledger",
           }
@@ -434,6 +438,43 @@ export default async function AdminPaymentsPage() {
     .filter((r) => r.status === "approved")
     .reduce((sum, r) => sum + r.total_payable_paise, 0);
 
+  // Query 24/7 iCloud IMAP worker state & bank evidence counts safely
+  const healthSnapshot: ReconciliationHealthSnapshot = {
+    pendingOrders: initialRequests.filter((r) => r.status === "ready_to_pay" || r.status === "awaiting_billing_details").length,
+    processingOrders: totalUnderReview,
+    reconciledOrders: totalApproved,
+    authenticatedEvidence: 0,
+    unmatchedEvidence: 0,
+    ambiguousEvidence: 0,
+    recentFailures: [],
+    workerStatus: "idle",
+  };
+  try {
+    const [{ data: workerState }, { data: evRows }] = await Promise.all([
+      supabaseAdmin
+        .from("payment_worker_state")
+        .select("last_sync_status, last_sync_completed_at, last_error")
+        .eq("id", "primary")
+        .maybeSingle(),
+      supabaseAdmin
+        .from("payment_evidence")
+        .select("auth_status, reconciliation_state")
+        .limit(500),
+    ]);
+    if (workerState) {
+      healthSnapshot.workerStatus = workerState.last_sync_status || "idle";
+      healthSnapshot.lastSyncCompletedAt = workerState.last_sync_completed_at || undefined;
+      healthSnapshot.lastError = workerState.last_error || undefined;
+    }
+    if (Array.isArray(evRows)) {
+      healthSnapshot.authenticatedEvidence = evRows.filter((e) => e.auth_status === "authenticated").length;
+      healthSnapshot.unmatchedEvidence = evRows.filter((e) => e.reconciliation_state === "unmatched").length;
+      healthSnapshot.ambiguousEvidence = evRows.filter((e) => e.reconciliation_state === "ambiguous").length;
+    }
+  } catch {
+    // Worker tables optional until migration runs
+  }
+
   return (
     <div className="space-y-6">
       <AdminBackLink />
@@ -491,6 +532,9 @@ export default async function AdminPaymentsPage() {
           </div>
         </div>
       </div>
+
+      {/* 24/7 iCloud IMAP & Axis Bank DKIM Watcher Health */}
+      <ReconciliationHealthPanel initial={healthSnapshot} />
 
       {/* Client Interactive Table & Modal */}
       <PaymentVerificationClient initialRequests={initialRequests} />

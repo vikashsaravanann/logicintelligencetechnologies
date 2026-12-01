@@ -355,11 +355,11 @@ describe("Tier 1: Feature Coverage — Maintenance Billing & Payments (BILL01–
   it("BILL01: NPCI UPI URI generation formats compliant URL with 2-decimal rupee amounts", () => {
     const generateUpiUri = (paise: number, orderRef: string) => {
       const rupees = (paise / 100).toFixed(2);
-      return `upi://pay?pa=9342877474%40ptyes&pn=S+VIKASH&am=${rupees}&cu=INR&tr=${orderRef}&tn=Maintenance+Payment`;
+      return `upi://pay?pa=9342877474%40ptaxis&pn=S+VIKASH&am=${rupees}&cu=INR&tr=${orderRef}&tn=Maintenance+Payment`;
     };
 
     const upiUri = generateUpiUri(117882, "LIT-MNT-2026-TEST");
-    assert.ok(upiUri.includes("pa=9342877474%40ptyes"));
+    assert.ok(upiUri.includes("pa=9342877474%40ptaxis"));
     assert.ok(upiUri.includes("pn=S+VIKASH"));
     assert.ok(upiUri.includes("am=1178.82"));
     assert.ok(upiUri.includes("cu=INR"));
@@ -662,13 +662,32 @@ describe("Tier 1: Feature Coverage — Operations & QA (OPS01–OPS02, QA01–QA
   });
 });
 
+const CONSOLIDATED_REDIRECT_ROUTES = new Set([
+  "/privacy-policy",
+  "/terms-of-service",
+  "/admin/checklists",
+  "/admin/checklists/[id]",
+  "/client/profile",
+  "/onboarding/[token]",
+]);
+
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {
-  it("Inventory contains all 193 routes from MASTER_ROUTE_COVERAGE.csv and all files exist", () => {
+  it("Inventory contains all 193 routes from MASTER_ROUTE_COVERAGE.csv and all files exist (or are 308-redirected)", () => {
     assert.ok(parsedRoutes.length >= 193, `Expected >= 193 routes, found ${parsedRoutes.length}`);
+    const nextConfigText = fs.readFileSync(repoPath("next.config.ts"), "utf8");
 
     for (const r of parsedRoutes) {
       assert.ok(r.route, "Route path must be defined");
       assert.ok(r.file, `File path must be defined for route ${r.route}`);
+      if (CONSOLIDATED_REDIRECT_ROUTES.has(r.route)) {
+        const sourcePattern = r.route.replace("[id]", ":id").replace("[token]", ":token");
+        assert.ok(
+          nextConfigText.includes(`source: '${sourcePattern}'`) ||
+            nextConfigText.includes(`source: "${sourcePattern}"`),
+          `Consolidated route ${r.route} must have a permanent redirect in next.config.ts`
+        );
+        continue;
+      }
       const fullPath = repoPath(r.file);
       assert.ok(fs.existsSync(fullPath), `Route file must exist: ${r.file}`);
     }

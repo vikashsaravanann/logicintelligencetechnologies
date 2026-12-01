@@ -111,7 +111,6 @@ export const dynamic = "force-dynamic";
 export default function AiChatPage() {
   const router = useRouter();
   const [landed, setLanded] = useState(true);
-  const [comingSoonNote, setComingSoonNote] = useState(false);
   const [landMenu, setLandMenu] = useState(false);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -558,7 +557,7 @@ export default function AiChatPage() {
           </nav>
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
-            <Link href="/contact" className="hidden md:inline-flex rounded-full bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 px-4 py-2 text-xs font-semibold tracking-wider uppercase text-white shadow-xs transition-colors">CONTACT US</Link>
+            <Link href="/contact" className="hidden md:inline-flex rounded-full bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 px-4 py-2 text-xs font-semibold tracking-wider uppercase text-white shadow-xs transition-colors">Contact Us</Link>
             <button type="button" onClick={() => setLandMenu((v) => !v)} className="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] shadow-xs" aria-expanded={landMenu} aria-label={landMenu ? "Close menu" : "Open menu"}>
               {landMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -593,30 +592,13 @@ export default function AiChatPage() {
             >
               Enter Workspace
             </button>
-            <button
-              type="button"
-              onClick={() => setComingSoonNote(true)}
-              aria-label="Coming Soon - AI Workspace not yet publicly available"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] px-6 py-3.5 text-sm font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] shadow-xs transition-colors"
-            >
-              Coming Soon
-            </button>
             <Link
               href="/ai-assistant"
               className="inline-flex items-center justify-center rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] px-6 py-3.5 text-sm font-semibold text-center text-[var(--lit-navy,#0B2545)] shadow-xs transition-colors"
             >
-              Learn More
+              Document AI
             </Link>
           </div>
-          {comingSoonNote ? (
-            <p
-              role="status"
-              className="mt-6 max-w-md mx-auto text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-md p-4"
-            >
-              <span className="block text-[var(--lit-navy,#0B2545)] font-semibold mb-1">AI Workspace</span>
-              Coming soon - we are preparing the next generation of the Logic Intelligence Technologies AI experience.
-            </p>
-          ) : null}
         </main>
 
         <div className="relative z-10 w-full overflow-hidden border-t border-[var(--lit-border-light,#DFE7EF)] bg-white/70 py-3 backdrop-blur-xs">
@@ -851,7 +833,7 @@ export default function AiChatPage() {
               {showDemo && (
                 <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 px-3.5 py-2 text-xs text-[var(--lit-navy,#0B2545)]">
                   <span>Ready for a scoped demo? We do not invent prices on a call.</span>
-                  <Link href="/free-demo" className="shrink-0 rounded-full bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 px-3 py-1.5 font-bold text-white uppercase tracking-wider text-[10px] shadow-xs transition-colors">Book demo</Link>
+                  <Link href="/free-demo" className="shrink-0 rounded-full bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 px-3 py-1.5 font-bold text-white uppercase tracking-wider text-[10px] shadow-xs transition-colors">Request Free Demo</Link>
                 </div>
               )}
               {attachError && <p className="mb-2 text-[11px] text-red-500 font-medium">{attachError}</p>}

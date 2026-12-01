@@ -11,6 +11,18 @@
     {
       "path": "/api/cron/trial-expiration",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/cron/automation-retry",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/outreach-followups",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/internal/payments/reconcile",
+      "schedule": "0 6 * * *"
     }
   ]
 }

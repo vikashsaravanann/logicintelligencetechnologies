@@ -193,7 +193,7 @@ export default function PressPage() {
                 href="/about/founder"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-slate-300 text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
               >
-                <span>Executive Bio</span>
+                <span>Founder Profile</span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
               </Link>
             </div>
@@ -441,7 +441,7 @@ export default function PressPage() {
             title="Connect with Our Corporate Team"
             subtitle="Explore the products we engineer or schedule an executive consultation with our leadership desk."
             primaryCta={{ label: "Contact Us", href: "/contact" }}
-            secondaryCta={{ label: "Explore Products", href: "/products" }}
+            secondaryCta={{ label: "Products", href: "/products" }}
           />
         </div>
       </main>

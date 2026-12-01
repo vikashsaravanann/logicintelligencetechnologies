@@ -133,7 +133,7 @@ export default function PaymentVerificationClient({ initialRequests }: Props) {
   // Verification modal form state
   const [bankCreditRef, setBankCreditRef] = useState("");
   const [verifiedAmountINR, setVerifiedAmountINR] = useState<number>(0);
-  const [receivingBank, setReceivingBank] = useState("YES BANK / PTYES");
+  const [receivingBank, setReceivingBank] = useState("AXIS BANK / PTAXIS");
   const [reconciliationNotes, setReconciliationNotes] = useState("");
   const [isApproving, setIsApproving] = useState(false);
   const [approveResult, setApproveResult] = useState<ApprovePaymentResult | null>(null);
@@ -184,7 +184,7 @@ export default function PaymentVerificationClient({ initialRequests }: Props) {
     setSelectedRequest(req);
     setBankCreditRef("");
     setVerifiedAmountINR(req.total_payable_paise / 100);
-    setReceivingBank("YES BANK / PTYES");
+    setReceivingBank("AXIS BANK / PTAXIS");
     setReconciliationNotes("");
     setApproveResult(null);
     setErrorMessage(null);
@@ -870,7 +870,7 @@ export default function PaymentVerificationClient({ initialRequests }: Props) {
                         required
                       />
                       <span className="text-[11px] text-slate-500 mt-1 block">
-                        Must match the transaction reference on official YES BANK net banking statement.
+                        Must match the transaction reference on official Axis Bank net banking statement.
                       </span>
                     </div>
 

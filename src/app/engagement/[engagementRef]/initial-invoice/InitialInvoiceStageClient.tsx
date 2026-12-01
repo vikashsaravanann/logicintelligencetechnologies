@@ -100,12 +100,12 @@ export default function InitialInvoiceStageClient({
     sgst: `${formatInr(depositSgst)} (9%)`,
     totalPayable: financials.depositFormatted,
     totalNumeric: financials.depositNumeric,
-    beneficiaryVpa: '9342877474@ptyes',
+    beneficiaryVpa: '9342877474@ptaxis',
     beneficiaryName: 'S VIKASH',
     msmeRegistration: 'UDYAM-TN-03-0345274',
     brandName: 'Logic Intelligence Technologies',
-    bankName: 'YES BANK / PTYES',
-    upiDeepLink: upiDeepLink || `upi://pay?pa=9342877474@ptyes&pn=S%20VIKASH&am=${financials.depositNumeric}&cu=INR&tr=${transactionRef}&tn=Initial%20Deposit%2050`,
+    bankName: 'AXIS BANK / PTAXIS',
+    upiDeepLink: upiDeepLink || `upi://pay?pa=9342877474@ptaxis&pn=S%20VIKASH&am=${financials.depositNumeric}&cu=INR&tr=${transactionRef}&tn=Initial%20Deposit%2050`,
   };
 
   const handleCopy = (text: string, fieldKey: string) => {
@@ -220,7 +220,7 @@ export default function InitialInvoiceStageClient({
             Direct UPI &amp; Bank Transfer Clearing · Zero Gateway Deductions · Super Admin Real-Time Reconciliation
           </span>
           <p className="mt-1 text-slate-600 leading-relaxed text-xs">
-            All enterprise settlements are executed via direct bank-grade UPI, IMPS, NEFT, or RTGS transfer directly to our verified accounts (Axis Bank Current A/C: <strong className="font-mono text-slate-900">926010028731995</strong> · IFSC: <strong className="font-mono text-slate-900">UTIB0006356</strong> / YES Bank UPI: <strong className="font-mono text-slate-900">9342877474@ptyes</strong>). No third-party payment gateway or aggregator holds custody of client project funds. Upon bank ledger reconciliation, your GST Rule 46 compliant Advance Tax Invoice and digitally signed Payment Receipt are issued immediately.
+            All enterprise settlements are executed via direct bank-grade UPI, IMPS, NEFT, or RTGS transfer directly to our verified accounts (Axis Bank Current A/C: <strong className="font-mono text-slate-900">926010028731995</strong> · IFSC: <strong className="font-mono text-slate-900">UTIB0006356</strong> / Axis Bank UPI: <strong className="font-mono text-slate-900">9342877474@ptaxis</strong>). No third-party payment gateway or aggregator holds custody of client project funds. Upon bank ledger reconciliation, your GST Rule 46 compliant Advance Tax Invoice and digitally signed Payment Receipt are issued immediately.
           </p>
         </div>
       </div>
@@ -522,7 +522,7 @@ export default function InitialInvoiceStageClient({
                         Initial 50% Deposit Cleared
                       </h4>
                       <span className="text-xs text-emerald-700 font-medium">
-                        Verified in LIT Reserve Ledger · YES BANK Primary Settlement
+                        Verified in LIT Reserve Ledger · Axis Bank Primary Settlement
                       </span>
                     </div>
                   </div>

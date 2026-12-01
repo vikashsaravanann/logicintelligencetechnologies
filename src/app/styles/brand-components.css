@@ -31,15 +31,15 @@
   }
   .lit-skip:focus { top: 1rem; }
 
-  /* Surfaces */
+  /* Surfaces — Pure White Luminous Card */
   .lit-card {
-    background: linear-gradient(180deg, rgba(19, 33, 71, 0.72), rgba(13, 27, 62, 0.72));
-    border: 1px solid var(--lit-border);
-    border-radius: var(--lit-radius-card);
-    box-shadow: var(--lit-shadow-card);
+    background: #FFFFFF;
+    border: 1px solid #DFE7EF;
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 28px rgba(18, 24, 38, 0.05);
     transition: border-color 0.25s var(--lit-ease), transform 0.25s var(--lit-ease), background-color 0.25s;
   }
-  .lit-card:hover { border-color: var(--lit-border-strong); }
+  .lit-card:hover { border-color: #CBD5E1; }
   .lit-card-interactive:hover { transform: translateY(-2px); }
 
   /* Buttons */

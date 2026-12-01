@@ -107,14 +107,14 @@ export default async function ServiceDetailPage({ params }: Props) {
               href="/book-consultation"
               className="px-6 sm:px-8 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#133966] transition-all flex items-center gap-2 group shadow-xs"
             >
-              <span>Schedule Architecture Review</span>
+              <span>Book Consultation</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2] transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
               href="/free-demo"
               className="px-6 sm:px-7 py-3.5 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-sm hover:bg-[#F7F9FC] transition-all shadow-2xs"
             >
-              Request Free Working Demo
+              Request Free Demo
             </Link>
           </div>
         </div>
@@ -255,7 +255,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         <CTASection
           title="Ready to Build Your System?"
           subtitle="Connect directly with our engineering team in Coimbatore for an architectural roadmap and working prototype."
-          primaryCta={{ label: "Schedule Architecture Review", href: "/book-consultation" }}
+          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
           secondaryCta={{ label: "Request Free Demo", href: "/free-demo" }}
         />
       </div>

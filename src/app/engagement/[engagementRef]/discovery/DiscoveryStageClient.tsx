@@ -523,7 +523,8 @@ export default function DiscoveryStageClient({
                 <input
                   type="checkbox"
                   checked={cap.selected}
-                  onChange={() => {}}
+                  onChange={() => toggleCapability(cap.id)}
+                  onClick={(e) => e.stopPropagation()}
                   className="w-4 h-4 text-[#1565C0] rounded border-slate-300"
                 />
                 <span className="font-semibold">{cap.name}</span>

@@ -11,6 +11,7 @@ import { getVerifiedClientUser } from '@/lib/auth/client-auth';
 import { assertClientEngagementAccess } from '@/lib/auth/client-identity';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { hasCapability } from '@/config/roles';
+import { reconcilePayments } from '@/lib/payments/reconciler';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -282,6 +283,14 @@ export async function POST(
       actorRole: verifiedActorRole,
       actorId: verifiedActorId,
     });
+
+    if (result.success && action === 'report_payment_utr' && process.env.NODE_ENV !== 'test') {
+      try {
+        await reconcilePayments();
+      } catch (reconcileErr) {
+        console.warn('[API stages/report_payment_utr] non-blocking reconcile error:', reconcileErr);
+      }
+    }
 
     if (!result.success) {
       return NextResponse.json(

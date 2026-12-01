@@ -10,7 +10,7 @@ const MARGIN_L = 14.7;
 const MARGIN_R = 15;
 const CONTENT_W = PAGE_W - MARGIN_L - MARGIN_R;
 
-const NAVY = rgb(10 / 255, 36 / 255, 114 / 255);
+const NAVY = rgb(0, 0, 0);
 const TEXT = rgb(26 / 255, 26 / 255, 26 / 255);
 const BLACK = rgb(0, 0, 0);
 

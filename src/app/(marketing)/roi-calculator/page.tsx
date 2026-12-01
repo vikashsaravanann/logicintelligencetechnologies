@@ -90,10 +90,8 @@ export default function ROICalculatorPage() {
   const annualEngineeringGainUSD = monthlyTotalEngineeringGainUSD * 12;
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+    <div
+      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Navigation & Breadcrumb */}
@@ -675,7 +673,7 @@ export default function ROICalculatorPage() {
                 href="/book-consultation"
                 className="lit-btn lit-btn-primary w-full justify-center text-xs"
               >
-                <span>Validate With An Architect</span>
+                <span>Book Consultation</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Link>
               <Link
@@ -743,15 +741,15 @@ export default function ROICalculatorPage() {
           title="Ready to Model Your Organization's Exact Numbers?"
           subtitle="Book a 30-minute architecture session with our engineering directors. We will ingest your sample traffic data and present a comprehensive business case."
           primaryCta={{
-            label: "Schedule Architecture Session",
+            label: "Book Consultation",
             href: "/book-consultation",
           }}
           secondaryCta={{
-            label: "Explore Turnkey Packages",
+            label: "View Packages",
             href: "/packages",
           }}
         />
       </div>
-    </main>
+    </div>
   );
 }

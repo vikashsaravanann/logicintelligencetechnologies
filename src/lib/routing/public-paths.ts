@@ -34,7 +34,6 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/packages",
   "/press",
   "/privacy",
-  "/privacy-policy",
   "/products",
   "/proposal",
   "/refund-policy",
@@ -46,7 +45,6 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/status",
   "/support",
   "/terms",
-  "/terms-of-service",
   "/voice-shield",
   "/work",
 

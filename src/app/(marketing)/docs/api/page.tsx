@@ -119,11 +119,11 @@ export default function ApiDocsPage() {
             title="Ready to Integrate Enterprise AI Endpoints?"
             subtitle="Request production API credentials, sandbox credentials, and dedicated developer onboarding from our systems engineering team."
             primaryCta={{
-              label: "Request API Credentials",
+              label: "Contact Us",
               href: "/contact",
             }}
             secondaryCta={{
-              label: "Explore Architecture Blueprints",
+              label: "Architecture",
               href: "/architecture",
             }}
           />

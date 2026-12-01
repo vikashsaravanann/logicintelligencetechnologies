@@ -312,7 +312,7 @@ export default function ContactPage() {
                 href="/book-consultation"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-semibold text-xs uppercase tracking-wider transition-colors shadow-sm"
               >
-                <span>Book Live Consultation</span>
+                <span>Book Consultation</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -741,11 +741,11 @@ export default function ContactPage() {
         title="Ready to Transform Your Digital Infrastructure?"
         subtitle="Whether you need autonomous AI agents, enterprise healthcare architectures, or high-performance cloud platforms, our engineering directors are ready to co-design your roadmap."
         primaryCta={{
-          label: "Book Video Consultation",
+          label: "Book Consultation",
           href: "/book-consultation",
         }}
         secondaryCta={{
-          label: "Schedule Interactive Demo",
+          label: "Request Free Demo",
           href: "/free-demo",
         }}
       />

@@ -30,7 +30,7 @@ export const DEFAULT_COMPANY_CREDENTIALS: Readonly<Omit<CompanyCredentials, "id"
 
 export const DEFAULT_BENEFICIARY_PROFILE: Readonly<Omit<PaymentBeneficiaryProfile, "id" | "updated_at" | "created_at">> = {
   profile_label: "Founder Primary UPI",
-  upi_id: "9342877474@ptyes",
+  upi_id: "9342877474@ptaxis",
   account_holder_name: "S VIKASH",
   display_brand_name: "Logic Intelligence Technologies",
   is_active: true,

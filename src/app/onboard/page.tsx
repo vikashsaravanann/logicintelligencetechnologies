@@ -40,7 +40,7 @@ function InvalidNotice() {
           href="/contact"
           className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-sm hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all"
         >
-          <span>Contact Support</span>
+          <span>Contact Us</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link

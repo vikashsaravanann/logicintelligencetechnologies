@@ -30,7 +30,7 @@ export default function FreeDemoCTA() {
             </Link>
           </div>
           <Link className="mt-5 inline-flex text-sm font-medium text-[#39445a] underline decoration-[#9bd8f5] underline-offset-4 hover:text-[#171827]" href="/book-consultation">
-            Book a technical consultation
+            Book Consultation
           </Link>
         </div>
       </div>

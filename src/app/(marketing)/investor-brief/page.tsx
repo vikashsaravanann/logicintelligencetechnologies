@@ -169,14 +169,14 @@ export default function InvestorBriefPage() {
                 href="/book-consultation"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-md"
               >
-                <span>Schedule Executive Briefing</span>
+                <span>Book Consultation</span>
                 <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
               </Link>
               <Link
                 href="/architecture"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-slate-300 text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
               >
-                <span>Inspect Architecture</span>
+                <span>Architecture</span>
                 <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
               </Link>
             </div>
@@ -356,7 +356,7 @@ export default function InvestorBriefPage() {
                   href="/book-consultation"
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[#198f89] text-white font-semibold text-xs uppercase tracking-wider transition-colors shadow-sm"
                 >
-                  <span>Request Working Session</span>
+                  <span>Book Consultation</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -367,8 +367,8 @@ export default function InvestorBriefPage() {
           <CTASection
             title="Inspect the Live Platforms"
             subtitle="Explore the live deployments of LIT Healthcare, Logic Voice OS, and Voice Shield."
-            primaryCta={{ label: "View Products", href: "/products" }}
-            secondaryCta={{ label: "Technical Architecture", href: "/architecture" }}
+            primaryCta={{ label: "Products", href: "/products" }}
+            secondaryCta={{ label: "Architecture", href: "/architecture" }}
           />
         </div>
       </main>

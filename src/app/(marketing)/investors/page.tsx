@@ -328,7 +328,7 @@ export default function InvestorsPage() {
           <CTASection
             title="Explore our Enterprise Architecture"
             subtitle="Review our published system designs, security documentation, and leadership structure."
-            primaryCta={{ label: "View Architecture", href: "/architecture" }}
+            primaryCta={{ label: "Architecture", href: "/architecture" }}
             secondaryCta={{ label: "Read Investor Brief", href: "/investor-brief" }}
           />
         </div>
