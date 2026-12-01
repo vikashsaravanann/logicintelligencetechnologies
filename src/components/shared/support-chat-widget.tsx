@@ -33,8 +33,8 @@ type ChatMessage = {
 
 const STARTER_PROMPTS = [
   {
-    label: "🏥 LIT Healthcare Clinical OS",
-    prompt: "Tell me about LIT Healthcare and how the clinical telemetry platform works.",
+    label: "🏥 Health Care Clinical OS",
+    prompt: "Tell me about Health Care and how the clinical telemetry platform works.",
     icon: Building2,
   },
   {

@@ -76,7 +76,7 @@ export default function HealthcareAudience() {
             transition={{ duration: 0.45, delay: 0.1 }}
             className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed font-normal"
           >
-            LIT Healthcare supports a range of organization types, from individual clinics to large hospital groups,
+            Health Care supports a range of organization types, from individual clinics to large hospital groups,
             with subscription tiers matched to operational scale.
           </motion.p>
         </div>

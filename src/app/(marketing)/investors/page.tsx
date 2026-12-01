@@ -47,7 +47,7 @@ const OPERATING_POINTS = [
   },
   {
     title: "Live Production Platforms",
-    desc: "LIT Healthcare modular clinical platform, Logic Voice AI OS, Voice Shield acoustic defense firewall, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
+    desc: "Health Care modular clinical platform, Logic Voice AI OS, Voice Shield acoustic defense firewall, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
     icon: Cpu,
     color: "bg-[#E0F2F1] text-[#00796B] border-[#80CBC4]",
     tag: "Proprietary IP",
@@ -116,7 +116,7 @@ const DEFENSIVE_MOATS = [
   },
   {
     title: "Multi-Tenant EMR Governance",
-    desc: "LIT Healthcare partitions clinical record stores with cryptographic tenant isolation and immutable audit trails, meeting strict ABDM and HIPAA standards.",
+    desc: "Health Care partitions clinical record stores with cryptographic tenant isolation and immutable audit trails, meeting strict ABDM and HIPAA standards.",
   },
   {
     title: "Engineering-First Execution",
@@ -301,7 +301,7 @@ export default function InvestorsPage() {
                   href="/healthcare"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#45D9D2] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider hover:bg-[#45D9D2]/90 transition-all shadow-md"
                 >
-                  <span>LIT Healthcare</span>
+                  <span>Health Care</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link

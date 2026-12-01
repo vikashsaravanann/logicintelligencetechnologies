@@ -77,7 +77,7 @@ export default function HealthcareBenefits() {
           >
             Why Healthcare Organizations Choose{' '}
             <span className="text-[var(--lit-blue,#1565C0)]">
-              LIT Healthcare
+              Health Care
             </span>
           </motion.h2>
           <motion.p
@@ -87,7 +87,7 @@ export default function HealthcareBenefits() {
             transition={{ duration: 0.45, delay: 0.1 }}
             className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed font-normal"
           >
-            LIT Healthcare is designed to bring operational structure, access clarity, and workflow consistency
+            Health Care is designed to bring operational structure, access clarity, and workflow consistency
             to healthcare organizations of all sizes.
           </motion.p>
         </div>

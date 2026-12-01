@@ -29,7 +29,7 @@ import {
 export const metadata: Metadata = {
   title: "About Us | Logic Intelligence Technologies",
   description:
-    "Logic Intelligence Technologies is an AI technology company based in Coimbatore, Tamil Nadu, India, developing intelligent AI products and automation solutions including Logic Voice, LIT Healthcare, and Voice Shield.",
+    "Logic Intelligence Technologies is an AI technology company based in Coimbatore, Tamil Nadu, India, developing intelligent AI products and automation solutions including Logic Voice, Health Care, and Voice Shield.",
 };
 
 const values = [
@@ -224,7 +224,7 @@ export default function AboutPage() {
                   <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" />
                   <div className="min-w-0 [overflow-wrap:anywhere]">
                     <h4 className="break-words text-[11px] font-bold uppercase text-[var(--lit-ink)] font-mono sm:text-xs">Product Architect</h4>
-                    <p className="break-words text-xs text-[var(--lit-text-muted)]">Creator of Logic Voice &amp; LIT Healthcare</p>
+                    <p className="break-words text-xs text-[var(--lit-text-muted)]">Creator of Logic Voice &amp; Health Care</p>
                   </div>
                 </div>
               </div>

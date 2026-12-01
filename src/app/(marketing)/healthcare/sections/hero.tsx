@@ -17,7 +17,7 @@ const stats = [
 export default function HealthcareHero() {
   return (
     <section
-      aria-label="LIT Healthcare hero"
+      aria-label="Health Care hero"
       className="relative overflow-hidden pt-4 sm:pt-8 pb-12"
     >
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -32,7 +32,7 @@ export default function HealthcareHero() {
           >
             <Heart className="w-3.5 h-3.5 text-[#1FA9A2]" aria-hidden />
             <span className="text-xs font-mono font-semibold tracking-wider uppercase text-[#0E7A74]">
-              LIT Healthcare · A Logic Intelligence Technologies Product
+              Health Care · A Logic Intelligence Technologies Product
             </span>
           </motion.div>
 
@@ -125,7 +125,7 @@ export default function HealthcareHero() {
             transition={{ duration: 0.4, delay: 0.3 }}
             className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-xl text-center leading-relaxed font-normal"
           >
-            LIT Healthcare is currently in active pilot deployment across partner facilities. Features operate under strict role-based access. Contact {COMPANY.email} for institutional integration requirements.
+            Health Care is currently in active pilot deployment across partner facilities. Features operate under strict role-based access. Contact {COMPANY.email} for institutional integration requirements.
           </motion.p>
         </div>
       </div>

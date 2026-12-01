@@ -75,10 +75,10 @@ export const COMPANY = {
   },
   products: {
     healthcare: {
-      name: 'LIT Healthcare',
+      name: 'Health Care',
       tagline: 'Smart Hospital Management & Healthcare Intelligence',
       category: 'Healthcare Technology',
-      legalLine: 'LIT Healthcare — a product of Logic Intelligence Technologies',
+      legalLine: 'Health Care — a product of Logic Intelligence Technologies',
       path: '/healthcare',
       plansPath: '/healthcare/plans',
       websiteUrl: 'https://healthcare.logicintelligencetechnologies.in',

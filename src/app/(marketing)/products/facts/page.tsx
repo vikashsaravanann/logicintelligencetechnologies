@@ -18,7 +18,7 @@ import {
 export const metadata: Metadata = {
   title: "Authoritative Product Register & Fact Sheet | Logic Intelligence Technologies",
   description:
-    "Authoritative public technical and governance register for Logic Voice and LIT Healthcare — proprietary products developed by Logic Intelligence Technologies.",
+    "Authoritative public technical and governance register for Logic Voice and Health Care — proprietary products developed by Logic Intelligence Technologies.",
   alternates: {
     canonical: "/products/facts",
   },
@@ -65,7 +65,7 @@ export default function ProductFactsPage() {
             </span>
             <p>
               Both <strong className="text-[var(--lit-ink,#121826)] font-semibold">Logic Voice</strong> and{' '}
-              <strong className="text-[var(--lit-ink,#121826)] font-semibold">LIT Healthcare</strong> are proprietary software platforms wholly engineered and owned by{' '}
+              <strong className="text-[var(--lit-ink,#121826)] font-semibold">Health Care</strong> are proprietary software platforms wholly engineered and owned by{' '}
               <strong className="text-[var(--lit-ink,#121826)] font-semibold">Logic Intelligence Technologies</strong>. Neither platform constitutes an independent legal entity, subsidiary, or separate incorporated company.
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function ProductFactsPage() {
           </div>
         </section>
 
-        {/* Product 2: LIT Healthcare */}
+        {/* Product 2: Health Care */}
         <section className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-3xl p-6 sm:p-10 space-y-8 shadow-xs hover:shadow-md transition-shadow">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
             <div className="flex items-center gap-3.5">
@@ -168,7 +168,7 @@ export default function ProductFactsPage() {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-[var(--lit-navy,#0B2545)] tracking-tight">
-                  LIT Healthcare
+                  Health Care
                 </h2>
                 <p className="text-xs text-[#1565C0] font-mono font-semibold uppercase tracking-wider mt-0.5">
                   Smart Hospital Management &amp; Clinical Intelligence
@@ -232,7 +232,7 @@ export default function ProductFactsPage() {
               Clinical Governance &amp; Data Isolation
             </p>
             <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-              LIT Healthcare implements multi-organization row-level security (RLS) separating clinical databases strictly per facility. Clinical intelligence tools function strictly in assistive advisory modes under licensed medical staff oversight; autonomous clinical diagnosis is prohibited.
+              Health Care implements multi-organization row-level security (RLS) separating clinical databases strictly per facility. Clinical intelligence tools function strictly in assistive advisory modes under licensed medical staff oversight; autonomous clinical diagnosis is prohibited.
             </p>
           </div>
 
@@ -241,7 +241,7 @@ export default function ProductFactsPage() {
               href="/healthcare"
               className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#1565C0] hover:text-[#0E7A74] transition-colors"
             >
-              <span>Explore LIT Healthcare Workspaces &amp; Subscription Plans</span>
+              <span>Explore Health Care Workspaces &amp; Subscription Plans</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -254,7 +254,7 @@ export default function ProductFactsPage() {
               See Our Proprietary Platforms in Action
             </h2>
             <p className="text-[#52677C] text-sm sm:text-base leading-relaxed">
-              Explore Logic Voice and LIT Healthcare live, or schedule a technical walkthrough with our lead architects.
+              Explore Logic Voice and Health Care live, or schedule a technical walkthrough with our lead architects.
             </p>
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-2">
               <Link

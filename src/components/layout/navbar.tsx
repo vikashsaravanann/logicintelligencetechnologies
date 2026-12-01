@@ -27,7 +27,7 @@ const NavLink = ({
     <Link
       href={href}
       onClick={onClick}
-      className={`relative inline-flex items-center h-8 px-2 text-[10.5px] font-semibold tracking-[0.03em] whitespace-nowrap transition-colors rounded-md ${
+      className={`relative inline-flex items-center h-9 px-3 text-[12px] font-bold tracking-[0.06em] whitespace-nowrap transition-colors rounded-lg ${
         highlight
           ? isActive
             ? 'text-[var(--lit-blue)] font-bold bg-[var(--lit-light-blue)]'
@@ -128,12 +128,12 @@ export default function Navbar() {
                   className="w-full h-full object-cover rounded-full"
                 />
               </div>
-              <span className="text-[11px] font-bold text-[var(--lit-navy)] tracking-[0.10em] uppercase hidden min-[1536px]:inline group-hover:text-[var(--lit-blue)] transition-colors whitespace-nowrap">
+              <span className="text-[12px] font-bold text-[#121826] tracking-[0.08em] uppercase hidden 2xl:inline group-hover:text-[var(--lit-blue)] transition-colors whitespace-nowrap">
                 {COMPANY.displayName.toUpperCase()}
               </span>
             </Link>
 
-            <div className="hidden xl:flex items-center justify-center gap-0.5 min-w-0 shrink">
+            <div className="hidden xl:flex items-center justify-center gap-1.5 lg:gap-2 min-w-0 shrink">
               {PRIMARY_NAV.map((item) => (
                 <NavLink key={item.href} href={item.href} highlight={item.highlight}>
                   {item.label.toUpperCase()}
@@ -143,7 +143,7 @@ export default function Navbar() {
               <div ref={moreRef} className="relative shrink-0">
                 <button
                   type="button"
-                  className={`inline-flex items-center h-8 px-2 text-[10.5px] font-semibold tracking-[0.03em] rounded-md transition-colors ${
+                  className={`inline-flex items-center h-9 px-3 text-[12px] font-bold tracking-[0.06em] rounded-lg transition-colors cursor-pointer ${
                     moreOpen
                       ? "text-[var(--lit-blue)] bg-[var(--lit-cloud)]"
                       : "text-[var(--lit-text-secondary)] hover:text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)]"
@@ -216,7 +216,7 @@ export default function Navbar() {
               <AuthNavControl />
               <Link
                 href={PRIMARY_CTA.href}
-                className="hidden xl:inline-flex h-8 px-4 items-center rounded-full text-[10px] font-bold text-white uppercase tracking-[0.08em] bg-[#121826] hover:bg-slate-800 shadow-xs transition-all shrink-0"
+                className="hidden xl:inline-flex h-9 px-5 items-center rounded-full text-[11.5px] font-bold text-white uppercase tracking-[0.06em] bg-[#121826] hover:bg-slate-800 shadow-xs transition-all shrink-0"
               >
                 Book Consultation
               </Link>

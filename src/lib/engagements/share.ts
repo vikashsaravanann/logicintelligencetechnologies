@@ -38,7 +38,7 @@ ABOUT YOUR CLIENT WORKSPACE:
 Your workspace dashboard provides continuous access to deliverables, active sprints, change requests, invoices, and project documents.
 
 GOVERNANCE & SECURITY GUARANTEE:
-- Zero third-party payment gateways; transactions are audited directly via YES Bank UPI (${COMPANY.beneficiary.upiId} / ${COMPANY.beneficiary.accountHolder}).
+- Zero third-party payment gateways; transactions are audited directly via Axis Bank UPI (${COMPANY.beneficiary.upiId} / ${COMPANY.beneficiary.accountHolder}).
 - Official MSME Registered Enterprise: ${COMPANY.registration.msmeUdyamNumber} (Registered Eachanari, Coimbatore, Tamil Nadu).
 
 If you have any questions or require revisions, please reply directly to this email or visit your portal at ${portalUrl}.

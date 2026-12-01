@@ -47,7 +47,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     label: "PRODUCTS",
     items: [
       { href: "/products", label: "PRODUCTS", description: "SAAS, WEBSITES & AI AGENTS" },
-      { href: "/healthcare", label: "HEALTHCARE", description: "SMART HOSPITAL OS & PLANS", highlight: true },
+      { href: "/healthcare", label: "HEALTH CARE", description: "SMART HOSPITAL OS & PLANS", highlight: true },
       { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICE SHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
       { href: "/products/facts", label: "PRODUCT FACTS", description: "PUBLIC FACT SHEET" },
     ],

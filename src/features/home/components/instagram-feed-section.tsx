@@ -7,7 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 const FLAGSHIP_HIGHLIGHTS = [
   {
     category: "Healthcare OS",
-    title: "LIT Smart Hospital & Clinical Platform",
+    title: "Health Care Smart Hospital & Clinical Platform",
     summary:
       "Unified OPD/IPD scheduling, patient records, billing reconciliation, and role-isolated clinical operations built for multi-branch care teams.",
     href: "/healthcare",

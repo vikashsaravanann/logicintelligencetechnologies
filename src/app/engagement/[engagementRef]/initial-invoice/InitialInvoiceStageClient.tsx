@@ -707,7 +707,7 @@ export default function InitialInvoiceStageClient({
                         Payment Reported · Under Super Admin Audit
                       </h4>
                       <span className="text-[11px] text-amber-800">
-                        Queued for YES Bank ledger reconciliation
+                        Queued for Axis Bank ledger reconciliation
                       </span>
                     </div>
                   </div>
@@ -849,7 +849,7 @@ export default function InitialInvoiceStageClient({
                 </div>
 
                 <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-[11px] text-slate-600 leading-relaxed">
-                  <strong>Statutory Notice:</strong> Submitting your reference records the transaction into the cryptographic audit log. It queues the payment for manual reconciliation against our YES Bank statement. The official Tax Invoice is issued upon verified credit.
+                  <strong>Statutory Notice:</strong> Submitting your reference records the transaction into the cryptographic audit log. It queues the payment for manual reconciliation against our Axis Bank statement. The official Tax Invoice is issued upon verified credit.
                 </div>
 
                 <div className="pt-2">
@@ -888,7 +888,7 @@ export default function InitialInvoiceStageClient({
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      UTR submissions are instantly routed to our Super Admin audit ledger. Our finance desk matches incoming credits directly against our YES Bank / Axis Bank clearing feeds during banking hours (9:00 AM – 7:30 PM IST).
+                      UTR submissions are instantly routed to our Super Admin audit ledger. Our finance desk matches incoming credits directly against our Axis Bank clearing feeds during banking hours (9:00 AM – 7:30 PM IST).
                     </p>
                     <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
                       <div className="bg-white p-2 rounded-xl border border-slate-200/70">

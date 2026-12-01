@@ -21,11 +21,11 @@ export interface ProductItem {
 export const PRODUCTS_CONFIG: ProductItem[] = [
   {
     slug: 'healthcare',
-    name: 'LIT Healthcare',
+    name: 'Health Care',
     tagline: 'Smart Hospital Management & Healthcare Intelligence Platform',
     category: 'Healthcare Technology',
     description:
-      'LIT Healthcare is a comprehensive hospital and clinic management platform developed by Logic Intelligence Technologies, designed to connect clinical workflows, administrative operations, and facility management into a single organized workspace. The platform supports multi-organization deployment with role-based access, facility-aware navigation, and structured healthcare data flows.',
+      'Health Care is a comprehensive hospital and clinic management platform developed by Logic Intelligence Technologies, designed to connect clinical workflows, administrative operations, and facility management into a single organized workspace. The platform supports multi-organization deployment with role-based access, facility-aware navigation, and structured healthcare data flows.',
     features: [
       'Multi-organization and multi-facility architecture with role-based workspaces',
       'Patient registration, appointment scheduling, and clinical records management',
@@ -104,25 +104,8 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
       { label: 'Detection Accuracy', value: '99.4%' },
       { label: 'Retention', value: 'Zero-Storage' },
     ],
-    websiteUrl: '/voice-shield',
-    portalUrl: '/voice-shield',
-  },
-  {
-    slug: 'nexus-crm',
-    name: 'Nexus Enterprise CRM',
-    tagline: 'Deterministic Lead Intelligence & Pipeline Automation Engine',
-    category: 'Operations & Enterprise CRM',
-    description:
-      'Integrated customer relationship and pipeline intelligence engine built natively into the Logic Intelligence Technologies platform. Features deterministic lead scoring (0–100), automated nurture sequencing, and digital proposal acceptance.',
-    features: [
-      'Deterministic intent scoring (0–100) based on domain, budget, and behavioral signals',
-      '5-step automated follow-up sequences with suppression engine',
-      'Cryptographically signed proposal viewing and digital acceptance',
-      'Real-time Supabase database synchronization and audit trails',
-    ],
-    techStack: ['Next.js 16', 'React 19', 'Supabase Database', 'PostgreSQL RLS', 'Tailwind CSS'],
-    status: 'Live',
-    portalUrl: '/admin/command-center',
+    websiteUrl: '/products/logic-voice#voice-shield',
+    portalUrl: '/products/logic-voice#voice-shield',
   },
 ];
 

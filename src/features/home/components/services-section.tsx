@@ -14,7 +14,7 @@ import Link from "next/link";
 const PRODUCTS = [
   {
     id: "healthcare",
-    name: "LIT Healthcare",
+    name: "Health Care",
     badge: "Hospital Operating System",
     statusText: "Live Production Platform",
     href: "/healthcare",

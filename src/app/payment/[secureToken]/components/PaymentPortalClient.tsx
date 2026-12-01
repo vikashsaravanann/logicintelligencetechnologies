@@ -1186,7 +1186,7 @@ export function PaymentPortalClient({
             </h2>
 
             <p className="mt-3 text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-xl mx-auto">
-              Your manual UPI transfer has been verified against YES BANK credit statements by our Super Admin accounts team.
+              Your manual UPI transfer has been verified against AXIS BANK credit statements by our Super Admin accounts team.
               Your official Tax Invoice and Payment Receipt are available for download below.
             </p>
 

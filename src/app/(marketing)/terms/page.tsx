@@ -19,7 +19,7 @@ const SECTIONS = [
   {
     num: "01",
     title: "Scope of Engineering & SaaS Services",
-    body: `${COMPANY.legalName} provides custom website engineering, AI SaaS products (LIT Healthcare, Logic Voice, Voice Shield), CRM/SEO automation, and omnichannel messaging bots (WhatsApp, Instagram, Messenger, Discord, Telegram) governed by project-specific digital Statements of Work.`,
+    body: `${COMPANY.legalName} provides custom website engineering, AI SaaS products (Health Care, Logic Voice, Voice Shield), CRM/SEO automation, and omnichannel messaging bots (WhatsApp, Instagram, Messenger, Discord, Telegram) governed by project-specific digital Statements of Work.`,
   },
   {
     num: "02",

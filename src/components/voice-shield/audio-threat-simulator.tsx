@@ -84,7 +84,7 @@ const SCENARIOS: ThreatScenario[] = [
     badge: "ZERO-SHOT CHALLENGE TEST",
     badgeType: "info",
     callerLabel: "Telephony Gateway // Unenrolled Caller",
-    targetVictim: "LIT Healthcare Prescription Line",
+    targetVictim: "Health Care Prescription Line",
     spoofScore: 1.4,
     confidence: 99.1,
     latencyMs: 13.5,

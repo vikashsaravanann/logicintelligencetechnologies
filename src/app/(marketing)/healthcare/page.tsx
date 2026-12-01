@@ -11,18 +11,18 @@ import HealthcareOnboarding from './sections/onboarding';
 import HealthcareCTA from './sections/cta';
 
 export const metadata: Metadata = {
-  title: 'LIT Healthcare — Smart Hospital Management & Healthcare Intelligence',
+  title: 'Health Care — Smart Hospital Management & Healthcare Intelligence',
   description:
-    'LIT Healthcare by Logic Intelligence Technologies is a comprehensive hospital and clinic management platform. Multi-organization architecture, role-based workspaces, patient management, clinical records, pharmacy, billing and more.',
+    'Health Care by Logic Intelligence Technologies is a comprehensive hospital and clinic management platform. Multi-organization architecture, role-based workspaces, patient management, clinical records, pharmacy, billing and more.',
   alternates: { canonical: `${SITE}/healthcare` },
   openGraph: {
-    title: 'LIT Healthcare — Smart Hospital Management',
+    title: 'Health Care — Smart Hospital Management',
     description:
       'A connected healthcare operations platform for clinics, hospitals, and healthcare groups. Role-based workspaces, facility-aware access, and structured clinical workflows.',
-    images: [{ url: COMPANY.bannerPath, width: 1200, height: 630, alt: 'LIT Healthcare Platform' }],
+    images: [{ url: COMPANY.bannerPath, width: 1200, height: 630, alt: 'Health Care Platform' }],
   },
   keywords: [
-    'LIT Healthcare',
+    'Health Care',
     'hospital management system',
     'clinic management software',
     'healthcare platform India',
@@ -41,7 +41,7 @@ export default function HealthcarePage() {
       healthcarePlatformNode(),
       breadcrumb([
         { name: 'Home', path: '/' },
-        { name: 'LIT Healthcare', path: '/healthcare' },
+        { name: 'Health Care', path: '/healthcare' },
       ]),
     ],
   };

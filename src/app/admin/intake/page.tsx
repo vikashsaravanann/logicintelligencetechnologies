@@ -320,7 +320,7 @@ export default async function AdminIntakePage({
           </span>
           {[
             { id: "corporate", label: "Corporate LIT", count: corporateCount },
-            { id: "healthcare", label: "LIT Healthcare", count: healthcareCount },
+            { id: "healthcare", label: "Health Care", count: healthcareCount },
             { id: "logicvoice", label: "Logic Voice", count: logicVoiceCount },
             { id: "voiceshield", label: "VoiceShield", count: voiceShieldCount },
           ].map((site) => {

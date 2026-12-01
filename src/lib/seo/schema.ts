@@ -42,7 +42,7 @@ export function organizationNode() {
       caption: "Logic Intelligence Technologies",
     },
     description:
-      "Logic Intelligence Technologies is an AI technology company based in Coimbatore, Tamil Nadu, India, developing intelligent AI products, automation solutions, and connected digital platforms — including LIT Healthcare and Logic Voice.",
+      "Logic Intelligence Technologies is an AI technology company based in Coimbatore, Tamil Nadu, India, developing intelligent AI products, automation solutions, and connected digital platforms — including Health Care and Logic Voice.",
     foundingDate: "2025",
     address: {
       "@type": "PostalAddress",
@@ -325,7 +325,7 @@ export function healthcarePlatformNode() {
   return {
     "@type": "SoftwareApplication",
     "@id": `${SITE}/healthcare/#product`,
-    name: "LIT Healthcare",
+    name: "Health Care",
     applicationCategory: "HealthApplication",
     operatingSystem: "Web",
     brand: {
@@ -333,7 +333,7 @@ export function healthcarePlatformNode() {
       name: "Logic Intelligence Technologies",
     },
     description:
-      "LIT Healthcare is a comprehensive hospital and clinic management platform by Logic Intelligence Technologies, providing multi-organization deployment with role-based workspaces, patient management, clinical records, pharmacy, billing, and healthcare operations.",
+      "Health Care is a comprehensive hospital and clinic management platform by Logic Intelligence Technologies, providing multi-organization deployment with role-based workspaces, patient management, clinical records, pharmacy, billing, and healthcare operations.",
     url: `${SITE}/healthcare`,
     provider: { "@id": ORG_ID },
     offers: {

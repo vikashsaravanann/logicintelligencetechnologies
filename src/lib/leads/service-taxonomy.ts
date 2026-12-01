@@ -1077,7 +1077,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
   HEALTHCARE_TECH: {
     category: "HEALTHCARE_TECH",
     displayName: "Healthcare & MedTech Platforms",
-    tagline: "LIT Healthcare flagship solutions, HL7/FHIR EHR interoperability, HIPAA compliance, and telemedicine.",
+    tagline: "Health Care flagship solutions, HL7/FHIR EHR interoperability, HIPAA compliance, and telemedicine.",
     pricingGuidance: {
       startingPrice: "₹38,999",
       startingPriceInINR: 38999,
@@ -1103,7 +1103,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       },
       {
         packageId: "lit-healthcare-enterprise",
-        name: "LIT Healthcare Enterprise Platform",
+        name: "Health Care Enterprise Platform",
         startingPrice: "₹1,75,000+",
         startingPriceInINR: 175000,
         description: "Comprehensive hospital operations platform covering OPD, IPD, pharmacy inventory, and HIPAA/NABH compliance.",

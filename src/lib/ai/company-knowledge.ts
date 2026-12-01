@@ -30,7 +30,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 2. FLAGSHIP PRODUCT 1: LIT HEALTHCARE (SMART HOSPITAL OPERATING SYSTEM)
 ================================================================================
-- Product Name: LIT Healthcare (LIT Hospital Management OS)
+- Product Name: Health Care (LIT Hospital Management OS)
 - Category: Enterprise Smart Hospital Management & Clinical Intelligence Platform
 - Live URL: https://healthcare.logicintelligencetechnologies.in/ (or ${COMPANY.websiteUrl}/healthcare)
 - Deployment Scale: Enterprise smart hospital management and clinical operating system developed by Logic Intelligence Technologies.
@@ -70,13 +70,13 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Zero-Shot Voice Clone Intercept: Real-time spectral analysis intercepts generative voice cloning models and neural voice-conversion GANs.
   • Dynamic Acoustic Liveness Validation: Detects vocal tract physiological resonance anomalies that synthetic AI generators cannot replicate.
   • Banking & Treasury Fraud Defense: Protects financial institutions, VIP accounts, and corporate treasury desks from high-stakes executive impersonation and fraudulent wire transfer authorization.
-  • Telemedicine Prescription Protection: Coupled with LIT Healthcare to cryptographically verify clinician voice authorization before releasing controlled prescriptions.
+  • Telemedicine Prescription Protection: Coupled with Health Care to cryptographically verify clinician voice authorization before releasing controlled prescriptions.
   • Strict Zero-Retention Privacy: Raw audio waveforms are never permanently written to disk or used for training. Conforms strictly to India's DPDP Act 2023 and HIPAA standards.
 
 ================================================================================
 5. FLAGSHIP PRODUCT 4: NEXUS ENTERPRISE CRM
 ================================================================================
-- Product Name: Nexus CRM
+- Product Name: Omnichannel AI Platform
 - Category: High-Throughput Lead Intelligence & Predictive Pipeline Management
 - Capabilities: Automated lead qualification, deterministic intent scoring (0–100), automated notification nurture sequences, digital proposal approval, and contract e-signatures.
 
@@ -279,7 +279,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
     );
   }
 
-  // 4. LIT Healthcare / Hospital Management OS
+  // 4. Health Care / Hospital Management OS
   if (
     query.includes("hospital") ||
     query.includes("healthcare") ||
@@ -292,8 +292,8 @@ export function generateAuthoritativeReply(userQuery: string): string {
   ) {
     if (isDetailed) {
       return (
-        `### LIT Healthcare Smart Hospital Platform\n` +
-        `**LIT Healthcare** is an enterprise hospital operating system and clinical intelligence platform built for modern healthcare facilities.\n` +
+        `### Health Care Smart Hospital Platform\n` +
+        `**Health Care** is an enterprise hospital operating system and clinical intelligence platform built for modern healthcare facilities.\n` +
         `- **Multi-Tenant Clinical Workspaces:** Isolated environments for hospital branches, specialty clinics, and medical networks.\n` +
         `- **Real-Time Bed Telemetry:** Live tracking of ICU capacity, general wards, oxygen-supported beds, and triage queues.\n` +
         `- **OPD & IPD Flow Management:** Digital queue ticketing, doctor schedule coordination, admission tracking, and discharge workflows.\n` +
@@ -301,16 +301,16 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Pharmacy & Inventory Management:** Automated stock tracking, low-inventory notifications, and prescription dispensing verification.\n` +
         `- **Billing & Insurance Automation:** Itemized patient billing, insurance claim document compilation, and tariff management.\n` +
         `- **Zero-Trust Data Isolation:** Enforces strict Row-Level Security (RLS) in PostgreSQL to ensure impenetrable patient data boundaries.\n` +
-        `1. Explore platform modules at [LIT Healthcare](https://healthcare.logicintelligencetechnologies.in).\n` +
+        `1. Explore platform modules at [Health Care](https://healthcare.logicintelligencetechnologies.in).\n` +
         `2. Arrange a clinical demonstration by contacting our healthcare team at **${COMPANY.phone}**.`
       );
     }
 
     return (
-      `**LIT Healthcare** is an enterprise clinical hospital OS unifying bed telemetry, patient queues, EMR records, and pharmacy management.\n` +
+      `**Health Care** is an enterprise clinical hospital OS unifying bed telemetry, patient queues, EMR records, and pharmacy management.\n` +
       `- Multi-tenant architecture with strict PostgreSQL Row-Level Security safeguards patient privacy and compliance.\n` +
       `- Integrates outpatient clinic flows, inpatient admissions, automated tariff billing, and digital lab reports.\n` +
-      `Request a platform walkthrough at [LIT Healthcare](${COMPANY.websiteUrl}/healthcare) or connect at **${COMPANY.phone}**.`
+      `Request a platform walkthrough at [Health Care](${COMPANY.websiteUrl}/healthcare) or connect at **${COMPANY.phone}**.`
     );
   }
 
@@ -360,7 +360,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   ) {
     return (
       `**${FOUNDER.name}** is the Founder, CEO & Chief Systems Architect of **Logic Intelligence Technologies**.\n` +
-      `- He leads engineering across **LIT Healthcare**, **Logic Voice**, and the **Voice Shield** acoustic firewall.\n` +
+      `- He leads engineering across **Health Care**, **Logic Voice**, and the **Voice Shield** acoustic firewall.\n` +
       `- Based in Coimbatore, Tamil Nadu, he focuses on deterministic software systems, healthcare computing, and audio security.\n` +
       `Reach our leadership desk at **${COMPANY.email}** or on WhatsApp at **${COMPANY.phone}**.`
     );
@@ -377,7 +377,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
     query.includes("develop")
   ) {
     return (
-      `We engineer clinical software (**LIT Healthcare**), conversational voice (**Logic Voice**), and deepfake defense (**Voice Shield**).\n` +
+      `We engineer clinical software (**Health Care**), conversational voice (**Logic Voice**), and deepfake defense (**Voice Shield**).\n` +
       `- Our stack spans modern Next.js applications, multi-agent AI swarms, automated CRM pipelines, and secure cloud backends.\n` +
       `- Packages begin from **₹8,999** with our complimentary **Free Architecture Demo** before any financial commitment.\n` +
       `Schedule an architecture session at [Book Consultation](${COMPANY.websiteUrl}/book-consultation) or WhatsApp **${COMPANY.phone}**.`
@@ -389,10 +389,10 @@ export function generateAuthoritativeReply(userQuery: string): string {
     return (
       `### LIT Flagship Product Portfolio\n` +
       `**Logic Intelligence Technologies** develops three core proprietary platforms:\n` +
-      `- **LIT Healthcare:** Clinical hospital OS with bed telemetry, EMR/EHR clinical records, and pharmacy management.\n` +
+      `- **Health Care:** Clinical hospital OS with bed telemetry, EMR/EHR clinical records, and pharmacy management.\n` +
       `- **Logic Voice:** Low-latency conversational voice engine for autonomous telephony, call routing, and WebRTC audio.\n` +
       `- **Voice Shield:** Acoustic biometric firewall protecting telephony streams from synthetic voice cloning and deepfakes.\n` +
-      `- **Nexus CRM:** Integrated lead intelligence pipeline with intent scoring and automated workflow triggers.\n` +
+      `- **Omnichannel AI Platform:** Integrated lead intelligence pipeline with intent scoring and automated workflow triggers.\n` +
       `- **Zero-Trust Security:** Built on strict PostgreSQL Row-Level Security, audit trails, and DPDP Act 2023 compliance.\n` +
       `- **Modern Cloud Architecture:** Deployed across Next.js, FastAPI, and scalable containerized microservices.\n` +
       `1. All platforms are engineered for high-concurrency enterprise and healthcare operations.\n` +
@@ -404,7 +404,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   // 9. Short Information Default
   return (
     `**Logic Intelligence Technologies** is an enterprise AI systems studio engineering healthcare, voice, and audio security platforms.\n` +
-    `- Flagship products include **LIT Healthcare** (hospital OS), **Logic Voice** (telephony AI), and **Voice Shield** (anti-deepfake firewall).\n` +
+    `- Flagship products include **Health Care** (hospital OS), **Logic Voice** (telephony AI), and **Voice Shield** (anti-deepfake firewall).\n` +
     `- We offer fixed-price engineering tiers starting from **₹8,999** backed by a complimentary pre-payment architecture demo.\n` +
     `Explore platforms at [${COMPANY.websiteUrl}](${COMPANY.websiteUrl}) or connect on WhatsApp at **${COMPANY.phone}**.`
   );

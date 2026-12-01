@@ -24,7 +24,7 @@ const PROJECT_TYPES = [
   "AI SaaS Product Engineering",
   "Omnichannel AI Chatbots (WhatsApp, Instagram, Messenger, Discord, Telegram)",
   "CRM Automation & Technical SEO / AEO",
-  "LIT Healthcare OS Deployment",
+  "Health Care OS Deployment",
   "Logic Voice & Voice Shield Integration",
 ];
 

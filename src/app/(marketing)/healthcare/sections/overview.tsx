@@ -75,7 +75,7 @@ export default function HealthcareOverview() {
             transition={{ duration: 0.45, delay: 0.1 }}
             className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed font-normal"
           >
-            LIT Healthcare centralizes the operational workflows of clinics and hospitals into a structured digital platform.
+            Health Care centralizes the operational workflows of clinics and hospitals into a structured digital platform.
             Organizations can manage multiple facilities, define roles precisely, and give each team member a workspace
             appropriate to their function.
           </motion.p>

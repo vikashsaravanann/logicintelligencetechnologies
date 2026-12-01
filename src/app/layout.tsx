@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     'AI products',
     'AI automation',
     'AI agents',
-    'LIT Healthcare',
+    'Health Care',
     'healthcare platform',
     'hospital management system',
     'clinic management',

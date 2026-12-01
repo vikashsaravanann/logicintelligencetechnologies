@@ -716,7 +716,7 @@ export default function FinalPaymentStageClient({
                         Final Payment Reported · Under Super Admin Audit
                       </h4>
                       <span className="text-[11px] text-amber-800">
-                        Queued for YES Bank ledger reconciliation
+                        Queued for Axis Bank ledger reconciliation
                       </span>
                     </div>
                   </div>
@@ -864,7 +864,7 @@ export default function FinalPaymentStageClient({
                 </div>
 
                 <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-[11px] text-slate-600 leading-relaxed">
-                  <strong>Statutory Notice:</strong> Submitting your reference records the transaction into the cryptographic audit log. It queues the final settlement for manual reconciliation against our YES Bank statement. The official final Tax Invoice and Stage 12 Handover will be released upon verified credit.
+                  <strong>Statutory Notice:</strong> Submitting your reference records the transaction into the cryptographic audit log. It queues the final settlement for manual reconciliation against our Axis Bank statement. The official final Tax Invoice and Stage 12 Handover will be released upon verified credit.
                 </div>
 
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">

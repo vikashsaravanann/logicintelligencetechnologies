@@ -177,7 +177,7 @@ function StageApprovalModalDialog({
             )}
             <p className="text-[10px] text-slate-500">
               {isPaymentStage
-                ? 'Matches against YES Bank account credits to reconcile client deposit.'
+                ? 'Matches against Axis Bank account credits to reconcile client deposit.'
                 : 'This note is logged in the permanent audit trail and visible in stage history.'}
             </p>
           </div>

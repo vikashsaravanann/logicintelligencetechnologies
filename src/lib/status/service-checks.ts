@@ -39,7 +39,7 @@ export const PUBLIC_SERVICES: readonly ServiceDefinition[] = [
   },
   {
     id: "healthcare-web",
-    name: "LIT Healthcare platform",
+    name: "Health Care platform",
     description: "healthcare.logicintelligencetechnologies.in",
     url: "https://healthcare.logicintelligencetechnologies.in/",
     kind: "page",

@@ -135,7 +135,7 @@ export default function HealthcareCapabilities() {
             transition={{ duration: 0.45, delay: 0.1 }}
             className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed mb-6 font-normal"
           >
-            LIT Healthcare covers the key operational areas of a modern healthcare facility.
+            Health Care covers the key operational areas of a modern healthcare facility.
             Each module&apos;s availability is noted transparently below.
           </motion.p>
         </div>

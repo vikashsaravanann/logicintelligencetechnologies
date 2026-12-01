@@ -37,8 +37,8 @@ export const productsData: ProductItem[] = [
   },
   {
     slug: "lit-healthcare",
-    name: "LIT Healthcare",
-    tagline: "Connected Healthcare. Intelligent Decisions.",
+    name: "Health Care",
+    tagline: "Connected Health Care. Intelligent Decisions.",
     category: "Smart Hospital & Clinical Intelligence Platform",
     description: "Enterprise smart hospital operations and clinical intelligence platform developed by Logic Intelligence Technologies, providing modular clinical workflows, multi-tenant hospital operations, and healthcare automation.",
     features: [
@@ -76,27 +76,7 @@ export const productsData: ProductItem[] = [
       { label: "Deepfake Accuracy", value: "99.4%" },
       { label: "Compliance", value: "Zero-Retention" }
     ],
-    websiteUrl: "/voice-shield"
-  },
-  {
-    slug: "nexus-crm",
-    name: "Nexus Enterprise CRM",
-    tagline: "High-Throughput Lead Intelligence & Predictive Pipeline Management",
-    category: "Sales & Enterprise Ops",
-    description: "Customer relationship and pipeline management platform engineered natively into the platform with deterministic lead scoring, automated nurture sequences, and digital proposal acceptance.",
-    features: [
-      "Deterministic Intent Scoring (0–100)",
-      "Automated Email & WhatsApp Sequence Automation",
-      "Contract & Proposal Digital Acceptance",
-      "Interactive Financial Forecasting Dashboards"
-    ],
-    techStack: ["PostgreSQL", "React 19", "Node.js", "Serverless Vercel", "Payments"],
-    status: "Live",
-    metrics: [
-      { label: "Lead Scoring", value: "Deterministic" },
-      { label: "Nurture Engine", value: "Automated" },
-      { label: "Security", value: "PostgreSQL RLS" }
-    ]
+    websiteUrl: "/products/logic-voice#voice-shield"
   }
 ];
 

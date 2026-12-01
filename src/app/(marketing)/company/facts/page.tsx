@@ -180,14 +180,14 @@ export default function CompanyFactsPage() {
             <span>Flagship Launched Products</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* LIT Healthcare */}
+            {/* Health Care */}
             <div className="bg-white border border-[#DFE7EF] hover:border-[#1FA9A2]/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between transition-all group shadow-xs hover:shadow-lg">
               <div className="space-y-3">
                 <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] inline-block">
                   Flagship Healthcare Platform
                 </span>
                 <h3 className="text-xl font-display font-bold text-[var(--lit-ink)] group-hover:text-[#1FA9A2] transition-colors">
-                  LIT Healthcare
+                  Health Care
                 </h3>
                 <p className="text-xs text-[#059669] font-mono font-bold uppercase tracking-wider">
                   Connected Healthcare. Intelligent Decisions.

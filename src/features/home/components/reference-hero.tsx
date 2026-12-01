@@ -5,7 +5,7 @@ import { COMPANY } from '@/config/company';
 import styles from './reference-hero.module.css';
 
 const platformCards = [
-  { label: 'Healthcare OS', title: 'Healthcare', detail: 'Clinical operations, in sync.', href: '/healthcare', logo: '/images/logos/circular/lit-healthcare-256.png', className: styles.health },
+  { label: 'Health Care OS', title: 'Health Care', detail: 'Clinical operations, in sync.', href: '/healthcare', logo: '/images/logos/circular/lit-healthcare-256.png', className: styles.health },
   { label: 'Voice intelligence', title: 'Logic Voice', detail: 'Technology that listens.', href: '/products/logic-voice', logo: '/images/logos/circular/lit-logic-voice-256.png', className: styles.voice },
   { label: 'AI security', title: 'Voice Shield', detail: 'Trust, built into every call.', href: '/products/logic-voice#voice-shield', logo: '/images/logos/circular/lit-voice-shield-256.png', className: styles.shield },
 ];

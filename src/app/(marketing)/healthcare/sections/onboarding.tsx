@@ -79,7 +79,7 @@ export default function HealthcareOnboarding() {
             transition={{ duration: 0.45, delay: 0.1 }}
             className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed font-normal"
           >
-            Getting your organization onto LIT Healthcare is a structured process designed
+            Getting your organization onto Health Care is a structured process designed
             to ensure proper configuration and a smooth start for your team.
           </motion.p>
         </div>

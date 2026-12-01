@@ -1,15 +1,22 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getPaymentRequestByToken } from "@/lib/payments/db";
+import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 
 export async function POST(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ secureToken: string }> }
 ) {
   const { secureToken } = await context.params;
   const cleanToken = (secureToken || "").trim();
   if (!cleanToken) {
     return NextResponse.json({ error: "Token is required" }, { status: 400 });
+  }
+  if (!(await rateLimit(`pay-verify:${clientIp(req)}:${cleanToken}`, 12, 60_000))) {
+    return NextResponse.json(
+      { error: "Too many verification requests. Please wait a minute and try again." },
+      { status: 429 }
+    );
   }
 
   const data = await getPaymentRequestByToken(cleanToken);

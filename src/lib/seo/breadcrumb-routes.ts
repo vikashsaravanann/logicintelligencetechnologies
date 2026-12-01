@@ -95,11 +95,11 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   ],
   "/healthcare": [
     { name: "Home", path: "/" },
-    { name: "LIT Healthcare", path: "/healthcare" },
+    { name: "Health Care", path: "/healthcare" },
   ],
   "/healthcare/plans": [
     { name: "Home", path: "/" },
-    { name: "LIT Healthcare", path: "/healthcare" },
+    { name: "Health Care", path: "/healthcare" },
     { name: "Healthcare Plans & Licensing", path: "/healthcare/plans" },
   ],
   "/voice-shield": [
