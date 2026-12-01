@@ -105,7 +105,7 @@ export default function TestimonialsSection() {
                   href="/book-consultation"
                   className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#9bd8f5] px-6 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#12324a] shadow-md hover:bg-[#83caee] hover:shadow-lg transition-all"
                 >
-                  Request Free Demo
+                  Book Consultation
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
                 <Link

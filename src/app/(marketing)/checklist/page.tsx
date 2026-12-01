@@ -234,6 +234,14 @@ export default function ChecklistLeadMagnet() {
           <p className="text-sm sm:text-base text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-2xl mx-auto">
             From strategic discovery to zero-downtime canary deployment — our battle-tested engineering protocol for high-performance enterprise applications.
           </p>
+          <div className="mt-6 rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-4 text-xs text-[#334155] flex flex-wrap items-center justify-center gap-3">
+            <span className="font-bold text-[#121826]">How it works:</span>
+            <span>1. Click readiness gates below ({checkedItems.length} / 50 selected)</span>
+            <span>·</span>
+            <span>2. Enter your work email at the bottom</span>
+            <span>·</span>
+            <span>3. Submit for a unique <code className="font-mono font-bold text-[#1565C0]">CHK-UUID</code> routed to Admin</span>
+          </div>
         </div>
 
         {/* 6 Pillars */}

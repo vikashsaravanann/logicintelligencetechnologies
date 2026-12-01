@@ -253,20 +253,20 @@ export default function ProductFactsPage() {
             <h2 className="text-2xl sm:text-3xl font-bold text-[#121826] tracking-tight">
               See Our Proprietary Platforms in Action
             </h2>
-            <p className="text-white/80 text-sm sm:text-base leading-relaxed">
+            <p className="text-[#52677C] text-sm sm:text-base leading-relaxed">
               Explore Logic Voice and LIT Healthcare live, or schedule a technical walkthrough with our lead architects.
             </p>
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-2">
               <Link
                 href="/products"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1FA9A2] to-[#45D9D2] text-[var(--lit-navy,#0B2545)] font-bold text-sm hover:brightness-105 shadow-md transition-all"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#121826] text-white font-semibold text-sm hover:bg-slate-800 shadow-xs transition-all"
               >
                 <span>Products</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white font-semibold text-sm hover:bg-white/20 transition-all"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 w-full sm:w-auto px-6 py-2.5 rounded-xl border border-[#CBD5E1] bg-white text-[#121826] font-semibold text-sm hover:bg-slate-50 transition-all"
               >
                 <span>Contact Us</span>
               </Link>

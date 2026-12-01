@@ -23,7 +23,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 - Official Contact Channels:
   • Direct Telephony: ${COMPANY.phone}
   • Executive Email: ${COMPANY.email}
-  • Free Demo Portal: ${COMPANY.websiteUrl}/free-demo
+  • Consultation Booking: ${COMPANY.websiteUrl}/book-consultation
   • Consultation Booking: ${COMPANY.websiteUrl}/book-consultation
   • Support Portal: ${COMPANY.websiteUrl}/support
 
@@ -234,7 +234,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Financial & Treasury Safeguards:** Prevents voice-authorized transaction fraud, executive spoofing, and unauthorized wire instructions.\n` +
         `- **Healthcare Prescription Protection:** Pairs with hospital systems to verify clinician voice authorization for sensitive medical orders.\n` +
         `1. Review technical documentation and threat modeling at [Voice Shield](${COMPANY.websiteUrl}/voice-shield).\n` +
-        `2. Request an interactive security evaluation with our engineering team at [Free Demo](${COMPANY.websiteUrl}/free-demo).`
+        `2. Request an interactive security evaluation with our engineering team at [Book Consultation](${COMPANY.websiteUrl}/book-consultation).`
       );
     }
 
@@ -336,7 +336,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Enterprise Custom Quotes:** Tailored quotes for multi-facility healthcare institutions and high-volume deployments.\n` +
         `- **Risk-Free Pre-Payment Prototype:** We build an interactive architecture demo before advance payment is required.\n` +
         `1. View complete package specifications at [Packages](${COMPANY.websiteUrl}/packages).\n` +
-        `2. Request your free prototype demo at [Free Demo](${COMPANY.websiteUrl}/free-demo) or WhatsApp **${COMPANY.phone}**.\n` +
+        `2. Request your free prototype demo at [Book Consultation](${COMPANY.websiteUrl}/book-consultation) or WhatsApp **${COMPANY.phone}**.\n` +
         `3. Or schedule an executive architecture consultation at [Consultation](${COMPANY.websiteUrl}/book-consultation).`
       );
     }
@@ -396,7 +396,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
       `- **Zero-Trust Security:** Built on strict PostgreSQL Row-Level Security, audit trails, and DPDP Act 2023 compliance.\n` +
       `- **Modern Cloud Architecture:** Deployed across Next.js, FastAPI, and scalable containerized microservices.\n` +
       `1. All platforms are engineered for high-concurrency enterprise and healthcare operations.\n` +
-      `2. Test interactive demos across our products at [Free Demo](${COMPANY.websiteUrl}/free-demo).\n` +
+      `2. Test interactive demos across our products at [Book Consultation](${COMPANY.websiteUrl}/book-consultation).\n` +
       `3. Connect directly with our engineering team on WhatsApp at **${COMPANY.phone}**.`
     );
   }

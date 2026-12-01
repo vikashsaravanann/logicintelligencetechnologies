@@ -23,6 +23,7 @@ import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import TicketLookupBar from "./components/TicketLookupBar";
+import InlineTicketForm from "./InlineTicketForm";
 
 export const metadata: Metadata = {
   title: "Enterprise Support & SLA Resolution | Logic Intelligence Technologies",
@@ -171,18 +172,18 @@ export default function SupportHubPage() {
             {/* CTA Buttons */}
             <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
               <Link
-                href="/support#open-ticket"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-md"
+                href="#open-ticket"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#121826] hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-xs"
               >
                 <Plus className="w-4 h-4" />
-                <span>Open Support Ticket</span>
+                <span>Submit Support Ticket</span>
               </Link>
               <Link
-                href="/support"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-slate-300 text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
+                href="/security"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-slate-50 text-[#121826] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
               >
                 <LifeBuoy className="w-4 h-4 text-[#1565C0]" />
-                <span>Search Help Center</span>
+                <span>Security &amp; SLA</span>
               </Link>
             </div>
 
@@ -303,7 +304,7 @@ export default function SupportHubPage() {
                 <LifeBuoy className="w-4 h-4" />
               </div>
               <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0] transition-colors flex items-center justify-between">
-                <span>Help Center</span>
+                <span>Support & SLA</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </h4>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-light leading-relaxed">
@@ -328,7 +329,7 @@ export default function SupportHubPage() {
             </Link>
 
             <Link
-              href="/status"
+              href="/security"
               className="p-5 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0] transition-all shadow-2xs group space-y-2"
             >
               <div className="w-8 h-8 rounded-xl bg-[#FFF8E1] text-[#B78103] flex items-center justify-center">
@@ -364,18 +365,23 @@ export default function SupportHubPage() {
           </div>
         </div>
 
+        {/* Inline Support Ticket Submission Section */}
+        <section id="open-ticket" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 scroll-mt-28">
+          <InlineTicketForm />
+        </section>
+
         {/* Canonical CTA Section */}
-        <div className="mt-20">
+        <div className="mt-16">
           <CTASection
             title="Need Direct Enterprise Architecture Escalation?"
             subtitle="Connect with our lead architects to review mission-critical deployments, SLA agreements, or custom private VPC topologies."
             primaryCta={{
-              label: "Open Support Ticket",
-              href: "/support#open-ticket",
+              label: "Submit Support Ticket",
+              href: "#open-ticket",
             }}
             secondaryCta={{
-              label: "Browse Help Center",
-              href: "/support",
+              label: "View Security & SLA",
+              href: "/security",
             }}
           />
         </div>

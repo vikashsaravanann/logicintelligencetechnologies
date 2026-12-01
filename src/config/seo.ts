@@ -8,7 +8,7 @@ export const SEO_CONFIG = {
   defaultTitle: `${COMPANY.displayName} | High-Performance Web & Autonomous AI Engineering`,
   titleTemplate: `%s | ${COMPANY.displayName}`,
   defaultDescription:
-    'Coimbatore-based software engineering and AI automation studio. We design high-performance web systems, custom enterprise software, and private AI knowledge platforms. Free demo before payment.',
+    'Coimbatore-based software engineering and AI automation studio. We design high-performance web systems, custom enterprise software, and private AI knowledge platforms. Architecture consultation before build.',
   keywords: [
     'Logic Intelligence Technologies',
     'Vikash Saravanan',

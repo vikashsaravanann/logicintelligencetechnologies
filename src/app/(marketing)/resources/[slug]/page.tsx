@@ -218,7 +218,7 @@ export default async function ResourceDetailPage({ params }: Props) {
               subtitle="Our principal architects work directly with your engineering leads to design, validate, and execute mission-critical systems."
               primaryCta={{
                 label: "Schedule Technical Discovery",
-                href: "/discovery",
+                href: "/checklist",
               }}
               secondaryCta={{
                 label: "Resources",

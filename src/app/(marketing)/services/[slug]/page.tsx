@@ -114,7 +114,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               href="/book-consultation"
               className="px-6 sm:px-7 py-3.5 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-sm hover:bg-[#F7F9FC] transition-all shadow-2xs"
             >
-              Request Free Demo
+              Book Consultation
             </Link>
           </div>
         </div>

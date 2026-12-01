@@ -84,7 +84,7 @@ export const RESOURCES_CONFIG: ResourceItem[] = [
     description: 'Request a non-committal technical prototype or layout direction before entering contract commitments.',
     type: 'guide',
     category: 'Corporate',
-    href: '/free-demo',
+    href: '/book-consultation',
     badge: 'Client Service',
     isDownloadable: false,
   },

@@ -348,7 +348,7 @@ export default function AboutPage() {
               href="/book-consultation"
               className="lit-btn lit-btn-primary lit-btn-lg w-full sm:w-auto justify-center"
             >
-              Request Free Demo <ArrowRight className="w-4 h-4 ml-1.5" />
+              Book Consultation <ArrowRight className="w-4 h-4 ml-1.5" />
             </Link>
             <a
               href={`tel:${COMPANY.phone}`}

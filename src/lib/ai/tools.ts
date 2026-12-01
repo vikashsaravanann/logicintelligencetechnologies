@@ -14,7 +14,7 @@ export const AI_TOOLS = [
     function: {
       name: "lookup_lead_status",
       description:
-        "Look up whether a submission (contact form, free demo, checklist, or AI-captured lead) exists for a given email. Use ONLY when the visitor provides their own email and asks about a prior submission.",
+        "Look up whether a submission (contact form, architecture consultation, checklist, or AI-captured lead) exists for a given email. Use ONLY when the visitor provides their own email and asks about a prior submission.",
       parameters: {
         type: "object",
         properties: {

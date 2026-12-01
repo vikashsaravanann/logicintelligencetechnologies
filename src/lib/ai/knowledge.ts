@@ -57,7 +57,7 @@ CONTACT:
 - Email: ${COMPANY.email}
 - WhatsApp / Phone: ${COMPANY.phone}
 - Website: ${COMPANY.websiteUrl}
-- Free demo: ${COMPANY.websiteUrl}/free-demo
+- Architecture consultation: ${COMPANY.websiteUrl}/book-consultation
 - Contact form: ${COMPANY.websiteUrl}/contact
 - Location: Coimbatore, Tamil Nadu, India
 - Founder: ${FOUNDER.name} (${FOUNDER.title})
@@ -69,7 +69,7 @@ FOUNDER & EXPERTISE:
 PAYMENT & PROCESS (summary):
 - Launch & Pro packs: typically 50% advance, 50% on delivery
 - Enterprise: milestone-based
-- Free demo available before payment when scope fits
+- Architecture consultation available before payment when scope fits
 - Free support window depends on package (1 / 3 / 6 months)
 
 GENERAL KNOWLEDGE & SCOPE:

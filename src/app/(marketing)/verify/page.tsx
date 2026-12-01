@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, FileCheck2, Lock } from "lucide-react";
 import AgreementHashVerifier from "./verify-client";
 
 export const metadata: Metadata = {
   title: "Digital Agreement Verification | Logic Intelligence Technologies",
   description:
-    "Verify the canonical SHA-256 cryptographic digest of any digitally executed Logic Intelligence Technologies agreement.",
-  alternates: {
-    canonical: "/verify",
-  },
+    "Verify the canonical SHA-256 cryptographic digest of any digitally executed Logic Intelligence Technologies agreement under Section 10A IT Act 2000.",
+  alternates: { canonical: "/verify" },
 };
 
 export default function VerifyAgreementPage() {
@@ -24,15 +22,45 @@ export default function VerifyAgreementPage() {
             <ShieldCheck className="w-4 h-4" />
             <span>Cryptographic Contract Integrity</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
             Digital Agreement Verification Portal
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-            Every Statement of Work, Commercial Proposal, Technical Specification, Delivery Acceptance, Change Request, and SLA executed on Logic Intelligence Technologies produces a canonical SHA-256 audit seal under Section 10A of the IT Act, 2000.
+            Every Statement of Work (LIT/01), Commercial Proposal (LIT/02), Onboarding Charter (LIT/03), Technical Specification (LIT/04), Delivery Acceptance (LIT/05), Change Request (LIT/06), and Maintenance SLA (LIT/07) executed digitally on Logic Intelligence Technologies produces an immutable 256-bit canonical SHA-256 audit seal.
           </p>
         </div>
 
         <AgreementHashVerifier />
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#121826]">
+              <FileCheck2 className="w-4 h-4 text-[#1565C0]" />
+              <span>1. Canonical Payload</span>
+            </div>
+            <p className="text-xs text-[#52677C] leading-relaxed">
+              Reference code, agreement type, effective date, recipient email, and all clauses are serialized deterministically before hashing.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#121826]">
+              <Lock className="w-4 h-4 text-[#1565C0]" />
+              <span>2. Tamper Evidence</span>
+            </div>
+            <p className="text-xs text-[#52677C] leading-relaxed">
+              Changing even one character in any clause or schedule immediately invalidates the 64-character SHA-256 digest.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 space-y-1.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#121826]">
+              <ShieldCheck className="w-4 h-4 text-[#1565C0]" />
+              <span>3. Legal Validity</span>
+            </div>
+            <p className="text-xs text-[#52677C] leading-relaxed">
+              Executed certificates capture signatory name, role, organization, verified email, and UTC timestamp under Section 10A IT Act 2000, ESIGN, and eIDAS.
+            </p>
+          </div>
+        </div>
       </div>
     </PageShell>
   );

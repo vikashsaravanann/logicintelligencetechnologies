@@ -208,7 +208,7 @@ export const JOB_SEATS = [
 
 export const HOW_TO_STEPS = [
   { name: "Book a free consultation", text: "Share goals, constraints, and timeline." },
-  { name: "Review the free demo", text: "See the proposed structure before you pay." },
+  { name: "Review the architecture plan", text: "See the proposed structure before you pay." },
   {
     name: "Go live and hand over source",
     text: "DNS, SSL, Search Console, and repository on full payment.",
@@ -275,7 +275,7 @@ export const HOWTO_STEPS = HOW_TO_STEPS;
 
 export const DEMO_FAQ: Array<{ q: string; a: string }> = [
   {
-    q: "Is the free demo really free?",
+    q: "How does the initial consultation work?",
     a: "Yes. We scope and, when it fits, share a working direction before any payment.",
   },
   {

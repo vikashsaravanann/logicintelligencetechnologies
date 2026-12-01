@@ -167,7 +167,7 @@ export default function InvestorsPage() {
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="/investor-brief"
+                href="/investors"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-md"
               >
                 <span>Review Investor Brief</span>
@@ -329,7 +329,7 @@ export default function InvestorsPage() {
             title="Explore our Enterprise Architecture"
             subtitle="Review our published system designs, security documentation, and leadership structure."
             primaryCta={{ label: "Architecture", href: "/architecture" }}
-            secondaryCta={{ label: "Read Investor Brief", href: "/investor-brief" }}
+            secondaryCta={{ label: "Read Investor Brief", href: "/investors" }}
           />
         </div>
       </main>

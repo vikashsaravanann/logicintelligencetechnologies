@@ -32,7 +32,7 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   investors: { path: "/investors", label: "Investors", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   contact: { path: "/contact", label: "Contact", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   bookConsultation: { path: "/book-consultation", label: "Book Consultation", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
-  freeDemo: { path: "/free-demo", label: "Free Demo", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
+  freeDemo: { path: "/book-consultation", label: "Free Demo", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   discovery: { path: "/discovery", label: "Discovery", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   checklist: { path: "/checklist", label: "Website Checklist", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   support: { path: "/support", label: "Support Hub", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },

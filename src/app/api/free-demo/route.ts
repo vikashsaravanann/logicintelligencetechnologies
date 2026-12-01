@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       budget: budgetRange || null,
       timeline: timeline || null,
       source: "free-demo-form",
-      page_url: parsed.data.pageUrl || "/free-demo",
+      page_url: parsed.data.pageUrl || "/book-consultation",
       message: [
         description || "",
         phone ? `Phone: ${phone}` : "",

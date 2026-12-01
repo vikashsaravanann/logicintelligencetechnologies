@@ -13,13 +13,10 @@ export interface NavGroup {
 
 export const PRIMARY_NAV: NavItem[] = [
   { label: "HOME", href: "/" },
-  { label: "LOGIC VOICE", href: "/products/logic-voice" },
-  { label: "HEALTHCARE", href: "/healthcare", highlight: true },
   { label: "PRODUCTS", href: "/products" },
   { label: "SOLUTIONS", href: "/services" },
-  { label: "INDUSTRIES", href: "/industries" },
   { label: "WORK", href: "/work" },
-  { label: "COMPANY", href: "/about" },
+  { label: "PRICING", href: "/pricing" },
   { label: "CONTACT US", href: "/contact" },
 ];
 

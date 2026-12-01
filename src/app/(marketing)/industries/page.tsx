@@ -123,20 +123,20 @@ export default function IndustriesPage() {
             <h2 className="text-2xl sm:text-4xl font-bold text-[#121826] tracking-tight">
               Ready to Build for Your Domain?
             </h2>
-            <p className="text-white/80 text-sm sm:text-base leading-relaxed">
+            <p className="text-[#52677C] text-sm sm:text-base leading-relaxed">
               Explore the live products we have engineered or book a dedicated technical roadmap session with our systems engineers.
             </p>
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-2">
               <Link
                 href="/book-consultation"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-[#1FA9A2] to-[#45D9D2] text-[var(--lit-navy,#0B2545)] font-bold text-sm hover:brightness-105 shadow-md transition-all"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl bg-[#121826] text-white font-semibold text-sm hover:bg-slate-800 shadow-xs transition-all"
               >
                 <span>Book Consultation</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/products"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl border border-white/20 bg-white/10 text-white font-semibold text-sm hover:bg-white/20 transition-all"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl border border-[#CBD5E1] bg-white text-[#121826] font-semibold text-sm hover:bg-slate-50 transition-all"
               >
                 <span>Products</span>
               </Link>

@@ -26,7 +26,7 @@ export function constrainedPriceFacts(): string {
   return `CONSTRAINED PRICE FACTS (never invent or alter these numbers):
 ${lines.join("\n")}
 - Contact: ${COMPANY.phone} | ${COMPANY.email}
-- Free demo: ${COMPANY.websiteUrl}/free-demo`;
+- Architecture consultation: ${COMPANY.websiteUrl}/book-consultation`;
 }
 
 /** Build seed chunks from live site data (used by seed script + offline fallback). */
@@ -86,9 +86,9 @@ export function buildSeedChunks(): KnowledgeChunk[] {
     {
       source: "policy",
       source_id: "free-demo",
-      title: "Free demo policy",
+      title: "Consultation policy",
       content:
-        "Logic Intelligence Technologies offers a free demo when scope fits — clients can see direction before payment. Start at /free-demo or WhatsApp the team.",
+        "Logic Intelligence Technologies offers a architecture consultation when scope fits — clients can see direction before payment. Start at /book-consultation or WhatsApp the team.",
       is_price_constrained: false,
     },
     {

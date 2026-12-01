@@ -12,7 +12,7 @@ import {
   Smartphone, Search, Palette, Brush, Layout, UploadCloud, 
   Building, Users, GraduationCap, Receipt, CodeSquare, Cloud 
 } from "lucide-react";
-import SafeImage from "@/components/ui/safe-image";
+import IndustryCardAnimation from "@/components/industries/industry-card-animation";
 import CTASection from "@/components/ui/cta-section";
 
 const iconMap: Record<string, any> = {
@@ -79,16 +79,13 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
           </div>
 
           <section className="text-center relative max-w-4xl mx-auto">
-            {/* Visual Banner */}
-            <div className="relative w-full aspect-[21/9] sm:aspect-[24/9] rounded-2xl overflow-hidden mb-10 border border-[var(--lit-border-light,#DFE7EF)] shadow-sm bg-white">
-              <SafeImage
-                src={`/images/packages/${pkg.slug}.jpg`}
-                alt={`${pkg.title} Architecture Visual`}
-                fill
-                priority
-                className="object-cover"
+            {/* Curved-Rectangle Architecture Animation (matches Industries visual layout) */}
+            <div className="mb-10 max-w-2xl mx-auto">
+              <IndustryCardAnimation
+                slug={pkg.slug}
+                title={pkg.title}
+                subtitle={pkg.subtitle}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[rgba(11,37,69,0.35)] via-transparent to-transparent pointer-events-none" />
             </div>
             
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-6 border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase shadow-2xs">
@@ -221,16 +218,13 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
             <BackButton fallbackHref="/packages" label="Back to Services" inline />
           </div>
 
-          {/* Visual Banner */}
-          <div className="relative w-full aspect-[21/9] sm:aspect-[24/9] rounded-2xl overflow-hidden mb-10 border border-[var(--lit-border-light,#DFE7EF)] shadow-sm bg-white">
-            <SafeImage
-              src={getServiceVisual(srv.slug)}
-              alt={`${srv.title} Architecture Visual`}
-              fill
-              priority
-              className="object-cover"
+          {/* Curved-Rectangle Architecture Animation (matches Industries visual layout) */}
+          <div className="mb-10 max-w-3xl mx-auto">
+            <IndustryCardAnimation
+              slug={srv.slug}
+              title={srv.title}
+              subtitle={srv.subtitle}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[rgba(11,37,69,0.35)] via-transparent to-transparent pointer-events-none" />
           </div>
           
           {/* Service Hero Section */}

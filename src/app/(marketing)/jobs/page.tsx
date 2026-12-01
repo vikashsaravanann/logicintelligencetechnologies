@@ -108,7 +108,7 @@ export default function JobsPage() {
             }}
             secondaryCta={{
               label: "Careers",
-              href: "/careers",
+              href: "/jobs",
             }}
           />
         </div>

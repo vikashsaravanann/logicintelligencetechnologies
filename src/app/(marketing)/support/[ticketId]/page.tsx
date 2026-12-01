@@ -178,13 +178,13 @@ export default async function TicketDetailPage({ params }: Props) {
             >
               <div className="flex items-center gap-2">
                 <LifeBuoy className="w-4 h-4 text-[#5E35B1]" />
-                <span>Browse Help Center</span>
+                <span>View Security & SLA</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </Link>
 
             <Link
-              href="/status"
+              href="/security"
               className="p-4 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0] transition-all shadow-2xs group flex items-center justify-between text-xs font-semibold text-[var(--lit-navy,#0B2545)]"
             >
               <div className="flex items-center gap-2">

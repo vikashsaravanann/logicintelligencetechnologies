@@ -463,7 +463,7 @@ export default function BookConsultationPage() {
         {/* Canonical Deep Navy CTA */}
         <CTASection
           title="Looking to Explore Turnkey Engagement Models?"
-          subtitle="Review our transparent engineering packages or test your parameters in the ROI calculator before booking."
+          subtitle="Review our transparent engineering packages or test your parameters on our pricing matrix before booking."
           primaryCta={{
             label: "View Packages",
             href: "/packages",

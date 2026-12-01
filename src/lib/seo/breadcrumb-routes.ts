@@ -144,10 +144,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Home", path: "/" },
     { name: "Book Consultation", path: "/book-consultation" },
   ],
-  "/free-demo": [
-    { name: "Home", path: "/" },
-    { name: "Request Free Demo", path: "/free-demo" },
-  ],
   "/checklist": [
     { name: "Home", path: "/" },
     { name: "50-Point Enterprise Deployment Checklist", path: "/checklist" },
@@ -197,7 +193,7 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   ],
   "/help-center": [
     { name: "Home", path: "/" },
-    { name: "Help Center", path: "/help-center" },
+    { name: "Support & SLA", path: "/help-center" },
   ],
   "/knowledge-base": [
     { name: "Home", path: "/" },
