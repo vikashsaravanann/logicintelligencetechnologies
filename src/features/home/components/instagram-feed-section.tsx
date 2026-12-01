@@ -1,108 +1,94 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Link from "next/link";
 import Image from "next/image";
-import { COMPANY } from "@/config/company";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
-const InstagramIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-  </svg>
-);
-
-const instagramPosts = [
+const FLAGSHIP_HIGHLIGHTS = [
   {
-    image: "/instagram-post1.webp",
-    caption: "How we work — our process from architecture blueprint to production launch.",
-    href: COMPANY.instagramUrl,
+    category: "Healthcare OS",
+    title: "LIT Smart Hospital & Clinical Platform",
+    summary:
+      "Unified OPD/IPD scheduling, patient records, billing reconciliation, and role-isolated clinical operations built for multi-branch care teams.",
+    href: "/healthcare",
+    logo: "/images/logos/circular/lit-healthcare-256.png",
+    metric: "Zero-Trust RLS · Real-Time Queue",
   },
   {
-    image: "/instagram-post2.webp",
-    caption: "Behind the scenes at Logic Intelligence Technologies — engineering AI & healthcare platforms.",
-    href: COMPANY.instagramUrl,
+    category: "Voice Intelligence",
+    title: "Logic Voice — Autonomous Call Workflows",
+    summary:
+      "Low-latency conversational voice agents that qualify leads, book consultations, and update CRM pipelines around the clock.",
+    href: "/products/logic-voice",
+    logo: "/images/logos/circular/lit-logic-voice-256.png",
+    metric: "Sub-Second Turnaround · Multilingual",
+  },
+  {
+    category: "AI Security",
+    title: "Voice Shield — Deepfake & Fraud Guard",
+    summary:
+      "Real-time synthetic voice detection and verification guardrails protecting support desks, financial approvals, and executive lines.",
+    href: "/voice-shield",
+    logo: "/images/logos/circular/lit-voice-shield-256.png",
+    metric: "Live Audio Telemetry · Audit Trail",
   },
 ];
 
 export default function InstagramFeedSection() {
   return (
-    <section className="py-20 md:py-28 bg-white border-b border-[#E2E8F0]">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 1, y: 0 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          className="text-center mb-14 max-w-2xl mx-auto"
-        >
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-[var(--lit-light-purple)] border border-[var(--lit-soft-lilac)] text-[#7C3AED] mb-4 shadow-sm">
-            <InstagramIcon className="w-5 h-5" />
+    <section className="py-16 sm:py-24 bg-white border-b border-[#E2E8F0]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#1565C0]">
+              From Our Engineering Lab
+            </p>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#121826]">
+              Production Systems &amp; Flagship Platforms
+            </h2>
           </div>
-          <span className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-[var(--lit-text-muted)] mb-2 block">
-            Visual Log
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--lit-ink)] mb-3 tracking-tight">
-            Follow Our Development
-          </h2>
-          <a
-            href={COMPANY.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--lit-blue)] hover:underline transition-colors text-xs font-mono uppercase tracking-widest inline-flex items-center gap-1.5 font-bold"
+          <Link
+            href="/work"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#1565C0] underline underline-offset-4 hover:text-[#0B2545]"
           >
-            @logicintelligencetechnologies
-            <ExternalLink className="w-3 h-3" />
-          </a>
-        </motion.div>
+            <span>Explore client work</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
 
-        {/* Grid of posts */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
-          {instagramPosts.map((post, i) => (
-            <motion.a
-              key={i}
-              href={post.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 1, y: 0 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ delay: i * 0.12 }}
-              className="group relative aspect-[4/5] rounded-2xl border border-[#E2E8F0] overflow-hidden bg-[#F8FAFC] shadow-sm hover:shadow-xl hover:border-[#CBD5E1] transition-all duration-300"
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {FLAGSHIP_HIGHLIGHTS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group min-w-0 overflow-hidden rounded-2xl border border-[#DFE7EF] bg-white transition-all duration-200 hover:border-[#1565C0]/40 hover:shadow-md flex flex-col justify-between"
             >
-              {/* Post image */}
-              <div className="relative w-full h-full">
-                <Image
-                  src={post.image}
-                  alt={post.caption}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 320px"
-                  className="object-contain group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-
-              {/* Hover overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--lit-navy)] via-[var(--lit-navy)]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
-                <p className="text-white text-xs sm:text-sm font-medium leading-relaxed">
-                  {post.caption}
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1.5 text-[var(--lit-cyan)] text-xs font-mono font-bold uppercase tracking-wider">
-                  View on Instagram <ExternalLink className="w-3.5 h-3.5" />
+              <div className="relative aspect-[5/3] bg-[#F8FAFC] border-b border-[#DFE7EF] flex flex-col items-center justify-center p-6">
+                <div className="w-16 h-16 rounded-full bg-white border border-[#DFE7EF] shadow-xs flex items-center justify-center overflow-hidden mb-3 group-hover:scale-105 transition-transform">
+                  <Image
+                    src={item.logo}
+                    alt={item.title}
+                    width={52}
+                    height={52}
+                    className="rounded-full object-cover"
+                  />
+                </div>
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#52677C] px-3 py-1 rounded-full bg-white border border-[#DFE7EF]">
+                  {item.metric}
                 </span>
               </div>
-            </motion.a>
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-[#1565C0]">{item.category}</p>
+                  <h3 className="mt-1.5 text-base font-bold text-[#121826] group-hover:text-[#1565C0] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#52677C]">
+                    {item.summary}
+                  </p>
+                </div>
+              </div>
+            </Link>
           ))}
         </div>
       </div>

@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import PageShell from "@/components/layout/page-shell";
+import BackButton from "@/components/navigation/back-button";
+import { ShieldCheck } from "lucide-react";
+import AgreementHashVerifier from "./verify-client";
+
+export const metadata: Metadata = {
+  title: "Digital Agreement Verification | Logic Intelligence Technologies",
+  description:
+    "Verify the canonical SHA-256 cryptographic digest of any digitally executed Logic Intelligence Technologies agreement.",
+  alternates: {
+    canonical: "/verify",
+  },
+};
+
+export default function VerifyAgreementPage() {
+  return (
+    <PageShell>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
+        <BackButton fallbackHref="/" label="Back to Home" inline />
+
+        <div className="space-y-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Cryptographic Contract Integrity</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+            Digital Agreement Verification Portal
+          </h1>
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
+            Every Statement of Work, Commercial Proposal, Technical Specification, Delivery Acceptance, Change Request, and SLA executed on Logic Intelligence Technologies produces a canonical SHA-256 audit seal under Section 10A of the IT Act, 2000.
+          </p>
+        </div>
+
+        <AgreementHashVerifier />
+      </div>
+    </PageShell>
+  );
+}

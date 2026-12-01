@@ -20,6 +20,7 @@ import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import ArchitectureTopologyVisualizer from "./components/ArchitectureTopologyVisualizer";
+import StackConfigurator from "./components/StackConfigurator";
 
 export const metadata: Metadata = {
   title: "Systems Architecture | Logic Intelligence Technologies",
@@ -351,6 +352,9 @@ export default function ArchitecturePage() {
               </div>
             </div>
           </div>
+
+          {/* Interactive Stack & Compliance Configurator */}
+          <StackConfigurator />
 
           {/* Canonical CTA */}
           <CTASection

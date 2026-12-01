@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FAF8F5"/><stop offset="100%" stop-color="#F3EFE8"/></linearGradient>
+    <filter id="sh2" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#1E1B18" flood-opacity="0.08"/></filter>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg2)"/>
+  <rect x="85" y="70" width="1030" height="610" rx="26" fill="#FFFFFF" stroke="#E7E0D6" stroke-width="2" filter="url(#sh2)"/>
+  <text x="135" y="130" fill="#1C1917" font-family="Georgia,serif" font-size="28" font-weight="700">LUXE INTERIORS</text>
+  <text x="135" y="156" fill="#78716C" font-family="system-ui,sans-serif" font-size="13" letter-spacing="3">CURATED ARCHITECTURAL PORTFOLIO &amp; STUDIO INTAKE</text>
+  <rect x="910" y="106" width="155" height="40" rx="20" fill="#1C1917"/><text x="940" y="131" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Book Studio Tour</text>
+  <rect x="135" y="195" width="560" height="430" rx="18" fill="#EFEAE2"/>
+  <path d="M135 520 Q340 420 695 500 L695 625 L135 625 Z" fill="#D6CEC2"/>
+  <rect x="220" y="270" width="210" height="240" rx="105" fill="#F8F5F0" stroke="#C7BEB1" stroke-width="3"/>
+  <rect x="465" y="340" width="170" height="170" rx="12" fill="#E3DBD0"/>
+  <rect x="165" y="555" width="220" height="42" rx="21" fill="#FFFFFF" fill-opacity="0.92"/><text x="190" y="581" fill="#1C1917" font-family="system-ui,sans-serif" font-size="13" font-weight="700">Travertine Penthouse · 4,200 sq ft</text>
+  <rect x="725" y="195" width="340" height="200" rx="18" fill="#FAF8F5" stroke="#E7E0D6"/>
+  <text x="755" y="238" fill="#78716C" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="2">MATERIAL PALETTE</text>
+  <circle cx="785" cy="295" r="28" fill="#E7E0D6" stroke="#D6CEC2"/><circle cx="860" cy="295" r="28" fill="#B8A99A"/><circle cx="935" cy="295" r="28" fill="#44403C"/><circle cx="1010" cy="295" r="28" fill="#1C1917"/>
+  <text x="755" y="362" fill="#44403C" font-family="system-ui,sans-serif" font-size="13">Warm Limestone · Smoked Oak · Brushed Bronze</text>
+  <rect x="725" y="425" width="340" height="200" rx="18" fill="#FFFFFF" stroke="#E7E0D6"/>
+  <text x="755" y="468" fill="#1C1917" font-family="system-ui,sans-serif" font-size="16" font-weight="700">Qualified Client Briefs</text>
+  <text x="755" y="502" fill="#57534E" font-family="system-ui,sans-serif" font-size="13">Room-type gallery filters</text>
+  <text x="755" y="532" fill="#57534E" font-family="system-ui,sans-serif" font-size="13">Budget &amp; timeline pre-qualification</text>
+  <rect x="755" y="560" width="180" height="36" rx="10" fill="#F5F2ED"/><text x="774" y="583" fill="#1C1917" font-family="system-ui,sans-serif" font-size="13" font-weight="700">CMS-Managed Showcase</text>
+</svg>

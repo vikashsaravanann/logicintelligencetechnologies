@@ -45,6 +45,7 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/status",
   "/support",
   "/terms",
+  "/verify",
   "/voice-shield",
   "/work",
 

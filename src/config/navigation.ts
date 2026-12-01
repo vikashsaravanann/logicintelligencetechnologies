@@ -44,14 +44,9 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/about", label: "COMPANY", description: "WHO WE ARE" },
       { href: "/about/founder", label: "FOUNDER PROFILE", description: "VIKASH SARAVANAN PROFILE" },
-      { href: "/expertise", label: "EXPERTISE", description: "ENGINEERING CAPABILITIES" },
       { href: "/company/facts", label: "COMPANY FACTS", description: "FACT SHEET" },
-      { href: "/careers", label: "CAREERS", description: "CULTURE AND OPEN PATHS" },
       { href: "/jobs", label: "LEADERSHIP JOBS", description: "CEO AND DIRECTOR SEATS" },
-      { href: "/press", label: "PRESS KIT", description: "MEDIA AND BRAND ASSETS" },
       { href: "/investors", label: "INVESTORS", description: "PARTNERSHIP OVERVIEW" },
-      { href: "/investor-brief", label: "INVESTOR BRIEF", description: "PERFORMANCE AND VISION" },
-      { href: "/community", label: "COMMUNITY", description: "ARCHITECT COMMUNITY" },
     ],
   },
   {
@@ -83,7 +78,6 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/free-demo", label: "REQUEST FREE DEMO", description: "SEE THE WORK BEFORE PAYMENT" },
       { href: "/roi-calculator", label: "ROI CALCULATOR", description: "ESTIMATE SYSTEM VALUE" },
       { href: "/ai-discovery", label: "AI DISCOVERY", description: "DISCOVERY WORKSHOP" },
-      { href: "/discovery", label: "PROJECT QUESTIONNAIRE", description: "SCOPE YOUR PROJECT" },
       { href: "/checklist", label: "PROJECT CHECKLIST", description: "PROJECT READINESS" },
     ],
   },
@@ -93,10 +87,10 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/resources", label: "RESOURCES", description: "FRAMEWORKS AND BRIEFS" },
       { href: "/blog", label: "BLOG", description: "ENGINEERING AND BUSINESS" },
-      { href: "/knowledge-base", label: "KNOWLEDGE BASE", description: "AI KNOWLEDGE HUB" },
       { href: "/architecture", label: "ARCHITECTURE", description: "HOW OUR SYSTEMS FIT" },
       { href: "/docs/api", label: "API DOCS", description: "REST & WEBSOCKET SPECIFICATIONS" },
       { href: "/security", label: "SECURITY", description: "SECURITY PRACTICES" },
+      { href: "/verify", label: "VERIFY AGREEMENT", description: "SHA-256 CONTRACT VERIFIER" },
       { href: "/ai-ethics", label: "AI ETHICS", description: "RESPONSIBLE AI PRINCIPLES" },
       { href: "/status", label: "SYSTEM STATUS", description: "LIVE SERVICE CHECKS" },
       { href: "/search", label: "SEARCH", description: "FIND ANY PAGE" },
@@ -108,7 +102,6 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/contact", label: "CONTACT US", description: "REACH OUR ENGINEERING TEAM" },
       { href: "/book-consultation", label: "BOOK CONSULTATION", description: "SCHEDULE A CALL" },
-      { href: "/sales", label: "ENTERPRISE SALES", description: "LARGER ENGAGEMENTS" },
       { href: "/support", label: "SUPPORT", description: "HELP AND TICKETS" },
       { href: "/support/new", label: "OPEN SUPPORT TICKET", description: "REPORT AN ISSUE" },
       { href: "/help-center", label: "HELP CENTER", description: "GUIDES AND ANSWERS" },

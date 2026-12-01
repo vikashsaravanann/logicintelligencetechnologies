@@ -27,7 +27,7 @@ export const portfolioProjects: PortfolioProject[] = [
     category: "E-Commerce",
     tags: ["Next.js", "Payments", "Supabase", "Tailwind CSS"],
     image:
-      "/images/work/work-freshbite.webp",
+      "/images/work/work-freshbite-v2.jpg",
     client: "FreshBite Restaurants",
     problem:
       "Phone and WhatsApp orders were error-prone during peak hours. Staff juggled handwritten tickets, payment confirmation lagged, and kitchen throughput stalled when volume spiked.",
@@ -49,7 +49,7 @@ export const portfolioProjects: PortfolioProject[] = [
     category: "SaaS",
     tags: ["React", "Node.js", "PostgreSQL", "AWS"],
     image:
-      "/images/work/work-vaulthr.webp",
+      "/images/work/work-vaulthr-v2.svg",
     client: "Mid-market services firm",
     problem:
       "HR data lived in disconnected sheets. Leave requests stalled in email threads, onboarding checklists were incomplete, and payroll prep consumed days each cycle.",
@@ -71,7 +71,7 @@ export const portfolioProjects: PortfolioProject[] = [
     category: "Marketing",
     tags: ["Next.js", "CMS", "Tailwind CSS", "Vercel"],
     image:
-      "/images/work/work-luxe-interiors.webp",
+      "/images/work/work-luxe-interiors-v2.svg",
     client: "Luxe Interiors Studio",
     problem:
       "Work lived in Instagram and PDFs. Prospects could not browse projects by room type or budget, and inquiries lacked structured context.",
@@ -93,7 +93,7 @@ export const portfolioProjects: PortfolioProject[] = [
     category: "Healthcare",
     tags: ["Next.js", "FastAPI", "PostgreSQL", "SMS"],
     image:
-      "/images/work/work-mediconnect.webp",
+      "/images/work/work-mediconnect-v2.svg",
     client: "Regional outpatient clinics",
     problem:
       "Double-bookings and no-shows were common. Patients could not self-schedule; staff spent hours confirming appointments by phone.",
@@ -115,7 +115,7 @@ export const portfolioProjects: PortfolioProject[] = [
     category: "E-Commerce",
     tags: ["Next.js", "Payments", "Sanity CMS", "Vercel"],
     image:
-      "/images/work/greenleaf.jpg",
+      "/images/work/work-greenleaf-v2.svg",
     client: "GreenLeaf Organics",
     problem:
       "Marketplace commissions eroded margin, and the brand lacked a owned channel for subscriptions and product storytelling.",
@@ -137,7 +137,7 @@ export const portfolioProjects: PortfolioProject[] = [
     category: "SaaS",
     tags: ["React", "FastAPI", "PostgreSQL", "Razorpay"],
     image:
-      "/images/work/urbanfit.jpg",
+      "/images/work/work-urbanfit-v2.svg",
     client: "UrbanFit Gyms",
     problem:
       "Memberships were tracked offline; class capacity was oversold; payments did not reconcile cleanly with attendance.",

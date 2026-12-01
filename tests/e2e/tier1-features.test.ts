@@ -669,6 +669,14 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/admin/checklists/[id]",
   "/client/profile",
   "/onboarding/[token]",
+  "/investor-brief",
+  "/sales",
+  "/expertise",
+  "/careers",
+  "/knowledge-base",
+  "/discovery",
+  "/community",
+  "/press",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {
