@@ -104,11 +104,11 @@ export default function PackagesSection() {
                   </Link>
 
                   <Link
-                    href="/free-demo"
+                    href="/book-consultation"
                     className="flex min-h-[38px] items-center justify-center text-xs font-mono tracking-wider uppercase text-[var(--lit-text-muted)] hover:text-[var(--lit-blue)] font-semibold transition-colors"
                   >
                     <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[var(--lit-teal)]" />
-                    <span>Request Free Demo</span>
+                    <span>Book Consultation</span>
                   </Link>
                 </div>
               </div>

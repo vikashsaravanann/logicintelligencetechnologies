@@ -259,10 +259,10 @@ export default function CompanyFactsPage() {
                 </p>
               </div>
               <div className="pt-4 border-t border-[#DFE7EF] flex items-center justify-between">
-                <Link href="/voice-shield" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
+                <Link href="/products/logic-voice#voice-shield" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
                   Product Overview <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-                <Link href="/voice-shield" className="text-[11px] text-slate-500 hover:text-[var(--lit-blue)] flex items-center gap-1 font-mono">
+                <Link href="/products/logic-voice#voice-shield" className="text-[11px] text-slate-500 hover:text-[var(--lit-blue)] flex items-center gap-1 font-mono">
                   Security Specs <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>

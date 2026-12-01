@@ -69,7 +69,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   const serviceVisualSrc = getServiceVisual(canonicalSlug);
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 pb-20">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 pb-20">
       <JsonLd
         data={breadcrumb([
           { name: "Home", path: "/" },
@@ -111,7 +111,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <ArrowRight className="w-4 h-4 text-[#45D9D2] transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/free-demo"
+              href="/book-consultation"
               className="px-6 sm:px-7 py-3.5 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-sm hover:bg-[#F7F9FC] transition-all shadow-2xs"
             >
               Request Free Demo
@@ -256,7 +256,7 @@ export default async function ServiceDetailPage({ params }: Props) {
           title="Ready to Build Your System?"
           subtitle="Connect directly with our engineering team in Coimbatore for an architectural roadmap and working prototype."
           primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
-          secondaryCta={{ label: "Request Free Demo", href: "/free-demo" }}
+          secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
         />
       </div>
     </div>

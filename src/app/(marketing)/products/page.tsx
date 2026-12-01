@@ -43,7 +43,7 @@ export default function ProductsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
       <JsonLd
         data={breadcrumb([
           { name: "Home", path: "/" },

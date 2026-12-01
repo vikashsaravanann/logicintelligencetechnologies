@@ -135,7 +135,7 @@ export default function InvestorsPage() {
     <PageShell>
       <JsonLd data={breadcrumbs} />
 
-      <main className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] pt-24 sm:pt-28 pb-20 sm:pb-24">
+      <main className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-24 sm:pt-28 pb-20 sm:pb-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb Navigation */}
           <div className="mb-8">

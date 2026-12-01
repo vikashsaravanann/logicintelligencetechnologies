@@ -78,7 +78,7 @@ export default function HealthcareHero() {
             </a>
 
             <Link
-              href="/healthcare/plans"
+              href="/healthcare#plans"
               className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-xs uppercase tracking-wider text-[var(--lit-navy,#0B2545)] border border-[#DFE7EF] bg-white hover:bg-[#F7F9FC] transition-all shadow-2xs min-h-[48px]"
             >
               <span>View Healthcare Plans</span>

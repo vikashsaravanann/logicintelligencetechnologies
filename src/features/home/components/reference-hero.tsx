@@ -7,7 +7,7 @@ import styles from './reference-hero.module.css';
 const platformCards = [
   { label: 'Healthcare OS', title: 'Healthcare', detail: 'Clinical operations, in sync.', href: '/healthcare', logo: '/images/logos/circular/lit-healthcare-256.png', className: styles.health },
   { label: 'Voice intelligence', title: 'Logic Voice', detail: 'Technology that listens.', href: '/products/logic-voice', logo: '/images/logos/circular/lit-logic-voice-256.png', className: styles.voice },
-  { label: 'AI security', title: 'Voice Shield', detail: 'Trust, built into every call.', href: '/voice-shield', logo: '/images/logos/circular/lit-voice-shield-256.png', className: styles.shield },
+  { label: 'AI security', title: 'Voice Shield', detail: 'Trust, built into every call.', href: '/products/logic-voice#voice-shield', logo: '/images/logos/circular/lit-voice-shield-256.png', className: styles.shield },
 ];
 
 export default function ReferenceHero() {
@@ -49,7 +49,7 @@ export default function ReferenceHero() {
           <ArrowUpRight className={styles.noteArrow} size={13} />
         </Link>
         <Link href="/work" className={`${styles.note} ${styles.rightNote}`}>
-          <Image className={styles.companyLogo} src="/images/logos/circular/lit-company-256.png" alt="Logic Intelligence Technologies logo" width={30} height={30} />
+          <Image className={styles.companyLogo} src="/images/logos/circular/lit-company-uploaded.png" alt="Logic Intelligence Technologies logo" width={30} height={30} />
           <strong>Built around the work.</strong>
           <small>From first sketch to systems that scale.</small>
           <ArrowUpRight className={styles.noteArrow} size={13} />

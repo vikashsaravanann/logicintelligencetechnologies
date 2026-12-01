@@ -29,7 +29,7 @@ export default async function UnsubscribePage({
   const token = params.token || "";
 
   return (
-    <main className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex flex-col justify-center py-12 sm:py-20 px-4 sm:px-6 lg:px-8 relative">
+    <main className="min-h-screen bg-white text-[var(--lit-ink,#121826)] flex flex-col justify-center py-12 sm:py-20 px-4 sm:px-6 lg:px-8 relative">
       <div className="w-full max-w-lg mx-auto">
         <div className="mb-6 flex items-center justify-between">
           <BackButton fallbackHref="/" label="Home" inline />

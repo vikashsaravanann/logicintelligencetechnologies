@@ -49,7 +49,7 @@ export default function ConnectSection() {
   ];
 
   return (
-    <section className="py-24 md:py-32 relative overflow-hidden bg-[var(--lit-cloud)] border-b border-[#E2E8F0]">
+    <section className="py-20 md:py-28 relative overflow-hidden bg-white border-b border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10 text-center">
         <motion.div
           initial={{ opacity: 1, y: 0 }}

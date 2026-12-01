@@ -15,7 +15,7 @@ export default function PricingPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
       <JsonLd
         data={breadcrumb([
@@ -375,7 +375,7 @@ export default function PricingPage() {
           </div>
           <p className="text-xs text-slate-500 mt-4 text-center">
             * Enterprise AI and healthcare deployments are quoted based on organizational scope. Healthcare plans are available at{' '}
-            <Link href="/healthcare/plans" className="text-[#1565C0] font-semibold hover:underline">
+            <Link href="/healthcare#plans" className="text-[#1565C0] font-semibold hover:underline">
               /healthcare/plans
             </Link>.
           </p>

@@ -76,7 +76,7 @@ export default async function ProductDetailPage({ params }: Props) {
     "bg-[#F7F9FC] text-[var(--lit-navy,#0B2545)] border-[#DFE7EF]";
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20">
       <JsonLd
         data={breadcrumb([
           { name: "Home", path: "/" },
@@ -161,7 +161,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
             {isHealthcare && (
               <Link
-                href="/healthcare/plans"
+                href="/healthcare#plans"
                 className="inline-flex min-h-[44px] items-center gap-2 px-5 py-3 rounded-xl border border-[#1FA9A2]/30 bg-[#1FA9A2]/10 text-[#0E7A74] font-semibold text-xs uppercase tracking-wider hover:bg-[#1FA9A2]/20 transition-all"
               >
                 <span>View Healthcare Plans</span>

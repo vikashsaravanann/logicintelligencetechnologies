@@ -24,8 +24,8 @@ export default function CTASection({
     href: "/packages",
   },
   secondaryCta = {
-    label: "Request Free Demo",
-    href: "/free-demo",
+    label: "Book Consultation",
+    href: "/book-consultation",
   },
   className = "",
 }: CTASectionProps) {

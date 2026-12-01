@@ -27,7 +27,7 @@ export default async function StaffSupportClientViewPage({
 
   if (!result.ok) {
     return (
-      <main className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] p-8">
+      <main className="min-h-screen bg-white text-[var(--lit-navy,#0B2545)] p-8">
         <div className="max-w-4xl mx-auto rounded-2xl border border-rose-200 bg-rose-50 p-8 shadow-xs">
           <p className="text-xs font-mono uppercase tracking-widest text-rose-700 font-bold">
             Policy 2 — Audited Staff Support View Enforcement
@@ -57,7 +57,7 @@ export default async function StaffSupportClientViewPage({
   const ctx = result.data;
 
   return (
-    <main className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] p-6 md:p-10 space-y-8">
+    <main className="min-h-screen bg-white text-[var(--lit-navy,#0B2545)] p-6 md:p-10 space-y-8">
       {/* Mandatory Non-Impersonation Persistent Banner */}
       <div
         role="status"

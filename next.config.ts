@@ -51,6 +51,12 @@ const nextConfig: NextConfig = {
       { source: '/discovery', destination: '/ai-discovery', permanent: true },
       { source: '/community', destination: '/about', permanent: true },
       { source: '/press', destination: '/about', permanent: true },
+      { source: '/healthcare/plans', destination: '/healthcare', permanent: true },
+      { source: '/voice-shield', destination: '/products/logic-voice', permanent: true },
+      { source: '/products/ai-voice-agents', destination: '/products/logic-voice', permanent: true },
+      { source: '/products/ai-website-agents', destination: '/products/logic-voice', permanent: true },
+      { source: '/ai', destination: '/products/logic-voice', permanent: true },
+      { source: '/support/new', destination: '/support', permanent: true },
       { source: '/admin/contracts', destination: '/admin/proposals', permanent: false },
     ];
   },

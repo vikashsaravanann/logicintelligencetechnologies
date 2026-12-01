@@ -38,7 +38,7 @@ export default function TrustBadgesSection() {
       bg: "bg-[#ECFDF5]",
       border: "border-[#A7F3D0]",
       isLink: true,
-      href: "/free-demo",
+      href: "/book-consultation",
     },
   ];
 

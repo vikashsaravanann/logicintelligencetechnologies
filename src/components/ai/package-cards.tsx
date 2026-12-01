@@ -26,7 +26,7 @@ export function InChatPackageCards({ text }: { text: string }) {
           <p className="mt-1 text-[11px] text-zinc-400 line-clamp-2">{p.subtitle}</p>
           <div className="mt-3 flex gap-2">
             <Link href={`/packages/${p.slug}`} className="text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/15 px-3 py-1.5 text-white hover:bg-white/10">Details</Link>
-            <Link href={`/free-demo?pack=${p.slug}`} className="text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#45D9D2] px-3 py-1.5 text-[#0D1B3E]">Book demo</Link>
+            <Link href={`/book-consultation?pack=${p.slug}`} className="text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#45D9D2] px-3 py-1.5 text-[#0D1B3E]">Book demo</Link>
           </div>
         </div>
       ))}

@@ -96,7 +96,7 @@ const SERVICE_TAGS: Record<string, string> = {
 
 export default function ServicesPage() {
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
       <JsonLd
         data={breadcrumb([
           { name: "Home", path: "/" },
@@ -286,7 +286,7 @@ export default function ServicesPage() {
           title="Ready to Build Your System?"
           subtitle="Explore our transparent pricing tiers or request a zero-obligation working prototype."
           primaryCta={{ label: "View Packages", href: "/packages" }}
-          secondaryCta={{ label: "Request Free Demo", href: "/free-demo" }}
+          secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
         />
       </section>
     </div>

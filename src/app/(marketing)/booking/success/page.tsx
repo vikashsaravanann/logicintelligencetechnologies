@@ -36,7 +36,7 @@ export default async function BookingSuccessPage({ searchParams }: Props) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
       <div className="max-w-2xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="mb-8">

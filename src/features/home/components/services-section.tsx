@@ -67,8 +67,8 @@ const PRODUCTS = [
     name: "Voice Shield",
     badge: "AI Deepfake Defense",
     statusText: "Enterprise Ready",
-    href: "/voice-shield",
-    liveHref: "/voice-shield",
+    href: "/products/logic-voice#voice-shield",
+    liveHref: "/products/logic-voice#voice-shield",
     isExternal: false,
     cta: "Architecture Specs",
     liveCta: "Explore Voice Shield",
@@ -125,7 +125,7 @@ export default function ServicesSection() {
                 Book Consultation <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/free-demo"
+                href="/book-consultation"
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-normal rounded-full border border-[#315f9c]/45 bg-white/70 px-4 py-3 text-center text-[11px] font-semibold leading-snug tracking-wide text-[#244a7d] transition hover:bg-white sm:w-auto sm:px-5 sm:text-xs"
               >
                 Request Free Demo <ArrowRight className="h-4 w-4" />

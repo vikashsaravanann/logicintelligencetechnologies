@@ -3,34 +3,40 @@ import Link from "next/link";
 
 export default function FreeDemoCTA() {
   return (
-    <section className="relative overflow-hidden bg-white px-3 py-6 sm:px-5 sm:py-8 md:px-7 md:py-10">
-      <div className="w-full text-center">
-        <div className="w-full overflow-hidden rounded-[2rem] border border-[#ddd7ed] bg-gradient-to-br from-[#f1eafb] via-[#efedf8] to-[#e8f3fc] px-6 py-14 sm:px-10 sm:py-16 md:px-16 md:py-20">
-          <h2 className="mx-auto mb-6 max-w-6xl break-words text-[clamp(2.1rem,5.4vw,4.75rem)] font-bold leading-[1.04] tracking-[-.045em] text-[#171827]">
-            Ready to Build Your System?
+    <section className="relative overflow-hidden bg-white px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-6xl text-center">
+        <div className="w-full overflow-hidden rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] px-6 py-12 sm:px-10 sm:py-16 md:px-16">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1565C0]">
+            Ready to Ship
+          </p>
+          <h2 className="mx-auto mt-3 mb-4 max-w-3xl text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#121826]">
+            Build Your Platform, Website, or AI Agent
           </h2>
 
-          <p className="mx-auto mb-8 max-w-4xl text-base leading-relaxed text-[#39445a] sm:text-lg md:text-xl">
-            Explore our transparent pricing tiers or request a zero-obligation working prototype.
+          <p className="mx-auto mb-8 max-w-2xl text-sm leading-relaxed text-[#52677C] sm:text-base">
+            From full-stack SaaS platforms and Healthcare OS to autonomous WhatsApp, Instagram, Messenger, Discord, and Telegram chatbots — start with a scoped architecture session.
           </p>
 
           <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Link
-              href="/packages"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#111827] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#263247] sm:w-auto"
+              href="/book-consultation"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#121826] px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1E293B] sm:w-auto"
             >
-              <span>View Packages</span>
+              <span>Book Consultation</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/free-demo"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[#222b3a]/25 bg-white/50 px-6 py-3 text-sm font-semibold text-[#1b2435] transition hover:bg-white/80 sm:w-auto"
+              href="/contact"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-3 text-sm font-semibold text-[#121826] transition hover:bg-slate-50 sm:w-auto"
             >
-              Request Free Demo
+              Contact Us
             </Link>
           </div>
-          <Link className="mt-5 inline-flex text-sm font-medium text-[#39445a] underline decoration-[#9bd8f5] underline-offset-4 hover:text-[#171827]" href="/book-consultation">
-            Book Consultation
+          <Link
+            className="mt-5 inline-flex text-xs font-semibold text-[#1565C0] underline underline-offset-4 hover:text-[#0B2545]"
+            href="/checklist"
+          >
+            Complete the Interactive Digital Project Checklist
           </Link>
         </div>
       </div>

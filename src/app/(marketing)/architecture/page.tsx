@@ -159,7 +159,7 @@ export default function ArchitecturePage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+        className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
           {/* Back Navigation */}
@@ -319,17 +319,17 @@ export default function ArchitecturePage() {
           </div>
 
           {/* Security & Zero-Persistence Guarantee Banner */}
-          <div className="lavender-cta-panel rounded-3xl border border-[#0B2545] bg-[var(--lit-navy,#0B2545)] text-white p-8 sm:p-12 shadow-xl relative overflow-hidden">
+          <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] text-[#121826] p-8 sm:p-12 shadow-xs relative overflow-hidden">
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
               <div className="space-y-4 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#45D9D2]/30 bg-[#45D9D2]/10 text-[#45D9D2] text-xs font-mono font-semibold uppercase">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#DFE7EF] bg-white text-[#1565C0] text-xs font-mono font-semibold uppercase">
                   <Lock className="w-3.5 h-3.5" />
                   <span>Zero-Persistence Architecture</span>
                 </div>
-                <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[#121826] tracking-tight">
                   Complete RAM-Only Audio Stream Isolation
                 </h2>
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-light">
+                <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
                   Voice streams and sensitive telemetry are processed entirely in volatile memory. No audio bytes or personally identifiable biometric signatures are ever stored to physical disk storage during live inference, ensuring natural compliance with SOC2, GDPR, and HIPAA data segregation standards.
                 </p>
               </div>

@@ -68,7 +68,7 @@ export default async function OnboardPage({ searchParams }: Props) {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative">
+    <main className="min-h-screen bg-white text-[var(--lit-ink,#121826)] py-10 sm:py-16 px-4 sm:px-6 lg:px-8 relative">
       <div className="mx-auto max-w-3xl">
         {/* Top Header / Bar */}
         <div className="mb-6 flex items-center justify-between">

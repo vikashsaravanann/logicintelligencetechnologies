@@ -21,7 +21,7 @@ export default function PublicMaintenancePlansPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] pt-28 sm:pt-36 pb-24 overflow-x-hidden"
+      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-28 sm:pt-36 pb-24 overflow-x-hidden"
     >
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Navigation Breadcrumb */}

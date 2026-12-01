@@ -557,12 +557,12 @@ export default function SupportChatWidget() {
                   </Link>
                   <span className="text-zinc-500">·</span>
                   <Link
-                    href="/free-demo"
+                    href="/book-consultation"
                     onClick={() => setOpen(false)}
                     className="hover:text-cyan-200 transition-colors text-cyan-300 font-semibold flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
-                    <span>Request Free Demo</span>
+                    <span>Book Consultation</span>
                   </Link>
                 </div>
               </div>

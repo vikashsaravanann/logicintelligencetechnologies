@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function ProductFactsPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
       <JsonLd
         data={breadcrumb([
           { name: "Home", path: "/" },
@@ -248,18 +248,9 @@ export default function ProductFactsPage() {
         </section>
 
         {/* Closing CTA */}
-        <section className="lavender-cta-panel relative rounded-3xl overflow-hidden bg-[var(--lit-navy,#0B2545)] text-white p-8 sm:p-12 text-center shadow-xl border border-white/10">
-          <div aria-hidden className="absolute inset-0 pointer-events-none">
-            <div
-              className="absolute inset-0"
-              style={{
-                background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(69,217,210,0.18), transparent 70%)',
-              }}
-            />
-          </div>
-
+        <section className="relative rounded-3xl overflow-hidden bg-[#F8FAFC] text-[#121826] p-8 sm:p-12 text-center shadow-xs border border-[#DFE7EF]">
           <div className="relative z-10 space-y-5 max-w-2xl mx-auto">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#121826] tracking-tight">
               See Our Proprietary Platforms in Action
             </h2>
             <p className="text-white/80 text-sm sm:text-base leading-relaxed">

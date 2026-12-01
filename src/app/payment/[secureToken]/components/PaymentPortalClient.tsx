@@ -225,7 +225,7 @@ export function PaymentPortalClient({
   };
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] font-sans">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] font-sans">
       <style>{`
         @keyframes litQrLaserSweep {
           0% {

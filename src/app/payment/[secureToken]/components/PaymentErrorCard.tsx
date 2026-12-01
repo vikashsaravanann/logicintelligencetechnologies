@@ -13,7 +13,7 @@ export function PaymentErrorCard({ reason, token }: Props) {
   const isExpired = reason === "expired";
 
   return (
-    <main className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] flex items-center justify-center px-4 py-20">
+    <main className="min-h-screen bg-white flex items-center justify-center px-4 py-20">
       <div className="w-full max-w-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-3xl p-8 sm:p-12 shadow-sm text-center relative overflow-hidden">
         {/* Subtle top brand accent line */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[var(--lit-blue,#1565C0)] via-[var(--lit-teal,#1FA9A2)] to-[var(--lit-navy,#0B2545)]" />

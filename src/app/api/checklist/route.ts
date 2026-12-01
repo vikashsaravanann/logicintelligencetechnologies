@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/email/send-email";
 import ChecklistSubmissionEmail from "@/emails/checklist-submission-email";
@@ -54,14 +55,17 @@ export async function POST(req: Request) {
       );
     }
 
+    const submissionUuid = `CHK-${crypto.randomUUID().toUpperCase()}`;
+
     const stored = await insertLead("checklist_leads", {
       name: displayName === "there" ? "Anonymous" : displayName,
       email: email || "unknown@example.com",
-      company: isLeadMagnet ? "Lead Magnet" : answers[1] || "",
-      role: isLeadMagnet ? "Downloaded Checklist" : answers[2] || "",
+      company: isLeadMagnet ? "Digital Checklist" : answers[1] || "",
+      role: isLeadMagnet ? "Digital Checklist" : answers[2] || "",
       answers,
       metadata: {
-        type: parsed.data.type || (isLeadMagnet ? "lead_magnet" : "checklist"),
+        type: parsed.data.type || (isLeadMagnet ? "digital_checklist" : "checklist"),
+        submission_uuid: submissionUuid,
         answer_count: answers.length,
         submitted_at: new Date().toISOString(),
       },
@@ -173,8 +177,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ 
       success: true, 
-      message: "Request received", 
+      message: "Digital checklist recorded", 
       leadId: stored.id,
+      submissionUuid,
       emailSent: customerEmailSent 
     });
   } catch (error) {

@@ -75,7 +75,7 @@ export default async function ClientSupportPage() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/support/new"
+            href="/support#open-ticket"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs uppercase tracking-wider shadow-sm transition-all"
           >
             <Plus className="w-4 h-4 text-cyan-300" />
@@ -239,7 +239,7 @@ export default async function ClientSupportPage() {
                       </p>
                       <div className="pt-2">
                         <Link
-                          href="/support/new"
+                          href="/support#open-ticket"
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 shadow-2xs transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5 text-cyan-300" />

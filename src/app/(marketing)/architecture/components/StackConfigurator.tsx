@@ -129,10 +129,10 @@ export default function StackConfigurator() {
           </p>
         </div>
         <Link
-          href={`/free-demo?stack=${encodeURIComponent(`${selectedCloud.id}+${selectedDb.id}+${selectedAi.id}`)}`}
+          href={`/book-consultation?stack=${encodeURIComponent(`${selectedCloud.id}+${selectedDb.id}+${selectedAi.id}`)}`}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-5 py-3 text-xs font-bold text-white shrink-0 transition-colors"
         >
-          <span>Request Free Demo</span>
+          <span>Book Consultation</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>

@@ -37,7 +37,7 @@ export default function PackagesAndServicesPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Navigation Breadcrumb */}
@@ -127,7 +127,7 @@ export default function PackagesAndServicesPage() {
             title="Need a Custom Enterprise Scope?"
             subtitle="Schedule a consultation with our solutions architects to tailor an engagement specifically to your team's architecture."
             primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
-            secondaryCta={{ label: "ROI Calculator", href: "/roi-calculator" }}
+            secondaryCta={{ label: "View Pricing", href: "/pricing" }}
           />
         </div>
       </div>

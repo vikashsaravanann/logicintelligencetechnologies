@@ -3,28 +3,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import {
-  Mail,
-  MessageCircle,
-  Bot,
-  ShieldCheck,
-} from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { COMPANY } from "@/config/company";
 
-const InstagramIcon = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
-);
-
-const LinkedinIcon = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
-);
-
 const helpLinks = [
-  { href: "/help-center", label: "Help & FAQ" },
   { href: "/contact", label: "Contact" },
+  { href: "/book-consultation", label: "Book Consultation" },
   { href: "/pricing", label: "Pricing" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms and Conditions" },
+  { href: "/dpa", label: "DPA" },
+  { href: "/acceptable-use", label: "Acceptable Use" },
 ];
 
 const footerlessRouteRoots = [
@@ -42,39 +31,34 @@ const footerlessRouteRoots = [
 
 const socialButtons = [
   {
-    label: "Join LIT WhatsApp Community",
-    title: "WhatsApp Community Group",
-    href: COMPANY.whatsappGroupUrl,
-    icon: MessageCircle,
-    bg: "bg-[#25D366]/10 text-[#128C7E] border-[#25D366]/30 hover:bg-[#25D366] hover:text-white",
-  },
-  {
-    label: "Chat with 24/7 LIT AI Assistant",
-    title: `24/7 WhatsApp Assistant (${COMPANY.phone})`,
-    href: `https://wa.me/${COMPANY.whatsappNumber}?text=Hi`,
-    icon: Bot,
-    bg: "bg-[#1565C0]/10 text-[#1565C0] border-[#1565C0]/25 hover:bg-[#1565C0] hover:text-white",
+    label: "Logic Intelligence Technologies on Instagram",
+    title: "Instagram Highlights",
+    href: COMPANY.instagramUrl,
+    icon: "/images/social/instagram-circle.png",
   },
   {
     label: "Connect with Logic Intelligence Technologies on LinkedIn",
     title: "LinkedIn Official Profile",
     href: COMPANY.linkedinUrl,
-    icon: LinkedinIcon,
-    bg: "bg-[#0A66C2]/10 text-[#0A66C2] border-[#0A66C2]/25 hover:bg-[#0A66C2] hover:text-white",
+    icon: "/images/social/linkedin-circle.png",
   },
   {
-    label: "Logic Intelligence Technologies on Instagram",
-    title: "Instagram Highlights",
-    href: COMPANY.instagramUrl,
-    icon: InstagramIcon,
-    bg: "bg-[#E1306C]/10 text-[#C13584] border-[#E1306C]/25 hover:bg-[#E1306C] hover:text-white",
+    label: "Join LIT WhatsApp Community",
+    title: "WhatsApp Community Group",
+    href: COMPANY.whatsappGroupUrl,
+    icon: "/images/social/whatsapp-circle.png",
+  },
+  {
+    label: "Chat with 24/7 LIT AI WhatsApp Assistant",
+    title: `24/7 WhatsApp Assistant (${COMPANY.phone})`,
+    href: `https://wa.me/${COMPANY.whatsappNumber}?text=Hi`,
+    icon: "/images/social/whatsapp-agent-circle.png",
   },
   {
     label: "Email Logic Intelligence Technologies",
     title: `Email (${COMPANY.email})`,
     href: `mailto:${COMPANY.email}`,
-    icon: Mail,
-    bg: "bg-slate-100 text-[#121826] border-[#DFE7EF] hover:bg-[#121826] hover:text-white",
+    icon: "/images/social/email-circle.png",
   },
 ];
 
@@ -91,7 +75,7 @@ export default function Footer() {
   return (
     <footer className="mt-auto border-t border-[#DFE7EF] bg-[#F8FAFC] text-[#121826]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12">
-        {/* Top Help & Legal Navigation Strip */}
+        {/* Top Legal & Navigation Strip */}
         <nav
           aria-label="Help and legal"
           data-testid="footer-legal"
@@ -115,7 +99,7 @@ export default function Footer() {
           </Link>
         </nav>
 
-        {/* Main 3-Column Editorial Grid */}
+        {/* Main 3-Column CSC-Style Editorial Grid */}
         <div className="grid gap-10 border-t border-[#DFE7EF] pt-8 md:grid-cols-3 md:gap-8">
           {/* LEFT — Stay Connected */}
           <section
@@ -125,11 +109,10 @@ export default function Footer() {
           >
             <h2 className="text-sm font-bold text-[#121826]">Stay Connected</h2>
             <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#52677C] sm:text-sm">
-              Connect with Logic Intelligence Technologies for full-stack software architecture, healthcare platforms, and production AI systems.
+              Connect with Logic Intelligence Technologies for custom websites, omnichannel AI chatbots (WhatsApp, Instagram, Messenger, Discord, Telegram), and SaaS platforms.
             </p>
-            <ul data-testid="footer-social" className="mt-4 flex flex-wrap items-center gap-2.5">
+            <ul data-testid="footer-social" className="mt-4 flex flex-wrap items-center gap-3">
               {socialButtons.map((item) => {
-                const Icon = item.icon;
                 const isExternal = item.href.startsWith("http");
                 return (
                   <li key={item.label}>
@@ -139,19 +122,25 @@ export default function Footer() {
                       rel={isExternal ? "noopener noreferrer" : undefined}
                       aria-label={item.label}
                       title={item.title}
-                      className={`inline-flex size-10 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-95 ${item.bg}`}
+                      className="inline-block transition-transform duration-200 hover:scale-105 active:scale-95"
                     >
-                      <Icon className="size-4" aria-hidden="true" />
+                      <Image
+                        src={item.icon}
+                        alt={item.title}
+                        width={42}
+                        height={42}
+                        className="rounded-full shadow-xs border border-[#DFE7EF] bg-white object-cover"
+                      />
                     </a>
                   </li>
                 );
               })}
             </ul>
             <Link
-              href="/free-demo"
+              href="/book-consultation"
               className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-[#121826] px-6 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E293B]"
             >
-              Request Free Demo
+              Book Consultation
             </Link>
           </section>
 
@@ -165,14 +154,14 @@ export default function Footer() {
               Engineering Systems That Scale
             </h2>
             <p className="mt-2 max-w-md text-xs leading-relaxed text-[#52677C] sm:text-sm">
-              Logic Intelligence Technologies designs and builds production web applications, voice intelligence systems, healthcare OS platforms, and automated workflows with zero-trust security, row-level isolation, and predictable milestone delivery.
+              Logic Intelligence Technologies designs and builds production web applications, voice intelligence systems, healthcare OS platforms, and omnichannel AI agents with zero-trust security, row-level isolation, and predictable milestone delivery.
             </p>
             <p className="mt-3 font-mono text-xs font-semibold tracking-[0.18em] text-[#1565C0] uppercase">
               Logic. Intelligence. Scale.
             </p>
           </section>
 
-          {/* RIGHT — LIT Identity Card */}
+          {/* RIGHT — Uploaded Circular Logo Identity Card */}
           <section
             data-testid="footer-brand"
             aria-label="Logic Intelligence Technologies identity"
@@ -180,11 +169,11 @@ export default function Footer() {
           >
             <div className="flex w-full max-w-xs flex-col items-center rounded-2xl border border-[#DFE7EF] bg-white p-5 text-center shadow-xs">
               <Image
-                src="/images/logos/circular/lit-company-256.png"
+                src="/images/logos/circular/lit-company-uploaded.png"
                 alt={COMPANY.legalName}
-                width={48}
-                height={48}
-                className="rounded-full border border-[#DFE7EF]"
+                width={68}
+                height={68}
+                className="rounded-full border border-[#DFE7EF] bg-white object-cover"
               />
               <p className="mt-3 text-sm font-semibold text-[#121826]">
                 {COMPANY.legalName}

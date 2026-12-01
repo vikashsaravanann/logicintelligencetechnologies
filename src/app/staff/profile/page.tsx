@@ -3,7 +3,6 @@ import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { getStaffProfileBundle } from "@/lib/staff/profile";
 import { PortraitUpload } from "./PortraitUpload";
 import { ProfileEditor } from "./ProfileEditor";
-import { ResumeBuilder } from "./ResumeBuilder";
 
 export const dynamic = "force-dynamic";
 
@@ -77,11 +76,6 @@ export default async function StaffProfilePage() {
           include_in_resume: e.include_in_resume !== false,
         }))}
       />
-
-      {/* Resume builder last */}
-      <div className="mx-auto w-full min-w-0 max-w-3xl">
-        <ResumeBuilder />
-      </div>
     </div>
   );
 }

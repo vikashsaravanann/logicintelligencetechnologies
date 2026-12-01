@@ -47,7 +47,7 @@ export default function HealthcarePage() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[#121826] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ldJson) }}
@@ -61,6 +61,39 @@ export default function HealthcarePage() {
       <HealthcareCapabilities />
       <HealthcareBenefits />
       <HealthcareOnboarding />
+      <section id="plans" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-[#DFE7EF]">
+        <div className="max-w-2xl mb-10">
+          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1565C0]">
+            Healthcare Plans &amp; Licensing
+          </span>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#121826]">
+            Flexible Clinic &amp; Multi-Hospital Deployment Tiers
+          </h2>
+          <p className="mt-2 text-sm text-[#52677C]">
+            Dedicated row-level isolated clinical workspaces with OPD/IPD, billing, pharmacy, and role-based staff portals.
+          </p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            { name: "Clinic Starter", scope: "Single OPD clinic · up to 10 staff seats", cta: "Book Consultation" },
+            { name: "Hospital Core", scope: "Multi-department OPD/IPD, lab, pharmacy & billing", cta: "Book Consultation" },
+            { name: "Enterprise Group", scope: "Multi-branch hospital chain · custom HL7/FHIR & SLA", cta: "Book Consultation" },
+          ].map((tier) => (
+            <div key={tier.name} className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs flex flex-col justify-between space-y-5">
+              <div>
+                <h3 className="text-lg font-bold text-[#121826]">{tier.name}</h3>
+                <p className="mt-2 text-sm text-[#52677C]">{tier.scope}</p>
+              </div>
+              <a
+                href="/book-consultation"
+                className="inline-flex items-center justify-center rounded-xl bg-[#121826] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
+              >
+                {tier.cta}
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
       <HealthcareCTA />
     </main>
   );

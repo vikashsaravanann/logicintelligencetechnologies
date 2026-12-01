@@ -8,15 +8,15 @@ const ORG_STORE_URL = `${HEALTHCARE_URL}/organization-store`;
 export default function HealthcareCTA() {
   return (
     <section aria-label="Healthcare call to action" className="bg-white px-3 py-6 sm:px-5 sm:py-8 md:px-7 md:py-10">
-      <div className="w-full overflow-hidden rounded-[2rem] border border-[#ddd7ed] bg-gradient-to-br from-[#f1eafb] via-[#efedf8] to-[#e8f3fc] px-6 py-12 text-center sm:px-10 sm:py-16 md:px-16 md:py-20">
+      <div className="w-full overflow-hidden rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] px-6 py-12 text-center sm:px-10 sm:py-16 md:px-16 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <span className="mb-6 inline-flex rounded-full border border-[#9bd8f5]/60 bg-white/55 px-5 py-2 text-xs font-semibold uppercase tracking-[.18em] text-[#284e68]">
+          <span className="mb-6 inline-flex rounded-full border border-[#DFE7EF] bg-white px-5 py-2 text-xs font-semibold uppercase tracking-[.18em] text-[#1565C0]">
             Healthcare OS
           </span>
-          <h2 className="mx-auto mb-6 max-w-5xl break-words text-[clamp(2.1rem,5vw,4.5rem)] font-bold leading-[1.04] tracking-[-.045em] text-[#171827]">
-            Bring Healthcare to <span className="font-serif font-normal italic text-[#3b7ea5]">Your Organization</span>
+          <h2 className="mx-auto mb-6 max-w-5xl break-words text-[clamp(2.1rem,5vw,4.5rem)] font-bold leading-[1.04] tracking-[-.045em] text-[#121826]">
+            Bring Healthcare to <span className="font-serif font-normal italic text-[#1565C0]">Your Organization</span>
           </h2>
-          <p className="mx-auto mb-9 max-w-4xl text-base leading-relaxed text-[#39445a] sm:text-lg md:text-xl">
+          <p className="mx-auto mb-9 max-w-4xl text-base leading-relaxed text-[#52677C] sm:text-lg md:text-xl">
             Explore the live platform, review subscription tiers and module options, or reach out to discuss custom integration with the Healthcare team.
           </p>
 
@@ -25,13 +25,13 @@ export default function HealthcareCTA() {
               href={HEALTHCARE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#9bd8f5] px-7 py-3.5 text-sm font-semibold text-[#12324a] shadow-sm transition hover:bg-[#83caee] sm:w-auto"
+              className="group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#121826] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 sm:w-auto"
             >
               Explore Healthcare Platform
               <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
             </a>
             <Link
-              href="/healthcare/plans"
+              href="/healthcare#plans"
               className="group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#111827] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#263247] sm:w-auto"
             >
               View Healthcare Plans

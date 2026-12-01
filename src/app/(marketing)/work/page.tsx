@@ -28,7 +28,7 @@ export default function WorkPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
       <JsonLd
         data={breadcrumb([
@@ -64,7 +64,7 @@ export default function WorkPage() {
           <CTASection
             title="Ready to Build Something Exceptional?"
             subtitle="From intelligent AI workflows to high-scale digital platforms, we architect and ship production-ready systems tailored to your requirements."
-            primaryCta={{ label: "Request Free Demo", href: "/free-demo" }}
+            primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
             secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
           />
         </div>

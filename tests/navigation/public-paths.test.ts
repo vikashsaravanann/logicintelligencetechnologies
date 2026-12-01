@@ -70,7 +70,7 @@ test("every page in the (marketing) route group is public", () => {
 });
 
 test("public pages outside the (marketing) group stay reachable", () => {
-  for (const p of ["/pricing", "/security", "/company/facts", "/ai", "/onboard"]) {
+  for (const p of ["/pricing", "/security", "/company/facts", "/onboard"]) {
     assert.equal(isPublicPath(p), true, `${p} should be public`);
     assert.equal(isProtectedPath(p), false, `${p} must not be protected`);
   }

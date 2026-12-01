@@ -251,7 +251,7 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
             <User className="w-4 h-4 text-[var(--lit-blue)]" /> Profile
           </Link>
           <Link
-            href="/ai"
+            href="/products/logic-voice"
             className="flex items-center gap-2 py-2.5 px-2 rounded-lg text-xs font-bold uppercase tracking-[0.12em] text-[var(--lit-ink)] hover:text-[var(--lit-blue)] hover:bg-white min-h-[44px]"
           >
             <Sparkles className="w-4 h-4 text-[var(--lit-teal)]" /> AI Assistant
@@ -333,7 +333,7 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
           </Link>
           <Link
             role="menuitem"
-            href="/ai"
+            href="/products/logic-voice"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--lit-ink)] hover:text-[var(--lit-blue)] hover:bg-[var(--lit-cloud)]"
           >

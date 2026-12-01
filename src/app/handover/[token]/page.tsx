@@ -23,7 +23,7 @@ export default async function HandoverPage({ params }: Props) {
   const projectTitle = paymentData?.proposal?.title || "Enterprise Engagement Deliverables";
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] font-sans">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] font-sans">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[var(--lit-border-light,#DFE7EF)] shadow-xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between">

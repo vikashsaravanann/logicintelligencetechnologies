@@ -215,14 +215,8 @@ export default function Navbar() {
             <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto xl:ml-0">
               <AuthNavControl />
               <Link
-                href="/free-demo"
-                className="hidden xl:inline-flex h-7.5 px-3 items-center rounded-full text-[10px] font-bold text-white uppercase tracking-[0.08em] bg-[var(--lit-blue)] hover:bg-[#0D47A1] shadow-xs transition-all shrink-0"
-              >
-                Request Free Demo
-              </Link>
-              <Link
                 href={PRIMARY_CTA.href}
-                className="hidden 2xl:inline-flex h-7.5 px-2.5 items-center rounded-full text-[9.5px] font-bold text-[var(--lit-navy)] uppercase tracking-[0.08em] border border-[var(--lit-border-light)] bg-white hover:bg-[var(--lit-cloud)] transition-all shadow-xs shrink-0"
+                className="hidden xl:inline-flex h-8 px-4 items-center rounded-full text-[10px] font-bold text-white uppercase tracking-[0.08em] bg-[#121826] hover:bg-slate-800 shadow-xs transition-all shrink-0"
               >
                 Book Consultation
               </Link>
@@ -325,16 +319,9 @@ export default function Navbar() {
 
                 <div onClick={() => setIsOpen(false)} className="mb-3 pt-4"><AuthNavControl mobile /></div>
                 <Link
-                  href="/free-demo"
-                  onClick={() => setIsOpen(false)}
-                  className="mt-3 px-6 py-3.5 text-center rounded-xl font-bold text-white uppercase tracking-[0.12em] bg-[var(--lit-blue)] hover:bg-[#0D47A1] shadow-sm min-h-[48px] flex items-center justify-center transition-colors"
-                >
-                  Request Free Demo
-                </Link>
-                <Link
                   href={PRIMARY_CTA.href}
                   onClick={() => setIsOpen(false)}
-                  className="mt-3 px-6 py-3.5 text-center rounded-xl font-semibold text-[var(--lit-navy)] uppercase tracking-[0.12em] border border-[var(--lit-border-light)] bg-white hover:bg-[var(--lit-cloud)] min-h-[44px] flex items-center justify-center transition-colors shadow-xs"
+                  className="mt-3 px-6 py-3.5 text-center rounded-xl font-bold text-white uppercase tracking-[0.12em] bg-[#121826] hover:bg-slate-800 shadow-sm min-h-[48px] flex items-center justify-center transition-colors"
                 >
                   Book Consultation
                 </Link>

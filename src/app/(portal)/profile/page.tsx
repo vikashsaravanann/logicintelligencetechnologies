@@ -70,7 +70,7 @@ export default async function ProfilePage({
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] relative py-10 sm:py-16">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] relative py-10 sm:py-16">
       {/* Subtle decorative background */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-gradient-to-b from-teal-500/5 to-transparent blur-[100px]" />

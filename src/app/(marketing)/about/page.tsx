@@ -345,7 +345,7 @@ export default function AboutPage() {
 
           <div className="relative flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              href="/free-demo"
+              href="/book-consultation"
               className="lit-btn lit-btn-primary lit-btn-lg w-full sm:w-auto justify-center"
             >
               Request Free Demo <ArrowRight className="w-4 h-4 ml-1.5" />

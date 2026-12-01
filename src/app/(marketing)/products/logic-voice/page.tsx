@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function LogicVoiceProductPage() {
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <BackButton fallbackHref="/products" label="Back to Products" inline />
       </div>
@@ -308,42 +308,145 @@ export default function LogicVoiceProductPage() {
           </p>
         </section>
 
-        {/* CTA Card */}
-        <section className="lavender-cta-panel relative rounded-3xl overflow-hidden border border-[#ddd7ed] bg-gradient-to-br from-[#f1eafb] via-[#efedf8] to-[#e8f3fc] text-[#171827] p-8 sm:p-14 text-center shadow-md">
-          <div className="relative z-10 space-y-6 max-w-3xl mx-auto">
-            <span className="inline-block px-3.5 py-1 rounded-full border border-[#84c8e9] bg-white/55 text-xs font-mono font-semibold uppercase tracking-wider text-[#2875a0]">
-              Interactive Voice AI Experience
+        {/* Unified Omnichannel AI Agents, Chatbots & Voice Shield Hub */}
+        <section id="omnichannel-agents" className="my-16 space-y-8">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1565C0]">
+              Omnichannel AI Agents &amp; Chatbots
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              Experience Logic Voice
+            <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#121826] tracking-tight">
+              Deploy Autonomous Agents Across Every Messaging &amp; Voice Channel
             </h2>
-            <p className="text-[#43596b] text-sm sm:text-base leading-relaxed font-light">
-              Explore the official Logic Voice application or review the open codebase on GitHub.
+            <p className="mt-2 text-sm sm:text-base text-[#52677C] leading-relaxed">
+              Unified RAG knowledge grounding, cross-channel context sync, CRM webhooks, and agentic booking across Web, Voice, WhatsApp, Instagram, Messenger, Discord, and Telegram.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                name: "WhatsApp Business API",
+                badge: "Meta Cloud API",
+                desc: "Interactive product catalogs, automated appointment booking, transactional alerts, and seamless human escalation.",
+              },
+              {
+                name: "Instagram DM Automation",
+                badge: "Comment-to-DM",
+                desc: "Instant story-reply & comment triggers that qualify leads in DMs and route warm prospects directly to your calendar.",
+              },
+              {
+                name: "Facebook Messenger Bots",
+                badge: "Ad-to-Messenger",
+                desc: "Persistent menus, multilingual routing, and automated FAQ + lead capture integrated with your CRM.",
+              },
+              {
+                name: "Discord Community Bots",
+                badge: "Slash Commands & RAG",
+                desc: "Role-gated technical support tickets, onboarding flows, and documentation Q&A grounded in your repo.",
+              },
+              {
+                name: "Telegram Bots & Mini Apps",
+                badge: "Webhooks & Inline UI",
+                desc: "High-speed notifications, interactive inline keyboards, and subscription workflows inside Telegram.",
+              },
+              {
+                name: "AI Website & Voice Agents",
+                badge: "24/7 Conversion",
+                desc: "Embedded website chat & sub-280ms inbound voice desk that qualifies leads and schedules consultations.",
+              },
+            ].map((ch) => (
+              <div
+                key={ch.name}
+                className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs flex flex-col justify-between space-y-4"
+              >
+                <div>
+                  <span className="inline-block rounded-full bg-[#E7F3FF] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1565C0]">
+                    {ch.badge}
+                  </span>
+                  <h3 className="mt-3 text-lg font-bold text-[#121826]">{ch.name}</h3>
+                  <p className="mt-2 text-xs sm:text-sm text-[#52677C] leading-relaxed">
+                    {ch.desc}
+                  </p>
+                </div>
+                <Link
+                  href="/book-consultation"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#121826] hover:text-[#1565C0]"
+                >
+                  <span>Scope This Channel</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Integrated Voice Shield AI Security Section */}
+        <section
+          id="voice-shield"
+          className="my-16 rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-10 space-y-6"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#047857]">
+                <ShieldCheck className="w-4 h-4" />
+                Voice Shield · AI Audio Security
+              </span>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#121826]">
+                Real-Time Deepfake &amp; Synthetic Voice Defense
+              </h2>
+              <p className="mt-2 text-sm text-[#52677C] leading-relaxed">
+                Zero-persistence volatile RAM acoustic analysis protects executive approvals, clinical desks, and support lines from AI voice cloning and spoofing attacks.
+              </p>
+            </div>
+            <Link
+              href="/security"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] px-5 py-3 text-xs font-bold text-white hover:bg-slate-800 shrink-0 transition-colors"
+            >
+              <span>Explore Security Architecture</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-[#DFE7EF] bg-white p-8 sm:p-12 text-center shadow-xs">
+          <div className="max-w-2xl mx-auto space-y-5">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#121826]">
+              Launch Logic Voice &amp; Omnichannel AI Agents
+            </h2>
+            <p className="text-[#52677C] text-sm sm:text-base leading-relaxed">
+              Explore the official Logic Voice application, review the open codebase on GitHub, or book an engineering consultation.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
               <a
                 href="https://logicvoice.logicintelligencetechnologies.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#9bd8f5] text-[#12324a] font-bold text-xs tracking-widest uppercase hover:bg-[#83caee] transition-colors duration-200 min-h-[48px] shadow-sm"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#121826] text-white font-semibold text-xs tracking-wider uppercase hover:bg-slate-800 transition-colors duration-200 min-h-[48px] shadow-xs"
               >
                 <span>Open Application</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
+              <Link
+                href="/book-consultation"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl border border-[#CBD5E1] bg-white text-[#121826] font-semibold text-xs tracking-wider uppercase hover:bg-slate-50 transition-colors duration-200 min-h-[48px]"
+              >
+                <span>Book Consultation</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
               <a
                 href="https://github.com/vikashsaravanann/logic-voice"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl border border-[#84c8e9] bg-white/55 text-[#173d59] font-mono text-xs tracking-widest uppercase hover:bg-white/85 transition-colors duration-200 min-h-[48px]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] text-[#52677C] font-mono text-xs tracking-wider uppercase hover:text-[#121826] transition-colors duration-200 min-h-[48px]"
               >
                 <span>GitHub Source</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
-            <div className="flex flex-wrap justify-center items-center gap-3 pt-6 border-t border-[#8ecce9]/70 text-[11px] font-mono text-[#526d80] uppercase">
+            <div className="flex flex-wrap justify-center items-center gap-3 pt-6 border-t border-[#DFE7EF] text-[11px] font-mono text-[#64748B] uppercase">
               <span>Logic Intelligence Technologies</span>
               <span>·</span>
-              <span>Personal AI Assistant</span>
+              <span>Omnichannel AI Agents</span>
               <span>·</span>
               <span>Voice-First Architecture</span>
             </div>

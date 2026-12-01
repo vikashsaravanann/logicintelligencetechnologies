@@ -142,7 +142,7 @@ export default function SupportHubPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+        className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs / Back button */}
@@ -171,14 +171,14 @@ export default function SupportHubPage() {
             {/* CTA Buttons */}
             <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
               <Link
-                href="/support/new"
+                href="/support#open-ticket"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-md"
               >
                 <Plus className="w-4 h-4" />
                 <span>Open Support Ticket</span>
               </Link>
               <Link
-                href="/help-center"
+                href="/support"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-slate-300 text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
               >
                 <LifeBuoy className="w-4 h-4 text-[#1565C0]" />
@@ -280,7 +280,7 @@ export default function SupportHubPage() {
           {/* Quick Access Resource Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
             <Link
-              href="/support/new"
+              href="/support#open-ticket"
               className="p-5 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0] transition-all shadow-2xs group space-y-2"
             >
               <div className="w-8 h-8 rounded-xl bg-[#E7F3FF] text-[#1565C0] flex items-center justify-center">
@@ -296,7 +296,7 @@ export default function SupportHubPage() {
             </Link>
 
             <Link
-              href="/help-center"
+              href="/support"
               className="p-5 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0] transition-all shadow-2xs group space-y-2"
             >
               <div className="w-8 h-8 rounded-xl bg-[#EDE7F6] text-[#5E35B1] flex items-center justify-center">
@@ -371,11 +371,11 @@ export default function SupportHubPage() {
             subtitle="Connect with our lead architects to review mission-critical deployments, SLA agreements, or custom private VPC topologies."
             primaryCta={{
               label: "Open Support Ticket",
-              href: "/support/new",
+              href: "/support#open-ticket",
             }}
             secondaryCta={{
               label: "Browse Help Center",
-              href: "/help-center",
+              href: "/support",
             }}
           />
         </div>

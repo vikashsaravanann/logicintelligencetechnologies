@@ -73,7 +73,7 @@ export default async function TicketDetailPage({ params }: Props) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+        className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Back button */}
@@ -162,7 +162,7 @@ export default async function TicketDetailPage({ params }: Props) {
           {/* Quick Actions Navigation Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Link
-              href="/support/new"
+              href="/support#open-ticket"
               className="p-4 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0] transition-all shadow-2xs group flex items-center justify-between text-xs font-semibold text-[var(--lit-navy,#0B2545)]"
             >
               <div className="flex items-center gap-2">
@@ -173,7 +173,7 @@ export default async function TicketDetailPage({ params }: Props) {
             </Link>
 
             <Link
-              href="/help-center"
+              href="/support"
               className="p-4 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0] transition-all shadow-2xs group flex items-center justify-between text-xs font-semibold text-[var(--lit-navy,#0B2545)]"
             >
               <div className="flex items-center gap-2">

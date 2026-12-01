@@ -158,9 +158,19 @@ const PILLARS = [
 
 export default function ChecklistLeadMagnet() {
   const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [projectType, setProjectType] = useState("Website + Omnichannel AI Agents");
+  const [checkedItems, setCheckedItems] = useState<string[]>([]);
+  const [submissionUuid, setSubmissionUuid] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleItem = (item: string) => {
+    setCheckedItems((prev) =>
+      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,18 +178,25 @@ export default function ChecklistLeadMagnet() {
     setIsSubmitting(true);
     setError(null);
     try {
+      const answers = [
+        projectType,
+        company || "Not specified",
+        `Readiness Gates Selected: ${checkedItems.length} / 50`,
+        ...checkedItems.slice(0, 35),
+      ];
       const res = await fetch("/api/checklist", {
         method: "POST",
         signal: AbortSignal.timeout(25000),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, type: "lead_magnet" }),
+        body: JSON.stringify({ email, type: "digital_checklist", answers }),
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         throw new Error(
-          data?.message || "Could not process checklist request. Please try again."
+          data?.message || "Could not submit digital checklist. Please try again."
         );
       }
+      setSubmissionUuid(data.submissionUuid || "CHK-RECORDED");
       setSent(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -192,7 +209,7 @@ export default function ChecklistLeadMagnet() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
+      className="min-h-screen bg-white text-[#121826] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 mb-20">
         <div className="mb-6">
@@ -277,55 +294,77 @@ export default function ChecklistLeadMagnet() {
                   {phase.title}
                 </h2>
               </div>
-              <ul className="grid sm:grid-cols-2 gap-3">
-                {phase.items.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 p-3.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] text-xs text-[var(--lit-navy,#0B2545)] font-medium leading-relaxed"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {phase.items.map((item) => {
+                  const isChecked = checkedItems.includes(item);
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => toggleItem(item)}
+                      className={`flex items-start gap-3 p-3.5 rounded-xl border text-left text-xs font-medium leading-relaxed transition-colors cursor-pointer ${
+                        isChecked
+                          ? "bg-[#E7F3FF]/60 border-[#1565C0] text-[#0B2545]"
+                          : "bg-[#F8FAFC] border-[#DFE7EF] text-[#334155] hover:bg-white"
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 ${
+                          isChecked
+                            ? "bg-[#121826] border-[#121826] text-white"
+                            : "bg-white border-[#CBD5E1]"
+                        }`}
+                      >
+                        {isChecked && <Check className="w-3 h-3" />}
+                      </span>
+                      <span>{item}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
         </div>
 
-        {/* Lead Magnet Box */}
-        <div className="rounded-3xl border border-[#B9DCFF] bg-gradient-to-br from-[#E7F3FF] via-white to-[#F1ECFF] p-8 sm:p-12 shadow-sm">
+        {/* 100% Interactive Digital Checklist Submission Box (UUID -> Admin) */}
+        <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-8 sm:p-12 shadow-xs">
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--lit-blue,#1565C0)] uppercase tracking-wider font-semibold mb-3">
-                <Download className="w-4 h-4" />
-                <span>Executive Framework Dispatch</span>
+              <div className="inline-flex items-center gap-2 text-xs font-mono text-[#1565C0] uppercase tracking-wider font-semibold mb-3">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>100% Digital Checklist · Zero PDF</span>
               </div>
-              <h2 className="font-poppins text-2xl sm:text-3xl font-extrabold text-[var(--lit-navy,#0B2545)] tracking-tight mb-3">
-                Get the 50-Point Enterprise SOP Framework
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#121826] tracking-tight mb-3">
+                Submit Your Digital Project Checklist
               </h2>
-              <p className="font-serif italic text-sm text-[var(--lit-teal,#1FA9A2)] mb-3">
-                Official 21-page engineering protocol delivered directly to your inbox.
-              </p>
-              <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                A granular, production-ready specification across 8 architectural phases, 50 automated test gates, and deployment checkpoints for engineering leaders and CTOs.
+              <p className="text-sm text-[#52677C] leading-relaxed mb-3">
+                Select the quality and readiness gates you require above ({checkedItems.length} selected), enter your project details, and receive a unique UUID tracking reference synced directly to our engineering admin desk.
               </p>
             </div>
             <div>
               {sent ? (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center text-sm text-emerald-900 shadow-xs">
-                  <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-600" />
-                  <p className="font-bold text-[var(--lit-navy,#0B2545)] mb-1">
-                    Checklist Dispatched Successfully
+                <div className="rounded-2xl border border-emerald-200 bg-white p-6 text-center text-sm text-[#121826] shadow-xs space-y-3">
+                  <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-600" />
+                  <p className="font-bold text-base">Digital Checklist Recorded</p>
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#DFE7EF] px-4 py-2.5 font-mono text-xs font-bold text-[#1565C0]">
+                    UUID: {submissionUuid}
+                  </div>
+                  <p className="text-xs text-[#52677C]">
+                    Your {checkedItems.length} selected engineering gates have been routed to our Admin Intake queue.
                   </p>
-                  <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                    Please check your email inbox for the complete 50-point engineering quality framework PDF.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#121826] hover:bg-slate-50 cursor-pointer"
+                  >
+                    Print / Save as PDF
+                  </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-3.5">
                   <div>
-                    <label className="block text-xs font-mono font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-2">
-                      Corporate Work Email *
+                    <label className="block text-xs font-mono font-bold text-[#121826] uppercase tracking-wider mb-1.5">
+                      Work Email *
                     </label>
                     <input
                       type="email"
@@ -333,27 +372,51 @@ export default function ChecklistLeadMagnet() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="alex@organization.com"
-                      className="w-full rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] px-4 py-3 text-sm text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)]/60 focus:outline-none focus:border-[var(--lit-blue,#1565C0)] focus:ring-2 focus:ring-[#1565C0]/15 transition-all shadow-2xs"
+                      className="w-full rounded-xl bg-white border border-[#DFE7EF] px-4 py-3 text-sm text-[#121826] focus:outline-none focus:border-[#1565C0]"
                     />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono font-bold text-[#121826] uppercase tracking-wider mb-1.5">
+                      Organization / Company
+                    </label>
+                    <input
+                      type="text"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder="Acme Technologies"
+                      className="w-full rounded-xl bg-white border border-[#DFE7EF] px-4 py-3 text-sm text-[#121826] focus:outline-none focus:border-[#1565C0]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-mono font-bold text-[#121826] uppercase tracking-wider mb-1.5">
+                      Primary Deliverable
+                    </label>
+                    <select
+                      value={projectType}
+                      onChange={(e) => setProjectType(e.target.value)}
+                      className="w-full rounded-xl bg-white border border-[#DFE7EF] px-4 py-3 text-sm text-[#121826] focus:outline-none focus:border-[#1565C0]"
+                    >
+                      <option>Website + Omnichannel AI Agents</option>
+                      <option>Custom AI SaaS Platform</option>
+                      <option>WhatsApp / Instagram / Messenger / Discord / Telegram Bots</option>
+                      <option>LIT Smart Healthcare OS</option>
+                    </select>
                   </div>
                   {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-sm disabled:opacity-50"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-xs disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? (
-                      "Sending…"
+                      "Generating UUID & Submitting…"
                     ) : (
                       <>
-                        <span>Email Me the 50-Point Checklist PDF</span>
+                        <span>Submit Digital Checklist ({checkedItems.length} Gates)</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
-                  <p className="text-center text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
-                    Zero spam. Direct dispatch to your verified corporate email.
-                  </p>
                 </form>
               )}
             </div>
@@ -364,14 +427,14 @@ export default function ChecklistLeadMagnet() {
       {/* Enterprise CTA */}
       <CTASection
         title="Ready to Apply This Production Standard to Your Stack?"
-        subtitle="Schedule an architecture session with our engineering directors to benchmark your current deployment against our 50 quality gates across 8 phases."
+        subtitle="Schedule an architecture session with our engineers to benchmark your deployment across our 50 quality gates."
         primaryCta={{
           label: "Book Consultation",
           href: "/book-consultation",
         }}
         secondaryCta={{
-          label: "Take Discovery Questionnaire",
-          href: "/discovery",
+          label: "Contact Us",
+          href: "/contact",
         }}
       />
     </main>

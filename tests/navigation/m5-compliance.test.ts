@@ -126,13 +126,6 @@ test("UI01: Responsive comparison tables implement block md:hidden stacked cards
   assert.match(pricingContent, /block md:hidden/, "pricing page must have mobile stacked cards");
   assert.match(pricingContent, /hidden md:block.*overflow-x-auto/, "pricing page matrix must be hidden on mobile");
 
-  const healthcareContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/(marketing)/healthcare/plans/sections/features.tsx"),
-    "utf-8"
-  );
-  assert.match(healthcareContent, /block md:hidden/, "healthcare features must have mobile stacked cards");
-  assert.match(healthcareContent, /hidden md:block.*overflow-x-auto/, "healthcare features table must have overflow wrapper on desktop");
-
   const supportContent = fs.readFileSync(
     path.join(process.cwd(), "src/app/engagement/[engagementRef]/support/SupportStageClient.tsx"),
     "utf-8"

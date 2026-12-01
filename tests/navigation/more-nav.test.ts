@@ -32,7 +32,7 @@ const menuHrefs = new Set([...PRIMARY_NAV, ...MORE_NAV_GROUPS.flatMap((g) => g.i
 
 test("every public page is reachable from the header menus", () => {
   const pages = staticPageUrls().filter((u) => !NOT_IN_MENU.some((re) => re.test(u)));
-  assert.ok(pages.length > 40, `expected many public pages, found ${pages.length}`);
+  assert.ok(pages.length >= 25, `expected streamlined public pages, found ${pages.length}`);
   const missing = pages.filter((u) => !menuHrefs.has(u)).sort();
   assert.deepEqual(missing, [], `pages missing from the More menu: ${missing.join(", ")}`);
 });

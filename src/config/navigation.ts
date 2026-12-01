@@ -1,42 +1,38 @@
-/**
- * Central navigation model for Logic Intelligence Technologies.
- * Products: Logic Voice · Healthcare Platform · AI Agent · AI Voice Agent
- */
-export type NavItem = {
-  href: string;
+export interface NavItem {
   label: string;
+  href: string;
   description?: string;
   highlight?: boolean;
-};
+}
 
-export type NavGroup = {
+export interface NavGroup {
   id: string;
   label: string;
   items: NavItem[];
-};
+}
 
-/** Always-visible desktop primary links. */
 export const PRIMARY_NAV: NavItem[] = [
-  { href: "/", label: "HOME" },
-  { href: "/products/logic-voice", label: "LOGIC VOICE" },
-  { href: "/healthcare", label: "HEALTHCARE", highlight: true },
-  { href: "/products", label: "PRODUCTS" },
-  { href: "/services", label: "SOLUTIONS" },
-  { href: "/industries", label: "INDUSTRIES" },
-  { href: "/work", label: "WORK" },
-  { href: "/about", label: "COMPANY" },
-  { href: "/contact", label: "CONTACT US" },
+  { label: "HOME", href: "/" },
+  { label: "LOGIC VOICE", href: "/products/logic-voice" },
+  { label: "HEALTHCARE", href: "/healthcare", highlight: true },
+  { label: "PRODUCTS", href: "/products" },
+  { label: "SOLUTIONS", href: "/services" },
+  { label: "INDUSTRIES", href: "/industries" },
+  { label: "WORK", href: "/work" },
+  { label: "COMPANY", href: "/about" },
+  { label: "CONTACT US", href: "/contact" },
 ];
 
-export const PRIMARY_CTA: NavItem = {
+export const PRIMARY_CTA = {
+  label: "Book Consultation",
   href: "/book-consultation",
-  label: "BOOK CONSULTATION",
-};
+} as const;
 
-/**
- * Every public page, grouped for the desktop "More" menu and the mobile menu.
- * tests/navigation/more-nav.test.ts checks that each public page is listed.
- */
+export const SECONDARY_CTA = {
+  label: "View Pricing",
+  href: "/pricing",
+} as const;
+
 export const MORE_NAV_GROUPS: NavGroup[] = [
   {
     id: "company",
@@ -53,15 +49,9 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "products",
     label: "PRODUCTS",
     items: [
-      { href: "/products", label: "PRODUCTS", description: "PRODUCT OVERVIEW" },
-      { href: "/healthcare", label: "HEALTHCARE", description: "SMART HOSPITAL MANAGEMENT PLATFORM", highlight: true },
-      { href: "/healthcare/plans", label: "HEALTHCARE PLANS", description: "SUBSCRIPTION TIERS AND PRICING" },
-      { href: "/products/logic-voice", label: "LOGIC VOICE", description: "VOICE-FIRST PERSONAL AI ASSISTANT" },
-      { href: "/voice-shield", label: "VOICE SHIELD", description: "AI VOICE BIOMETRICS & DEEPFAKE DEFENSE" },
-      { href: "/products/ai-voice-agents", label: "AI VOICE AGENTS", description: "AI FRONT DESK FOR CALLS" },
-      { href: "/products/ai-website-agents", label: "AI WEBSITE AGENTS", description: "TURN VISITORS INTO LEADS" },
-      { href: "/ai", label: "LOGIC AI WORKSPACE", description: "BUILD AND GROW WITH AI" },
-      { href: "/ai-assistant", label: "DOCUMENT AI", description: "ANSWERS FROM YOUR DOCUMENTS" },
+      { href: "/products", label: "PRODUCTS", description: "SAAS, WEBSITES & AI AGENTS" },
+      { href: "/healthcare", label: "HEALTHCARE", description: "SMART HOSPITAL OS & PLANS", highlight: true },
+      { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICE SHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
       { href: "/products/facts", label: "PRODUCT FACTS", description: "PUBLIC FACT SHEET" },
     ],
   },
@@ -69,16 +59,13 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "services",
     label: "SERVICES & PRICING",
     items: [
-      { href: "/services", label: "SOLUTIONS", description: "WHAT WE BUILD" },
+      { href: "/services", label: "SOLUTIONS", description: "WEBSITES, SAAS & CHATBOTS" },
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
       { href: "/work", label: "WORK", description: "CASE STUDIES" },
       { href: "/packages", label: "VIEW PACKAGES", description: "FIXED-SCOPE BUNDLES" },
       { href: "/pricing", label: "VIEW PRICING", description: "PLANS IN USD / INR" },
       { href: "/maintenance/plans", label: "MAINTENANCE PLANS", description: "POST-LAUNCH SERVICE & SUPPORT TIERS" },
-      { href: "/free-demo", label: "REQUEST FREE DEMO", description: "SEE THE WORK BEFORE PAYMENT" },
-      { href: "/roi-calculator", label: "ROI CALCULATOR", description: "ESTIMATE SYSTEM VALUE" },
-      { href: "/ai-discovery", label: "AI DISCOVERY", description: "DISCOVERY WORKSHOP" },
-      { href: "/checklist", label: "PROJECT CHECKLIST", description: "PROJECT READINESS" },
+      { href: "/checklist", label: "PROJECT CHECKLIST", description: "INTERACTIVE DIGITAL CHECKLIST" },
     ],
   },
   {
@@ -87,13 +74,10 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/resources", label: "RESOURCES", description: "FRAMEWORKS AND BRIEFS" },
       { href: "/blog", label: "BLOG", description: "ENGINEERING AND BUSINESS" },
-      { href: "/architecture", label: "ARCHITECTURE", description: "HOW OUR SYSTEMS FIT" },
+      { href: "/architecture", label: "ARCHITECTURE", description: "SYSTEMS & STACK CONFIGURATOR" },
       { href: "/docs/api", label: "API DOCS", description: "REST & WEBSOCKET SPECIFICATIONS" },
-      { href: "/security", label: "SECURITY", description: "SECURITY PRACTICES" },
+      { href: "/security", label: "SECURITY", description: "ZERO-TRUST & DPDP CONTROLS" },
       { href: "/verify", label: "VERIFY AGREEMENT", description: "SHA-256 CONTRACT VERIFIER" },
-      { href: "/ai-ethics", label: "AI ETHICS", description: "RESPONSIBLE AI PRINCIPLES" },
-      { href: "/status", label: "SYSTEM STATUS", description: "LIVE SERVICE CHECKS" },
-      { href: "/search", label: "SEARCH", description: "FIND ANY PAGE" },
     ],
   },
   {
@@ -102,9 +86,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/contact", label: "CONTACT US", description: "REACH OUR ENGINEERING TEAM" },
       { href: "/book-consultation", label: "BOOK CONSULTATION", description: "SCHEDULE A CALL" },
-      { href: "/support", label: "SUPPORT", description: "HELP AND TICKETS" },
-      { href: "/support/new", label: "OPEN SUPPORT TICKET", description: "REPORT AN ISSUE" },
-      { href: "/help-center", label: "HELP CENTER", description: "GUIDES AND ANSWERS" },
+      { href: "/support", label: "SUPPORT", description: "TICKETS & SLA DESK" },
     ],
   },
   {
@@ -113,6 +95,8 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/privacy", label: "PRIVACY POLICY" },
       { href: "/terms", label: "TERMS OF SERVICE" },
+      { href: "/dpa", label: "DATA PROCESSING ADDENDUM" },
+      { href: "/acceptable-use", label: "ACCEPTABLE USE POLICY" },
       { href: "/cookie-policy", label: "COOKIE POLICY" },
       { href: "/refund-policy", label: "REFUND POLICY" },
       { href: "/accessibility", label: "ACCESSIBILITY" },

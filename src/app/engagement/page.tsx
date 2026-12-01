@@ -51,7 +51,7 @@ export default async function EngagementHubPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] font-sans text-[var(--lit-ink,#121826)] py-10 px-4 sm:px-6 lg:px-8 selection:bg-[var(--lit-blue,#1565C0)]/15 selection:text-[var(--lit-navy,#0B2545)]">
+    <div className="min-h-screen bg-white font-sans text-[var(--lit-ink,#121826)] py-10 px-4 sm:px-6 lg:px-8 selection:bg-[var(--lit-blue,#1565C0)]/15 selection:text-[var(--lit-navy,#0B2545)]">
       <EngagementHubClient
         initialEngagements={engagementsWithStages}
         initialStatusFilter={statusFilter}
