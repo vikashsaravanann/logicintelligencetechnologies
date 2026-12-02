@@ -390,6 +390,94 @@ export default async function AdminCommandCenterPage() {
         );
       })()}
 
+      {/* Lead-to-Engagement Conversion Funnel & 13-Stage Distribution */}
+      {(() => {
+        const stageGroups = [
+          { label: "Discovery & Scoping (S1–S4)", stages: ["checklist", "discovery", "proposal", "sow"], color: "bg-[#1565C0]" },
+          { label: "Commercial & Kickoff (S5–S7)", stages: ["initial_invoice", "onboarding", "technical_spec"], color: "bg-indigo-600" },
+          { label: "Build & Acceptance (S8–S10)", stages: ["development", "acceptance", "delivery_acceptance"], color: "bg-emerald-600" },
+          { label: "Settlement & Handover (S11–S13)", stages: ["final_payment", "handover", "support"], color: "bg-slate-700" },
+        ];
+        const groupCounts = stageGroups.map((g) => ({
+          ...g,
+          count: engagements.filter((e) => g.stages.includes(e.current_stage || "checklist")).length,
+        }));
+        const totalEng = Math.max(1, engagements.length);
+
+        const funnelSteps = [
+          { label: "1. Website & Form Inquiries (7d)", count: newLeadsRes.count ?? 0, href: "/admin/intake" },
+          { label: "2. Scheduled Consultations", count: bookingsRes.count ?? 0, href: "/admin/bookings" },
+          { label: "3. Active Client Engagements", count: engagements.filter((e) => e.status === "active").length, href: "/admin/engagements" },
+          { label: "4. Open Support Tickets", count: ticketsRes.count ?? 0, href: "/admin/support" },
+        ];
+
+        return (
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* 13-Stage Portfolio Distribution */}
+            <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-2xs space-y-4">
+              <div className="flex items-center justify-between border-b border-[#DFE7EF] pb-3">
+                <div>
+                  <h2 className="text-sm font-bold text-[#121826] uppercase tracking-wider">
+                    13-Stage Portfolio Distribution
+                  </h2>
+                  <p className="text-xs text-[#52677C] mt-0.5">
+                    Where active client projects sit across the delivery lifecycle
+                  </p>
+                </div>
+                <Link href="/admin/engagements" className="text-xs font-bold text-[#1565C0] hover:underline">
+                  All Engagements →
+                </Link>
+              </div>
+              <div className="space-y-3">
+                {groupCounts.map((g) => {
+                  const pct = Math.round((g.count / totalEng) * 100);
+                  return (
+                    <div key={g.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[#121826]">{g.label}</span>
+                        <span className="font-mono font-bold text-[#52677C]">{g.count} ({pct}%)</span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div className={`h-full rounded-full ${g.color}`} style={{ width: `${Math.max(g.count > 0 ? 6 : 0, pct)}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Conversion & Attention Queue */}
+            <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-2xs space-y-4">
+              <div className="flex items-center justify-between border-b border-[#DFE7EF] pb-3">
+                <div>
+                  <h2 className="text-sm font-bold text-[#121826] uppercase tracking-wider">
+                    Conversion Funnel &amp; Action Queue
+                  </h2>
+                  <p className="text-xs text-[#52677C] mt-0.5">
+                    Direct jump to items requiring review or follow-up
+                  </p>
+                </div>
+                <Link href="/admin/payments" className="text-xs font-bold text-[#1565C0] hover:underline">
+                  Verify Payments →
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {funnelSteps.map((s) => (
+                  <Link
+                    key={s.label}
+                    href={s.href}
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-white hover:border-[#1565C0]/40 p-3.5 transition-all"
+                  >
+                    <p className="text-[11px] font-semibold text-[#52677C]">{s.label}</p>
+                    <p className="text-2xl font-black font-mono text-[#121826] mt-1">{s.count}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Client Lifecycle Architecture & Health Telemetry */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">

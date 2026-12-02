@@ -194,6 +194,84 @@ export default async function AdminIntakePage({
           });
         }
       }
+
+      // 6. Fetch Public 50-Point Checklist Leads
+      const { data: publicChecklistLeads } = await supabaseAdmin
+        .from("checklist_leads")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (publicChecklistLeads) {
+        for (const c of publicChecklistLeads) {
+          allItems.push({
+            id: `chk_${c.id}`,
+            reference: `LIT-CHK-${String(c.id).substring(0, 8).toUpperCase()}`,
+            entity: "corporate",
+            type: "Checklist Submission",
+            customerName: c.name || c.full_name || "Checklist Prospect",
+            customerEmail: c.email || "—",
+            customerPhone: c.phone || null,
+            companyName: c.company || "—",
+            details: `Checked gates: ${Array.isArray(c.checked_items) ? c.checked_items.length : (c.score ?? "Submitted")}`,
+            submittedAt: c.created_at,
+            status: c.status || "received",
+            notificationState: "sent",
+          });
+        }
+      }
+
+      // 7. Fetch Support Tickets
+      const { data: supportRows } = await supabaseAdmin
+        .from("support_tickets")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (supportRows) {
+        for (const t of supportRows) {
+          allItems.push({
+            id: `sup_${t.id}`,
+            reference: t.ticket_ref || `LIT-SUP-${String(t.id).substring(0, 8).toUpperCase()}`,
+            entity: "corporate",
+            type: "Support Ticket",
+            customerName: t.requester_name || t.name || "Support Requester",
+            customerEmail: t.requester_email || t.email || "—",
+            customerPhone: t.phone || null,
+            companyName: t.company || "Client Support",
+            details: `Subject: ${t.subject || t.category || "Support Request"} · Priority: ${t.priority || "Normal"}`,
+            submittedAt: t.created_at,
+            status: t.status || "Open",
+            notificationState: "sent",
+          });
+        }
+      }
+
+      // 8. Fetch Newsletter Subscribers
+      const { data: subs } = await supabaseAdmin
+        .from("newsletter_subscribers")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+
+      if (subs) {
+        for (const s of subs) {
+          allItems.push({
+            id: `sub_${s.id}`,
+            reference: `LIT-NWS-${String(s.id).substring(0, 8).toUpperCase()}`,
+            entity: "corporate",
+            type: "Newsletter Subscription",
+            customerName: s.name || s.email?.split("@")[0] || "Subscriber",
+            customerEmail: s.email || "—",
+            customerPhone: null,
+            companyName: "Newsletter",
+            details: `Source: ${s.source || "Website Footer"} · Confirmed: ${s.confirmed_at ? "Yes" : "Pending"}`,
+            submittedAt: s.created_at,
+            status: s.status || "active",
+            notificationState: "sent",
+          });
+        }
+      }
     } catch (err) {
       console.error("[Admin Intake Query Error]", err);
     }
@@ -207,6 +285,8 @@ export default async function AdminIntakePage({
   const isDiscovery = (i: typeof allItems[0]) => i.type === "Discovery Questionnaire" || i.type.includes("Discovery");
   const isChecklist = (i: typeof allItems[0]) => i.type.includes("Checklist") && !i.type.includes("Discovery");
   const isBooking = (i: typeof allItems[0]) => i.type.includes("Consultation") || i.type.includes("Booking");
+  const isSupport = (i: typeof allItems[0]) => i.type.includes("Support");
+  const isNewsletter = (i: typeof allItems[0]) => i.type.includes("Newsletter");
 
   // Filter by Tab
   const filteredByTab = allItems.filter((item) => {
@@ -216,6 +296,8 @@ export default async function AdminIntakePage({
     if (currentTab === "discovery") return isDiscovery(item);
     if (currentTab === "checklist") return isChecklist(item);
     if (currentTab === "bookings") return isBooking(item);
+    if (currentTab === "support") return isSupport(item);
+    if (currentTab === "newsletter") return isNewsletter(item);
     if (currentTab === "corporate") return item.entity === "corporate";
     if (currentTab === "healthcare") return item.entity === "healthcare";
     if (currentTab === "logicvoice") return item.entity === "logicvoice";
@@ -248,14 +330,14 @@ export default async function AdminIntakePage({
       {/* Header & Breadcrumb */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
-          <AdminBackLink href="/admin/command-center" label="Command Center" />
+          <AdminBackLink href="/admin/command-center" label="Dashboard" />
           <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] text-[#1565C0] text-[10px] font-bold uppercase tracking-wider font-mono">
               <Inbox className="w-3 h-3" />
               Unified Inbox
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
-              4-Site Operations Feed
+              All Forms Connected
             </span>
           </div>
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
@@ -288,6 +370,8 @@ export default async function AdminIntakePage({
             { id: "discovery", label: "Discovery Questionnaire", count: allItems.filter(isDiscovery).length },
             { id: "checklist", label: "Checklist Submissions", count: allItems.filter(isChecklist).length },
             { id: "bookings", label: "Consultation Bookings", count: allItems.filter(isBooking).length },
+            { id: "support", label: "Support Tickets", count: allItems.filter(isSupport).length },
+            { id: "newsletter", label: "Newsletter", count: allItems.filter(isNewsletter).length },
           ].map((tab) => {
             const active = currentTab === tab.id || (tab.id === "contact" && currentTab === "leads");
             return (

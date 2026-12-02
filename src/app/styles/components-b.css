@@ -11,12 +11,12 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0A0F1E;
-  background: linear-gradient(135deg, #00BFFF 0%, #7B2FBE 100%);
+  color: #FFFFFF;
+  background: #121826;
   border: none;
-  transition: filter 0.2s ease;
+  transition: background-color 0.2s ease;
 }
-.lit-btn-primary:hover { filter: brightness(1.08); }
+.lit-btn-primary:hover { background: #1E293B; }
 .lit-btn-secondary {
   display: inline-flex;
   align-items: center;
