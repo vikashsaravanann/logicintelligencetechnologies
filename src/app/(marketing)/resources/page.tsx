@@ -66,30 +66,26 @@ export default function ResourcesPage() {
             <BackButton fallbackHref="/" label="Home" inline />
           </div>
 
-          {/* Hero Header */}
-          <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Executive &amp; Technical Knowledge Hub</span>
-            </div>
+          {/* Hero Header (CSC Circle Centered-Dash Style) */}
+          <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20 flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Executive &amp; Technical Knowledge Hub
+            </span>
 
-            <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
+            <h1 className="font-poppins text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
               Resources, Frameworks &amp; Technical Briefs
             </h1>
 
-            <p className="font-serif italic text-lg sm:text-xl text-[var(--lit-teal,#1FA9A2)] max-w-2xl mx-auto">
-              Authoritative whitepapers, enterprise architecture checklists, and production playbooks.
-            </p>
-
-            <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-2xl mx-auto font-light">
-              Directly verified architectural documentation, engineering blueprints, and executive briefs. Free for signed-in members: choose any document for secure PDF access.
+            <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
+              Directly verified architectural documentation, whitepapers, enterprise checklists, and production playbooks. Free for signed-in members: choose any document for secure PDF access.
             </p>
 
             {/* Hero Quick Actions */}
-            <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
               <a
                 href="#library"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-blue,#1565C0)] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-all"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-[#1E293B] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white shadow-xs transition-all"
               >
                 <BookOpen className="h-4 w-4 text-cyan-300" aria-hidden />
                 <span>Browse Documents</span>

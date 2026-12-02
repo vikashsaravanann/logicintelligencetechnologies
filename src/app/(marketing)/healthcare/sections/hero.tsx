@@ -23,15 +23,14 @@ export default function HealthcareHero() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center gap-6 max-w-4xl mx-auto">
 
-          {/* Product badge */}
+          {/* Product eyebrow (CSC Circle Centered-Dash Style) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1FA9A2]/25 bg-[#1FA9A2]/10 shadow-2xs"
           >
-            <Heart className="w-3.5 h-3.5 text-[#1FA9A2]" aria-hidden />
-            <span className="text-xs font-mono font-semibold tracking-wider uppercase text-[#0E7A74]">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
               Health Care · A Logic Intelligence Technologies Product
             </span>
           </motion.div>
@@ -41,12 +40,9 @@ export default function HealthcareHero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05 }}
-            className="text-[clamp(2.5rem,5.5vw,4.75rem)] font-bold leading-[1.08] tracking-tight text-[var(--lit-navy,#0B2545)] uppercase"
+            className="text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight text-[#121826]"
           >
-            Smart Hospital Management{' '}
-            <span className="block text-[var(--lit-blue,#1565C0)] font-serif italic font-normal normal-case">
-              &amp; Clinical Intelligence
-            </span>
+            Smart Hospital Management &amp; Clinical Intelligence
           </motion.h1>
 
           {/* Sub-heading */}
@@ -54,7 +50,7 @@ export default function HealthcareHero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1 }}
-            className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] max-w-3xl leading-relaxed font-normal"
+            className="text-sm sm:text-base text-[#52677C] max-w-2xl leading-relaxed font-normal"
           >
             A connected healthcare operations platform for clinics, multispecialty clinics, hospitals, and healthcare groups.
             Role-based workspaces, facility-aware data isolation, and structured clinical workflows — engineered in one robust system.

@@ -56,16 +56,16 @@ export default function PackagesAndServicesPage() {
           ]}
         />
 
-        {/* Hero Header */}
-        <section className="relative pt-6 pb-14 text-center max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase mb-4 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#1565C0]" />
-            <span>Transparent Commercial Models</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight leading-[1.08] mb-6">
+        {/* Hero Header (CSC Circle Centered-Dash Style) */}
+        <section className="relative pt-6 pb-14 text-center max-w-3xl mx-auto flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Transparent Commercial Models
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
             Engineered Packages &amp; Specialized Services
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
             Deterministic delivery, verifiable engineering milestones, and clear fixed-fee pricing.
             Explore our curated flagship packages or engage individual domain capabilities.
           </p>

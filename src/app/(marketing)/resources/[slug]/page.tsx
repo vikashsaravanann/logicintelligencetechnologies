@@ -111,20 +111,18 @@ export default async function ResourceDetailPage({ params }: Props) {
               </div>
 
               {/* Title & Metadata Header */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border shadow-sm ${catStyle.bg} ${catStyle.text} ${catStyle.border}`}
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>{res.category}</span>
+              <div className="space-y-3 pb-4 border-b border-[#DFE7EF]">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1565C0]">
+                    <span aria-hidden className="h-px w-5 bg-[#1565C0]/60" />
+                    {res.category}
                   </span>
-                  <span className="text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
+                  <span className="text-xs font-mono text-[#52677C]">
                     Document Ref: LIT-{res.slug.toUpperCase().slice(0, 8)}
                   </span>
                 </div>
 
-                <h1 className="font-poppins text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--lit-navy,#0B2545)] tracking-tight">
+                <h1 className="font-poppins text-2xl sm:text-4xl font-extrabold text-[#121826] tracking-tight leading-[1.1]">
                   {res.title}
                 </h1>
 

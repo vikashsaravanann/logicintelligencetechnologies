@@ -39,19 +39,16 @@ export default function ProductFactsPage() {
           <BackButton fallbackHref="/products" label="Back to Products" inline />
         </div>
 
-        {/* Header */}
-        <div className="space-y-4 border-b border-[var(--lit-border-light,#DFE7EF)] pb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1FA9A2]/10 border border-[#1FA9A2]/25 text-[#0E7A74] text-xs font-mono font-semibold uppercase tracking-wider shadow-2xs">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Authoritative Product Register · Corporate Disclosure</span>
-          </div>
-          <h1 className="text-[clamp(2.25rem,4.5vw,3.75rem)] font-bold text-[var(--lit-navy,#0B2545)] tracking-tight uppercase leading-[1.1]">
-            Public Product{' '}
-            <span className="font-serif italic font-normal text-[var(--lit-blue,#1565C0)]">
-              Fact Sheet
-            </span>
+        {/* Header (CSC Circle Centered-Dash Style) */}
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-4 border-b border-[#DFE7EF] pb-8">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Authoritative Product Register · Corporate Disclosure
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#121826] tracking-tight leading-[1.08]">
+            Public Product Fact Sheet
           </h1>
-          <p className="text-[var(--lit-text-muted,#52677C)] text-base sm:text-lg leading-relaxed font-normal">
+          <p className="text-[#52677C] text-sm sm:text-base leading-relaxed max-w-2xl">
             Authoritative technical, legal, and operational disclosures for software platforms developed by Logic Intelligence Technologies.
           </p>
         </div>

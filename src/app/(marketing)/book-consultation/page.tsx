@@ -173,16 +173,16 @@ export default function BookConsultationPage() {
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E7F3FF] border border-[#B9DCFE] text-[#1565C0] text-xs font-semibold tracking-wide uppercase mb-4 shadow-2xs">
-            <CalendarIcon className="w-3.5 h-3.5" />
-            <span>Engineering Consultation Schedule</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight leading-[1.12] mb-4">
-            Schedule a <span className="text-[#1565C0]">Technical Briefing</span>
+        {/* Hero Section (CSC Circle Centered-Dash Style) */}
+        <div className="text-center max-w-3xl mx-auto mb-16 flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Engineering Consultation Schedule
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
+            Schedule a Technical Briefing
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
             Direct 1-on-1 architecture review with our Principal Engineers. Scrutinize latency requirements, data compliance, and full-stack feasibility before committing capital.
           </p>
         </div>

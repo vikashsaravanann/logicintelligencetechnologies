@@ -78,15 +78,15 @@ export default async function IndustryDetailPage({ params }: Props) {
         />
 
         {/* Hero Content */}
-        <div className="mb-14 border-b border-[var(--lit-border-light,#DFE7EF)] pb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase mb-4 shadow-2xs">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>{ind.subtitle}</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight mb-6 leading-[1.08]">
+        <div className="mb-14 border-b border-[#DFE7EF] pb-12 text-center flex flex-col items-center">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0] mb-4">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            {ind.subtitle}
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight mb-5 leading-[1.08]">
             {ind.title}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-4xl leading-relaxed mb-8">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-2xl leading-relaxed mb-8">
             {ind.summary}
           </p>
 

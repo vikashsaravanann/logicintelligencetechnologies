@@ -42,16 +42,16 @@ export default function WorkPage() {
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {/* Header */}
-        <div className="text-center mb-16 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase mb-4 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#1565C0]" />
-            <span>Proven Case Studies &amp; Deployments</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight mb-6 leading-[1.08]">
+        {/* Header (CSC Circle Centered-Dash Style) */}
+        <div className="text-center mb-16 max-w-3xl mx-auto flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Proven Case Studies &amp; Deployments
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
             Our Work &amp; Client Deployments
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
             Explore our curated portfolio of high-performance web applications, cloud systems, and production AI platforms built for scale.
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function WorkPage() {
             title="Ready to Build Something Exceptional?"
             subtitle="From intelligent AI workflows to high-scale digital platforms, we architect and ship production-ready systems tailored to your requirements."
             primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
-            secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+            secondaryCta={{ label: "Contact Us", href: "/contact" }}
           />
         </div>
       </div>

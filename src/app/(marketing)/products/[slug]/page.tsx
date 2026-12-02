@@ -102,23 +102,24 @@ export default async function ProductDetailPage({ params }: Props) {
         </div>
 
         {/* Hero Details */}
-        <div className="border-b border-[#DFE7EF] pb-12 sm:pb-16 space-y-6">
+        <div className="border-b border-[#DFE7EF] pb-12 sm:pb-16 space-y-5">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="px-3.5 py-1 rounded-full border border-[#1FA9A2]/25 bg-[#1FA9A2]/10 text-[#0E7A74] text-xs font-mono font-semibold uppercase tracking-wider shadow-2xs">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
               {prod.category}
             </span>
             <span
-              className={`px-3.5 py-1 rounded-full border text-xs font-mono font-semibold uppercase tracking-wider ${statusClass}`}
+              className={`px-3 py-0.5 rounded-full border text-[10px] font-mono font-semibold uppercase tracking-wider ${statusClass}`}
             >
               {prod.status}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-[var(--lit-navy,#0B2545)] tracking-tight leading-[1.12]">
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] tracking-tight leading-[1.08]">
             {prod.name}
           </h1>
 
-          <p className="text-base sm:text-xl text-[#1FA9A2] font-mono font-bold tracking-wide uppercase">
+          <p className="text-sm sm:text-base text-[#1565C0] font-mono font-bold tracking-wide uppercase">
             {prod.tagline}
           </p>
 

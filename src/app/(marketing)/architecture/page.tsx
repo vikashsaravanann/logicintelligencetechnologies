@@ -167,23 +167,19 @@ export default function ArchitecturePage() {
             <BackButton fallbackHref="/" label="Home" inline className="mb-6" />
           </div>
 
-          {/* Hero Header */}
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold tracking-wider uppercase">
-              <Layers className="w-3.5 h-3.5" />
-              <span>Distributed Systems Blueprint • Production Architecture</span>
-            </div>
+          {/* Hero Header (CSC Circle Centered-Dash Style) */}
+          <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 pb-8 border-b border-[#DFE7EF]">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Distributed Systems Blueprint • Production Architecture
+            </span>
 
-            <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
+            <h1 className="font-poppins text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
               Enterprise AI &amp; Cloud Systems Architecture
             </h1>
 
-            <p className="font-serif italic text-base sm:text-lg md:text-xl text-[var(--lit-teal,#1FA9A2)]">
-              Deterministic safety gates, sub-40ms real-time voice intelligence, and zero-persistence memory isolation.
-            </p>
-
-            <p className="text-sm sm:text-base text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-2xl mx-auto">
-              Engineered for high concurrency, deterministic safety gates, and ultra-low latency across real-time voice intelligence, automated web agents, and clinical platforms.
+            <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
+              Engineered for high concurrency, deterministic safety gates, sub-40ms real-time voice intelligence, and zero-persistence memory isolation across automated web agents and clinical platforms.
             </p>
           </div>
 

@@ -38,25 +38,25 @@ export default function CaseStudyContent({
           <BackButton fallbackHref="/work" label="Back to Case Studies" inline />
         </div>
 
-        <div className="max-w-3xl mx-auto">
-          {/* Header Metadata */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#1565C0]" />
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
+          {/* Header Metadata (CSC Circle Dash Style) */}
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
               {project.category}
             </span>
             {project.client && (
-              <span className="inline-block px-3 py-1 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white text-slate-600 text-xs font-medium shadow-2xs">
+              <span className="inline-block px-3 py-0.5 rounded-full border border-[#DFE7EF] bg-[#F8FAFC] text-[#52677C] text-xs font-medium">
                 Client: {project.client}
               </span>
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] leading-tight mb-6 tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] leading-[1.08] mb-5 tracking-tight">
             {project.title}
           </h1>
 
-          <p className="text-lg md:text-xl text-slate-600 leading-relaxed font-light mb-8">
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed mb-8 max-w-2xl">
             {project.description}
           </p>
 

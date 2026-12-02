@@ -149,7 +149,7 @@ export default function FounderPage() {
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-b from-[#F0F7FF] via-[#FAFBFF] to-[#FFFFFF] pt-28 pb-16 sm:pt-36 md:pb-24">
+      <section className="relative overflow-hidden border-b border-[#DFE7EF] bg-white pt-28 pb-16 sm:pt-36 md:pb-24">
         <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
           <div className="mb-8">
             <BackButton fallbackHref="/about" label="Back to Company" parentLabel="Company" inline forceFallback />
@@ -157,16 +157,16 @@ export default function FounderPage() {
 
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
             <div className="lg:col-span-6 order-2 lg:order-1">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#BFDBFE] bg-[#E7F3FF] text-[#1565C0] font-mono text-[11px] font-semibold uppercase tracking-[0.16em] mb-5 shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#1FA9A2]" />
-                <span>Founder &amp; Chief Executive Officer</span>
-              </div>
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0] mb-4">
+                <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+                Founder &amp; Chief Executive Officer
+              </span>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-4 text-[var(--lit-ink)]">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] mb-3 text-[#121826]">
                 {FOUNDER.name}
               </h1>
 
-              <p className="text-xl sm:text-2xl font-serif italic text-[var(--lit-blue)] mb-4">
+              <p className="text-lg sm:text-xl font-medium text-[#1565C0] mb-4">
                 AI Systems Engineer &amp; Full-Stack Architect
               </p>
 

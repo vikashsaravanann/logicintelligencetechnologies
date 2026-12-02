@@ -16,7 +16,6 @@ const PRODUCTS = [
     id: "healthcare",
     name: "Health Care",
     badge: "Hospital Operating System",
-    statusText: "Live Production Platform",
     href: "/healthcare",
     liveHref: "https://healthcare.logicintelligencetechnologies.in/",
     isExternal: true,
@@ -32,16 +31,12 @@ const PRODUCTS = [
       "Integrated patient EHR with automated clinical telemetry",
       "Zero-data-leakage architecture aligned with healthcare standards",
     ],
-    technicalHighlights: "Next.js 15 · PostgreSQL RLS · HIPAA Aligned · Sub-50ms Sync",
-    accent: "text-[var(--lit-teal)]",
-    accentBg: "bg-[#ECFDF5] border-[#A7F3D0]",
-    badgeStyle: "bg-[var(--lit-light-blue)] text-[var(--lit-blue)] border-[#BFDBFE]",
+    technicalHighlights: "Next.js 16 · PostgreSQL RLS · HIPAA Aligned · Sub-50ms Sync",
   },
   {
     id: "logic-voice",
     name: "Logic Voice",
     badge: "Voice Intelligence Engine",
-    statusText: "Low-Latency Audio Engine",
     href: "/products/logic-voice",
     liveHref: "https://logicvoice.logicintelligencetechnologies.in/",
     isExternal: true,
@@ -57,16 +52,12 @@ const PRODUCTS = [
       "Strict authorization checkpoints on all sensitive execution workflows",
       "Speech-to-intent pipeline eliminating LLM hallucination risk",
     ],
-    technicalHighlights: "WebRTC Audio · Whisper Turbo · Fast Claude Reasoning · Neural TTS",
-    accent: "text-[var(--lit-blue)]",
-    accentBg: "bg-[var(--lit-light-blue)] border-[#BFDBFE]",
-    badgeStyle: "bg-[var(--lit-light-purple)] text-[#6B21A8] border-[#DDD6FE]",
+    technicalHighlights: "WebRTC Audio · Streaming STT/TTS · Omnichannel AI Agents",
   },
   {
     id: "voice-shield",
     name: "Voice Shield",
     badge: "AI Deepfake Defense",
-    statusText: "Enterprise Ready",
     href: "/products/logic-voice#voice-shield",
     liveHref: "/products/logic-voice#voice-shield",
     isExternal: false,
@@ -83,9 +74,6 @@ const PRODUCTS = [
       "DPDP Act 2023 & HIPAA compliant zero-retention raw audio processing",
     ],
     technicalHighlights: "<15ms Latency · 99.4% Accuracy · Zero Disk Storage",
-    accent: "text-[#7C3AED]",
-    accentBg: "bg-[var(--lit-light-purple)] border-[#DDD6FE]",
-    badgeStyle: "bg-[#ECFDF5] text-[#0D9488] border-[#A7F3D0]",
   },
 ] as const;
 
@@ -93,49 +81,50 @@ export default function ServicesSection() {
   return (
     <section
       id="products"
-      className="relative py-24 md:py-32 overflow-hidden bg-white border-b border-[#E2E8F0]"
+      className="relative py-20 md:py-28 overflow-hidden bg-white border-b border-[#DFE7EF]"
       aria-labelledby="home-products-heading"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-        {/* Editorial prototype and consultation panel */}
-        <div className="mb-14 md:mb-18 grid overflow-hidden rounded-[1.65rem] border border-[#5478ae]/50 bg-[#f9f7f0] shadow-[0_16px_50px_rgba(43,67,105,.07)] md:grid-cols-[1.1fr_.9fr]">
-          <div className="relative flex min-h-[250px] flex-col justify-center overflow-hidden border-b border-[#5478ae]/50 bg-[#d4e1f8] p-7 sm:p-10 md:border-b-0 md:border-r md:p-12">
-            <span className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-[#315f9c]/30 bg-white/45 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[.14em] text-[#315f9c]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#315f9c]" />
-              Built to be experienced
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10 space-y-14">
+        {/* CSC Circle + LIT Editorial Prototype Banner */}
+        <div className="grid overflow-hidden rounded-3xl border border-[#CBD5E1] bg-[#F8FAFC] shadow-xs md:grid-cols-[1.15fr_.85fr]">
+          <div className="flex flex-col justify-center border-b border-[#CBD5E1] bg-white p-7 sm:p-10 md:border-b-0 md:border-r md:p-12">
+            <span className="mb-4 inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Built to Be Experienced
             </span>
             <h2
               id="home-products-heading"
-              className="relative z-10 max-w-[620px] font-display text-[clamp(2rem,1.5rem+2.8vw,3.5rem)] font-semibold leading-[1.02] tracking-[-.045em] text-[#173f78]"
+              className="max-w-[600px] font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.08] tracking-tight text-[#121826]"
             >
-              At last, review your working prototype before financial commitment.
+              Review your working prototype before financial commitment.
             </h2>
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-8 h-48 w-48 rounded-full border border-[#315f9c]/15 sm:h-64 sm:w-64" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-4 h-36 w-36 rounded-full border border-[#315f9c]/15 sm:h-48 sm:w-48" />
           </div>
-          <div className="flex flex-col justify-center p-7 sm:p-10 md:p-12">
-            <p className="max-w-md font-serif text-lg leading-relaxed text-[#53534c] sm:text-xl">
-              Before any financial commitment, book a consultation.
+
+          <div className="flex flex-col justify-center p-7 sm:p-10 md:p-12 bg-[#F8FAFC]">
+            <p className="max-w-md text-sm sm:text-base leading-relaxed text-[#475569]">
+              Scope your website, AI SaaS product, or omnichannel WhatsApp, Instagram, Messenger, Discord, and Telegram agent with an engineer first.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/book-consultation"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-normal rounded-full bg-[#315f9c] px-4 py-3 text-center text-[11px] font-semibold leading-snug tracking-wide text-white transition hover:bg-[#244a7d] sm:w-auto sm:px-5 sm:text-xs"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#121826] px-5 py-3 text-xs font-semibold tracking-wide text-white transition hover:bg-[#1E293B]"
               >
-                Book Consultation <ArrowRight className="h-4 w-4" />
+                <span>Book Consultation</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/book-consultation"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-normal rounded-full border border-[#315f9c]/45 bg-white/70 px-4 py-3 text-center text-[11px] font-semibold leading-snug tracking-wide text-[#244a7d] transition hover:bg-white sm:w-auto sm:px-5 sm:text-xs"
+                href="/checklist"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3 text-xs font-semibold tracking-wide text-[#121826] transition hover:bg-[#F1F5F9]"
               >
-                Book Consultation <ArrowRight className="h-4 w-4" />
+                <span>Project Checklist</span>
+                <ArrowRight className="h-4 w-4 text-[#1565C0]" />
               </Link>
             </div>
           </div>
         </div>
 
         {/* Product Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {PRODUCTS.map((p, i) => {
             const Icon = p.icon;
             return (
@@ -145,62 +134,56 @@ export default function ServicesSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.45, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-[1.35rem] border border-[#25364f]/15 p-6 shadow-[0_8px_24px_rgba(26,37,52,.045)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(26,37,52,.10)] sm:p-7 ${i === 0 ? "bg-[#dce7f8]" : i === 1 ? "bg-[#f7dce0]" : "bg-[#f2efe6]"}`}
+                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-7 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#1565C0]/40 hover:shadow-md"
               >
                 <div className="flex-grow">
-                  {/* Card Header: Icon & Badge */}
                   <div className="flex items-center justify-between gap-3 mb-6">
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-xl border ${p.accentBg}`}>
-                      <Icon className={`h-6 w-6 ${p.accent}`} aria-hidden="true" />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] text-[#1565C0]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <span className={`rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] font-mono ${p.badgeStyle}`}>
+                    <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] font-mono text-[#1565C0]">
                       {p.badge}
                     </span>
                   </div>
 
-                  {/* Title & Tagline */}
-                  <h3 className="font-display text-2xl font-bold text-[var(--lit-ink)] mb-2 tracking-tight group-hover:text-[var(--lit-blue)] transition-colors">
+                  <h3 className="font-display text-2xl font-bold text-[#121826] mb-2 tracking-tight group-hover:text-[#1565C0] transition-colors">
                     {p.name}
                   </h3>
-                  <p className={`text-xs font-mono font-semibold mb-4 leading-snug ${p.accent}`}>
+                  <p className="text-xs font-mono font-semibold mb-4 leading-snug text-[#1565C0]">
                     {p.tagline}
                   </p>
 
-                  {/* Description */}
-                  <p className="text-sm leading-relaxed mb-6 text-[var(--lit-text-muted)]">
+                  <p className="text-sm leading-relaxed mb-6 text-[#475569]">
                     {p.description}
                   </p>
 
-                  {/* Technical Highlight Pill */}
-                  <div className="mb-6 p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] font-mono text-[var(--lit-ink)]">
-                    <span className="text-[var(--lit-blue)] font-bold uppercase block text-[9px] tracking-wider mb-1">
-                      Architecture Stack:
+                  <div className="mb-6 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] font-mono text-[#121826]">
+                    <span className="text-[#1565C0] font-bold uppercase block text-[9px] tracking-wider mb-1">
+                      Architecture Stack
                     </span>
                     {p.technicalHighlights}
                   </div>
 
-                  {/* Capabilities List */}
-                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-3 text-[var(--lit-ink)]">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] mb-3 text-[#121826]">
                     Core Capabilities
                   </h4>
                   <ul className="space-y-2.5 mb-6">
                     {p.capabilities.map((c) => (
                       <li key={c} className="flex gap-2.5 items-start">
-                        <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${p.accent}`} aria-hidden="true" />
-                        <span className="text-xs sm:text-[13px] text-[var(--lit-text-muted)] leading-snug">{c}</span>
+                        <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-[#1565C0]" aria-hidden="true" />
+                        <span className="text-xs sm:text-[13px] text-[#475569] leading-snug">{c}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                {/* Card Action Footer */}
-                <div className="mt-8 pt-5 border-t border-[#E2E8F0] space-y-3">
+                <div className="mt-6 pt-5 border-t border-[#E2E8F0] space-y-2.5">
                   {p.isExternal ? (
                     <a
                       href={p.liveHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#9bd8f5] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#12324a] shadow-sm transition-all hover:bg-[#83caee] hover:shadow-md"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#121826] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-xs transition-all hover:bg-[#1E293B]"
                     >
                       <span>{p.liveCta}</span>
                       <ExternalLink className="w-3.5 h-3.5 ml-2" aria-hidden="true" />
@@ -208,7 +191,7 @@ export default function ServicesSection() {
                   ) : (
                     <Link
                       href={p.liveHref}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#9bd8f5] px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#12324a] shadow-sm transition-all hover:bg-[#83caee] hover:shadow-md"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#121826] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-xs transition-all hover:bg-[#1E293B]"
                     >
                       <span>{p.liveCta}</span>
                       <ArrowRight className="w-3.5 h-3.5 ml-2" aria-hidden="true" />
@@ -217,10 +200,10 @@ export default function ServicesSection() {
 
                   <Link
                     href={p.href}
-                    className="flex min-h-[38px] items-center justify-center text-xs font-mono tracking-wider uppercase text-[var(--lit-text-muted)] hover:text-[var(--lit-blue)] font-semibold transition-colors"
+                    className="flex min-h-[38px] items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-xs font-semibold tracking-wider uppercase text-[#121826] hover:bg-[#F8FAFC] transition-colors"
                   >
                     <span>{p.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    <ArrowRight className="w-3.5 h-3.5 ml-1.5 text-[#1565C0]" />
                   </Link>
                 </div>
               </motion.article>

@@ -45,23 +45,19 @@ export default function BlogListPage() {
             <BackButton fallbackHref="/" label="Home" inline />
           </div>
 
-          {/* Hero Section */}
-          <div className="mb-16 md:mb-20 text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Engineering &amp; Architecture Insights</span>
-            </div>
+          {/* Hero Section (CSC Circle Centered-Dash Style) */}
+          <div className="mb-16 md:mb-20 text-center max-w-3xl mx-auto flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Engineering &amp; Architecture Insights
+            </span>
 
-            <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-[var(--lit-navy,#0B2545)] tracking-tight">
+            <h1 className="font-poppins text-3xl sm:text-5xl font-extrabold text-[#121826] tracking-tight leading-[1.08]">
               Engineering &amp; Architecture Blog
             </h1>
 
-            <p className="font-serif italic text-lg sm:text-xl text-[var(--lit-teal,#1FA9A2)] max-w-2xl mx-auto">
-              Unbiased architectural breakdowns on software economics, build-versus-buy frameworks, and resilient systems.
-            </p>
-
-            <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-2xl mx-auto font-light">
-              In-depth technical guides written by practicing software architects. Transparent analysis for founders, CTOs, and product engineering leaders navigating real-world tradeoffs.
+            <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
+              In-depth technical guides written by practicing software architects — unbiased breakdowns on software economics, build-versus-buy frameworks, and resilient systems.
             </p>
           </div>
 

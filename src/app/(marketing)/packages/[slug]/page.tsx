@@ -88,12 +88,12 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
               />
             </div>
             
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full mb-6 border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#1565C0]" />
-              <span>Package Specifications</span>
-            </div>
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0] mb-4">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Package Specifications
+            </span>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-4 tracking-tight leading-[1.08]">
+            <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] mb-4 tracking-tight leading-[1.08]">
               {pkg.title}
             </h1>
             <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto mb-6 leading-relaxed">

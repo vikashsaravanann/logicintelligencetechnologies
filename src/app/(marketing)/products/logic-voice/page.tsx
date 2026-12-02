@@ -64,25 +64,19 @@ export default function LogicVoiceProductPage() {
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-16 sm:space-y-20">
-        {/* Hero Section */}
-        <section className="text-center pt-4 sm:pt-8 space-y-6 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-[0.16em] bg-[#1FA9A2]/10 text-[#0E7A74] border border-[#1FA9A2]/25 shadow-2xs">
-            <Mic className="w-3.5 h-3.5 text-[#1FA9A2]" />
-            <span>A Logic Intelligence Technologies Product · Personal AI OS</span>
-          </div>
+        {/* Hero Section (CSC Circle Centered-Dash Style) */}
+        <section className="text-center pt-4 sm:pt-8 flex flex-col items-center gap-4 max-w-3xl mx-auto">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Logic Intelligence Technologies · Personal AI OS
+          </span>
 
-          <h1 className="text-[clamp(2.5rem,5.5vw,4.5rem)] font-bold text-[var(--lit-navy,#0B2545)] tracking-tight leading-[1.08] uppercase">
-            Logic Voice
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#121826] tracking-tight leading-[1.08]">
+            Logic Voice &amp; Omnichannel AI Agents
           </h1>
 
-          <p className="text-xl sm:text-2xl font-serif italic text-[var(--lit-blue,#1565C0)] font-normal">
-            Voice-first personal AI assistant &amp; intelligent automation
-          </p>
-
-          <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-3xl mx-auto font-normal">
-            Logic Voice is engineered to allow users to interact naturally through speech. Built
-            around low-latency speech recognition, contextual reasoning, multi-step goal planning,
-            and approved tool execution with controlled authorization gates for consequential actions.
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
+            Voice-first personal AI assistant and omnichannel messaging engine engineered for low-latency speech recognition, contextual reasoning, multi-step goal planning, and controlled authorization gates.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">

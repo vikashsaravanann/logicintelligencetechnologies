@@ -11,25 +11,21 @@ export default function TestimonialsSection() {
   return (
     <section
       id="testimonials"
-      className="py-24 md:py-32 bg-white border-b border-[#E2E8F0] relative overflow-hidden"
+      className="py-20 md:py-28 bg-[#F8FAFC] border-b border-[#DFE7EF] relative overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--lit-light-purple)] border border-[var(--lit-soft-lilac)] text-[#6B21A8] text-[11px] font-mono uppercase tracking-[0.16em] mb-4 font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED]" />
+        <div className="text-center mb-14 max-w-3xl mx-auto space-y-3">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
             Client Verification &amp; Engagement
-          </div>
+          </span>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--lit-ink)] mb-4 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#121826] tracking-tight leading-[1.08]">
             Client Perspectives &amp; Verification
           </h2>
 
-          <p className="font-serif italic text-[var(--lit-blue)] text-lg mb-3">
-            &ldquo;Tested architectures delivering measurable outcomes.&rdquo;
-          </p>
-
           {hasTestimonials && (
-            <p className="text-[var(--lit-text-muted)] max-w-2xl mx-auto text-base">
+            <p className="text-[#475569] max-w-2xl mx-auto text-sm sm:text-base">
               Verified feedback from organizations powered by Logic Intelligence Technologies architectures.
             </p>
           )}
@@ -44,7 +40,7 @@ export default function TestimonialsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ delay: i * 0.08 }}
-                className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-7 flex flex-col justify-between shadow-sm transition-all hover:shadow-xl hover:border-[#CBD5E1]"
+                className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-7 flex flex-col justify-between shadow-2xs transition-all hover:shadow-md hover:border-[#1565C0]/40"
               >
                 <div>
                   {t.rating && (
@@ -59,19 +55,19 @@ export default function TestimonialsSection() {
                       ))}
                     </div>
                   )}
-                  <blockquote className="text-[var(--lit-ink)] leading-relaxed text-sm sm:text-[15px]">
+                  <blockquote className="text-[#121826] leading-relaxed text-sm sm:text-[15px]">
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                 </div>
-                <figcaption className="mt-6 pt-5 border-t border-[#E2E8F0]">
-                  <p className="text-[var(--lit-ink)] font-display font-bold text-sm">{t.name}</p>
-                  <p className="text-[var(--lit-text-muted)] text-xs mt-0.5">
+                <figcaption className="mt-6 pt-5 border-t border-[#DFE7EF]">
+                  <p className="text-[#121826] font-display font-bold text-sm">{t.name}</p>
+                  <p className="text-[#52677C] text-xs mt-0.5">
                     {t.role}, {t.company}
                   </p>
                   {t.projectSlug && (
                     <Link
                       href={`/work/${t.projectSlug}`}
-                      className="inline-flex items-center gap-1.5 mt-3 text-xs font-mono font-bold text-[var(--lit-blue)] hover:underline"
+                      className="inline-flex items-center gap-1.5 mt-3 text-xs font-mono font-bold text-[#1565C0] hover:underline"
                     >
                       Case Study Specs <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
@@ -87,30 +83,30 @@ export default function TestimonialsSection() {
             viewport={{ once: true, amount: 0.2 }}
             className="max-w-3xl mx-auto"
           >
-            <div className="rounded-3xl border border-[#BFDBFE] bg-gradient-to-br from-[#F0F7FF] via-[#FAFBFF] to-white p-8 sm:p-12 text-center shadow-sm relative overflow-hidden">
-              <div className="w-14 h-14 rounded-2xl bg-[var(--lit-light-blue)] border border-[#BFDBFE] flex items-center justify-center mx-auto mb-6 text-[var(--lit-blue)] shadow-sm">
-                <ShieldCheck className="w-7 h-7" />
+            <div className="rounded-3xl border border-[#CBD5E1] bg-white p-8 sm:p-12 text-center shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center mx-auto mb-5 text-[#1565C0]">
+                <ShieldCheck className="w-6 h-6" />
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lit-ink)] mb-3">
-                Partner as a Founding Enterprise Client
+              <h3 className="text-2xl sm:text-3xl font-display font-bold text-[#121826] mb-3">
+                Partner as an Enterprise Client
               </h3>
 
-              <p className="text-[var(--lit-text-muted)] leading-relaxed text-sm sm:text-base max-w-xl mx-auto mb-8">
-                Experience our risk-free engineering commitment: request a functioning interactive prototype demonstration tailored to your exact business workflows before committing any budget.
+              <p className="text-[#475569] leading-relaxed text-sm sm:text-base max-w-xl mx-auto mb-8">
+                Experience our transparent engineering commitment: review a working interactive prototype tailored to your business workflows before committing budget.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link
                   href="/book-consultation"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[#9bd8f5] px-6 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#12324a] shadow-md hover:bg-[#83caee] hover:shadow-lg transition-all"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#121826] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-xs hover:bg-[#1E293B] transition-all w-full sm:w-auto"
                 >
-                  Book Consultation
+                  <span>Book Consultation</span>
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-3 text-xs font-mono font-bold uppercase tracking-[0.14em] text-[var(--lit-ink)] hover:bg-[#F8FAFC] shadow-sm transition-all"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#121826] hover:bg-[#F8FAFC] transition-all w-full sm:w-auto"
                 >
                   Contact Us
                 </Link>

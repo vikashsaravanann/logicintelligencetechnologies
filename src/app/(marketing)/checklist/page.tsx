@@ -216,25 +216,19 @@ export default function ChecklistLeadMagnet() {
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {/* Header Hero */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] text-xs font-mono font-medium tracking-wider uppercase mb-5 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
+        {/* Header Hero (CSC Circle Centered-Dash Style) */}
+        <div className="text-center max-w-3xl mx-auto mb-16 flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
             Production Engineering Protocol
-          </div>
-          <h1 className="font-poppins text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)] leading-tight mb-4">
-            The 50-Point Enterprise{" "}
-            <span className="text-[var(--lit-blue,#1565C0)]">
-              Deployment Checklist
-            </span>
+          </span>
+          <h1 className="font-poppins text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
+            The 50-Point Enterprise Deployment Checklist
           </h1>
-          <p className="font-serif italic text-base sm:text-lg text-[var(--lit-teal,#1FA9A2)] mb-3">
-            Eight comprehensive phases and 50 production quality gates ensuring zero architectural technical debt.
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
+            Eight comprehensive phases and 50 production quality gates ensuring zero architectural technical debt from strategic discovery to zero-downtime deployment.
           </p>
-          <p className="text-sm sm:text-base text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-2xl mx-auto">
-            From strategic discovery to zero-downtime canary deployment — our battle-tested engineering protocol for high-performance enterprise applications.
-          </p>
-          <div className="mt-6 rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-4 text-xs text-[#334155] flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-2 rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-4 text-xs text-[#334155] flex flex-wrap items-center justify-center gap-3">
             <span className="font-bold text-[#121826]">How it works:</span>
             <span>1. Click readiness gates below ({checkedItems.length} / 50 selected)</span>
             <span>·</span>

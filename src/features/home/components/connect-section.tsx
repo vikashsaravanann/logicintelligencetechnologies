@@ -12,9 +12,6 @@ export default function ConnectSection() {
       val: COMPANY.whatsappNumber,
       href: `https://wa.me/${COMPANY.whatsappNumber.replace(/\D/g, "")}`,
       desc: "Fastest response from engineering",
-      accent: "text-emerald-600",
-      bg: "bg-emerald-50",
-      border: "border-emerald-200",
     },
     {
       icon: Mail,
@@ -22,9 +19,6 @@ export default function ConnectSection() {
       val: COMPANY.email,
       href: `mailto:${COMPANY.email}`,
       desc: "Direct RFP & technical enquiries",
-      accent: "text-[var(--lit-blue)]",
-      bg: "bg-[var(--lit-light-blue)]",
-      border: "border-[#BFDBFE]",
     },
     {
       icon: Phone,
@@ -32,45 +26,35 @@ export default function ConnectSection() {
       val: COMPANY.phone,
       href: `tel:${COMPANY.phone}`,
       desc: "Engineering desk in Coimbatore",
-      accent: "text-[#7C3AED]",
-      bg: "bg-[var(--lit-light-purple)]",
-      border: "border-[#DDD6FE]",
     },
     {
       icon: Calendar,
       label: "Book Consultation",
-      val: "Book Consultation",
+      val: "Schedule Live Session",
       href: "/book-consultation",
       desc: "Architecture scoping session",
-      accent: "text-[var(--lit-teal)]",
-      bg: "bg-[#ECFDF5]",
-      border: "border-[#A7F3D0]",
     },
   ];
 
   return (
-    <section className="py-20 md:py-28 relative overflow-hidden bg-white border-b border-[#E2E8F0]">
+    <section className="py-20 md:py-28 relative overflow-hidden bg-white border-b border-[#DFE7EF]">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10 text-center">
         <motion.div
           initial={{ opacity: 1, y: 0 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          className="mb-16 max-w-2xl mx-auto"
+          className="mb-14 max-w-2xl mx-auto space-y-3"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--lit-light-blue)] border border-[#BFDBFE] text-[var(--lit-blue)] text-[11px] font-mono uppercase tracking-[0.16em] mb-4 font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--lit-blue)]" />
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
             Direct Communications Desk
-          </div>
+          </span>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[var(--lit-ink)] mb-4 tracking-tight leading-[1.08]">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#121826] tracking-tight leading-[1.08]">
             Connect Directly With Engineering
           </h2>
 
-          <p className="font-serif italic text-[var(--lit-blue)] text-lg mb-3">
-            &ldquo;Engineers on call. Direct accountability.&rdquo;
-          </p>
-
-          <p className="text-[var(--lit-text-muted)] text-base leading-relaxed">
+          <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
             Reach out directly to systems engineering and leadership through your preferred channel.
           </p>
         </motion.div>
@@ -84,21 +68,19 @@ export default function ConnectSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: i * 0.08 }}
-              className="group bg-white border border-[#E2E8F0] rounded-2xl p-6 flex flex-col items-center justify-between text-center hover:border-[#CBD5E1] hover:shadow-xl transition-all duration-300 shadow-sm hover:-translate-y-1"
+              className="group bg-[#F8FAFC] border border-[#DFE7EF] rounded-3xl p-6 flex flex-col items-center justify-between text-center hover:bg-white hover:border-[#1565C0]/40 hover:shadow-md transition-all duration-200"
             >
-              <div
-                className={`w-12 h-12 rounded-xl ${item.bg} border ${item.border} flex items-center justify-center ${item.accent} mb-4 transition-transform group-hover:scale-105`}
-              >
+              <div className="w-11 h-11 rounded-xl bg-white border border-[#DFE7EF] flex items-center justify-center text-[#1565C0] mb-4 transition-transform group-hover:scale-105">
                 <item.icon className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-[var(--lit-ink)] font-display font-bold text-base mb-1">{item.label}</h3>
-                <p className="mb-1 max-w-full break-all font-mono text-xs font-semibold leading-relaxed text-[var(--lit-blue)]">
+                <h3 className="text-[#121826] font-display font-bold text-base mb-1">{item.label}</h3>
+                <p className="mb-1 max-w-full break-all font-mono text-xs font-semibold leading-relaxed text-[#1565C0]">
                   {item.val}
                 </p>
-                <p className="text-[11px] text-[var(--lit-text-muted)]">{item.desc}</p>
+                <p className="text-[11px] text-[#52677C]">{item.desc}</p>
               </div>
-              <div className="mt-5 pt-3 border-t border-[#E2E8F0] w-full flex items-center justify-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[var(--lit-blue)] font-bold group-hover:translate-x-0.5 transition-transform">
+              <div className="mt-5 pt-3 border-t border-[#DFE7EF] w-full flex items-center justify-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#121826] font-bold group-hover:text-[#1565C0] transition-colors">
                 <span>Open Channel</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </div>

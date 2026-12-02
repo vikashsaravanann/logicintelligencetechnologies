@@ -142,27 +142,24 @@ export default function InvestorsPage() {
             <BackButton fallbackHref="/about" label="About Us" inline />
           </div>
 
-          {/* Hero Section */}
-          <div className="text-center space-y-5 mb-14 pt-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E0F2F1] border border-[#80CBC4] text-[#00796B] text-xs font-mono uppercase tracking-widest shadow-2xs">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#1FA9A2]" />
-              <span>Corporate Transparency & Unit Economics</span>
-            </div>
+          {/* Hero Section (CSC Circle Centered-Dash Style) */}
+          <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 mb-14 pt-2">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Corporate Transparency &amp; Unit Economics
+            </span>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-poppins font-bold tracking-tight text-[var(--lit-navy,#0B2545)] leading-tight">
-              Investor Operating <br />
-              <span className="font-serif italic font-normal text-[var(--lit-teal,#1FA9A2)]">
-                Briefing
-              </span>
+            <h1 className="text-3xl sm:text-5xl font-poppins font-extrabold tracking-tight text-[#121826] leading-[1.08]">
+              Investor Operating Briefing
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-2xl mx-auto font-light">
+            <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
               Authoritative operating disclosure for Logic Intelligence Technologies — production architectures, verified unit economics, capital discipline, and engineering-led execution from Coimbatore.
             </p>
 
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 text-xs font-semibold text-amber-800 shadow-2xs">
               <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-              <span>Current Status: Bootstrapped & Self-Sustaining · Not Actively Raising</span>
+              <span>Current Status: Bootstrapped &amp; Self-Sustaining · Not Actively Raising</span>
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">

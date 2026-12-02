@@ -52,32 +52,29 @@ export default function ProductsPage() {
       />
       <BackToHome href="/" label="Back to Home" />
 
-      {/* Hero Section */}
-      <section className="relative pt-28 sm:pt-36 pb-16 sm:pb-20 px-6 lg:px-8 overflow-hidden bg-gradient-to-b from-[#F0F7FF] via-[#FAFBFF] to-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-[0.16em] bg-[#1FA9A2]/10 text-[#0E7A74] border border-[#1FA9A2]/25 mb-4 shadow-2xs">
-            <Box className="w-3.5 h-3.5 text-[#1FA9A2]" />
-            <span>Proprietary Software Systems</span>
-          </div>
+      {/* Hero Section (CSC Circle Centered-Dash Style) */}
+      <section className="relative pt-28 sm:pt-36 pb-16 sm:pb-20 px-6 lg:px-8 overflow-hidden bg-white border-b border-[#DFE7EF]">
+        <div className="max-w-4xl mx-auto text-center flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Proprietary Software Systems
+          </span>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-[var(--lit-navy,#0B2545)] mb-6 leading-[1.12] tracking-tight">
-            Engineered{" "}
-            <span className="font-serif italic font-normal text-[var(--lit-blue,#1565C0)]">
-              AI Systems &amp; Platforms
-            </span>
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] leading-[1.08] tracking-tight">
+            Engineered AI Systems &amp; Platforms
           </h1>
 
-          <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] max-w-3xl mx-auto leading-relaxed mb-6 font-normal">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed mb-2">
             Logic Intelligence Technologies engineers purpose-built software architectures and autonomous intelligence engines. Each platform operates with strict safety gates, verifiable audit trails, and modular multi-tenant capability.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/products/facts"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#DFE7EF] text-xs font-mono font-semibold text-[var(--lit-navy,#0B2545)] hover:border-[#1FA9A2]/40 hover:text-[var(--lit-blue,#1565C0)] transition-all shadow-2xs"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#121826] text-xs font-semibold text-white hover:bg-[#1E293B] transition-all shadow-xs"
             >
               <span>View Authoritative Product Register</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#1FA9A2]" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

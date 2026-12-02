@@ -17,15 +17,15 @@ export default function VerifyAgreementPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
         <BackButton fallbackHref="/" label="Back to Home" inline />
 
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Cryptographic Contract Integrity</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-4 pb-6 border-b border-[#DFE7EF]">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Cryptographic Contract Integrity
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#121826] tracking-tight leading-[1.08]">
             Digital Agreement Verification Portal
           </h1>
-          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
             Every Statement of Work (LIT/01), Commercial Proposal (LIT/02), Onboarding Charter (LIT/03), Technical Specification (LIT/04), Delivery Acceptance (LIT/05), Change Request (LIT/06), and Maintenance SLA (LIT/07) executed digitally on Logic Intelligence Technologies produces an immutable 256-bit canonical SHA-256 audit seal.
           </p>
         </div>

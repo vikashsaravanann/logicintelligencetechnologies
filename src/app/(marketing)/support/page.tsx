@@ -151,21 +151,18 @@ export default function SupportHubPage() {
             <BackButton fallbackHref="/" label="Home" inline />
           </div>
 
-          {/* Hero Section */}
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E7F3FF] border border-[#BBDEFB] text-[#1565C0] text-xs font-mono uppercase tracking-widest shadow-2xs">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>24/7 Engineering Escalation Desk</span>
-            </div>
+          {/* Hero Section (CSC Circle Centered-Dash Style) */}
+          <div className="text-center max-w-3xl mx-auto mb-16 flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              24/7 Engineering Escalation Desk
+            </span>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-poppins font-bold tracking-tight text-[var(--lit-navy,#0B2545)] leading-tight">
-              Enterprise Support & <br />
-              <span className="font-serif italic font-normal text-[var(--lit-teal,#1FA9A2)]">
-                SLA Resolution
-              </span>
+            <h1 className="text-3xl sm:text-5xl font-poppins font-extrabold tracking-tight text-[#121826] leading-[1.08]">
+              Enterprise Support &amp; SLA Resolution
             </h1>
 
-            <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed font-light">
+            <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
               Direct access to senior full-stack architects and Site Reliability Engineers to ensure guaranteed uptime, rapid incident resolution, and architectural support.
             </p>
 

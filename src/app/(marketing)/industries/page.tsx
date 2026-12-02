@@ -30,19 +30,16 @@ export default function IndustriesPage() {
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {/* Header */}
-        <div className="text-center max-w-4xl mx-auto mb-16 pt-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1FA9A2]/25 bg-[#1FA9A2]/10 text-[#0E7A74] text-xs font-mono font-semibold tracking-wider uppercase mb-6 shadow-2xs">
-            <Building2 className="w-3.5 h-3.5 text-[#1FA9A2]" aria-hidden />
-            <span>Domain-Specific Vertical Architecture</span>
-          </div>
-          <h1 className="text-[clamp(2.25rem,5vw,4.25rem)] font-bold tracking-tight text-[var(--lit-navy,#0B2545)] mb-6 leading-[1.08] uppercase">
-            Software Tailored to{' '}
-            <span className="block text-[var(--lit-blue,#1565C0)] font-serif italic font-normal normal-case">
-              Your Industry
-            </span>
+        {/* Header (CSC Circle Centered-Dash Style) */}
+        <div className="text-center max-w-3xl mx-auto mb-16 pt-2 flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Domain-Specific Vertical Architecture
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
+            Software Tailored to Your Industry
           </h1>
-          <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-3xl mx-auto font-normal">
+          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto font-normal">
             Every vertical faces distinct compliance, operational, and architectural requirements. We design and deploy high-reliability systems customized for your market.
           </p>
         </div>

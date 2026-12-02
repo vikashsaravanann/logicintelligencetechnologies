@@ -105,29 +105,26 @@ export default function ServicesPage() {
       />
       <BackToHome href="/" label="Back to Home" />
 
-      {/* Hero Section */}
-      <section className="relative pt-28 sm:pt-36 pb-16 sm:pb-20 px-6 lg:px-8 overflow-hidden bg-gradient-to-b from-[#F0F7FF] via-[#FAFBFF] to-[#FFFFFF] border-b border-[#E2E8F0]">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-[0.16em] bg-[#1FA9A2]/10 text-[#0E7A74] border border-[#1FA9A2]/25 mb-4 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#1FA9A2]" />
-            <span>18 Production Engineering Disciplines</span>
-          </div>
+      {/* Hero Section (CSC Circle Centered-Dash Style) */}
+      <section className="relative pt-28 sm:pt-36 pb-16 sm:pb-20 px-6 lg:px-8 overflow-hidden bg-white border-b border-[#DFE7EF]">
+        <div className="max-w-4xl mx-auto text-center flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            18 Production Engineering Disciplines
+          </span>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-[var(--lit-navy,#0B2545)] mb-6 leading-[1.12] tracking-tight">
-            Engineering Excellence For{" "}
-            <span className="font-serif italic font-normal text-[var(--lit-blue,#1565C0)]">
-              Enterprise Scale
-            </span>
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] leading-[1.08] tracking-tight">
+            Engineering Excellence For Enterprise Scale
           </h1>
 
-          <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] max-w-3xl mx-auto leading-relaxed mb-8">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed mb-4">
             From bespoke full-stack applications and autonomous AI systems to high-throughput cloud infrastructure — we architect software that scales deterministically.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#133966] text-white font-semibold text-sm transition-all shadow-xs"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#121826] hover:bg-[#1E293B] text-white font-semibold text-sm transition-all shadow-xs"
             >
               <span>Contact Us</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2]" />

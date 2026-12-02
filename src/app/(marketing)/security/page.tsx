@@ -161,16 +161,16 @@ export default function SecurityPage() {
           {/* Unified Back Navigation */}
           <BackButton fallbackHref="/" label="Home" inline className="mb-6" />
 
-          {/* Hero Section */}
-          <div className="mt-4 mb-16 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold tracking-wide uppercase mb-4">
-              <ShieldCheck className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-              Enterprise Security & Zero-Trust Infrastructure
-            </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-heading leading-tight">
-              Security by <span className="font-serif italic font-normal text-[var(--lit-teal,#1FA9A2)]">Architecture</span>, Not Afterthought
+          {/* Hero Section (CSC Circle Centered-Dash Style) */}
+          <div className="mt-4 mb-16 max-w-3xl mx-auto text-center flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Enterprise Security &amp; Zero-Trust Infrastructure
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
+              Security by Architecture, Not Afterthought
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
               How Logic Intelligence Technologies secures enterprise AI workloads, protects confidential customer records, and guarantees complete tenant isolation across volatile inference runtimes, edge networks, and storage tiers.
             </p>
           </div>

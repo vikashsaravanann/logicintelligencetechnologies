@@ -42,16 +42,16 @@ export default function CompanyFactsPage() {
       <div className="max-w-5xl mx-auto space-y-12">
         <BackToHome />
 
-        {/* Header */}
-        <div className="space-y-4 border-b border-[#DFE7EF] pb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-xs font-mono font-semibold uppercase tracking-wider shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
-            <span>Authoritative Public Record</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[var(--lit-ink)] tracking-tight">
+        {/* Header (CSC Circle Centered-Dash Style) */}
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-4 border-b border-[#DFE7EF] pb-8">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Authoritative Public Record
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] tracking-tight leading-[1.08]">
             Company Fact Sheet
           </h1>
-          <p className="text-[var(--lit-text-muted)] text-base sm:text-lg max-w-3xl leading-relaxed">
+          <p className="text-[#52677C] text-sm sm:text-base max-w-2xl leading-relaxed">
             Verified reference information for Logic Intelligence Technologies — legal identity, executive leadership, flagship AI architectures, and official communication channels.
           </p>
         </div>

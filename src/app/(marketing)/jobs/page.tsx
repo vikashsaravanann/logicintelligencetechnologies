@@ -50,25 +50,20 @@ export default function JobsPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
           <BackButton fallbackHref="/careers" label="Careers" inline className="mb-6" />
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-blue,#1565C0)]/20 bg-[var(--lit-light-blue,#E7F3FF)] mb-6">
-            <span className="w-2 h-2 rounded-full bg-[var(--lit-teal,#1FA9A2)] animate-pulse" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--lit-blue,#1565C0)]">
+          <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 mb-10">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
               {COMPANY.displayName.toUpperCase()} · EXECUTIVE COHORT · 2026
             </span>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#121826] font-poppins">
+              OWN A FUNCTION. Not a title you buy.
+            </h1>
+
+            <p className="text-[#52677C] text-sm sm:text-base max-w-2xl leading-relaxed">
+              Four leadership seats are open next to the founder in Coimbatore. Bootstrapped studio shipping production web, mobile systems, and Logic AI. Modest cash until revenue. Real equity after the entity.
+            </p>
           </div>
-
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] max-w-4xl mb-6 text-[var(--lit-navy,#0B2545)] font-poppins">
-            OWN A FUNCTION.
-            <span className="block font-serif italic text-2xl sm:text-4xl lg:text-5xl mt-2 tracking-tight text-[var(--lit-teal,#1FA9A2)] font-normal">
-              Not a title you buy.
-            </span>
-          </h1>
-
-          <p className="text-[var(--lit-text-muted,#52677C)] text-base sm:text-lg max-w-3xl leading-relaxed mb-10 font-normal">
-            Four leadership seats are open next to the founder in Coimbatore. Bootstrapped studio shipping
-            production web, mobile systems, and Logic AI. Modest cash until revenue. Real equity after the entity.
-            If you need a cheque for a visiting card, this page is not for you.
-          </p>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
             <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-2xl p-5 shadow-sm">

@@ -102,26 +102,21 @@ export default function AboutPage() {
         ])}
       />
       {/* Hero Section */}
-      <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-24 px-6 lg:px-8 overflow-hidden bg-gradient-to-b from-[#F0F7FF] via-[#FAFBFF] to-[#FFFFFF] border-b border-[#E2E8F0]">
+      <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 px-6 lg:px-8 overflow-hidden bg-white border-b border-[#DFE7EF]">
         <div className="max-w-7xl mx-auto">
           <BackToHome inline className="mb-7" />
         </div>
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-[0.16em] bg-[#E7F3FF] text-[#1565C0] border border-[#BFDBFE] mb-6 shadow-2xs">
-            <Rocket className="w-3.5 h-3.5 text-[#1FA9A2]" />
-            <span>Logic Intelligence Technologies</span>
-            <span className="text-[#93C5FD]">•</span>
-            <span className="normal-case font-medium text-slate-600">Where logic meets innovation.</span>
-          </div>
+        <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Logic Intelligence Technologies · Coimbatore
+          </span>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-extrabold text-[var(--lit-ink)] mb-6 leading-[1.12] tracking-tight">
-            An AI Technology Company Built To Ship{" "}
-            <span className="block font-serif italic font-normal text-[var(--lit-blue)] mt-2">
-              Deterministic Systems For Modern Enterprise.
-            </span>
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] leading-[1.08] tracking-tight">
+            An AI Technology Company Built To Ship Deterministic Systems
           </h1>
 
-          <p className="text-base sm:text-lg text-[var(--lit-text-muted)] max-w-3xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
             {FOUNDER.companyOverview}
           </p>
         </div>

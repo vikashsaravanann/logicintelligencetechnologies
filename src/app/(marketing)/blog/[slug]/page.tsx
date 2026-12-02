@@ -77,14 +77,16 @@ export default async function BlogPostPage({
             <BackButton fallbackHref="/blog" label="Engineering Blog" inline />
           </div>
 
-          {/* Article Header */}
-          <header className="space-y-4 mb-8">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--lit-text-muted,#52677C)]">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border shadow-sm bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]">
+          {/* Article Header (CSC Circle Dash Style) */}
+          <header className="space-y-4 mb-8 pb-6 border-b border-[#DFE7EF]">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[#52677C]">
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1565C0]">
+                <span aria-hidden className="h-px w-5 bg-[#1565C0]/60" />
                 {post.category}
               </span>
+              <span className="text-slate-300">•</span>
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
+                <Calendar className="w-3.5 h-3.5 text-[#1565C0]" />
                 {formattedDate}
               </span>
               <span className="text-slate-300">•</span>
@@ -94,11 +96,11 @@ export default async function BlogPostPage({
               </span>
             </div>
 
-            <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl font-bold text-[var(--lit-navy,#0B2545)] leading-tight tracking-tight">
+            <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#121826] leading-[1.1] tracking-tight">
               {post.title}
             </h1>
 
-            <p className="font-serif italic text-lg sm:text-xl text-[var(--lit-teal,#1FA9A2)] leading-relaxed">
+            <p className="text-base sm:text-lg text-[#475569] leading-relaxed">
               {post.excerpt}
             </p>
           </header>

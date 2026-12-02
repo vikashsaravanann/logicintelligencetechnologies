@@ -29,16 +29,16 @@ export default function PricingPage() {
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {/* Hero Header */}
-        <div className="text-center mb-14 max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1565C0]/20 bg-[#E7F3FF] text-[#1565C0] text-xs font-semibold tracking-wider uppercase mb-4 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#1565C0]" />
-            <span>Transparent Commercial Pricing</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight mb-4 leading-[1.08]">
+        {/* Hero Header (CSC Circle Centered-Dash Style) */}
+        <div className="text-center mb-14 max-w-3xl mx-auto flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            Transparent Commercial Pricing
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
             Simple, Transparent Pricing
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
             Choose the right AI solution for your business. Controlled USD and INR display prices with no hidden surprises.
           </p>
         </div>

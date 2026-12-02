@@ -88,17 +88,17 @@ export default async function ServiceDetailPage({ params }: Props) {
         />
 
         {/* Hero Description & Strategic Overview */}
-        <div className="mb-14 sm:mb-16 border-b border-[#DFE7EF] pb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#1FA9A2]/25 bg-[#1FA9A2]/10 text-[#0E7A74] text-xs font-mono font-semibold tracking-wider uppercase mb-5 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#1FA9A2]" />
-            <span>{service.subtitle}</span>
-          </div>
+        <div className="mb-14 sm:mb-16 border-b border-[#DFE7EF] pb-12 text-center flex flex-col items-center">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0] mb-4">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+            {service.subtitle}
+          </span>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-[var(--lit-navy,#0B2545)] tracking-tight mb-6 leading-[1.12]">
+          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] tracking-tight mb-5 leading-[1.08]">
             {service.title}
           </h1>
 
-          <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] max-w-4xl leading-relaxed whitespace-pre-line mb-8">
+          <p className="text-sm sm:text-base text-[#52677C] max-w-3xl leading-relaxed whitespace-pre-line mb-8">
             {service.description}
           </p>
 

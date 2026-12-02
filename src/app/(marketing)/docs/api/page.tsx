@@ -52,14 +52,14 @@ export default function ApiDocsPage() {
             <BackButton fallbackHref="/products" label="Products" inline className="mb-6" />
           </div>
 
-          {/* Hero Header */}
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold tracking-wider uppercase">
-              <Terminal className="w-3.5 h-3.5" />
-              <span>Developer Reference v1.2 • Production APIs</span>
-            </div>
+          {/* Hero Header (CSC Circle Centered-Dash Style) */}
+          <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 pb-8 border-b border-[#DFE7EF]">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
+              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
+              Developer Reference v1.2 • Production APIs
+            </span>
 
-            <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
+            <h1 className="font-poppins text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
               Enterprise AI Platform APIs
             </h1>
 
