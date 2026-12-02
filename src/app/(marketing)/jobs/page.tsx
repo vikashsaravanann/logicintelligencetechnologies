@@ -1,113 +1,75 @@
-import { Metadata } from "next";
-import PageShell from "@/components/layout/page-shell";
-import BackButton from "@/components/navigation/back-button";
+import type { Metadata } from "next";
 import { COMPANY } from "@/config/company";
+import { breadcrumb, SITE, ORG_ID } from "@/lib/seo/schema";
+import { OPEN_ROLES } from "@/data/jobsRolesData";
 import JobsClient from "./jobs-client";
-import JsonLd from "@/components/seo/json-ld";
-import CTASection from "@/components/ui/cta-section";
-import { SITE, breadcrumb, faqPage, jobPostings, JOBS_FAQ } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
-  title: "Leadership Jobs — CEO and Directors | Logic Intelligence Technologies",
+  title: "Leadership, Engineering & Team Careers | Logic Intelligence Technologies",
   description:
-    "Join Logic Intelligence Technologies in Coimbatore. Open CEO and Director seats. Employment offers and letters of intent — not a partnership programme.",
-  alternates: {
-    canonical: "/jobs",
-  },
+    "Apply for C-Suite, Director, Manager, Engineering, AI, Design, Sales, Digital Marketing, and HR roles at Logic Intelligence Technologies.",
+  alternates: { canonical: "/jobs" },
   openGraph: {
-    title: "Leadership Jobs — CEO and Directors | Logic Intelligence Technologies",
+    title: "Leadership, Engineering & Team Careers | Logic Intelligence Technologies",
     description:
-      "Join Logic Intelligence Technologies in Coimbatore. Open CEO and Director seats next to the founder.",
+      "24 open seats across Executive Leadership, Directors, Managers, and Core Specialists in Coimbatore & Hybrid/Remote.",
+    url: `${SITE}/jobs`,
+    type: "website",
     images: [
       {
         url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
-        alt: "Leadership Jobs at Logic Intelligence Technologies",
+        alt: "Logic Intelligence Technologies Careers & Leadership",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Leadership & Team Careers | Logic Intelligence Technologies",
+    description: "Explore 24 open leadership, engineering, growth, and operations roles.",
+    images: ["/assets/og-banner.jpg"],
   },
 };
 
 export default function JobsPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumb([
+        { name: "Home", path: "/" },
+        { name: "Leadership & Careers", path: "/jobs" },
+      ]),
+      ...OPEN_ROLES.slice(0, 12).map((role) => ({
+        "@type": "JobPosting",
+        title: role.title,
+        description: role.summary,
+        employmentType: role.location.includes("Remote") ? "CONTRACTOR" : "FULL_TIME",
+        hiringOrganization: {
+          "@id": ORG_ID,
+          name: COMPANY.legalName,
+          sameAs: SITE,
+        },
+        jobLocation: {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Coimbatore",
+            addressRegion: "Tamil Nadu",
+            addressCountry: "IN",
+          },
+        },
+      })),
+    ],
+  };
+
   return (
-    <PageShell>
-      <JsonLd
-        data={[
-          breadcrumb([
-            { name: "Home", path: "/" },
-            { name: "Careers", path: "/careers" },
-            { name: "Leadership Jobs", path: "/jobs" },
-          ]),
-          faqPage(`${SITE}/jobs`, JOBS_FAQ),
-          ...jobPostings(),
-        ]}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div
-        className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
-      >
-        {/* Hero Section */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
-          <BackButton fallbackHref="/careers" label="Careers" inline className="mb-6" />
-
-          <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 mb-10">
-            <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
-              <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-              {COMPANY.displayName.toUpperCase()} · EXECUTIVE COHORT · 2026
-            </span>
-
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#121826] font-poppins">
-              OWN A FUNCTION. Not a title you buy.
-            </h1>
-
-            <p className="text-[#52677C] text-sm sm:text-base max-w-2xl leading-relaxed">
-              Four leadership seats are open next to the founder in Coimbatore. Bootstrapped studio shipping production web, mobile systems, and Logic AI. Modest cash until revenue. Real equity after the entity.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
-            <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-2xl p-5 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--lit-blue,#1565C0)]">Seats Open</p>
-              <p className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] mt-1">CEO + 3 Directors</p>
-              <p className="text-[12px] text-[var(--lit-text-muted,#52677C)] mt-0.5">Operations, Eng, Sales, AI</p>
-            </div>
-            <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-2xl p-5 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--lit-teal,#1FA9A2)]">Headquarters</p>
-              <p className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] mt-1">Coimbatore, TN</p>
-              <p className="text-[12px] text-[var(--lit-text-muted,#52677C)] mt-0.5">First 90 days in the room</p>
-            </div>
-            <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-2xl p-5 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7C3AED]">Leadership</p>
-              <p className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] mt-1">Beside Founder</p>
-              <p className="text-[12px] text-[var(--lit-text-muted,#52677C)] mt-0.5">Direct partnership with Vikash</p>
-            </div>
-            <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-2xl p-5 shadow-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#B45309]">Governance</p>
-              <p className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] mt-1">Letter of Intent</p>
-              <p className="text-[12px] text-[var(--lit-text-muted,#52677C)] mt-0.5">Formal 6-month trial terms</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Interactive Leadership Cohort & Application Flow */}
-        <JobsClient />
-
-        {/* Canonical CTA */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 sm:mt-24">
-          <CTASection
-            title="Have Questions Before Submitting?"
-            subtitle="Connect directly with our engineering and leadership desk in Coimbatore to discuss architecture, roadmaps, or working terms."
-            primaryCta={{
-              label: "Book Consultation",
-              href: "/book-consultation",
-            }}
-            secondaryCta={{
-              label: "Careers",
-              href: "/jobs",
-            }}
-          />
-        </div>
-      </div>
-    </PageShell>
+      <JobsClient />
+    </>
   );
 }

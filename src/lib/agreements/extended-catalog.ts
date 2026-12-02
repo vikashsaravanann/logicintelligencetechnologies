@@ -1,0 +1,509 @@
+import { COMPANY } from "@/config/company";
+import type { AgreementClauseSection } from "./agreement-catalog";
+
+export type ExtendedAgreementCategory =
+  | "client_commercial"
+  | "executive_leadership"
+  | "staff_hr"
+  | "contractor_partner";
+
+export interface ExtendedAgreementDefinition {
+  type: string;
+  code: string;
+  referencePrefix: string;
+  category: ExtendedAgreementCategory;
+  categoryLabel: string;
+  title: string;
+  subtitle: string;
+  defaultRoleLabel: string;
+  legalFrameworks: string[];
+  roleSpecificClauses: (ctx: AgreementRenderContext) => AgreementClauseSection[];
+}
+
+export interface AgreementRenderContext {
+  referenceCode: string;
+  recipientName: string;
+  recipientEmail: string;
+  recipientOrg: string;
+  recipientRole: string;
+  effectiveDate: string;
+  compensationOrFee: string;
+  customTerms: string;
+}
+
+const LEGAL_FRAMEWORKS = [
+  "Section 10A IT Act 2000",
+  "Indian Contract Act 1872",
+  "Copyright Act 1957",
+  "DPDP Act 2023",
+];
+
+function makeDef(
+  type: string,
+  code: string,
+  referencePrefix: string,
+  category: ExtendedAgreementCategory,
+  categoryLabel: string,
+  title: string,
+  subtitle: string,
+  defaultRoleLabel: string,
+  specificSummary: string,
+  specificObligations: string[],
+  ipClause: string
+): ExtendedAgreementDefinition {
+  return {
+    type,
+    code,
+    referencePrefix,
+    category,
+    categoryLabel,
+    title,
+    subtitle,
+    defaultRoleLabel,
+    legalFrameworks: LEGAL_FRAMEWORKS,
+    roleSpecificClauses: (ctx) => buildComprehensiveClauses(title, code, specificSummary, specificObligations, ipClause, ctx),
+  };
+}
+
+/**
+ * Generates 12 comprehensive, long-form legal sections (~10-12 A4 scrollable pages)
+ * tailored dynamically to the recipient, role, compensation/fee, and custom terms.
+ */
+function buildComprehensiveClauses(
+  title: string,
+  code: string,
+  specificSummary: string,
+  specificObligations: string[],
+  ipClause: string,
+  ctx: AgreementRenderContext
+): AgreementClauseSection[] {
+  const customBlock = ctx.customTerms?.trim()
+    ? ctx.customTerms.trim()
+    : "No special deviations from standard schedules apply. Standard governance, delivery checkpoints, and confidentiality obligations govern this instrument.";
+
+  return [
+    {
+      id: `${code}-01`,
+      number: "01",
+      title: "Parties, Effective Date & Binding Execution",
+      body: `This ${title} ("Agreement", Reference: ${ctx.referenceCode}) is entered into as of ${ctx.effectiveDate} between ${COMPANY.legalName} ("Company" / "LIT", MSME Udyam: ${COMPANY.registration.msmeUdyamNumber}, headquartered at ${COMPANY.address}) and ${ctx.recipientName} (${ctx.recipientEmail}), acting in the capacity of ${ctx.recipientRole} (${ctx.recipientOrg}).`,
+      bullets: [
+        `Issuing Entity: ${COMPANY.legalName} — Represented by ${COMPANY.founder.name}, Founder and Chief Executive Officer.`,
+        `Counterparty / Signatory: ${ctx.recipientName} (${ctx.recipientEmail}) — ${ctx.recipientRole}.`,
+        `Effective Date: ${ctx.effectiveDate}.`,
+        "Electronic Validity: Executed electronically under Section 10A of the Information Technology Act, 2000 and the Indian Contract Act, 1872.",
+      ],
+    },
+    {
+      id: `${code}-02`,
+      number: "02",
+      title: "Definitions & Rules of Interpretation",
+      body: `Throughout this Agreement, capitalized terms carry strict legal meaning: "Confidential Information" means all non-public source code, AI prompts, RAG embeddings, pricing models, customer lists, financial ledgers, and strategic roadmaps; "Deliverables" means all software, designs, documentation, campaigns, or work product created hereunder; and "Intellectual Property Rights" includes all copyrights, patents, trade secrets, trademarks, and moral rights worldwide.`,
+      bullets: [
+        "References to statutes include all statutory amendments, re-enactments, and rules framed thereunder (including the Digital Personal Data Protection Act, 2023).",
+        "Headings are for structural clarity and do not restrict substantive legal interpretation.",
+      ],
+    },
+    {
+      id: `${code}-03`,
+      number: "03",
+      title: "Purpose, Scope & Core Mandate",
+      body: `${specificSummary} Both parties agree to execute their respective duties in good faith, adhering strictly to documented technical specifications, sprint milestones, quality assurance gates, and brand standards published by ${COMPANY.legalName}.`,
+      bullets: specificObligations,
+    },
+    {
+      id: `${code}-04`,
+      number: "04",
+      title: "Deliverables, Quality Standards & Reporting Cadence",
+      body: `All work product must satisfy deterministic engineering, documentation, security, and brand consistency benchmarks before acceptance. Weekly written progress logs, repository commits, or campaign telemetry summaries shall be submitted through official Company portals or designated communication channels.`,
+      table: {
+        headers: ["Governance Dimension", "Mandatory Standard", "Verification Method"],
+        rows: [
+          ["Brand & Copy Accuracy", "Official company naming & truthful claims only", "Pre-publish review"],
+          ["Security & Access", "Least-privilege RBAC; zero shared personal credentials", "Audit log inspection"],
+          ["Code / Asset Handover", "Clean repositories, tokens, or Drive deliverables", "Checklist sign-off"],
+          ["Communication", "Official Company email, portal, or designated WhatsApp", "Written log"],
+        ],
+      },
+    },
+    {
+      id: `${code}-05`,
+      number: "05",
+      title: "Commercial Terms, Compensation & Tax Compliance",
+      body: `All financial obligations, retainers, salaries, equity grants, or project fees under this Agreement are governed by the agreed schedule: ${ctx.compensationOrFee}. Payments are processed strictly against valid invoices or payroll records in compliance with applicable Indian tax and statutory regulations.`,
+      bullets: [
+        `Agreed Compensation / Fee Schedule: ${ctx.compensationOrFee}.`,
+        "All monetary figures are accounted for in integer minor units (paise/cents) to eliminate rounding discrepancies.",
+        "Statutory deductions (TDS or applicable taxes) shall be applied where mandated by Indian law.",
+        "No verbal modification to compensation, equity, or milestone pricing is valid unless countersigned digitally.",
+      ],
+    },
+    {
+      id: `${code}-06`,
+      number: "06",
+      title: "Intellectual Property Assignment & Ownership",
+      body: `${ipClause} To the fullest extent permitted under Section 19 of the Copyright Act, 1957 and the Patents Act, 1970, the Counterparty hereby irrevocably assigns to ${COMPANY.legalName} all right, title, and interest worldwide in any inventions, source code, UI designs, AI workflows, documentation, and creative assets conceived or produced in connection with this engagement.`,
+      bullets: [
+        "Assignment is perpetual, irrevocable, royalty-free, and global, effective immediately upon creation.",
+        "Pre-existing background IP must be disclosed in writing prior to commencement; otherwise, integrated assets are licensed perpetually to the Company.",
+        "Counterparty waives moral rights to the extent permissible under applicable law to enable commercial modification and deployment.",
+      ],
+      mandatoryAck: true,
+    },
+    {
+      id: `${code}-07`,
+      number: "07",
+      title: "Confidentiality, Non-Disclosure & Trade Secrets",
+      body: `Each party (and specifically any executive, employee, contractor, or partner accessing Company systems) shall maintain strict confidentiality over all proprietary codebases, client lists, financial terms, pricing tables, API keys, and unreleased R&D initiatives (including Logic Voice, Health Care OS, and Voice Shield).`,
+      bullets: [
+        "Confidentiality obligations survive termination of this Agreement for five (5) years, and perpetually for trade secrets and source code.",
+        "Zero unauthorized uploading of proprietary source code, client PII, or internal documents into public third-party AI training tools.",
+        "Upon termination or request, all Company files, credentials, and copies must be permanently returned or cryptographically purged.",
+      ],
+      mandatoryAck: true,
+    },
+    {
+      id: `${code}-08`,
+      number: "08",
+      title: "Data Protection & DPDP Act 2023 Compliance",
+      body: `Both parties agree to process personal and organizational data strictly in accordance with India's Digital Personal Data Protection (DPDP) Act, 2023, enforcing purpose limitation, data minimization, encryption in transit and at rest, and immediate breach notification within 24 hours of discovery.`,
+      bullets: [
+        "Personal data may only be processed for documented operational, billing, or onboarding purposes.",
+        "Access tokens, client checklists, and PDFs must never be shared with unauthorized third parties.",
+      ],
+    },
+    {
+      id: `${code}-09`,
+      number: "09",
+      title: "Non-Solicitation, Conflict of Interest & Conduct",
+      body: `During the active term and for twelve (12) months following separation or completion, the Counterparty shall not directly or indirectly solicit ${COMPANY.legalName}'s clients, active pipeline leads, or team members, nor represent third-party competing engagements using Company templates or confidential insights.`,
+      bullets: [
+        "All external engagements or advisory roles that may pose a conflict of interest must be disclosed in writing.",
+        "Zero tolerance for credential sharing, unauthorized impersonation, or unapproved public statements on behalf of the Company.",
+      ],
+    },
+    {
+      id: `${code}-10`,
+      number: "10",
+      title: "Term, Notice Period & Termination Rights",
+      body: `This Agreement commences on ${ctx.effectiveDate} and remains effective until completion of deliverables or termination in accordance with written notice provisions. Either party may terminate immediately for material breach, security violation, fraud, or breach of confidentiality/IP covenants.`,
+      bullets: [
+        "Standard notice period: 30 days written notice unless superseded by Schedule A or probationary/trial terms.",
+        "Material breach (including data exfiltration, IP misappropriation, or missed critical milestones after cure notice) permits immediate termination for cause.",
+        "Post-termination obligations regarding IP assignment, confidentiality, non-solicitation, and fee settlement survive termination.",
+      ],
+    },
+    {
+      id: `${code}-11`,
+      number: "11",
+      title: "Schedule A — Custom Terms & Role-Specific Particulars",
+      body: customBlock,
+      table: {
+        headers: ["Particular", "Recorded Value"],
+        rows: [
+          ["Agreement Reference", ctx.referenceCode],
+          ["Agreement Type", `${title} (${code})`],
+          ["Counterparty", `${ctx.recipientName} (${ctx.recipientEmail})`],
+          ["Organization / Capacity", `${ctx.recipientOrg} — ${ctx.recipientRole}`],
+          ["Effective Date", ctx.effectiveDate],
+          ["Compensation / Commercial Schedule", ctx.compensationOrFee],
+        ],
+      },
+    },
+    {
+      id: `${code}-12`,
+      number: "12",
+      title: "Governing Law, Jurisdiction & Electronic Signature",
+      body: `This Agreement is governed by the laws of India, with exclusive jurisdiction vested in the competent courts of Coimbatore, Tamil Nadu, India. By completing the active electronic consent and signature block below, the Signatory affirms they have read all twelve sections in full and execute this Agreement with binding legal intent under Section 10A of the Information Technology Act, 2000, sealed with a cryptographic SHA-256 digest.`,
+      mandatoryAck: true,
+    },
+  ];
+}
+
+export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
+  // A. Client, Commercial & Engagement Agreements (10)
+  makeDef(
+    "sow-service-agreement", "LIT/01", "DIG-SOW", "client_commercial", "Client & Commercial",
+    "Statement of Work & Master Service Agreement",
+    "Binding full-scope software engineering SOW, milestone acceptance, IP transfer & DPDP compliance.",
+    "Client Authorized Signatory",
+    "Logic Intelligence Technologies agrees to design, engineer, test, and deploy the scoped software deliverables in accordance with approved technical specifications and milestone schedules.",
+    ["Deliver production-grade code, schema migrations, and deployment documentation per milestone.", "Client provides timely feedback, environment access, and milestone payments per Schedule A."],
+    "Upon full payment of applicable milestones, bespoke client deliverables transfer as specified, while LIT retains ownership of pre-existing reusable engineering kits and generic frameworks."
+  ),
+  makeDef(
+    "commercial-proposal", "LIT/02", "DIG-PROP", "client_commercial", "Client & Commercial",
+    "Commercial Proposal & Scope Charter",
+    "Formal commercial quotation, milestone split, validity window, and scope boundaries.",
+    "Client Decision Maker",
+    "Outlines the proposed technical architecture, sprint timeline, commercial fee schedule, and explicit in-scope vs. out-of-scope boundaries prior to formal SOW execution.",
+    ["Valid for 14 calendar days from issue date unless extended in writing.", "Convertible directly into an executable SOW upon digital approval."],
+    "Proposal architecture diagrams and pre-contract prototypes remain the proprietary intellectual property of Logic Intelligence Technologies until commercial engagement commences."
+  ),
+  makeDef(
+    "client-onboarding-guide", "LIT/03", "DIG-ONB", "client_commercial", "Client & Commercial",
+    "Client Onboarding & Access Guide",
+    "Structured asset intake, least-privilege credential protocol, and communication cadence.",
+    "Client Project Lead",
+    "Establishes the Day 1–3 onboarding protocol covering domain/DNS access, cloud accounts, brand assets, stakeholder sign-off authority, and portal communication.",
+    ["Provision least-privilege IAM/role access rather than sharing root personal passwords.", "Confirm single point of contact for milestone approvals."],
+    "All client-supplied brand logos, trademarks, and proprietary datasets remain 100% owned by the Client and are used solely for project execution."
+  ),
+  makeDef(
+    "technical-specification", "LIT/04", "DIG-SPEC", "client_commercial", "Client & Commercial",
+    "Technical Specification & Architecture Blueprint",
+    "Database schemas, API contracts, AI guardrails, and non-functional reliability targets.",
+    "Client Technical Lead",
+    "Documents system topology, data models, PostgreSQL RLS boundaries, API endpoints, AI retrieval constraints, and target performance benchmarks.",
+    ["All schema and API changes post-signoff follow the Change Request process.", "Enforce strict environment separation between staging and production."],
+    "Architectural blueprints tailored exclusively for the Client are governed by the executed Master Service Agreement."
+  ),
+  makeDef(
+    "delivery-acceptance-report", "LIT/05", "DIG-ACC", "client_commercial", "Client & Commercial",
+    "Delivery & Acceptance Report",
+    "Final UAT sign-off, production handover verification, and warranty activation certificate.",
+    "Client Authorized Signatory",
+    "Certifies that all scoped deliverables have passed User Acceptance Testing (UAT), production deployment checks, and handover verification.",
+    ["Client confirms receipt of repository access, credentials, and operational runbooks.", "Marks formal transition into post-launch warranty or Maintenance SLA."],
+    "Final IP transfer and production handover take effect upon signature of this Acceptance Report and clearance of final settlement."
+  ),
+  makeDef(
+    "change-request", "LIT/06", "DIG-CR", "client_commercial", "Client & Commercial",
+    "Change Request & Scope Addendum",
+    "Formal scope addition, timeline delta, and commercial adjustment addendum.",
+    "Client Authorized Signatory",
+    "Amends the baseline SOW or Technical Specification to incorporate newly requested features, integrations, or timeline modifications with transparent fee impact.",
+    ["Itemizes engineering hours/cost impact and revised delivery dates.", "Supersedes prior scope estimates solely for the itemized changes."],
+    "All deliverables added under this Change Request inherit the IP and confidentiality covenants of the governing SOW."
+  ),
+  makeDef(
+    "maintenance-support-sla", "LIT/07", "DIG-SLA", "client_commercial", "Client & Commercial",
+    "Maintenance & Support SLA Agreement",
+    "Recurring uptime monitoring, security patching, bug resolution SLAs, and incident escalation.",
+    "Client Operations Lead",
+    "Defines ongoing post-launch maintenance, dependency updates, backup verification, severity response times, and monthly retainer terms.",
+    ["P1 critical outage response within documented SLA window.", "Excludes major net-new feature builds unless covered by dedicated retainer hours."],
+    "Maintenance patches, security updates, and hotfixes delivered under this SLA follow the IP ownership terms of the master agreement."
+  ),
+  makeDef(
+    "data-processing-agreement", "LIT/08", "DIG-DPA", "client_commercial", "Client & Commercial",
+    "Data Processing Agreement (DPDP Act 2023)",
+    "Controller-processor obligations, sub-processor transparency, and breach notification rules.",
+    "Client Data Fiduciary",
+    "Governs processing of personal data by Logic Intelligence Technologies on behalf of the Client in strict compliance with India's DPDP Act, 2023.",
+    ["Process personal data strictly on documented Client instructions.", "Maintain encryption, access logging, and 24-hour incident notification."],
+    "Client retains full ownership and control over all Customer Personal Data; LIT acquires zero independent rights to monetize or train public models on Client data."
+  ),
+  makeDef(
+    "mutual-nda", "LIT/09", "DIG-NDA", "client_commercial", "Client & Commercial",
+    "Mutual Non-Disclosure Agreement (Client / Partner)",
+    "Two-way protection of source code, commercial proposals, financials, and product roadmaps.",
+    "Authorized Representative",
+    "Protects confidential technical, commercial, and strategic disclosures exchanged during discovery, partnerships, or due diligence.",
+    ["Restrict disclosure strictly to authorized personnel on a need-to-know basis.", "Permits no reverse-engineering or unauthorized AI ingestion."],
+    "Disclosure of Confidential Information grants no license or IP transfer unless explicitly executed in a separate written contract."
+  ),
+  makeDef(
+    "memorandum-of-understanding", "LIT/10", "DIG-MOU", "client_commercial", "Client & Commercial",
+    "Memorandum of Understanding (MoU)",
+    "Strategic collaboration framework, joint GTM principles, and preliminary governance.",
+    "Partner Representative",
+    "Establishes a formal framework for strategic collaboration, institutional partnerships, or pilot initiatives prior to definitive commercial contracts.",
+    ["Defines shared objectives, non-exclusivity (unless stated), and points of contact.", "Confidentiality and IP clauses remain legally binding immediately."],
+    "Each party retains sole ownership of its pre-existing intellectual property and brand trademarks."
+  ),
+
+  // B. Executive, Co-Founder & Leadership Agreements (6)
+  makeDef(
+    "co-founder-agreement", "LIT/11", "DIG-COF", "executive_leadership", "Executive & Leadership",
+    "Co-Founder Agreement",
+    "Founder equity split, 4-year vesting with 1-year cliff, decision rights, IP assignment & exit rules.",
+    "Co-Founder",
+    "Governs the partnership between the Founder & CEO (Vikash Saravanan) and an incoming Co-Founder, establishing fiduciary duties, vesting cliffs, and deadlock resolution.",
+    ["4-year vesting schedule with mandatory 1-year cliff; early departure forfeits unvested equity.", "Full-time operational commitment and strict IP assignment to the Company."],
+    "All code, product architecture, customer relationships, and inventions created by the Co-Founder belong exclusively and irrevocably to Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "c-suite-employment-agreement", "LIT/12", "DIG-CXO", "executive_leadership", "Executive & Leadership",
+    "C-Suite Executive Employment Agreement",
+    "Executive mandate for CTO, COO, CFO, CBO, CCO, or CMO with KPIs, confidentiality & non-compete.",
+    "C-Suite Executive",
+    "Defines executive authority, departmental P&L/delivery ownership, board/founder reporting, compensation, and fiduciary governance for C-Suite officers.",
+    ["Direct reporting to the Founder & CEO with weekly KPI accountability.", "Includes 60–90 day mutual evaluation/probation alignment and gardening-leave rights."],
+    "All executive strategies, technical architectures, playbooks, and inventions created during tenure vest 100% in Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "executive-loi-trial", "LIT/13", "DIG-LOI", "executive_leadership", "Executive & Leadership",
+    "Executive Letter of Intent (LOI) & 90-Day Trial Charter",
+    "Milestone-gated 90-day leadership trial prior to formal equity grant or permanent CXO appointment.",
+    "Executive Candidate",
+    "Sets clear, measurable 30/60/90-day execution milestones during a structured leadership trial before permanent C-Suite appointment or equity issuance.",
+    ["No verbal equity promises; equity vests strictly upon entity milestones and signed grant.", "Weekly review against documented revenue, engineering, or operational KPIs."],
+    "All prototypes, pipelines, code, and documents produced during the trial period are the sole property of Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "esop-equity-vesting", "LIT/14", "DIG-ESOP", "executive_leadership", "Executive & Leadership",
+    "ESOP / Equity Vesting Grant Agreement",
+    "4-year vesting schedule, 1-year cliff, good-leaver/bad-leaver provisions, and exercise rules.",
+    "Option Grantee",
+    "Documents conditional stock option or equity participation rights subject to continuous service, board approval, and statutory compliance under the Companies Act, 2013.",
+    ["Standard 4-year vesting with 1-year cliff; zero vesting prior to 12 months of active service.", "Subject to cap-table governance and formal company registration rules."],
+    "Equity participation confers no independent right to Company source code or brand IP outside active employment/directorship."
+  ),
+  makeDef(
+    "board-advisor-agreement", "LIT/15", "DIG-ADV", "executive_leadership", "Executive & Leadership",
+    "Board & Strategic Advisor Agreement",
+    "Advisory cadence, conflict disclosure, confidentiality, and optional milestone advisory equity.",
+    "Strategic Advisor",
+    "Engages an industry executive or technical advisor to provide strategic guidance, enterprise introductions, and architectural reviews.",
+    ["Minimum monthly advisory cadence and strict conflict-of-interest disclosure.", "Advisor has no authority to bind the Company financially or contractually."],
+    "Any suggestions, frameworks, or feedback contributed during advisory sessions may be freely utilized and owned by Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "executive-non-compete", "LIT/16", "DIG-NCO", "executive_leadership", "Executive & Leadership",
+    "Executive Non-Compete & Non-Solicitation Covenant",
+    "Post-separation client, employee, and trade-secret protection covenant.",
+    "Executive Officer",
+    "Protects the Company's core client relationships, engineering team, and proprietary AI architectures during tenure and for 12 months post-separation.",
+    ["Strict prohibition on soliciting clients, leads, or staff for 12 months.", "Prohibits launching directly competing clones using Company trade secrets."],
+    "Reinforces perpetual ownership of all Company trade secrets and intellectual property."
+  ),
+
+  // C. Full-Time Staff & HR Agreements (8)
+  makeDef(
+    "employment-offer-letter", "LIT/17", "DIG-OFR", "staff_hr", "Full-Time Staff & HR",
+    "Standard Employment Offer Letter",
+    "Official role offer, CTC/compensation summary, probation terms, and joining conditions.",
+    "Prospective Employee",
+    "Extends a formal conditional offer of employment specifying designation, reporting manager, compensation structure, location/hybrid policy, and joining date.",
+    ["Contingent upon signing NDA, IP Assignment, and background/credential verification.", "Includes standard 90-day probation period."],
+    "Execution of the formal Employee IP Assignment & NDA is a mandatory condition precedent to commencement."
+  ),
+  makeDef(
+    "full-time-employment", "LIT/18", "DIG-EMP", "staff_hr", "Full-Time Staff & HR",
+    "Full-Time Employment Agreement",
+    "Comprehensive employment contract covering duties, hours, leave, probation, IP, and termination.",
+    "Full-Time Employee",
+    "Serves as the primary binding employment contract governing day-to-day responsibilities, performance standards, compensation, leave policy, and notice period.",
+    ["Full-time dedication; moonlighting on competing projects requires prior written consent.", "30-day mutual notice period post-confirmation."],
+    "All software, designs, tests, and documentation authored during employment vest automatically and irrevocably in Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "probation-performance-charter", "LIT/19", "DIG-PRB", "staff_hr", "Full-Time Staff & HR",
+    "Probation & Performance Review Charter",
+    "90-day onboarding KPIs, code/design quality benchmarks, and confirmation criteria.",
+    "Probationary Employee",
+    "Establishes objective 30/60/90-day delivery expectations during the initial probationary window to ensure clear mutual alignment.",
+    ["Evaluated on code/design quality, reliability, communication, and adherence to SOPs.", "Written confirmation issued upon successful completion of 90 days."],
+    "All work completed during probation is owned 100% by Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "employee-nda", "LIT/20", "DIG-ENDA", "staff_hr", "Full-Time Staff & HR",
+    "Employee Confidentiality & Non-Disclosure Agreement",
+    "Protection of source code, client data, credentials, and internal AI tools.",
+    "Employee",
+    "Binds employees to strict non-disclosure regarding source code, Supabase schemas, client pricing, API keys, and unreleased products.",
+    ["Never copy proprietary repositories to personal cloud drives or public AI tools.", "Report suspected security incidents immediately."],
+    "No license or ownership right in any confidential asset is granted to the Employee."
+  ),
+  makeDef(
+    "employee-ip-assignment", "LIT/21", "DIG-EIP", "staff_hr", "Full-Time Staff & HR",
+    "Employee IP Assignment & Inventions Agreement",
+    "Irrevocable global assignment of code, designs, prompts, and patents under Indian law.",
+    "Employee",
+    "Ensures clean, audit-ready ownership of all inventions, commits, UI components, and AI workflows created during employment.",
+    ["Disclose any prior personal open-source projects in Schedule A before Day 1.", "Assist with patent/copyright filings if reasonably required."],
+    "Pursuant to Section 19 of the Copyright Act, 1957 and the Patents Act, 1970, all inventions and works created during employment are assigned irrevocably to Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "remote-work-device-policy", "LIT/22", "DIG-REM", "staff_hr", "Full-Time Staff & HR",
+    "Remote / Hybrid Work & Device Security Policy",
+    "Disk encryption, 2FA/MFA, secure networks, and Company hardware return protocol.",
+    "Team Member",
+    "Governs workstation security, mandatory MFA/SSO usage, encrypted storage, and working-hour availability for remote and hybrid personnel.",
+    ["Enable full-disk encryption, screen lock, and hardware/app MFA on all work accounts.", "Return all Company devices and revoke local repo clones upon exit."],
+    "Company data stored temporarily on approved workstations remains the exclusive property of Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "acceptable-use-security", "LIT/23", "DIG-AUP", "staff_hr", "Full-Time Staff & HR",
+    "Acceptable Use & Information Security Policy",
+    "Zero-trust access rules, credential hygiene, AI tool boundaries, and incident reporting.",
+    "Authorized User",
+    "Establishes mandatory cybersecurity rules for accessing GitHub, Vercel, Supabase, Resend, and client production environments.",
+    ["Never hardcode secrets or prefix server keys with NEXT_PUBLIC_.", "Production deploys require code review and verification gates."],
+    "All logs, audit trails, and repository artifacts are monitored and owned by the Company."
+  ),
+  makeDef(
+    "dpdp-hr-undertaking", "LIT/24", "DIG-DPDP", "staff_hr", "Full-Time Staff & HR",
+    "DPDP Data Handling & HR Confidentiality Undertaking",
+    "Compliance undertaking for HR, Operations, and Support staff handling PII/candidate data.",
+    "HR / Operations Staff",
+    "Binds HR, Support, and Operations team members handling resumes, employee records, or client contact info to DPDP Act 2023 safeguards.",
+    ["Access candidate CVs and employee records strictly for authorized hiring/HR tasks.", "Zero unauthorized forwarding or local retention of personal data."],
+    "All HR databases and applicant records remain under the sole stewardship of Logic Intelligence Technologies."
+  ),
+
+  // D. Contractors, Digital Marketing & Intern Agreements (6)
+  makeDef(
+    "contractor-msa", "LIT/25", "DIG-CON", "contractor_partner", "Contractors & Partners",
+    "Independent Contractor / Freelancer Master Agreement",
+    "Independent status, milestone deliverables, invoice settlement, and explicit written IP assignment.",
+    "Independent Contractor",
+    "Engages external developers, designers, or specialists as independent contractors (not employees) with clear deliverable milestones and mandatory written IP assignment.",
+    ["Independent tax responsibility; zero employee benefits or agency authority.", "Mandatory written IP transfer under Indian Copyright Act 1957 upon payment."],
+    "Because Indian law does not auto-vest contractor copyright by payment alone, Contractor hereby expressly and irrevocably assigns 100% of all deliverables and IP to Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "digital-marketing-handler", "LIT/26", "DIG-MKT", "contractor_partner", "Contractors & Partners",
+    "Digital Marketing & Social Media Handler Agreement",
+    "Content calendar execution, Drive/WhatsApp asset delivery, zero-credential policy & brand rules.",
+    "Social Media / Marketing Handler",
+    "Governs social media, Instagram, and digital marketing handlers creating Reels, Carousels, and copy under strict brand guidelines without direct root account ownership.",
+    ["Deliver final HD creatives via approved Google Drive or official WhatsApp channels.", "Follow exact brand colors, fonts, 'Health Care' two-word spelling, and zero fake stats."],
+    "All Reels, Carousel graphics, raw design files, captions, and campaign assets created for the Company vest 100% in Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "ai-software-consultant", "LIT/27", "DIG-AIC", "contractor_partner", "Contractors & Partners",
+    "AI & Software Consultant Agreement",
+    "Specialized LLM/RAG/security consulting scope, data isolation, and IP ownership.",
+    "Technical Consultant",
+    "Covers specialized external AI/ML architects or security consultants engaged for targeted audits, RAG pipelines, or voice model integrations.",
+    ["Zero use of client or Company datasets for external model training.", "Deliver reproducible code, tests, and architecture documentation."],
+    "All custom prompts, evaluation sets, scripts, and architectural deliverables created hereunder are assigned exclusively to Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "internship-agreement", "LIT/28", "DIG-INT", "contractor_partner", "Contractors & Partners",
+    "Paid / Academic Internship Agreement",
+    "Structured mentorship duration, learning deliverables, stipend terms, NDA & IP assignment.",
+    "Intern",
+    "Establishes clear duration, mentorship structure, stipend (if applicable), confidentiality, and certificate eligibility for engineering or design interns.",
+    ["Completion certificate issued solely upon fulfilling agreed duration and project tasks.", "Strict adherence to codebase hygiene and confidentiality."],
+    "All code, designs, and documentation contributed during the internship belong to Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "commission-partner-agreement", "LIT/29", "DIG-PTR", "contractor_partner", "Contractors & Partners",
+    "Commission & Revenue-Share Partner Agreement",
+    "Verified lead attribution, floor-price protection, and commission payout on cleared revenue.",
+    "Growth / Referral Partner",
+    "Governs external sales partners or BDEs earning commission on verified, cleared client contracts without authority to discount published pricing.",
+    ["Commission accrues strictly upon cleared client payment, not booked meetings.", "Zero unauthorized discounting or unapproved contractual promises."],
+    "All client relationships, proposals, and marketing collateral remain the exclusive property of Logic Intelligence Technologies."
+  ),
+  makeDef(
+    "exit-settlement-release", "LIT/30", "DIG-EXT", "contractor_partner", "Contractors & Partners",
+    "Resignation, Exit & Full-and-Final Settlement Release",
+    "Asset return verification, credential revocation, surviving NDA/IP reaffirmation & F&F release.",
+    "Departing Team Member",
+    "Documents smooth offboarding, return of Company hardware/assets, confirmation of full-and-final financial settlement, and reaffirmation of surviving confidentiality & IP duties.",
+    ["Confirm permanent deletion of local Company repos, client files, and credentials.", "Reaffirm surviving NDA, IP assignment, and 12-month non-solicitation covenants."],
+    "Reaffirms that all intellectual property created during tenure remains permanently vested in Logic Intelligence Technologies."
+  ),
+];
+
+export const ALL_30_AGREEMENTS_MAP: Record<string, ExtendedAgreementDefinition> = Object.fromEntries(
+  ALL_30_AGREEMENTS.map((item) => [item.type, item])
+);
+
+export function getExtendedAgreement(type: string): ExtendedAgreementDefinition | undefined {
+  return ALL_30_AGREEMENTS_MAP[type];
+}

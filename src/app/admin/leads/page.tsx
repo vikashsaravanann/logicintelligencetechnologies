@@ -229,18 +229,54 @@ export default async function AdminLeadsPage() {
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)]">
                           {l.pipeline_stage || "New Lead"}
                         </span>
+                        {l.source === "careers" && (
+                          <span className="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-[#BFDBFE] bg-[#EFF6FF] text-[#1565C0]">
+                            Careers
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 font-mono text-[11px] text-[var(--lit-text-muted,#52677C)] whitespace-nowrap">
                         {formatIST(l.created_at)}
                       </td>
                       <td className="px-5 py-4 text-right whitespace-nowrap">
-                        <Link
-                          href={`/admin/leads/${l.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-[var(--lit-teal,#1FA9A2)] text-xs font-semibold text-[var(--lit-navy,#0B2545)] shadow-2xs transition-all"
-                        >
-                          <span>Dossier</span>
-                          <ArrowRight className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />
-                        </Link>
+                        <div className="inline-flex items-center gap-1.5 justify-end">
+                          {l.source === "careers" && (() => {
+                            const msg = String(l.message || "");
+                            const resumeMatch = msg.match(/^RESUME_PATH:\s*(.+)$/m);
+                            const agreementMatch = msg.match(/^AGREEMENT_TYPE:\s*(.+)$/m);
+                            const resumePath = resumeMatch?.[1]?.trim();
+                            const agreementType = agreementMatch?.[1]?.trim() || "employment-agreement";
+                            const agreementHref = `/staff/agreements/new/${encodeURIComponent(agreementType)}?name=${encodeURIComponent(String(l.name || ""))}&email=${encodeURIComponent(String(l.email || ""))}&role=${encodeURIComponent(String(l.company || ""))}&leadId=${encodeURIComponent(String(l.id))}`;
+
+                            return (
+                              <>
+                                {resumePath && (
+                                  <a
+                                    href={`/api/admin/careers/resume?path=${encodeURIComponent(resumePath)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[11px] font-semibold text-[#1565C0] transition-all"
+                                  >
+                                    <span>Resume</span>
+                                  </a>
+                                )}
+                                <Link
+                                  href={agreementHref}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1565C0] hover:bg-[#0D47A1] text-[11px] font-semibold text-white shadow-2xs transition-all"
+                                >
+                                  <span>Accept &amp; Send Agreement</span>
+                                </Link>
+                              </>
+                            );
+                          })()}
+                          <Link
+                            href={`/admin/leads/${l.id}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-[var(--lit-teal,#1FA9A2)] text-xs font-semibold text-[var(--lit-navy,#0B2545)] shadow-2xs transition-all"
+                          >
+                            <span>Dossier</span>
+                            <ArrowRight className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );

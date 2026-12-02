@@ -26,6 +26,7 @@ const footerlessRouteRoots = [
   "/engagement",
   "/payment",
   "/handover",
+  "/agreement",
   "/onboard",
   "/onboarding",
 ];

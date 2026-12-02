@@ -16,6 +16,7 @@ const PRIVATE_OR_PORTAL_ROOTS = [
   "/quotation",
   "/payment",
   "/handover",
+  "/agreement",
   "/onboard",
   "/onboarding",
   "/unsubscribe",

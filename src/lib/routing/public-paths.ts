@@ -35,6 +35,7 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/work",
 
   // Public & lifecycle pages that live outside the (marketing) group
+  "/agreement",
   "/company",
   "/handover",
   "/onboard",
