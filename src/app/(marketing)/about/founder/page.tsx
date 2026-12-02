@@ -19,7 +19,7 @@ import {
 import { BackButton } from "@/components/navigation/back-button";
 import { COMPANY } from "@/config/company";
 import { FOUNDER } from "@/config/founder";
-import { SITE, breadcrumb, founderNode, organizationNode } from "@/lib/seo/schema";
+import { SITE, breadcrumb, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
   title: `${FOUNDER.name} — ${FOUNDER.title} | ${FOUNDER.company}`,
@@ -130,7 +130,7 @@ export default function FounderPage() {
         isPartOf: { "@id": `${SITE}/#website` },
         primaryImageOfPage: {
           "@type": "ImageObject",
-          url: `${SITE}/images/founder/founder-about-main.jpg`,
+          url: `${SITE}/images/founder/founder-hero-portrait.jpg`,
         },
         breadcrumb: breadcrumb([
           { name: "Home", path: "/" },
@@ -138,6 +138,16 @@ export default function FounderPage() {
           { name: "Founder", path: "/about/founder" },
         ]),
       },
+      faqPage(`${SITE}/about/founder`, [
+        {
+          q: "Who is Vikash Saravanan?",
+          a: "Vikash Saravanan is an AI systems engineer, full-stack developer, and the Founder and Chief Executive Officer of Logic Intelligence Technologies in Coimbatore, Tamil Nadu, India.",
+        },
+        {
+          q: "What are Vikash Saravanan's official LinkedIn, Instagram, and GitHub profiles?",
+          a: "Vikash Saravanan's official profiles are LinkedIn (https://www.linkedin.com/in/vikash-saravanan-j7528/), Instagram (https://www.instagram.com/vikash.saravanann/), and GitHub (https://github.com/vikashsaravanann).",
+        },
+      ]),
     ],
   };
 
@@ -205,7 +215,7 @@ export default function FounderPage() {
                 <a
                   href={FOUNDER.linkedinUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer me"
                   className="inline-flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-xl border border-[#DFE7EF] bg-white text-xs font-mono uppercase tracking-wider text-slate-700 hover:text-[var(--lit-blue)] hover:border-[#BFDBFE] shadow-2xs transition-all"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#1FA9A2]" /> LinkedIn
@@ -213,7 +223,7 @@ export default function FounderPage() {
                 <a
                   href={FOUNDER.githubUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer me"
                   className="inline-flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-xl border border-[#DFE7EF] bg-white text-xs font-mono uppercase tracking-wider text-slate-700 hover:text-[var(--lit-blue)] hover:border-[#BFDBFE] shadow-2xs transition-all"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#1FA9A2]" /> GitHub
@@ -221,7 +231,7 @@ export default function FounderPage() {
                 <a
                   href={FOUNDER.instagramUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer me"
                   className="inline-flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-xl border border-[#DFE7EF] bg-white text-xs font-mono uppercase tracking-wider text-slate-700 hover:text-[var(--lit-blue)] hover:border-[#BFDBFE] shadow-2xs transition-all"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#1FA9A2]" /> Instagram

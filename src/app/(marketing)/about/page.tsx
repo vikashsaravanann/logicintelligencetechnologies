@@ -180,7 +180,7 @@ export default function AboutPage() {
                 <a
                   href={FOUNDER.linkedinUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer me"
                   className="inline-flex min-h-[40px] items-center gap-1.5 px-4 rounded-xl border border-[#DFE7EF] bg-white text-xs font-mono font-semibold text-slate-700 hover:text-[var(--lit-blue)] hover:border-[#BFDBFE] transition-all shadow-2xs"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#1FA9A2]" /> LinkedIn

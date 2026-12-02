@@ -29,6 +29,7 @@ import {
   Receipt,
   CodeSquare,
   Cloud,
+  Bot,
 } from "lucide-react";
 import ServiceCardAnimation from "@/components/services/service-card-animation";
 import CTASection from "@/components/ui/cta-section";
@@ -71,10 +72,14 @@ const iconMap: Record<string, LucideIcon> = {
   Receipt,
   CodeSquare,
   Cloud,
+  Layers,
+  Bot,
 };
 
 const SERVICE_TAGS: Record<string, string> = {
   "full-stack-development": "Core Architecture",
+  "custom-saas-development": "Multi-Tenant SaaS",
+  "ai-agents-automation": "Omnichannel AI",
   "hotel-website": "Hospitality & Bookings",
   "travel-agency-website": "Tourism & Portals",
   "ecommerce-website": "Commerce & Payments",

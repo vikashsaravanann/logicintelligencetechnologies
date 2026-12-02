@@ -11,7 +11,7 @@ import { PDF_RESOURCES } from '@/config/pdfs';
 export const dynamic = 'force-static';
 
 // Verifiable content release baseline timestamp to avoid artificial lastmod spoofing
-const LAST_RELEASE_DATE = new Date('2026-10-14T00:00:00.000Z');
+const LAST_RELEASE_DATE = new Date('2026-12-03T00:00:00.000Z');
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = COMPANY.websiteUrl.replace(/\/$/, '');

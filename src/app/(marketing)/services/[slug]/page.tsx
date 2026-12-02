@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
+import { breadcrumb, faqPage, ORG_ID, SITE } from "@/lib/seo/schema";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { servicesData, getServiceVisual } from "@/data/servicesData";
@@ -73,16 +73,41 @@ export default async function ServiceDetailPage({ params }: Props) {
   }
 
   const serviceVisualSrc = getServiceVisual(canonicalSlug);
+  const serviceFaqs =
+    service.faqs && service.faqs.length > 0
+      ? service.faqs
+      : [
+          {
+            q: `What does ${service.title} at Logic Intelligence Technologies include?`,
+            a: service.description,
+          },
+          {
+            q: `How can I start a ${service.title} project with Logic Intelligence Technologies?`,
+            a: "Book a consultation at https://www.logicintelligencetechnologies.in/book-consultation or contact us on WhatsApp at +91 7550067712.",
+          },
+        ];
+
+  const serviceJsonLd = [
+    breadcrumb([
+      { name: "Home", path: "/" },
+      { name: "Services", path: "/services" },
+      { name: service.title, path: `/services/${slug}` },
+    ]),
+    {
+      "@type": "Service",
+      name: service.title,
+      serviceType: service.title,
+      description: service.description,
+      url: `${SITE}/services/${canonicalSlug}`,
+      provider: { "@id": ORG_ID },
+      areaServed: ["Coimbatore", "Tamil Nadu", "India", "Global"],
+    },
+    faqPage(`${SITE}/services/${canonicalSlug}`, serviceFaqs),
+  ];
 
   return (
     <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 pb-20">
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Services", path: "/services" },
-          { name: service.title, path: `/services/${slug}` },
-        ])}
-      />
+      <JsonLd data={serviceJsonLd} />
       <BackToHome href="/services" label="Back to Services" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

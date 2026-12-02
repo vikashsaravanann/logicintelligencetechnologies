@@ -471,6 +471,74 @@ export const servicesData = [
     whyUs: [],
     pricing: [],
     faqs: []
+  },
+  {
+    id: "custom-saas-development",
+    slug: "custom-saas-development",
+    title: "Custom SaaS Development",
+    subtitle: "Multi-Tenant B2B SaaS Platforms Built for Scale",
+    icon: "Layers",
+    description: "We architect and ship multi-tenant B2B SaaS products with strict PostgreSQL Row-Level Security (RLS), role-based access control, subscription billing, and automated audit trails using Next.js, TypeScript, and Supabase.",
+    whatWeBuild: [
+      "Multi-Tenant Workspaces & RBAC",
+      "Subscription Billing, GST Invoices & Receipts",
+      "Client Portals & Admin Command Centers",
+      "API Keys, Webhooks & Audit Logging"
+    ],
+    techStack: {
+      frontend: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+      backend: ["Node.js", "Python", "FastAPI", "REST & Webhooks"],
+      database: ["PostgreSQL", "Supabase RLS", "Redis"],
+      deployment: ["Vercel Edge", "AWS", "Docker"]
+    },
+    process: [
+      { step: "1", title: "Tenant & Data Modeling", desc: "Design isolated multi-tenant schemas, RBAC roles, and integer billing ledgers." },
+      { step: "2", title: "Core Product Sprints", desc: "Ship auth, workspaces, billing, and core workflows with automated tests." },
+      { step: "3", title: "Edge Launch & Telemetry", desc: "Deploy on Vercel Edge with strict CSP/HSTS headers and observability." }
+    ],
+    whyUs: [
+      { title: "Zero-Leak Multi-Tenancy", desc: "Row-Level Security enforced at the database layer across every tenant query." },
+      { title: "Production Billing Ready", desc: "Integer minor-unit math, GST-ready PDF invoices, and idempotent webhooks." }
+    ],
+    pricing: [],
+    faqs: [
+      { q: "How long does it take to launch a Custom SaaS MVP?", a: "A focused B2B SaaS MVP with authentication, multi-tenant workspaces, and billing typically ships in 4 to 8 weeks." },
+      { q: "How do you isolate customer data in a multi-tenant SaaS?", a: "We enforce PostgreSQL Row-Level Security (RLS) bound to verified session and organization memberships so tenants can never read another tenant's rows." }
+    ]
+  },
+  {
+    id: "ai-agents-automation",
+    slug: "ai-agents-automation",
+    title: "Omnichannel AI Agents & Automation",
+    subtitle: "WhatsApp, Instagram, Telegram, Facebook & Discord AI",
+    icon: "Bot",
+    description: "We build deterministic, retrieval-grounded AI agents across WhatsApp Business API, Instagram DMs, Telegram, Facebook Messenger, and Discord—complete with CRM sync, lead qualification, and instant human-in-the-loop handoff.",
+    whatWeBuild: [
+      "WhatsApp Business API AI Agents",
+      "Instagram & Facebook Messenger DM Bots",
+      "Telegram & Discord Community AI Assistants",
+      "CRM Sync, Calendar Booking & Human Handoff"
+    ],
+    techStack: {
+      frontend: ["Next.js", "Unified Agent Inbox", "Live Telemetry"],
+      backend: ["Python", "FastAPI", "TypeScript", "Webhook Routers"],
+      database: ["PostgreSQL", "pgvector RAG", "Redis"],
+      deployment: ["Vercel", "Docker", "Cloudflare / Meta Cloud API"]
+    },
+    process: [
+      { step: "1", title: "Channel & Intent Mapping", desc: "Audit WhatsApp, IG, Telegram, FB, and Discord drop-off points and escalation rules." },
+      { step: "2", title: "Grounded RAG & Tool Calling", desc: "Connect verified company docs, pricing, and CRM webhooks with zero-hallucination guardrails." },
+      { step: "3", title: "Omnichannel Go-Live", desc: "Deploy across all messaging channels with human takeover and response latency monitoring." }
+    ],
+    whyUs: [
+      { title: "5 Channels, 1 Unified State Machine", desc: "Consistent answers and lead capture across WhatsApp, Instagram, Telegram, Facebook, and Discord." },
+      { title: "Human-in-the-Loop Control", desc: "Escalate complex queries to human agents instantaneously without losing conversation context." }
+    ],
+    pricing: [],
+    faqs: [
+      { q: "Which messaging platforms do your AI agents support?", a: "Our omnichannel AI agents run on WhatsApp Business API, Instagram DMs, Facebook Messenger, Telegram, Discord, and web chat." },
+      { q: "How do you prevent AI agents from giving wrong pricing or policies?", a: "We use retrieval-augmented generation (RAG) grounded strictly on your verified documents plus deterministic schema guardrails and human handoff." }
+    ]
   }
 ];
 

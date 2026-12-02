@@ -120,7 +120,7 @@ export default function Footer() {
                     <a
                       href={item.href}
                       target={isExternal ? "_blank" : undefined}
-                      rel={isExternal ? "noopener noreferrer" : undefined}
+                      rel={isExternal ? "noopener noreferrer me" : undefined}
                       aria-label={item.label}
                       title={item.title}
                       className="inline-block transition-transform duration-200 hover:scale-105 active:scale-95"

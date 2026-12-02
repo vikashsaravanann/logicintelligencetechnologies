@@ -117,13 +117,13 @@ export const FOUNDER = {
         'Contributed to a specialized data-collection initiative focused on generating structured, high-fidelity datasets for training modern robot-learning models.',
     },
   ],
-  portfolioUrl: 'https://vikashsaravanann.github.io/startupwithvikash/',
+  portfolioUrl: 'https://www.logicintelligencetechnologies.in/about/founder',
   companyUrl: 'https://www.logicintelligencetechnologies.in/',
   linkedinUrl: 'https://www.linkedin.com/in/vikash-saravanan-j7528/',
   githubUrl: 'https://github.com/vikashsaravanann',
-  instagramUrl: 'https://www.instagram.com/vikash.saravanann',
-  imageUrl: 'https://www.logicintelligencetechnologies.in/images/founder/founder-about-main.jpg',
-  ogImageUrl: 'https://www.logicintelligencetechnologies.in/images/founder/founder-about-main.jpg',
+  instagramUrl: 'https://www.instagram.com/vikash.saravanann/',
+  imageUrl: 'https://www.logicintelligencetechnologies.in/images/founder/founder-hero-portrait.jpg',
+  ogImageUrl: 'https://www.logicintelligencetechnologies.in/images/founder/founder-hero-portrait.jpg',
   schemaId: 'https://www.logicintelligencetechnologies.in/#founder',
 } as const;
 

@@ -46,8 +46,10 @@ export function organizationNode() {
     foundingDate: "2025",
     address: {
       "@type": "PostalAddress",
+      streetAddress: "Eachanari",
       addressLocality: "Coimbatore",
       addressRegion: "Tamil Nadu",
+      postalCode: "641021",
       addressCountry: "IN",
     },
     geo: {
@@ -55,7 +57,7 @@ export function organizationNode() {
       latitude: 11.0168,
       longitude: 76.9558,
     },
-    areaServed: ["Coimbatore", "Tamil Nadu", "India"],
+    areaServed: ["Coimbatore", "Tamil Nadu", "India", "Global"],
     sameAs: [
       COMPANY.linkedinUrl,
       COMPANY.instagramUrl,
@@ -96,14 +98,6 @@ export function websiteNode() {
     description: COMPANY.tagline,
     publisher: { "@id": ORG_ID },
     inLanguage: "en-IN",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${SITE}/search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 
@@ -113,8 +107,8 @@ export function founderNode() {
     "@id": FOUNDER_ID,
     name: FOUNDER.name,
     alternateName: FOUNDER.alternateNames,
-    url: FOUNDER.portfolioUrl,
-    jobTitle: FOUNDER.title,
+    url: `${SITE}/about/founder`,
+    jobTitle: "Founder and Chief Executive Officer",
     description: FOUNDER.shortBio,
     image: {
       "@type": "ImageObject",
@@ -139,10 +133,10 @@ export function founderNode() {
       ...FOUNDER.expertise.automationAndAi,
     ],
     sameAs: [
-      FOUNDER.portfolioUrl,
+      `${SITE}/about/founder`,
       FOUNDER.linkedinUrl,
-      FOUNDER.githubUrl,
       FOUNDER.instagramUrl,
+      FOUNDER.githubUrl,
       FOUNDER.companyUrl,
     ],
   };
