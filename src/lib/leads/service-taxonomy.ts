@@ -283,9 +283,9 @@ const CATEGORY_MATCHERS: CategoryMatcher[] = [
   {
     category: "HEALTHCARE_TECH",
     keywords: [
-      /\b(healthcare|hospital|clinic|ehr|emr|telemedicine|telehealth|hl7|fhir|hipaa|medical\s*records|patient\s*portal|clinical\s*workflow|lit\s*healthcare|medical\s*device|doctor\s*consultation)\b/i,
+      /\b(healthcare|hospital|clinic|ehr|emr|telemedicine|telehealth|hl7|fhir|hipaa|medical\s*records|patient\s*portal|clinical\s*workflow|health\s*care|medical\s*device|doctor\s*consultation)\b/i,
     ],
-    techStackKeywords: ["fhir", "hl7", "dicom", "hipaa", "webrtc", "postgresql", "lit healthcare"],
+    techStackKeywords: ["fhir", "hl7", "dicom", "hipaa", "webrtc", "postgresql", "health care"],
     industryKeywords: ["healthcare", "hospital", "pharmaceuticals", "medical", "clinical", "biotech", "health"],
     directAliases: [
       "healthcare_tech",

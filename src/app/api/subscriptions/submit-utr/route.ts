@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { submitMaintenanceUtr } from '@/lib/subscriptions/service';
 import { reconcilePayments } from '@/lib/payments/reconciler';
+import { clientIp, rateLimit } from '@/lib/ai/rate-limit';
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await rateLimit(`sub-utr:${clientIp(req)}`, 15, 60_000))) {
+      return NextResponse.json({ error: 'Too many UTR submission attempts. Please wait a minute and try again.' }, { status: 429 });
+    }
     const body = await req.json();
     const { orderRef, secureToken, declaredUtr, declaredPayeeName, paymentProofUrl } = body;
 

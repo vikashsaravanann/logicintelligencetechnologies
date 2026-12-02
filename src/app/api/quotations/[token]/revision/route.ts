@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requestQuotationRevision } from "@/lib/quotations/service";
+import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,6 +11,9 @@ export async function POST(
 ) {
   try {
     const { token } = await params;
+    if (!(await rateLimit(`quote-rev:${clientIp(req)}:${token}`, 12, 60_000))) {
+      return NextResponse.json({ error: "Too many requests. Please wait a minute and try again." }, { status: 429 });
+    }
     const body = await req.json();
 
     if (!body.feedbackNotes?.trim()) {

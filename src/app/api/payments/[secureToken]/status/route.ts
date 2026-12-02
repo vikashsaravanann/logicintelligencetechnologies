@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import { getPaymentRequestByToken } from "@/lib/payments/db";
+import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ secureToken: string }> }
 ) {
   const { secureToken } = await context.params;
   const cleanToken = (secureToken || "").trim();
   if (!cleanToken) {
     return NextResponse.json({ error: "Token is required" }, { status: 400 });
+  }
+  if (!(await rateLimit(`pay-status:${clientIp(req)}:${cleanToken}`, 60, 60_000))) {
+    return NextResponse.json({ error: "Too many status requests" }, { status: 429 });
   }
 
   const data = await getPaymentRequestByToken(cleanToken);

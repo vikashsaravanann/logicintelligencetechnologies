@@ -28,7 +28,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Support Portal: ${COMPANY.websiteUrl}/support
 
 ================================================================================
-2. FLAGSHIP PRODUCT 1: LIT HEALTHCARE (SMART HOSPITAL OPERATING SYSTEM)
+2. FLAGSHIP PRODUCT 1: HEALTH CARE (SMART HOSPITAL OPERATING SYSTEM)
 ================================================================================
 - Product Name: Health Care (LIT Hospital Management OS)
 - Category: Enterprise Smart Hospital Management & Clinical Intelligence Platform
@@ -64,7 +64,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 - Product Name: Voice Shield
 - Category: Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall
-- Live URL: ${COMPANY.websiteUrl}/voice-shield (or ${COMPANY.websiteUrl}/products/voice-shield)
+- Live URL: ${COMPANY.websiteUrl}/products/logic-voice#voice-shield
 - Defense Mechanism: Real-time inline acoustic frequency and spectral phase analysis against synthetic voice cloning and AI impersonation.
 - Key Capabilities & Threat Mitigation:
   • Zero-Shot Voice Clone Intercept: Real-time spectral analysis intercepts generative voice cloning models and neural voice-conversion GANs.
@@ -74,14 +74,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Strict Zero-Retention Privacy: Raw audio waveforms are never permanently written to disk or used for training. Conforms strictly to India's DPDP Act 2023 and HIPAA standards.
 
 ================================================================================
-5. FLAGSHIP PRODUCT 4: NEXUS ENTERPRISE CRM
-================================================================================
-- Product Name: Omnichannel AI Platform
-- Category: High-Throughput Lead Intelligence & Predictive Pipeline Management
-- Capabilities: Automated lead qualification, deterministic intent scoring (0–100), automated notification nurture sequences, digital proposal approval, and contract e-signatures.
-
-================================================================================
-6. PACKAGES & COMMERCIAL PRICING
+5. PACKAGES & COMMERCIAL PRICING
 ================================================================================
 - Digital Launch Pack (₹8,999):
   • Target: Startups, retail businesses, and local practices needing modern high-performance web infrastructure.
@@ -283,7 +276,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   if (
     query.includes("hospital") ||
     query.includes("healthcare") ||
-    query.includes("lit healthcare") ||
+    query.includes("health care") ||
     query.includes("clinic") ||
     query.includes("patient") ||
     query.includes("emr") ||

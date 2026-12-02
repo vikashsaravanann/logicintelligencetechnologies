@@ -284,7 +284,7 @@ export default async function AdminIntakePage({
           {[
             { id: "all", label: "All Submissions", count: totalCount },
             { id: "contact", label: "Contact Form", count: allItems.filter(isContact).length },
-            { id: "demo", label: "Free Demo", count: allItems.filter(isDemo).length },
+            { id: "demo", label: "Architecture Demo", count: allItems.filter(isDemo).length },
             { id: "discovery", label: "Discovery Questionnaire", count: allItems.filter(isDiscovery).length },
             { id: "checklist", label: "Checklist Submissions", count: allItems.filter(isChecklist).length },
             { id: "bookings", label: "Consultation Bookings", count: allItems.filter(isBooking).length },

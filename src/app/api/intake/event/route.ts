@@ -7,6 +7,7 @@ import { sendEmail } from "@/lib/email/send-email";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
+import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,6 +34,9 @@ const intakeEventSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await rateLimit(`intake-event:${clientIp(req)}`, 30, 60_000))) {
+      return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+    }
     // 1. Authorize cross-site request via Bearer token or internal signature
     const authHeader = req.headers.get("authorization") || "";
     const internalSecret = process.env.LIT_INTERNAL_API_KEY || process.env.CRON_SECRET || "";

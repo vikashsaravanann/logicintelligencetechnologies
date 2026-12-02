@@ -14,17 +14,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-[#45D9D2] text-[#0D1B3E] font-bold hover:bg-[#6DE6E0] hover:shadow-[0_6px_20px_-8px_rgba(69,217,210,0.6)]",
-        primary: "bg-[#45D9D2] text-[#0D1B3E] font-bold hover:bg-[#6DE6E0] hover:shadow-[0_6px_20px_-8px_rgba(69,217,210,0.6)]",
+        default: "bg-[#121826] text-white font-bold hover:bg-[#1E293B] shadow-sm",
+        primary: "bg-[#121826] text-white font-bold hover:bg-[#1E293B] shadow-sm",
         destructive: "bg-[#B42339] text-white hover:bg-[#CC2D45]",
-        outline: "border border-white/20 bg-white/[0.04] text-white hover:bg-white/10",
-        secondary: "border border-white/20 bg-white/[0.04] text-white hover:bg-white/10",
-        tertiary: "border border-[#45D9D2]/35 text-[#45D9D2] hover:bg-[#45D9D2]/10",
-        ghost: "text-zinc-200 hover:bg-white/[0.08] hover:text-white",
-        link: "text-[#45D9D2] underline-offset-4 hover:underline",
-        text: "text-[#45D9D2] underline-offset-4 hover:underline",
-        pill: "border border-white/15 bg-white/[0.04] text-zinc-100 hover:bg-white/10",
-        accent: "bg-[#0894DE] text-white hover:bg-[#2AA6EA]",
+        outline: "border border-[#CBD5E1] bg-white text-[#121826] hover:bg-[#F8FAFC]",
+        secondary: "border border-[#CBD5E1] bg-white text-[#121826] hover:bg-[#F8FAFC]",
+        tertiary: "border border-[#1565C0]/30 text-[#1565C0] hover:bg-[#EFF6FF]",
+        ghost: "text-[#334155] hover:bg-[#F1F5F9] hover:text-[#121826]",
+        link: "text-[#1565C0] underline-offset-4 hover:underline",
+        text: "text-[#1565C0] underline-offset-4 hover:underline",
+        pill: "border border-[#CBD5E1] bg-white text-[#121826] hover:bg-[#F8FAFC]",
+        accent: "bg-[#1565C0] text-white hover:bg-[#1E40AF]",
       },
       size: {
         default: "h-11 min-h-[44px] min-w-[44px] px-5 rounded-[10px] text-sm",

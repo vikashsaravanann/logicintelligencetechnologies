@@ -58,7 +58,7 @@ export default function SupportStageClient({
   const [expectedBehavior, setExpectedBehavior] = useState('');
   const [observedBehavior, setObservedBehavior] = useState('');
   const [affectedScope, setAffectedScope] = useState('All Users / System Blocked');
-  const [contactPhone, setContactPhone] = useState('+91 93428 77474');
+  const [contactPhone, setContactPhone] = useState('+91 7550067712');
   const [secretWarning, setSecretWarning] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -392,7 +392,7 @@ export default function SupportStageClient({
           </div>
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span className="font-bold text-[#0B2545] block">S1 Emergency Hotline</span>
-            <p className="text-[11px] text-slate-600 mt-1"><strong>+91 93428 77474</strong></p>
+            <p className="text-[11px] text-slate-600 mt-1"><strong>+91 7550067712</strong></p>
             <p className="text-[10px] text-slate-500 mt-0.5">Reserved exclusively for S1 Critical Outages impacting live business operations.</p>
           </div>
         </div>
@@ -1438,10 +1438,10 @@ export default function SupportStageClient({
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href="tel:+919342877474"
+            href="tel:+917550067712"
             className="px-4 py-2 bg-[var(--lit-teal,#1FA9A2)] text-white rounded-xl font-bold hover:bg-[#188c86] transition-colors shadow-2xs"
           >
-            +91 93428 77474
+            +91 7550067712
           </a>
           <a
             href="mailto:hello@logicintelligencetechnologies.in?subject=CRITICAL%20S1%20Production%20Outage"

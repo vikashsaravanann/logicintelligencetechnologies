@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateQuotationCoupon } from "@/lib/quotations/service";
+import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,6 +11,12 @@ export async function POST(
 ) {
   try {
     const { token } = await params;
+    if (!(await rateLimit(`quote-coupon:${clientIp(req)}:${token}`, 20, 60_000))) {
+      return NextResponse.json(
+        { valid: false, error: "Too many coupon attempts. Please wait a minute and try again." },
+        { status: 429 }
+      );
+    }
     const body = await req.json();
 
     if (!body.couponCode?.trim()) {

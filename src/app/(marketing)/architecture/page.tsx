@@ -337,17 +337,17 @@ export default function ArchitecturePage() {
               <div className="flex flex-col sm:flex-row gap-4 shrink-0 w-full lg:w-auto">
                 <Link
                   href="/docs/api"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[#188a84] text-white font-mono font-bold text-xs uppercase tracking-wider shadow-sm transition-all"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#121826] hover:bg-[#1E293B] text-white font-mono font-bold text-xs uppercase tracking-wider shadow-sm transition-all"
                 >
                   <Terminal className="w-4 h-4" />
                   API Docs
                 </Link>
                 <Link
                   href="/security"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#121826] font-mono font-bold text-xs uppercase tracking-wider transition-all"
                 >
                   <span>Security</span>
-                  <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
+                  <ArrowRight className="w-4 h-4 text-[#1565C0]" />
                 </Link>
               </div>
             </div>
