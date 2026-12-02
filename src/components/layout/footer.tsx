@@ -73,7 +73,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="mt-auto border-t border-[#DFE7EF] bg-[#F8FAFC] text-[#121826]">
+    <footer className="relative z-20 mt-auto border-t border-[#DFE7EF] bg-[#F8FAFC] text-[#121826]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 lg:py-12">
         {/* Top Legal & Navigation Strip */}
         <nav

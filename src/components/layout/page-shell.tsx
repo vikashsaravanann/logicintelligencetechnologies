@@ -11,7 +11,7 @@ export interface PageShellProps {
 export function PageShell({
   children,
   className,
-  withBackdropGlow = true,
+  withBackdropGlow = false,
 }: PageShellProps) {
   return (
     <div
