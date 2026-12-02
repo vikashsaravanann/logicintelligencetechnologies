@@ -52,7 +52,20 @@ const NAV_HIDDEN: Record<string, string> = {
   "/admin/seo/sites": "reached from SEO & Indexing",
   "/admin/seo/url-inspection": "reached from SEO & Indexing",
   "/admin/seo/schedules": "reached from SEO & Indexing",
+  "/admin/cdn": "retired from admin sidebar",
   "/admin/cdn/cache-jobs": "reached from Edge CDN",
+  "/admin/command-center/visibility": "retired from admin sidebar",
+  "/admin/automations": "retired from admin sidebar",
+  "/admin/automations/approvals": "retired from admin sidebar",
+  "/admin/automations/reports": "retired from admin sidebar",
+  "/admin/automations/governance": "retired from admin sidebar",
+  "/admin/outreach": "retired from admin sidebar",
+  "/admin/outreach/analytics": "retired from admin sidebar",
+  "/admin/outreach/compliance": "retired from admin sidebar",
+  "/admin/outreach/playbook": "retired from admin sidebar",
+  "/admin/outreach/queue": "retired from admin sidebar",
+  "/admin/outreach/studio": "retired from admin sidebar",
+  "/admin/outreach/suppression": "retired from admin sidebar",
 };
 
 test("every nav href resolves to an existing admin page", () => {
@@ -79,7 +92,7 @@ test("every nav capability exists", () => {
 test("navForRole filters to capable items and drops empty groups", () => {
   const viewer = navForRole("viewer");
   const allLabels = viewer.flatMap((g) => g.items.map((i) => i.label));
-  assert.ok(allLabels.includes("Command Center"));
+  assert.ok(allLabels.includes("Dashboard"));
   assert.ok(!allLabels.includes("Team"), "viewer must not see Team");
   for (const g of viewer) assert.ok(g.items.length > 0, "empty group not dropped");
   // super_admin sees Team
@@ -91,19 +104,16 @@ test("no nav href is listed twice", () => {
   assert.deepEqual(hrefs.filter((h, i) => hrefs.indexOf(h) !== i), []);
 });
 
-test("NAV02: ADMIN_NAV_GROUPS contains renamed destinations and consolidated Outreach group", () => {
+test("NAV02: ADMIN_NAV_GROUPS contains renamed destinations without Outreach or Automation Intelligence", () => {
   const allLabels = ADMIN_NAV_GROUPS.flatMap((g) => g.items.map((i) => i.label));
+  assert.ok(allLabels.includes("Dashboard"), "Command Center renamed to Dashboard");
   assert.ok(allLabels.includes("All Form Submissions"), "Intake Stream renamed to All Form Submissions");
   assert.ok(allLabels.includes("Website Enquiries"), "Leads renamed to Website Enquiries");
   assert.ok(allLabels.includes("AI Assistant Enquiries"), "AI Leads renamed to AI Assistant Enquiries");
   assert.ok(allLabels.includes("Onboarding Invitations"), "Onboarding renamed to Onboarding Invitations");
 
-  const outreachGroup = ADMIN_NAV_GROUPS.find((g) => g.label === "Outreach");
-  assert.ok(outreachGroup, "Outreach group must exist in admin navigation");
-  assert.equal(outreachGroup.items.length, 7, "Outreach group must contain 7 items");
-  assert.ok(outreachGroup.items.some((i) => i.label === "Draft Outreach Message"));
-  assert.ok(outreachGroup.items.some((i) => i.label === "Message Review & Queue"));
-  assert.ok(outreachGroup.items.some((i) => i.label === "Do-Not-Contact List"));
+  assert.ok(!ADMIN_NAV_GROUPS.some((g) => g.label === "Outreach"), "Outreach group must be removed");
+  assert.ok(!ADMIN_NAV_GROUPS.some((g) => g.label === "Automation Intelligence"), "Automation Intelligence group must be removed");
 });
 
 test("NAV02: filterModuleCategoriesForRole applies strict capability gating and prunes empty groups", () => {

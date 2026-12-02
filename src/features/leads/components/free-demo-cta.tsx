@@ -6,7 +6,8 @@ export default function FreeDemoCTA() {
     <section className="relative overflow-hidden bg-white px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-6xl text-center">
         <div className="w-full overflow-hidden rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] px-6 py-12 sm:px-10 sm:py-16 md:px-16">
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#1565C0]">
+          <p className="inline-flex items-center justify-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#1565C0]">
+            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
             Ready to Ship
           </p>
           <h2 className="mx-auto mt-3 mb-4 max-w-3xl text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#121826]">

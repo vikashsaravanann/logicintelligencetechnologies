@@ -35,12 +35,10 @@ import { formatINR } from "@/lib/format/datetime";
 import { listAllEngagements } from "@/lib/engagements/db";
 import { IssueEngagementModal } from "@/app/admin/engagements/components/IssueEngagementModal";
 import { CANONICAL_13_STAGES, type StageKey } from "@/lib/engagements/types";
-import { MasterModuleDirectory } from "./components/MasterModuleDirectory";
-import { filterModuleCategoriesForRole } from "@/config/module-directory";
 
 export const metadata: Metadata = {
-  title: "Executive Command Center | Logic Intelligence Technologies",
-  description: "Real-time enterprise operations telemetry, CRM pipeline, consultation schedules, and revenue metrics.",
+  title: "Executive Dashboard | Logic Intelligence Technologies",
+  description: "Real-time revenue charts, form submissions, client engagements, bookings, and operational KPIs.",
   robots: {
     index: false,
     follow: false,
@@ -157,10 +155,10 @@ export default async function AdminCommandCenterPage() {
             Live Telemetry · Internal Operations
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)] mb-1">
-            Executive Command Center
+            Executive Dashboard
           </h1>
           <p className="text-[var(--lit-text-muted,#52677C)] text-sm">
-            Operational telemetry, CRM pipeline, consultations, and revenue metrics.
+            Unified revenue metrics, visual KPI charts, form submissions, bookings, and active client engagements.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
@@ -280,124 +278,117 @@ export default async function AdminCommandCenterPage() {
         ))}
       </div>
 
-      {/* Four-Site Unified Operational Intelligence Section */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)] tracking-tight flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)]">
-                <Briefcase className="w-3.5 h-3.5" />
-              </span>
-              <span>Four-Site Unified Automation & Edge Operations</span>
-            </h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Centralized orchestration across Corporate, Healthcare, Logic Voice, and VoiceShield properties.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/admin/automations"
-              className="text-xs font-bold text-[var(--lit-teal,#1FA9A2)] hover:underline flex items-center gap-1"
-            >
-              <span>Automations Hub</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
+      {/* Visual Revenue & Operations KPI Diagrams */}
+      {(() => {
+        const totalBilled = settled + outstanding;
+        const settledPct = totalBilled > 0 ? Math.round((settled / totalBilled) * 100) : 0;
+        const outstandingPct = totalBilled > 0 ? 100 - settledPct : 0;
+        const opsBars = [
+          { label: "Active Projects", count: projectsRes.count ?? 0, href: "/admin/engagements", barColor: "bg-[#1565C0]" },
+          { label: "New Leads (7d)", count: newLeadsRes.count ?? 0, href: "/admin/leads", barColor: "bg-emerald-600" },
+          { label: "Upcoming Bookings", count: bookingsRes.count ?? 0, href: "/admin/bookings", barColor: "bg-indigo-600" },
+          { label: "Open Support Tickets", count: ticketsRes.count ?? 0, href: "/admin/support", barColor: "bg-rose-600" },
+        ];
+        const maxBar = Math.max(1, ...opsBars.map((b) => b.count));
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              site: "Corporate LIT",
-              key: "corporate",
-              host: "www.logicintelligencetechnologies.in",
-              workflows: 76,
-              seoStatus: "72h Cadence Configured",
-              cdnStatus: "Edge Active",
-              status: "Connected",
-              tone: "border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)]",
-            },
-            {
-              site: "Healthcare Platform",
-              key: "healthcare",
-              host: "healthcare.logicintelligencetechnologies.in",
-              workflows: 62,
-              seoStatus: "72h Cadence Configured",
-              cdnStatus: "Edge Active",
-              status: "Connected",
-              tone: "border-blue-200 bg-blue-50 text-blue-700",
-            },
-            {
-              site: "Logic Voice",
-              key: "logic_voice",
-              host: "logicvoice.logicintelligencetechnologies.in",
-              workflows: 20,
-              seoStatus: "72h Cadence Configured",
-              cdnStatus: "Edge Active",
-              status: "Connected",
-              tone: "border-purple-200 bg-purple-50 text-purple-700",
-            },
-            {
-              site: "VoiceShield",
-              key: "voice_shield",
-              host: "voiceshield.logicintelligencetechnologies.in",
-              workflows: 20,
-              seoStatus: "72h Cadence Configured",
-              cdnStatus: "Edge Active",
-              status: "Connected",
-              tone: "border-indigo-200 bg-indigo-50 text-indigo-700",
-            },
-          ].map((item) => (
-            <div
-              key={item.key}
-              className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs hover:border-[var(--lit-teal,#1FA9A2)]/40 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 pb-2">
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider font-mono border ${item.tone}`}>
-                    {item.site}
-                  </span>
-                  <span className="text-[10px] font-mono text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                    {item.status}
-                  </span>
+        return (
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* Revenue & Collection Diagram */}
+            <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-2xs space-y-5">
+              <div className="flex items-center justify-between border-b border-[#DFE7EF] pb-3">
+                <div>
+                  <h2 className="text-sm font-bold text-[#121826] uppercase tracking-wider">
+                    Revenue &amp; Collection Overview
+                  </h2>
+                  <p className="text-xs text-[#52677C] mt-0.5">
+                    Settled invoices vs. pending &amp; overdue receivables
+                  </p>
                 </div>
-                <p className="text-[11px] font-mono text-[var(--lit-text-muted,#52677C)] truncate mt-1">
-                  {item.host}
-                </p>
-                <div className="mt-4 space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[var(--lit-text-muted,#52677C)]">Catalog Workflows:</span>
-                    <span className="font-bold font-mono text-[var(--lit-navy,#0B2545)]">{item.workflows}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[var(--lit-text-muted,#52677C)]">SEO Cycle:</span>
-                    <span className="font-mono text-slate-700">{item.seoStatus}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[var(--lit-text-muted,#52677C)]">CDN Freshness:</span>
-                    <span className="font-mono text-slate-700">{item.cdnStatus}</span>
-                  </div>
-                </div>
+                <Link href="/admin/analytics" className="text-xs font-bold text-[#1565C0] hover:underline">
+                  Full Analytics →
+                </Link>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-[11px]">
-                <Link
-                  href={`/admin/automations/catalog?site=${item.key}`}
-                  className="font-bold text-[var(--lit-teal,#1FA9A2)] hover:underline"
-                >
-                  Workflows →
+              {isSuperAdmin ? (
+                <div className="space-y-4">
+                  <div className="h-4 w-full rounded-full bg-slate-100 overflow-hidden flex">
+                    <div
+                      className="h-full bg-emerald-600 transition-all"
+                      style={{ width: `${settledPct}%` }}
+                      title={`Settled: ${settledPct}%`}
+                    />
+                    <div
+                      className="h-full bg-amber-500 transition-all"
+                      style={{ width: `${outstandingPct}%` }}
+                      title={`Outstanding: ${outstandingPct}%`}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 text-xs">
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5">
+                      <div className="flex items-center gap-2 text-[#52677C] font-medium">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
+                        <span>Settled ({settledPct}%)</span>
+                      </div>
+                      <div className="mt-1 text-lg font-black font-mono text-[#121826]">
+                        {formatINR(settled)}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5">
+                      <div className="flex items-center gap-2 text-[#52677C] font-medium">
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                        <span>Outstanding ({outstandingPct}%)</span>
+                      </div>
+                      <div className="mt-1 text-lg font-black font-mono text-[#121826]">
+                        {formatINR(outstanding)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-[#52677C] py-6">
+                  Financial revenue diagrams are visible to Founder / Super Admin accounts only.
+                </p>
+              )}
+            </div>
+
+            {/* Inquiries, Bookings & Delivery Distribution */}
+            <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-2xs space-y-5">
+              <div className="flex items-center justify-between border-b border-[#DFE7EF] pb-3">
+                <div>
+                  <h2 className="text-sm font-bold text-[#121826] uppercase tracking-wider">
+                    Inquiries, Bookings &amp; Delivery Graph
+                  </h2>
+                  <p className="text-xs text-[#52677C] mt-0.5">
+                    Live distribution across active forms, bookings, tickets, and projects
+                  </p>
+                </div>
+                <Link href="/admin/intake" className="text-xs font-bold text-[#1565C0] hover:underline">
+                  All Form Submissions →
                 </Link>
-                <Link
-                  href={`/admin/seo/sites/${item.key}`}
-                  className="text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] font-medium"
-                >
-                  SEO Audit →
-                </Link>
+              </div>
+
+              <div className="space-y-3.5">
+                {opsBars.map((b) => (
+                  <Link key={b.label} href={b.href} className="block group">
+                    <div className="flex items-center justify-between text-xs mb-1">
+                      <span className="font-semibold text-[#121826] group-hover:text-[#1565C0] transition-colors">
+                        {b.label}
+                      </span>
+                      <span className="font-mono font-bold text-[#121826]">{b.count}</span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${b.barColor} transition-all`}
+                        style={{ width: `${Math.max(4, Math.round((b.count / maxBar) * 100))}%` }}
+                      />
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        );
+      })()}
 
       {/* Client Lifecycle Architecture & Health Telemetry */}
       <div className="space-y-4">
@@ -546,12 +537,6 @@ export default async function AdminCommandCenterPage() {
           </div>
         </div>
       </div>
-
-      {/* Master Operations & Module Directory (Filtered server-side to staff session capabilities) */}
-      <MasterModuleDirectory
-        role={session.role}
-        categories={filterModuleCategoriesForRole(session.role)}
-      />
 
       {/* Recent Inbound Leads Section */}
       <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-2xs space-y-4">

@@ -25,32 +25,20 @@ const startsWith = (prefix: string) => (p: string) => p === prefix || p.startsWi
 
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
-    label: "Overview",
+    label: "Dashboard",
     items: [
-      { label: "Command Center", href: ADMIN_DASHBOARD_PATH, capability: "dashboard.view",
+      { label: "Dashboard", href: ADMIN_DASHBOARD_PATH, capability: "dashboard.view",
         match: (p) => p === "/admin" || p === ADMIN_DASHBOARD_PATH },
-      { label: "Analytics", href: "/admin/analytics", capability: "analytics.read", match: startsWith("/admin/analytics") },
+      { label: "Revenue & Analytics", href: "/admin/analytics", capability: "analytics.read", match: startsWith("/admin/analytics") },
     ],
   },
   {
-    label: "Pipeline",
+    label: "Inquiries & Forms",
     items: [
       { label: "All Form Submissions", href: "/admin/intake", capability: "leads.read", match: startsWith("/admin/intake") },
       { label: "Website Enquiries", href: "/admin/leads", capability: "leads.read", match: startsWith("/admin/leads") },
       { label: "AI Assistant Enquiries", href: "/admin/ai-leads", capability: "leads.read", match: startsWith("/admin/ai-leads") },
       { label: "Bookings", href: "/admin/bookings", capability: "bookings.read", match: startsWith("/admin/bookings") },
-    ],
-  },
-  {
-    label: "Outreach",
-    items: [
-      { label: "Outreach Overview", href: "/admin/outreach", capability: "outreach.read", match: (p) => p === "/admin/outreach" },
-      { label: "Draft Outreach Message", href: "/admin/outreach/studio", capability: "outreach.manage", match: startsWith("/admin/outreach/studio") },
-      { label: "Message Review & Queue", href: "/admin/outreach/queue", capability: "outreach.manage", match: startsWith("/admin/outreach/queue") },
-      { label: "Do-Not-Contact List", href: "/admin/outreach/suppression", capability: "outreach.manage", match: startsWith("/admin/outreach/suppression") },
-      { label: "Outreach Metrics", href: "/admin/outreach/analytics", capability: "outreach.read", match: startsWith("/admin/outreach/analytics") },
-      { label: "Outreach Writing Guide", href: "/admin/outreach/playbook", capability: "outreach.read", match: startsWith("/admin/outreach/playbook") },
-      { label: "Outreach Policy & Legal Reviews", href: "/admin/outreach/compliance", capability: "outreach.read", match: startsWith("/admin/outreach/compliance") },
     ],
   },
   {
@@ -69,28 +57,17 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    label: "Comms",
+    label: "Support & Email",
     items: [
-      { label: "Support", href: "/admin/support", capability: "support.read", match: startsWith("/admin/support") },
-      { label: "Emails", href: "/admin/emails", capability: "emails.read", match: startsWith("/admin/emails") },
-    ],
-  },
-  {
-    label: "Automation Intelligence",
-    items: [
-      { label: "Automations", href: "/admin/automations", capability: "automations.read", match: (p) => p === "/admin/automations" },
-      { label: "Approvals", href: "/admin/automations/approvals", capability: "automations.read", match: startsWith("/admin/automations/approvals") },
-      { label: "SEO & Indexing", href: "/admin/seo", capability: "seo.read", match: (p) => p === "/admin/seo" || p.startsWith("/admin/seo/") },
-      { label: "Visibility Engine", href: "/admin/command-center/visibility", capability: "seo.read", match: startsWith("/admin/command-center/visibility") },
-      { label: "Edge CDN", href: "/admin/cdn", capability: "cdn.read", match: startsWith("/admin/cdn") },
-      { label: "Reliability Reports", href: "/admin/automations/reports", capability: "automations.read", match: startsWith("/admin/automations/reports") },
-      { label: "Governance & Runbooks", href: "/admin/automations/governance", capability: "automations.read", match: startsWith("/admin/automations/governance") },
+      { label: "Support Tickets", href: "/admin/support", capability: "support.read", match: startsWith("/admin/support") },
+      { label: "Email & Outbox", href: "/admin/emails", capability: "emails.read", match: startsWith("/admin/emails") },
     ],
   },
   {
     label: "Operations",
     items: [
       { label: "System Status", href: "/admin/status", capability: "status.read", match: startsWith("/admin/status") },
+      { label: "SEO & Indexing", href: "/admin/seo", capability: "seo.read", match: (p) => p === "/admin/seo" || p.startsWith("/admin/seo/") },
     ],
   },
   {
