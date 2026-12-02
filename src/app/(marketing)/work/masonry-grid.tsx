@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { PortfolioProject } from "@/data/portfolioData";
+import WorkCardAnimation from "@/components/work/work-card-animation";
 
 export default function MasonryGrid({ projects }: { projects: PortfolioProject[] }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -52,41 +52,32 @@ export default function MasonryGrid({ projects }: { projects: PortfolioProject[]
               transition={{ duration: 0.4, delay: (idx % 3) * 0.08 }}
               className="group rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white overflow-hidden hover:border-[#1565C0]/40 transition-all duration-300 flex flex-col relative shadow-xs hover:shadow-md hover:-translate-y-1"
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(11,37,69,0.85)] via-[rgba(11,37,69,0.25)] to-transparent flex items-end p-6 pointer-events-none">
-                  <div className="relative z-10 w-full pointer-events-auto">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#45D9D2] bg-[rgba(11,37,69,0.6)] px-2.5 py-0.5 rounded-full backdrop-blur-xs">
-                        {project.category}
-                      </span>
-                      {project.externalUrl && (
-                        <a
-                          href={project.externalUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-white/80 hover:text-white transition-colors bg-[rgba(11,37,69,0.6)] p-1 rounded-md"
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label={`Visit live site for ${project.title}`}
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      )}
-                    </div>
-                    <h2 className="text-xl font-bold font-poppins text-white group-hover:text-[#45D9D2] transition-colors drop-shadow-xs">
-                      {project.title}
-                    </h2>
-                  </div>
-                </div>
-              </div>
+              <WorkCardAnimation
+                slug={project.slug}
+                category={project.category}
+                title={project.title}
+                accentLabel={project.accentLabel}
+              />
 
               <div className="p-6 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-3 mb-2.5">
+                  <h2 className="text-lg font-bold font-poppins text-[var(--lit-ink,#121826)] group-hover:text-[#1565C0] transition-colors leading-snug">
+                    {project.title}
+                  </h2>
+                  {project.externalUrl && (
+                    <a
+                      href={project.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-400 hover:text-[#1565C0] transition-colors p-1 rounded-md shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`Visit live site for ${project.title}`}
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+
                 <p className="text-slate-600 leading-relaxed mb-6 flex-1 text-sm">
                   {project.description}
                 </p>
@@ -102,12 +93,12 @@ export default function MasonryGrid({ projects }: { projects: PortfolioProject[]
                   ))}
                 </div>
 
-                <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between">
+                <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between gap-2">
                   <Link
                     href={`/work/${project.slug}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1565C0] hover:text-[#0B2545] transition-all group/btn"
                   >
-                    <span>Read Case Study</span>
+                    <span>Explore Case Study</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
                   </Link>
                   {project.client && (

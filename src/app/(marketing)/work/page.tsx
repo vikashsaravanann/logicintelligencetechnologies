@@ -9,16 +9,16 @@ import { Sparkles } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {
-  title: "Featured Client Projects | Logic Intelligence Technologies",
+  title: "Engineered Systems & Case Studies | Logic Intelligence Technologies",
   description:
-    "Explore our curated high-performance web applications, scalable enterprise platforms, and bespoke digital solutions driving operational excellence.",
+    "Inspect our production AI SaaS platforms, omnichannel agent routers, headless commerce storefronts, and ABDM-ready Health Care architectures.",
   alternates: {
     canonical: "/work",
   },
   openGraph: {
-    title: "Featured Client Projects | Logic Intelligence Technologies",
+    title: "Engineered Systems & Case Studies | Logic Intelligence Technologies",
     description:
-      "Explore our curated selection of high-performance web applications, scalable enterprise platforms, and bespoke digital solutions.",
+      "Inspect our production AI SaaS platforms, omnichannel agent routers, headless commerce storefronts, and Health Care systems.",
     images: [{ url: COMPANY.bannerPath, width: 1200, height: 630, alt: "Logic Intelligence Technologies" }],
   },
 };
@@ -46,13 +46,13 @@ export default function WorkPage() {
         <div className="text-center mb-16 max-w-3xl mx-auto flex flex-col items-center gap-4">
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            Proven Case Studies &amp; Deployments
+            Production Architecture &amp; Delivery
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
-            Our Work &amp; Client Deployments
+            Engineered Systems &amp; Case Studies
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
-            Explore our curated portfolio of high-performance web applications, cloud systems, and production AI platforms built for scale.
+            From omnichannel AI routers and low-latency voice agents to Health Care scheduling and headless E-Commerce engines, inspect how we architect production software.
           </p>
         </div>
 
@@ -62,8 +62,8 @@ export default function WorkPage() {
         {/* Bottom CTA Banner */}
         <div className="mt-20">
           <CTASection
-            title="Ready to Build Something Exceptional?"
-            subtitle="From intelligent AI workflows to high-scale digital platforms, we architect and ship production-ready systems tailored to your requirements."
+            title="Ready to Ship Your Next Production System?"
+            subtitle="Partner with our engineering team to design deterministic AI workflows, scalable SaaS workspaces, and high-throughput commerce platforms."
             primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
             secondaryCta={{ label: "Contact Us", href: "/contact" }}
           />

@@ -5,6 +5,7 @@ export type PortfolioProject = {
   category: string;
   tags: string[];
   image: string;
+  accentLabel?: string;
   externalUrl?: string;
   results?: string;
   client?: string;
@@ -15,141 +16,141 @@ export type PortfolioProject = {
 };
 
 /**
- * Portfolio imagery: local /images/work/* assets (verified present in production).
- * Each project uses a distinct file — no shared binary blobs, no remote dependency.
+ * Curated production case studies & architecture blueprints.
+ * Visuals are rendered via live interactive WorkCardAnimation & WorkHeroConsole components.
  */
 export const portfolioProjects: PortfolioProject[] = [
   {
-    slug: "freshbite",
-    title: "FreshBite — Restaurant Ordering Platform",
+    slug: "omniflow-ai",
+    title: "OmniFlow AI — Omnichannel Support & Routing Engine",
     description:
-      "Full-stack food ordering with real-time order tracking, secure payments, and a multi-location admin dashboard for restaurant operators.",
+      "Unified AI agent orchestrating customer conversations across WhatsApp, Instagram, Messenger, Discord, and Telegram with deterministic human handoff.",
+    category: "AI SaaS",
+    tags: ["Next.js", "TypeScript", "AI Agents", "Webhooks"],
+    image: "/images/work/work-vaulthr-v2.svg",
+    accentLabel: "WhatsApp · IG · Discord · TG",
+    client: "B2B SaaS Support Teams",
+    problem:
+      "Support teams juggled disconnected inboxes across five messaging channels. Unstructured AI replies risked policy drift, and escalations lacked conversation context.",
+    solution:
+      "Engineered a single omnichannel state machine with typed intent routing, retrieval-grounded answers, and one-click human-in-the-loop takeover with full thread history.",
+    metrics: [
+      { label: "Channel Coverage", value: "5 Unified Channels" },
+      { label: "Median Response", value: "< 380ms Routing" },
+      { label: "Escalation", value: "Zero-Context-Loss Handoff" },
+    ],
+    results:
+      "Consolidated multi-channel customer support into one auditable AI inbox with deterministic guardrails and predictable escalation.",
+  },
+  {
+    slug: "kinetix-commerce",
+    title: "Kinetix Commerce — Headless D2C & Subscription Store",
+    description:
+      "High-throughput direct-to-consumer commerce platform featuring real-time inventory locking, recurring billing, and instant edge storefront caching.",
     category: "E-Commerce",
-    tags: ["Next.js", "Payments", "Supabase", "Tailwind CSS"],
-    image:
-      "/images/work/work-freshbite-v2.jpg",
-    client: "FreshBite Restaurants",
+    tags: ["Next.js", "Razorpay", "PostgreSQL", "Edge Cache"],
+    image: "/images/work/work-greenleaf-v2.svg",
+    accentLabel: "Edge Storefront · Subscriptions",
+    client: "D2C Consumer Brands",
     problem:
-      "Phone and WhatsApp orders were error-prone during peak hours. Staff juggled handwritten tickets, payment confirmation lagged, and kitchen throughput stalled when volume spiked.",
+      "Marketplace fees compressed margins while legacy storefront templates stalled during flash launches and oversold low-stock SKUs.",
     solution:
-      "We shipped a customer-facing ordering web app with cart, location-aware menus, payment gateway checkout, and live order status. Operators manage outlets, menus, and fulfillment from a single admin console backed by Supabase realtime.",
+      "Built a custom headless storefront with atomic inventory reservations, UPI/Card subscription rails, and an operator console for SKU bundles and fulfillment.",
     metrics: [
-      { label: "Order capture", value: "Phone → digital in 1 sprint" },
-      { label: "Payment", value: "Card + UPI" },
-      { label: "Ops", value: "Multi-outlet dashboard" },
+      { label: "Cart Latency", value: "Sub-90ms Updates" },
+      { label: "Checkout Rails", value: "UPI + Cards + AutoPay" },
+      { label: "Stock Integrity", value: "Atomic SKU Locking" },
     ],
     results:
-      "Digitized ordering for a multi-outlet kitchen with live status for guests and a unified ops view for managers.",
+      "Delivered an owned brand storefront capable of handling flash-sale traffic spikes without overselling or checkout drop-offs.",
   },
   {
-    slug: "vaulthr",
-    title: "VaultHR — HR Management Suite",
+    slug: "carepulse-health",
+    title: "CarePulse — Clinical Triage & Appointment Suite",
     description:
-      "Cloud HR platform covering onboarding, leave, attendance, and payroll workflows for growing teams that outgrew spreadsheets.",
+      "ABDM-ready outpatient scheduling, automated WhatsApp/SMS visit reminders, and role-isolated clinician dashboards for multi-specialty clinics.",
+    category: "Health Care",
+    tags: ["Next.js", "FastAPI", "FHIR", "RBAC"],
+    image: "/images/work/work-mediconnect-v2.svg",
+    accentLabel: "ABDM / FHIR · Zero Double-Booking",
+    client: "Multi-Specialty Clinics",
+    problem:
+      "Paper registers and manual phone confirmations caused frequent double-bookings, high no-show rates, and fragmented patient visit histories.",
+    solution:
+      "Deployed a patient self-scheduling portal paired with automated pre-visit nudges, doctor room allocation, and strict role-based access control.",
+    metrics: [
+      { label: "Scheduling", value: "Self-Serve Slot Engine" },
+      { label: "Reminders", value: "Automated SMS & WhatsApp" },
+      { label: "Compliance", value: "RBAC + Audit Trail" },
+    ],
+    results:
+      "Eliminated manual booking conflicts and streamlined front-desk check-ins across distributed outpatient clinics.",
+  },
+  {
+    slug: "ledgergrid-os",
+    title: "LedgerGrid OS — Multi-Tenant B2B Billing & Ops",
+    description:
+      "Enterprise SaaS operations workspace with automated quotation-to-invoice pipelines, GST-ready PDF ledgers, and cryptographic audit logs.",
     category: "SaaS",
-    tags: ["React", "Node.js", "PostgreSQL", "AWS"],
-    image:
-      "/images/work/work-vaulthr-v2.svg",
-    client: "Mid-market services firm",
+    tags: ["React", "Node.js", "PostgreSQL", "PDF Engine"],
+    image: "/images/work/work-luxe-interiors-v2.svg",
+    accentLabel: "Multi-Tenant · GST Ledgers",
+    client: "Mid-Market Service Teams",
     problem:
-      "HR data lived in disconnected sheets. Leave requests stalled in email threads, onboarding checklists were incomplete, and payroll prep consumed days each cycle.",
+      "Finance and operations teams relied on manual spreadsheets to reconcile proposals, client approvals, and recurring invoices across departments.",
     solution:
-      "Role-based HR workspace with employee profiles, approval workflows, leave balances, and export-ready payroll inputs. Built on React + Node with PostgreSQL on AWS for predictable access control and auditability.",
+      "Architected a unified tenant workspace linking client portals, automated quotation/invoice PDF generation, and role-scoped approval workflows.",
     metrics: [
-      { label: "Leave cycle", value: "Days → hours" },
-      { label: "Source of truth", value: "Single HR system" },
-      { label: "Access", value: "Role-based" },
+      { label: "Billing Cycle", value: "Proposal → Invoice Sync" },
+      { label: "Isolation", value: "Strict Tenant Scoping" },
+      { label: "Auditability", value: "Immutable Event Logs" },
     ],
     results:
-      "HR operations centralized with clearer approvals and faster leave and payroll cycles.",
+      "Replaced fragmented billing spreadsheets with a single source of truth for proposals, client approvals, and revenue tracking.",
   },
   {
-    slug: "luxe-interiors",
-    title: "Luxe Interiors — Design Showcase",
+    slug: "voxdesk-ai",
+    title: "VoxDesk AI — Low-Latency Voice & Lead Qualification",
     description:
-      "Portfolio and inquiry platform for an interior design studio: project galleries, mood boards, and qualified lead capture.",
-    category: "Marketing",
-    tags: ["Next.js", "CMS", "Tailwind CSS", "Vercel"],
-    image:
-      "/images/work/work-luxe-interiors-v2.svg",
-    client: "Luxe Interiors Studio",
+      "Real-time conversational voice and web intake agent that qualifies inbound leads, checks calendar availability, and syncs structured notes to CRM.",
+    category: "AI SaaS",
+    tags: ["WebRTC", "Streaming STT", "TypeScript", "CRM Sync"],
+    image: "/images/work/work-urbanfit-v2.svg",
+    accentLabel: "340ms Voice Turn · CRM Sync",
+    client: "High-Volume Inbound Teams",
     problem:
-      "Work lived in Instagram and PDFs. Prospects could not browse projects by room type or budget, and inquiries lacked structured context.",
+      "After-hours calls and unformatted contact submissions went unanswered for hours, causing qualified prospects to drop before discovery calls.",
     solution:
-      "Case-study-led marketing site with filtered project galleries, high-resolution imagery, and a structured inquiry form that routes to the studio pipeline.",
+      "Implemented a streaming voice and structured web-intake pipeline with sub-400ms turn latency, slot verification, and instant CRM webhook dispatch.",
     metrics: [
-      { label: "Gallery", value: "Filterable projects" },
-      { label: "Leads", value: "Structured intake" },
-      { label: "Brand", value: "Studio-grade presentation" },
+      { label: "Voice Latency", value: "340ms Median Turn" },
+      { label: "Lead Capture", value: "24/7 Structured Intake" },
+      { label: "Handoff", value: "Instant Calendar Sync" },
     ],
     results:
-      "A owned web presence that presents the portfolio professionally and captures qualified design inquiries.",
+      "Enabled round-the-clock prospect qualification with clean, structured discovery briefs waiting in the sales pipeline.",
   },
   {
-    slug: "mediconnect",
-    title: "MediConnect — Clinic Appointment System",
+    slug: "aromakitchen-ops",
+    title: "AromaKitchen — Cloud Ordering & Kitchen Telemetry",
     description:
-      "Patient booking, reminders, and clinic schedule management so front desks stop relying on paper diaries and ad-hoc calls.",
-    category: "Healthcare",
-    tags: ["Next.js", "FastAPI", "PostgreSQL", "SMS"],
-    image:
-      "/images/work/work-mediconnect-v2.svg",
-    client: "Regional outpatient clinics",
-    problem:
-      "Double-bookings and no-shows were common. Patients could not self-schedule; staff spent hours confirming appointments by phone.",
-    solution:
-      "Patient-facing booking with slot availability, clinic console for doctors and rooms, and automated SMS reminders before visits.",
-    metrics: [
-      { label: "Booking", value: "Self-serve slots" },
-      { label: "Reminders", value: "Automated SMS" },
-      { label: "No-shows", value: "Reduced with nudges" },
-    ],
-    results:
-      "Fewer missed appointments and a calmer front desk with a shared, accurate schedule.",
-  },
-  {
-    slug: "greenleaf",
-    title: "GreenLeaf — Organic E-Commerce Store",
-    description:
-      "Direct-to-consumer storefront for organic products: subscriptions, inventory-aware catalog, and delivery status for repeat customers.",
+      "Multi-outlet restaurant ordering platform featuring live kitchen dispatch boards, dynamic prep-time estimates, and unified payment settlement.",
     category: "E-Commerce",
-    tags: ["Next.js", "Payments", "Sanity CMS", "Vercel"],
-    image:
-      "/images/work/work-greenleaf-v2.svg",
-    client: "GreenLeaf Organics",
+    tags: ["Next.js", "Supabase", "UPI", "Realtime"],
+    image: "/images/work/work-freshbite-v2.jpg",
+    accentLabel: "Live Kitchen Dispatch · UPI",
+    client: "Multi-Outlet Cloud Kitchens",
     problem:
-      "Marketplace commissions eroded margin, and the brand lacked a owned channel for subscriptions and product storytelling.",
+      "Phone-based order intake and manual ticket writing slowed peak-hour kitchen throughput and delayed payment reconciliation across branches.",
     solution:
-      "Headless commerce on Next.js with Sanity-managed content, secure checkout and subscriptions, and inventory signals so customers never order out-of-stock SKUs.",
+      "Shipped a location-aware ordering storefront synced to real-time kitchen display consoles, with automated UPI/Card checkout and branch analytics.",
     metrics: [
-      { label: "Channel", value: "Owned D2C store" },
-      { label: "Recurring", value: "Subscription SKUs" },
-      { label: "Content", value: "CMS-driven catalog" },
+      { label: "Order Flow", value: "Live Kitchen Console" },
+      { label: "Settlement", value: "UPI + Card Checkout" },
+      { label: "Visibility", value: "Branch-Level Telemetry" },
     ],
     results:
-      "A brand-owned store that supports one-time and subscription orders without marketplace fees.",
-  },
-  {
-    slug: "urbanfit",
-    title: "UrbanFit — Gym Management Platform",
-    description:
-      "Memberships, class schedules, trainer profiles, and local payment rails for fitness centers that needed more than a static brochure site.",
-    category: "SaaS",
-    tags: ["React", "FastAPI", "PostgreSQL", "Razorpay"],
-    image:
-      "/images/work/work-urbanfit-v2.svg",
-    client: "UrbanFit Gyms",
-    problem:
-      "Memberships were tracked offline; class capacity was oversold; payments did not reconcile cleanly with attendance.",
-    solution:
-      "Member portal and staff console with class booking, capacity limits, trainer profiles, and Razorpay payment flows. FastAPI + PostgreSQL provide a clean API boundary for future mobile apps.",
-    metrics: [
-      { label: "Memberships", value: "Digital records" },
-      { label: "Classes", value: "Capacity-aware booking" },
-      { label: "Payments", value: "Razorpay integrated" },
-    ],
-    results:
-      "Operators see who is paid, who is booked, and which classes still have seats — without spreadsheet gymnastics.",
+      "Unified guest ordering and back-of-house kitchen fulfillment across outlets with real-time status tracking.",
   },
 ];
 

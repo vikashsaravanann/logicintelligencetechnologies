@@ -3,8 +3,9 @@
 import BackButton from "@/components/navigation/back-button";
 import Link from "next/link";
 import Image from "next/image";
-import { ExternalLink, Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
+import { ExternalLink, ArrowRight, ShieldCheck } from "lucide-react";
 import { PortfolioProject } from "@/data/portfolioData";
+import WorkHeroConsole from "@/components/work/work-hero-console";
 
 type Testimonial = {
   id: string;
@@ -72,10 +73,14 @@ export default function CaseStudyContent({
           </div>
         </div>
 
-        {/* Hero Image */}
-        <div className="w-full aspect-video md:aspect-[21/9] relative rounded-2xl overflow-hidden mb-14 border border-[var(--lit-border-light,#DFE7EF)] shadow-md bg-white">
-          <Image src={project.image} alt={project.title} fill className="object-cover" priority />
-        </div>
+        {/* Interactive Architecture Console (mirrors Industries & Services Hero Console) */}
+        <WorkHeroConsole
+          slug={project.slug}
+          title={project.title}
+          category={project.category}
+          tags={project.tags}
+          metrics={project.metrics}
+        />
 
         <div className="max-w-3xl mx-auto">
           {/* Key Outcomes / Metrics */}
@@ -99,7 +104,7 @@ export default function CaseStudyContent({
                 <section className="p-8 rounded-2xl border border-amber-200 bg-amber-50/50 shadow-xs">
                   <h2 className="text-xl font-bold font-poppins text-amber-900 mb-3 flex items-center gap-2.5">
                     <span className="w-3 h-3 rounded-full bg-amber-500 block shrink-0" />
-                    The Challenge &amp; Problem Statement
+                    Operational Bottleneck &amp; Scope
                   </h2>
                   <p className="leading-relaxed text-base md:text-lg text-slate-700 font-normal">
                     {project.problem}
@@ -111,7 +116,7 @@ export default function CaseStudyContent({
                 <section className="p-8 rounded-2xl border border-teal-200 bg-teal-50/40 shadow-xs">
                   <h2 className="text-xl font-bold font-poppins text-teal-900 mb-3 flex items-center gap-2.5">
                     <span className="w-3 h-3 rounded-full bg-teal-500 block shrink-0" />
-                    The Engineering Solution
+                    Architecture &amp; System Execution
                   </h2>
                   <p className="leading-relaxed text-base md:text-lg text-slate-700 font-normal">
                     {project.solution}
@@ -122,7 +127,7 @@ export default function CaseStudyContent({
               {project.results && (
                 <section className="p-8 md:p-10 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white relative overflow-hidden shadow-sm">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-wider uppercase mb-3">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Delivered Impact
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Verified Delivery
                   </div>
                   <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-3">
                     Production Outcome

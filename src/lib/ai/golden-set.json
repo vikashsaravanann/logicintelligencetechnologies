@@ -49,9 +49,9 @@
     "expected_sources": ["services"]
   },
   {
-    "id": "portfolio-freshbite",
-    "query": "Tell me about FreshBite project",
-    "must_include_any": ["FreshBite", "restaurant", "ordering"],
+    "id": "portfolio-omniflow",
+    "query": "Tell me about OmniFlow AI project",
+    "must_include_any": ["OmniFlow", "omnichannel", "WhatsApp", "routing"],
     "expected_sources": ["portfolio"]
   },
   {
