@@ -27,7 +27,7 @@ import CTASection from "@/components/ui/cta-section";
 export const metadata: Metadata = {
   title: "Investor Operating Briefing | Logic Intelligence Technologies",
   description:
-    "Authoritative operating update for Logic Intelligence Technologies. Bootstrapped, production-first engineering studio in Coimbatore with disciplined unit economics.",
+    "Operating briefing for Logic Intelligence Technologies — a bootstrapped, production-first engineering studio in Coimbatore.",
   openGraph: {
     title: "Investor Operating Briefing | Logic Intelligence Technologies",
     description:

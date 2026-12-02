@@ -10,7 +10,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 export const metadata: Metadata = {
   title: "Privacy Policy — DPDP Act 2023 Compliance | Logic Intelligence Technologies",
   description:
-    "How Logic Intelligence Technologies collects, processes, isolates, and protects personal and enterprise data under India's Digital Personal Data Protection (DPDP) Act, 2023.",
+    "How Logic Intelligence Technologies collects, isolates, and protects personal and enterprise data under India's DPDP Act, 2023.",
   alternates: { canonical: "/privacy" },
 };
 

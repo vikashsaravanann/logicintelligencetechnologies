@@ -25,7 +25,7 @@ import StackConfigurator from "./components/StackConfigurator";
 export const metadata: Metadata = {
   title: "Systems Architecture | Logic Intelligence Technologies",
   description:
-    "Explore the enterprise-grade infrastructure, distributed inference engines, and zero-persistence security topology powering Logic Intelligence Technologies platforms.",
+    "Explore the cloud infrastructure, edge inference topologies, and zero-persistence security architecture of Logic Intelligence Technologies.",
   alternates: {
     canonical: "/architecture",
   },

@@ -13,7 +13,7 @@ import HealthcareCTA from './sections/cta';
 export const metadata: Metadata = {
   title: 'Health Care — Smart Hospital Management & Healthcare Intelligence',
   description:
-    'Health Care by Logic Intelligence Technologies is a comprehensive hospital and clinic management platform. Multi-organization architecture, role-based workspaces, patient management, clinical records, pharmacy, billing and more.',
+    'Health Care by Logic Intelligence Technologies is an ABDM-ready hospital and clinic management platform with RBAC workspaces.',
   alternates: { canonical: `${SITE}/healthcare` },
   openGraph: {
     title: 'Health Care — Smart Hospital Management',

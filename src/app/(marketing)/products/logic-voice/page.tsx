@@ -28,7 +28,7 @@ const SITE_URL =
 export const metadata: Metadata = {
   title: "Logic Voice | Voice-First Personal AI Assistant | Logic Intelligence Technologies",
   description:
-    "Logic Voice is an official product of Logic Intelligence Technologies. A voice-first personal AI assistant engineered for speech recognition, reasoning, planning, and approved tool execution.",
+    "Logic Voice is a voice-first AI assistant by Logic Intelligence Technologies built for speech reasoning and approved tool execution.",
   alternates: { canonical: `${SITE_URL}/products/logic-voice` },
   openGraph: {
     title: "Logic Voice | Voice-First Personal AI Assistant",

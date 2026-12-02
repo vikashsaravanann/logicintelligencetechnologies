@@ -23,7 +23,8 @@ import { SITE, breadcrumb, faqPage, founderNode, organizationNode } from "@/lib/
 
 export const metadata: Metadata = {
   title: `${FOUNDER.name} — ${FOUNDER.title} | ${FOUNDER.company}`,
-  description: `Meet ${FOUNDER.name}, ${FOUNDER.title} at ${FOUNDER.company}. AI systems engineer, full-stack developer, and architect of Logic Voice, Health Care, and Voice Shield.`,
+  description:
+    "Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies. AI systems engineer and full-stack architect in Coimbatore.",
   alternates: { canonical: "/about/founder" },
   openGraph: {
     title: `${FOUNDER.name} — ${FOUNDER.title}`,

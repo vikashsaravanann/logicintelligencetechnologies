@@ -10,7 +10,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
   description:
-    "Binding terms governing custom software engineering, AI SaaS products, omnichannel AI chatbots, electronic contract execution under Section 10A IT Act 2000, IP ownership, and SLAs.",
+    "Terms governing custom software, AI SaaS, omnichannel chatbots, electronic contracts under IT Act 2000, IP ownership, and SLAs.",
   alternates: { canonical: "/terms" },
 };
 

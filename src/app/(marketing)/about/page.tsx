@@ -29,7 +29,7 @@ import {
 export const metadata: Metadata = {
   title: "About Us | Logic Intelligence Technologies",
   description:
-    "Logic Intelligence Technologies is an AI technology company based in Coimbatore, Tamil Nadu, India, developing intelligent AI products and automation solutions including Logic Voice, Health Care, and Voice Shield.",
+    "Logic Intelligence Technologies in Coimbatore builds AI agents, custom SaaS, web platforms, and Health Care software.",
 };
 
 const values = [

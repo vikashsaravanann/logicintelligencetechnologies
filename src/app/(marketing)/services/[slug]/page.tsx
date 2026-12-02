@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${service.title} | Enterprise Engineering | Logic Intelligence Technologies`,
-    description: service.description.slice(0, 160),
+    description: service.description.slice(0, 145).trimEnd(),
     alternates: {
       canonical: `/services/${slug}`,
     },
