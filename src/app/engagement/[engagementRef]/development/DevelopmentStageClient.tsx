@@ -224,7 +224,7 @@ export default function DevelopmentStageClient({
         title="LIT-06 Change Request & Additional Work Order Master"
         description="Official 4-page governance document covering bilateral scope amendments, technical impact evaluations, schedule adjustments, and commercial terms."
         documentMasterPath="/assets/docs/masters/LIT-06-Change-Request.pdf"
-        version="v1.0 (Official LIT Master Specification)"
+        version="Official LIT Digital Specification"
         status="active"
       />
 

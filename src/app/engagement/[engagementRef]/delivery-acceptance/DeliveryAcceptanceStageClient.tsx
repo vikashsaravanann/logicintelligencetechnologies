@@ -153,7 +153,7 @@ export default function DeliveryAcceptanceStageClient({
         title="LIT-05 Delivery Acceptance Report & Verification Master"
         description="Official 6-page project delivery report documenting QA test execution, deployment telemetry, security audits, delivered component statuses, and bilateral sign-off."
         documentMasterPath="/assets/docs/masters/LIT-05-Delivery-Acceptance-Report.pdf"
-        version="v1.0 (Official LIT Master Specification)"
+        version="Official LIT Digital Specification"
         status="active"
       />
 

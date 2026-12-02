@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ProposalViewerClient from "./components/ProposalViewerClient";
 import BackButton from "@/components/navigation/back-button";
+import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 
 interface Props {
   params: Promise<{ secureToken: string }>;
@@ -44,6 +45,7 @@ export default async function ProposalPage({ params }: Props) {
         <div className="mb-6">
           <BackButton fallbackHref="/" label="Return to Home" inline />
         </div>
+        <PrivateDocumentBrandHeader eyebrow="OFFICIAL CLIENT PROPOSAL" />
         <ProposalViewerClient proposal={proposal} />
       </div>
     </main>

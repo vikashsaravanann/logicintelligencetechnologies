@@ -65,7 +65,7 @@ export default function AcceptanceStageClient({
 
   const proposalSummary = {
     proposalRef: initialData?.proposalRef || 'LIT-PROP-2026-084',
-    version: 'v1.0 (LIT-Approved Baseline)',
+    version: 'LIT-Approved Official Page',
     issueDate: '14 October 2026',
     validUntil: '14 November 2026',
     subtotal: financials.subtotalFormatted,

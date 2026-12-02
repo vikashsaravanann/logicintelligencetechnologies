@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, ShieldCheck, ArrowRight, FileText, Download, Code, Cloud, Key, Lock, Mail } from "lucide-react";
 import { getPaymentRequestByToken } from "@/lib/payments/db";
+import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -28,15 +29,19 @@ export default async function HandoverPage({ params }: Props) {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[var(--lit-border-light,#DFE7EF)] shadow-xs">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[var(--lit-navy,#0B2545)] to-[var(--lit-blue,#1565C0)] flex items-center justify-center text-white font-bold text-lg shadow-sm">
-              L
-            </div>
+            <img
+              src="/images/logos/circular/lit-company-uploaded.png"
+              alt="Logic Intelligence Technologies"
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-full object-cover border border-[#DFE7EF] bg-white shadow-2xs shrink-0"
+            />
             <div>
-              <span className="font-poppins font-extrabold text-base sm:text-lg text-[var(--lit-navy,#0B2545)] tracking-tight block leading-tight">
-                LOGIC INTELLIGENCE TECHNOLOGIES
+              <span className="font-poppins font-extrabold text-base sm:text-lg text-[#121826] tracking-tight block leading-tight">
+                Logic Intelligence Technologies
               </span>
-              <span className="text-[10px] sm:text-xs font-mono font-medium text-[var(--lit-text-muted,#52677C)]">
-                STAGE 12 · HANDOVER & ASSET TRANSFER
+              <span className="text-[10px] sm:text-xs font-mono font-medium text-[#52677C]">
+                STAGE 12 · HANDOVER &amp; ASSET TRANSFER
               </span>
             </div>
           </Link>
@@ -51,6 +56,7 @@ export default async function HandoverPage({ params }: Props) {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
+        <PrivateDocumentBrandHeader eyebrow="STAGE 12 · OFFICIAL HANDOVER" />
         <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-3xl p-8 sm:p-12 shadow-xs relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-[var(--lit-teal,#1FA9A2)] to-[var(--lit-navy,#0B2545)]" />
 

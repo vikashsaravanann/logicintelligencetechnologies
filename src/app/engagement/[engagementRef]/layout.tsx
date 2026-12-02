@@ -47,7 +47,7 @@ export default async function EngagementLayout({ children, params }: EngagementL
               <Link href={`/engagement/${engagementRef}`} className="flex items-center gap-3 group">
                 <div className="relative w-11 h-11 rounded-full overflow-hidden border border-[#DFE7EF] shadow-xs transition-transform group-hover:scale-105 bg-white p-0.5">
                   <Image
-                    src="/apple-icon.png"
+                    src="/images/logos/circular/lit-company-uploaded.png"
                     alt="Logic Intelligence Technologies"
                     fill
                     className="object-cover rounded-full"

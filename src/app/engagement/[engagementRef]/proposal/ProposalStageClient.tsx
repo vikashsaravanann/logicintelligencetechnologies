@@ -44,7 +44,7 @@ export default function ProposalStageClient({
   // Authoritative Commercial Quotation Data (LIT-02 Master Specification)
   const proposalMeta = {
     reference: customProposal.proposalRef || 'LIT-PROP-2026-084',
-    version: 'v1.0 (LIT-Approved Baseline)',
+    version: 'LIT-Approved Official Page',
     issueDate: '14 October 2026',
     validUntil: customProposal.validUntil || '14 November 2026',
     classification: 'Client Confidential · Commercial in Confidence',

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Image from "next/image";
 import Link from "next/link";
 import { stateForToken } from "@/lib/onboarding/sessions";
 import { isWellFormedToken } from "@/lib/onboarding/token-core";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
-import { COMPANY } from "@/config/company";
 import { BackButton } from "@/components/navigation/back-button";
 import { ShieldCheck, ShieldAlert, ArrowRight } from "lucide-react";
 import { OnboardingForm } from "./onboarding-form";
+import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -80,25 +79,12 @@ export default async function OnboardPage({ searchParams }: Props) {
         </div>
 
         {/* Brand Banner */}
+        <PrivateDocumentBrandHeader eyebrow="CLIENT ONBOARDING PORTAL" />
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2.5 mb-3 px-3.5 py-1.5 rounded-full bg-white border border-[var(--lit-border-light,#DFE7EF)] shadow-2xs">
-            <span className="relative block w-5 h-5 rounded-md overflow-hidden shrink-0">
-              <Image
-                src={COMPANY.logoIconPath}
-                alt={`${COMPANY.displayName} Logo`}
-                width={20}
-                height={20}
-                className="w-full h-full object-cover"
-              />
-            </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] font-mono">
-              {COMPANY.displayName}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-poppins">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#121826] font-poppins">
             Client Project Onboarding
           </h1>
-          <p className="mt-2 text-sm text-[var(--lit-text-muted,#52677C)] max-w-xl mx-auto leading-relaxed">
+          <p className="mt-2 text-sm text-[#52677C] max-w-xl mx-auto leading-relaxed">
             Please complete this intake form with your organization&apos;s legal details, primary project contacts, and technical scope to initiate your project environment.
           </p>
         </div>

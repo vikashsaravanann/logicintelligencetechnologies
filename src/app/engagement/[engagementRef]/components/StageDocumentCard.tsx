@@ -61,7 +61,7 @@ export default function StageDocumentCard({
   title,
   filename,
   documentRef,
-  versionLabel = 'v1.0',
+  versionLabel = 'Official Page',
   version,
   fileUrl,
   documentMasterPath,

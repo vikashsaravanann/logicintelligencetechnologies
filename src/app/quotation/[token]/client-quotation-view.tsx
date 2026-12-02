@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 import {
   QuotationRecord,
   PublicQuotationProjection,
@@ -225,33 +226,19 @@ export function ClientQuotationView({
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      {/* Top Brand Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white flex items-center justify-center font-bold text-lg shadow-xs">
-            LIT
-          </div>
-          <div>
-            <div className="text-base font-bold text-[var(--lit-navy,#0B2545)]">
-              Logic Intelligence Technologies
-            </div>
-            <div className="text-xs text-[var(--lit-text-muted,#52677C)] flex items-center gap-2">
-              <span>Enterprise IT & Engineering Services</span>
-              <span>•</span>
-              <span className="font-mono text-[11px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                MSME UDYAM-TN-03-0345274
-              </span>
-            </div>
-          </div>
-        </div>
-
+      {/* Top Brand Header */}
+      <PrivateDocumentBrandHeader
+        eyebrow="OFFICIAL COMMERCIAL QUOTATION"
+        subtitle="Enterprise Engineering Services · MSME UDYAM-TN-03-0345274"
+      />
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <a
             href={`/api/documents/quotation/${token}/pdf`}
             download={`LIT_Quotation_${quotation.quotation_ref || token}.pdf`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[var(--lit-navy,#0B2545)] bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-xs transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#121826] bg-white hover:bg-slate-50 border border-[#CBD5E1] rounded-lg shadow-xs transition-colors"
           >
             <Download className="w-4 h-4 text-blue-600" />
             <span>Download PDF</span>

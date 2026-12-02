@@ -42,7 +42,7 @@ export default async function ProposalStagePage({ params }: ProposalPageProps) {
       <StageDocumentCard
         title={mainDoc?.document_title || "Commercial Quotation & Proposal Master"}
         filename={mainDoc?.master_id ? `${mainDoc.master_id}-Proposal.pdf` : "LIT-02-Proposal-Commercial-Quotation.pdf"}
-        versionLabel={mainDoc?.version_label || "v1.0"}
+        versionLabel={mainDoc?.version_label || "Official Page"}
         fileUrl={mainDoc?.file_url || "/assets/docs/masters/LIT-02-Proposal-Commercial-Quotation.pdf"}
         fileSizeBytes={mainDoc?.file_size_bytes || 602897}
         sha256={mainDoc?.sha256_hash || "b4c5d6e7...quotation-master"}

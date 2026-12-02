@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
+import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 import {
   CheckCircle2,
   FileText,
@@ -238,13 +239,14 @@ export default function EnterpriseChecklistClient({
 
   return (
     <div className="space-y-8">
-      {/* Header Document Banner matching ProposalViewerClient style */}
+      {/* Header Document Banner */}
       <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-10 relative overflow-hidden shadow-sm">
+        <PrivateDocumentBrandHeader eyebrow="OFFICIAL DIGITAL CHECKLIST" />
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-[var(--lit-border-light,#DFE7EF)]">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[10px] sm:text-xs font-mono font-bold text-[var(--lit-blue,#1565C0)] tracking-wider uppercase bg-[#E7F3FF] border border-[#B9DCFF] px-2.5 py-0.5 rounded-full">
-                OFFICIAL STANDARD OPERATING PROCEDURE · V1.0
+                OFFICIAL DIGITAL SCOPE SPECIFICATION
               </span>
               <span className="text-[10px] sm:text-xs font-mono text-[var(--lit-teal,#1FA9A2)] font-semibold">
                 8 Phases · 50 Checkpoints
@@ -253,8 +255,8 @@ export default function EnterpriseChecklistClient({
             <h1 className="font-poppins text-2xl sm:text-4xl font-extrabold text-[var(--lit-navy,#0B2545)] tracking-tight">
               The 50-Point Enterprise Deployment Checklist
             </h1>
-            <p className="font-serif italic text-xs sm:text-sm text-[var(--lit-teal,#1FA9A2)] mt-1.5">
-              Standard Operating Procedure for Production-Grade AI Architectures
+            <p className="text-xs sm:text-sm text-[#1565C0] font-medium mt-1.5">
+              Official Interactive Architecture &amp; Scope Specification Page
             </p>
           </div>
 
@@ -289,10 +291,10 @@ export default function EnterpriseChecklistClient({
 
           <div>
             <span className="text-[var(--lit-text-muted,#52677C)] font-mono font-bold uppercase block mb-1">
-              Specification Document
+              Specification Format
             </span>
             <span className="text-[var(--lit-navy,#0B2545)] font-semibold block">
-              21-Page Official PDF SOP
+              50-Point Digital Scope
             </span>
             <span className="text-[var(--lit-text-muted,#52677C)] font-mono text-[11px] block mt-0.5">
               Approved · In Force
@@ -317,25 +319,13 @@ export default function EnterpriseChecklistClient({
 
           <div>
             <span className="text-[var(--lit-text-muted,#52677C)] font-mono font-bold uppercase block mb-1">
-              Official Document Files
+              Official Page
             </span>
-            <div className="flex flex-wrap gap-2 mt-1">
-              <button
-                type="button"
-                onClick={() => setShowPdfModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-medium text-xs transition-colors shadow-2xs"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>View Full PDF</span>
-              </button>
-              <a
-                href="/resources/website-development-checklist.pdf"
-                download="LIT_50_Point_Enterprise_Deployment_Checklist.pdf"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-medium text-xs transition-colors shadow-2xs"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download PDF</span>
-              </a>
+            <div className="mt-1">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-[#DFE7EF] text-[#121826] font-medium text-xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#1565C0]" />
+                <span>Verified Digital Page</span>
+              </span>
             </div>
           </div>
         </div>

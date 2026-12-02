@@ -51,7 +51,7 @@ export default function SowStageClient({
   // Authoritative SOW Contract Metadata (LIT-01 Master Document)
   const sowMeta = {
     contractRef: 'LIT-01-SOW-2026-084',
-    version: 'v1.0 (Bilateral Legal Execution Baseline)',
+    version: 'Official Bilateral Digital Page',
     effectiveDate: '15 October 2026',
     governingLaw: 'Laws of the Republic of India (Jurisdiction: Coimbatore, Tamil Nadu)',
     provider: {

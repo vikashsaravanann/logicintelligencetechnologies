@@ -4,6 +4,7 @@ import React, { useState, useTransition, useActionState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 import {
   ShieldCheck,
   Building,
@@ -283,6 +284,7 @@ export function PaymentPortalClient({
 
       {/* Main Content Container */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <PrivateDocumentBrandHeader eyebrow="OFFICIAL PAYMENT & SETTLEMENT PORTAL" />
         {/* Step 1: Milestone Summary & SOW Status Card */}
         <section className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-3xl p-6 sm:p-8 shadow-xs mb-8 overflow-hidden relative">
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[var(--lit-blue,#1565C0)] via-[var(--lit-teal,#1FA9A2)] to-[var(--lit-navy,#0B2545)]" />

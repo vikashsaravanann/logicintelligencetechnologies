@@ -289,7 +289,7 @@ export default function OnboardingStageClient({
         title="LIT-03 Client Technical Onboarding & Systems Guide"
         description="Comprehensive 6-page technical intake, architecture delegation guide, least-privilege access protocols, and kickoff roadmap."
         documentMasterPath="/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf"
-        version="v1.0 (Official LIT Master Guide)"
+        version="Official LIT Digital Page"
         status="active"
       />
 
