@@ -24,7 +24,7 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
   if (!post) return { title: "Post Not Found | Logic Intelligence Technologies" };
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(post.title)}&category=${encodeURIComponent(post.category)}`;
+  const ogUrl = "/assets/og-banner.jpg";
 
   return {
     title: `${post.title} | Logic Intelligence Technologies`,
@@ -36,6 +36,12 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: post.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [ogUrl],
     },
   };
 }

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project = getProjectBySlug(slug);
   if (!project) return { title: "Project Not Found | Logic Intelligence Technologies" };
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(project.title)}&type=case-study&category=${encodeURIComponent(project.category)}`;
+  const ogUrl = "/assets/og-banner.jpg";
 
   return {
     title: `${project.title} | Case Study | Logic Intelligence Technologies`,

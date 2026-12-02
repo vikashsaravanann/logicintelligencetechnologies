@@ -20,7 +20,7 @@ export const metadata: Metadata = {
       "Join Logic Intelligence Technologies in Coimbatore. Open CEO and Director seats next to the founder.",
     images: [
       {
-        url: "/assets/og-banner.png",
+        url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
         alt: "Leadership Jobs at Logic Intelligence Technologies",

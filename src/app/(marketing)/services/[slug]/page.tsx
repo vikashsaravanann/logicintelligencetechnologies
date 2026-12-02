@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Service Not Found | Logic Intelligence Technologies" };
   }
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(service.title)}&category=${encodeURIComponent("Engineering Service")}&tagline=${encodeURIComponent(service.subtitle)}`;
+  const ogUrl = "/assets/og-banner.jpg";
 
   return {
     title: `${service.title} | Enterprise Engineering | Logic Intelligence Technologies`,
@@ -53,6 +53,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: service.title,
       description: service.subtitle,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: service.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: service.title,
+      description: service.subtitle,
+      images: [ogUrl],
     },
   };
 }

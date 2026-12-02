@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Product Not Found | Logic Intelligence Technologies" };
   }
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(prod.name)}&category=${encodeURIComponent(prod.category)}&tagline=${encodeURIComponent(prod.tagline)}`;
+  const ogUrl = "/assets/og-banner.jpg";
 
   return {
     title: `${prod.name} | Enterprise AI Platform | Logic Intelligence Technologies`,
@@ -49,6 +49,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: prod.name,
       description: prod.tagline,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: prod.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: prod.name,
+      description: prod.tagline,
+      images: [ogUrl],
     },
   };
 }

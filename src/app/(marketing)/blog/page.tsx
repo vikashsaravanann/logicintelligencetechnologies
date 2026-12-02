@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Engineering Blog | Logic Intelligence Technologies",
     description: "Expert guides on web development, AI, and building software for the modern web — written for founders and CTOs.",
-    images: [{ url: "/api/og?title=Engineering+Blog&category=Technical+Insights", width: 1200, height: 630, alt: "Logic Intelligence Blog" }],
+    images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "Logic Intelligence Blog" }],
   },
 };
 

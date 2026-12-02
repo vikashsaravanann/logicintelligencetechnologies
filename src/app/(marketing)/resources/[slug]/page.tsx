@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Resource Not Found | Logic Intelligence Technologies" };
   }
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(res.title)}&category=${encodeURIComponent(res.category)}&tagline=Verified+PDF+Technical+Download`;
+  const ogUrl = "/assets/og-banner.jpg";
 
   return {
     title: `${res.title} | Technical Download | Logic Intelligence Technologies`,
@@ -35,6 +35,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: res.title,
       description: res.description,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: res.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: res.title,
+      description: res.description,
+      images: [ogUrl],
     },
   };
 }

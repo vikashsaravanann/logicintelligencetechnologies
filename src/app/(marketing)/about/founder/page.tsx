@@ -32,9 +32,9 @@ export const metadata: Metadata = {
     type: "profile",
     images: [
       {
-        url: "/images/founder/founder-about-main.jpg",
+        url: "/assets/og-banner.jpg",
         width: 1200,
-        height: 1200,
+        height: 630,
         alt: `${FOUNDER.name}, ${FOUNDER.title}`,
       },
     ],
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${FOUNDER.name} | Founder of ${FOUNDER.company}`,
     description: FOUNDER.shortBio,
-    images: ["/images/founder/founder-about-main.jpg"],
+    images: ["/assets/og-banner.jpg"],
   },
 };
 

@@ -43,7 +43,7 @@ export const metadata: Metadata = {
       "Custom web development, AI solutions, e-commerce, and enterprise software engineered for production scale.",
     images: [
       {
-        url: "/api/og?title=Enterprise+Technology+Services&category=18+Core+Capabilities",
+        url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
         alt: "LIT Services",

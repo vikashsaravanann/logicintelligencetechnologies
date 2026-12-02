@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Resources & Downloads | Logic Intelligence Technologies",
     description: "Enterprise guides, technical checklists, AI readiness frameworks, and project templates from Logic Intelligence Technologies.",
-    images: [{ url: "/api/og?title=Technical+Resources+%26+Whitepapers&category=Executive+Briefs", width: 1200, height: 630, alt: "LIT Resources" }],
+    images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "LIT Resources" }],
   },
 };
 

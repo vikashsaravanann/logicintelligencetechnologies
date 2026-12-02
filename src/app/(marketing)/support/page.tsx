@@ -38,7 +38,7 @@ export const metadata: Metadata = {
       "Enterprise support queue, SLA resolution timelines, priority engineering escalation desks, and active ticket tracking.",
     images: [
       {
-        url: "/api/og?title=Enterprise+Support&category=Support+Resolution",
+        url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
         alt: "Logic Intelligence Technologies Enterprise Support",

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
       "Integrate enterprise AI endpoints, real-time voice intelligence, and platform services with Logic Intelligence Technologies REST & WebSocket APIs.",
     images: [
       {
-        url: "/api/og?title=Developer+API+Documentation&category=Technical+Reference",
+        url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
         alt: "LIT Developer API Documentation",

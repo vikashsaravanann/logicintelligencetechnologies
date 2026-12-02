@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Industry Not Found | Logic Intelligence Technologies" };
   }
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(ind.title)}&category=${encodeURIComponent("Industry Solution")}&tagline=${encodeURIComponent(ind.subtitle)}`;
+  const ogUrl = "/assets/og-banner.jpg";
 
   return {
     title: `${ind.title} | Vertical Architecture | Logic Intelligence Technologies`,
@@ -37,6 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: ind.title,
       description: ind.summary,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: ind.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ind.title,
+      description: ind.summary,
+      images: [ogUrl],
     },
   };
 }

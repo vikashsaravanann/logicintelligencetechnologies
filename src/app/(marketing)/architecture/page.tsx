@@ -35,7 +35,7 @@ export const metadata: Metadata = {
       "Enterprise infrastructure blueprints, distributed edge inference topologies, and zero-persistence memory isolation powering real-time enterprise AI.",
     images: [
       {
-        url: "/api/og?title=Systems+Architecture&category=Infrastructure+Blueprint",
+        url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
         alt: "LIT Systems Architecture",

@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const item = pkg || srv;
   if (!item) return { title: "Not Found | Logic Intelligence Technologies" };
 
-  const ogUrl = `/api/og?title=${encodeURIComponent(item.title)}&category=${encodeURIComponent(pkg ? "Package" : "Service")}&tagline=${encodeURIComponent(item.subtitle)}`;
+  const ogUrl = "/assets/og-banner.jpg";
   
   return {
     title: `${item.title} | Logic Intelligence Technologies`,
@@ -47,6 +47,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: item.title,
       description: item.subtitle,
       images: [{ url: ogUrl, width: 1200, height: 630, alt: item.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: item.title,
+      description: item.subtitle,
+      images: [ogUrl],
     },
   };
 }
