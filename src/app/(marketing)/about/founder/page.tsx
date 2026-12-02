@@ -242,7 +242,7 @@ export default function FounderPage() {
                   alt={`${FOUNDER.name} — Founder of ${FOUNDER.company}`}
                   fill
                   priority
-                  className="object-cover object-top sm:object-center transition-transform duration-700 ease-out group-hover:scale-102"
+                  className="object-cover object-bottom transition-transform duration-700 ease-out group-hover:scale-102"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -252,7 +252,7 @@ export default function FounderPage() {
                       Logic Intelligence Technologies
                     </p>
                     <p className="text-sm font-display text-[var(--lit-ink)] font-bold">
-                      Founder &amp; Lead Systems Engineer · Coimbatore, India
+                      Founder and Chief Executive Officer · Coimbatore, India
                     </p>
                   </div>
                 </div>

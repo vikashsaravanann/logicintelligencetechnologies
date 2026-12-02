@@ -159,7 +159,7 @@ export default function AboutPage() {
                 <img
                   src="/images/founder/founder-about-card.jpg"
                   alt={`${COMPANY.founder.name} — ${COMPANY.founder.title}`}
-                  className="w-full h-full min-h-[360px] object-cover object-[center_18%] block transition-transform duration-500 group-hover:scale-102"
+                  className="w-full h-full min-h-[360px] object-cover object-bottom block transition-transform duration-500 group-hover:scale-102"
                 />
               </div>
 
