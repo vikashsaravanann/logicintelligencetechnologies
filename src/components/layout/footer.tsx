@@ -22,6 +22,7 @@ const footerlessRouteRoots = [
   "/client",
   "/quotation",
   "/proposal",
+  "/enterprise-checklist",
   "/engagement",
   "/payment",
   "/handover",

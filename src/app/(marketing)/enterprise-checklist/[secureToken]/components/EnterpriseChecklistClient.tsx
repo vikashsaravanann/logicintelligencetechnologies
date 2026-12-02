@@ -648,7 +648,7 @@ export default function EnterpriseChecklistClient({
                 type="button"
                 onClick={() => setShowReviewModal(true)}
                 disabled={selectedNumbers.size === 0}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#121826] hover:bg-[#1E293B] text-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm cursor-pointer"
               >
                 <span>{isEditingSubmitted ? "Review Changes & Update Scope" : "Review Selections & Submit"}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -821,12 +821,12 @@ export default function EnterpriseChecklistClient({
               )}
             </div>
 
-            <div className="px-6 py-4 sm:px-7 sm:py-5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-3 shrink-0">
+            <div className="px-6 py-4 sm:px-7 sm:py-5 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowReviewModal(false)}
                 disabled={isSubmitting}
-                className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-100 text-[#121826] text-xs font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -834,7 +834,7 @@ export default function EnterpriseChecklistClient({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting || !agreeDisclaimer}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0B2545] to-[#1565C0] hover:from-[#123663] hover:to-[#1976D2] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#121826] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
