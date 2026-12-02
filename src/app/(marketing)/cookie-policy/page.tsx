@@ -1,34 +1,37 @@
 import React from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
-import { BackButton } from "@/components/navigation/back-button";
+import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
-import { Cookie } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | Logic Intelligence Technologies",
   description:
-    "How Logic Intelligence Technologies uses strictly necessary authentication cookies and privacy-first session storage.",
+    "How Logic Intelligence Technologies uses strictly necessary session cookies and rate-limit security tokens with zero third-party ad tracking.",
   alternates: { canonical: "/cookie-policy" },
 };
 
-const CATEGORIES = [
+const COOKIE_INVENTORY = [
   {
-    num: "01",
-    title: "Strictly Necessary Authentication Tokens",
-    body: "HTTP-only encrypted session cookies used solely for Supabase authentication, CSRF defense, and role-based portal access (/client, /staff, /admin, /engagement). These cannot be disabled while signed in.",
+    name: "sb-*-auth-token",
+    category: "Strictly Necessary",
+    purpose: "Maintains encrypted authenticated sessions for Client, Staff, and Admin portals via Supabase SSR cookies.",
+    duration: "Session / Refresh Window",
   },
   {
-    num: "02",
-    title: "Zero Third-Party Ad Trackers",
-    body: "Logic Intelligence Technologies runs zero third-party advertising pixels, cross-site behavioral fingerprinting, or commercial data broker cookies.",
+    name: "lit-consent-state",
+    category: "Preference",
+    purpose: "Stores your cookie notice acknowledgement so banners do not reappear on subsequent visits.",
+    duration: "12 Months",
   },
   {
-    num: "03",
-    title: "Managing Browser Preferences",
-    body: `You can clear or restrict cookies anytime in your browser settings. Questions may be directed to ${COMPANY.supportEmail}.`,
+    name: "Edge Security / CSRF",
+    category: "Security",
+    purpose: "Protects API POST endpoints, digital contract signing, and UPI verification flows against CSRF and abuse.",
+    duration: "Session",
   },
 ];
 
@@ -41,30 +44,81 @@ export default function CookiePolicyPage() {
           { name: "Cookie Policy", path: "/cookie-policy" },
         ])}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
-        <BackButton fallbackHref="/" label="Back to Home" inline />
-        <header className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
-            <Cookie className="w-4 h-4" />
-            <span>Zero Ad Trackers · Updated {LEGAL_LAST_UPDATED}</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
-            Cookie Policy
-          </h1>
-          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-            Transparent breakdown of essential session tokens and zero-tracker defaults across {COMPANY.legalName}.
-          </p>
-        </header>
+      <LegalPageHero
+        eyebrow="Legal & Telemetry Governance"
+        title="Cookie Policy"
+        description="Minimal, security-first cookie usage with zero third-party ad-network retargeting or cross-site behavioral profiling."
+      />
 
-        <div className="space-y-4">
-          {CATEGORIES.map((c) => (
-            <section key={c.num} className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs space-y-2">
-              <h2 className="text-base font-bold text-[#121826]">{c.num}. {c.title}</h2>
-              <p className="text-sm text-[#334155] leading-relaxed">{c.body}</p>
-            </section>
-          ))}
+      <section className="py-14 sm:py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 text-[#334155]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
+            <span className="text-sm font-medium text-[#52677C]">
+              Effective Date: {LEGAL_LAST_UPDATED}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+              Zero Ad-Tech Pixels
+            </span>
+          </div>
+
+          <p className="text-base leading-relaxed">
+            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;) uses only essential authentication, security, and
+            preference cookies required to operate our website, client/staff portals, and digital agreement workspaces.
+            We do not deploy third-party advertising trackers, cross-site fingerprinting scripts, or data-broker pixels.
+          </p>
+
+          <div className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold tracking-tight text-[#121826]">
+              1. Cookie &amp; Storage Inventory
+            </h2>
+            <div className="overflow-x-auto rounded-3xl border border-[#DFE7EF] bg-white shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F8FAFC] font-semibold text-[#121826] border-b border-[#DFE7EF]">
+                  <tr>
+                    <th className="p-4">Cookie / Token</th>
+                    <th className="p-4">Category</th>
+                    <th className="p-4">Purpose</th>
+                    <th className="p-4">Retention</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DFE7EF]">
+                  {COOKIE_INVENTORY.map((c) => (
+                    <tr key={c.name}>
+                      <td className="p-4 font-mono font-bold text-[#121826]">{c.name}</td>
+                      <td className="p-4">{c.category}</td>
+                      <td className="p-4">{c.purpose}</td>
+                      <td className="p-4 font-mono text-[11px] text-[#52677C]">{c.duration}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-3">
+            <h2 className="text-lg font-bold text-[#121826]">2. Managing Browser Cookies</h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              You may configure your browser to block or clear cookies at any time. Please note that disabling strictly
+              necessary authentication cookies will prevent sign-in access to the Client, Staff, Admin, and 13-stage
+              Engagement portals, whereas public marketing pages remain fully accessible.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#52677C]">
+              Read our full{" "}
+              <Link href="/privacy" className="text-[#1565C0] font-semibold underline">Privacy Policy</Link> or{" "}
+              <Link href="/dpa" className="text-[#1565C0] font-semibold underline">Data Processing Addendum</Link>.
+            </div>
+            <Link
+              href="/contact"
+              className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition-colors"
+            >
+              Contact Privacy Desk
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </PageShell>
   );
 }

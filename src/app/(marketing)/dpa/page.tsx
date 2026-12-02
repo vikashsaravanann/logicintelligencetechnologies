@@ -1,77 +1,102 @@
+import React from "react";
 import type { Metadata } from "next";
-import PageShell from "@/components/layout/page-shell";
-import BackButton from "@/components/navigation/back-button";
-import { COMPANY } from "@/config/company";
-import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { PageShell } from "@/components/layout/page-shell";
+import { LegalPageHero } from "@/components/legal/LegalPageHero";
+import JsonLd from "@/components/seo/json-ld";
+import { breadcrumb } from "@/lib/seo/schema";
+import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 
 export const metadata: Metadata = {
   title: "Data Processing Addendum (DPA) | Logic Intelligence Technologies",
   description:
-    "Standard B2B Data Processing Addendum under the Digital Personal Data Protection (DPDP) Act, 2023 and GDPR Article 28.",
+    "Enterprise Data Processing Addendum governing tenant isolation, zero AI training, DPDP Act 2023 processor obligations, breach notification, and sub-processors.",
   alternates: { canonical: "/dpa" },
 };
-
-const SECTIONS = [
-  {
-    num: "01",
-    title: "Roles: Data Fiduciary & Data Processor",
-    body: `When ${COMPANY.legalName} ("Processor") processes personal data uploaded by or collected on behalf of an enterprise client ("Data Fiduciary" / "Controller"), Processor acts strictly on documented client instructions for website engineering, SaaS hosting, or omnichannel AI agent delivery.`,
-  },
-  {
-    num: "02",
-    title: "Zero-Training AI Isolation & Purpose Limitation",
-    body: "Client prompts, documents, voice streams, and end-user chat transcripts are never used to train or fine-tune shared foundation models. Processing is isolated per tenant using PostgreSQL Row-Level Security (RLS) and volatile-RAM execution.",
-  },
-  {
-    num: "03",
-    title: "Security Safeguards & Sub-Processors",
-    body: "Processor enforces TLS 1.3 encryption in transit, AES-256 encryption at rest, KMS-managed secrets, and least-privilege RBAC. Vetted infrastructure sub-processors include Vercel (edge compute) and Supabase (managed PostgreSQL).",
-  },
-  {
-    num: "04",
-    title: "72-Hour Data Breach Notification",
-    body: `In the event of a confirmed personal data breach affecting client-controlled records, ${COMPANY.legalName} notifies the Data Fiduciary without undue delay and within 72 hours, providing remediation scope and forensic context to support statutory reporting.`,
-  },
-  {
-    num: "05",
-    title: "Post-Termination Deletion & Return",
-    body: "Upon termination or expiration of an engagement, Processor securely purges or returns all client-owned databases, vectors, and API credentials within 30 calendar days unless retention is mandated by applicable Indian law.",
-  },
-];
 
 export default function DataProcessingAddendumPage() {
   return (
     <PageShell>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
-        <BackButton fallbackHref="/" label="Back to Home" inline />
+      <JsonLd
+        data={breadcrumb([
+          { name: "Home", path: "/" },
+          { name: "Data Processing Addendum", path: "/dpa" },
+        ])}
+      />
+      <LegalPageHero
+        eyebrow="Enterprise Data Governance"
+        title="Data Processing Addendum"
+        description="Contractual processor obligations under India's DPDP Act 2023 for enterprise SaaS, Healthcare, and omnichannel AI deployments."
+      />
 
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4" />
-            <span>DPDP Act 2023 · GDPR Art. 28</span>
+      <section className="py-14 sm:py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 text-[#334155]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
+            <span className="text-sm font-medium text-[#52677C]">
+              Effective Date: {LEGAL_LAST_UPDATED}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+              DPDP Act 2023 Processor Standard
+            </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
-            Data Processing Addendum (DPA)
-          </h1>
-          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-            Governs personal data processing, sub-processor transparency, AI isolation, and breach notification between {COMPANY.legalName} and enterprise clients.
-          </p>
-        </div>
 
-        <div className="space-y-4">
-          {SECTIONS.map((s) => (
-            <section
-              key={s.num}
-              className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs space-y-2"
+          <p className="text-base leading-relaxed">
+            This Data Processing Addendum (&ldquo;DPA&rdquo;) forms part of the Master Services Agreement or executed
+            Statement of Work between the Client (&ldquo;Data Fiduciary&rdquo;) and{" "}
+            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, &ldquo;Data Processor&rdquo;). It governs the
+            processing of personal, clinical, voice, and operational data across Health Care, Logic Voice, Voice Shield,
+            and custom omnichannel AI agents.
+          </p>
+
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[#121826]">1. Scope, Purpose &amp; Documented Instructions</h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              LIT processes Client Personal Data strictly on documented written instructions from the Client as defined
+              in the executed Quotation, SOW, and Technical Specification. LIT shall never sell, rent, or repurpose
+              Client Data for advertising or cross-tenant model training.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-[#121826]">2. Technical &amp; Organizational Security Controls</h2>
+            <ul className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Database &amp; Storage Isolation</strong>
+                PostgreSQL Row-Level Security (RLS), role-scoped service tokens, AES-256 encryption at rest, and TLS 1.3
+                encryption in transit.
+              </li>
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">RAM-Only Voice &amp; Bot Processing</strong>
+                Voice Shield biometric analysis runs in volatile memory with zero raw audio disk persistence.
+              </li>
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Incident &amp; Breach Notification</strong>
+                Verified security incidents affecting Client Data are notified within <strong>24 hours</strong> of
+                confirmation with full root-cause remediation telemetry.
+              </li>
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Return &amp; Erasure on Exit</strong>
+                Upon engagement completion or termination, Client Data is exported cleanly and cryptographically purged
+                from active tenant storage within 30 days.
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#52677C]">
+              Inspect our{" "}
+              <Link href="/security" className="text-[#1565C0] font-semibold underline">Security Architecture</Link> and{" "}
+              <Link href="/privacy" className="text-[#1565C0] font-semibold underline">Privacy Policy</Link>.
+            </div>
+            <Link
+              href="/contact"
+              className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition-colors"
             >
-              <h2 className="text-base font-bold text-[#121826]">
-                {s.num}. {s.title}
-              </h2>
-              <p className="text-sm text-[#334155] leading-relaxed">{s.body}</p>
-            </section>
-          ))}
+              Request Signed DPA
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </PageShell>
   );
 }

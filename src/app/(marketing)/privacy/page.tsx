@@ -2,51 +2,54 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
-import { BackButton } from "@/components/navigation/back-button";
+import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
-import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Logic Intelligence Technologies",
+  title: "Privacy Policy — DPDP Act 2023 Compliance | Logic Intelligence Technologies",
   description:
-    "DPDP Act 2023 compliant privacy notice detailing how Logic Intelligence Technologies collects, isolates, and protects personal and enterprise data.",
+    "How Logic Intelligence Technologies collects, processes, isolates, and protects personal and enterprise data under India's Digital Personal Data Protection (DPDP) Act, 2023.",
   alternates: { canonical: "/privacy" },
 };
 
-const PILLARS = [
-  { label: "Data Commercialization", value: "Zero Data Brokering" },
-  { label: "AI Training Policy", value: "Zero Shared Model Training" },
-  { label: "Storage Isolation", value: "PostgreSQL RLS + AES-256" },
-  { label: "Transport Security", value: "TLS 1.3 Enforced" },
-];
-
-const SECTIONS = [
+const DATA_INVENTORY = [
   {
-    num: "01",
-    title: "DPDP Act 2023 Section 5 Itemized Notice & Scope",
-    body: `${COMPANY.legalName} ("LIT", ${COMPANY.address}) acts as a Data Fiduciary for direct website visitors and prospective clients, and as a Data Processor for enterprise client data handled within contracted software, Healthcare OS, or omnichannel AI agent deployments.`,
+    category: "Consultation & Contact Briefs",
+    elements: "Full name, work email, phone/WhatsApp number, organization name, project scope, and budget/timeline preferences.",
+    purpose: "Responding to engineering inquiries, scheduling architecture consultations, and preparing scoped commercial proposals.",
+    retention: "24 months from last active communication or until erasure request.",
   },
   {
-    num: "02",
-    title: "Categories of Information Collected",
-    body: "We collect only information you voluntarily submit through consultation bookings, contact briefs, interactive digital checklists, support tickets, or authenticated portal sessions (name, work email, organization, phone/WhatsApp number, and project specifications).",
+    category: "Authenticated Portal Accounts",
+    elements: "Verified email address, role assignment (Client / Staff / Admin), session identifiers, MFA metadata, and login audit timestamps.",
+    purpose: "Zero-trust authentication, PostgreSQL Row-Level Security (RLS) tenant isolation, and unauthorized access prevention.",
+    retention: "Active engagement duration plus 3 years of security audit logs.",
   },
   {
-    num: "03",
-    title: "AI Processing & Zero-Training Commitment",
-    body: "Client prompts, uploaded documents, voice streams, and WhatsApp/Instagram/Messenger/Discord/Telegram agent payloads are processed strictly in volatile memory or isolated tenant storage. We never use client business data to train shared third-party foundation models.",
+    category: "Digital Agreements & Checklists",
+    elements: "40-point discovery responses, technical specification sign-offs, authorized signatory name, designation, timestamp, IP address, and SHA-256 tamper digests.",
+    purpose: "Legally binding electronic execution under Section 10A of the Information Technology Act, 2000 and milestone verification.",
+    retention: "7 years statutory commercial & contract archival.",
   },
   {
-    num: "04",
-    title: "Sub-Processors & Infrastructure Isolation",
-    body: "Core platform infrastructure runs on Vercel (edge compute) and Supabase (managed PostgreSQL with Row-Level Security). Every client engagement and workspace enforces tenant-level access boundaries.",
+    category: "Omnichannel AI & Voice Workloads",
+    elements: "WhatsApp, Instagram, Messenger, Discord, Telegram, and WebRTC/SIP voice payloads processed for contracted bots and Voice Shield.",
+    purpose: "Real-time intent routing, deepfake biometric defense, and automated support execution. Never used to train shared external models.",
+    retention: "RAM-only volatile processing for audio streams; tenant-isolated retention per client SLA.",
   },
   {
-    num: "05",
-    title: "Data Principal Rights & Grievance Redressal",
-    body: `Under the Digital Personal Data Protection Act, 2023, you may request access, correction, erasure, or withdrawal of consent at any time by emailing ${COMPANY.supportEmail} or ${COMPANY.email}.`,
+    category: "Billing, Invoices & UPI Reconciliation",
+    elements: "Invoice numbers, GST breakdowns, UPI UTR references, payer name, and settlement timestamps (zero raw card/bank PINs stored).",
+    purpose: "Automated payment verification, GST-compliant PDF invoice/receipt generation, and Indian statutory tax accounting.",
+    retention: "8 years under Indian GST and Income Tax record-keeping rules.",
+  },
+  {
+    category: "Security & Rate-Limit Telemetry",
+    elements: "Anonymized/hashed client IP addresses, request rate counters, browser user-agent, and error diagnostics.",
+    purpose: "DDoS mitigation, brute-force protection, API rate limiting, and platform reliability.",
+    retention: "Rolling 30–90 day security window.",
   },
 ];
 
@@ -59,51 +62,175 @@ export default function PrivacyPolicyPage() {
           { name: "Privacy Policy", path: "/privacy" },
         ])}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
-        <BackButton fallbackHref="/" label="Back to Home" inline />
+      <LegalPageHero
+        eyebrow="Legal & Privacy Governance"
+        title="Privacy Policy"
+        description="Transparent, lawful, and zero-training data stewardship under the Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000."
+      />
 
-        <header className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4" />
-            <span>DPDP Act 2023 · Updated {LEGAL_LAST_UPDATED}</span>
+      <section className="py-14 sm:py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 text-[#334155]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
+            <span className="text-sm font-medium text-[#52677C]">
+              Effective Date: {LEGAL_LAST_UPDATED}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+              DPDP Act 2023 Compliant · Zero Shared AI Training
+            </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
-            Privacy Policy
-          </h1>
-          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-            How {COMPANY.legalName} collects, processes, isolates, and safeguards personal and enterprise information.
+
+          <p className="text-base leading-relaxed">
+            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, headquartered at {COMPANY.address}) operates{" "}
+            <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff/admin
+            delivery portals, Health Care clinical software, Logic Voice conversational telephony, Voice Shield acoustic
+            biometrics, and omnichannel AI agents. We process personal and enterprise data strictly in compliance with
+            the <strong>Digital Personal Data Protection Act, 2023 (&ldquo;DPDP Act&rdquo;)</strong>, the{" "}
+            <strong>Information Technology Act, 2000</strong>, and applicable Indian data security rules.
           </p>
-        </header>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((p) => (
-            <div key={p.label} className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-4">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-[#52677C]">{p.label}</div>
-              <div className="mt-1 text-sm font-bold text-[#121826]">{p.value}</div>
+          {/* Institutional Roles */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs">
+            <h2 className="text-lg font-bold text-[#121826]">
+              1. Institutional Roles Under the DPDP Act, 2023
+            </h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
+              <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+                <span className="font-bold text-[#121826] block text-sm">Data Fiduciary (Direct Operations)</span>
+                <p className="mt-1 font-semibold text-[#1565C0]">{COMPANY.legalName}</p>
+                <p className="mt-1 text-[#475569]">
+                  Determines the lawful purposes and means of processing for website inquiries, consultation bookings,
+                  commercial quotations, invoicing, and authenticated portal administration.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+                <span className="font-bold text-[#121826] block text-sm">Data Processor (Client Deployments)</span>
+                <p className="mt-1 font-semibold text-[#1565C0]">Enterprise &amp; SaaS Workspaces</p>
+                <p className="mt-1 text-[#475569]">
+                  When deploying Health Care, Logic Voice, Voice Shield, or custom omnichannel AI agents for a Client,
+                  the Client remains the Data Fiduciary and LIT processes payload data strictly under the{" "}
+                  <Link href="/dpa" className="text-[#1565C0] underline font-medium">Data Processing Addendum (DPA)</Link>.
+                </p>
+              </div>
             </div>
-          ))}
-        </div>
-
-        <div className="space-y-4">
-          {SECTIONS.map((s) => (
-            <section key={s.num} className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs space-y-2">
-              <h2 className="text-base font-bold text-[#121826]">
-                {s.num}. {s.title}
-              </h2>
-              <p className="text-sm text-[#334155] leading-relaxed">{s.body}</p>
-            </section>
-          ))}
-        </div>
-
-        <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs text-[#52677C]">
-            Enterprise agreements also incorporate our <Link href="/dpa" className="text-[#1565C0] font-semibold underline">Data Processing Addendum (DPA)</Link> and <Link href="/acceptable-use" className="text-[#1565C0] font-semibold underline">Acceptable Use Policy</Link>.
           </div>
-          <Link href="/contact" className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800">
-            Contact Privacy Desk
-          </Link>
+
+          {/* Core Data Principles */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-[#121826]">2. Our Core Data Protection Principles</h2>
+            <ul className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
+              <li className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Purpose Limitation</strong>
+                Personal data is collected solely for explicit engineering delivery, contract execution, support, and
+                statutory compliance — never sold or brokered to third-party advertisers.
+              </li>
+              <li className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Zero AI Training</strong>
+                Client prompts, uploaded technical documents, voice streams, and messaging agent payloads are never
+                used to train shared third-party foundation models.
+              </li>
+              <li className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Tenant RLS Isolation</strong>
+                Every database record is protected by TLS 1.3 in transit, AES-256 at rest, and PostgreSQL Row-Level
+                Security (RLS) enforcing strict per-client boundaries.
+              </li>
+            </ul>
+          </div>
+
+          {/* Data Inventory Table */}
+          <div className="flex flex-col gap-3">
+            <h2 className="text-xl font-bold tracking-tight text-[#121826]">
+              3. Itemized Data Inventory &amp; Retention Schedule (DPDP Section 5)
+            </h2>
+            <div className="overflow-x-auto rounded-3xl border border-[#DFE7EF] bg-white shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F8FAFC] font-semibold text-[#121826] border-b border-[#DFE7EF]">
+                  <tr>
+                    <th className="p-4">Category</th>
+                    <th className="p-4">Data Elements Processed</th>
+                    <th className="p-4">Lawful Purpose &amp; Scope</th>
+                    <th className="p-4">Retention</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DFE7EF]">
+                  {DATA_INVENTORY.map((row) => (
+                    <tr key={row.category}>
+                      <td className="p-4 font-bold text-[#121826] align-top">{row.category}</td>
+                      <td className="p-4 align-top">{row.elements}</td>
+                      <td className="p-4 align-top">{row.purpose}</td>
+                      <td className="p-4 align-top font-mono text-[11px] text-[#52677C]">{row.retention}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Sub-processors & International Transfers */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-3">
+            <h2 className="text-lg font-bold text-[#121826]">
+              4. Infrastructure Sub-Processors &amp; Cross-Border Safeguards
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              LIT hosts application workloads on <strong>Vercel</strong> (global edge compute) and persists relational
+              data on <strong>Supabase</strong> (managed PostgreSQL with RLS and encrypted object storage). Transactional
+              communications are dispatched through authenticated SMTP/DKIM mail relays with SHA-256 attachment
+              integrity. Any cross-border processing adheres to DPDP Act 2023 statutory restrictions and contractual
+              confidentiality bindings.
+            </p>
+          </div>
+
+          {/* Data Principal Rights & Grievance Officer */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[#121826]">
+              5. Your Statutory Rights &amp; Grievance Redressal Officer
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              Under Sections 11–14 of the DPDP Act, 2023, you hold the right to: (a) obtain a summary of personal data
+              processed, (b) request correction, completion, or updating of inaccurate data, (c) withdraw consent or
+              request permanent erasure where statutory retention does not apply, and (d) nominate a representative in
+              the event of incapacity.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2 text-xs bg-[#F8FAFC] rounded-2xl border border-[#E2E8F0] p-4">
+              <div>
+                <span className="font-bold text-[#121826] block">Grievance &amp; Privacy Desk</span>
+                <p className="mt-1 text-[#475569]">
+                  Email:{" "}
+                  <a href={`mailto:${COMPANY.supportEmail}`} className="text-[#1565C0] font-semibold underline">
+                    {COMPANY.supportEmail}
+                  </a>{" "}
+                  or{" "}
+                  <a href={`mailto:${COMPANY.email}`} className="text-[#1565C0] font-semibold underline">
+                    {COMPANY.email}
+                  </a>
+                </p>
+                <p className="mt-1 text-[#475569]">Phone / WhatsApp: {COMPANY.phone}</p>
+              </div>
+              <div>
+                <span className="font-bold text-[#121826] block">Response SLA</span>
+                <p className="mt-1 text-[#475569]">
+                  Verified privacy and erasure requests are acknowledged within <strong>24 business hours</strong> and
+                  resolved within <strong>7–15 business days</strong> in accordance with DPDP timelines.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#52677C]">
+              Related governance:{" "}
+              <Link href="/dpa" className="text-[#1565C0] font-semibold underline">Data Processing Addendum</Link> ·{" "}
+              <Link href="/cookie-policy" className="text-[#1565C0] font-semibold underline">Cookie Policy</Link> ·{" "}
+              <Link href="/security" className="text-[#1565C0] font-semibold underline">Security Architecture</Link>
+            </div>
+            <Link
+              href="/contact"
+              className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition-colors"
+            >
+              Contact Privacy Desk
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </PageShell>
   );
 }

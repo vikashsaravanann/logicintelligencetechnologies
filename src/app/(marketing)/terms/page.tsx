@@ -2,46 +2,17 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
-import { BackButton } from "@/components/navigation/back-button";
+import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
-import { Scale } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
   description:
-    "Terms governing custom software engineering, SaaS products, omnichannel AI chatbots, IP ownership, and milestone delivery at Logic Intelligence Technologies.",
+    "Binding terms governing custom software engineering, AI SaaS products, omnichannel AI chatbots, electronic contract execution under Section 10A IT Act 2000, IP ownership, and SLAs.",
   alternates: { canonical: "/terms" },
 };
-
-const SECTIONS = [
-  {
-    num: "01",
-    title: "Scope of Engineering & SaaS Services",
-    body: `${COMPANY.legalName} provides custom website engineering, AI SaaS products (Health Care, Logic Voice, Voice Shield), CRM/SEO automation, and omnichannel messaging bots (WhatsApp, Instagram, Messenger, Discord, Telegram) governed by project-specific digital Statements of Work.`,
-  },
-  {
-    num: "02",
-    title: "Electronic Execution & Binding Contracts",
-    body: "Digital proposals, Statements of Work, Technical Specifications, Change Requests, and Delivery Acceptances executed through our authenticated portal carry canonical SHA-256 tamper digests valid under Section 10A of the Information Technology Act, 2000.",
-  },
-  {
-    num: "03",
-    title: "Intellectual Property & Output Ownership",
-    body: "Upon full settlement of applicable milestone invoices, custom client-commissioned deliverables transfer cleanly to the Client. Clients retain ownership of their business inputs and prompts; LIT retains ownership of pre-existing reusable frameworks and proprietary platform engines.",
-  },
-  {
-    num: "04",
-    title: "AI Output Disclaimers & Human Review",
-    body: "Generative AI workflows, voice assistants, and automated chatbots are configured with strict guardrails and RAG grounding, but clients remain responsible for final business, medical, or financial verification before acting on AI-assisted outputs.",
-  },
-  {
-    num: "05",
-    title: "Limitation of Liability & Governing Law",
-    body: "Aggregate liability under any engagement is capped at fees actually paid by the Client for the applicable scope. These Terms are governed by the laws of India with jurisdiction in Coimbatore, Tamil Nadu.",
-  },
-];
 
 export default function TermsOfServicePage() {
   return (
@@ -52,42 +23,157 @@ export default function TermsOfServicePage() {
           { name: "Terms of Service", path: "/terms" },
         ])}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
-        <BackButton fallbackHref="/" label="Back to Home" inline />
+      <LegalPageHero
+        eyebrow="Legal & Commercial Governance"
+        title="Terms of Service"
+        description="Contractual terms, Section 10A electronic contract execution, intellectual property ownership, and service-level governance."
+      />
 
-        <header className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
-            <Scale className="w-4 h-4" />
-            <span>Binding Governance · Updated {LEGAL_LAST_UPDATED}</span>
+      <section className="py-14 sm:py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 text-[#334155]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
+            <span className="text-sm font-medium text-[#52677C]">
+              Effective Date: {LEGAL_LAST_UPDATED}
+            </span>
+            <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1565C0] ring-1 ring-[#BFDBFE]">
+              Binding Electronic Agreement · Indian Contract Act 1872
+            </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
-            Terms of Service
-          </h1>
-          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-            Contractual terms, electronic execution rules, intellectual property, and service governance for {COMPANY.legalName}.
+
+          <p className="text-base leading-relaxed">
+            These Terms of Service (&ldquo;Terms&rdquo;) constitute a legally binding agreement between you
+            (&ldquo;Client&rdquo;, &ldquo;User&rdquo;, or &ldquo;Organization&rdquo;) and{" "}
+            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, {COMPANY.address}), governing your access to{" "}
+            <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff portals,
+            custom engineering engagements, AI SaaS products (Health Care, Logic Voice, Voice Shield), and omnichannel
+            messaging agents.
           </p>
-        </header>
 
-        <div className="space-y-4">
-          {SECTIONS.map((s) => (
-            <section key={s.num} className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs space-y-2">
-              <h2 className="text-base font-bold text-[#121826]">
-                {s.num}. {s.title}
-              </h2>
-              <p className="text-sm text-[#334155] leading-relaxed">{s.body}</p>
-            </section>
-          ))}
-        </div>
-
-        <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs text-[#52677C]">
-            Verify executed contracts anytime via our <Link href="/verify" className="text-[#1565C0] font-semibold underline">Digital Agreement Verification Portal</Link>.
+          {/* Section 1 */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-2">
+            <h2 className="text-lg font-bold text-[#121826]">
+              1. Electronic Contract Execution (Section 10A, IT Act 2000)
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              Pursuant to Section 10A of the Information Technology Act, 2000 and the Indian Contract Act, 1872,
+              electronic proposals, commercial quotations, Statements of Work (SOW), Technical Specifications, Change
+              Requests, and Delivery Acceptances executed through our authenticated portal are legally valid and
+              enforceable. Each executed agreement records the signatory&apos;s verified identity, UTC timestamp, IP
+              metadata, and canonical <strong>SHA-256 tamper digest</strong> verifiable at{" "}
+              <Link href="/verify" className="text-[#1565C0] font-semibold underline">/verify</Link>.
+            </p>
           </div>
-          <Link href="/contact" className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800">
-            Contact Legal &amp; Compliance
-          </Link>
+
+          {/* Section 2 */}
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold tracking-tight text-[#121826]">
+              2. Scope of Engineering, SaaS &amp; Omnichannel AI Services
+            </h2>
+            <ul className="list-disc space-y-1.5 pl-5 text-xs sm:text-sm leading-relaxed">
+              <li>
+                <strong>Custom Software &amp; Web Platforms:</strong> Full-stack Next.js, React, PostgreSQL, and cloud
+                deployments scoped by milestone within the 13-stage engagement workspace.
+              </li>
+              <li>
+                <strong>Omnichannel AI Agents:</strong> Automated AI customer operations, lead qualification, and
+                workflow bots across WhatsApp, Instagram, Facebook Messenger, Discord, and Telegram.
+              </li>
+              <li>
+                <strong>Flagship Platforms:</strong> Health Care hospital management OS, Logic Voice conversational
+                telephony, and Voice Shield real-time anti-deepfake audio firewall.
+              </li>
+            </ul>
+          </div>
+
+          {/* Section 3 */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8 space-y-4">
+            <h2 className="text-lg font-bold text-[#121826]">3. Dual-Track Intellectual Property Ownership</h2>
+            <div className="grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
+              <div className="rounded-2xl border border-[#DFE7EF] bg-white p-4">
+                <strong className="block text-[#121826] text-sm mb-1">Client Custom Deliverables</strong>
+                Upon full settlement of applicable milestone invoices, full source-code copyright and deployment rights
+                for custom client-commissioned deliverables transfer cleanly to the Client. Clients retain 100%
+                ownership of their business data, knowledge bases, and prompts.
+              </div>
+              <div className="rounded-2xl border border-[#DFE7EF] bg-white p-4">
+                <strong className="block text-[#121826] text-sm mb-1">LIT Pre-Existing Frameworks</strong>
+                LIT retains exclusive intellectual property in its reusable engineering accelerators, proprietary SaaS
+                engines (Health Care, Logic Voice, Voice Shield), internal deployment tooling, and visual marks.
+              </div>
+            </div>
+          </div>
+
+          {/* Section 4 */}
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold tracking-tight text-[#121826]">
+              4. Commercial Milestones, Invoicing &amp; Maintenance Plans
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              Project fees, GST applicability, and milestone schedules are governed by the executed Quotation or SOW.
+              Payments settled via official UPI (<span className="font-mono">{COMPANY.beneficiary.upiId}</span>) or bank
+              transfer are reconciled automatically and generate immutable GST-compliant PDF receipts. Ongoing
+              maintenance, uptime SLAs, and feature retainers are governed by the active{" "}
+              <Link href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance Plan</Link>{" "}
+              and{" "}
+              <Link href="/refund-policy" className="text-[#1565C0] font-semibold underline">Refund Policy</Link>.
+            </p>
+          </div>
+
+          {/* Section 5 */}
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold tracking-tight text-[#121826]">
+              5. AI Output Boundaries &amp; Client Verification Duty
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              Generative AI assistants, voice bots, and RAG pipelines are engineered with deterministic safety gates
+              and grounding controls. However, probabilistic AI outputs are assistive tools; Clients remain solely
+              responsible for final clinical, legal, financial, or regulatory review prior to acting on automated
+              recommendations.
+            </p>
+          </div>
+
+          {/* Section 6: Anti-Scraping */}
+          <div className="rounded-3xl border border-rose-200 bg-rose-50/50 p-6 sm:p-8 space-y-2">
+            <h2 className="text-lg font-bold text-rose-950">
+              6. Strict Anti-Scraping, Reverse Engineering &amp; Abuse Prohibition
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed text-rose-900">
+              Automated scraping, credential stuffing, unauthorized API stress testing, reverse engineering of proprietary
+              Voice Shield biometric models, or bypassing rate limits on any LIT portal is strictly prohibited under
+              Sections 43 and 66 of the Information Technology Act, 2000 and our{" "}
+              <Link href="/acceptable-use" className="underline font-semibold">Acceptable Use Policy</Link>.
+            </p>
+          </div>
+
+          {/* Section 7 */}
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold tracking-tight text-[#121826]">
+              7. Limitation of Liability &amp; Governing Jurisdiction
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              To the maximum extent permitted by law, LIT&apos;s aggregate cumulative liability under any engagement is
+              capped at the total fees actually paid by the Client to LIT during the preceding 6 months for the relevant
+              deliverable. These Terms are governed by the laws of the Republic of India, with exclusive jurisdiction
+              vested in the courts of <strong>Coimbatore, Tamil Nadu</strong>.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#52677C]">
+              Verify executed agreements anytime via our{" "}
+              <Link href="/verify" className="text-[#1565C0] font-semibold underline">
+                Digital Agreement Verification Portal
+              </Link>.
+            </div>
+            <Link
+              href="/contact"
+              className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition-colors"
+            >
+              Contact Legal &amp; Compliance
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </PageShell>
   );
 }

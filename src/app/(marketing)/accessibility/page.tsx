@@ -1,36 +1,18 @@
 import React from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
-import { BackButton } from "@/components/navigation/back-button";
+import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
-import { Eye } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Accessibility Statement | Logic Intelligence Technologies",
   description:
-    "WCAG 2.2 Level AA commitment, keyboard navigation, and inclusive design standards at Logic Intelligence Technologies.",
+    "Our WCAG 2.1 Level AA commitment across public web platforms, portals, digital agreement workspaces, and healthcare interfaces.",
   alternates: { canonical: "/accessibility" },
 };
-
-const ITEMS = [
-  {
-    num: "01",
-    title: "WCAG 2.2 Level AA Conformance Goal",
-    body: "All public pages, client portals, digital agreements, and monochrome financial PDFs are engineered for high color contrast, semantic HTML landmarks, and screen-reader compatibility.",
-  },
-  {
-    num: "02",
-    title: "Keyboard & Focus Accessibility",
-    body: "Interactive menus, forms, dialogs, and navigation controls support full keyboard operation with visible focus indicators and minimum 44px touch targets on mobile.",
-  },
-  {
-    num: "03",
-    title: "Accessibility Feedback",
-    body: `If you encounter any accessibility barrier, contact ${COMPANY.supportEmail} or ${COMPANY.phone} and our engineering team will prioritize remediation.`,
-  },
-];
 
 export default function AccessibilityPage() {
   return (
@@ -38,33 +20,84 @@ export default function AccessibilityPage() {
       <JsonLd
         data={breadcrumb([
           { name: "Home", path: "/" },
-          { name: "Accessibility", path: "/accessibility" },
+          { name: "Accessibility Statement", path: "/accessibility" },
         ])}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-20 space-y-8">
-        <BackButton fallbackHref="/" label="Back to Home" inline />
-        <header className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E7F3FF] border border-[#1565C0]/20 text-[#1565C0] text-xs font-bold uppercase tracking-wider">
-            <Eye className="w-4 h-4" />
-            <span>WCAG 2.2 AA · Updated {LEGAL_LAST_UPDATED}</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[#121826] tracking-tight">
-            Accessibility Statement
-          </h1>
-          <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-            Our commitment to inclusive, high-contrast, keyboard-accessible engineering across {COMPANY.legalName}.
-          </p>
-        </header>
+      <LegalPageHero
+        eyebrow="Inclusive Engineering Standards"
+        title="Accessibility Statement"
+        description="Committed to WCAG 2.1 Level AA usability, keyboard navigation, and high-contrast clarity across every LIT portal."
+      />
 
-        <div className="space-y-4">
-          {ITEMS.map((c) => (
-            <section key={c.num} className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-xs space-y-2">
-              <h2 className="text-base font-bold text-[#121826]">{c.num}. {c.title}</h2>
-              <p className="text-sm text-[#334155] leading-relaxed">{c.body}</p>
-            </section>
-          ))}
+      <section className="py-14 sm:py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 text-[#334155]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
+            <span className="text-sm font-medium text-[#52677C]">
+              Last Reviewed: {LEGAL_LAST_UPDATED}
+            </span>
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
+              WCAG 2.1 AA Target
+            </span>
+          </div>
+
+          <p className="text-base leading-relaxed">
+            <strong>{COMPANY.legalName}</strong> designs and builds software so every visitor, clinician, enterprise
+            stakeholder, and administrator — including individuals using screen readers, keyboard-only navigation, or
+            assistive technologies — can access our platforms reliably.
+          </p>
+
+          <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-[#121826]">1. Technical Accessibility Measures</h2>
+            <ul className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">High-Contrast Typography</strong>
+                Pure `#FFFFFF` and `#F8FAFC` surfaces paired with `#121826` and `#334155` text meeting WCAG AA contrast
+                ratios across buttons, tables, and forms.
+              </li>
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Keyboard &amp; Focus Management</strong>
+                Logical tab order, visible focus outlines, accessible modal focus traps (including our PDF Preview and
+                Digital Agreement workspaces), and Escape-key dismissal.
+              </li>
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Semantic Landmarks &amp; ARIA</strong>
+                Proper heading hierarchy (`h1`–`h3`), descriptive link labels, explicit form field label bindings, and
+                screen-reader status announcements.
+              </li>
+              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
+                <strong className="block text-[#121826] text-sm mb-1">Reduced Motion Respect</strong>
+                Animations honor `prefers-reduced-motion` browser settings to prevent vestibular discomfort.
+              </li>
+            </ul>
+          </div>
+
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-2">
+            <h2 className="text-lg font-bold text-[#121826]">2. Feedback &amp; Assistive Support</h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              If you encounter any accessibility barrier or need a contract, invoice, or specification in an alternative
+              accessible format, please contact{" "}
+              <a href={`mailto:${COMPANY.supportEmail}`} className="text-[#1565C0] font-semibold underline">
+                {COMPANY.supportEmail}
+              </a>{" "}
+              or call <strong>{COMPANY.phone}</strong>. We remediate confirmed accessibility issues on a priority SLA.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-xs text-[#52677C]">
+              See also:{" "}
+              <Link href="/privacy" className="text-[#1565C0] font-semibold underline">Privacy Policy</Link> ·{" "}
+              <Link href="/terms" className="text-[#1565C0] font-semibold underline">Terms of Service</Link>
+            </div>
+            <Link
+              href="/support"
+              className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition-colors"
+            >
+              Report Accessibility Issue
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
     </PageShell>
   );
 }
