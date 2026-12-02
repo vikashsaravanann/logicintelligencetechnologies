@@ -22,6 +22,23 @@ export function breadcrumb(items: Array<{ name: string; path: string }>) {
   };
 }
 
+export function itemListNode(
+  name: string,
+  items: Array<{ name: string; path: string }>
+) {
+  return {
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      url: item.path.startsWith("http") ? item.path : `${SITE}${item.path}`,
+    })),
+  };
+}
+
 export function organizationNode() {
   return {
     "@type": ["Organization", "Corporation", "LocalBusiness"],

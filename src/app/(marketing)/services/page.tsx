@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
+import { breadcrumb, itemListNode } from "@/lib/seo/schema";
 import { servicesData, getServiceVisual } from "@/data/servicesData";
 import {
   LucideIcon,
@@ -103,10 +103,16 @@ export default function ServicesPage() {
   return (
     <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
       <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Services", path: "/services" },
-        ])}
+        data={[
+          breadcrumb([
+            { name: "Home", path: "/" },
+            { name: "Services", path: "/services" },
+          ]),
+          itemListNode(
+            "Logic Intelligence Technologies Engineering Services",
+            servicesData.map((s) => ({ name: s.title, path: `/services/${s.slug}` }))
+          ),
+        ]}
       />
       <BackToHome href="/" label="Back to Home" />
 
@@ -115,7 +121,7 @@ export default function ServicesPage() {
         <div className="max-w-4xl mx-auto text-center flex flex-col items-center gap-4">
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            18 Production Engineering Disciplines
+            20 Production Engineering Disciplines
           </span>
 
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] leading-[1.08] tracking-tight">

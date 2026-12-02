@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
+import { SITE, breadcrumb, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
   title: "Company Facts | Logic Intelligence Technologies",
@@ -33,11 +33,29 @@ export default function CompanyFactsPage() {
   return (
     <div className="min-h-screen bg-white text-[var(--lit-ink)] pt-28 pb-20 px-4 sm:px-6 lg:px-8 selection:bg-[#E7F3FF] selection:text-[#1565C0]">
       <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Company", path: "/about" },
-          { name: "Company Facts", path: "/company/facts" },
-        ])}
+        data={[
+          organizationNode(),
+          founderNode(),
+          breadcrumb([
+            { name: "Home", path: "/" },
+            { name: "Company", path: "/about" },
+            { name: "Company Facts", path: "/company/facts" },
+          ]),
+          faqPage(`${SITE}/company/facts`, [
+            {
+              q: "What is Logic Intelligence Technologies?",
+              a: "Logic Intelligence Technologies is an AI software engineering company in Coimbatore, Tamil Nadu, India (MSME Udyam UDYAM-TN-03-0345274), building full-stack websites, custom SaaS, CRM automation, omnichannel AI agents (WhatsApp, Instagram, Telegram, Facebook, Discord), E-Commerce, School Management software, and Quotation/Invoice generation systems.",
+            },
+            {
+              q: "Who founded Logic Intelligence Technologies?",
+              a: "Logic Intelligence Technologies was founded by Vikash Saravanan, who serves as Founder and Chief Executive Officer (CEO).",
+            },
+            {
+              q: "What are the official social media profiles of Logic Intelligence Technologies?",
+              a: "Official profiles: LinkedIn (https://www.linkedin.com/company/logic-intelligence-technologies/), Instagram (https://www.instagram.com/logicintelligencetechnologies/), X (https://x.com/logicintelltech), YouTube (https://www.youtube.com/@logicintelligencetechnologies), Threads (https://www.threads.com/@logicintelligencetechnologies/), and GitHub (https://github.com/vikashsaravanann).",
+            },
+          ]),
+        ]}
       />
       <div className="max-w-5xl mx-auto space-y-12">
         <BackToHome />

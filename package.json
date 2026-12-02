@@ -22,6 +22,7 @@
     "verify:environment": "node scripts/verify-environment.mjs",
     "verify:links": "node scripts/verify-links.mjs",
     "verify:pdfs": "node scripts/verify-pdfs.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "smoke:test": "node scripts/smoke-test.mjs",
     "audit:visuals": "node scripts/audit-visuals.mjs",
     "eval:rag": "node scripts/eval-rag-golden.mjs",
