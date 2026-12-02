@@ -238,7 +238,7 @@ export default function FounderPage() {
             <div className="lg:col-span-6 order-1 lg:order-2">
               <div className="relative aspect-[4/5] max-h-[580px] w-full mx-auto rounded-3xl overflow-hidden border border-[#DFE7EF] bg-[#F7F9FC] shadow-xl group">
                 <Image
-                  src="/images/founder/founder-about-main.jpg"
+                  src="/images/founder/founder-hero-portrait.jpg"
                   alt={`${FOUNDER.name} — Founder of ${FOUNDER.company}`}
                   fill
                   priority

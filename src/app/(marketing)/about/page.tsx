@@ -157,7 +157,7 @@ export default function AboutPage() {
             <div className="flex min-w-0 w-full flex-col items-center gap-5 lg:items-stretch">
               <div className="w-full max-w-[340px] aspect-[3/4] rounded-2xl overflow-hidden border border-[#DFE7EF] bg-white shadow-md relative group">
                 <img
-                  src="/images/founder/founder-about-card.jpg"
+                  src="/images/founder/founder-hero-portrait.jpg"
                   alt={`${COMPANY.founder.name} — ${COMPANY.founder.title}`}
                   className="w-full h-full min-h-[360px] object-cover object-bottom block transition-transform duration-500 group-hover:scale-102"
                 />
