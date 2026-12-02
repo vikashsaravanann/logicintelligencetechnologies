@@ -282,42 +282,41 @@ export default function InvestorsPage() {
           </div>
 
           {/* Inspect Production Platforms Grid */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-[var(--lit-navy,#0B2545)] text-white shadow-lg relative overflow-hidden mb-16">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[#45D9D2]/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 text-center max-w-2xl mx-auto space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#45D9D2]">
+          <div className="p-6 sm:p-8 rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] text-[#121826] shadow-sm mb-16">
+            <div className="text-center max-w-2xl mx-auto space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1565C0]">
                 <Sparkles className="w-4 h-4" />
                 <span>Verified Working Prototypes</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-poppins font-bold text-white">
+              <h3 className="text-xl sm:text-2xl font-poppins font-bold text-[#121826]">
                 Inspect Production Architecture In Action
               </h3>
-              <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                 We believe in proof over pitch decks. Review our live platforms, test latency benchmarks, or connect with our Coimbatore engineering desk.
               </p>
 
               <div className="pt-2 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/healthcare"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#45D9D2] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider hover:bg-[#45D9D2]/90 transition-all shadow-md"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#121826] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#1E293B] transition-all shadow-sm"
                 >
                   <span>Health Care</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/products/logic-voice"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs uppercase tracking-wider transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#121826] font-semibold text-xs uppercase tracking-wider transition-all"
                 >
                   <span>Logic Voice OS</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#1565C0]" />
                 </Link>
                 <a
                   href={`https://wa.me/${COMPANY.whatsappNumber}?text=${encodeURIComponent("Hi LIT — I read the investor operating briefing.")}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs uppercase tracking-wider transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#121826] font-semibold text-xs uppercase tracking-wider transition-all"
                 >
-                  <Phone className="w-4 h-4 text-[#45D9D2]" />
+                  <Phone className="w-4 h-4 text-[#1565C0]" />
                   <span>WhatsApp Desk</span>
                 </a>
               </div>

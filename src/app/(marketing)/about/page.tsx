@@ -326,35 +326,33 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Conversion Banner (Canonical Navy Canvas) */}
+      {/* Conversion Banner (CSC Circle + LIT Light Editorial Card) */}
       <section className="py-16 px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 md:p-16 border border-[#0B2545] bg-[var(--lit-navy)] text-white shadow-xl text-center">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(31,169,162,0.18),transparent_55%)] pointer-events-none" />
-
-          <span className="relative inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#45D9D2] bg-[#45D9D2]/10 border border-[#45D9D2]/25 mb-4">
+        <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 md:p-16 border border-[#CBD5E1] bg-[#F8FAFC] text-[#121826] shadow-sm text-center">
+          <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#1565C0] bg-[#EFF6FF] border border-[#BFDBFE] mb-4">
             Zero-Risk Evaluation
           </span>
 
-          <h2 className="relative text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-4 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-[#121826] mb-4 tracking-tight">
             Ready to Engineer Your Platform?
           </h2>
 
-          <p className="relative text-slate-300 mb-8 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-            Request a free prototype demonstration and review a tangible direction for your platform before financial commitment.
+          <p className="text-[#475569] mb-8 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+            Request a scoped architecture walkthrough and review a tangible direction for your platform before financial commitment.
           </p>
 
-          <div className="relative flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/book-consultation"
-              className="lit-btn lit-btn-primary lit-btn-lg w-full sm:w-auto justify-center"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#121826] hover:bg-[#1E293B] text-white font-semibold text-sm transition-colors shadow-sm w-full sm:w-auto"
             >
-              Book Consultation <ArrowRight className="w-4 h-4 ml-1.5" />
+              Book Consultation <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
             <a
               href={`tel:${COMPANY.phone}`}
-              className="lit-btn bg-white/10 hover:bg-white/20 text-white border border-white/20 lit-btn-lg w-full sm:w-auto justify-center"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#121826] border border-[#CBD5E1] font-semibold text-sm transition-colors w-full sm:w-auto"
             >
-              <Phone className="w-4 h-4 mr-2" /> {COMPANY.phone}
+              <Phone className="w-4 h-4 text-[#1565C0]" /> {COMPANY.phone}
             </a>
           </div>
         </div>

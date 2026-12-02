@@ -173,10 +173,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Home", path: "/" },
     { name: "Architecture & Systems Design", path: "/architecture" },
   ],
-  "/roi-calculator": [
-    { name: "Home", path: "/" },
-    { name: "ROI Calculator", path: "/roi-calculator" },
-  ],
   "/docs/api": [
     { name: "Home", path: "/" },
     { name: "Documentation", path: "/docs/api" },
@@ -185,35 +181,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   "/support": [
     { name: "Home", path: "/" },
     { name: "Support Center", path: "/support" },
-  ],
-  "/support/new": [
-    { name: "Home", path: "/" },
-    { name: "Support Center", path: "/support" },
-    { name: "Open Support Ticket", path: "/support/new" },
-  ],
-  "/help-center": [
-    { name: "Home", path: "/" },
-    { name: "Support & SLA", path: "/help-center" },
-  ],
-  "/knowledge-base": [
-    { name: "Home", path: "/" },
-    { name: "Knowledge Base", path: "/knowledge-base" },
-  ],
-  "/status": [
-    { name: "Home", path: "/" },
-    { name: "System Status & Infrastructure", path: "/status" },
-  ],
-  "/ai-ethics": [
-    { name: "Home", path: "/" },
-    { name: "AI Ethics & Governance", path: "/ai-ethics" },
-  ],
-  "/ai-assistant": [
-    { name: "Home", path: "/" },
-    { name: "Enterprise AI Assistant", path: "/ai-assistant" },
-  ],
-  "/ai-discovery": [
-    { name: "Home", path: "/" },
-    { name: "AI Discovery & Roadmapping", path: "/ai-discovery" },
   ],
   "/expertise": [
     { name: "Home", path: "/" },

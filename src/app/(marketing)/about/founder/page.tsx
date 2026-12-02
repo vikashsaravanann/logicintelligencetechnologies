@@ -493,33 +493,31 @@ export default function FounderPage() {
       {/* Consultation & Project Brief CTA (Canonical Deep Navy Canvas) */}
       <section className="py-20 md:py-28 bg-[#F7F9FC]">
         <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="p-8 sm:p-14 rounded-3xl border border-[#0B2545] bg-[var(--lit-navy)] text-white shadow-xl relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(31,169,162,0.2),transparent_55%)] pointer-events-none" />
-
-            <span className="relative inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#45D9D2] bg-[#45D9D2]/10 border border-[#45D9D2]/25 mb-3">
+          <div className="p-8 sm:p-14 rounded-3xl border border-[#CBD5E1] bg-[#F8FAFC] text-[#121826] shadow-sm">
+            <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#1565C0] bg-[#EFF6FF] border border-[#BFDBFE] mb-3">
               Direct Engagement
             </span>
 
-            <h2 className="relative font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-white">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-4 text-[#121826]">
               Build Directly With Leadership
             </h2>
 
-            <p className="relative text-slate-300 mb-8 leading-relaxed max-w-xl mx-auto text-base">
+            <p className="text-[#475569] mb-8 leading-relaxed max-w-xl mx-auto text-base">
               Scoping, systems architecture, and engineering delivery from the same desk. Submit your project requirements or reserve a technical consultation.
             </p>
 
-            <div className="relative flex flex-col sm:flex-row justify-center gap-4">
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
               <Link
                 href="/contact"
-                className="lit-btn lit-btn-primary lit-btn-lg justify-center"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#121826] hover:bg-[#1E293B] text-white font-semibold text-sm transition-colors shadow-sm"
               >
-                Contact Us <ArrowRight className="w-4 h-4 ml-1.5" />
+                Contact Us <ArrowRight className="w-4 h-4 ml-1" />
               </Link>
               <Link
                 href="/book-consultation"
-                className="lit-btn bg-white/10 hover:bg-white/20 text-white border border-white/20 lit-btn-lg justify-center"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#121826] border border-[#CBD5E1] font-semibold text-sm transition-colors"
               >
-                <Calendar className="w-4 h-4 mr-2 text-[#45D9D2]" />
+                <Calendar className="w-4 h-4 text-[#1565C0]" />
                 Book Consultation
               </Link>
             </div>
