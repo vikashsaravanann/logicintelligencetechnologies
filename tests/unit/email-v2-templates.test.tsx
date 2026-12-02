@@ -350,27 +350,27 @@ describe("LIT EMAIL v3 Reference-Family Template Suite", () => {
   });
 
   for (const { name, element } of templates) {
-    it(`renders ${name} using the LIT EMAIL v3 reference-family design`, async () => {
+    it(`renders ${name} using the LIT EMAIL v4 CSC Editorial design`, async () => {
       const html = await render(element);
       const text = await render(element, { plainText: true });
 
       // 1. Structure & Token Verification
       assert.ok(
-        html.includes("#F8F6F3") || html.includes("rgb(248, 246, 243)"),
-        `${name}: HTML must contain reference-family warm canvas #F8F6F3`
+        html.includes("#F8FAFC") || html.includes("rgb(248, 250, 252)"),
+        `${name}: HTML must contain CSC Editorial canvas #F8FAFC`
       );
       assert.ok(
-        html.includes("#FFFFFF") || html.includes("#fff") || html.includes("rgb(255, 255, 255)") || html.includes("#FFFEFC") || html.includes("rgb(255, 254, 252)"),
-        `${name}: HTML must contain crisp white card background #FFFFFF or soft white #FFFEFC`
+        html.includes("#FFFFFF") || html.includes("#fff") || html.includes("rgb(255, 255, 255)"),
+        `${name}: HTML must contain crisp white card background #FFFFFF`
       );
       assert.ok(
-        html.includes("#333333") || html.includes("rgb(51, 51, 51)"),
-        `${name}: HTML must contain reference-family charcoal ink #333333`
+        html.includes("#121826") || html.includes("#334155") || html.includes("rgb(18, 24, 38)") || html.includes("rgb(51, 65, 85)"),
+        `${name}: HTML must contain editorial ink #121826 or #334155`
       );
 
       // 2. Official Logo & Brand Header
       assert.ok(
-        html.includes("https://www.logicintelligencetechnologies.in/assets/logo-icon.jpg"),
+        html.includes("https://www.logicintelligencetechnologies.in/images/logos/circular/lit-company-uploaded.png"),
         `${name}: Header must contain official centered circular logo`
       );
       assert.ok(

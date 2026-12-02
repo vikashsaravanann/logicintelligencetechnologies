@@ -9,7 +9,7 @@ import { COMPANY } from "@/config/company";
 export const EMAIL = {
   version: "LIT EMAIL v4 (CSC Editorial)",
   width: 600,
-  logoUrl: `${COMPANY.websiteUrl}/images/logos/circular/lit-company-256.png`,
+  logoUrl: `${COMPANY.websiteUrl}/images/logos/circular/lit-company-uploaded.png`,
   assetUrl: `${COMPANY.websiteUrl}/images/logos/circular`,
   siteUrl: COMPANY.websiteUrl,
   company: COMPANY.displayName,

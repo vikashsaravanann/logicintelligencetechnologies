@@ -245,8 +245,15 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedFontsAndLogo> {
     fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   }
 
-  // Strict Pure Black & White Monochrome: no colored raster logos
-  const logoImage: any = null;
+  let logoImage: any = null;
+  try {
+    const logoPath = resolveAssetPath("images/logos/circular/lit-company-uploaded.png");
+    if (logoPath) {
+      logoImage = await doc.embedPng(fs.readFileSync(logoPath));
+    }
+  } catch {
+    logoImage = null;
+  }
 
   return { fontBold, fontMedium, fontRegular, logoImage, isStandardFont };
 }
@@ -320,35 +327,38 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
         color: accentBlue,
       });
 
-      // Right logo or brand text
+      // Right logo (placed cleanly BEFORE the company name)
       if (assets.logoImage) {
         const logoSize = 36;
+        const textX = pageWidth - margin - 142;
         currentPage.drawImage(assets.logoImage, {
-          x: pageWidth - margin - logoSize,
-          y: y - 36,
+          x: textX - logoSize - 8,
+          y: y - 34,
           width: logoSize,
           height: logoSize,
         });
 
         currentPage.drawText("LOGIC INTELLIGENCE", {
-          x: pageWidth - margin - logoSize - 130,
-          y: y - 18,
+          x: textX,
+          y: y - 16,
           size: 10,
           font: assets.fontBold,
           color: navy,
         });
         currentPage.drawText("TECHNOLOGIES", {
-          x: pageWidth - margin - logoSize - 130,
-          y: y - 29,
-          size: 8,
+          x: textX,
+          y: y - 28,
+          size: 8.5,
           font: assets.fontMedium,
-          color: accentTeal,
+          color: accentBlue,
         });
       } else {
-        currentPage.drawText("LOGIC INTELLIGENCE TECHNOLOGIES", {
-          x: pageWidth - margin - 200,
+        const brandStr = "LOGIC INTELLIGENCE TECHNOLOGIES";
+        const bw = assets.fontBold.widthOfTextAtSize(brandStr, 10.5);
+        currentPage.drawText(brandStr, {
+          x: pageWidth - margin - bw,
           y: y - 20,
-          size: 11,
+          size: 10.5,
           font: assets.fontBold,
           color: navy,
         });
@@ -672,73 +682,87 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     drawHeader(false);
   }
 
-  const summaryWidth = 240;
+  const summaryWidth = 280;
   const summaryX = pageWidth - margin - summaryWidth;
+  const rightEdge = pageWidth - margin;
 
   // Subtotal
+  const subtotalStr = formatPaiseToINR(data.subtotalPaise);
+  const subtotalW = assets.fontMedium.widthOfTextAtSize(subtotalStr, 8.5);
   currentPage.drawText("Subtotal:", { x: summaryX, y: y, size: 8.5, font: assets.fontRegular, color: slate });
-  currentPage.drawText(formatPaiseToINR(data.subtotalPaise), {
-    x: pageWidth - margin - 80,
+  currentPage.drawText(subtotalStr, {
+    x: rightEdge - subtotalW,
     y: y,
     size: 8.5,
     font: assets.fontMedium,
     color: navy,
   });
-  y -= 15;
+  y -= 16;
 
-  // Discount (if any)
+  // Discount (if any) — right-aligned & bounded so label and value never overlap
   if (data.discountPaise > 0) {
-    currentPage.drawText(`Discount (${data.discountLabel || "Approved"}):`, {
+    const rawLabel = (data.discountLabel || "Approved").trim();
+    const shortLabel = rawLabel.length > 24 ? `${rawLabel.slice(0, 22)}..` : rawLabel;
+    const discValStr = `- ${formatPaiseToINR(data.discountPaise)}`;
+    const discValW = assets.fontBold.widthOfTextAtSize(discValStr, 8.5);
+
+    currentPage.drawText(`Discount (${shortLabel}):`, {
       x: summaryX,
       y: y,
       size: 8.5,
       font: assets.fontRegular,
       color: accentTeal,
     });
-    currentPage.drawText(`- ${formatPaiseToINR(data.discountPaise)}`, {
-      x: pageWidth - margin - 80,
+    currentPage.drawText(discValStr, {
+      x: rightEdge - discValW,
       y: y,
       size: 8.5,
       font: assets.fontBold,
       color: accentTeal,
     });
-    y -= 15;
+    y -= 16;
   }
 
   // Tax treatment (honest, verified)
   if (data.taxPaise > 0) {
+    const taxValStr = formatPaiseToINR(data.taxPaise);
+    const taxValW = assets.fontMedium.widthOfTextAtSize(taxValStr, 8.5);
     currentPage.drawText(data.taxLabel || "Tax (GST):", { x: summaryX, y: y, size: 8.5, font: assets.fontRegular, color: slate });
-    currentPage.drawText(formatPaiseToINR(data.taxPaise), {
-      x: pageWidth - margin - 80,
+    currentPage.drawText(taxValStr, {
+      x: rightEdge - taxValW,
       y: y,
       size: 8.5,
       font: assets.fontMedium,
       color: navy,
     });
-    y -= 15;
+    y -= 16;
   } else {
+    const taxNote = "Exempt / MSME Threshold";
+    const taxNoteW = assets.fontRegular.widthOfTextAtSize(taxNote, 8);
     currentPage.drawText("Tax Treatment:", { x: summaryX, y: y, size: 8, font: assets.fontRegular, color: muted });
-    currentPage.drawText("Exempt / MSME Threshold", {
-      x: pageWidth - margin - 120,
+    currentPage.drawText(taxNote, {
+      x: rightEdge - taxNoteW,
       y: y,
       size: 8,
       font: assets.fontRegular,
       color: muted,
     });
-    y -= 15;
+    y -= 16;
   }
 
   // Final Approved Total Box
   currentPage.drawRectangle({
     x: summaryX - 8,
     y: y - 22,
-    width: summaryWidth + 8,
+    width: summaryWidth + 12,
     height: 26,
     color: rgb(0.96, 0.96, 0.96),
     borderColor: accentBlue,
     borderWidth: 1,
   });
 
+  const totalStr = formatPaiseToINR(data.totalPayablePaise);
+  const totalW = assets.fontBold.widthOfTextAtSize(totalStr, 11);
   currentPage.drawText("TOTAL PAYABLE:", {
     x: summaryX,
     y: y - 14,
@@ -746,8 +770,8 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
     font: assets.fontBold,
     color: navy,
   });
-  currentPage.drawText(formatPaiseToINR(data.totalPayablePaise), {
-    x: pageWidth - margin - 85,
+  currentPage.drawText(totalStr, {
+    x: rightEdge - totalW,
     y: y - 14,
     size: 11,
     font: assets.fontBold,

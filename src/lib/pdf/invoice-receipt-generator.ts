@@ -306,8 +306,15 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
     fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   }
 
-  // Strict Pure Black & White Monochrome: no colored raster logos
-  const logoImage: any = null;
+  let logoImage: any = null;
+  try {
+    const logoPath = resolveAssetPath("images/logos/circular/lit-company-uploaded.png");
+    if (logoPath) {
+      logoImage = await doc.embedPng(fs.readFileSync(logoPath));
+    }
+  } catch {
+    logoImage = null;
+  }
 
   return { fontBold, fontMedium, fontRegular, logoImage, isStandardFont };
 }
