@@ -580,6 +580,16 @@ export default function ChecklistStageClient({
             </div>
 
             <div className="pt-4 border-t border-slate-100 space-y-4 text-center">
+              {errorMessage && (
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800 max-w-lg mx-auto">
+                  {errorMessage}
+                </div>
+              )}
+              {feedbackMessage && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 max-w-lg mx-auto">
+                  {feedbackMessage}
+                </div>
+              )}
               <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-1.5 text-xs font-semibold text-[#0B2545]">
                 <span className="w-2 h-2 rounded-full bg-[#1565C0]" />
                 <span>

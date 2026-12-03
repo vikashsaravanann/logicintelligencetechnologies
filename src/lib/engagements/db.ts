@@ -317,15 +317,24 @@ export async function submitStageAction(input: {
       newStatus = payload.status as StageStatus;
     } else if (action === 'admin_approve_stage' || action === 'approve_stage') {
       newStatus = (stageKey === 'initial-invoice' || stageKey === 'final-payment') ? 'verified' : 'approved';
-    }
-    if (action === 'verify_bank_credit') {
+    } else if (action === 'verify_bank_credit') {
       newStatus = 'verified';
       if (stageKey === 'initial-invoice') {
         nextStageToUnlock = 'onboarding';
       } else if (stageKey === 'final-payment') {
         nextStageToUnlock = 'handover';
       }
-    } else if (
+    } else if (action === 'save_draft' || action === 'submit_billing') {
+      newStatus = 'in_progress';
+      nextStageToUnlock = null;
+    } else {
+      // Admin/Founder testing or submitting stage form (e.g. submit_checklist, submit_discovery, etc.)
+      newStatus = 'under_review';
+      nextStageToUnlock = null;
+    }
+
+    if (
+      action !== 'verify_bank_credit' &&
       ['completed', 'approved', 'verified', 'accepted', 'signed'].includes(newStatus)
     ) {
       if (nextKey && payload.unlockNext !== false) {
