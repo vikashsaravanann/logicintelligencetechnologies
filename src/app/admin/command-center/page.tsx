@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import Link from "next/link";
 import {
@@ -49,7 +50,10 @@ export const revalidate = 0;
 
 export default async function AdminCommandCenterPage() {
   const session = await requireCapabilityPage("dashboard.view", "/admin/command-center");
-  const isSuperAdmin = session.role === "super_admin";
+  if (session.role !== "super_admin") {
+    redirect("/staff/dashboard?denied=command-center");
+  }
+  const isSuperAdmin = true;
 
   const now = new Date();
   const nowIso = now.toISOString();

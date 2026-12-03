@@ -252,7 +252,6 @@ export function RoleApplyFormClient({
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full legal name"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -265,7 +264,6 @@ export function RoleApplyFormClient({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -281,7 +279,6 @@ export function RoleApplyFormClient({
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98XXX XXXXX"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -291,7 +288,6 @@ export function RoleApplyFormClient({
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="e.g. Coimbatore, Bengaluru, Chennai"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -325,11 +321,6 @@ export function RoleApplyFormClient({
                   type="text"
                   value={compensationExpectation}
                   onChange={(e) => setCompensationExpectation(e.target.value)}
-                  placeholder={
-                    role.tier === "c_suite"
-                      ? "e.g. Retainer + Equity / Revenue Share"
-                      : "e.g. Current 8 LPA / Expected 12 LPA"
-                  }
                   className={INPUT_CLASS}
                 />
               </div>
@@ -345,7 +336,6 @@ export function RoleApplyFormClient({
                 type="url"
                 value={portfolio}
                 onChange={(e) => setPortfolio(e.target.value)}
-                placeholder="https://linkedin.com/in/... or https://github.com/..."
                 className={INPUT_CLASS}
               />
             </div>
@@ -361,7 +351,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra1}
                     onChange={(e) => setTierExtra1(e.target.value)}
-                    placeholder="Largest team, revenue/P&L scope, or multi-product organization you led..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -373,7 +362,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra2}
                     onChange={(e) => setTierExtra2(e.target.value)}
-                    placeholder="How you enforce data privacy, IP protection, and audit readiness..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -390,7 +378,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra1}
                     onChange={(e) => setTierExtra1(e.target.value)}
-                    placeholder="Describe a vertical or delivery practice you built from scratch..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -402,7 +389,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra2}
                     onChange={(e) => setTierExtra2(e.target.value)}
-                    placeholder="How you balance client pricing pressure with realistic engineering SLAs..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -419,7 +405,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra1}
                     onChange={(e) => setTierExtra1(e.target.value)}
-                    placeholder="How you prevent schedule slippage and retain high-performing specialists..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -431,7 +416,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra2}
                     onChange={(e) => setTierExtra2(e.target.value)}
-                    placeholder="Describe a high-stakes client escalation you resolved cleanly..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -448,7 +432,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra1}
                     onChange={(e) => setTierExtra1(e.target.value)}
-                    placeholder="e.g. Next.js (5/5), TypeScript (5/5), Python FastAPI (4/5), Supabase/PostgreSQL (4/5)..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -460,7 +443,6 @@ export function RoleApplyFormClient({
                     rows={3}
                     value={tierExtra2}
                     onChange={(e) => setTierExtra2(e.target.value)}
-                    placeholder="How you manage scope changes mid-sprint while keeping tests and CI green..."
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>
@@ -480,7 +462,6 @@ export function RoleApplyFormClient({
                   onChange={(e) =>
                     setAnswers((prev) => ({ ...prev, [q.key]: e.target.value }))
                   }
-                  placeholder={q.placeholder}
                   className={`${INPUT_CLASS} resize-y`}
                 />
               </div>
