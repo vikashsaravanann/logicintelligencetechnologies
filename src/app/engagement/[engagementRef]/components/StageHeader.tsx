@@ -18,18 +18,18 @@ export default function StageHeader({ engagementRef, stageKey, status, isSuperAd
   const nextKey = currentIndex < ORDERED_STAGE_KEYS.length - 1 ? ORDERED_STAGE_KEYS[currentIndex + 1] : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-xs space-y-4">
+    <div className="bg-white rounded-3xl border border-[#DFE7EF] p-5 sm:p-7 shadow-2xs ring-1 ring-[#DFE7EF] space-y-4">
       {/* Top Nav: Breadcrumb & Stage Switchers */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs border-b border-slate-100 pb-3.5">
         <div className="flex items-center gap-2 text-slate-500">
-          <Link href={`/engagement/${engagementRef}`} className="text-[#1565C0] hover:underline font-semibold flex items-center gap-1">
+          <Link href={`/engagement/${engagementRef}`} className="text-[#1565C0] hover:underline font-semibold flex items-center gap-1.5 min-h-[36px]">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
             </svg>
-            Visit All Stages
+            All 13 Stages
           </Link>
           <span>/</span>
-          <span className="font-medium text-slate-700">Stage {currentDef.ordinal} of 13</span>
+          <span className="font-semibold text-[#0B2545]">Stage {currentDef.ordinal} of 13</span>
         </div>
 
         {/* Prev / Next controls */}
@@ -37,26 +37,26 @@ export default function StageHeader({ engagementRef, stageKey, status, isSuperAd
           {prevKey ? (
             <Link
               href={`/engagement/${engagementRef}/${prevKey}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-2xl border border-[#DFE7EF] text-[#334155] hover:bg-[#F8FAFC] transition-colors min-h-[38px]"
             >
-              ← Prev ({String(CANONICAL_13_STAGES[prevKey].ordinal).padStart(2, '0')})
+              &larr; Prev ({String(CANONICAL_13_STAGES[prevKey].ordinal).padStart(2, '0')})
             </Link>
           ) : (
-            <span className="px-2.5 py-1 rounded-lg border border-slate-100 text-slate-300 cursor-not-allowed">
-              ← First Stage
+            <span className="px-3 py-2 rounded-2xl border border-slate-100 text-slate-300 cursor-not-allowed min-h-[38px] inline-flex items-center">
+              &larr; First Stage
             </span>
           )}
 
           {nextKey ? (
             <Link
               href={`/engagement/${engagementRef}/${nextKey}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#1565C0] text-[#1565C0] hover:bg-[#E7F3FF] font-semibold transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-2xl border border-[#1565C0] text-[#1565C0] hover:bg-[#EFF6FF] font-semibold transition-colors min-h-[38px]"
             >
-              Next ({String(CANONICAL_13_STAGES[nextKey].ordinal).padStart(2, '0')}) →
+              Next ({String(CANONICAL_13_STAGES[nextKey].ordinal).padStart(2, '0')}) &rarr;
             </Link>
           ) : (
-            <span className="px-2.5 py-1 rounded-lg border border-slate-100 text-slate-300 cursor-not-allowed">
-              Final Stage →
+            <span className="px-3 py-2 rounded-2xl border border-slate-100 text-slate-300 cursor-not-allowed min-h-[38px] inline-flex items-center">
+              Final Stage &rarr;
             </span>
           )}
         </div>

@@ -149,16 +149,16 @@ export default function DeliveryAcceptanceStageClient({
     <div className="space-y-6">
       {/* Official Master PDF Card */}
       <StageDocumentCard
-        documentRef="LIT-05-Delivery-Acceptance-Report.pdf"
+        documentRef="LIT-05-Delivery-Acceptance-Report"
         title="LIT-05 Delivery Acceptance Report & Verification Master"
         description="Official 6-page project delivery report documenting QA test execution, deployment telemetry, security audits, delivered component statuses, and bilateral sign-off."
-        documentMasterPath="/assets/docs/masters/LIT-05-Delivery-Acceptance-Report.pdf"
+        documentMasterPath="/assets/docs/masters/LIT-05 Digital Delivery Acceptance"
         version="Official LIT Digital Specification"
         status="active"
       />
 
       {/* Chapter 01: Executive Summary */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-4">
         <div className="border-b border-[#DFE7EF] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -203,7 +203,7 @@ export default function DeliveryAcceptanceStageClient({
       </div>
 
       {/* Chapter 03: Delivered Components Table */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] overflow-hidden shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 overflow-hidden shadow-xs">
         <div className="px-6 py-4 bg-slate-50/60 border-b border-[#DFE7EF]">
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
             Chapter 03 · Scoped Deliverables Verification
@@ -242,7 +242,7 @@ export default function DeliveryAcceptanceStageClient({
       </div>
 
       {/* Chapters 06, 07, 08: QA & Performance Benchmarks */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-4">
         <div>
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
             Chapters 06, 07 & 08 · Quality, Security & Latency Metrics
@@ -322,7 +322,7 @@ export default function DeliveryAcceptanceStageClient({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSignAcceptance} className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6">
+        <form onSubmit={handleSignAcceptance} className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6">
           <div className="border-b border-[#DFE7EF] pb-3">
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
               Chapter 14 & 15 · Formal Delivery Decision & Sign-Off

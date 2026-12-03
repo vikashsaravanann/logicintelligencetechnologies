@@ -286,7 +286,7 @@ export default function ProposalStageClient({
   return (
     <div className="space-y-8">
       {/* Document Control Header */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 pb-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -359,7 +359,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 01: Executive Summary & Vision */}
-      <div id="chapter-01" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-01" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 01</span>
@@ -399,7 +399,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 02: Client Challenge & Operational Needs */}
-      <div id="chapter-02" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-02" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 02</span>
@@ -439,7 +439,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 03 & 04: Solution & Architecture */}
-      <div id="chapter-03" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-03" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 03 &amp; 04</span>
@@ -514,7 +514,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 05: Features & Capabilities */}
-      <div id="chapter-05" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-05" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 05</span>
@@ -575,7 +575,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 06: Agreed Deliverables */}
-      <div id="chapter-06" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-06" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 06</span>
@@ -618,7 +618,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 07: Enterprise Tech Stack */}
-      <div id="chapter-07" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-07" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 07</span>
@@ -691,7 +691,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 08 & 09: Implementation Plan & Timeline */}
-      <div id="chapter-08" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-08" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 08 &amp; 09</span>
@@ -718,7 +718,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 10: Commercial Quotation */}
-      <div id="chapter-10" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-10" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 10</span>
@@ -817,7 +817,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 11: Payment Milestones */}
-      <div id="chapter-11" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-11" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 11</span>
@@ -875,7 +875,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 12 & 13: Assumptions & Optional Add-ons */}
-      <div id="chapter-12" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-12" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 12 &amp; 13</span>
@@ -930,7 +930,7 @@ export default function ProposalStageClient({
       </div>
 
       {/* Chapter 14: Next Steps & Acceptance Gate */}
-      <div id="chapter-14" className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
+      <div id="chapter-14" className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6 scroll-mt-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <span className="text-xs font-mono font-bold text-[#1565C0]">CHAPTER 14</span>

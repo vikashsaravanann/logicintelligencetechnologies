@@ -172,7 +172,7 @@ export default function HandoverStageClient({
   return (
     <div className="space-y-6">
       {/* Title & Overview Card */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-4">
         <div className="border-b border-[#DFE7EF] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -215,7 +215,7 @@ export default function HandoverStageClient({
       )}
 
       {/* 10 Handover Asset Categories */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] overflow-hidden shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 overflow-hidden shadow-xs">
         <div className="px-6 py-4 bg-slate-50/60 border-b border-[#DFE7EF] flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-[#0B2545]">
@@ -304,7 +304,7 @@ export default function HandoverStageClient({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleConfirmHandover} className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6">
+        <form onSubmit={handleConfirmHandover} className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6">
           <div className="border-b border-[#DFE7EF] pb-3">
             <h3 className="text-base font-bold text-[#0B2545]">
               Custody Acceptance Assent & Signatory Declaration

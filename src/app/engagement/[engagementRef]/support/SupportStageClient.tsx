@@ -855,10 +855,10 @@ export default function SupportStageClient({
     <div className="space-y-6">
       {/* Official Master PDF Card */}
       <StageDocumentCard
-        documentRef={document?.master_id ? `${document.master_id}-Maintenance-Support-Agreement.pdf` : 'LIT-07-Maintenance-Support-Agreement.pdf'}
+        documentRef={document?.master_id ? `${document.master_id}-Maintenance-Support-Agreement.pdf` : 'LIT-07 Digital Maintenance Agreement'}
         title={document?.document_title || 'LIT-07 Maintenance & Support Agreement Master'}
         description="Official post-launch service level agreement establishing guaranteed response times, bug remediation protocols, and quarterly security audits."
-        documentMasterPath={document?.file_url || '/assets/docs/masters/LIT-07-Maintenance-Support-Agreement.pdf'}
+        documentMasterPath={document?.file_url || '/assets/docs/masters/LIT-07 Digital Maintenance Agreement'}
         version={document?.version_label || 'v2.1 (Active Support Standard)'}
         status="active"
       />
@@ -990,7 +990,7 @@ export default function SupportStageClient({
       {activeTab === 'new-ticket' && (
         <div className="space-y-6">
           {/* SLA Overview Bar */}
-          <div className="bg-white rounded-2xl border border-[#DFE7EF] p-5 shadow-xs">
+          <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-5 shadow-xs">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B2545]">
                 Guaranteed Response Matrix by Severity
@@ -1074,7 +1074,7 @@ export default function SupportStageClient({
           )}
 
           {/* Form Card */}
-          <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs">
+          <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs">
             <form onSubmit={handleTicketSubmit} className="space-y-5 text-xs">
               <div className="border-b border-[#DFE7EF] pb-4">
                 <h3 className="text-base font-bold text-[#0B2545]">
@@ -1294,7 +1294,7 @@ export default function SupportStageClient({
 
       {/* Tab 2: Incident Tickets List */}
       {activeTab === 'tickets' && (
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-[#DFE7EF] pb-3">
             <div>
               <h3 className="text-base font-bold text-[#0B2545]">
@@ -1381,7 +1381,7 @@ export default function SupportStageClient({
 
       {/* Tab 3: LIT-07 Agreement 20 Sections */}
       {activeTab === 'agreement' && (
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-xs space-y-4">
           <div className="border-b border-[#DFE7EF] pb-3">
             <h3 className="text-base font-bold text-[#0B2545]">
               LIT-07 Maintenance & Support Agreement — Complete 20 Sections

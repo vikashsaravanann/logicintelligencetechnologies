@@ -219,7 +219,7 @@ export default function ChecklistStageClient({
       </div>
 
       {/* Scope Selection Summary Banner */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-[#0B2545]">Interactive Scope Selection</h2>
           <p className="text-xs text-[#52677C] mt-0.5">
@@ -447,7 +447,7 @@ export default function ChecklistStageClient({
       </div>
 
       {/* 5-Item Scoping FAQ Accordion */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
         <div>
           <h3 className="text-base font-bold text-[#0B2545]">Frequently Asked Questions</h3>
           <p className="text-xs text-[#52677C]">
@@ -477,7 +477,7 @@ export default function ChecklistStageClient({
       </div>
 
       {/* Submission Form */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs">
         {['approved', 'verified', 'completed', 'accepted'].includes(currentStatus) ? (
           <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-6 text-xs text-[#065F46] space-y-4">
             <div className="flex items-start justify-between gap-4">

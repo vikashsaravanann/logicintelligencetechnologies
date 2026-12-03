@@ -13,7 +13,7 @@ export default function LockedStageCard({ engagementRef, stageKey }: LockedStage
   const prereqDef = prereqKey ? CANONICAL_13_STAGES[prereqKey] : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#DFE7EF] p-8 sm:p-12 shadow-xs text-center max-w-3xl mx-auto space-y-6 animate-fadeIn">
+    <div className="bg-white rounded-3xl border border-[#DFE7EF] p-6 sm:p-10 shadow-2xs ring-1 ring-[#DFE7EF] text-center max-w-3xl mx-auto space-y-6 animate-fadeIn">
       {/* Lock Icon */}
       <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto shadow-2xs">
         <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -321,7 +321,7 @@ export default function SowStageClient({
   return (
     <div className="space-y-8">
       {/* Document Control Header */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 pb-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -381,7 +381,7 @@ export default function SowStageClient({
       </div>
 
       {/* 23 Chapters Accordion Viewer */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 className="text-lg font-bold text-[#0B2545]">
@@ -458,7 +458,7 @@ export default function SowStageClient({
       )}
 
       {/* Chapter 23: Digital Execution & Signatures Block */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-6">
         <div className="border-b border-slate-100 pb-4">
           <span className="font-mono text-xs font-bold text-[#1565C0]">CHAPTER 23</span>
           <h2 className="text-lg font-bold text-[#0B2545] mt-0.5">

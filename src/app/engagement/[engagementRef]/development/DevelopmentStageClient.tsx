@@ -220,10 +220,10 @@ export default function DevelopmentStageClient({
     <div className="space-y-6">
       {/* Official Master PDF Card */}
       <StageDocumentCard
-        documentRef="LIT-06-Change-Request.pdf"
+        documentRef="LIT-06-Change-Request"
         title="LIT-06 Change Request & Additional Work Order Master"
         description="Official 4-page governance document covering bilateral scope amendments, technical impact evaluations, schedule adjustments, and commercial terms."
-        documentMasterPath="/assets/docs/masters/LIT-06-Change-Request.pdf"
+        documentMasterPath="/assets/docs/masters/LIT-06 Digital Change Request"
         version="Official LIT Digital Specification"
         status="active"
       />
@@ -285,7 +285,7 @@ export default function DevelopmentStageClient({
       )}
 
       {/* Tabs Switcher: Sprint Roadmap vs Change Requests */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] overflow-hidden shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 overflow-hidden shadow-xs">
         <div className="border-b border-[#DFE7EF] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/60">
           <div>
             <h3 className="text-base font-bold text-[#0B2545]">

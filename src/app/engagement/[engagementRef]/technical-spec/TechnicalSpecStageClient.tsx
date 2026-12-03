@@ -193,10 +193,10 @@ export default function TechnicalSpecStageClient({
     <div className="space-y-6">
       {/* Official Master PDF Card */}
       <StageDocumentCard
-        documentRef="LIT-04-Technical-Specification.pdf"
+        documentRef="LIT-04-Technical-Specification"
         title="LIT-04 Technical Specification Blueprint"
         description="Comprehensive 10-page engineering specification detailing system topology, RESTful APIs, PostgreSQL data models, security parameters, and deployment gates."
-        documentMasterPath="/assets/docs/masters/LIT-04-Technical-Specification.pdf"
+        documentMasterPath="/assets/docs/masters/LIT-04 Digital Technical Specification"
         version="v3.1 (Approved Engineering Baseline)"
         status="active"
       />
@@ -208,7 +208,7 @@ export default function TechnicalSpecStageClient({
       )}
 
       {/* Usability Split: Business Review vs Engineering Appendix */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] overflow-hidden shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 overflow-hidden shadow-xs">
         <div className="border-b border-[#DFE7EF] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/60">
           <div>
             <h3 className="text-base font-bold text-[#0B2545]">

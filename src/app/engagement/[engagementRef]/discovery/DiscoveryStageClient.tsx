@@ -303,7 +303,7 @@ export default function DiscoveryStageClient({
       {/* 10 Canonical Discovery Sections */}
       <div className="space-y-6">
         {/* Section 1: Organization & Decision Makers */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               01
@@ -382,7 +382,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 2: Project Vision */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               02
@@ -441,7 +441,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 3: Existing Digital Systems (Credential-Free) */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               03
@@ -499,7 +499,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 4: Requested Capabilities Matrix */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               04
@@ -534,7 +534,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 5: Users & Permissions */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               05
@@ -576,7 +576,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 6: Data & Integrations */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               06
@@ -615,7 +615,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 7: Design Direction */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               07
@@ -645,7 +645,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 8: Constraints & Deadlines */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               08
@@ -684,7 +684,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 9: Technical Consultation Scheduler */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               09
@@ -726,7 +726,7 @@ export default function DiscoveryStageClient({
         </div>
 
         {/* Section 10: Final Review & Submission */}
-        <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <span className="w-6 h-6 rounded-lg bg-[#E7F3FF] text-[#1565C0] font-mono font-bold text-xs flex items-center justify-center">
               10

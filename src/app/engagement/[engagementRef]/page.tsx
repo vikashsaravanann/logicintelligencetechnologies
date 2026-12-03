@@ -33,10 +33,38 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
   const lockedCount = stages.filter((s) => s.status === 'locked').length;
   const progressPercent = Math.round((completedCount / 13) * 100);
 
+  const nextActionKey =
+    ORDERED_STAGE_KEYS.find((k) => {
+      const st = stagesByKey[k]?.status;
+      return st === 'available' || st === 'in_progress' || st === 'payment_requested';
+    }) || ORDERED_STAGE_KEYS[0];
+  const nextActionDef = CANONICAL_13_STAGES[nextActionKey];
+
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-6 sm:space-y-8 animate-fadeIn">
+      {/* Verdict-First Action Banner */}
+      <div className="rounded-3xl border border-[#BFDBFE] bg-[#EFF6FF] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1565C0]">
+            <span className="w-2 h-2 rounded-full bg-[#1565C0] animate-pulse" />
+            Current Status &amp; Next Action
+          </span>
+          <p className="text-sm sm:text-base font-bold text-[#0B2545]">
+            Stage {String(nextActionDef.ordinal).padStart(2, '0')}: {nextActionDef.title}
+          </p>
+          <p className="text-xs text-[#475569]">{nextActionDef.description}</p>
+        </div>
+        <Link
+          href={`/engagement/${engagementRef}/${nextActionKey}`}
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-white px-5 py-3 text-xs font-semibold shadow-2xs transition-colors shrink-0 min-h-[44px]"
+        >
+          <span>Open Active Stage</span>
+          <span>&rarr;</span>
+        </Link>
+      </div>
+
       {/* Hero Welcome Card */}
-      <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-2xs">
+      <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-2xs ring-1 ring-[#DFE7EF]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 bg-[#E7F3FF] border border-[#B9DCFF] px-3 py-1 rounded-full text-xs font-semibold text-[#1565C0]">

@@ -285,10 +285,10 @@ export default function OnboardingStageClient({
     <div className="space-y-6">
       {/* Official Master PDF Card */}
       <StageDocumentCard
-        documentRef="LIT-03-Client-Onboarding-Guide.pdf"
+        documentRef="LIT-03-Client-Onboarding-Guide"
         title="LIT-03 Client Technical Onboarding & Systems Guide"
         description="Comprehensive 6-page technical intake, architecture delegation guide, least-privilege access protocols, and kickoff roadmap."
-        documentMasterPath="/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf"
+        documentMasterPath="/assets/docs/masters/LIT-03 Digital Onboarding Guide"
         version="Official LIT Digital Page"
         status="active"
       />
@@ -310,7 +310,7 @@ export default function OnboardingStageClient({
       </div>
 
       {/* Onboarding Phase Timeline */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] p-5 sm:p-6 shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-5 sm:p-6 shadow-xs">
         <h3 className="text-sm font-bold text-[#0B2545] uppercase tracking-wider mb-4">
           Engagement Onboarding Lifecycle (5 Phases)
         </h3>
@@ -350,7 +350,7 @@ export default function OnboardingStageClient({
       </div>
 
       {/* LIT-03 Educational Topics Accordion */}
-      <div className="bg-white rounded-2xl border border-[#DFE7EF] overflow-hidden shadow-xs">
+      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 overflow-hidden shadow-xs">
         <div className="px-6 py-4 bg-slate-50/60 border-b border-[#DFE7EF]">
           <h3 className="text-sm font-bold text-[#0B2545]">
             LIT-03 Master Guide: 13 Core Technical Modules
@@ -456,7 +456,7 @@ export default function OnboardingStageClient({
         </div>
       ) : (
         /* Comprehensive Client Intake Form */
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#DFE7EF] p-6 sm:p-8 shadow-xs space-y-8">
+        <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-6 sm:p-8 shadow-xs space-y-8">
           {/* Section 1: Stakeholder Roster */}
           <div className="space-y-4">
             <div className="border-b border-[#DFE7EF] pb-3">
