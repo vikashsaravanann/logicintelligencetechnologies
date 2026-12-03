@@ -78,7 +78,37 @@ export default async function AdminLeadDetailPage({ params }: Props) {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center gap-3">
+        <div className="flex flex-col sm:flex-row items-center gap-3 flex-wrap">
+          {lead.source === "careers" && (() => {
+            const msg = String(lead.message || "");
+            const resumeMatch = msg.match(/^RESUME_PATH:\s*(.+)$/m);
+            const agreementMatch = msg.match(/^AGREEMENT_TYPE:\s*(.+)$/m);
+            const resumePath = resumeMatch?.[1]?.trim();
+            const agreementType = agreementMatch?.[1]?.trim() || "employment-agreement";
+            const acceptHref = `/admin/agreements/new/${encodeURIComponent(agreementType)}?name=${encodeURIComponent(String(lead.name || ""))}&email=${encodeURIComponent(String(lead.email || ""))}&phone=${encodeURIComponent(String(lead.phone || ""))}&role=${encodeURIComponent(String(lead.company || ""))}&leadId=${encodeURIComponent(String(lead.id))}`;
+            return (
+              <>
+                {resumePath && (
+                  <a
+                    href={`/api/admin/careers/resume?path=${encodeURIComponent(resumePath)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] text-[#1565C0] font-bold text-xs uppercase tracking-wider hover:bg-[#DBEAFE] transition-all w-full sm:w-auto"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>Download Resume PDF</span>
+                  </a>
+                )}
+                <Link
+                  href={acceptHref}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1565C0] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#0D47A1] transition-all shadow-2xs w-full sm:w-auto"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Accept &amp; Send Agreement</span>
+                </Link>
+              </>
+            );
+          })()}
           <LeadActions email={lead.email} name={lead.name} />
 
           <Link

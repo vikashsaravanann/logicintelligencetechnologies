@@ -217,6 +217,22 @@ export default async function AdminCommandCenterPage() {
             <span>New Invoice</span>
           </Link>
           <Link
+            href="/admin/agreements"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B2545] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#1565C0] transition-all shadow-2xs"
+            title="30 Digital Agreements Studio"
+          >
+            <FileText className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
+            <span>Digital Agreements</span>
+          </Link>
+          <Link
+            href="/admin/careers"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-slate-300 transition-all shadow-2xs"
+            title="Review /jobs Applicants & Send E-Sign Agreements"
+          >
+            <Briefcase className="w-4 h-4 text-[#1565C0]" />
+            <span>Careers Applications</span>
+          </Link>
+          <Link
             href="/admin/proposals/new"
             className="px-3.5 py-2 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-slate-300 transition-all shadow-2xs"
           >

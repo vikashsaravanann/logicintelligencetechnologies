@@ -33,9 +33,11 @@ export default async function NewAgreementByTypePage({
       subtitle={def.subtitle}
       categoryLabel={def.categoryLabel}
       defaultRoleLabel={def.defaultRoleLabel}
+      backHref="/staff/agreements"
       prefill={{
         name: str("name"),
         email: str("email"),
+        phone: str("phone"),
         role: str("role"),
         org: str("org"),
         leadId: str("leadId"),

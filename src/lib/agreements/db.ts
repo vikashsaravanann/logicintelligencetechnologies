@@ -36,6 +36,7 @@ export async function createDigitalAgreement(input: {
   agreementType: string;
   recipientName: string;
   recipientEmail: string;
+  recipientPhone?: string;
   recipientOrg?: string;
   recipientRole?: string;
   effectiveDate?: string;
@@ -66,6 +67,7 @@ export async function createDigitalAgreement(input: {
     title: def.title,
     recipient_name: input.recipientName.trim(),
     recipient_email: input.recipientEmail.trim().toLowerCase(),
+    recipient_phone: (input.recipientPhone || "").trim(),
     recipient_org: (input.recipientOrg || "Individual").trim(),
     recipient_role: (input.recipientRole || def.defaultRoleLabel).trim(),
     effective_date: (input.effectiveDate || new Date().toISOString().slice(0, 10)).trim(),

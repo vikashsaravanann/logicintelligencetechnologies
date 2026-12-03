@@ -246,7 +246,7 @@ export default async function AdminLeadsPage() {
                             const agreementMatch = msg.match(/^AGREEMENT_TYPE:\s*(.+)$/m);
                             const resumePath = resumeMatch?.[1]?.trim();
                             const agreementType = agreementMatch?.[1]?.trim() || "employment-agreement";
-                            const agreementHref = `/staff/agreements/new/${encodeURIComponent(agreementType)}?name=${encodeURIComponent(String(l.name || ""))}&email=${encodeURIComponent(String(l.email || ""))}&role=${encodeURIComponent(String(l.company || ""))}&leadId=${encodeURIComponent(String(l.id))}`;
+                            const agreementHref = `/admin/agreements/new/${encodeURIComponent(agreementType)}?name=${encodeURIComponent(String(l.name || ""))}&email=${encodeURIComponent(String(l.email || ""))}&phone=${encodeURIComponent(String(l.phone || ""))}&role=${encodeURIComponent(String(l.company || ""))}&leadId=${encodeURIComponent(String(l.id))}`;
 
                             return (
                               <>

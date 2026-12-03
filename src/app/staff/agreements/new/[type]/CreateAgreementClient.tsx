@@ -11,9 +11,11 @@ interface CreateAgreementClientProps {
   subtitle: string;
   categoryLabel: string;
   defaultRoleLabel: string;
+  backHref?: string;
   prefill: {
     name?: string;
     email?: string;
+    phone?: string;
     role?: string;
     org?: string;
     leadId?: string;
@@ -27,10 +29,12 @@ export default function CreateAgreementClient({
   subtitle,
   categoryLabel,
   defaultRoleLabel,
+  backHref = "/staff/agreements",
   prefill,
 }: CreateAgreementClientProps) {
   const [recipientName, setRecipientName] = useState(prefill.name || "");
   const [recipientEmail, setRecipientEmail] = useState(prefill.email || "");
+  const [recipientPhone, setRecipientPhone] = useState(prefill.phone || "");
   const [recipientOrg, setRecipientOrg] = useState(prefill.org || "Individual");
   const [recipientRole, setRecipientRole] = useState(prefill.role || defaultRoleLabel);
   const [effectiveDate, setEffectiveDate] = useState(new Date().toISOString().slice(0, 10));
@@ -55,6 +59,7 @@ export default function CreateAgreementClient({
           agreementType,
           recipientName,
           recipientEmail,
+          recipientPhone,
           recipientOrg,
           recipientRole,
           effectiveDate,
@@ -82,7 +87,7 @@ export default function CreateAgreementClient({
     <div className="min-h-screen bg-[#F8FAFC] text-[#121826] p-6 sm:p-10">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
-          href="/staff/agreements"
+          href={backHref}
           className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1565C0] hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Agreements Studio
@@ -116,8 +121,8 @@ export default function CreateAgreementClient({
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <Link
-                  href="/staff/agreements"
-                  className="inline-flex items-center rounded-xl border border-[#DFE7EF] bg-white px-5 py-2.5 text-xs font-bold text-[#121826] hover:bg-slate-50"
+                  href={backHref}
+                  className="inline-flex items-center rounded-2xl border border-[#DFE7EF] bg-white px-5 py-2.5 text-xs font-bold text-[#121826] hover:bg-slate-50"
                 >
                   View All Agreements
                 </Link>
@@ -141,7 +146,6 @@ export default function CreateAgreementClient({
                     required
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
-                    placeholder="Full legal name"
                     className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] focus:border-[#1565C0] focus:bg-white outline-none"
                   />
                 </div>
@@ -154,7 +158,17 @@ export default function CreateAgreementClient({
                     required
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
-                    placeholder="name@company.com"
+                    className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] focus:border-[#1565C0] focus:bg-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#121826] mb-1.5">
+                    Recipient Phone / WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    value={recipientPhone}
+                    onChange={(e) => setRecipientPhone(e.target.value)}
                     className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] focus:border-[#1565C0] focus:bg-white outline-none"
                   />
                 </div>
