@@ -436,11 +436,13 @@ export async function listQuotations(options?: {
       }
 
       const { data, error } = await query;
-      if (!error && data && data.length > 0) {
+      if (!error && Array.isArray(data)) {
         return data as QuotationRecord[];
       }
+      return [];
     } catch (e) {
-      console.warn("[quotations-service] Supabase query fallback to in-memory:", e);
+      console.warn("[quotations-service] Supabase listQuotations error:", e);
+      return [];
     }
   }
 
@@ -514,6 +516,7 @@ export async function getQuotationById(id: string): Promise<QuotationDetailsResp
     } catch (e) {
       console.warn("[quotations-service] Supabase lookup error:", e);
     }
+    if (!quote) return null;
   }
 
   if (!quote) {
@@ -565,6 +568,7 @@ export async function getQuotationByToken(secureToken: string): Promise<PublicQu
     } catch (e) {
       console.warn("[quotations-service] Token lookup error:", e);
     }
+    if (!quote) return null;
   }
 
   if (!quote) {
@@ -1196,11 +1200,13 @@ export async function listCoupons(): Promise<QuotationCoupon[]> {
         .from("quotation_coupons")
         .select("*")
         .order("created_at", { ascending: false });
-      if (!error && data && data.length > 0) {
+      if (!error && Array.isArray(data)) {
         return data as QuotationCoupon[];
       }
+      return [];
     } catch (e) {
-      console.warn("[quotations-service] Coupon list DB fallback:", e);
+      console.warn("[quotations-service] Coupon list DB error:", e);
+      return [];
     }
   }
   return inMemoryCoupons;
@@ -1355,9 +1361,10 @@ export async function getCouponByCode(code: string): Promise<QuotationCoupon | n
         .select("*")
         .ilike("code", norm)
         .maybeSingle();
-      if (data) return data as QuotationCoupon;
+      return (data as QuotationCoupon) || null;
     } catch (e) {
-      console.warn("[quotations-service] Coupon code lookup fallback:", e);
+      console.warn("[quotations-service] Coupon code lookup error:", e);
+      return null;
     }
   }
   return inMemoryCoupons.find((c) => c.code.toUpperCase() === norm) || null;

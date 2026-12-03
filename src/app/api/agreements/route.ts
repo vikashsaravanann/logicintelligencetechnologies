@@ -4,7 +4,7 @@ import * as React from "react";
 import { getStaffSession } from "@/lib/auth/session";
 import { createDigitalAgreement, listDigitalAgreements } from "@/lib/agreements/db";
 import { sendEmail } from "@/lib/email/send-email";
-import OperationalNoticeEmail from "../../../../emails/operational-notice-email";
+import DigitalAgreementDispatchEmail from "../../../../emails/digital-agreement-dispatch-email";
 import { COMPANY } from "@/config/company";
 
 export const runtime = "nodejs";
@@ -82,24 +82,17 @@ export async function POST(req: NextRequest) {
         subject: `Digital Agreement Ready for Signature: ${rec.title} (${rec.reference_code})`,
         category: "transactional",
         eventType: "digital-agreement-dispatch",
-        templateKey: "operational-notice-email",
+        templateKey: "digital-agreement-dispatch-email",
         idempotencyKey: `agreement:${rec.id}:dispatch`,
-        react: React.createElement(OperationalNoticeEmail, {
-          title: `${rec.title} — Ready for Review`,
-          preview: `Please review and digitally sign ${rec.reference_code} from ${COMPANY.legalName}.`,
-          text: [
-            `Hi ${rec.recipient_name},`,
-            "",
-            `${COMPANY.legalName} has prepared your digital agreement (${rec.title}, Reference: ${rec.reference_code}) for your review and electronic execution.`,
-            "",
-            `Role / Capacity: ${rec.recipient_role}`,
-            `Effective Date: ${rec.effective_date}`,
-            `Schedule: ${rec.compensation_or_fee}`,
-            "",
-            `Open and sign securely here: ${fullUrl}`,
-          ].join("\n"),
-          actionUrl: signPath,
-          actionLabel: "Review & Sign Digital Agreement",
+        react: React.createElement(DigitalAgreementDispatchEmail, {
+          recipientName: rec.recipient_name,
+          agreementTitle: rec.title,
+          referenceCode: rec.reference_code,
+          recipientRole: rec.recipient_role,
+          recipientOrg: rec.recipient_org || COMPANY.legalName,
+          effectiveDate: rec.effective_date,
+          compensationOrFee: rec.compensation_or_fee,
+          signUrl: fullUrl,
         }),
       }).catch((err) => console.error("[api/agreements] dispatch email error:", err));
     }

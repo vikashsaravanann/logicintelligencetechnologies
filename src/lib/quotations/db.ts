@@ -375,8 +375,10 @@ export async function getQuotationById(id: string): Promise<QuotationRecord | nu
       if (!error && data) {
         return mapDbRowToQuotation(data);
       }
+      return null;
     } catch (err) {
       console.error("[quotations-db] getQuotationById error:", err);
+      return null;
     }
   }
 
@@ -398,8 +400,10 @@ export async function getQuotationByToken(token: string): Promise<QuotationRecor
       if (!error && data) {
         return mapDbRowToQuotation(data);
       }
+      return null;
     } catch (err) {
       console.error("[quotations-db] getQuotationByToken error:", err);
+      return null;
     }
   }
 
@@ -428,11 +432,13 @@ export async function getQuotationLineItems(
       }
 
       const { data, error } = await query;
-      if (!error && data && data.length > 0) {
+      if (!error && Array.isArray(data)) {
         return data.map(mapDbRowToLineItem);
       }
+      return [];
     } catch (err) {
       console.error("[quotations-db] getQuotationLineItems error:", err);
+      return [];
     }
   }
 

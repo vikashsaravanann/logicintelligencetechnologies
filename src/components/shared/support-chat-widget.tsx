@@ -96,8 +96,21 @@ export default function SupportChatWidget() {
 
   useEffect(() => {
     if (open && textareaRef.current) {
-      setTimeout(() => textareaRef.current?.focus(), 150);
+      setTimeout(() => textareaRef.current?.focus({ preventScroll: true }), 150);
     }
+  }, [open]);
+
+  // Lock background page scroll while LOGIC AI chat drawer is open
+  useEffect(() => {
+    if (!open || typeof document === "undefined") return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+    };
   }, [open]);
 
   const handleCopy = (text: string, index: number) => {
@@ -227,16 +240,30 @@ export default function SupportChatWidget() {
         )}
       </motion.button>
 
-      {/* Chat Window */}
+      {/* Chat Window & Scroll-Locked Backdrop */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.94 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-18 sm:bottom-24 right-4 sm:right-6 z-[60] w-[min(94vw,430px)] h-[min(78dvh,640px)] rounded-3xl border border-cyan-500/25 bg-[#070F1E]/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),0_0_35px_rgba(14,165,233,0.18)] flex flex-col overflow-hidden font-sans"
-          >
+          <>
+            <motion.div
+              key="chat-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setOpen(false)}
+              aria-hidden="true"
+              className="fixed inset-0 z-[55] bg-slate-950/25 backdrop-blur-[1px] overscroll-none"
+            />
+            <motion.div
+              key="chat-panel"
+              initial={{ opacity: 0, y: 24, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 24, scale: 0.94 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onWheel={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className="fixed bottom-18 sm:bottom-24 right-4 sm:right-6 z-[60] w-[min(94vw,430px)] h-[min(78dvh,640px)] rounded-3xl border border-cyan-500/25 bg-[#070F1E]/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),0_0_35px_rgba(14,165,233,0.18)] flex flex-col overflow-hidden overscroll-contain font-sans"
+            >
             {/* Professional Executive Header */}
             <div className="relative px-3.5 sm:px-4 py-3 bg-gradient-to-r from-[#08162E] via-[#0B1F42] to-[#0A1835] border-b border-cyan-500/20 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -557,17 +584,18 @@ export default function SupportChatWidget() {
                   </Link>
                   <span className="text-zinc-500">·</span>
                   <Link
-                    href="/book-consultation"
+                    href="/contact"
                     onClick={() => setOpen(false)}
                     className="hover:text-cyan-200 transition-colors text-cyan-300 font-semibold flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
-                    <span>Book Consultation</span>
+                    <span>Project Intake</span>
                   </Link>
                 </div>
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

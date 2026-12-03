@@ -99,6 +99,7 @@ export async function POST(req: Request) {
     let name = "";
     let email = "";
     let phone = "";
+    let city = "";
     let seat = "";
     let message = "";
     let attachments:
@@ -184,6 +185,7 @@ export async function POST(req: Request) {
       name = sanitizePersonName(rawName);
       email = rawEmail;
       phone = sanitizePersonName(rawPhone, 40);
+      city = sanitizePersonName(rawCity, 80);
       seat = sanitizePersonName(rawSeat, 120);
 
       const answerLines = Object.entries(parsedAnswers).map(
@@ -221,6 +223,7 @@ export async function POST(req: Request) {
       name = sanitizePersonName(d.name);
       email = d.email.trim().toLowerCase();
       phone = sanitizePersonName(d.phone, 40);
+      city = sanitizePersonName(d.city, 80);
       seat = sanitizePersonName(d.seat, 120);
 
       let resumePath: string | null = null;
@@ -279,12 +282,13 @@ export async function POST(req: Request) {
     }
 
     const idemBase = stored.id;
+    const applicationRef = `LIT-APP-${String(stored.id).slice(0, 8).toUpperCase()}`;
 
     await sendEmail({
       to: getLeadNotificationRecipients(),
       from: "noReply",
       replyTo: email,
-      subject: `Leadership application: ${seat} — ${name}`,
+      subject: `Careers application: ${seat} — ${name}`,
       category: "transactional",
       eventType: "career-internal",
       templateKey: "new-lead-notification-email",
@@ -297,14 +301,16 @@ export async function POST(req: Request) {
         service: `Jobs — ${seat}`,
         requirements: message,
         submissionDate: new Date().toISOString(),
+        secondaryActionUrl: "https://www.logicintelligencetechnologies.in/admin/careers",
+        secondaryActionLabel: "Open Careers Applications",
       }),
       attachments,
-    });
+    }).catch((err) => console.warn("[jobs/apply] internal notification skipped:", err));
 
     await sendEmail({
       to: email,
       from: "noReply",
-      subject: "We received your application — Logic Intelligence Technologies",
+      subject: `Application received: ${seat} — Logic Intelligence Technologies`,
       category: "transactional",
       eventType: "career-confirmation",
       templateKey: "job-application-email",
@@ -312,8 +318,10 @@ export async function POST(req: Request) {
       react: React.createElement(JobApplicationEmail, {
         fullName: name,
         seat,
+        applicationRef,
+        city: city || undefined,
       }),
-    });
+    }).catch((err) => console.warn("[jobs/apply] applicant confirmation skipped:", err));
 
     return NextResponse.json({
       ok: true,

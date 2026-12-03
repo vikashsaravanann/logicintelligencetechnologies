@@ -23,6 +23,8 @@ interface NewLeadNotificationEmailProps {
   submissionDate?: string;
   Budget?: string;
   budget?: string;
+  secondaryActionUrl?: string;
+  secondaryActionLabel?: string;
 }
 
 export const NewLeadNotificationEmail = ({
@@ -35,24 +37,36 @@ export const NewLeadNotificationEmail = ({
   submissionDate,
   Budget,
   budget,
+  secondaryActionUrl,
+  secondaryActionLabel,
 }: NewLeadNotificationEmailProps) => {
+  const isCareers = Boolean(service?.startsWith("Jobs —") || secondaryActionUrl?.includes("/admin/careers"));
   const adminDashboardUrl = `${EMAIL.siteUrl}/admin/command-center`;
-  const leadsUrl = `${EMAIL.siteUrl}/admin/leads`;
+  const resolvedSecondaryUrl =
+    secondaryActionUrl || (isCareers ? `${EMAIL.siteUrl}/admin/careers` : `${EMAIL.siteUrl}/admin/leads`);
+  const resolvedSecondaryLabel =
+    secondaryActionLabel || (isCareers ? "Open Careers Applications" : "Open Leads");
 
   return (
     <EmailLayout
       design="notification"
-      preview={`New lead: ${fullName || "unknown"}${service ? ` — ${service}` : ""}`}
+      preview={`${isCareers ? "New Careers Application" : "New lead"}: ${fullName || "unknown"}${service ? ` — ${service}` : ""}`}
     >
-      <EmailHeader />
+      <EmailHeader subBrand={isCareers ? "Careers & Talent Intake" : undefined} />
       <EmailContent>
-        <EmailTitle>New website enquiry</EmailTitle>
-        <EmailBody>A new lead was submitted on the website.</EmailBody>
+        <EmailTitle>
+          {isCareers ? "New Careers Application" : "New website enquiry"}
+        </EmailTitle>
+        <EmailBody>
+          {isCareers
+            ? "A candidate submitted an application via the Careers portal."
+            : "A new lead was submitted on the website."}
+        </EmailBody>
         <Section style={softBoxStyle}>
           <InfoRow label="Name" value={fullName} />
           <InfoRow label="Email" value={email} />
           {phone ? <InfoRow label="Phone" value={phone} /> : null}
-          {companyName ? <InfoRow label="Company" value={companyName} /> : null}
+          {companyName ? <InfoRow label={isCareers ? "Applied Role" : "Company"} value={companyName} /> : null}
           {service ? <InfoRow label="Service" value={service} /> : null}
           {submissionDate ? (
             <InfoRow label="Submitted" value={submissionDate} />
@@ -65,8 +79,8 @@ export const NewLeadNotificationEmail = ({
           ) : null}
         </Section>
         <EmailButton href={adminDashboardUrl}>Open Admin Dashboard</EmailButton>
-        <EmailButton href={leadsUrl} variant="secondary">
-          Open Leads
+        <EmailButton href={resolvedSecondaryUrl} variant="secondary">
+          {resolvedSecondaryLabel}
         </EmailButton>
         <EmailMuted>
           Reply-To is set to the customer email when available.

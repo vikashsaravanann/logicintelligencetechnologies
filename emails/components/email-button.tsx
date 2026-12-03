@@ -97,6 +97,7 @@ const fallbackText = {
 const fallbackLink = {
   color: EMAIL.colors.link,
   wordBreak: "break-all" as const,
+  overflowWrap: "anywhere" as const,
   textDecoration: "underline",
 };
 

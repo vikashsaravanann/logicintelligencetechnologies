@@ -6,7 +6,8 @@ import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
 import { computeAgreementSha256Hex } from "@/lib/agreements/tamper-hash";
 import { sendEmail } from "@/lib/email/send-email";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
-import OperationalNoticeEmail from "@/emails/operational-notice-email";
+import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email";
+import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-email";
 import { COMPANY } from "@/config/company";
 import { clientIp } from "@/lib/ai/rate-limit";
 import { autoProvisionStaffWorkspaceForAgreement } from "@/lib/workspaces/role-provisioning";
@@ -94,6 +95,10 @@ export async function POST(
     // Auto-provision Staff Workspace for internal/executive/staff/contractor agreements
     const provisionResult = await autoProvisionStaffWorkspaceForAgreement(rec);
 
+    const siteBase = COMPANY.websiteUrl.replace(/\/$/, "");
+    const signedViewUrl = `${siteBase}${signPath}`;
+    const adminAgreementsUrl = `${siteBase}/admin/agreements`;
+
     // Notify Founder / Admin immediately
     await sendEmail({
       to: getLeadNotificationRecipients(),
@@ -102,26 +107,22 @@ export async function POST(
       subject: `SIGNED: ${rec.title} — ${rec.signed_name} (${rec.reference_code})`,
       category: "transactional",
       eventType: "digital-agreement-signed-internal",
-      templateKey: "operational-notice-email",
+      templateKey: "digital-agreement-signed-email",
       idempotencyKey: `agreement:${rec.id}:signed:internal`,
-      react: React.createElement(OperationalNoticeEmail, {
-        title: `Digital Agreement Executed — ${rec.reference_code}`,
-        preview: `${rec.signed_name} has digitally signed ${rec.title}.`,
-        text: [
-          `${rec.signed_name} (${rec.recipient_email}) has digitally signed ${rec.title}.`,
-          "",
-          `Reference: ${rec.reference_code}`,
-          `Role / Org: ${rec.signed_role} — ${rec.signed_org}`,
-          `Signed At (UTC): ${rec.signed_at_utc}`,
-          `SHA-256 Digest: ${rec.sha256_hash}`,
-          provisionResult.provisioned
-            ? `Staff Workspace Provisioned: YES (${provisionResult.department} · ${provisionResult.systemRole})`
-            : `Staff Workspace Status: ${provisionResult.skippedReason || "N/A"}`,
-          "",
-          "You can review the signed agreement and manage workspace permissions directly.",
-        ].join("\n"),
-        actionUrl: "/staff/agreements",
-        actionLabel: "View in Agreements Studio",
+      react: React.createElement(DigitalAgreementSignedEmail, {
+        mode: "internal",
+        agreementTitle: rec.title,
+        referenceCode: rec.reference_code,
+        signedName: rec.signed_name || rec.recipient_name,
+        signedRole: rec.signed_role || rec.recipient_role,
+        signedOrg: rec.signed_org || rec.recipient_org || COMPANY.legalName,
+        recipientEmail: rec.recipient_email,
+        signedAtUtc: rec.signed_at_utc || signedAtUtc,
+        sha256Hash: rec.sha256_hash || sha256Hash,
+        workspaceStatus: provisionResult.provisioned
+          ? `Provisioned (${provisionResult.department} · ${provisionResult.systemRole})`
+          : provisionResult.skippedReason || "Not applicable",
+        actionUrl: adminAgreementsUrl,
       }),
     }).catch((err) => console.error("[api/agreements/sign] internal email error:", err));
 
@@ -133,23 +134,18 @@ export async function POST(
       subject: `Confirmation: Signed ${rec.title} (${rec.reference_code})`,
       category: "transactional",
       eventType: "digital-agreement-signed-confirmation",
-      templateKey: "operational-notice-email",
+      templateKey: "digital-agreement-signed-email",
       idempotencyKey: `agreement:${rec.id}:signed:external`,
-      react: React.createElement(OperationalNoticeEmail, {
-        title: `Execution Confirmed — ${rec.reference_code}`,
-        preview: `Your electronic signature on ${rec.title} has been sealed with SHA-256.`,
-        text: [
-          `Hi ${rec.signed_name},`,
-          "",
-          `Your electronic signature on ${rec.title} (${rec.reference_code}) with ${COMPANY.legalName} is confirmed and sealed.`,
-          "",
-          `Signed At (UTC): ${rec.signed_at_utc}`,
-          `SHA-256 Verification Hash: ${rec.sha256_hash}`,
-          "",
-          "You can revisit or print your executed copy anytime using the button below.",
-        ].join("\n"),
-        actionUrl: signPath,
-        actionLabel: "View Executed Agreement",
+      react: React.createElement(DigitalAgreementSignedEmail, {
+        mode: "signer",
+        agreementTitle: rec.title,
+        referenceCode: rec.reference_code,
+        signedName: rec.signed_name || rec.recipient_name,
+        signedRole: rec.signed_role || rec.recipient_role,
+        signedOrg: rec.signed_org || rec.recipient_org || COMPANY.legalName,
+        signedAtUtc: rec.signed_at_utc || signedAtUtc,
+        sha256Hash: rec.sha256_hash || sha256Hash,
+        actionUrl: signedViewUrl,
       }),
     }).catch((err) => console.error("[api/agreements/sign] external email error:", err));
 
@@ -162,25 +158,18 @@ export async function POST(
         subject: `Your Staff Workspace is Ready — ${COMPANY.displayName}`,
         category: "transactional",
         eventType: "staff-workspace-auto-provisioned",
-        templateKey: "operational-notice-email",
+        templateKey: "staff-workspace-invitation",
         idempotencyKey: `agreement:${rec.id}:staff-workspace-ready`,
-        react: React.createElement(OperationalNoticeEmail, {
-          title: "Welcome to Your Staff Workspace",
-          preview: `Your ${provisionResult.department} workspace is active for ${rec.recipient_email}.`,
-          text: [
-            `Hi ${rec.signed_name},`,
-            "",
-            `Following your executed ${rec.title}, your private Staff Workspace at ${COMPANY.legalName} has been automatically provisioned.`,
-            "",
-            `Login Email: ${rec.recipient_email}`,
-            `Assigned Role: ${rec.signed_role || rec.recipient_role}`,
-            `Department: ${provisionResult.department}`,
-            `Access Level: ${provisionResult.systemRole}`,
-            "",
-            "Use the button below to set your password / sign in with your email address and access /staff/dashboard.",
-          ].join("\n"),
-          actionUrl: provisionResult.loginSetupLink || "/login?next=/staff/dashboard",
-          actionLabel: "Access Staff Workspace",
+        react: React.createElement(StaffWorkspaceInvitationEmail, {
+          recipientName: rec.signed_name || rec.recipient_name,
+          recipientEmail: rec.recipient_email,
+          jobTitle: rec.signed_role || rec.recipient_role,
+          department: provisionResult.department || "Operations & Engineering",
+          systemRole: provisionResult.systemRole || "developer",
+          workspaceUrl: `${siteBase}/login?next=/staff/dashboard`,
+          verificationUrl:
+            provisionResult.loginSetupLink || `${siteBase}/login?next=/staff/dashboard`,
+          workspaceUuid: provisionResult.workspaceId || rec.id,
         }),
       }).catch((err) => console.error("[api/agreements/sign] staff welcome email error:", err));
     }

@@ -1,7 +1,6 @@
 import * as React from "react";
 import { OPERATIONAL_NOTICE_PREVIEWS } from "@/emails/operational-notice-previews";
 import { render } from "@react-email/components";
-import { REFERENCE_EMAIL_PREVIEWS } from "@/emails/reference-design/previews";
 
 // Template Imports
 import AdminGenericEmail from "@/emails/admin-generic-email";
@@ -42,8 +41,11 @@ import StageApprovedClientEmail from "@/emails/stage-approved-client-email";
 import StageSubmissionAdminAlertEmail from "@/emails/stage-submission-admin-alert-email";
 import StageSubmissionClientReceiptEmail from "@/emails/stage-submission-client-receipt-email";
 import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-email";
+import StaffPasswordChangedEmail from "@/emails/staff-password-changed-email";
 import ProjectInvitationEmail from "@/emails/project-invitation-email";
 import ClientRequestRoutedEmail from "@/emails/client-request-routed-email";
+import DigitalAgreementDispatchEmail from "@/emails/digital-agreement-dispatch-email";
+import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email";
 
 export interface TemplateDefinition {
   key: string;
@@ -58,16 +60,6 @@ export interface TemplateDefinition {
 
 export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
   ...Object.fromEntries(OPERATIONAL_NOTICE_PREVIEWS.map(template => [template.key, template])),
-  ...Object.fromEntries(REFERENCE_EMAIL_PREVIEWS.map((template) => [template.key, {
-    key: template.key,
-    name: template.name,
-    category: template.category,
-    description: `${template.reference}. Reference design preview with fictional example data.`,
-    defaultSender: template.category === "marketing" ? "hello@logicintelligencetechnologies.in" : "no-reply@logicintelligencetechnologies.in",
-    replyTo: "support@logicintelligencetechnologies.in",
-    subject: template.subject,
-    getElement: () => template.element,
-  }])),
   "enterprise-checklist-invitation": {
     key: "enterprise-checklist-invitation",
     name: "Enterprise Checklist Invitation",
@@ -764,6 +756,67 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
         summary="Client submitted architecture requirements for authentication flow."
         clientEmail="client@enterprise.com"
         actionUrl="https://www.logicintelligencetechnologies.in/admin/command-center"
+      />
+    ),
+  },
+  "digital-agreement-dispatch-email": {
+    key: "digital-agreement-dispatch-email",
+    name: "Digital Agreement Signature Invitation",
+    category: "commercial",
+    description: "Dispatches a SHA-256 tamper-evident digital agreement for review and e-signature.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Digital Agreement Ready for Signature: Employment Agreement (LIT-AGR-2026-0001)",
+    getElement: () => (
+      <DigitalAgreementDispatchEmail
+        recipientName="Arun Kumar"
+        agreementTitle="Full-Time Engineering Employment Agreement"
+        referenceCode="LIT-AGR-2026-0001"
+        recipientRole="Lead Full-Stack Engineer"
+        recipientOrg="Logic Intelligence Technologies"
+        effectiveDate="2026-12-15"
+        compensationOrFee="As per Compensation Schedule A"
+        signUrl="https://www.logicintelligencetechnologies.in/agreement/sample-token"
+      />
+    ),
+  },
+  "digital-agreement-signed-email": {
+    key: "digital-agreement-signed-email",
+    name: "Digital Agreement Executed & Sealed Receipt",
+    category: "commercial",
+    description: "Confirms SHA-256 electronic signature execution to signatory and founder leadership.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Confirmation: Signed Full-Time Engineering Employment Agreement (LIT-AGR-2026-0001)",
+    getElement: () => (
+      <DigitalAgreementSignedEmail
+        mode="signer"
+        agreementTitle="Full-Time Engineering Employment Agreement"
+        referenceCode="LIT-AGR-2026-0001"
+        signedName="Arun Kumar"
+        signedRole="Lead Full-Stack Engineer"
+        signedOrg="Logic Intelligence Technologies"
+        signedAtUtc="2026-12-03T07:30:00.000Z"
+        sha256Hash="a1b2c3d4e5f60708090a0b0c0d0e0f102132435465768798a9bacbdcedfe0f12"
+        actionUrl="https://www.logicintelligencetechnologies.in/agreement/sample-token"
+      />
+    ),
+  },
+  "staff-password-changed": {
+    key: "staff-password-changed",
+    name: "Staff Account Password Changed Alert",
+    category: "security",
+    description: "Security notification sent to staff members when their workspace password is changed.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Security alert: your LIT Staff account password was changed",
+    getElement: () => (
+      <StaffPasswordChangedEmail
+        recipientName="Arun Kumar"
+        recipientEmail="arun.kumar@logicintelligencetechnologies.in"
+        employeeCode="LIT-ENG-001"
+        changedAt="2026-12-03T07:30:00.000Z"
+        eventReference="SEC-2026-0001"
       />
     ),
   },

@@ -1,5 +1,10 @@
 import { redis } from './redis';
 import crypto from 'crypto';
+import {
+  canAttemptCircuit,
+  recordCircuitFailure,
+  recordCircuitSuccess,
+} from './circuit-breaker';
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -102,6 +107,11 @@ async function callProvider(
     cacheTtlSeconds?: number;
   }
 ): Promise<ProviderResult | null> {
+  if (!canAttemptCircuit(provider.id)) {
+    console.warn(`[${provider.id}] circuit open — skipping remote call`);
+    return null;
+  }
+
   const temperature = options?.temperature ?? 0.4;
   const max_tokens = Math.min(1200, Math.max(64, Math.floor(options?.max_tokens ?? 800)));
 
@@ -158,12 +168,16 @@ async function callProvider(
             }),
             signal: options?.signal ?? AbortSignal.timeout(20000),
           });
-          if (!res2.ok) continue;
+          if (!res2.ok) {
+            recordCircuitFailure(provider.id);
+            continue;
+          }
           const data2 = await res2.json();
           const msg2 = data2.choices?.[0]?.message;
           const content2 =
             msg2?.content || msg2?.reasoning_content || "";
           if (content2 || msg2?.tool_calls?.length) {
+            recordCircuitSuccess(provider.id);
             const result = {
               provider: provider.id,
               model,
@@ -177,11 +191,13 @@ async function callProvider(
           }
           continue;
         }
+        recordCircuitFailure(provider.id);
         continue;
       }
 
       if (!res.ok) {
         console.warn(`[${provider.id}] ${model} HTTP ${res.status}`);
+        recordCircuitFailure(provider.id);
         continue;
       }
 
@@ -189,6 +205,7 @@ async function callProvider(
       const msg = data.choices?.[0]?.message;
       const content = msg?.content || msg?.reasoning_content || "";
       if (content || msg?.tool_calls?.length) {
+        recordCircuitSuccess(provider.id);
         const result = {
           provider: provider.id,
           model,
@@ -201,6 +218,7 @@ async function callProvider(
         return result;
       }
     } catch (err) {
+      recordCircuitFailure(provider.id);
       if ((err as Error)?.name === "AbortError") return null;
       console.warn(`[${provider.id}] ${model} error`, err);
     }

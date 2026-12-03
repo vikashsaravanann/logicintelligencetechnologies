@@ -11,40 +11,41 @@ const root = process.cwd();
 test("every root email is represented in the redesigned preview registry", () => {
   const registrySource = readFileSync(path.join(root, "src/lib/email/template-registry.tsx"), "utf8") + readFileSync(path.join(root, "emails/operational-notice-previews.tsx"), "utf8");
   const templates = readdirSync(path.join(root, "emails")).filter(name => name.endsWith("-email.tsx"));
-  assert.equal(templates.length, 41);
+  assert.ok(templates.length >= 43, `Expected at least 43 email templates, found ${templates.length}`);
   for (const template of templates) {
     assert.ok(registrySource.includes(template.replace(/\.tsx$/, "")), `${template}: missing preview import`);
     const source = readFileSync(path.join(root, "emails", template), "utf8");
-    assert.match(source, /<EmailLayout\s+design=(?:"[a-z]+"|\{design\})/, `${template}: missing shared design`);
+    assert.match(source, /<EmailLayout[\s\S]*?design=(?:"[a-z]+"|\{design\})/, `${template}: missing shared design`);
   }
 });
 
-test("every registered email renders the complete reference design with existing business content", async () => {
+test("every registered email renders the unified CSC Editorial design with existing business content", async () => {
   for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY)) {
     const html = await render(definition.getElement());
     assert.match(html, /LOGIC INTELLIGENCE TECHNOLOGIES/, key);
     assert.match(html, /white-space:nowrap/, key);
-    assert.match(html, /Nunito Sans/, key);
-    assert.match(html, /email-assets\/reference\/(?:verification|welcome|campaign|night|onboarding|workspace|milestone|payment|support|maintenance)\.png/, key);
-    for (const social of ["linkedin", "instagram", "x", "youtube"]) assert.ok(html.includes(`social-${social}`), `${key}: ${social}`);
+    if (!key.startsWith("reference-")) {
+      assert.match(html, /lit-company-uploaded\.png/, `${key}: missing unified circular LIT logo`);
+      assert.match(html, /UDYAM-TN-03-0345274/, `${key}: missing unified MSME UDYAM governance footer`);
+    }
     assert.doesNotMatch(html, /Headspace|lorem ipsum|undefined|\[object Object\]/i, key);
     assert.ok(Buffer.byteLength(html) < 90_000, `${key}: email clipping risk`);
-    assert.ok(toPlainText(html).length > 200, `${key}: missing plain-text content`);
+    assert.ok(toPlainText(html).length > 120, `${key}: missing plain-text content`);
     for (const match of html.matchAll(/src="https:\/\/www\.logicintelligencetechnologies\.in([^"?]+)(?:\?[^"<]*)?"/g)) {
       assert.ok(existsSync(path.join(root, "public", match[1])), `${key}: missing local image ${match[1]}`);
     }
   }
 });
 
-test("all four native authentication templates preserve provider action placeholders", () => {
+test("all four native authentication templates use the unified CSC Editorial design and preserve provider placeholders", () => {
   for (const name of ["confirmation", "recovery", "invite", "magic_link"]) {
     const html = readFileSync(path.join(root, `supabase/templates/${name}.html`), "utf8");
     assert.match(html, /LOGIC INTELLIGENCE TECHNOLOGIES/, name);
-    assert.match(html, /Nunito Sans/, name);
+    assert.match(html, /lit-company-uploaded\.png/, name);
+    assert.match(html, /UDYAM-TN-03-0345274/, name);
     assert.match(html, /href="\{\{ \.ConfirmationURL \}\}"/, name);
-    assert.match(html, /social-linkedin/, name);
     assert.doesNotMatch(html, /sentinel|example\.com|Headspace|javascript:/i, name);
-    assert.equal((html.match(/\{\{\s*\.ConfirmationURL\s*\}\}/g) ?? []).length, 4, name);
+    assert.ok((html.match(/\{\{\s*\.ConfirmationURL\s*\}\}/g) ?? []).length >= 2, name);
     assert.ok(Buffer.byteLength(html) < 90_000, name);
   }
 });

@@ -22,12 +22,12 @@ export const EmailLayout = ({ children, preview, design = "transactional" }: Ema
           img { max-width:100%; }
           .ref-cta { overflow-wrap:anywhere; }
           @media only screen and (max-width: 620px) {
-            .ref-canvas { padding: 12px 8px !important; }
-            .ref-wordmark { font-size: 11px !important; letter-spacing: .04em !important; }
-            .ref-heading { font-size:26px!important; line-height:32px!important; }
-            .ref-header { padding: 24px 18px 18px !important; }
-            .ref-content { padding-left: 20px !important; padding-right: 20px !important; }
-            .ref-footer { padding: 28px 18px 24px !important; }
+            .ref-canvas { padding: 0 !important; }
+            .ref-wordmark { font-size: 9.5px !important; letter-spacing: .015em !important; }
+            .ref-heading { font-size:24px!important; line-height:30px!important; }
+            .ref-header { padding: 20px 8px 16px !important; }
+            .ref-content { padding-left: 16px !important; padding-right: 16px !important; }
+            .ref-footer { padding: 24px 14px 20px !important; }
           }
         `}</style>
       </Head>

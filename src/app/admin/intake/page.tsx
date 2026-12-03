@@ -99,16 +99,19 @@ export default async function AdminIntakePage({
 
       if (leads) {
         for (const l of leads) {
+          const isCareer = l.source === "careers";
           allItems.push({
             id: `l_${l.id}`,
-            reference: `LIT-LEAD-${l.id.substring(0, 8).toUpperCase()}`,
+            reference: isCareer
+              ? `LIT-APP-${l.id.substring(0, 8).toUpperCase()}`
+              : `LIT-LEAD-${l.id.substring(0, 8).toUpperCase()}`,
             entity: "corporate",
-            type: "Contact Lead",
+            type: isCareer ? "Careers Application" : "Contact Lead",
             customerName: l.name,
             customerEmail: l.email,
             customerPhone: l.phone,
             companyName: l.company,
-            details: `Project: ${l.project_type || "General"} · Budget: ${l.budget || "N/A"}`,
+            details: `Project / Seat: ${l.project_type || "General"} · Source: ${l.source || "website"}`,
             submittedAt: l.created_at,
             status: l.status || "new",
             notificationState: "sent",
@@ -152,18 +155,22 @@ export default async function AdminIntakePage({
       if (checklistLeads) {
         for (const c of checklistLeads) {
           const ansCount = Array.isArray(c.answers) ? c.answers.length : 0;
+          const gateCount = Array.isArray(c.checked_items) ? c.checked_items.length : null;
           allItems.push({
             id: `chk_${c.id}`,
-            reference: `LIT-CHK-${c.id.substring(0, 8).toUpperCase()}`,
+            reference: `LIT-CHK-${String(c.id).substring(0, 8).toUpperCase()}`,
             entity: "corporate",
-            type: ansCount > 0 ? "Discovery Questionnaire" : "Checklist Download",
-            customerName: c.name,
-            customerEmail: c.email,
-            customerPhone: null,
+            type: ansCount > 0 ? "Discovery Questionnaire" : "Checklist Submission",
+            customerName: c.name || c.full_name || "Checklist Prospect",
+            customerEmail: c.email || "—",
+            customerPhone: c.phone || null,
             companyName: c.company || "Direct Lead",
-            details: ansCount > 0 ? `${ansCount} discovery answers recorded · Role: ${c.role || "N/A"}` : `Checklist resource lead · Role: ${c.role || "N/A"}`,
+            details:
+              ansCount > 0
+                ? `${ansCount} discovery answers recorded · Role: ${c.role || "N/A"}`
+                : `Checked gates: ${gateCount ?? (c.score ?? "Submitted")} · Role: ${c.role || "N/A"}`,
             submittedAt: c.created_at,
-            status: "received",
+            status: c.status || "received",
             notificationState: "sent",
           });
         }
@@ -195,33 +202,7 @@ export default async function AdminIntakePage({
         }
       }
 
-      // 6. Fetch Public 50-Point Checklist Leads
-      const { data: publicChecklistLeads } = await supabaseAdmin
-        .from("checklist_leads")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(100);
-
-      if (publicChecklistLeads) {
-        for (const c of publicChecklistLeads) {
-          allItems.push({
-            id: `chk_${c.id}`,
-            reference: `LIT-CHK-${String(c.id).substring(0, 8).toUpperCase()}`,
-            entity: "corporate",
-            type: "Checklist Submission",
-            customerName: c.name || c.full_name || "Checklist Prospect",
-            customerEmail: c.email || "—",
-            customerPhone: c.phone || null,
-            companyName: c.company || "—",
-            details: `Checked gates: ${Array.isArray(c.checked_items) ? c.checked_items.length : (c.score ?? "Submitted")}`,
-            submittedAt: c.created_at,
-            status: c.status || "received",
-            notificationState: "sent",
-          });
-        }
-      }
-
-      // 7. Fetch Support Tickets
+      // 6. Fetch Support Tickets
       const { data: supportRows } = await supabaseAdmin
         .from("support_tickets")
         .select("*")
@@ -281,6 +262,7 @@ export default async function AdminIntakePage({
   allItems.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
 
   const isContact = (i: typeof allItems[0]) => i.type.includes("Contact") || i.type.includes("Lead") || i.type === "Inquiry";
+  const isCareers = (i: typeof allItems[0]) => i.type.includes("Careers");
   const isDemo = (i: typeof allItems[0]) => i.type.includes("Demo");
   const isDiscovery = (i: typeof allItems[0]) => i.type === "Discovery Questionnaire" || i.type.includes("Discovery");
   const isChecklist = (i: typeof allItems[0]) => i.type.includes("Checklist") && !i.type.includes("Discovery");
@@ -292,6 +274,7 @@ export default async function AdminIntakePage({
   const filteredByTab = allItems.filter((item) => {
     if (currentTab === "all") return true;
     if (currentTab === "contact" || currentTab === "leads") return isContact(item);
+    if (currentTab === "careers") return isCareers(item);
     if (currentTab === "demo") return isDemo(item);
     if (currentTab === "discovery") return isDiscovery(item);
     if (currentTab === "checklist") return isChecklist(item);
@@ -366,6 +349,7 @@ export default async function AdminIntakePage({
           {[
             { id: "all", label: "All Submissions", count: totalCount },
             { id: "contact", label: "Contact Form", count: allItems.filter(isContact).length },
+            { id: "careers", label: "Careers Applications", count: allItems.filter(isCareers).length },
             { id: "demo", label: "Architecture Demo", count: allItems.filter(isDemo).length },
             { id: "discovery", label: "Discovery Questionnaire", count: allItems.filter(isDiscovery).length },
             { id: "checklist", label: "Checklist Submissions", count: allItems.filter(isChecklist).length },
