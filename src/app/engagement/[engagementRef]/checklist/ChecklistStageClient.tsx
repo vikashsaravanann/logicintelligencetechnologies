@@ -507,7 +507,7 @@ export default function ChecklistStageClient({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 href={`/engagement/${engagementRef}/discovery`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#065F46] hover:bg-[#044e39] text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#065F46] hover:bg-[#044e39] text-white rounded-2xl text-xs font-bold shadow-2xs transition-colors min-h-[48px] inline-flex items-center justify-center"
               >
                 <span>Proceed to Stage 2: Technical Discovery →</span>
               </Link>
@@ -579,67 +579,37 @@ export default function ChecklistStageClient({
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <span className="text-xs text-slate-500 text-center sm:text-left">
-                Selected points will form the basis of Stage 2 Technical Discovery.
-              </span>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+            <div className="pt-4 border-t border-slate-100 space-y-4 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-1.5 text-xs font-semibold text-[#0B2545]">
+                <span className="w-2 h-2 rounded-full bg-[#1565C0]" />
+                <span>
+                  <strong className="font-mono text-[#1565C0]">{selectedItems.length}</strong> of 50 Checkpoints Selected
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto">
                 <button
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={isSavingDraft || isSubmitting}
-                  className="w-full sm:w-auto px-5 py-3 rounded-2xl border border-[#DFE7EF] bg-white hover:bg-[#F8FAFC] text-[#0B2545] text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer min-h-[48px]"
+                  className="w-full px-5 py-3 rounded-2xl border border-[#DFE7EF] bg-white hover:bg-[#F8FAFC] text-[#0B2545] text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer min-h-[48px] inline-flex items-center justify-center"
                 >
-                  {isSavingDraft ? 'Saving...' : 'Save Draft'}
+                  {isSavingDraft ? 'Saving Draft...' : 'Save Draft'}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting || isSavingDraft || selectedItems.length === 0}
-                  className="w-full sm:w-auto bg-[#0B2545] hover:bg-[#1565C0] text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors cursor-pointer"
+                  className="w-full px-5 py-3 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-white text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer min-h-[48px] inline-flex items-center justify-center gap-2"
                 >
-                  {isSubmitting ? 'Submitting Scope...' : `Submit Scope (${selectedItems.length} Points) →`}
+                  {isSubmitting ? 'Submitting Scope...' : `Submit Scope (${selectedItems.length} Points)`}
                 </button>
               </div>
+              <p className="text-[11px] text-slate-500">
+                Selected points form the baseline for Stage 2 Technical Discovery.
+              </p>
             </div>
           </form>
         )}
       </div>
-
-      {/* Sticky Bottom Floating Action Bar */}
-      {!submitted && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DFE7EF] py-3.5 px-4 sm:px-8 shadow-xl">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#1565C0] animate-pulse" />
-              <span className="text-xs font-semibold text-[#0B2545]">
-                <strong className="font-mono text-sm text-[#1565C0]">{selectedItems.length}</strong> of 50 Checkpoints Selected
-              </span>
-              <span className="hidden md:inline text-xs text-slate-400">|</span>
-              <span className="hidden md:inline text-xs text-slate-500">
-                Phase breakdown: {ENTERPRISE_CHECKLIST_PHASES.map((p) => `${selectedItems.filter((num) => ENTERPRISE_CHECKPOINTS.find((c) => c.number === num)?.phase === p.phase).length} P${p.phase}`).join(' · ')}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                disabled={isSavingDraft || isSubmitting}
-                className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                {isSavingDraft ? 'Saving Draft...' : 'Save Draft'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSubmit()}
-                disabled={isSubmitting || isSavingDraft || selectedItems.length === 0}
-                className="bg-[#0B2545] hover:bg-[#1565C0] text-white px-6 py-2 rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors cursor-pointer flex items-center gap-2"
-              >
-                {isSubmitting ? 'Submitting Scope...' : `Submit Scope (${selectedItems.length} Points) →`}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -759,7 +759,7 @@ export default function DiscoveryStageClient({
               <div className="pt-2">
                 <Link
                   href={`/engagement/${engagementRef}/proposal`}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#065F46] hover:bg-[#044e39] text-white rounded-xl text-xs font-bold shadow-xs transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#065F46] hover:bg-[#044e39] text-white rounded-2xl text-xs font-bold shadow-2xs transition-colors min-h-[48px] inline-flex items-center justify-center"
                 >
                   <span>Proceed to Stage 3: Commercial Proposal & Quotation →</span>
                 </Link>
