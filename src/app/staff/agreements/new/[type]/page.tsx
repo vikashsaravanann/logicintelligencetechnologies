@@ -14,6 +14,9 @@ export default async function NewAgreementByTypePage({
 }) {
   const session = await getStaffSession();
   if (!session) redirect("/login");
+  if (!["super_admin", "admin", "operations"].includes(session.role)) {
+    redirect("/staff/dashboard?notice=agreements-restricted");
+  }
 
   const { type } = await params;
   const def = getExtendedAgreement(type);

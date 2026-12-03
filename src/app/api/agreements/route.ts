@@ -26,6 +26,9 @@ const createSchema = z.object({
 export async function GET() {
   const session = await getStaffSession();
   if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  if (!["super_admin", "admin", "operations"].includes(session.role)) {
+    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  }
   const agreements = await listDigitalAgreements(150);
   return NextResponse.json({ ok: true, agreements });
 }
@@ -34,6 +37,9 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getStaffSession();
     if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    if (!["super_admin", "admin", "operations"].includes(session.role)) {
+      return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+    }
 
     const body = await req.json().catch(() => ({}));
     const parsed = createSchema.safeParse(body);

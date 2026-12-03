@@ -61,15 +61,27 @@ function makeDef(
     subtitle,
     defaultRoleLabel,
     legalFrameworks: LEGAL_FRAMEWORKS,
-    roleSpecificClauses: (ctx) => buildComprehensiveClauses(title, code, specificSummary, specificObligations, ipClause, ctx),
+    roleSpecificClauses: (ctx) =>
+      buildComprehensiveClauses(
+        type,
+        category,
+        title,
+        code,
+        specificSummary,
+        specificObligations,
+        ipClause,
+        ctx
+      ),
   };
 }
 
 /**
- * Generates 12 comprehensive, long-form legal sections (~10-12 A4 scrollable pages)
+ * Generates 12 comprehensive, category- and role-tailored legal sections (~10-12 A4 scrollable pages)
  * tailored dynamically to the recipient, role, compensation/fee, and custom terms.
  */
 function buildComprehensiveClauses(
+  agreementType: string,
+  category: ExtendedAgreementCategory,
   title: string,
   code: string,
   specificSummary: string,
@@ -80,6 +92,78 @@ function buildComprehensiveClauses(
   const customBlock = ctx.customTerms?.trim()
     ? ctx.customTerms.trim()
     : "No special deviations from standard schedules apply. Standard governance, delivery checkpoints, and confidentiality obligations govern this instrument.";
+
+  const governanceRowsByCategory: Record<ExtendedAgreementCategory, string[][]> = {
+    client_commercial: [
+      ["Milestone & UAT Gate", "Written UAT acceptance within 7 business days", "Portal stage sign-off"],
+      ["Commercial & GST Billing", "18% GST compliant invoice; integer paise ledger", "GSTIN & UTR verification"],
+      ["Security & DPDP Scope", "Least-privilege tenant isolation; encrypted transit", "Security audit log"],
+      ["Code & Asset Handover", "Full Git/credential handover upon final settlement", "Handover acceptance gate"],
+    ],
+    executive_leadership: [
+      ["Executive OKR Cadence", "Weekly founder sync + monthly P&L / KPI review", "Executive scorecard"],
+      ["Unit Economics & Margin", "Cloud, AI token & delivery gross margin discipline", "Ledger & cloud audit"],
+      ["Security & Compliance", "Zero-trust RBAC; DPDP Act 2023 governance", "Quarterly access review"],
+      ["Vesting / Trial Milestones", "90-day trial or 4-year vest / 1-year cliff tracking", "Board / Founder sign-off"],
+    ],
+    staff_hr: [
+      ["Sprint & Code Quality", "Clean PRs, peer code review & zero secret leaks", "Git commit & CI checks"],
+      ["Workspace & Device Security", "MFA mandatory; zero unauthorized local exports", "Staff portal audit log"],
+      ["Probation & Growth Review", "30/60/90-day milestone evaluation & feedback", "Managerial review log"],
+      ["Official Communication", "Company email, Staff Workspace & approved channels", "Written portal log"],
+    ],
+    contractor_partner: [
+      ["Deliverable Acceptance", "Task/retainer output verified against written brief", "Deliverable checklist"],
+      ["Tax & Invoicing", "Valid invoice with PAN/GSTIN & TDS deduction", "Finance reconciliation"],
+      ["Subcontracting Restriction", "Zero unauthorized subcontracting or third-party AI leaks", "Written consent audit"],
+      ["Asset & Credential Return", "Immediate repo/token revocation upon engagement end", "Offboarding checklist"],
+    ],
+  };
+
+  const commercialBulletsByCategory: Record<ExtendedAgreementCategory, string[]> = {
+    client_commercial: [
+      `Agreed Project Fee / Retainer Schedule: ${ctx.compensationOrFee}.`,
+      "All invoices are calculated in integer minor units (paise) with 18% GST applied where mandated.",
+      "Delayed milestone payments beyond 7 business days permit controlled sprint pause without penalty.",
+      "Change requests outside the approved SOW require a separate signed Change Request (LIT/06).",
+    ],
+    executive_leadership: [
+      `Executive Compensation & Equity / Revenue Track: ${ctx.compensationOrFee}.`,
+      "Equity grants (if applicable) follow standard 4-year vesting with a 1-year cliff, triggered only after satisfactory 90-day trial completion.",
+      "Statutory TDS deductions and expense reimbursements require valid supporting tax documentation.",
+      "No oral modification to equity percentages, revenue-share tiers, or severance terms is valid.",
+    ],
+    staff_hr: [
+      `Agreed Compensation Package: ${ctx.compensationOrFee}.`,
+      "Monthly salary is disbursed by the 7th business day of each following month subject to statutory TDS/PF/PT compliance.",
+      "Performance bonuses or appraisal increments are tied to documented quarterly delivery reviews.",
+      "Company-owned hardware or software licenses remain the sole property of Logic Intelligence Technologies.",
+    ],
+    contractor_partner: [
+      `Agreed Contractor / Partner Fee or Commission Schedule: ${ctx.compensationOrFee}.`,
+      "Payments are released against approved milestone/retainer invoices subject to applicable TDS (u/s 194J / 194C).",
+      "Commission partners earn payouts strictly on realized, non-refunded client collections.",
+      "Independent contractors bear their own statutory taxes, insurance, and equipment expenses unless stated in Schedule A.",
+    ],
+  };
+
+  const noticePeriodText =
+    category === "executive_leadership"
+      ? "Standard executive notice period: 60 days written notice (or 14 days during 90-day trial/LOI), ensuring complete leadership transition."
+      : category === "staff_hr"
+      ? "Standard employment notice period: 30 days written notice post-confirmation (15 days during probation), subject to complete knowledge transfer."
+      : category === "contractor_partner"
+      ? "Standard contractor/partner notice period: 15 days written notice by either party, with pro-rata settlement for accepted deliverables."
+      : "Client termination requires 14 days written cure notice for material breach, with all completed milestone work settled prior to source handover.";
+
+  const conflictClauseText =
+    agreementType === "digital-marketing-handler"
+      ? "The Handler shall not manage competing local/regional software agency ad accounts or repurpose Company ad creatives, pixel audiences, or prompt libraries for external clients."
+      : category === "executive_leadership"
+      ? "During the active term and for twelve (12) months thereafter, the Executive shall not solicit Company clients, pipeline leads, or employees, nor hold competing executive/advisory roles without prior written Board/Founder consent."
+      : category === "client_commercial"
+      ? "For twelve (12) months following completion, Client shall not directly solicit or hire Company engineers or subcontractors assigned to the engagement without written consent."
+      : "During the active term and for twelve (12) months following separation, Counterparty shall not solicit Company clients, leads, or staff, nor engage in undisclosed conflicting side-contracts.";
 
   return [
     {
@@ -115,15 +199,10 @@ function buildComprehensiveClauses(
       id: `${code}-04`,
       number: "04",
       title: "Deliverables, Quality Standards & Reporting Cadence",
-      body: `All work product must satisfy deterministic engineering, documentation, security, and brand consistency benchmarks before acceptance. Weekly written progress logs, repository commits, or campaign telemetry summaries shall be submitted through official Company portals or designated communication channels.`,
+      body: `All work product must satisfy deterministic engineering, documentation, security, and brand consistency benchmarks before acceptance. Progress logs, repository commits, or operational telemetry summaries shall be submitted through official Company portals.`,
       table: {
         headers: ["Governance Dimension", "Mandatory Standard", "Verification Method"],
-        rows: [
-          ["Brand & Copy Accuracy", "Official company naming & truthful claims only", "Pre-publish review"],
-          ["Security & Access", "Least-privilege RBAC; zero shared personal credentials", "Audit log inspection"],
-          ["Code / Asset Handover", "Clean repositories, tokens, or Drive deliverables", "Checklist sign-off"],
-          ["Communication", "Official Company email, portal, or designated WhatsApp", "Written log"],
-        ],
+        rows: governanceRowsByCategory[category],
       },
     },
     {
@@ -131,12 +210,7 @@ function buildComprehensiveClauses(
       number: "05",
       title: "Commercial Terms, Compensation & Tax Compliance",
       body: `All financial obligations, retainers, salaries, equity grants, or project fees under this Agreement are governed by the agreed schedule: ${ctx.compensationOrFee}. Payments are processed strictly against valid invoices or payroll records in compliance with applicable Indian tax and statutory regulations.`,
-      bullets: [
-        `Agreed Compensation / Fee Schedule: ${ctx.compensationOrFee}.`,
-        "All monetary figures are accounted for in integer minor units (paise/cents) to eliminate rounding discrepancies.",
-        "Statutory deductions (TDS or applicable taxes) shall be applied where mandated by Indian law.",
-        "No verbal modification to compensation, equity, or milestone pricing is valid unless countersigned digitally.",
-      ],
+      bullets: commercialBulletsByCategory[category],
     },
     {
       id: `${code}-06`,
@@ -176,7 +250,7 @@ function buildComprehensiveClauses(
       id: `${code}-09`,
       number: "09",
       title: "Non-Solicitation, Conflict of Interest & Conduct",
-      body: `During the active term and for twelve (12) months following separation or completion, the Counterparty shall not directly or indirectly solicit ${COMPANY.legalName}'s clients, active pipeline leads, or team members, nor represent third-party competing engagements using Company templates or confidential insights.`,
+      body: conflictClauseText,
       bullets: [
         "All external engagements or advisory roles that may pose a conflict of interest must be disclosed in writing.",
         "Zero tolerance for credential sharing, unauthorized impersonation, or unapproved public statements on behalf of the Company.",
@@ -188,7 +262,7 @@ function buildComprehensiveClauses(
       title: "Term, Notice Period & Termination Rights",
       body: `This Agreement commences on ${ctx.effectiveDate} and remains effective until completion of deliverables or termination in accordance with written notice provisions. Either party may terminate immediately for material breach, security violation, fraud, or breach of confidentiality/IP covenants.`,
       bullets: [
-        "Standard notice period: 30 days written notice unless superseded by Schedule A or probationary/trial terms.",
+        noticePeriodText,
         "Material breach (including data exfiltration, IP misappropriation, or missed critical milestones after cure notice) permits immediate termination for cause.",
         "Post-termination obligations regarding IP assignment, confidentiality, non-solicitation, and fee settlement survive termination.",
       ],

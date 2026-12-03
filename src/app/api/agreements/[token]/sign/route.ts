@@ -9,6 +9,7 @@ import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import OperationalNoticeEmail from "@/emails/operational-notice-email";
 import { COMPANY } from "@/config/company";
 import { clientIp } from "@/lib/ai/rate-limit";
+import { autoProvisionStaffWorkspaceForAgreement } from "@/lib/workspaces/role-provisioning";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -90,6 +91,9 @@ export async function POST(
     const rec = updated.record;
     const signPath = `/agreement/${rec.secure_token}`;
 
+    // Auto-provision Staff Workspace for internal/executive/staff/contractor agreements
+    const provisionResult = await autoProvisionStaffWorkspaceForAgreement(rec);
+
     // Notify Founder / Admin immediately
     await sendEmail({
       to: getLeadNotificationRecipients(),
@@ -110,8 +114,11 @@ export async function POST(
           `Role / Org: ${rec.signed_role} — ${rec.signed_org}`,
           `Signed At (UTC): ${rec.signed_at_utc}`,
           `SHA-256 Digest: ${rec.sha256_hash}`,
+          provisionResult.provisioned
+            ? `Staff Workspace Provisioned: YES (${provisionResult.department} · ${provisionResult.systemRole})`
+            : `Staff Workspace Status: ${provisionResult.skippedReason || "N/A"}`,
           "",
-          "You can review the signed agreement and contact the counterparty directly.",
+          "You can review the signed agreement and manage workspace permissions directly.",
         ].join("\n"),
         actionUrl: "/staff/agreements",
         actionLabel: "View in Agreements Studio",
@@ -146,7 +153,43 @@ export async function POST(
       }),
     }).catch((err) => console.error("[api/agreements/sign] external email error:", err));
 
-    return NextResponse.json({ ok: true, agreement: rec });
+    // Send Staff Workspace Welcome & Login Email when provisioned
+    if (provisionResult.provisioned) {
+      await sendEmail({
+        to: rec.recipient_email,
+        from: "noReply",
+        replyTo: COMPANY.email,
+        subject: `Your Staff Workspace is Ready — ${COMPANY.displayName}`,
+        category: "transactional",
+        eventType: "staff-workspace-auto-provisioned",
+        templateKey: "operational-notice-email",
+        idempotencyKey: `agreement:${rec.id}:staff-workspace-ready`,
+        react: React.createElement(OperationalNoticeEmail, {
+          title: "Welcome to Your Staff Workspace",
+          preview: `Your ${provisionResult.department} workspace is active for ${rec.recipient_email}.`,
+          text: [
+            `Hi ${rec.signed_name},`,
+            "",
+            `Following your executed ${rec.title}, your private Staff Workspace at ${COMPANY.legalName} has been automatically provisioned.`,
+            "",
+            `Login Email: ${rec.recipient_email}`,
+            `Assigned Role: ${rec.signed_role || rec.recipient_role}`,
+            `Department: ${provisionResult.department}`,
+            `Access Level: ${provisionResult.systemRole}`,
+            "",
+            "Use the button below to set your password / sign in with your email address and access /staff/dashboard.",
+          ].join("\n"),
+          actionUrl: provisionResult.loginSetupLink || "/login?next=/staff/dashboard",
+          actionLabel: "Access Staff Workspace",
+        }),
+      }).catch((err) => console.error("[api/agreements/sign] staff welcome email error:", err));
+    }
+
+    return NextResponse.json({
+      ok: true,
+      agreement: rec,
+      staffWorkspaceProvisioned: provisionResult.provisioned,
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to sign agreement." },

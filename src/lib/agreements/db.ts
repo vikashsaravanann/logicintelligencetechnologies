@@ -11,6 +11,7 @@ export interface DigitalAgreementRecord {
   title: string;
   recipient_name: string;
   recipient_email: string;
+  recipient_phone?: string;
   recipient_org: string;
   recipient_role: string;
   effective_date: string;
@@ -25,6 +26,7 @@ export interface DigitalAgreementRecord {
   signed_user_agent: string | null;
   sha256_hash: string | null;
   source_lead_id: string | null;
+  provisioned_staff_user_id?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;

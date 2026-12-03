@@ -33,6 +33,9 @@ const CATEGORY_ORDER: Array<{ key: ExtendedAgreementCategory; label: string; des
 export default async function StaffAgreementsStudioPage() {
   const session = await getStaffSession();
   if (!session) redirect("/login");
+  if (!["super_admin", "admin", "operations"].includes(session.role)) {
+    redirect("/staff/dashboard?notice=agreements-restricted");
+  }
 
   const agreements = await listDigitalAgreements(100);
 

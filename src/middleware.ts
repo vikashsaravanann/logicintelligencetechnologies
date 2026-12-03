@@ -80,8 +80,7 @@ export async function middleware(req: NextRequest) {
     (path.startsWith("/enterprise-checklist/") && path.length > "/enterprise-checklist/".length) ||
     (path.startsWith("/payment/") && path.length > "/payment/".length) ||
     (path.startsWith("/onboarding/") && path.length > "/onboarding/".length) ||
-    (path.startsWith("/handover/") && path.length > "/handover/".length) ||
-    (path.startsWith("/engagement/") && path.length > "/engagement/".length)
+    (path.startsWith("/handover/") && path.length > "/handover/".length)
   ) {
     return res;
   }
@@ -105,16 +104,6 @@ export async function middleware(req: NextRequest) {
     }
 
     if (isCompanyOnlyPath(path)) {
-      if (user.email && [
-        "createwithvikash@gmail.com",
-        "vikash@logicintelligencetechnologies.in",
-        "founder@logicintelligencetechnologies.in",
-        "admin@logicintelligencetechnologies.in",
-        "hello@logicintelligencetechnologies.in",
-        "platform_owner@healthcare.lit",
-      ].includes(user.email.toLowerCase())) {
-        return res;
-      }
       const { data: profile, error } = await supabase.from("profiles")
         .select("role").eq("id", user.id).maybeSingle();
       if (error || !profile || !isStaffRole(profile.role)) {
