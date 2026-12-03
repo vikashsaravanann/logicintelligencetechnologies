@@ -100,7 +100,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[220px]">
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto">
             <div className="bg-[#F7F9FC] border border-[#DFE7EF] p-4 rounded-xl text-center">
               <span className="text-[11px] font-semibold text-[#52677C] uppercase tracking-wider block mb-1">
                 Portfolio Reference

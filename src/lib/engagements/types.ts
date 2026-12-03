@@ -67,7 +67,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Audit Submission & Generate Receipt',
     prerequisiteKey: null,
     prerequisiteDesc: null,
-    documentMasterRef: 'LIT_50_Point_Enterprise_Deployment_Checklist.pdf',
+    documentMasterRef: 'LIT-00 Digital Enterprise Readiness Checklist',
     badgeText: 'Stage 01 · Scope Baseline',
   },
   discovery: {
@@ -93,7 +93,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Approve & Dispatch Quotation',
     prerequisiteKey: 'discovery',
     prerequisiteDesc: 'Requires reviewed and approved technical discovery baseline.',
-    documentMasterRef: 'LIT-02-Proposal-Commercial-Quotation.pdf',
+    documentMasterRef: 'LIT-02 Digital Commercial Proposal',
     badgeText: 'Stage 03 · Commercial Terms',
   },
   acceptance: {
@@ -119,7 +119,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Countersign & Issue Executed SOW',
     prerequisiteKey: 'acceptance',
     prerequisiteDesc: 'Requires accepted commercial proposal version.',
-    documentMasterRef: 'LIT-01-SOW-Service-Agreement.pdf',
+    documentMasterRef: 'LIT-01 Digital SOW & Service Agreement',
     badgeText: 'Stage 05 · Binding Contract',
   },
   'initial-invoice': {
@@ -145,7 +145,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Verify Technical Access & Schedule Kickoff',
     prerequisiteKey: 'initial-invoice',
     prerequisiteDesc: 'Requires verified initial payment credit and issued payment receipt.',
-    documentMasterRef: 'LIT-03-Client-Onboarding-Guide.pdf',
+    documentMasterRef: 'LIT-03 Digital Onboarding Guide',
     badgeText: 'Stage 07 · Kickoff & Access',
   },
   'technical-spec': {
@@ -158,7 +158,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Publish Engineering Specification Baseline',
     prerequisiteKey: 'onboarding',
     prerequisiteDesc: 'Requires completed client intake questionnaire.',
-    documentMasterRef: 'LIT-04-Technical-Specification.pdf',
+    documentMasterRef: 'LIT-04 Digital Technical Specification',
     badgeText: 'Stage 08 · System Design',
   },
   development: {
@@ -171,7 +171,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Deploy Staging & Update Milestone Evidence',
     prerequisiteKey: 'technical-spec',
     prerequisiteDesc: 'Requires signed-off technical specification baseline.',
-    documentMasterRef: 'LIT-06-Change-Request.pdf',
+    documentMasterRef: 'LIT-06 Digital Change Request',
     badgeText: 'Stage 09 · Engineering & QA',
   },
   'delivery-acceptance': {
@@ -184,7 +184,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Publish Delivery Report & Evidence',
     prerequisiteKey: 'development',
     prerequisiteDesc: 'Requires completion and QA pass of all engineering milestones.',
-    documentMasterRef: 'LIT-05-Delivery-Acceptance-Report.pdf',
+    documentMasterRef: 'LIT-05 Digital Delivery Acceptance',
     badgeText: 'Stage 10 · Acceptance Sign-off',
   },
   'final-payment': {
@@ -223,7 +223,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     adminActionLabel: 'Manage SLA Tickets & Monitoring Alerts',
     prerequisiteKey: 'handover',
     prerequisiteDesc: 'Requires completed handover manifest.',
-    documentMasterRef: 'LIT-07-Maintenance-Support-Agreement.pdf',
+    documentMasterRef: 'LIT-07 Digital Maintenance Agreement',
     badgeText: 'Stage 13 · Post-Launch SLA',
   },
 };

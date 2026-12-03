@@ -349,7 +349,7 @@ export default function ProposalStageClient({
                 key={tab.id}
                 type="button"
                 onClick={() => scrollToChapter(tab.id)}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-[#0B2545] hover:text-white text-slate-700 font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer text-[11px]"
+                className="px-3 py-1.5 bg-slate-100 hover:bg-[#0B2545] hover:text-white text-slate-700 font-semibold rounded-lg transition-all  cursor-pointer text-[11px]"
               >
                 {tab.label}
               </button>

@@ -120,7 +120,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
         <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
           <button
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
               filter === 'all'
                 ? 'bg-[#0B2545] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -130,7 +130,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           </button>
           <button
             onClick={() => setFilter('active')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
               filter === 'active'
                 ? 'bg-[#1565C0] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -140,7 +140,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           </button>
           <button
             onClick={() => setFilter('completed')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
               filter === 'completed'
                 ? 'bg-[#065F46] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -150,7 +150,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           </button>
           <button
             onClick={() => setFilter('locked')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
               filter === 'locked'
                 ? 'bg-slate-700 text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'

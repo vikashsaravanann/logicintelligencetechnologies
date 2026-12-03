@@ -22,6 +22,7 @@ import {
   type JobTierKey,
 } from "@/data/jobsRolesData";
 import { ALL_30_AGREEMENTS_MAP } from "@/lib/agreements/extended-catalog";
+import type { FilledRoleMember } from "@/lib/jobs/filled-roles";
 
 const HIRING_PROCESS = [
   {
@@ -69,7 +70,11 @@ const TIER_COLORS: Record<JobTierKey, { badge: string; dot: string }> = {
   },
 };
 
-export function JobsClient() {
+export function JobsClient({
+  filledRoles = {},
+}: {
+  filledRoles?: Record<string, FilledRoleMember>;
+}) {
   const [activeTier, setActiveTier] = useState<"all" | JobTierKey>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -391,14 +396,52 @@ export function JobsClient() {
                       </div>
 
                       <div className="pt-2">
-                        <Link
-                          href={`/jobs/apply/${role.id}`}
-                          className="w-full h-11 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-2xs transition-colors"
-                        >
-                          <Briefcase className="w-3.5 h-3.5" />
-                          <span>Apply for Role</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
+                        {filledRoles[role.id] ? (
+                          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                                <BadgeCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                Seat Filled / Allocated
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              {filledRoles[role.id].avatarUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={filledRoles[role.id].avatarUrl!}
+                                  alt={filledRoles[role.id].fullName}
+                                  className="w-10 h-10 rounded-full object-cover border border-emerald-300 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-10 h-10 rounded-full bg-[#0B2545] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                                  {filledRoles[role.id].fullName
+                                    .split(" ")
+                                    .map((p) => p[0])
+                                    .join("")
+                                    .slice(0, 2)
+                                    .toUpperCase()}
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-[#0B2545] truncate">
+                                  {filledRoles[role.id].fullName}
+                                </p>
+                                <p className="text-[11px] text-[#475569] truncate">
+                                  {filledRoles[role.id].jobTitle}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <Link
+                            href={`/jobs/apply/${role.id}`}
+                            className="w-full h-11 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-2xs transition-colors"
+                          >
+                            <Briefcase className="w-3.5 h-3.5" />
+                            <span>Apply for Role</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </article>

@@ -3,6 +3,7 @@ import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
 import { redis } from "@/lib/ai/redis";
 import { MODULE_CAPABILITIES, type EmploymentType, type StaffSystemRole } from "./types";
 import type { DigitalAgreementRecord } from "@/lib/agreements/db";
+import { invalidateFilledRolesCache } from "@/lib/jobs/filled-roles";
 
 export interface RoleProvisioningBlueprint {
   systemRole: StaffSystemRole;
@@ -297,6 +298,8 @@ export async function autoProvisionStaffWorkspaceForAgreement(
         console.warn("[role-provisioning] Redis cache skipped:", redisErr);
       }
     }
+
+    await invalidateFilledRolesCache();
 
     // Generate password recovery / first-time setup link
     let loginSetupLink: string | undefined;

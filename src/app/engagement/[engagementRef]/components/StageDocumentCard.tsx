@@ -123,7 +123,7 @@ export default function StageDocumentCard({
               {resolvedRef} · {template.code}
             </p>
             {sha256 && (
-              <div className="text-[11px] text-slate-400 mt-1 font-mono truncate max-w-[320px]" title={sha256}>
+              <div className="text-[11px] text-slate-400 mt-1 font-mono break-all" title={sha256}>
                 SHA-256: {sha256}
               </div>
             )}

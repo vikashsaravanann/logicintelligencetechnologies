@@ -212,10 +212,10 @@ export default function FinalPaymentStageClient({
 
       {/* Official Master PDF Card */}
       <StageDocumentCard
-        documentRef={document?.master_id ? `${document.master_id}-Invoice.pdf` : 'LIT-03-Final-Tax-Invoice.pdf'}
+        documentRef={document?.master_id ? `${document.master_id}-Invoice` : 'LIT-03-Final-Tax-Invoice'}
         title={document?.document_title || 'LIT-03 Final Settlement Tax Invoice'}
         description="Official proforma and final tax invoice with statutory MSME registration, GSTIN split, and receiving bank details."
-        documentMasterPath={document?.file_url || '/assets/docs/masters/LIT-03-Invoice.pdf'}
+        documentMasterPath={document?.file_url || '/assets/docs/masters/LIT-03-Invoice'}
         version={document?.version_label || 'v2.2 (Final Settlement)'}
         status="active"
       />

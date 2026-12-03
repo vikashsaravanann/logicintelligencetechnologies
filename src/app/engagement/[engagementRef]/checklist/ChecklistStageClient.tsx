@@ -279,7 +279,7 @@ export default function ChecklistStageClient({
           <button
             onClick={() => setSelectedPhase('all')}
             type="button"
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold  transition-colors cursor-pointer ${
               selectedPhase === 'all'
                 ? 'bg-[#0B2545] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -292,7 +292,7 @@ export default function ChecklistStageClient({
               key={p.phase}
               onClick={() => setSelectedPhase(p.phase)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold  transition-colors cursor-pointer ${
                 selectedPhase === p.phase
                   ? 'bg-[#1565C0] text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -373,7 +373,7 @@ export default function ChecklistStageClient({
                     <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
                       <span>Phase {item.phase}: {item.phase_title}</span>
                       <span>•</span>
-                      <span>PDF Page {item.pdf_page}</span>
+                      <span>Digital Section {item.pdf_page}</span>
                     </div>
                   </div>
 
@@ -579,16 +579,16 @@ export default function ChecklistStageClient({
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-              <span className="text-xs text-slate-500">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <span className="text-xs text-slate-500 text-center sm:text-left">
                 Selected points will form the basis of Stage 2 Technical Discovery.
               </span>
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={isSavingDraft || isSubmitting}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-3 rounded-2xl border border-[#DFE7EF] bg-white hover:bg-[#F8FAFC] text-[#0B2545] text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer min-h-[48px]"
                 >
                   {isSavingDraft ? 'Saving...' : 'Save Draft'}
                 </button>

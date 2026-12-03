@@ -93,7 +93,7 @@ export default async function ChecklistStagePage({ params }: ChecklistPageProps)
 
       <StageDocumentCard
         title={mainDoc?.document_title || "Official 50-Point Enterprise Deployment Checklist"}
-        filename={mainDoc?.master_id ? `${mainDoc.master_id}-Checklist.pdf` : "LIT-00 Enterprise Readiness Checklist"}
+        filename={mainDoc?.master_id ? `${mainDoc.master_id}-Checklist` : "LIT-00 Enterprise Readiness Checklist"}
         versionLabel={mainDoc?.version_label || "v2.4"}
         fileUrl={mainDoc?.file_url || "/assets/docs/LIT-00 Enterprise Readiness Checklist"}
         fileSizeBytes={mainDoc?.file_size_bytes || 700198}

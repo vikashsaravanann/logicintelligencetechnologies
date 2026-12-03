@@ -41,7 +41,7 @@ export default async function ProposalStagePage({ params }: ProposalPageProps) {
 
       <StageDocumentCard
         title={mainDoc?.document_title || "Commercial Quotation & Proposal Master"}
-        filename={mainDoc?.master_id ? `${mainDoc.master_id}-Proposal.pdf` : "LIT-02 Digital Commercial Proposal"}
+        filename={mainDoc?.master_id ? `${mainDoc.master_id}-Proposal` : "LIT-02 Digital Commercial Proposal"}
         versionLabel={mainDoc?.version_label || "Official Page"}
         fileUrl={mainDoc?.file_url || "/assets/docs/masters/LIT-02 Digital Commercial Proposal"}
         fileSizeBytes={mainDoc?.file_size_bytes || 602897}

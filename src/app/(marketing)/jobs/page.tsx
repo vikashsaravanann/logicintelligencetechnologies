@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { COMPANY } from "@/config/company";
 import { breadcrumb, SITE, ORG_ID } from "@/lib/seo/schema";
 import { OPEN_ROLES } from "@/data/jobsRolesData";
+import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import JobsClient from "./jobs-client";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Leadership, Engineering & Team Careers | Logic Intelligence Technologies",
@@ -32,7 +35,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function JobsPage() {
+export default async function JobsPage() {
+  const filledRoles = await getFilledRolesMap();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -69,7 +73,7 @@ export default function JobsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <JobsClient />
+      <JobsClient filledRoles={filledRoles} />
     </>
   );
 }

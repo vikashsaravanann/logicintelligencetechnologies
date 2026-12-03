@@ -41,7 +41,7 @@ export default async function SowStagePage({ params }: SowPageProps) {
 
       <StageDocumentCard
         title={sowDoc?.document_title || "Statement of Work & Master Service Agreement"}
-        filename={sowDoc?.master_id ? `${sowDoc.master_id}-SOW.pdf` : "LIT-01 Digital SOW & Service Agreement"}
+        filename={sowDoc?.master_id ? `${sowDoc.master_id}-SOW` : "LIT-01 Digital SOW & Service Agreement"}
         versionLabel={sowDoc?.version_label || "Official Page"}
         fileUrl={sowDoc?.file_url || "/assets/docs/masters/LIT-01 Digital SOW & Service Agreement"}
         fileSizeBytes={sowDoc?.file_size_bytes || 620485}
