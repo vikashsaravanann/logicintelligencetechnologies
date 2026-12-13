@@ -43,6 +43,7 @@ import ClientRequestRoutedEmail from "@/emails/client-request-routed-email";
 import DigitalAgreementDispatchEmail from "@/emails/digital-agreement-dispatch-email";
 import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email";
 import OrderPaidEmail from "@/emails/order-paid-email";
+import PaymentIncompleteEmail from "@/emails/payment-incomplete-email";
 import AdminNewOrderEmail from "@/emails/admin-new-order-email";
 import EmailVerificationCodeEmail from "@/emails/email-verification-code-email";
 
@@ -68,6 +69,16 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     replyTo: "hello@logicintelligencetechnologies.in",
     subject: "Payment received — Logic Intelligence Technologies",
     getElement: () => <OrderPaidEmail />,
+  },
+  "payment-incomplete": {
+    key: "payment-incomplete",
+    name: "Payment Not Completed (Cashfree)",
+    category: "billing",
+    description: "Sent once when an online payment fails, is cancelled or expires, with a link to try again.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Your payment did not go through — Logic Intelligence Technologies",
+    getElement: () => <PaymentIncompleteEmail />,
   },
   "admin-new-order": {
     key: "admin-new-order",

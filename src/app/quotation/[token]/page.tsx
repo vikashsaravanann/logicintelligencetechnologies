@@ -82,12 +82,25 @@ export default async function ClientQuotationPage({ params }: QuotationPageProps
   const lines = await getQuotationLineItems(quote.id);
   const projection = projectPublicQuotation(quote, lines);
 
+  // Link the client straight to their agreement step after acceptance.
+  let engagementRef: string | null = null;
+  if (quote.engagement_id) {
+    const { supabaseAdmin } = await import("@/lib/supabase/admin");
+    const { data } = await supabaseAdmin
+      .from("client_engagements")
+      .select("engagement_ref")
+      .eq("id", quote.engagement_id)
+      .maybeSingle();
+    engagementRef = (data?.engagement_ref as string | undefined) ?? null;
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <ClientQuotationView
         token={token}
         quotation={quote}
         initialProjection={projection}
+        engagementRef={engagementRef}
       />
     </div>
   );

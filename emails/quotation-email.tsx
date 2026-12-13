@@ -153,8 +153,8 @@ export default function QuotationEmail({
               paddingTop: "8px",
             }}
           >
-            * Payment details and dedicated UPI transfer requests are supplied separately only at authorized payment
-            stages. Quotation acceptance is not a payment receipt.
+            * After you accept and e-sign the agreement, you pay the 50% advance online through Cashfree (UPI, cards or
+            net banking) from your client portal. Your GST invoice and receipt are emailed instantly.
           </div>
         </div>
 

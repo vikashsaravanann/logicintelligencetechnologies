@@ -233,13 +233,17 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
   }
 
   if (cfOrder.order_status === "EXPIRED" || cfOrder.order_status === "TERMINATED") {
-    await markOrder(order.id, { status: "expired", failure_reason: "The payment window closed before payment." });
+    const reason = "The payment window closed before payment.";
+    await markOrder(order.id, { status: "expired", failure_reason: reason });
+    await notifyPaymentIncomplete(order, reason);
     return { outcome: "failed", order: { ...order, status: "expired" } };
   }
 
   const latest = latestAttempt(payments);
   if (latest && ["FAILED", "USER_DROPPED", "CANCELLED", "VOID"].includes(latest.payment_status)) {
-    await markOrder(order.id, { status: "failed", failure_reason: latest.payment_message?.slice(0, 300) ?? latest.payment_status });
+    const reason = latest.payment_message?.slice(0, 300) ?? latest.payment_status;
+    await markOrder(order.id, { status: "failed", failure_reason: reason });
+    await notifyPaymentIncomplete(order, reason);
     return { outcome: "failed", order: { ...order, status: "failed" } };
   }
   return { outcome: "processing", order };
@@ -247,6 +251,40 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
 
 function latestAttempt(payments: CashfreePayment[]): CashfreePayment | undefined {
   return [...payments].sort((a, b) => String(b.payment_time ?? "").localeCompare(String(a.payment_time ?? "")))[0];
+}
+
+/**
+ * Email the client once when a payment fails or expires, with a link to try again.
+ * Skipped if the order already recorded a failure (settle runs from both the
+ * return URL and the webhook), and never allowed to break settlement.
+ */
+async function notifyPaymentIncomplete(order: PaymentOrderRow, reason: string): Promise<void> {
+  if (order.status === "failed" || order.status === "expired" || order.status === "paid") return;
+  try {
+    const React = await import("react");
+    const { sendEmail } = await import("@/lib/email/send-email");
+    const { default: PaymentIncompleteEmail } = await import("@/emails/payment-incomplete-email");
+    const { formatPaise } = await import("@/config/catalog");
+    const base = siteUrl();
+    await sendEmail({
+      to: order.customer_email,
+      subject: `Your payment for ${order.item_name} did not go through`,
+      from: "hello",
+      category: "transactional",
+      templateKey: "payment-incomplete",
+      idempotencyKey: `payment-incomplete:${order.id}`,
+      react: React.createElement(PaymentIncompleteEmail, {
+        recipientName: order.customer_name,
+        orderReference: order.order_reference,
+        itemName: order.item_name,
+        amount: formatPaise(order.total_paise, { decimals: true }),
+        reason,
+        resumeUrl: `${base}/pay/${order.order_reference}`,
+      }),
+    });
+  } catch (err) {
+    console.error("[checkout] payment-incomplete email failed", order.order_reference, err instanceof Error ? err.message : err);
+  }
 }
 
 async function markOrder(id: string, patch: Partial<PaymentOrderRow>): Promise<void> {

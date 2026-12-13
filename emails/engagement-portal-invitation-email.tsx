@@ -107,11 +107,11 @@ export default function EngagementPortalInvitationEmail({
             What you can access inside your portal:
           </div>
           <ol style={{ margin: 0, paddingLeft: "18px", fontSize: "13px", color: EMAIL.colors.body, lineHeight: "1.6" }}>
-            <li><strong>Stage 01: 50-Point Checklist</strong> — Review technical specifications and select requirements.</li>
-            <li><strong>Stage 03 &amp; 04: Proposal &amp; SOW</strong> — Merged commercial terms, deliverables, and service agreement.</li>
-            <li><strong>Stage 06 &amp; 11: Milestone Invoices</strong> — Transparent 50/50 payment stages with direct bank UPI transfer audit.</li>
-            <li><strong>Stage 07: Infrastructure Onboarding</strong> — Secure cloud credentials intake and security verification.</li>
-            <li><strong>Stages 10 &amp; 12: Acceptance &amp; Handover</strong> — Code repository delivery, sign-off reports, and warranty.</li>
+            <li><strong>Requirements &amp; Quotation</strong> — Share your requirements, then review and accept the itemised quote.</li>
+            <li><strong>Agreement</strong> — E-sign the service agreement, sealed with a verifiable SHA-256 hash.</li>
+            <li><strong>Payments</strong> — Pay the 50% advance and the 50% balance online through Cashfree; invoices and receipts arrive by email instantly.</li>
+            <li><strong>Onboarding &amp; Development</strong> — Secure intake, technical plan, sprint progress and change requests.</li>
+            <li><strong>Delivery, Handover &amp; Support</strong> — Sign-off, code and account handover, then your maintenance plan.</li>
           </ol>
         </div>
 
@@ -127,7 +127,7 @@ export default function EngagementPortalInvitationEmail({
             </a>
           </div>
           <div>
-            <strong style={{ color: EMAIL.colors.inkPrimary }}>Direct 13-Stage Milestone Portal:</strong><br />
+            <strong style={{ color: EMAIL.colors.inkPrimary }}>Your Project Portal:</strong><br />
             <a href={portalUrl} style={{ color: EMAIL.colors.link, wordBreak: "break-all", textDecoration: "underline" }}>
               {portalUrl}
             </a>
@@ -135,7 +135,7 @@ export default function EngagementPortalInvitationEmail({
         </div>
 
         <EmailMuted>
-          Security Notice: All commercial transactions are governed by bank-grade manual UPI transfer audit. We never use third-party payment gateways. Authoritative company credentials are authenticated under MSME UDYAM-TN-03-0345274.
+          Security notice: payments are taken only through our Cashfree checkout on logicintelligencetechnologies.in. We will never ask you to pay to a personal account. Logic Intelligence Technologies is registered under MSME UDYAM-TN-03-0345274.
         </EmailMuted>
       </EmailContent>
       <EmailFooter />

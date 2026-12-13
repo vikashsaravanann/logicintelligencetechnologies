@@ -42,12 +42,15 @@ interface ClientQuotationViewProps {
   token: string;
   quotation: QuotationRecord;
   initialProjection: PublicQuotationProjection;
+  /** Set when the quotation belongs to a tracked engagement. */
+  engagementRef?: string | null;
 }
 
 export function ClientQuotationView({
   token,
   quotation,
   initialProjection,
+  engagementRef,
 }: ClientQuotationViewProps) {
   const [projection, setProjection] = useState<PublicQuotationProjection>(initialProjection);
   const [currentStatus, setCurrentStatus] = useState<string>(quotation.status);
@@ -259,14 +262,19 @@ export function ClientQuotationView({
               </h2>
               <p className="text-sm text-emerald-800 mt-1">
                 Thank you, <span className="font-semibold">{signerName || quotation.recipient_name}</span>.
-                Your formal digital acceptance has been recorded. The Statement of Work (SOW) and technical kickoff have been unlocked.
+                Your acceptance has been recorded.
               </p>
+              <ol className="mt-3 space-y-1 text-sm text-emerald-900 list-decimal list-inside">
+                <li>E-sign the agreement (it is sealed with a SHA-256 hash you can verify any time).</li>
+                <li>Pay the 50% advance online through Cashfree. Your GST invoice and receipt arrive by email instantly.</li>
+                <li>Share your onboarding details, and we start building.</li>
+              </ol>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/client"
+                  href={engagementRef ? `/engagement/${engagementRef}/sow` : "/client"}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-xs transition-colors"
                 >
-                  <span>Go to Client Portal</span>
+                  <span>{engagementRef ? "Sign the Agreement" : "Go to Client Portal"}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <a
