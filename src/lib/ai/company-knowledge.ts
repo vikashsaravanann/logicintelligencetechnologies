@@ -286,7 +286,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   ) {
     if (isDetailed) {
       return (
-        `### Health Care Smart Hospital Platform\n` +
+        `### Health Care\n` +
         `**Health Care** is an enterprise hospital operating system and clinical intelligence platform built for modern healthcare facilities.\n` +
         `- **Multi-Tenant Clinical Workspaces:** Isolated environments for hospital branches, specialty clinics, and medical networks.\n` +
         `- **Real-Time Bed Telemetry:** Live tracking of ICU capacity, general wards, oxygen-supported beds, and triage queues.\n` +
