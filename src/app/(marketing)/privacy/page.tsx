@@ -40,9 +40,9 @@ const DATA_INVENTORY = [
     retention: "RAM-only volatile processing for audio streams; tenant-isolated retention per client SLA.",
   },
   {
-    category: "Billing, Invoices & UPI Reconciliation",
-    elements: "Invoice numbers, GST breakdowns, UPI UTR references, payer name, and settlement timestamps (zero raw card/bank PINs stored).",
-    purpose: "Automated payment verification, GST-compliant PDF invoice/receipt generation, and Indian statutory tax accounting.",
+    category: "Billing, Invoices & Online Payments",
+    elements: "Order references, invoice numbers, GST breakdowns, Cashfree order and payment IDs, payment method type, payer name and payment timestamps. Card numbers, UPI PINs and bank credentials are entered on Cashfree's pages and never reach or stay on LIT systems.",
+    purpose: "Confirming payments with Cashfree, issuing invoices and receipts, refunds, and Indian statutory tax accounting.",
     retention: "8 years under Indian GST and Income Tax record-keeping rules.",
   },
   {
@@ -172,9 +172,10 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p className="text-xs sm:text-sm leading-relaxed">
               LIT hosts application workloads on <strong>Vercel</strong> (global edge compute) and persists relational
-              data on <strong>Supabase</strong> (managed PostgreSQL with RLS and encrypted object storage). Transactional
-              communications are dispatched through authenticated SMTP/DKIM mail relays with SHA-256 attachment
-              integrity. Any cross-border processing adheres to DPDP Act 2023 statutory restrictions and contractual
+              data on <strong>Supabase</strong> (managed PostgreSQL with RLS and encrypted object storage). Online payments
+              are processed by <strong>Cashfree Payments India</strong>, an RBI-authorised payment aggregator; it receives
+              your name, email, phone and the order amount to complete the payment. Emails are sent through{" "}
+              <strong>Zoho Mail</strong> over authenticated SMTP with DKIM. Any cross-border processing adheres to DPDP Act 2023 statutory restrictions and contractual
               confidentiality bindings.
             </p>
           </div>
@@ -202,6 +203,7 @@ export default function PrivacyPolicyPage() {
                   <a href={`mailto:${COMPANY.email}`} className="text-[#1565C0] font-semibold underline">
                     {COMPANY.email}
                   </a>
+                  {" "}· Phone / WhatsApp: <a href="tel:+917550067712" className="text-[#1565C0] font-semibold underline">+91 75500 67712</a>
                 </p>
                 <p className="mt-1 text-[#475569]">Phone / WhatsApp: {COMPANY.phone}</p>
               </div>

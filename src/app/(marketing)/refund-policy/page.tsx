@@ -10,7 +10,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy | Logic Intelligence Technologies",
   description:
-    "Transparent milestone refund, pre-delivery cancellation, maintenance plan cancellation, and UPI/bank settlement terms at Logic Intelligence Technologies.",
+    "Refund and cancellation terms for the ₹49 consultation, starting plans, milestone payments and maintenance plans paid online through Cashfree at Logic Intelligence Technologies.",
   alternates: { canonical: "/refund-policy" },
 };
 
@@ -26,7 +26,7 @@ export default function RefundPolicyPage() {
       <LegalPageHero
         eyebrow="Commercial & Billing Governance"
         title="Refund & Cancellation Policy"
-        description="Clear, milestone-based refund eligibility, pre-work cancellation rules, and automated GST credit note settlement."
+        description="When you can cancel, what is refunded, and how refunds reach you. All payments are made online through Cashfree."
       />
 
       <section className="py-14 sm:py-16 bg-white">
@@ -41,57 +41,67 @@ export default function RefundPolicyPage() {
           </div>
 
           <p className="text-base leading-relaxed">
-            At <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;), every custom software engagement, AI SaaS
-            deployment, and maintenance subscription operates on explicit written deliverables and milestone sign-offs.
-            This policy governs cancellations, refunds, and credit notes across all commercial services.
+            This policy explains refunds and cancellations for everything you buy from <strong>{COMPANY.legalName}</strong>{" "}
+            (&ldquo;LIT&rdquo;, MSME Udyam {COMPANY.registration.msmeUdyamNumber}). We do not offer free trials, free demos
+            or free prototypes; every service is a paid engagement. All payments are collected online through our payment
+            partner <strong>Cashfree Payments</strong>, and refunds go back to the same card, UPI or bank account you paid from.
           </p>
 
-          <div className="grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
+          <div className="grid gap-4 sm:grid-cols-2 text-xs sm:text-sm leading-relaxed">
             <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5">
-              <strong className="block text-[#121826] text-sm mb-1.5">1. Pre-Execution Milestone Cancellation</strong>
-              If an engagement is cancelled in writing prior to discovery kickoff or engineering resource allocation,
-              100% of any advance milestone deposit is refunded (less verified payment-gateway or statutory charges, if
-              applicable).
+              <strong className="block text-[#121826] text-sm mb-1.5">1. ₹49 consultation</strong>
+              Reschedule free of charge up to 12 hours before your slot. If you cancel at least 12 hours before, the ₹49 is
+              refunded in full. If LIT cancels or cannot hold the call, you get a full refund or a new slot, your choice.
+              A consultation that has taken place is not refundable.
             </div>
             <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5">
-              <strong className="block text-[#121826] text-sm mb-1.5">2. In-Progress Custom Engineering</strong>
-              Once discovery, UI architecture, or code sprints have commenced, refunds apply strictly to unstarted
-              future milestones. Completed deliverables and verified engineering hours remain billable per the executed
-              Statement of Work.
+              <strong className="block text-[#121826] text-sm mb-1.5">2. Starting plans paid online</strong>
+              If you cancel in writing before the kickoff call and before any work starts, we refund the full amount. After
+              kickoff, refunds cover only work that has not started; completed work stays billable as set out in your plan.
+            </div>
+            <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5">
+              <strong className="block text-[#121826] text-sm mb-1.5">3. Quoted projects and milestones</strong>
+              Advance and milestone payments follow your signed agreement. Cancel before work on a milestone starts and that
+              milestone is refunded; milestones already delivered and accepted are not refundable.
+            </div>
+            <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5">
+              <strong className="block text-[#121826] text-sm mb-1.5">4. Maintenance &amp; Care plans</strong>
+              Cancel any time before the next billing date; cover continues until the end of the period you paid for. The
+              current period is not refunded. Annual plans cancelled within 7 days of payment, with no work logged, are
+              refunded in full.
             </div>
           </div>
 
           <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-3">
-            <h2 className="text-lg font-bold text-[#121826]">
-              3. Delivery Quality Guarantee &amp; Maintenance Plans
-            </h2>
+            <h2 className="text-lg font-bold text-[#121826]">5. Quality and payment errors</h2>
             <ul className="list-disc space-y-1.5 pl-5 text-xs sm:text-sm leading-relaxed">
               <li>
-                <strong>QA Criterion Guarantee:</strong> If a contracted milestone fails to meet the documented Technical
-                Specification acceptance criteria after our remediation window, Clients are eligible for a proportional
-                milestone refund or credit note.
+                <strong>Work that misses the agreed acceptance criteria:</strong> we fix it first. If a milestone still does
+                not meet the criteria written in your agreement after the fix window, you can choose a proportional refund
+                or a credit note for that milestone.
               </li>
               <li>
-                <strong>Maintenance Subscriptions:</strong> Monthly or annual maintenance retainers may be cancelled at
-                any time prior to the next billing cycle; current-cycle coverage continues uninterrupted until period end.
+                <strong>Duplicate or excess payments:</strong> if Cashfree confirms you were charged twice or more than the
+                order amount, the extra amount is refunded in full without you needing to ask.
               </li>
               <li>
-                <strong>Duplicate UPI / Overpayment Transfers:</strong> Any verified duplicate UPI UTR or excess
-                settlement reconciled through our Axis Bank engine is refunded in full within 5–7 business days.
+                <strong>Failed payments:</strong> money debited for a payment that Cashfree marks as failed is returned by
+                your bank or Cashfree automatically, usually within 5–7 business days.
               </li>
             </ul>
           </div>
 
           <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-2">
-            <h2 className="text-lg font-bold text-[#121826]">4. How to Request a Refund or Credit Note</h2>
+            <h2 className="text-lg font-bold text-[#121826]">6. How to ask for a refund</h2>
             <p className="text-xs sm:text-sm leading-relaxed">
               Email{" "}
-              <a href={`mailto:${COMPANY.supportEmail}`} className="text-[#1565C0] font-semibold underline">
-                {COMPANY.supportEmail}
+              <a href={`mailto:${COMPANY.email}`} className="text-[#1565C0] font-semibold underline">
+                {COMPANY.email}
               </a>{" "}
-              with your Engagement Reference or Invoice Number and UTR reference. Approved refunds are processed back to
-              the originating bank/UPI account within <strong>5–7 business days</strong> accompanied by an official GST
-              Credit Note PDF.
+              or call / WhatsApp <strong>+91 75500 67712</strong> with your order reference (it starts with{" "}
+              <code>LIT-ORD-</code>) or invoice number. We reply within 2 business days. Approved refunds are issued through
+              Cashfree within <strong>5–7 business days</strong> of approval, with a credit note emailed to you. How fast the
+              money shows in your account then depends on your bank.
             </p>
           </div>
 

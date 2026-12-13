@@ -24,7 +24,7 @@ export default function ConnectSection() {
       icon: Phone,
       label: "Direct Phone",
       val: COMPANY.phone,
-      href: `tel:${COMPANY.phone}`,
+      href: `tel:${COMPANY.phone.replace(/\s/g, "")}`,
       desc: "Engineering desk in Coimbatore",
     },
     {

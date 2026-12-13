@@ -308,7 +308,7 @@ export default function CompanyFactsPage() {
             <div className="sm:col-span-2 p-5 bg-white rounded-xl border border-[#DFE7EF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-xs text-[var(--lit-text-muted)] uppercase tracking-wider font-mono font-semibold">Direct Telephone &amp; WhatsApp</p>
-                <a href={`tel:${COMPANY.phone}`} className="text-base text-[var(--lit-ink)] font-bold hover:text-[var(--lit-blue)] flex items-center gap-2 mt-1">
+                <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="text-base text-[var(--lit-ink)] font-bold hover:text-[var(--lit-blue)] flex items-center gap-2 mt-1">
                   <Phone className="w-4 h-4 text-[#1FA9A2]" /> {COMPANY.phone}
                 </a>
               </div>

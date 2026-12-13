@@ -30,7 +30,7 @@ const COOKIE_INVENTORY = [
   {
     name: "Edge Security / CSRF",
     category: "Security",
-    purpose: "Protects API POST endpoints, digital contract signing, and UPI verification flows against CSRF and abuse.",
+    purpose: "Protects API POST endpoints, digital contract signing, and checkout flows against CSRF and abuse.",
     duration: "Session",
   },
 ];

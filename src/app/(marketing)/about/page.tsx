@@ -349,7 +349,7 @@ export default function AboutPage() {
               Book Consultation <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
             <a
-              href={`tel:${COMPANY.phone}`}
+              href={`tel:${COMPANY.phone.replace(/\s/g, "")}`}
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white hover:bg-[#F1F5F9] text-[#121826] border border-[#CBD5E1] font-semibold text-sm transition-colors w-full sm:w-auto"
             >
               <Phone className="w-4 h-4 text-[#1565C0]" /> {COMPANY.phone}

@@ -133,7 +133,7 @@ export default function ContactPage() {
           </a>
 
           <a
-            href={`tel:${COMPANY.phone}`}
+            href={`tel:${COMPANY.phone.replace(/\s/g, "")}`}
             className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-xs hover:border-[#1565C0] transition-colors space-y-2"
           >
             <div className="w-10 h-10 rounded-xl bg-[#F8FAFC] border border-[#DFE7EF] text-[#121826] flex items-center justify-center">

@@ -96,6 +96,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/acceptable-use", label: "ACCEPTABLE USE POLICY" },
       { href: "/cookie-policy", label: "COOKIE POLICY" },
       { href: "/refund-policy", label: "REFUND POLICY" },
+      { href: "/delivery-policy", label: "SERVICE DELIVERY POLICY" },
       { href: "/accessibility", label: "ACCESSIBILITY" },
     ],
   },

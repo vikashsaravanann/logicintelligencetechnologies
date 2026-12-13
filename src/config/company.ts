@@ -33,7 +33,7 @@ export const COMPANY = {
   contactEmail: 'contact@logicintelligencetechnologies.in',
   supportEmail: 'support@logicintelligencetechnologies.in',
   adminEmail: 'admin@logicintelligencetechnologies.in',
-  phone: '+91 7550067712',
+  phone: '+91 75500 67712',
   whatsappNumber: '917550067712',
   telegramBotUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   telegramUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
@@ -102,7 +102,7 @@ export function whatsappChatUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): str
   return `https://wa.me/${COMPANY.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
-export const LEGAL_LAST_UPDATED = 'September 19, 2026';
+export const LEGAL_LAST_UPDATED = 'December 14, 2026';
 
 // Backward-compatibility alias kept for any existing imports
 export const companyConfig = COMPANY;

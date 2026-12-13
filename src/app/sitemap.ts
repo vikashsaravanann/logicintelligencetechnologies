@@ -45,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/terms`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/dpa`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/acceptable-use`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/delivery-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/refund-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/accessibility`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/cookie-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },

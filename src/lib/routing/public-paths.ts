@@ -5,6 +5,7 @@
 export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   // (marketing) route group
   "/acceptable-use",
+  "/delivery-policy",
   "/about",
   "/accessibility",
   "/architecture",

@@ -10,7 +10,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
   description:
-    "Terms governing custom software, AI SaaS, omnichannel chatbots, electronic contracts under IT Act 2000, IP ownership, and SLAs.",
+    "Terms for custom software, AI agents and chatbots from Logic Intelligence Technologies: starting prices, ₹49 consultations, Cashfree payments, electronic contracts under the IT Act 2000, and IP that passes to you at final handover.",
   alternates: { canonical: "/terms" },
 };
 
@@ -91,9 +91,9 @@ export default function TermsOfServicePage() {
             <div className="grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
               <div className="rounded-2xl border border-[#DFE7EF] bg-white p-4">
                 <strong className="block text-[#121826] text-sm mb-1">Client Custom Deliverables</strong>
-                Upon full settlement of applicable milestone invoices, full source-code copyright and deployment rights
-                for custom client-commissioned deliverables transfer cleanly to the Client. Clients retain 100%
-                ownership of their business data, knowledge bases, and prompts.
+                Copyright and deployment rights in the custom work you commission pass to you at final handover,
+                once the final invoice is paid in full. Until then LIT grants you a licence to use delivered work for
+                review and testing. You always keep full ownership of your business data, knowledge bases and prompts.
               </div>
               <div className="rounded-2xl border border-[#DFE7EF] bg-white p-4">
                 <strong className="block text-[#121826] text-sm mb-1">LIT Pre-Existing Frameworks</strong>
@@ -106,13 +106,15 @@ export default function TermsOfServicePage() {
           {/* Section 4 */}
           <div className="space-y-2">
             <h2 className="text-xl font-bold tracking-tight text-[#121826]">
-              4. Commercial Milestones, Invoicing &amp; Maintenance Plans
+              4. Prices, Payments, Invoicing &amp; Maintenance Plans
             </h2>
             <p className="text-xs sm:text-sm leading-relaxed">
-              Project fees, GST applicability, and milestone schedules are governed by the executed Quotation or SOW.
-              Payments settled via official UPI (<span className="font-mono">{COMPANY.beneficiary.upiId}</span>) or bank
-              transfer are reconciled automatically and generate immutable GST-compliant PDF receipts. Ongoing
-              maintenance, uptime SLAs, and feature retainers are governed by the active{" "}
+              LIT does not offer free trials, free demos or free prototypes. Published prices are <strong>starting
+              prices</strong>; the final price for custom work depends on your requirements and is fixed in your written
+              quotation and agreement. A consultation costs <strong>₹49</strong>, paid when you book. All payments are made
+              online through <strong>Cashfree Payments</strong>; LIT never asks for card or UPI PINs and does not store
+              card details. An invoice and payment receipt are emailed automatically once Cashfree confirms a payment.
+              Ongoing maintenance, response times and small improvements are governed by the active{" "}
               <Link href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance Plan</Link>{" "}
               and{" "}
               <Link href="/refund-policy" className="text-[#1565C0] font-semibold underline">Refund Policy</Link>.

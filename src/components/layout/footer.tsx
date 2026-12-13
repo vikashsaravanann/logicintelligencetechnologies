@@ -14,6 +14,10 @@ const helpLinks = [
   { href: "/terms", label: "Terms and Conditions" },
   { href: "/dpa", label: "DPA" },
   { href: "/acceptable-use", label: "Acceptable Use" },
+  { href: "/refund-policy", label: "Refund Policy" },
+  { href: "/delivery-policy", label: "Service Delivery Policy" },
+  { href: "/cookie-policy", label: "Cookie Policy" },
+  { href: "/accessibility", label: "Accessibility" },
 ];
 
 const footerlessRouteRoots = [
