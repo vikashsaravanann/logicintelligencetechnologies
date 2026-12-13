@@ -35,7 +35,6 @@ export const COMPANY = {
   adminEmail: 'admin@logicintelligencetechnologies.in',
   phone: '+91 7550067712',
   whatsappNumber: '917550067712',
-  whatsappGroupUrl: 'https://chat.whatsapp.com/IHHqqbi0t3P8pC9Dyou53k?mode=gi_t',
   telegramBotUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   telegramUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   instagramUrl: 'https://www.instagram.com/logicintelligencetechnologies/',
@@ -93,6 +92,15 @@ export const COMPANY = {
     },
   },
 } as const;
+
+/** Default WhatsApp opener used on every public WhatsApp button. */
+export const WHATSAPP_DEFAULT_MESSAGE =
+  "Hi Logic Intelligence Technologies, I'm reaching out from your website regarding a project inquiry. Could we discuss my requirements?";
+
+/** Direct chat with the official business line (+91 75500 67712), message pre-filled and URI-encoded. */
+export function whatsappChatUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): string {
+  return `https://wa.me/${COMPANY.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+}
 
 export const LEGAL_LAST_UPDATED = 'September 19, 2026';
 

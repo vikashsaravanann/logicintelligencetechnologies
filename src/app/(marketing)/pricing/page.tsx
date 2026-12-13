@@ -376,6 +376,48 @@ export default function PricingPage() {
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          {/* Maintenance at a glance: stacked cards on phones, full table from md up */}
+          <div className="mt-8">
+            <p className="text-xs text-slate-500 mb-4 text-center">Monthly price per service · + 18% GST · annual billing = 12 months</p>
+            <ul className="block md:hidden space-y-3">
+              {SERVICE_STARTER_PLANS.map((s) => (
+                <li key={s.slug} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4">
+                  <p className="text-sm font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{s.name}</p>
+                  <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                    {(['essential', 'growth', 'priority'] as const).map((t) => (
+                      <div key={t} className="rounded-xl bg-slate-50 px-2 py-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-slate-500">{t}</dt>
+                        <dd className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">{formatPaise(s.maintenance[t])}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th scope="col" className="text-left font-semibold px-5 py-3">Service</th>
+                    <th scope="col" className="text-right font-semibold px-5 py-3">Essential / mo</th>
+                    <th scope="col" className="text-right font-semibold px-5 py-3">Growth / mo</th>
+                    <th scope="col" className="text-right font-semibold px-5 py-3">Priority / mo</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+                  {SERVICE_STARTER_PLANS.map((s) => (
+                    <tr key={s.slug} className="hover:bg-slate-50/60">
+                      <th scope="row" className="text-left font-semibold text-[var(--lit-navy,#0B2545)] px-5 py-3">{s.name}</th>
+                      <td className="text-right tabular-nums px-5 py-3">{formatPaise(s.maintenance.essential)}</td>
+                      <td className="text-right tabular-nums px-5 py-3">{formatPaise(s.maintenance.growth)}</td>
+                      <td className="text-right tabular-nums px-5 py-3">{formatPaise(s.maintenance.priority)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         {/* Security */}

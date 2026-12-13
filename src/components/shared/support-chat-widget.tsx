@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowLeft,
   X,
   Send,
   RotateCcw,
@@ -100,16 +101,43 @@ export default function SupportChatWidget() {
     }
   }, [open]);
 
-  // Lock background page scroll while LOGIC AI chat drawer is open
+  // Full-screen chat: freeze the page behind it. position:fixed on <body> is the
+  // only lock iOS Safari respects; the scroll position is restored on close.
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overscrollBehavior = "none";
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollY = window.scrollY;
+    const prev = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+      overscroll: html.style.overscrollBehavior,
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      window.removeEventListener("keydown", onKey);
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = prev.left;
+      body.style.right = prev.right;
+      body.style.width = prev.width;
+      body.style.overflow = prev.overflow;
+      html.style.overscrollBehavior = prev.overscroll;
+      window.scrollTo(0, scrollY);
     };
   }, [open]);
 
@@ -212,6 +240,7 @@ export default function SupportChatWidget() {
   return (
     <>
       {/* Floating Launcher Button - Exact size of WhatsApp Button */}
+      {!open && (
       <motion.button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -239,34 +268,35 @@ export default function SupportChatWidget() {
           </div>
         )}
       </motion.button>
+      )}
 
       {/* Chat Window & Scroll-Locked Backdrop */}
       <AnimatePresence>
         {open && (
           <>
             <motion.div
-              key="chat-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              onClick={() => setOpen(false)}
-              aria-hidden="true"
-              className="fixed inset-0 z-[55] bg-slate-950/25 backdrop-blur-[1px] overscroll-none"
-            />
-            <motion.div
               key="chat-panel"
-              initial={{ opacity: 0, y: 24, scale: 0.94 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.94 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              onWheel={(e) => e.stopPropagation()}
-              onTouchMove={(e) => e.stopPropagation()}
-              className="fixed bottom-18 sm:bottom-24 right-4 sm:right-6 z-[60] w-[min(94vw,430px)] h-[min(78dvh,640px)] rounded-3xl border border-cyan-500/25 bg-[#070F1E]/95 backdrop-blur-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85),0_0_35px_rgba(14,165,233,0.18)] flex flex-col overflow-hidden overscroll-contain font-sans"
+              role="dialog"
+              aria-modal="true"
+              aria-label="LOGIC AI chat"
+              initial={{ opacity: 0, y: 32 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 32 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed inset-0 z-[90] h-[100dvh] w-full bg-[#070F1E] flex flex-col overflow-hidden overscroll-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
             >
+            <div className="mx-auto flex h-full w-full max-w-3xl flex-col overflow-hidden sm:border-x sm:border-cyan-500/15">
             {/* Professional Executive Header */}
             <div className="relative px-3.5 sm:px-4 py-3 bg-gradient-to-r from-[#08162E] via-[#0B1F42] to-[#0A1835] border-b border-cyan-500/20 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Back to website"
+                  className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-full border border-cyan-500/30 text-white hover:bg-white/10 transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
                 <div className="relative w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-400 via-teal-400 to-blue-500 p-0.5 shrink-0 shadow-md">
                   <div className="w-full h-full bg-[#070F1E] rounded-full overflow-hidden flex items-center justify-center p-0.5">
                     <Image
@@ -299,7 +329,7 @@ export default function SupportChatWidget() {
                   onClick={handleResetChat}
                   title="Reset conversation"
                   aria-label="Reset conversation"
-                  className="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+                  className="h-10 w-10 inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
@@ -308,9 +338,9 @@ export default function SupportChatWidget() {
                   onClick={() => setOpen(false)}
                   title="Close chat"
                   aria-label="Close chat"
-                  className="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+                  className="h-10 w-10 inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -562,37 +592,34 @@ export default function SupportChatWidget() {
                 </button>
               </div>
 
-              {/* Professional Corporate Utility Strip */}
-              <div className="mt-2.5 flex items-center justify-between text-[10px] sm:text-[11px] text-zinc-300 px-1 font-mono gap-1.5">
+              {/* Quick actions: equal-width grid, wraps text instead of clipping */}
+              <div className="mt-2.5 grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setShowHandoffModal((prev) => !prev)}
-                  className="hover:text-cyan-200 transition-colors flex items-center gap-1.5 text-cyan-300 font-semibold shrink-0"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] px-2 py-2 text-center text-[11px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
                 >
-                  <Headphones className="w-3 h-3 text-cyan-400 shrink-0" />
-                  <span>Talk to Engineering</span>
+                  <Headphones className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>Talk to Engineer</span>
                 </button>
-
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                  <Link
-                    href="/book-consultation"
-                    onClick={() => setOpen(false)}
-                    className="hover:text-white transition-colors text-zinc-200 flex items-center gap-1"
-                  >
-                    <Calendar className="w-3 h-3 text-cyan-400 shrink-0" />
-                    <span>Book Consultation — ₹49</span>
-                  </Link>
-                  <span className="text-zinc-500">·</span>
-                  <Link
-                    href="/contact"
-                    onClick={() => setOpen(false)}
-                    className="hover:text-cyan-200 transition-colors text-cyan-300 font-semibold flex items-center gap-1"
-                  >
-                    <Sparkles className="w-3 h-3 text-cyan-400 shrink-0" />
-                    <span>Project Intake</span>
-                  </Link>
-                </div>
+                <Link
+                  href="/book-consultation"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] px-2 py-2 text-center text-[11px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>Book Consultation — ₹49</span>
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={() => setOpen(false)}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] px-2 py-2 text-center text-[11px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>Project Intake</span>
+                </Link>
               </div>
+            </div>
             </div>
             </motion.div>
           </>

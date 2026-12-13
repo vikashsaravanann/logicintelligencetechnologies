@@ -50,6 +50,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/healthcare", label: "HEALTH CARE", description: "SMART HOSPITAL OS & PLANS", highlight: true },
       { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICESHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
       { href: "/products/facts", label: "PRODUCT FACTS", description: "PUBLIC FACT SHEET" },
+      { href: "/partners/csc-circle", label: "CSC CIRCLE", description: "OFFICIAL TECHNOLOGY PARTNER" },
     ],
   },
   {
@@ -60,7 +61,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
       { href: "/work", label: "WORK", description: "CASE STUDIES" },
       { href: "/packages", label: "VIEW PACKAGES", description: "FIXED-SCOPE BUNDLES" },
-      { href: "/pricing", label: "VIEW PRICING", description: "PLANS IN USD / INR" },
+      { href: "/pricing", label: "VIEW PRICING", description: "STARTING PRICES IN INR + GST" },
       { href: "/maintenance/plans", label: "MAINTENANCE PLANS", description: "POST-LAUNCH SERVICE & SUPPORT TIERS" },
       { href: "/checklist", label: "PROJECT CHECKLIST", description: "INTERACTIVE DIGITAL CHECKLIST" },
     ],
@@ -81,7 +82,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     label: "CONTACT & SUPPORT",
     items: [
       { href: "/contact", label: "CONTACT US", description: "REACH OUR ENGINEERING TEAM" },
-      { href: "/book-consultation", label: "BOOK CONSULTATION", description: "SCHEDULE A CALL" },
+      { href: "/book-consultation", label: "BOOK CONSULTATION — ₹49", description: "PAID STRATEGY CALL" },
       { href: "/support", label: "SUPPORT", description: "TICKETS & SLA DESK" },
     ],
   },

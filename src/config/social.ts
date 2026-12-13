@@ -52,7 +52,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
   {
     platform: "WhatsApp",
-    url: COMPANY.whatsappGroupUrl,
-    label: "Official WhatsApp Community",
+    url: `https://wa.me/${COMPANY.whatsappNumber}`,
+    label: "Official WhatsApp Business Line",
   },
 ];

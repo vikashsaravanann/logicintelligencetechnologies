@@ -2,15 +2,15 @@
 
 import { motion } from "framer-motion";
 import { MessageCircle, Mail, Phone, Calendar, ArrowUpRight } from "lucide-react";
-import { COMPANY } from "@/config/company";
+import { COMPANY, whatsappChatUrl } from "@/config/company";
 
 export default function ConnectSection() {
   const channels = [
     {
       icon: MessageCircle,
       label: "Direct WhatsApp",
-      val: COMPANY.whatsappNumber,
-      href: `https://wa.me/${COMPANY.whatsappNumber.replace(/\D/g, "")}`,
+      val: "+91 75500 67712",
+      href: whatsappChatUrl(),
       desc: "Fastest response from engineering",
     },
     {

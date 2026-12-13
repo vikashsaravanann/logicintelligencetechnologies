@@ -218,7 +218,7 @@ export default function Navbar() {
                 href={PRIMARY_CTA.href}
                 className="hidden xl:inline-flex h-9 px-5 items-center rounded-full text-[11.5px] font-bold text-white uppercase tracking-[0.06em] bg-[#121826] hover:bg-slate-800 shadow-xs transition-all shrink-0"
               >
-                Book Consultation
+                Book Consultation — ₹49
               </Link>
               <ThemeToggle className="hidden xl:grid shrink-0" />
               <button
@@ -244,16 +244,29 @@ export default function Navbar() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 w-[min(88vw,380px)] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-40 overflow-y-auto"
+              className="fixed top-0 right-0 w-[max(55vw,232px)] max-w-[360px] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-[70] overflow-y-auto overscroll-contain"
+              role="dialog"
+              aria-modal="true"
             >
-              <div className="flex flex-col px-5 pt-16 pb-10">
+              <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 backdrop-blur-sm border-b border-[var(--lit-border-light)] px-4 h-14">
+                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--lit-text-secondary)]">Menu</span>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close menu"
+                  className="h-10 w-10 inline-flex items-center justify-center rounded-full border border-[var(--lit-border-light)] text-[var(--lit-navy)] hover:bg-slate-100 transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex flex-col px-4 pt-3 pb-10">
                 <div className="space-y-1 mb-6">
                   {PRIMARY_NAV.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      className="block py-3 text-sm font-bold tracking-[0.12em] uppercase text-[var(--lit-ink)] hover:text-[var(--lit-blue)] min-h-[44px] flex items-center transition-colors"
+                      className="block py-3 text-[13px] font-bold tracking-[0.1em] uppercase text-[var(--lit-ink)] hover:text-[var(--lit-blue)] min-h-[44px] flex items-center transition-colors"
                     >
                       {item.highlight && (
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--lit-blue)] mr-2 animate-pulse" />
@@ -298,11 +311,11 @@ export default function Navbar() {
                                     onClick={() => setIsOpen(false)}
                                     className="block rounded-lg px-2.5 py-2.5 hover:bg-[var(--lit-cloud)] min-h-[44px] transition-colors"
                                   >
-                                    <span className="block text-sm font-semibold text-[var(--lit-ink)] uppercase">
+                                    <span className="block text-[13px] font-semibold text-[var(--lit-ink)] uppercase leading-snug break-words">
                                       {item.label}
                                     </span>
                                     {item.description && (
-                                      <span className="block text-xs text-[var(--lit-text-muted)] mt-0.5 tracking-wider">
+                                      <span className="block text-[11px] text-[var(--lit-text-muted)] mt-0.5 leading-snug line-clamp-2">
                                         {item.description}
                                       </span>
                                     )}
@@ -321,9 +334,9 @@ export default function Navbar() {
                 <Link
                   href={PRIMARY_CTA.href}
                   onClick={() => setIsOpen(false)}
-                  className="mt-3 px-6 py-3.5 text-center rounded-xl font-bold text-white uppercase tracking-[0.12em] bg-[#121826] hover:bg-slate-800 shadow-sm min-h-[48px] flex items-center justify-center transition-colors"
+                  className="mt-3 px-4 py-3.5 text-center rounded-xl text-[12px] font-bold text-white uppercase tracking-[0.08em] bg-[#121826] hover:bg-slate-800 shadow-sm min-h-[48px] flex items-center justify-center transition-colors"
                 >
-                  Book Consultation
+                  Book Consultation — ₹49
                 </Link>
               </div>
             </motion.div>
@@ -337,7 +350,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 xl:hidden"
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[65] xl:hidden"
               aria-hidden
             />
           )}

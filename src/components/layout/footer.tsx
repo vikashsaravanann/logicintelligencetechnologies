@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { COMPANY } from "@/config/company";
+import { COMPANY, whatsappChatUrl } from "@/config/company";
 
 const helpLinks = [
   { href: "/contact", label: "Contact" },
@@ -45,16 +45,10 @@ const socialButtons = [
     icon: "/images/social/linkedin-circle.png",
   },
   {
-    label: "Join LIT WhatsApp Community",
-    title: "WhatsApp Community Group",
-    href: COMPANY.whatsappGroupUrl,
+    label: "Chat with Logic Intelligence Technologies on WhatsApp",
+    title: `WhatsApp (+91 75500 67712)`,
+    href: whatsappChatUrl(),
     icon: "/images/social/whatsapp-circle.png",
-  },
-  {
-    label: "Chat with 24/7 LIT AI WhatsApp Assistant",
-    title: `24/7 WhatsApp Assistant (${COMPANY.phone})`,
-    href: `https://wa.me/${COMPANY.whatsappNumber}?text=Hi`,
-    icon: "/images/social/whatsapp-agent-circle.png",
   },
   {
     label: "Email Logic Intelligence Technologies",

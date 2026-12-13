@@ -1,17 +1,12 @@
 "use client";
 
-import { COMPANY } from "@/config/company";
+import { whatsappChatUrl } from "@/config/company";
 
-function waHref(): string {
-  const n = String(COMPANY.whatsappNumber || "").replace(/\D/g, "");
-  const text = encodeURIComponent("Hi LIT — I found you on the website.");
-  return n ? `https://wa.me/${n}?text=${text}` : COMPANY.whatsappGroupUrl || "https://wa.me/917550067712";
-}
 
 export default function FloatingWhatsApp() {
   return (
     <a
-      href={waHref()}
+      href={whatsappChatUrl()}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

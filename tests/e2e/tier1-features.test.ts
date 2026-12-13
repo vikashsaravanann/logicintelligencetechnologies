@@ -647,6 +647,12 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/ai-ethics",
   "/status",
   "/help-center",
+  // Removed in the Cashfree/services overhaul: redirected in next.config.ts,
+  // or (admin) deliberately 404 for everyone so the route is not advertised.
+  "/resources",
+  "/resources/[slug]",
+  "/admin/subscriptions",
+  "/admin/forbidden",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

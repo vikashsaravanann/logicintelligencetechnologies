@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LogIn, LogOut, User, Sparkles, Briefcase, Shield } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, User, Briefcase, Shield } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 
 type AuthUser = {
@@ -250,12 +250,6 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
           >
             <User className="w-4 h-4 text-[var(--lit-blue)]" /> Profile
           </Link>
-          <Link
-            href="/products/logic-voice"
-            className="flex items-center gap-2 py-2.5 px-2 rounded-lg text-xs font-bold uppercase tracking-[0.12em] text-[var(--lit-ink)] hover:text-[var(--lit-blue)] hover:bg-white min-h-[44px]"
-          >
-            <Sparkles className="w-4 h-4 text-[var(--lit-teal)]" /> AI Assistant
-          </Link>
           {entitlement?.hasActiveWorkspace && entitlement?.workspaceId && (
             <Link
               href="/staff/dashboard"
@@ -330,14 +324,6 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
             className="flex items-center gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--lit-ink)] hover:text-[var(--lit-blue)] hover:bg-[var(--lit-cloud)]"
           >
             <User className="w-3.5 h-3.5 text-[var(--lit-blue)]" /> Profile
-          </Link>
-          <Link
-            role="menuitem"
-            href="/products/logic-voice"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--lit-ink)] hover:text-[var(--lit-blue)] hover:bg-[var(--lit-cloud)]"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[var(--lit-teal)]" /> AI Assistant
           </Link>
           {entitlement?.hasActiveWorkspace && entitlement?.workspaceId && (
             <Link

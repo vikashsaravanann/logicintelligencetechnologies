@@ -292,9 +292,9 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
     const regPath = resolveAssetPath("fonts/Poppins-Regular.ttf") || resolveAssetPath("fonts/Poppins-Regular.ttf");
 
     if (boldPath && medPath && regPath) {
-      fontBold = await doc.embedFont(fs.readFileSync(boldPath));
-      fontMedium = await doc.embedFont(fs.readFileSync(medPath));
-      fontRegular = await doc.embedFont(fs.readFileSync(regPath));
+      fontBold = await doc.embedFont(fs.readFileSync(boldPath), { subset: true });
+      fontMedium = await doc.embedFont(fs.readFileSync(medPath), { subset: true });
+      fontRegular = await doc.embedFont(fs.readFileSync(regPath), { subset: true });
     } else {
       throw new Error("Poppins fonts not found");
     }
@@ -308,7 +308,7 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
 
   let logoImage: any = null;
   try {
-    const logoPath = resolveAssetPath("images/logos/circular/lit-company-uploaded.png");
+    const logoPath = resolveAssetPath("images/logos/circular/lit-company-pdf.png");
     if (logoPath) {
       logoImage = await doc.embedPng(fs.readFileSync(logoPath));
     }

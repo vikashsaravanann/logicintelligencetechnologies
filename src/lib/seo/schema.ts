@@ -83,7 +83,6 @@ export function organizationNode() {
       COMPANY.youtubeUrl,
       COMPANY.telegramUrl,
       COMPANY.threadsUrl,
-      COMPANY.whatsappGroupUrl,
     ].filter(Boolean),
     founder: { "@id": FOUNDER_ID },
     contactPoint: [

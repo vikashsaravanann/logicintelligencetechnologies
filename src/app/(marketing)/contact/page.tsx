@@ -17,7 +17,7 @@ import {
 import BackButton from "@/components/navigation/back-button";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
-import { COMPANY } from "@/config/company";
+import { COMPANY, whatsappChatUrl } from "@/config/company";
 
 const PROJECT_TYPES = [
   "Custom Website & Full-Stack Web App",
@@ -119,7 +119,7 @@ export default function ContactPage() {
           </a>
 
           <a
-            href={`https://wa.me/${COMPANY.whatsappNumber}?text=Hi`}
+            href={whatsappChatUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-xs hover:border-[#1565C0] transition-colors space-y-2"
