@@ -42,6 +42,9 @@ import ProjectInvitationEmail from "@/emails/project-invitation-email";
 import ClientRequestRoutedEmail from "@/emails/client-request-routed-email";
 import DigitalAgreementDispatchEmail from "@/emails/digital-agreement-dispatch-email";
 import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email";
+import OrderPaidEmail from "@/emails/order-paid-email";
+import AdminNewOrderEmail from "@/emails/admin-new-order-email";
+import EmailVerificationCodeEmail from "@/emails/email-verification-code-email";
 
 export interface TemplateDefinition {
   key: string;
@@ -56,6 +59,36 @@ export interface TemplateDefinition {
 
 export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
   ...Object.fromEntries(OPERATIONAL_NOTICE_PREVIEWS.map(template => [template.key, template])),
+  "order-paid": {
+    key: "order-paid",
+    name: "Online Payment Received (Cashfree)",
+    category: "billing",
+    description: "Sent after Cashfree confirms a payment. GST invoice and receipt PDFs attached.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Payment received — Logic Intelligence Technologies",
+    getElement: () => <OrderPaidEmail />,
+  },
+  "admin-new-order": {
+    key: "admin-new-order",
+    name: "Admin: New Paid Order",
+    category: "operational",
+    description: "Alerts the team when a client pays online.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "New paid order",
+    getElement: () => <AdminNewOrderEmail />,
+  },
+  "email-verification-code": {
+    key: "email-verification-code",
+    name: "Email Verification Code",
+    category: "security",
+    description: "6-digit code that confirms a new account's email address.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "482913 is your Logic Intelligence Technologies verification code",
+    getElement: () => <EmailVerificationCodeEmail />,
+  },
   "enterprise-checklist-invitation": {
     key: "enterprise-checklist-invitation",
     name: "Enterprise Checklist Invitation",

@@ -19,7 +19,7 @@ import { COMPANY } from "@/config/company";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { BackButton } from "@/components/navigation/back-button";
 
-type Mode = "signin" | "signup" | "forgot";
+type Mode = "signin" | "signup" | "forgot" | "verify";
 
 function validateEmail(email: string) {
   if (!email.trim()) return "Email is required.";
@@ -38,7 +38,7 @@ function friendlyAuthError(message: string) {
   if (m.includes("invalid login") || m.includes("invalid credentials"))
     return "Email or password is incorrect.";
   if (m.includes("email not confirmed"))
-    return "Please confirm your email first — check your inbox for the verification link.";
+    return "Please confirm your email first — enter the 6-digit code we emailed you.";
   if (m.includes("already registered") || m.includes("already been registered"))
     return "An account with this email already exists. Sign in instead.";
   if (m.includes("rate limit") || m.includes("too many"))
@@ -90,6 +90,7 @@ export default function LoginPage() {
   }>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverSuccess, setServerSuccess] = useState<string | null>(null);
+  const [code, setCode] = useState("");
   const [ready, setReady] = useState(false);
 
   // Allow links such as /login?mode=signup to open the sign-up form directly.
@@ -208,28 +209,17 @@ export default function LoginPage() {
     setServerSuccess(null);
     try {
       if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            emailRedirectTo: callbackUrl(),
-            data: { full_name: name.trim() },
-          },
-        });
-        if (error) throw error;
-        fetch("/api/auth/send-welcome", {
+        // Our own server route creates the account and emails a 6-digit code.
+        const res = await fetch("/api/auth/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: data?.user?.id,
-            email: email.trim(),
-            fullName: name.trim() || data?.user?.user_metadata?.full_name || null,
-          }),
-        }).catch(() => {});
-        setServerSuccess("Account created. Check your email to verify, then sign in.");
-        setMode("signin");
-        setPassword("");
-        setConfirm("");
+          body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !body.ok) throw new Error(body.error || "Could not create your account.");
+        setServerSuccess(`We emailed a 6-digit code to ${email.trim()}. Enter it below to confirm your account.`);
+        setCode("");
+        setMode("verify");
       } else {
         const { data: signInData, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -265,22 +255,82 @@ export default function LoginPage() {
       }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Authentication failed.";
-      setServerError(friendlyAuthError(message));
+      if (!isSignUp && message.toLowerCase().includes("email not confirmed")) {
+        await fetch("/api/auth/resend-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim() }),
+        }).catch(() => {});
+        setServerSuccess(`Your email is not confirmed yet. We sent a 6-digit code to ${email.trim()}.`);
+        setCode("");
+        setMode("verify");
+      } else {
+        setServerError(friendlyAuthError(message));
+      }
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    if (!/^\d{6}$/.test(code.trim())) {
+      setServerError("Enter the 6-digit code from your email.");
+      return;
+    }
+    setIsLoading(true);
+    setServerError(null);
+    try {
+      const res = await fetch("/api/auth/verify-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: code.trim() }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !body.ok) throw new Error(body.error || "That code did not work.");
+      if (password) {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (!error) {
+          fetch("/api/auth/send-welcome", { method: "POST" }).catch(() => {});
+          router.push(safeNextPath() || "/");
+          router.refresh();
+          return;
+        }
+      }
+      setServerSuccess("Email confirmed. Sign in with your password.");
+      setMode("signin");
+    } catch (err: unknown) {
+      setServerError(err instanceof Error ? err.message : "That code did not work.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendCode = async () => {
+    setServerError(null);
+    const res = await fetch("/api/auth/resend-code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
+    }).catch(() => null);
+    const body = (await res?.json().catch(() => ({}))) as { ok?: boolean; error?: string } | undefined;
+    if (res?.ok && body?.ok) setServerSuccess(`A new code is on its way to ${email.trim()}.`);
+    else setServerError(body?.error || "Could not send a new code. Please try again shortly.");
   };
 
   const inputBase =
     "w-full min-h-11 pl-11 pr-4 py-2.5 bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl text-sm text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)] transition-all shadow-2xs";
   const busy = isLoading || Boolean(oauthBusy);
   const heading =
-    mode === "signup" ? "Create an account" : mode === "forgot" ? "Reset password" : "Sign in to portal";
+    mode === "signup" ? "Create an account" : mode === "forgot" ? "Reset password" : mode === "verify" ? "Verify your email" : "Sign in to portal";
   const sub =
     mode === "signup"
       ? "Enter your details to create a secure enterprise account."
       : mode === "forgot"
         ? "Enter your registered email address to receive a secure password reset link."
+        : mode === "verify"
+          ? "Enter the 6-digit code we emailed you. It expires in 10 minutes."
         : "Access your client project deliverables, invoices, and AI workspace.";
 
   if (!ready) {
@@ -387,7 +437,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            {mode !== "forgot" && (
+            {mode !== "forgot" && mode !== "verify" && (
               <>
                 <div className="grid grid-cols-2 gap-3 mb-5">
                   <button
@@ -428,6 +478,42 @@ export default function LoginPage() {
               </>
             )}
 
+            {mode === "verify" ? (
+              <form onSubmit={handleVerify} className="space-y-4">
+                <div>
+                  <label htmlFor="otp-code" className="block text-xs font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5 font-mono">
+                    6-digit code
+                  </label>
+                  <input
+                    id="otp-code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="\d{6}"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    className="w-full min-h-14 px-4 text-center text-2xl font-mono tracking-[0.6em] bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)]"
+                    placeholder="••••••"
+                    autoFocus
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={busy || code.length !== 6}
+                  className="w-full min-h-11 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[var(--lit-teal,#1FA9A2)] disabled:opacity-50 transition-colors shadow-xs"
+                >
+                  {isLoading ? "Checking…" : "Verify and continue"}
+                </button>
+                <p className="text-center text-xs text-[var(--lit-text-muted,#52677C)]">
+                  Didn&apos;t get it? Check spam, or{" "}
+                  <button type="button" onClick={handleResendCode} className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline">
+                    send a new code
+                  </button>
+                  .
+                </p>
+              </form>
+            ) : (
             <form onSubmit={mode === "forgot" ? handleForgot : handleSubmit} className="space-y-4">
               {mode === "signup" && (
                 <div>
@@ -547,6 +633,7 @@ export default function LoginPage() {
                 {!isLoading && <ArrowRight className="w-4 h-4" />}
               </button>
             </form>
+            )}
 
             <div className="mt-6 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
               {mode === "signin" && (
@@ -579,7 +666,7 @@ export default function LoginPage() {
                   </button>
                 </>
               )}
-              {mode === "forgot" && (
+              {(mode === "forgot" || mode === "verify") && (
                 <button
                   type="button"
                   onClick={() => {
