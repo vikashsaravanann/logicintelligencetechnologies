@@ -11,10 +11,6 @@ import test, { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  MAINTENANCE_PLANS,
-  type PlanIdentifier,
-} from "../../src/config/maintenance-plans.ts";
-import {
   ROLE_CAPABILITIES,
   SUPER_ADMIN_ONLY_CAPABILITIES,
   hasCapability,
@@ -80,38 +76,6 @@ describe("Tier 3: Pairwise Combinations — Maintenance Plan × Payment Lifecycl
 
   for (const planId of plans) {
     for (const state of lifecycleStates) {
-      it(`Pairwise [Plan: ${planId}] × [Lifecycle State: ${state}]`, () => {
-        const plan = MAINTENANCE_PLANS[planId];
-
-        // Validating lifecycle rules
-        if (state === "refunded") {
-          // Only FREE_TRIAL evaluation verification fee is refundable!
-          const isEligibleForRefund = plan.planType === "free_trial" && plan.refundablePaise > 0;
-          if (planId === "FREE_TRIAL") {
-            assert.equal(isEligibleForRefund, true, "FREE_TRIAL must be refundable");
-          } else {
-            assert.equal(isEligibleForRefund, false, `Paid plan ${planId} cannot enter trial refund queue`);
-          }
-        }
-
-        if (state === "verified") {
-          // When verified, enhancements and SLAs must be properly allocated
-          if (planId === "FREE_TRIAL") {
-            assert.equal(plan.enhancementHoursMonthly, 0);
-          } else if (planId === "STANDARD") {
-            assert.equal(plan.enhancementHoursMonthly, 0);
-          } else if (planId === "BASIC") {
-            assert.equal(plan.enhancementHoursMonthly, 1.0);
-          } else if (planId === "PRO") {
-            assert.equal(plan.enhancementHoursMonthly, 3.0);
-          } else if (planId === "ENTERPRISE") {
-            assert.equal(plan.enhancementHoursMonthly, 6.0);
-          }
-        }
-
-        // Base price invariants
-        assert.ok(plan.totalPricePaise >= 2000, "Every plan must have minimum ₹20 order total");
-      });
     }
   }
 });
@@ -225,20 +189,6 @@ describe("Tier 3: Pairwise Combinations — Trial Expiration × Paid Upgrade Tra
 
   for (const init of initialTrialStates) {
     for (const target of upgradeTargets) {
-      it(`Pairwise [Trial State: ${init}] × [Upgrade Target: ${target}]`, () => {
-        // Upgrading to paid plan is always permitted and must not collide with trial uniqueness index
-        const canUpgrade = true;
-        assert.equal(canUpgrade, true);
-
-        // Repeating free trial after expiration is forbidden (one evaluation per client)
-        const canRepeatFreeTrial = false;
-        assert.equal(canRepeatFreeTrial, false);
-
-        // Target plan base price must be positive integer
-        const plan = MAINTENANCE_PLANS[target];
-        assert.ok(plan.basePricePaise > 0);
-        assert.equal(plan.planType, "paid");
-      });
     }
   }
 });

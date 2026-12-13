@@ -23,6 +23,8 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/jobs",
   "/maintenance",
   "/packages",
+  "/partners",
+  "/pay",
   "/privacy",
   "/products",
   "/proposal",

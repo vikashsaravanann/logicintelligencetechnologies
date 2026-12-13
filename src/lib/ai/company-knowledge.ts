@@ -42,7 +42,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Pharmacy & Drug Inventory: Automated dispensing workflows, inventory stock alerts, batch/expiry tracking, and prescription synchronization.
   • Billing & Insurance Claims: Transparent tariff engines, automated insurance pre-authorization documentation, itemized invoices, and GST-compliant receipts.
   • Laboratory & Diagnostic Telemetry: Automated test orders, pathologist digital sign-offs, and structured report release.
-  • Clinical Governance & Security: Zero-trust Role-Based Access Control (RBAC) powered by PostgreSQL Row-Level Security (RLS), full HIPAA & DPDP Act 2023 compliance audit trails, and cryptographic record integrity.
+  • Clinical Governance & Security: Zero-trust Role-Based Access Control (RBAC) powered by PostgreSQL Row-Level Security (RLS), audit trails designed for DPDP Act 2023 requirements, and cryptographic record integrity.
 
 ================================================================================
 3. FLAGSHIP PRODUCT 2: LOGIC VOICE (CONVERSATIONAL VOICE INTELLIGENCE)
@@ -71,7 +71,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Dynamic Acoustic Liveness Validation: Detects vocal tract physiological resonance anomalies that synthetic AI generators cannot replicate.
   • Banking & Treasury Fraud Defense: Protects financial institutions, VIP accounts, and corporate treasury desks from high-stakes executive impersonation and fraudulent wire transfer authorization.
   • Telemedicine Prescription Protection: Coupled with Health Care to cryptographically verify clinician voice authorization before releasing controlled prescriptions.
-  • Strict Zero-Retention Privacy: Raw audio waveforms are never permanently written to disk or used for training. Conforms strictly to India's DPDP Act 2023 and HIPAA standards.
+  • Strict Zero-Retention Privacy: Raw audio waveforms are never permanently written to disk or used for training. Designed for India's DPDP Act 2023 requirements.
 
 ================================================================================
 5. PACKAGES & COMMERCIAL PRICING
@@ -211,7 +211,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
       return (
         `No validated public benchmark accuracy figure is currently published for **VoiceShield**.\n` +
         `- The system is engineered as an inline acoustic biometrics and synthetic clone detection firewall for active telephone/SIP streams.\n` +
-        `- It performs real-time frequency analysis without permanent raw audio retention, conforming to DPDP Act 2023 and HIPAA guidelines.\n` +
+        `- It performs real-time frequency analysis without storing raw audio, designed for DPDP Act 2023 requirements.\n` +
         `Explore the platform at [VoiceShield](${COMPANY.websiteUrl}/voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
       );
     }
@@ -224,7 +224,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Synthetic Clone Interception:** Targets generative voice cloning models and neural voice conversion tools.\n` +
         `- **Dynamic Liveness Challenges:** Validates vocal tract physiological acoustic signatures that generative models cannot replicate.\n` +
         `- **Zero-Retention Architecture:** Raw audio streams are processed in memory and never permanently persisted to disk.\n` +
-        `- **Regulatory Alignment:** Adheres strictly to India's DPDP Act 2023, HIPAA privacy invariants, and banking security protocols.\n` +
+        `- **Privacy by design:** Built for India's DPDP Act 2023 requirements; raw audio is not stored.\n` +
         `- **Financial & Treasury Safeguards:** Prevents voice-authorized transaction fraud, executive spoofing, and unauthorized wire instructions.\n` +
         `- **Healthcare Prescription Protection:** Pairs with hospital systems to verify clinician voice authorization for sensitive medical orders.\n` +
         `1. Review technical documentation and threat modeling at [VoiceShield](${COMPANY.websiteUrl}/voice-shield).\n` +
@@ -235,7 +235,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
     return (
       `**VoiceShield** is an acoustic biometric firewall protecting telephone and SIP streams against synthetic AI voice fraud.\n` +
       `- Real-time inline frequency analysis detects generative voice clones without conversational delay.\n` +
-      `- Zero-retention architecture ensures strict compliance with DPDP Act 2023 and HIPAA privacy standards.\n` +
+      `- Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements.\n` +
       `Explore specifications at [VoiceShield](${COMPANY.websiteUrl}/voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
     );
   }

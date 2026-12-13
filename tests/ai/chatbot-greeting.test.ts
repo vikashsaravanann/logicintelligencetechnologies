@@ -33,13 +33,13 @@ test("chatbot authoritative reply: substantive queries with greeting bypass pure
   const vsQuery = "Hello, tell me about voice shield";
   assert.equal(isGreetingOnly(vsQuery), false, "Should not treat question as pure greeting");
   const vsReply = generateAuthoritativeReply(vsQuery);
-  assert.ok(vsReply.includes("Voice Shield"), "Should return Voice Shield details");
+  assert.ok(vsReply.includes("VoiceShield"), "Should return VoiceShield details");
   assert.ok(vsReply.includes("biometric firewall"), "Should return firewall scope");
 
   const healthQuery = "Hi, what is LIT healthcare?";
   assert.equal(isGreetingOnly(healthQuery), false, "Should not treat question as pure greeting");
   const healthReply = generateAuthoritativeReply(healthQuery);
-  assert.ok(healthReply.includes("LIT Healthcare"), "Should return LIT Healthcare details");
+  assert.ok(healthReply.includes("Health Care"), "Should return Health Care details");
   assert.ok(!healthReply.includes("14 active hospital sites"), "Must not include unverified installation numbers");
 });
 

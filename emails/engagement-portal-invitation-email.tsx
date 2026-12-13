@@ -88,7 +88,7 @@ export default function EngagementPortalInvitationEmail({
               </tr>
               <tr>
                 <td style={{ padding: "4px 0", color: EMAIL.colors.body }}>Governance:</td>
-                <td style={{ padding: "4px 0", color: "#065F46" }}>Universal 13-Stage Client Lifecycle</td>
+                <td style={{ padding: "4px 0", color: "#065F46" }}>9-step project portal</td>
               </tr>
             </tbody>
           </table>

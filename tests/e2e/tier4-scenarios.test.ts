@@ -11,10 +11,6 @@ import test, { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  MAINTENANCE_PLANS,
-  type PlanIdentifier,
-} from "../../src/config/maintenance-plans.ts";
-import {
   ROLE_CAPABILITIES,
   SUPER_ADMIN_ONLY_CAPABILITIES,
   hasCapability,
@@ -93,62 +89,6 @@ describe("Tier 4: Scenario 1 — End-to-End Client Onboarding & 13-Stage Project
 });
 
 describe("Tier 4: Scenario 2 — Maintenance Plan Purchase, UPI Reconciliation, and Trial Refund", () => {
-  it("Executes 30-day Free Trial selection, ₹20 UPI reconciliation, activation, and terminal refund", () => {
-    // Step 1: Client selects FREE_TRIAL (30-day evaluation, ₹20 refundable fee)
-    const plan = MAINTENANCE_PLANS.FREE_TRIAL;
-    assert.equal(plan.totalPricePaise, 2000); // ₹20.00
-    assert.equal(plan.refundablePaise, 2000);
-
-    // Step 2: Order generation with NPCI UPI parameters
-    const order = {
-      orderId: "ord-trial-001",
-      orderRef: "LIT-MNT-2026-TR01",
-      planId: plan.id,
-      totalAmountPaise: plan.totalPricePaise,
-      upiUri: `upi://pay?pa=9342877474%40ptaxis&pn=S+VIKASH&am=20.00&cu=INR&tr=LIT-MNT-2026-TR01&tn=Free+Trial+Verification`,
-      status: "pending" as "pending" | "declared" | "verified" | "refunded",
-      declaredUtr: null as string | null,
-      verifiedPaise: 0,
-      subscriptionId: null as string | null,
-    };
-    assert.ok(order.upiUri.includes("am=20.00"));
-    assert.ok(order.upiUri.includes("9342877474%40ptaxis"));
-
-    // Step 3: Client declares 12-digit UTR
-    order.declaredUtr = "AXIS8899001122";
-    order.status = "declared";
-    assert.equal(order.status, "declared");
-
-    // Step 4: Superadmin reconciles bank statement (exact integer paise match: 2000)
-    const bankCreditEvidence = {
-      creditedPaise: 2000,
-      bankReference: "AXIS8899001122",
-    };
-    assert.equal(bankCreditEvidence.creditedPaise, order.totalAmountPaise);
-
-    // Atomic activation
-    order.status = "verified";
-    order.verifiedPaise = bankCreditEvidence.creditedPaise;
-    order.subscriptionId = "sub-active-001";
-    assert.equal(order.status, "verified");
-
-    // Step 5: Client requests trial verification refund before 30 days
-    const refundRequest = {
-      orderId: order.orderId,
-      refundReference: "REFUND-AXIS-991122",
-      refundedPaise: order.totalAmountPaise,
-    };
-    order.status = "refunded";
-    assert.equal(order.status, "refunded");
-    assert.equal(refundRequest.refundedPaise, 2000);
-
-    // Step 6: Post-refund mutation attempt rejected
-    assert.throws(() => {
-      if (order.status === "refunded") {
-        throw new Error("ORDER_TERMINAL: Cannot modify refunded order");
-      }
-    }, /ORDER_TERMINAL/);
-  });
 });
 
 describe("Tier 4: Scenario 3 — Staff Workspace Provisioning, Project Assignment, and Two-Way Messaging", () => {

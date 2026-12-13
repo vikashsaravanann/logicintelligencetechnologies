@@ -29,12 +29,6 @@ import {
   PaymentReceiptData,
 } from "../../src/lib/pdf/invoice-receipt-generator";
 import {
-  isValidUtr,
-  buildUpiUri,
-  LIT_PAYEE_CONFIG,
-  getMobileIntentLinks,
-} from "../../src/lib/payments/upi";
-import {
   calculateTaxAndTotals,
   formatPaiseToRupees,
   isValidGstin,
@@ -453,36 +447,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(canUnlockStage6, false, "Stage 6 must be blocked");
     });
 
-    it("T28: generates dynamic amount-specific UPI URI with verified payee credentials", () => {
-      const uri = buildUpiUri({
-        amount: 1062000.0,
-        transactionNote: "LIT-ENG-2026-QA-M1",
-        transactionRef: "LIT2026M1001",
-      });
 
-      assert.ok(uri.startsWith("upi://pay?"), "Must be valid upi://pay URI");
-      assert.ok(uri.includes("pa=9342877474%40ptaxis") || uri.includes("pa=9342877474@ptaxis"));
-      assert.ok(uri.includes("pn=S+VIKASH") || uri.includes("pn=S%20VIKASH"));
-      assert.ok(uri.includes("am=1062000.00"));
-      assert.ok(uri.includes("cu=INR"));
-    });
-
-    it("T29: client submitting 12-digit UTR sets status to under_review without auto-verifying", async () => {
-      const validUtr = "628910472910";
-      assert.ok(isValidUtr(validUtr), "UTR must pass syntax validation");
-
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("initial-invoice"),
-        stageKey: "initial-invoice",
-        action: "report_utr",
-        actorRole: "client",
-        payload: { utr: validUtr },
-      });
-
-      assert.equal(result.newStatus, "under_review", "Must transition to under_review");
-      assert.equal(result.nextStageToUnlock, null, "Must NOT unlock Stage 7 onboarding");
-    });
 
     it("T30: rejects non-admin attempt to approve bank credit or unlock onboarding", async () => {
       const result = await submitStageAction({
@@ -920,24 +885,6 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(computed, expected, "Cryptographic digest must match exactly");
     });
 
-    it("T58: validates mobile deep link generation for all 5 major Indian UPI applications", () => {
-      const uri = buildUpiUri({
-        pa: "9342877474@ptaxis",
-        pn: "S VIKASH",
-        am: 1062000.0,
-        tr: "LIT2026M1001",
-        tn: "LIT-ENG-2026-QA-M1",
-      });
-
-      const links = getMobileIntentLinks(uri);
-      assert.equal(links.length, 5, "Must generate exactly 5 mobile intent links");
-      const appNames = links.map((l) => l.name);
-      assert.ok(appNames.includes("Google Pay"));
-      assert.ok(appNames.includes("PhonePe"));
-      assert.ok(appNames.includes("Paytm"));
-      assert.ok(appNames.includes("BHIM"));
-      assert.ok(appNames.includes("Default UPI App"));
-    });
 
     it("T59: verifies production database migration files are present and syntactically valid", () => {
       const migrationDir = path.resolve(process.cwd(), "supabase/migrations");

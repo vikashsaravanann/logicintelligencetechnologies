@@ -13,10 +13,6 @@ import fs from "node:fs";
 import path from "node:path";
 
 import {
-  MAINTENANCE_PLANS,
-  type PlanIdentifier,
-} from "../../src/config/maintenance-plans.ts";
-import {
   ROLE_CAPABILITIES,
   SUPER_ADMIN_ONLY_CAPABILITIES,
   STAFF_ROLES,
@@ -323,34 +319,6 @@ describe("Tier 1: Feature Coverage — Authentication & Authorization (AUTH01–
 });
 
 describe("Tier 1: Feature Coverage — Maintenance Billing & Payments (BILL01–BILL06)", () => {
-  it("BILL01 & BILL04: Authoritative 5-tier pricing catalog adheres to integer paise and 18% GST", () => {
-    const planKeys: PlanIdentifier[] = ["FREE_TRIAL", "STANDARD", "BASIC", "PRO", "ENTERPRISE"];
-    for (const key of planKeys) {
-      assert.ok(key in MAINTENANCE_PLANS, `Missing plan ${key}`);
-      const plan = MAINTENANCE_PLANS[key];
-
-      // Integer paise check
-      assert.equal(Number.isInteger(plan.basePricePaise), true);
-      assert.equal(Number.isInteger(plan.gstAmountPaise), true);
-      assert.equal(Number.isInteger(plan.totalPricePaise), true);
-      assert.equal(plan.gstRateBps, 1800); // 18.00% GST
-
-      // Formula validation
-      if (plan.basePricePaise > 0) {
-        const expectedGst = Math.round((plan.basePricePaise * 1800) / 10000);
-        assert.equal(plan.gstAmountPaise, expectedGst);
-        assert.equal(plan.totalPricePaise, plan.basePricePaise + expectedGst);
-      }
-    }
-
-    // Specific plan expectations
-    assert.equal(MAINTENANCE_PLANS.FREE_TRIAL.totalPricePaise, 2000); // ₹20.00
-    assert.equal(MAINTENANCE_PLANS.FREE_TRIAL.refundablePaise, 2000); // Refundable ₹20.00
-    assert.equal(MAINTENANCE_PLANS.STANDARD.totalPricePaise, 117882); // ₹1,178.82
-    assert.equal(MAINTENANCE_PLANS.BASIC.totalPricePaise, 589882); // ₹5,898.82
-    assert.equal(MAINTENANCE_PLANS.PRO.totalPricePaise, 1179882); // ₹11,798.82
-    assert.equal(MAINTENANCE_PLANS.ENTERPRISE.totalPricePaise, 2359882); // ₹23,598.82
-  });
 
   it("BILL01: NPCI UPI URI generation formats compliant URL with 2-decimal rupee amounts", () => {
     const generateUpiUri = (paise: number, orderRef: string) => {
@@ -372,13 +340,6 @@ describe("Tier 1: Feature Coverage — Maintenance Billing & Payments (BILL01–
     assert.equal(finding.priority, "High");
   });
 
-  it("BILL03: Trial uniqueness index is separated from paid Standard care subscriptions", () => {
-    const finding = masterLedger.find((f) => f.id === "BILL03");
-    assert.ok(finding, "BILL03 must be registered in ledger");
-    // Standard care is a paid subscription and can be purchased even if trial was previously used
-    assert.equal(MAINTENANCE_PLANS.STANDARD.planType, "paid");
-    assert.equal(MAINTENANCE_PLANS.FREE_TRIAL.planType, "free_trial");
-  });
 
   it("BILL05: Unique constraint prevents duplicate bank credit or UTR allocation across orders", () => {
     const finding = masterLedger.find((f) => f.id === "BILL05");

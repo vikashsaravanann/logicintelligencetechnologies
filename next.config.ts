@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { source: '/vikash-portfolio', destination: '/about', permanent: true },
       { source: '/vikash-portfolio/:path*', destination: '/about', permanent: true },
       { source: '/client/profile', destination: '/profile', permanent: true },
+      { source: '/admin/subscriptions', destination: '/admin/orders?purpose=maintenance', permanent: true },
       { source: '/omni', destination: '/voice-shield', permanent: true },
       { source: '/omni/:path*', destination: '/voice-shield', permanent: true },
       { source: '/products/omni-publisher', destination: '/voice-shield', permanent: true },

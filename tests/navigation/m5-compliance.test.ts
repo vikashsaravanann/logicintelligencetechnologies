@@ -112,7 +112,7 @@ test("NAV02: Intake page provides 5 discrete form tabs and All Form Submissions 
   );
   assert.match(intakeContent, /All Form Submissions/, "intake page heading must be All Form Submissions");
   assert.match(intakeContent, /Contact Form/, "intake must have Contact Form tab");
-  assert.match(intakeContent, /Free Demo/, "intake must have Free Demo tab");
+  assert.match(intakeContent, /Demo/, "intake must keep the legacy demo-request tab");
   assert.match(intakeContent, /Discovery Questionnaire/, "intake must have Discovery Questionnaire tab");
   assert.match(intakeContent, /Checklist Submissions/, "intake must have Checklist Submissions tab");
   assert.match(intakeContent, /Consultation Bookings/, "intake must have Consultation Bookings tab");

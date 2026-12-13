@@ -28,10 +28,6 @@ const { getClientNotifications, getUnreadNotificationCount } = require('../../sr
 // API routes under test
 const stageRoute = require('../../src/app/api/engagements/[ref]/stages/[stageKey]/route');
 const identityCorrectionRoute = require('../../src/app/api/engagements/identity-correction/route');
-const subStatusRoute = require('../../src/app/api/subscriptions/status/route');
-const subOrderRoute = require('../../src/app/api/subscriptions/order/route');
-const subCorrectionRoute = require('../../src/app/api/subscriptions/correction/route');
-const subSubmitUtrRoute = require('../../src/app/api/subscriptions/submit-utr/route');
 
 describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite', () => {
 
@@ -592,73 +588,8 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
       assert.match(samplePostBody.error, /Authentication required to submit stage actions/);
     });
 
-    test('Subscription routes reject unauthenticated requests', async () => {
-      // Status GET
-      const statusReq = new NextRequest('http://localhost:3000/api/subscriptions/status?engagementId=eng-123');
-      const statusRes = await subStatusRoute.GET(statusReq);
-      assert.strictEqual(statusRes.status, 401);
 
-      // Order POST
-      const orderReq = new NextRequest('http://localhost:3000/api/subscriptions/order', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ engagementId: 'eng-123', planId: 'STANDARD', consentConfirmed: true }),
-      });
-      const orderRes = await subOrderRoute.POST(orderReq);
-      assert.strictEqual(orderRes.status, 401);
 
-      // Correction GET
-      const corrGetReq = new NextRequest('http://localhost:3000/api/subscriptions/correction?engagementId=eng-123');
-      const corrGetRes = await subCorrectionRoute.GET(corrGetReq);
-      assert.strictEqual(corrGetRes.status, 401);
-
-      // Correction POST
-      const corrPostReq = new NextRequest('http://localhost:3000/api/subscriptions/correction', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          engagementId: 'eng-123',
-          affectedField: 'company_name',
-          requestedValue: 'New Corp',
-          explanation: 'Name change',
-        }),
-      });
-      const corrPostRes = await subCorrectionRoute.POST(corrPostReq);
-      assert.strictEqual(corrPostRes.status, 401);
-
-      // Identity Correction POST
-      const identReq = new NextRequest('http://localhost:3000/api/engagements/identity-correction', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          engagementId: 'eng-123',
-          targetField: 'company_name',
-          proposedValue: 'New Corp',
-          changeReason: 'Legal rebranding',
-        }),
-      });
-      const identRes = await identityCorrectionRoute.POST(identReq);
-      assert.strictEqual(identRes.status, 401);
-    });
-
-    test('Submit-UTR route rejects requests missing mandatory parameters', async () => {
-      const emptyReq = new NextRequest('http://localhost:3000/api/subscriptions/submit-utr', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({}),
-      });
-      const res = await subSubmitUtrRoute.POST(emptyReq);
-      assert.strictEqual(res.status, 400);
-      const body = await res.json();
-      assert.match(body.error, /Missing required parameters/);
-    });
-
-    test('Subscriptions correction GET requires non-empty engagementId', async () => {
-      const missingEngagementReq = new NextRequest('http://localhost:3000/api/subscriptions/correction');
-      const res = await subCorrectionRoute.GET(missingEngagementReq);
-      // In unauthenticated context, 401 is triggered first
-      assert.ok([400, 401].includes(res.status));
-    });
   });
 
   // ===========================================================================

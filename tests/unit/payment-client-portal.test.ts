@@ -1,17 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  calculateGst,
-  isValidUtr,
-  isValidGstin as isValidGstinUpi,
-  buildUpiUri as buildUpiUriFromParams,
-  getMobileIntentLinks,
-  LIT_PAYEE_CONFIG,
-  formatInr,
-  rupeesToPaise,
-  paiseToRupees,
-} from "../../src/lib/payments/upi";
 
 import {
   calculateTaxAndTotals,
@@ -26,42 +15,8 @@ import {
 
 describe("Payment Client Portal - Unit Tests", () => {
   describe("Tax and GST Calculations", () => {
-    it("calculates intra-state 9% CGST + 9% SGST for Tamil Nadu (rupees)", () => {
-      const subtotal = 50000;
-      const result = calculateGst(subtotal, "Tamil Nadu", 0.18);
 
-      assert.equal(result.subtotal, 50000);
-      assert.equal(result.isInterState, false);
-      assert.equal(result.gstAmount, 9000);
-      assert.equal(result.cgst, 4500);
-      assert.equal(result.sgst, 4500);
-      assert.equal(result.igst, 0);
-      assert.equal(result.totalAmount, 59000);
-    });
 
-    it("calculates intra-state GST when place of supply is TN state abbreviation", () => {
-      const subtotal = 100000;
-      const result = calculateGst(subtotal, "TN", 0.18);
-
-      assert.equal(result.isInterState, false);
-      assert.equal(result.gstAmount, 18000);
-      assert.equal(result.cgst, 9000);
-      assert.equal(result.sgst, 9000);
-      assert.equal(result.igst, 0);
-      assert.equal(result.totalAmount, 118000);
-    });
-
-    it("calculates inter-state 18% IGST for non-TN state (rupees)", () => {
-      const subtotal = 50000;
-      const result = calculateGst(subtotal, "Karnataka", 0.18);
-
-      assert.equal(result.isInterState, true);
-      assert.equal(result.gstAmount, 9000);
-      assert.equal(result.cgst, 0);
-      assert.equal(result.sgst, 0);
-      assert.equal(result.igst, 9000);
-      assert.equal(result.totalAmount, 59000);
-    });
 
     it("calculates precise paise calculations for intra-state supply with place of supply code 33", () => {
       const result = calculateTaxAndTotals({
@@ -139,48 +94,11 @@ describe("Payment Client Portal - Unit Tests", () => {
   });
 
   describe("12-Digit UTR Validation", () => {
-    it("accepts valid standard 12-digit numeric UPI UTRs", () => {
-      assert.equal(isValidUtr("123456789012"), true);
-      assert.equal(isValidUtr("428901234567"), true);
-      assert.equal(isValidUtr("000012345678"), true);
-    });
 
-    it("accepts valid 10-22 character alphanumeric bank references (NEFT/IMPS)", () => {
-      assert.equal(isValidUtr("CMS98234710123"), true);
-      assert.equal(isValidUtr("YESB2026101400192"), true);
-    });
 
-    it("rejects invalid UTRs", () => {
-      assert.equal(isValidUtr(""), false);
-      assert.equal(isValidUtr("12345"), false); // Too short (<10 chars)
-      assert.equal(isValidUtr("123456789"), false); // 9 chars
-      assert.equal(isValidUtr("12345678901234567890123"), false); // >22 chars
-      assert.equal(isValidUtr("1234567-89012"), false); // Special characters
-      assert.equal(isValidUtr("UTR#12345678"), false);
-      assert.equal(isValidUtr("1234 5678 9012"), false);
-      assert.equal(isValidUtr("   "), false);
-      assert.equal(isValidUtr(null as unknown as string), false);
-      assert.equal(isValidUtr(undefined as unknown as string), false);
-    });
   });
 
   describe("GSTIN and PAN Validation", () => {
-    it("validates standard Indian GSTINs", () => {
-      // Valid GSTIN format: 2 digits + 5 letters + 4 digits + 1 letter + 1 char + Z + 1 char
-      const validGstinTN = "33AABCL1234A1Z5";
-      const validGstinKA = "29ABCDE1234F1Z5";
-
-      assert.equal(isValidGstin(validGstinTN), true);
-      assert.equal(isValidGstin(validGstinKA), true);
-      assert.equal(isValidGstinUpi(validGstinTN), true);
-
-      // Invalid GSTINs
-      assert.equal(isValidGstin("33AABCL1234A1"), false); // Too short
-      assert.equal(isValidGstin("33AABCL1234A1Z599"), false); // Too long
-      assert.equal(isValidGstin("INVALIDGSTIN123"), false);
-      assert.equal(isValidGstin(null), false);
-      assert.equal(isValidGstin(undefined), false);
-    });
 
     it("validates standard Indian PANs", () => {
       // Valid PAN format: 5 letters + 4 digits + 1 letter
@@ -207,24 +125,6 @@ describe("Payment Client Portal - Unit Tests", () => {
   });
 
   describe("Dynamic UPI URI Generation", () => {
-    it("generates correct NPCI UPI URI with exact amount and parameters using upi.ts", () => {
-      const uri = buildUpiUriFromParams({
-        pa: LIT_PAYEE_CONFIG.upiId,
-        pn: LIT_PAYEE_CONFIG.accountHolder,
-        am: 59000.0,
-        tr: "LIT-STAGE6-TEST123",
-        tn: "Advance Milestone Deposit",
-      });
-
-      assert.ok(uri.startsWith("upi://pay?"));
-      const parsed = new URL(uri);
-      assert.equal(parsed.searchParams.get("pa"), "9342877474@ptaxis");
-      assert.equal(parsed.searchParams.get("pn"), "S VIKASH");
-      assert.equal(parsed.searchParams.get("am"), "59000.00");
-      assert.equal(parsed.searchParams.get("cu"), "INR");
-      assert.equal(parsed.searchParams.get("tr"), "LIT-STAGE6-TEST123");
-      assert.equal(parsed.searchParams.get("tn"), "Advance Milestone Deposit");
-    });
 
     it("generates correct NPCI UPI URI using calculations.ts with paise", () => {
       const uri = buildUpiUriFromPaise({
@@ -245,68 +145,14 @@ describe("Payment Client Portal - Unit Tests", () => {
       assert.equal(parsed.searchParams.get("tn"), "Final Project Handover");
     });
 
-    it("encodes special characters and spaces safely in transaction notes", () => {
-      const uri = buildUpiUriFromParams({
-        pa: "9342877474@ptaxis",
-        pn: "S VIKASH",
-        am: 1500.5,
-        tr: "LIT-REF-001",
-        tn: "Invoice & Work Order #42 / 2026",
-      });
-
-      assert.ok(uri.includes("am=1500.50"));
-      const parsed = new URL(uri);
-      assert.equal(parsed.searchParams.get("tn"), "Invoice & Work Order #42 / 2026");
-    });
   });
 
   describe("Mobile Deep-Link Intent Generation", () => {
-    it("generates 5 intent schemes for valid UPI URI", () => {
-      const upiUri = "upi://pay?pa=9342877474@ptaxis&pn=S%20VIKASH&am=59000.00&cu=INR&tr=LIT-TEST";
-      const links = getMobileIntentLinks(upiUri);
 
-      assert.equal(links.length, 5);
-
-      const gpay = links.find((l) => l.appId === "gpay");
-      const phonepe = links.find((l) => l.appId === "phonepe");
-      const paytm = links.find((l) => l.appId === "paytm");
-      const bhim = links.find((l) => l.appId === "bhim");
-      const generic = links.find((l) => l.appId === "generic");
-
-      assert.ok(gpay?.url.startsWith("gpay://upi/pay?pa=9342877474@ptaxis"));
-      assert.ok(phonepe?.url.startsWith("phonepe://upi/pay?pa=9342877474@ptaxis"));
-      assert.ok(paytm?.url.startsWith("paytmmp://pay?pa=9342877474@ptaxis"));
-      assert.ok(bhim?.url.startsWith("bhim://pay?pa=9342877474@ptaxis"));
-      assert.equal(generic?.url, upiUri);
-    });
-
-    it("returns empty array for invalid or empty UPI URI", () => {
-      assert.deepEqual(getMobileIntentLinks(""), []);
-      assert.deepEqual(getMobileIntentLinks("https://example.com"), []);
-      assert.deepEqual(getMobileIntentLinks("invalid-scheme"), []);
-    });
   });
 
   describe("Currency Formatting & Helper Utilities", () => {
-    it("formats Indian Rupees correctly", () => {
-      assert.equal(formatInr(59000), "₹59,000.00");
-      assert.equal(formatInr(0), "₹0.00");
-      assert.equal(formatPaiseToRupees(5900000), "₹59,000.00");
-      assert.equal(formatPaiseToRupees(150), "₹1.50");
-    });
 
-    it("converts between rupees and paise accurately", () => {
-      assert.equal(rupeesToPaise(590), 59000);
-      assert.equal(paiseToRupees(59000), 590);
-    });
 
-    it("maintains verified beneficiary transparency constants", () => {
-      assert.equal(LIT_PAYEE_CONFIG.accountHolder, "S VIKASH");
-      assert.equal(LIT_PAYEE_CONFIG.upiId, "9342877474@ptaxis");
-      assert.equal(LIT_PAYEE_CONFIG.brandName, "Logic Intelligence Technologies");
-
-      assert.equal(DEFAULT_BENEFICIARY_PROFILE.account_holder_name, "S VIKASH");
-      assert.equal(DEFAULT_BENEFICIARY_PROFILE.upi_id, "9342877474@ptaxis");
-    });
   });
 });

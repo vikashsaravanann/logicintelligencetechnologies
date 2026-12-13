@@ -286,28 +286,8 @@ test("PDF04: PdfPreviewModal provides z-[100] stacking, preflight verification, 
     "modal must display SHA-256 cryptographic verification badge"
   );
 
-  // Client stage portal wiring
-  const initialClientCode = source(
-    "src/app/engagement/[engagementRef]/initial-invoice/InitialInvoiceStageClient.tsx"
-  );
-  assert.ok(
-    initialClientCode.includes("<PdfPreviewModal"),
-    "InitialInvoiceStageClient must render PdfPreviewModal"
-  );
-  assert.ok(
-    !initialClientCode.includes("/api/documents/invoice/${initialData?.invoice_id || 'latest'}/pdf"),
-    "InitialInvoiceStageClient must eliminate literal 'latest' URL string"
-  );
-
-  const finalClientCode = source(
-    "src/app/engagement/[engagementRef]/final-payment/FinalPaymentStageClient.tsx"
-  );
-  assert.ok(
-    finalClientCode.includes("<PdfPreviewModal"),
-    "FinalPaymentStageClient must render PdfPreviewModal"
-  );
-  assert.ok(
-    !finalClientCode.includes("/api/documents/invoice/${initialData?.invoice_id || 'latest'}/pdf"),
-    "FinalPaymentStageClient must eliminate literal 'latest' URL string"
-  );
+  // Client payment portal links to the issued documents, never a 'latest' placeholder
+  const portalCode = source("src/app/payment/[secureToken]/components/PaymentPortalClient.tsx");
+  assert.ok(portalCode.includes("/api/documents/"), "payment portal must link to issued invoice/receipt PDFs");
+  assert.ok(!portalCode.includes("/latest/pdf"), "payment portal must not use a 'latest' document URL");
 });

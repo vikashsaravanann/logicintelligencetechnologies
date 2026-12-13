@@ -19,11 +19,6 @@ import {
   PaymentReceiptData,
   computeSha256,
 } from "../../src/lib/pdf/invoice-receipt-generator";
-import {
-  isValidUtr,
-  buildUpiUri,
-  LIT_PAYEE_CONFIG,
-} from "../../src/lib/payments/upi";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const db = require("../../src/lib/engagements/db");
@@ -40,13 +35,6 @@ describe("Admin & Payment Workflows Verification", () => {
       assert.equal(COMPANY.registration.enterpriseName, "LOGIC INTELLIGENCE TECHNOLOGIES");
     });
 
-    it("ensures Beneficiary account holder matches S VIKASH and UPI ID 9342877474@ptaxis", () => {
-      assert.equal(COMPANY.beneficiary.accountHolder, "S VIKASH");
-      assert.equal(COMPANY.beneficiary.upiId, "9342877474@ptaxis");
-      assert.equal(LIT_PAYEE_CONFIG.accountHolder, "S VIKASH");
-      assert.equal(LIT_PAYEE_CONFIG.upiId, "9342877474@ptaxis");
-      assert.ok(COMPANY.beneficiary.bankName.includes("AXIS BANK"));
-    });
 
     it("ensures SAC code for IT & Software Services is 998315", () => {
       assert.equal(LIT_CREDENTIALS.sacCode, "998315");
@@ -199,29 +187,7 @@ describe("Admin & Payment Workflows Verification", () => {
   });
 
   describe("4. UPI & UTR Invariants", () => {
-    it("validates 12-digit UTR references correctly", () => {
-      assert.equal(isValidUtr("428910398471"), true, "Valid 12-digit numeric UTR");
-      assert.equal(isValidUtr("SBIN20261014"), true, "Valid 12-char alphanumeric UTR");
-      assert.equal(isValidUtr("12345"), false, "Too short UTR rejected");
-      assert.equal(isValidUtr("4289 1039 8471"), false, "UTR with spaces rejected");
-      assert.equal(isValidUtr(""), false, "Empty UTR rejected");
-    });
 
-    it("constructs valid UPI URI targeting official LIT beneficiary", () => {
-      const upiUri = buildUpiUri({
-        pa: LIT_PAYEE_CONFIG.upiId,
-        pn: LIT_PAYEE_CONFIG.accountHolder,
-        am: 177000.0,
-        tr: "LIT-INV-2026-0001",
-        tn: "Initial Milestone Payment",
-      });
-
-      assert.ok(upiUri.startsWith("upi://pay?"), "URI must begin with upi://pay?");
-      assert.ok(upiUri.includes("pa=9342877474%40ptaxis") || upiUri.includes("pa=9342877474@ptaxis"), "Must contain payee VPA");
-      assert.ok(upiUri.includes("pn=S%20VIKASH") || upiUri.includes("pn=S+VIKASH"), "Must contain payee name");
-      assert.ok(upiUri.includes("am=177000.00"), "Must contain formatted 2-decimal amount");
-      assert.ok(upiUri.includes("cu=INR"), "Must specify currency INR");
-    });
   });
 
   describe("5. Dual-Document PDF Generation (Tax Invoice & Payment Receipt)", () => {
