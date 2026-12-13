@@ -125,6 +125,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Videos are never edited in place (new versions get new names), so cache for a week at the CDN.
+        source: '/videos/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400' },
+        ],
+      },
+      {
         source: '/images/:path*',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },

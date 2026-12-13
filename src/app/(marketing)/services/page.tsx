@@ -33,6 +33,8 @@ import {
 } from "lucide-react";
 import ServiceCardAnimation from "@/components/services/service-card-animation";
 import CTASection from "@/components/ui/cta-section";
+import LitFilm from "@/components/media/lit-film";
+import LitReelRail from "@/components/media/lit-reel-rail";
 import { SERVICE_COUNT, formatPaise, getServicePlan } from "@/config/catalog";
 
 export const metadata: Metadata = {
@@ -184,6 +186,10 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      <section className="px-6 lg:px-8 max-w-6xl mx-auto pt-6">
+        <LitFilm id="scale" />
+      </section>
+
       {/* Services Grid (all services) */}
       <section className="px-6 lg:px-8 max-w-7xl mx-auto py-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
@@ -272,6 +278,13 @@ export default function ServicesPage() {
             );
           })}
         </div>
+
+        <LitReelRail
+          className="mb-16"
+          title="How we build, in 60 seconds"
+          subtitle="Tap a video to watch with sound."
+          ids={["stack", "premium-web", "ai-agents", "cdn"]}
+        />
 
         {/* Enterprise Architecture Banner */}
         <div className="rounded-3xl border border-[#DFE7EF] bg-white p-8 sm:p-12 text-center relative overflow-hidden shadow-xs mb-16">

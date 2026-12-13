@@ -13,6 +13,8 @@ import TrustBadgesSection from '@/features/home/components/trust-badges-section'
 import ConnectSection from '@/features/home/components/connect-section';
 import InstagramFeedSection from '@/features/home/components/instagram-feed-section';
 import ConsultationCTA from '@/features/leads/components/consultation-cta';
+import LitFilm from '@/components/media/lit-film';
+import LitReelRail from '@/components/media/lit-reel-rail';
 
 export const metadata: Metadata = {
   title: 'Logic Intelligence Technologies | Thoughtful Technology, Built to Work',
@@ -35,11 +37,21 @@ export default function HomePage() {
     <div className="reference-home">
       <ReferenceHero />
       <CredentialsStripSection />
+      <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <LitFilm id="lit-rebrand" />
+      </section>
       <ServicesSection />
       <WhyUsSection />
       <HowItWorksSection />
       <TestimonialsSection />
       <AboutSection />
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <LitReelRail
+          title="Inside LIT"
+          subtitle="Short explainers on how we build. Tap a video to watch with sound."
+          ids={["ai-agents", "premium-web", "stack", "cdn", "blast-radius", "system-basics"]}
+        />
+      </section>
       <TechStackMarqueeSection />
       <PackagesSection />
       <TrustBadgesSection />

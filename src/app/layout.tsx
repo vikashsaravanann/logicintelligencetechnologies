@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import PondRipple from "@/components/effects/pond-ripple";
 import { Poppins, Lora, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
@@ -167,6 +168,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <GlobalBackground />
           <Toaster position="top-right" richColors />
+          <PondRipple />
           {children}
           <Footer />
           <SpeedInsights />

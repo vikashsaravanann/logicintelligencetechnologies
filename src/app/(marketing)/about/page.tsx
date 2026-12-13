@@ -6,6 +6,7 @@ import { COMPANY } from "@/config/company";
 import { FOUNDER } from "@/config/founder";
 import styles from "./about-page.module.css";
 import JsonLd from "@/components/seo/json-ld";
+import LitFilm from "@/components/media/lit-film";
 import { breadcrumb } from "@/lib/seo/schema";
 import {
   ExternalLink,
@@ -123,6 +124,10 @@ export default function AboutPage() {
       </section>
 
       {/* Facts Strip */}
+      <section className="pt-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <LitFilm id="brand" />
+      </section>
+
       <section className="py-10 px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {[

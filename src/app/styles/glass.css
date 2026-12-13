@@ -74,3 +74,50 @@
     background: #ffffff;
   }
 }
+
+/* ── Liquid glass (pricing "Most popular", checkout summary) ─────────────────
+   A soft specular sheen that drifts across the card. Colours and layout are
+   untouched; it only adds light on top. Off under reduced motion. */
+.lit-liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.lit-liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.55) 48%,
+    rgba(69, 217, 210, 0.08) 52%,
+    transparent 62%
+  );
+  transform: translateX(-35%);
+  animation: lit-liquid-sheen 7s ease-in-out infinite;
+}
+@keyframes lit-liquid-sheen {
+  0%, 55% { transform: translateX(-35%); }
+  85%, 100% { transform: translateX(35%); }
+}
+
+/* ── Pond ripple (primary buttons) ─────────────────────────────────────────── */
+.lit-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: lit-ripple 650ms ease-out forwards;
+}
+@keyframes lit-ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit-liquid-glass::after { animation: none; opacity: 0; }
+  .lit-ripple { display: none; }
+}

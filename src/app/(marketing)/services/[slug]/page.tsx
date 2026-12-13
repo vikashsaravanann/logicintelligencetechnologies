@@ -19,6 +19,8 @@ import ProcessTimeline from "@/components/ui/process-timeline";
 import FAQAccordion from "@/components/ui/faq-accordion";
 import CTASection from "@/components/ui/cta-section";
 import PurchaseActions from "@/components/checkout/purchase-actions";
+import LitReelRail from "@/components/media/lit-reel-rail";
+import { SERVICE_REELS } from "@/config/videos";
 import { NO_UPPER_PRICE_NOTE, formatPaise, getServicePlan, withGst } from "@/config/catalog";
 
 // Alias resolution map to handle canonical routes from audit
@@ -291,6 +293,10 @@ export default async function ServiceDetailPage({ params }: Props) {
             </div>
           )}
         </div>
+
+        {SERVICE_REELS[service.slug] ? (
+          <LitReelRail className="mb-16" title="Watch: how this works" ids={SERVICE_REELS[service.slug]} />
+        ) : null}
 
         {/* FAQs */}
         {service.faqs && service.faqs.length > 0 && (
