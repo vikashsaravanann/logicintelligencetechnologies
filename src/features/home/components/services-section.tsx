@@ -64,16 +64,16 @@ const PRODUCTS = [
     cta: "Architecture Specs",
     liveCta: "Book Consultation — ₹49",
     icon: ShieldCheck,
-    tagline: "Sub-15ms Acoustic Threat Firewall & Telephony Verification",
+    tagline: "Real-Time Voice Deepfake Defence for Calls",
     description:
       "Enterprise audio security firewall engineered to protect contact centers, SIP trunking, and executive communications from real-time synthetic voice clones, AI impersonation, and deepfake wire fraud.",
     capabilities: [
-      "Sub-15ms zero-LLM fast path acoustic frequency & spectral phase verification",
+      "Fast acoustic and spectral checks designed to run in real time, before any AI model is called",
       "Real-time synthetic voice cloning & deepfake anomaly detection",
       "Dynamic acoustic challenge-response liveness validation",
-      "DPDP Act 2023 & HIPAA compliant zero-retention raw audio processing",
+      "Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements",
     ],
-    technicalHighlights: "<15ms Latency · 99.4% Accuracy · Zero Disk Storage",
+    technicalHighlights: "Real-time design target · Deepfake & clone detection · Raw audio not stored",
   },
 ] as const;
 

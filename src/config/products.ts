@@ -81,18 +81,18 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
     description:
       'Enterprise-grade real-time voice security firewall and biometric verification engine engineered by Logic Intelligence Technologies. It secures telephony, SIP trunks, WebRTC call centers, and voice-assisted interfaces with sub-15ms acoustic liveness detection, synthetic voice artifact analysis, and DPDP Act 2023 zero-retention compliance.',
     features: [
-      'Sub-15ms zero-LLM fast path acoustic frequency & spectral phase verification',
+      'Fast acoustic and spectral checks designed to run in real time, before any AI model is called',
       'Real-time synthetic voice cloning & deepfake anomaly detection',
       'Dynamic acoustic challenge-response liveness validation',
       'SIP trunking and WebRTC gateway middleware integration',
-      'DPDP Act 2023 & HIPAA compliant zero-retention raw audio processing',
+      'Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements',
       'Instant forensic audio chain-of-custody and biometric confidence scoring',
     ],
     techStack: ['Rust', 'Python', 'FastAPI', 'WebRTC', 'SIP Trunking', 'PyTorch'],
     status: 'Enterprise Ready',
     metrics: [
       { label: 'Latency', value: '<15ms' },
-      { label: 'Detection Accuracy', value: '99.4%' },
+      { label: 'Detection', value: 'Deepfake & Clone' },
       { label: 'Retention', value: 'Zero-Storage' },
     ],
   },

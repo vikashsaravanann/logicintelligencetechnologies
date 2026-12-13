@@ -30,15 +30,13 @@ const STATUS_BADGES: Record<string, string> = {
   "Live": "bg-[#E7F3FF] text-[#1565C0] border-[#BFDBFE]",
   "Active Development": "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]",
   "Beta": "bg-[#F1ECFF] text-[#7C3AED] border-[#DDD6FE]",
+  "Prototype": "bg-[#F1ECFF] text-[#7C3AED] border-[#DDD6FE]",
+  "In Development": "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]",
 };
 
 export default function ProductsPage() {
-  const flagshipProducts = productsData.filter(
-    (p) => p.slug === "logic-voice" || p.slug === "lit-healthcare" || p.slug === "voice-shield"
-  );
-  const internalSystems = productsData.filter(
-    (p) => p.slug !== "logic-voice" && p.slug !== "lit-healthcare" && p.slug !== "voice-shield"
-  );
+  const flagshipProducts = productsData;
+  const internalSystems: typeof productsData = [];
 
   return (
     <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
@@ -125,7 +123,9 @@ export default function ProductsPage() {
               ? "/products/logic-voice"
               : isHealthcare
               ? "/healthcare"
-              : "/voice-shield";
+              : isVoiceShield
+              ? "/voice-shield"
+              : `/products/${prod.slug}`;
 
             const statusClass =
               STATUS_BADGES[prod.status] ??
@@ -139,7 +139,10 @@ export default function ProductsPage() {
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <div className="w-12 h-12 rounded-2xl bg-[#F7F9FC] border border-[#DFE7EF] flex items-center justify-center text-[var(--lit-navy,#0B2545)] group-hover:text-[#1FA9A2] group-hover:scale-105 transition-all">
-                      {isLogicVoice ? (
+                      {prod.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={prod.logo} alt={`${prod.name} logo`} width={48} height={48} className="w-12 h-12 rounded-2xl object-cover" loading="lazy" />
+                      ) : isLogicVoice ? (
                         <Sparkles className="w-6 h-6" />
                       ) : isHealthcare ? (
                         <ShieldCheck className="w-6 h-6" />
@@ -212,6 +215,21 @@ export default function ProductsPage() {
             );
           })}
         </div>
+
+        {/* Partnership */}
+        <Link
+          href="/partners/csc-circle"
+          className="group mt-8 flex flex-col sm:flex-row items-center gap-5 rounded-3xl border border-[#DFE7EF] bg-[#F7F9FC] p-6 sm:p-7 hover:border-[#1FA9A2]/40 hover:shadow-md transition-all"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logos/products/csc.webp" alt="CSC Circle logo" width={64} height={64} className="w-16 h-16 rounded-2xl object-cover border border-[#DFE7EF]" loading="lazy" />
+          <div className="flex-1 text-center sm:text-left">
+            <p className="text-[11px] text-[#1FA9A2] font-mono font-bold tracking-widest uppercase">Partnership · Official Technology Partner</p>
+            <h3 className="text-xl font-display font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[var(--lit-blue,#1565C0)]">CSC Circle — Coimbatore Startup Community</h3>
+            <p className="text-sm text-[var(--lit-text-muted,#52677C)]">We built and run CSC Circle&apos;s events, ticketing, payments and member platform.</p>
+          </div>
+          <span className="text-xs font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0]">See the partnership →</span>
+        </Link>
 
         {/* Specialized Operational Engines */}
         {internalSystems.length > 0 && (

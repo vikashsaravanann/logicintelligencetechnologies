@@ -64,6 +64,8 @@ const STATUS_BADGES: Record<string, string> = {
   "Live": "bg-[#E7F3FF] text-[#1565C0] border-[#BFDBFE]",
   "Active Development": "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]",
   "Beta": "bg-[#F1ECFF] text-[#7C3AED] border-[#DDD6FE]",
+  "Prototype": "bg-[#F1ECFF] text-[#7C3AED] border-[#DDD6FE]",
+  "In Development": "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]",
 };
 
 export default async function ProductDetailPage({ params }: Props) {
@@ -97,14 +99,23 @@ export default async function ProductDetailPage({ params }: Props) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12 sm:space-y-16">
         {/* Product Visual Banner */}
         <div className="relative w-full aspect-[21/9] sm:aspect-[24/9] rounded-3xl overflow-hidden border border-[#DFE7EF] shadow-xs bg-[#F7F9FC]">
-          <SafeImage
-            src={visualSrc}
-            alt={`${prod.name} Architecture Diagram & Visual`}
-            fill
-            priority
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
+          {slug === "voice-shield" || !prod.logo ? (
+            <>
+              <SafeImage
+                src={visualSrc}
+                alt={`${prod.name} Architecture Diagram & Visual`}
+                fill
+                priority
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
+            </>
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#F7F9FC] via-white to-[#E7F3FF]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={prod.logo} alt={`${prod.name} logo`} width={160} height={160} className="w-28 h-28 sm:w-40 sm:h-40 rounded-3xl object-cover shadow-sm" />
+            </div>
+          )}
         </div>
 
         {/* Hero Details */}
@@ -141,13 +152,15 @@ export default async function ProductDetailPage({ params }: Props) {
               <span>Book Consultation — ₹49</span>
             </Link>
 
-            <Link
-              href="/book-consultation"
-              className="inline-flex min-h-[44px] items-center gap-2 px-6 py-3 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider hover:bg-[#F7F9FC] transition-all shadow-2xs"
-            >
-              <span>Book Consultation</span>
-              <ArrowRight className="w-4 h-4 text-[#1FA9A2]" />
-            </Link>
+            {prod.howItWorks ? (
+              <a
+                href="#how-it-works"
+                className="inline-flex min-h-[44px] items-center gap-2 px-6 py-3 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-xs uppercase tracking-wider hover:bg-[#F7F9FC] transition-all shadow-2xs"
+              >
+                <span>How it works</span>
+                <ArrowRight className="w-4 h-4 text-[#1FA9A2]" />
+              </a>
+            ) : null}
 
             {isHealthcare && (
               <Link
@@ -159,6 +172,23 @@ export default async function ProductDetailPage({ params }: Props) {
             )}
           </div>
         </div>
+
+        {prod.howItWorks ? (
+          <section id="how-it-works" className="scroll-mt-32">
+            <h2 className="text-lg font-bold font-display text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-5">How it works</h2>
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {prod.howItWorks.map((step, i) => (
+                <li key={step} className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-xs">
+                  <span className="inline-flex w-8 h-8 items-center justify-center rounded-full bg-[#E7F3FF] text-[#1565C0] text-sm font-bold">{i + 1}</span>
+                  <p className="mt-3 text-sm text-[var(--lit-ink,#121826)] leading-relaxed">{step}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-xs text-[var(--lit-text-muted,#52677C)]">
+              We deploy {prod.name} for your organisation and configure it to your workflows. Book a consultation to see the prototype and get a quote.
+            </p>
+          </section>
+        ) : null}
 
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
