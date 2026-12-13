@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import {
   CheckSquare,
@@ -381,7 +382,7 @@ export default function TasksManagerClient({ workspaceId, initialTasks }: Props)
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+                  className={adminButton("primary", "md")}
                 >
                   {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Task</span>

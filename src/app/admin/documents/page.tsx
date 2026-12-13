@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -285,7 +286,7 @@ export default async function DocumentsPage() {
                     <td className="px-5 py-3.5 text-right">
                       <Link
                         href={`/admin/documents/${d.id}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-blue-500 hover:text-blue-600 text-xs font-bold uppercase tracking-wider transition-all shadow-2xs"
+                        className={adminButton("secondary", "sm")}
                       >
                         <span>Inspect</span>
                         <ArrowRight className="w-3 h-3" />

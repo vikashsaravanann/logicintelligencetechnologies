@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -182,7 +183,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/invoices/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white font-semibold text-xs tracking-wide shadow-2xs transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lit-teal,#1FA9A2)]"
+            className={adminButton("primary", "md")}
           >
             <Plus className="w-4 h-4" />
             <span>Create Invoice</span>
@@ -453,7 +454,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                             href={`/contact?invoice=${encodeURIComponent(inv.invoice_code || inv.id)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] hover:text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold shadow-2xs transition-all"
+                            className={adminButton("secondary", "sm")}
                             title="View public invoice settlement page"
                           >
                             <span>View</span>
@@ -465,7 +466,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                               <input type="hidden" name="id" value={inv.id} />
                               <button
                                 type="submit"
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold shadow-2xs transition-all"
+                                className={adminButton("secondary", "sm")}
                                 title="Mark invoice as paid"
                               >
                                 <CheckCircle2 className="w-3 h-3 text-emerald-600" />
@@ -498,14 +499,14 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                           {query || statusFilter ? (
                             <Link
                               href="/admin/invoices"
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-xs font-bold text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] transition-all shadow-2xs"
+                              className={adminButton("secondary", "md")}
                             >
                               Reset Filters
                             </Link>
                           ) : (
                             <Link
                               href="/admin/invoices/new"
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] text-white text-xs font-bold uppercase tracking-wider hover:bg-[var(--lit-teal,#1FA9A2)]/90 transition-all shadow-2xs"
+                              className={adminButton("primary", "md")}
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Create First Invoice</span>

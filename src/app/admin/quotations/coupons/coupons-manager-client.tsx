@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import { QuotationCoupon, CreateCouponInput } from "@/types/quotations";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
@@ -614,7 +615,7 @@ export function CouponsManagerClient({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 rounded-lg shadow-xs transition-colors disabled:opacity-50"
+                  className={adminButton("primary", "md")}
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />

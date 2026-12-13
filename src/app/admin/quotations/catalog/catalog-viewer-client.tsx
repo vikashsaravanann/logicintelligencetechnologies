@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -77,7 +78,7 @@ export function CatalogViewerClient() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/quotations/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 rounded-lg shadow-xs transition-colors"
+            className={adminButton("primary", "md")}
           >
             <Plus className="w-4 h-4" />
             <span>Author Quotation</span>

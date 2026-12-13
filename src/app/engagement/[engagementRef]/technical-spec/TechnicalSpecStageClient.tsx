@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import StageDocumentCard from '../components/StageDocumentCard';
@@ -563,7 +564,7 @@ export default function TechnicalSpecStageClient({
               <div className="pt-2">
                 <Link
                   href={`/engagement/${engagementRef}/development`}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#1565C0] text-white text-xs font-semibold rounded-lg hover:bg-[#0B2545] transition-colors shadow-xs"
+                  className={adminButton("primary", "md")}
                 >
                   <span>Proceed to Stage 09: Development & Milestones</span>
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

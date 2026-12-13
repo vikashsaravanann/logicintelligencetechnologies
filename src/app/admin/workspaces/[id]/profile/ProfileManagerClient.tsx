@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import {
@@ -342,7 +343,7 @@ export default function ProfileManagerClient({ workspace }: Props) {
                       type="button"
                       disabled={codeBusy}
                       onClick={assignEmployeeCode}
-                      className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                      className={adminButton("primary", "sm")}
                     >
                       {codeBusy ? "Saving…" : profile?.employeeCode ? "Update Code" : "Assign Code"}
                     </button>
@@ -549,7 +550,7 @@ export default function ProfileManagerClient({ workspace }: Props) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white font-bold text-xs uppercase tracking-wider disabled:opacity-50 transition-all shadow-2xs cursor-pointer"
+                className={adminButton("primary", "md")}
               >
                 {saving ? (
                   <>

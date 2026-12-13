@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -129,7 +130,7 @@ export default async function EngagementLayout({ children, params }: EngagementL
               />
               <Link
                 href={`/engagement/${engagementRef}`}
-                className="inline-flex items-center gap-1.5 bg-[#0B2545] hover:bg-[#1565C0] text-white px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xs transition-colors min-h-[40px]"
+                className={adminButton("primary", "md")}
               >
                 <span>All {ENGAGEMENT_STEP_COUNT} Steps</span>
               </Link>

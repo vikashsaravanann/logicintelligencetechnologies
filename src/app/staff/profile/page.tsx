@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { getStaffProfileBundle } from "@/lib/staff/profile";
@@ -29,7 +30,7 @@ export default async function StaffProfilePage() {
         </div>
         <Link
           href="/staff/settings/security"
-          className="inline-flex shrink-0 justify-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800"
+          className={adminButton("secondary", "sm", "shrink-0")}
         >
           Account Security
         </Link>

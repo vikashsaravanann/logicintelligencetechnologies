@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -84,42 +85,42 @@ export default async function SeoOverviewPage() {
         <div className="sm:self-end flex flex-wrap items-center gap-2">
           <Link
             href="/admin/seo/url-inspection"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Eye className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
             <span>URL Inspection</span>
           </Link>
           <Link
             href="/admin/seo/sitemaps"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <FileCode className="w-3.5 h-3.5 text-amber-600" />
             <span>Sitemaps</span>
           </Link>
           <Link
             href="/admin/seo/sites"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Globe className="w-3.5 h-3.5 text-emerald-600" />
             <span>Sites Registry</span>
           </Link>
           <Link
             href="/admin/seo/schedules"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Calendar className="w-3.5 h-3.5 text-[var(--lit-blue,#1565C0)]" />
             <span>72h Scheduler</span>
           </Link>
           <Link
             href="/admin/command-center/visibility"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Sliders className="w-3.5 h-3.5 text-purple-600" />
             <span>Visibility Engine</span>
           </Link>
           <Link
             href="/admin/cdn"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Clock className="w-3.5 h-3.5 text-indigo-600" />
             <span>Edge CDN</span>
@@ -150,7 +151,7 @@ export default async function SeoOverviewPage() {
             </div>
             <Link
               href="/admin/seo/url-inspection"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-[var(--lit-teal,#1FA9A2)] text-white hover:bg-[var(--lit-teal,#1FA9A2)]/90 shadow-2xs transition-colors shrink-0 self-start"
+              className={adminButton("primary", "md", "shrink-0 self-start")}
             >
               <Eye className="w-3.5 h-3.5" />
               <span>Launch URL Inspection</span>
@@ -322,13 +323,13 @@ export default async function SeoOverviewPage() {
                       <div className="inline-flex items-center gap-2">
                         <Link
                           href={`/admin/seo/sites/${site.siteCode.toLowerCase()}`}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] hover:bg-slate-50 shadow-2xs transition-colors"
+                          className={adminButton("secondary", "sm")}
                         >
                           Details
                         </Link>
                         <Link
                           href={`/admin/seo/url-inspection?site=${site.siteCode}`}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--lit-teal,#1FA9A2)]/10 text-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/20 transition-colors"
+                          className={adminButton("primary", "sm")}
                         >
                           Inspect
                         </Link>

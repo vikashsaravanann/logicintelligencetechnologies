@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { RiskTierBadge } from "../../components/RiskTierBadge";
@@ -239,7 +240,7 @@ export function InvalidationConsole({ initialSite }: InvalidationConsoleProps) {
           <button
             type="submit"
             disabled={isPending || isBlanket || normalizedPaths.length === 0 || reason.trim().length < 8}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold shadow-xs hover:bg-[var(--lit-navy-dark,#071A31)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className={adminButton("primary", "md")}
           >
             {isPending ? (
               <>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -275,7 +276,7 @@ export default function ClientNotificationsPage() {
         <div className="flex items-center gap-3 flex-wrap">
           <button
             onClick={handleOpenPrefs}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold shadow-2xs transition-colors"
+            className={adminButton("secondary", "md")}
           >
             <Sliders className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Preferences</span>
@@ -284,7 +285,7 @@ export default function ClientNotificationsPage() {
             <button
               onClick={handleMarkAllRead}
               disabled={isMarkingAll}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50"
+              className={adminButton("secondary", "md")}
             >
               <CheckCheck className="w-3.5 h-3.5 text-teal-600" />
               <span>{isMarkingAll ? "Updating..." : "Mark All Read"}</span>
@@ -292,7 +293,7 @@ export default function ClientNotificationsPage() {
           )}
           <Link
             href="/client/actions"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white text-xs font-semibold shadow-sm transition-colors"
+            className={adminButton("primary", "md")}
           >
             <CheckCircle2 className="w-3.5 h-3.5 text-cyan-300" />
             <span>Tasks &amp; Approvals</span>
@@ -395,7 +396,7 @@ export default function ClientNotificationsPage() {
                     {notif.actionUrl && (
                       <Link
                         href={notif.actionUrl}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--lit-cloud,#F7F9FC)] hover:bg-slate-100 border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors"
+                        className={adminButton("secondary", "sm")}
                       >
                         <span>{notif.actionLabel || "View"}</span>
                         <ExternalLink className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />
@@ -590,7 +591,7 @@ export default function ClientNotificationsPage() {
                 type="button"
                 onClick={handleSavePreferences}
                 disabled={isSavingPrefs || isLoadingPrefs}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0B2545] to-[#1565C0] hover:from-[#123663] hover:to-[#1976D2] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                className={adminButton("secondary", "md")}
               >
                 {isSavingPrefs && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>{isSavingPrefs ? "Saving Settings..." : "Save Preferences"}</span>

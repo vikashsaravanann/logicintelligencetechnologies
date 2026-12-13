@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -287,7 +288,7 @@ export default function ClientChangeRequestsPage() {
 
                   <Link
                     href="/client/messages"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white text-xs font-semibold shadow-2xs transition-colors shrink-0"
+                    className={adminButton("primary", "md", "shrink-0")}
                   >
                     <span>Discuss with Lead</span>
                     <ArrowRight className="w-3.5 h-3.5 text-cyan-300" />
@@ -436,7 +437,7 @@ export default function ClientChangeRequestsPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting || !title.trim() || !description.trim()}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0B2545] to-[#1565C0] hover:from-[#123663] hover:to-[#1976D2] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer flex items-center gap-2"
+                    className={adminButton("secondary", "md")}
                   >
                     <Send className="w-3.5 h-3.5 text-cyan-300" />
                     <span>{isSubmitting ? "Submitting..." : "Submit for Technical Review"}</span>

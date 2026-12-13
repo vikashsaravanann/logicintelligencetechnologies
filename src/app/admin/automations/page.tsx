@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -322,91 +323,91 @@ export default async function AutomationsPage({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/automations/catalog"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Layers className="w-3.5 h-3.5 text-blue-600" />
             <span>Catalog</span>
           </Link>
           <Link
             href="/admin/automations/approvals"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <CheckSquare className="w-3.5 h-3.5 text-emerald-600" />
             <span>Approvals</span>
           </Link>
           <Link
             href="/admin/automations/workflows"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Cpu className="w-3.5 h-3.5 text-indigo-600" />
             <span>Workflows</span>
           </Link>
           <Link
             href="/admin/automations/executions"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Activity className="w-3.5 h-3.5 text-teal-600" />
             <span>Executions</span>
           </Link>
           <Link
             href="/admin/automations/schedules"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Clock className="w-3.5 h-3.5 text-purple-600" />
             <span>Schedules</span>
           </Link>
           <Link
             href="/admin/automations/dead-letter"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-rose-200 bg-rose-50/60 text-rose-800 shadow-2xs hover:bg-rose-100 transition-colors"
+            className={adminButton("danger", "sm")}
           >
             <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
             <span>Dead Letter DLQ</span>
           </Link>
           <Link
             href="/admin/automations/site-health"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Radio className="w-3.5 h-3.5 text-cyan-600" />
             <span>Site Health</span>
           </Link>
           <Link
             href="/admin/automations/reports"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <FileCheck2 className="w-3.5 h-3.5 text-amber-600" />
             <span>Reports</span>
           </Link>
           <Link
             href="/admin/automations/connectors"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Server className="w-3.5 h-3.5 text-sky-600" />
             <span>Connectors</span>
           </Link>
           <Link
             href="/admin/automations/deployments"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Send className="w-3.5 h-3.5 text-emerald-700" />
             <span>Deployments</span>
           </Link>
           <Link
             href="/admin/automations/events"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Zap className="w-3.5 h-3.5 text-amber-500" />
             <span>Events Ledger</span>
           </Link>
           <Link
             href="/admin/automations/n8n"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Sparkles className="w-3.5 h-3.5 text-violet-600" />
             <span>n8n Flow</span>
           </Link>
           <Link
             href="/admin/automations/governance"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-slate-700" />
             <span>Governance</span>
@@ -732,7 +733,7 @@ export default async function AutomationsPage({
                     <form action={auto.triggerAction}>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-white hover:border-[var(--lit-border-light,#DFE7EF)] shadow-2xs transition-all"
+                        className={adminButton("secondary", "sm")}
                       >
                         <Play className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                         <span>{auto.actionLabel ?? "Run Now"}</span>
@@ -962,7 +963,7 @@ export default async function AutomationsPage({
                         <input type="hidden" name="eventId" value={e.id} />
                         <button
                           type="submit"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-white hover:border-[var(--lit-border-light,#DFE7EF)] shadow-2xs transition-all"
+                          className={adminButton("secondary", "sm")}
                         >
                           <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                           <span>Retry Event</span>
@@ -999,7 +1000,7 @@ export default async function AutomationsPage({
                         <input type="hidden" name="stepId" value={s.id} />
                         <button
                           type="submit"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-white hover:border-[var(--lit-border-light,#DFE7EF)] shadow-2xs transition-all"
+                          className={adminButton("secondary", "sm")}
                         >
                           <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                           <span>Retry Step</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
 import {
   Wallet,
@@ -282,7 +283,7 @@ export default function WalletManagerClient({ workspace }: Props) {
             <button
               type="submit"
               disabled={!file || uploading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white font-bold text-xs uppercase tracking-wider disabled:opacity-50 transition-all shadow-2xs cursor-pointer"
+              className={adminButton("primary", "md")}
             >
               {uploading ? (
                 <>

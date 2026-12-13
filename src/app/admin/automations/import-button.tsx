@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useRef } from "react";
 import {
   UploadCloud,
@@ -285,7 +286,7 @@ export default function ImportButton() {
                 type="button"
                 onClick={runImport}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-blue,#1565C0)] text-white text-xs font-bold uppercase tracking-wider hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+                className={adminButton("primary", "md")}
               >
                 {loading ? (
                   <>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 
 export function ChangePasswordForm() {
@@ -131,13 +132,13 @@ export function ChangePasswordForm() {
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          className={adminButton("primary", "md")}
         >
           {busy ? "Updating…" : "Update Password Securely"}
         </button>
         <button
           type="button"
-          className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700"
+          className={adminButton("secondary", "md")}
           onClick={() => {
             setCurrentPassword("");
             setNewPassword("");

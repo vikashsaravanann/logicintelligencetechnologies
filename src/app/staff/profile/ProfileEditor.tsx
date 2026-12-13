@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -383,7 +384,7 @@ export function ProfileEditor({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className={adminButton("primary", "md")}
             >
               {busy ? "Saving…" : "Save Personal Details"}
             </button>
@@ -451,7 +452,7 @@ export function ProfileEditor({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className={adminButton("primary", "md")}
             >
               {busy ? "Saving…" : "Save About Me"}
             </button>
@@ -483,7 +484,7 @@ export function ProfileEditor({
             type="button"
             onClick={addSkill}
             disabled={busy}
-            className="shrink-0 rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className={adminButton("primary", "md", "shrink-0")}
           >
             Add Skill
           </button>
@@ -590,7 +591,7 @@ export function ProfileEditor({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className={adminButton("primary", "md")}
             >
               {busy ? "Saving…" : "Save Private Information"}
             </button>
@@ -655,7 +656,7 @@ function AddEntryForm({
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700"
+        className={adminButton("secondary", "sm")}
       >
         Add {type}
       </button>

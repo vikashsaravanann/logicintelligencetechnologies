@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -237,14 +238,14 @@ export default function ChecklistStageClient({
             <button
               onClick={selectAll}
               type="button"
-              className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className={adminButton("secondary", "sm")}
             >
               Select All 50
             </button>
             <button
               onClick={clearAll}
               type="button"
-              className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className={adminButton("secondary", "sm")}
             >
               Clear
             </button>
@@ -255,7 +256,7 @@ export default function ChecklistStageClient({
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={isSavingDraft || isSubmitting}
-                className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer"
+                className={adminButton("secondary", "sm")}
               >
                 {isSavingDraft ? 'Saving...' : 'Save Draft'}
               </button>
@@ -507,7 +508,7 @@ export default function ChecklistStageClient({
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 href={`/engagement/${engagementRef}/discovery`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#065F46] hover:bg-[#044e39] text-white rounded-2xl text-xs font-bold shadow-2xs transition-colors min-h-[48px] inline-flex items-center justify-center"
+                className={adminButton("secondary", "md")}
               >
                 <span>Proceed to Stage 2: Technical Discovery →</span>
               </Link>
@@ -601,14 +602,14 @@ export default function ChecklistStageClient({
                   type="button"
                   onClick={handleSaveDraft}
                   disabled={isSavingDraft || isSubmitting}
-                  className="w-full px-5 py-3 rounded-2xl border border-[#DFE7EF] bg-white hover:bg-[#F8FAFC] text-[#0B2545] text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer min-h-[48px] inline-flex items-center justify-center"
+                  className={adminButton("secondary", "md", "w-full")}
                 >
                   {isSavingDraft ? 'Saving Draft...' : 'Save Draft'}
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting || isSavingDraft || selectedItems.length === 0}
-                  className="w-full px-5 py-3 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-white text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors cursor-pointer min-h-[48px] inline-flex items-center justify-center gap-2"
+                  className={adminButton("primary", "md", "w-full")}
                 >
                   {isSubmitting ? 'Submitting Scope...' : `Submit Scope (${selectedItems.length} Points)`}
                 </button>

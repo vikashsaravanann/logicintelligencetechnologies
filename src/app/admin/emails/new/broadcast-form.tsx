@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import {
@@ -597,14 +598,14 @@ export function BroadcastForm() {
       <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--lit-border-light,#DFE7EF)]">
         <Link
           href="/admin/emails"
-          className="px-5 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-sm hover:bg-slate-50 transition-colors shadow-2xs"
+          className={adminButton("secondary", "md")}
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[var(--lit-navy,#0B2545)]/90 font-semibold text-sm transition-all shadow-2xs disabled:opacity-50 cursor-pointer"
+          className={adminButton("primary", "md")}
         >
           {loading ? (
             <>

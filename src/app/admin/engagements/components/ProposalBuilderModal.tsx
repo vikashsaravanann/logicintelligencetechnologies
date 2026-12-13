@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -703,7 +704,7 @@ function ProposalBuilderModalDialog({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className={adminButton("secondary", "md")}
             >
               Cancel
             </button>

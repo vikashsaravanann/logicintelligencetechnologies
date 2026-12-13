@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Send, ShieldCheck } from 'lucide-react';
@@ -88,7 +89,7 @@ export default function RequestCorrectionClient({
       <div>
         <Link
           href={`/engagement/${engagementRef}`}
-          className="inline-flex items-center gap-2 rounded-2xl border border-[#DFE7EF] bg-white px-4 py-2.5 text-xs font-semibold text-[#0B2545] shadow-2xs hover:border-[#1565C0] transition-colors min-h-[42px]"
+          className={adminButton("secondary", "md")}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Engagement Portal</span>
@@ -120,7 +121,7 @@ export default function RequestCorrectionClient({
             <div className="pt-2">
               <Link
                 href={`/engagement/${engagementRef}`}
-                className="inline-flex items-center justify-center rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] px-6 py-3 text-xs font-semibold text-white transition-colors"
+                className={adminButton("primary", "md")}
               >
                 Back to all steps
               </Link>
@@ -198,7 +199,7 @@ export default function RequestCorrectionClient({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] px-6 py-3.5 text-sm font-semibold text-white shadow-2xs transition-colors disabled:opacity-60 cursor-pointer min-h-[48px]"
+                className={adminButton("primary", "md")}
               >
                 <Send className="w-4 h-4" />
                 <span>{isSubmitting ? 'Submitting...' : 'Submit Correction Request'}</span>

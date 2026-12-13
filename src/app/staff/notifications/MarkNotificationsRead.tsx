@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -22,7 +23,7 @@ export function MarkNotificationsRead() {
       type="button"
       onClick={markAll}
       disabled={busy}
-      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+      className={adminButton("secondary", "sm")}
     >
       {busy ? "Updating…" : "Mark all read"}
     </button>

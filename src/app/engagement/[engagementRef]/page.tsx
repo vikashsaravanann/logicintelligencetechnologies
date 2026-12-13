@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -56,7 +57,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
         </div>
         <Link
           href={`/engagement/${engagementRef}/${nextActionKey}`}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-white px-5 py-3 text-xs font-semibold shadow-2xs transition-colors shrink-0 min-h-[44px]"
+          className={adminButton("primary", "md", "shrink-0")}
         >
           <span>Open Active Stage</span>
           <span>&rarr;</span>
@@ -212,13 +213,13 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
         <div className="shrink-0 flex items-center gap-2">
           <Link
             href={`/engagement/${engagementRef}/checklist`}
-            className="inline-flex items-center gap-1 bg-white hover:bg-slate-50 border border-[#DFE7EF] text-[#0B2545] font-semibold text-xs px-3 py-2 rounded-xl shadow-2xs transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             Checklist (Stg 1)
           </Link>
           <Link
             href={`/engagement/${engagementRef}/initial-invoice`}
-            className="inline-flex items-center gap-1 bg-white hover:bg-slate-50 border border-[#DFE7EF] text-[#1565C0] font-semibold text-xs px-3 py-2 rounded-xl shadow-2xs transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             Invoice (Stg 6)
           </Link>

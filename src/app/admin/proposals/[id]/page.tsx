@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -122,7 +123,7 @@ export default async function AdminProposalDetailPage({ params }: Props) {
             href={`/proposal/${proposal.secure_token}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shadow-2xs"
+            className={adminButton("primary", "md")}
           >
             <span>Open Public Link</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -274,7 +275,7 @@ export default async function AdminProposalDetailPage({ params }: Props) {
               href={`/proposal/${proposal.secure_token}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shrink-0"
+              className={adminButton("primary", "sm", "shrink-0")}
             >
               <span>Visit</span>
               <ExternalLink className="w-3 h-3" />

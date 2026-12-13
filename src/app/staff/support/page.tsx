@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -36,7 +37,7 @@ export default async function StaffSupportPage() {
       <div className="flex gap-2">
         <Link
           href="/staff/messages"
-          className="inline-flex rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-3 py-2 text-sm font-semibold text-white"
+          className={adminButton("primary", "sm")}
         >
           Messages inbox
         </Link>
@@ -50,7 +51,7 @@ export default async function StaffSupportPage() {
               <li key={t.id}>
                 <Link
                   href={`/staff/support/${t.id}`}
-                  className="block py-2.5 text-sm hover:bg-slate-50 -mx-2 px-2 rounded"
+                  className={adminButton("secondary", "sm", "-mx-2")}
                 >
                   <p className="font-medium text-slate-900">{t.subject}</p>
                   <p className="text-xs text-slate-500">

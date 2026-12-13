@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -171,7 +172,7 @@ export default async function WorkspaceOverviewPage({
               </div>
               <Link
                 href={`/admin/workspaces/${id}/tasks`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-2xs"
+                className={adminButton("primary", "sm")}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>New Task</span>

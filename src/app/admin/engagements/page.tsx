@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { requireCapabilityPage } from '@/lib/auth/session';
@@ -39,7 +40,7 @@ export default async function AdminEngagementsPage() {
         <div className="flex items-center gap-2.5 shrink-0">
           <Link
             href="/admin/engagements/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-sm"
+            className={adminButton("primary", "md")}
           >
             <span>+ Create Client Portal</span>
           </Link>

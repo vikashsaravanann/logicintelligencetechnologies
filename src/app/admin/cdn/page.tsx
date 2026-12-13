@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -86,7 +87,7 @@ export default async function CdnOverviewPage({
         <div className="flex items-center gap-3">
           <Link
             href="/admin/cdn/cache-jobs"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold shadow-xs hover:bg-[var(--lit-navy-dark,#071A31)] transition-colors"
+            className={adminButton("primary", "md")}
           >
             <Zap className="w-4 h-4 text-amber-400" />
             Invalidation Console

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { Play, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -60,7 +61,7 @@ export function RunAuditButton({ currentSite }: RunAuditButtonProps) {
         <button
           onClick={handleRun}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] text-white text-xs font-bold shadow-xs hover:bg-[var(--lit-teal-dark,#188580)] disabled:opacity-50 transition-colors cursor-pointer"
+          className={adminButton("primary", "md")}
         >
           {loading ? (
             <>

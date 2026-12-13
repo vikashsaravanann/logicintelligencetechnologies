@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -201,7 +202,7 @@ export default async function BookingInspectPage({ params }: Props) {
                     href={`https://wa.me/${booking.phone.replace(/[^0-9]/g, "")}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-100"
+                    className={adminButton("secondary", "sm")}
                   >
                     WhatsApp
                   </a>
@@ -321,7 +322,7 @@ export default async function BookingInspectPage({ params }: Props) {
                 href={meetingUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-2xs"
+                className={adminButton("primary", "md", "w-full")}
               >
                 <Video className="w-3.5 h-3.5" />
                 <span>Join Google Meet</span>

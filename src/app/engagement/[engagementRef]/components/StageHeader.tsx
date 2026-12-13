@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
 import { StageKey, CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageStatus, ENGAGEMENT_STEP_COUNT, stepForStage } from '@/lib/engagements/types';
@@ -51,7 +52,7 @@ export default function StageHeader({ engagementRef, stageKey, status, isSuperAd
           {nextKey ? (
             <Link
               href={`/engagement/${engagementRef}/${nextKey}`}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-2xl border border-[#1565C0] text-[#1565C0] hover:bg-[#EFF6FF] font-semibold transition-colors min-h-[38px]"
+              className={adminButton("secondary", "sm")}
             >
               {CANONICAL_13_STAGES[nextKey].shortTitle} &rarr;
             </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Send, ExternalLink } from "lucide-react";
@@ -115,14 +116,14 @@ export default function CreateAgreementClient({
                   href={createdUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#0B2545] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#123663]"
+                  className={adminButton("primary", "md")}
                 >
                   <span>Open Signing Page</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <Link
                   href={backHref}
-                  className="inline-flex items-center rounded-2xl border border-[#DFE7EF] bg-white px-5 py-2.5 text-xs font-bold text-[#121826] hover:bg-slate-50"
+                  className={adminButton("secondary", "md")}
                 >
                   View All Agreements
                 </Link>
@@ -248,7 +249,7 @@ export default function CreateAgreementClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-slate-800 disabled:opacity-50"
+                className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{submitting ? "Generating & Sending..." : "Generate & Send Digital Agreement"}</span>

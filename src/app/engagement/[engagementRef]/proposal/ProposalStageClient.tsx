@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -803,7 +804,7 @@ export default function ProposalStageClient({
             <button
               type="submit"
               disabled={couponApplied || !couponCode.trim()}
-              className="bg-[#0B2545] hover:bg-[#1565C0] disabled:bg-slate-300 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+              className={adminButton("primary", "sm")}
             >
               {couponApplied ? 'Applied' : 'Apply'}
             </button>
@@ -988,7 +989,7 @@ export default function ProposalStageClient({
 
           <Link
             href={`/engagement/${engagementRef}/acceptance`}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-[#0B2545] hover:bg-[#1565C0] text-white px-7 py-3 rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
+            className={adminButton("primary", "md", "w-full sm:w-auto")}
           >
             <span>Proceed to Formal Proposal Acceptance (Stage 4)</span>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

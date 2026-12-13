@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, type ReactNode } from "react";
 import {
   Send,
@@ -381,7 +382,7 @@ export function AdminTriggers() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-6 py-2.5 text-sm font-semibold text-white shadow-2xs hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-50 cursor-pointer"
+            className={adminButton("primary", "md")}
           >
             {loading ? (
               <>

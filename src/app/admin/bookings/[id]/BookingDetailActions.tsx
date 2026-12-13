@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { updateBookingStatus, sendConsultationConfirmationAction, sendAdminEmail } from "../../actions";
 import { ConfirmBookingModal } from "../components/ConfirmBookingModal";
@@ -111,7 +112,7 @@ export function BookingDetailActions({
       <button
         type="button"
         onClick={handleCopyMeet}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:border-[var(--lit-teal,#1FA9A2)] text-[var(--lit-navy,#0B2545)] text-xs font-bold uppercase tracking-wider transition-all shadow-2xs"
+        className={adminButton("secondary", "sm")}
         title="Copy Google Meet URL"
       >
         {copied ? (
@@ -226,7 +227,7 @@ export function BookingDetailActions({
                 type="button"
                 onClick={handleSendCustomEmail}
                 disabled={sendingEmail || !emailSubject.trim() || !emailBody.trim()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all disabled:opacity-50"
+                className={adminButton("primary", "md")}
               >
                 {sendingEmail ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

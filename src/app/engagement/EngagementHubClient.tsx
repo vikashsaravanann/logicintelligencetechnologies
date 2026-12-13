@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -394,7 +395,7 @@ export default function EngagementHubClient({
           />
           <Link
             href="/admin/engagements/new"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs transition-colors shadow-2xs"
+            className={adminButton("secondary", "sm")}
             title="Open full-page engagement creation form"
           >
             <Plus className="w-3.5 h-3.5 text-[#1565C0]" />
@@ -402,14 +403,14 @@ export default function EngagementHubClient({
           </Link>
           <Link
             href="/checklist"
-            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs transition-colors shadow-2xs"
+            className={adminButton("secondary", "sm")}
           >
             <CheckSquare className="w-3.5 h-3.5 text-[#1565C0]" />
             <span>Checklist Intake</span>
           </Link>
           <Link
             href="/engagement/ENG-2026-LIT-SAMPLE"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-blue,#1565C0)] text-white font-semibold text-xs transition-colors shadow-2xs"
+            className={adminButton("primary", "md")}
           >
             <span>Visit All Stages</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -814,14 +815,14 @@ export default function EngagementHubClient({
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
                             <Link
                               href={`/engagement/${eng.engagement_ref}/${stageDef.key}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-[10px] transition-colors shadow-2xs"
+                              className={adminButton("secondary", "sm")}
                               aria-label={`Go to current stage for ${eng.company_name}`}
                             >
                               Current Stage
                             </Link>
                             <Link
                               href={`/engagement/${eng.engagement_ref}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-blue,#1565C0)] text-white font-semibold text-[10px] transition-colors shadow-2xs"
+                              className={adminButton("primary", "sm")}
                               aria-label={`Open the project portal for ${eng.company_name}`}
                             >
                               <span>Visit All</span>
@@ -926,7 +927,7 @@ export default function EngagementHubClient({
             <div className="pt-4 mt-4 border-t border-slate-100">
               <Link
                 href="/engagement/ENG-2026-LIT-SAMPLE/checklist"
-                className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-semibold text-[#0B2545] transition-colors"
+                className={adminButton("secondary", "sm", "w-full")}
               >
                 <span>Launch Phase 1</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -993,7 +994,7 @@ export default function EngagementHubClient({
             <div className="pt-4 mt-4 border-t border-slate-100">
               <Link
                 href="/engagement/ENG-2026-LIT-SAMPLE/initial-invoice"
-                className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-semibold text-[#0B2545] transition-colors"
+                className={adminButton("secondary", "sm", "w-full")}
               >
                 <span>Launch Phase 2</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1060,7 +1061,7 @@ export default function EngagementHubClient({
             <div className="pt-4 mt-4 border-t border-slate-100">
               <Link
                 href="/engagement/ENG-2026-LIT-SAMPLE/delivery-acceptance"
-                className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-semibold text-[#0B2545] transition-colors"
+                className={adminButton("secondary", "sm", "w-full")}
               >
                 <span>Launch Phase 3</span>
                 <ArrowRight className="w-3.5 h-3.5" />

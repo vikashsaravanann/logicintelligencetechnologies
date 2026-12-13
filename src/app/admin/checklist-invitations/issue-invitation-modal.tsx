@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import {
   KeyRound,
@@ -154,7 +155,7 @@ export function IssueInvitationModal() {
                       />
                       <button
                         onClick={handleCopy}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-semibold hover:bg-[#123663]"
+                        className={adminButton("primary", "md")}
                       >
                         {copied ? (
                           <>
@@ -192,7 +193,7 @@ export function IssueInvitationModal() {
 
                     <button
                       onClick={handleReset}
-                      className="px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] text-xs font-semibold hover:bg-slate-50"
+                      className={adminButton("secondary", "md")}
                     >
                       Done
                     </button>
@@ -282,14 +283,14 @@ export function IssueInvitationModal() {
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] text-xs font-semibold hover:bg-slate-50"
+                      className={adminButton("secondary", "md")}
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50"
+                      className={adminButton("primary", "md")}
                     >
                       {loading ? (
                         <>

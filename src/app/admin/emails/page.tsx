@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -168,7 +169,7 @@ export default async function EmailsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/emails/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2.5 text-xs font-bold text-white hover:bg-[var(--lit-navy,#0B2545)]/90 shadow-xs transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lit-teal,#1FA9A2)]"
+            className={adminButton("primary", "md")}
           >
             <Send className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Compose Email</span>

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -54,7 +55,7 @@ export default async function AdminSupportPage() {
           <Link
             href="/support"
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-slate-300 transition-all shadow-2xs"
+            className={adminButton("secondary", "md")}
           >
             <span>Public Support Hub</span>
             <ExternalLink className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />

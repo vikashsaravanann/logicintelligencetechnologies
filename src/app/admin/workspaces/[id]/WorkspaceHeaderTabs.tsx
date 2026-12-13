@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -170,7 +171,7 @@ export default function WorkspaceHeaderTabs({ workspace }: Props) {
             <button
               onClick={copyUuid}
               title="Copy Workspace UUID"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-mono text-[var(--lit-navy,#0B2545)] border border-[var(--lit-border-light,#DFE7EF)] transition-colors shadow-2xs cursor-pointer"
+              className={adminButton("secondary", "sm")}
             >
               {copiedUuid ? (
                 <Check className="w-3.5 h-3.5 text-emerald-600" />

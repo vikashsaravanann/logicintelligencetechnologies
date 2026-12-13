@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Image from "next/image";
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
@@ -98,7 +99,7 @@ export default async function StaffAccountSecurityPage() {
           </p>
           <Link
             href="/staff/settings/security/mfa"
-            className="mt-3 inline-flex rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-3 py-2 text-sm font-semibold text-white"
+            className={adminButton("primary", "sm", "mt-3")}
           >
             Manage Two-Factor Authentication
           </Link>
@@ -110,7 +111,7 @@ export default async function StaffAccountSecurityPage() {
           </p>
           <Link
             href="/staff/settings/security/sessions"
-            className="mt-3 inline-flex rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-800"
+            className={adminButton("secondary", "sm", "mt-3")}
           >
             Manage Active Sessions
           </Link>

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -155,7 +156,7 @@ export default async function ClientDetailPage({ params }: Props) {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/documents"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-xs tracking-wider hover:border-[var(--lit-teal,#1FA9A2)] transition-all shadow-2xs"
+            className={adminButton("secondary", "md")}
           >
             <FileText className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Document Vault</span>
@@ -301,7 +302,7 @@ export default async function ClientDetailPage({ params }: Props) {
                         </span>
                         <Link
                           href={`/admin/contracts/${c.id}/record-signature`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shadow-2xs"
+                          className={adminButton("primary", "sm")}
                         >
                           <PenTool className="w-3 h-3" />
                           <span>Record Signature</span>

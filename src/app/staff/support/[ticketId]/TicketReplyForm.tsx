@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -48,7 +49,7 @@ export function TicketReplyForm({ ticketId }: { ticketId: string }) {
       <button
         type="submit"
         disabled={busy}
-        className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+        className={adminButton("primary", "md")}
       >
         {busy ? "Sending…" : "Send reply"}
       </button>

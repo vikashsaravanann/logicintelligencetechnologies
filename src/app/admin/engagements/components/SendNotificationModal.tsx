@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import {
   X,
@@ -367,14 +368,14 @@ export function SendNotificationModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl border border-[#DFE7EF] bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all"
+              className={adminButton("secondary", "md")}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !title.trim() || !message.trim()}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#134074] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm disabled:opacity-50"
+              className={adminButton("primary", "md")}
             >
               {isSubmitting ? (
                 <>

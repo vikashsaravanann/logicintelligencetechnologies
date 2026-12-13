@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useTransition } from "react";
 import { UserPlus, X, Loader2, CheckCircle2, AlertCircle, ShieldCheck } from "lucide-react";
 import { ASSIGNABLE_ROLES, type AssignableRole } from "@/config/roles";
@@ -162,7 +163,7 @@ export function InviteMemberDialog({ canManage }: { canManage: boolean }) {
                 <button
                   type="submit"
                   disabled={pending || !email}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-[#153a66] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className={adminButton("primary", "md")}
                 >
                   {pending ? (
                     <>

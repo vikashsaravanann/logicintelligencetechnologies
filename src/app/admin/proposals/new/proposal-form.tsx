@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
@@ -315,7 +316,7 @@ export default function NewProposalForm() {
             <button
               type="button"
               onClick={handleAddScope}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider transition-colors shadow-2xs"
+              className={adminButton("secondary", "md")}
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add</span>
@@ -380,7 +381,7 @@ export default function NewProposalForm() {
             <button
               type="button"
               onClick={handleAddDeliverable}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider transition-colors shadow-2xs"
+              className={adminButton("secondary", "md")}
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add</span>

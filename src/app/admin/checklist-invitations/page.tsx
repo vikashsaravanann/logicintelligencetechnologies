@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -323,7 +324,7 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
                       <td className="py-3.5 px-4 text-right">
                         <Link
                           href={`/admin/checklist-invitations/${inv.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs transition-colors shadow-2xs"
+                          className={adminButton("secondary", "sm")}
                         >
                           <span>Review</span>
                           <ArrowRight className="w-3.5 h-3.5" />

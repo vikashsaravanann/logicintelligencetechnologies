@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 
 type Thread = {
@@ -162,7 +163,7 @@ export function StaffMessagesClient({
                   type="button"
                   disabled={busy || !draft.trim()}
                   onClick={sendReply}
-                  className="self-end rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                  className={adminButton("primary", "md", "self-end")}
                 >
                   {busy ? "…" : "Send"}
                 </button>

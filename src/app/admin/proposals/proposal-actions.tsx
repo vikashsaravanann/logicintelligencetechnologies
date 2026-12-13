@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Send, Loader2, CheckCircle2, ExternalLink, FileEdit } from "lucide-react";
@@ -46,7 +47,7 @@ export function ProposalActions({ proposalId, secureToken }: ProposalActionsProp
     <div className="flex items-center justify-end gap-2.5">
       <Link
         href={`/admin/proposals/${proposalId}`}
-        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] text-[11px] font-bold uppercase tracking-wider transition-all shadow-2xs"
+        className={adminButton("secondary", "sm")}
         title="Edit Proposal Details"
       >
         <FileEdit className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />

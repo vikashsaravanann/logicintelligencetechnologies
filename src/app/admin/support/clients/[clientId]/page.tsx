@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
 import { requireCapabilityPage } from '@/lib/auth/session';
@@ -44,7 +45,7 @@ export default async function StaffSupportClientViewPage({
           <div className="mt-6">
             <Link
               href="/admin/command-center"
-              className="inline-flex items-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 py-2 text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-slate-50 shadow-2xs transition-colors"
+              className={adminButton("secondary", "md")}
             >
               Return to Command Center
             </Link>

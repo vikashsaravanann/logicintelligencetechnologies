@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -70,7 +71,7 @@ export default async function AdminCareersPage() {
 
         <Link
           href="/admin/agreements"
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] px-5 py-3 text-xs font-semibold text-white shadow-2xs transition-colors shrink-0"
+          className={adminButton("primary", "md", "shrink-0")}
         >
           <FileCheck2 className="w-4 h-4" />
           <span>Open 30 Digital Agreements Studio</span>
@@ -184,7 +185,7 @@ export default async function AdminCareersPage() {
                         href={`/api/admin/careers/resume?path=${encodeURIComponent(resumePath)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] hover:bg-[#DBEAFE] px-4 py-2.5 text-xs font-semibold text-[#1565C0] transition-colors"
+                        className={adminButton("secondary", "md")}
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>Download Resume PDF</span>
@@ -192,7 +193,7 @@ export default async function AdminCareersPage() {
                     )}
                     <Link
                       href={`/admin/leads/${app.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-2xl border border-[#DFE7EF] bg-white hover:bg-[#F8FAFC] px-4 py-2.5 text-xs font-semibold text-[#0B2545] transition-colors"
+                      className={adminButton("secondary", "md")}
                     >
                       <span>View Dossier</span>
                     </Link>
@@ -200,14 +201,14 @@ export default async function AdminCareersPage() {
                       <Link
                         href={`/agreement/${sentAgreement.secure_token}`}
                         target="_blank"
-                        className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2.5 text-xs font-semibold text-white transition-colors"
+                        className={adminButton("primary", "md")}
                       >
                         <span>Open Agreement ({sentAgreement.status})</span>
                       </Link>
                     ) : (
                       <Link
                         href={acceptHref}
-                        className="inline-flex items-center gap-1.5 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-colors"
+                        className={adminButton("primary", "md")}
                       >
                         <span>Accept &amp; Send Agreement</span>
                         <ArrowRight className="w-3.5 h-3.5" />

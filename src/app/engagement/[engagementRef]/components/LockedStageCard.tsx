@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
 import { StageKey, CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, stepForStage } from '@/lib/engagements/types';
@@ -61,7 +62,7 @@ export default function LockedStageCard({ engagementRef, stageKey }: LockedStage
         {prereqKey && prereqDef && (
           <Link
             href={`/engagement/${engagementRef}/${prereqKey}`}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B2545] hover:bg-[#1565C0] text-white text-xs font-semibold shadow-xs transition-colors"
+            className={adminButton("primary", "md", "w-full sm:w-auto")}
           >
             <span>First complete: {prereqDef.title}</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,7 +73,7 @@ export default function LockedStageCard({ engagementRef, stageKey }: LockedStage
 
         <Link
           href={`/engagement/${engagementRef}`}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[#DFE7EF] bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors"
+          className={adminButton("secondary", "md", "w-full sm:w-auto")}
         >
           <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />

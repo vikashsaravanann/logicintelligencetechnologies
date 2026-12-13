@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import {
   resolveSupportTicket,
@@ -202,7 +203,7 @@ export function SupportTicketActions({
               <button
                 onClick={handleResolve}
                 disabled={resolving || updatingStatus}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-2xs disabled:opacity-50"
+                className={adminButton("primary", "md")}
               >
                 {resolving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

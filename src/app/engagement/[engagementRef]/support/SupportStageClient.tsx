@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import StageDocumentCard from '../components/StageDocumentCard';
@@ -1254,7 +1255,7 @@ export default function SupportStageClient({
                 <button
                   type="submit"
                   disabled={isSubmitting || !!secretWarning}
-                  className="w-full sm:w-auto px-6 py-2.5 bg-[#1565C0] text-white text-xs font-semibold rounded-lg hover:bg-[#0B2545] transition-colors shadow-xs disabled:opacity-50 flex items-center justify-center gap-2"
+                  className={adminButton("primary", "md", "w-full sm:w-auto")}
                 >
                   {isSubmitting ? (
                     <span>Dispatching Ticket to Engineers...</span>
@@ -1420,13 +1421,13 @@ export default function SupportStageClient({
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="tel:+917550067712"
-            className="px-4 py-2 bg-[var(--lit-teal,#1FA9A2)] text-white rounded-xl font-bold hover:bg-[#188c86] transition-colors shadow-2xs"
+            className={adminButton("primary", "md")}
           >
             +91 7550067712
           </a>
           <a
             href="mailto:hello@logicintelligencetechnologies.in?subject=CRITICAL%20S1%20Production%20Outage"
-            className="px-4 py-2 bg-white/15 text-white border border-white/20 rounded-xl font-semibold hover:bg-white/25 transition-colors"
+            className={adminButton("secondary", "md")}
           >
             hello@logicintelligencetechnologies.in
           </a>

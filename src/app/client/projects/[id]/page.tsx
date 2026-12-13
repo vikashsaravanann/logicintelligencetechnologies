@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -121,14 +122,14 @@ export default async function ClientProjectDetailPage({ params }: Props) {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href={`/client/support?project=${encodeURIComponent(project.project_code || project.name)}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs tracking-wide shadow-2xs transition-all"
+            className={adminButton("secondary", "md")}
           >
             <PlusCircle className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Report Blocker</span>
           </Link>
           <Link
             href="/book-consultation"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs tracking-wide shadow-sm transition-all"
+            className={adminButton("primary", "md")}
           >
             <Calendar className="w-4 h-4 text-cyan-300" />
             <span>Sprint Review Call</span>
@@ -450,7 +451,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
         </div>
         <Link
           href="/client/documents"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[var(--lit-navy,#0B2545)] bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:bg-[var(--lit-cloud,#F7F9FC)] shadow-2xs transition-colors shrink-0"
+          className={adminButton("secondary", "md", "shrink-0")}
         >
           <span>Document Vault</span>
           <ArrowRight className="w-3.5 h-3.5" />

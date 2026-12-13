@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useTransition } from "react";
 import {
   Settings,
@@ -281,7 +282,7 @@ export default function ConfigureN8nDialog({
                 type="button"
                 onClick={handleTest}
                 disabled={testing || saving || !base || !apiKey}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-colors"
+                className={adminButton("secondary", "md")}
               >
                 {testing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -303,7 +304,7 @@ export default function ConfigureN8nDialog({
                   type="button"
                   onClick={handleSave}
                   disabled={saving || testing || !base || !apiKey}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--lit-navy,#0B2545)] text-xs font-semibold text-white shadow-2xs hover:bg-[#153a66] disabled:opacity-50 transition-colors"
+                  className={adminButton("primary", "md")}
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Save &amp; Connect

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
@@ -279,14 +280,14 @@ export default async function AdminAuditPage({
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-[#153a66] transition-colors"
+              className={adminButton("primary", "md")}
             >
               <Search className="h-3.5 w-3.5" />
               <span>Apply Filter</span>
             </button>
             <Link
               href="/admin/audit"
-              className="inline-flex items-center gap-1 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 py-2 text-xs font-semibold text-[var(--lit-text-muted,#52677C)] hover:bg-slate-50 transition-colors"
+              className={adminButton("secondary", "sm")}
             >
               <RotateCcw className="h-3 w-3" />
               <span>Reset</span>
@@ -411,7 +412,7 @@ export default async function AdminAuditPage({
             <div className="flex justify-end pt-2">
               <Link
                 href={`/admin/audit${qs({ cursor: nextCursor })}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 py-2 text-xs font-semibold text-[var(--lit-navy,#0B2545)] shadow-xs transition-colors hover:bg-slate-50"
+                className={adminButton("secondary", "md")}
               >
                 <span>Older Records</span>
                 <ArrowRight className="h-3.5 w-3.5" />

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { FileCheck2, Plus, ExternalLink, ShieldCheck } from "lucide-react";
 import type { DigitalAgreementRecord } from "@/lib/agreements/db";
@@ -65,7 +66,7 @@ export function AgreementsStudioView({
         </div>
         <Link
           href={backHref}
-          className="inline-flex items-center justify-center rounded-2xl border border-[#DFE7EF] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#0B2545] hover:bg-[#F8FAFC] transition-colors shrink-0"
+          className={adminButton("secondary", "md", "shrink-0")}
         >
           {backLabel}
         </Link>
@@ -171,7 +172,7 @@ export function AgreementsStudioView({
                     </div>
                     <Link
                       href={`${basePath}/new/${item.type}`}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] px-4 py-2.5 text-xs font-semibold text-white transition-colors min-h-[42px]"
+                      className={adminButton("primary", "md")}
                     >
                       <Plus className="w-3.5 h-3.5" /> Create &amp; Send
                     </Link>

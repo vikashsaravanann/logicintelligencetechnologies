@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import Link from "next/link";
@@ -108,7 +109,7 @@ export default async function AdminProposalsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/proposals/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shadow-2xs"
+            className={adminButton("primary", "md")}
           >
             <Plus className="w-4 h-4" />
             <span>Create New Proposal</span>
@@ -296,7 +297,7 @@ export default async function AdminProposalsPage() {
                         <div className="pt-2">
                           <Link
                             href="/admin/proposals/new"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shadow-2xs"
+                            className={adminButton("primary", "md")}
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Create First Proposal</span>

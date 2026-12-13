@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { CheckCircle2, Loader2, Video, ExternalLink, X, CalendarCheck2 } from "lucide-react";
 import { sendConsultationConfirmationAction } from "../../actions";
@@ -169,7 +170,7 @@ export function ConfirmBookingModal({
                 <button
                   type="submit"
                   disabled={loading || !meetUrl.trim()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 shadow-sm"
+                  className={adminButton("primary", "md")}
                 >
                   {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CalendarCheck2 className="w-3.5 h-3.5" />}
                   <span>{loading ? "Confirming & Sending…" : "Confirm & Send Meet Invite"}</span>

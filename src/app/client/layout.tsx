@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import Image from "next/image";
 import { COMPANY } from "@/config/company";
@@ -90,14 +91,14 @@ export default async function ClientPortalLayout({
 
             <Link
               href="/client/meetings"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors shadow-2xs"
+              className={adminButton("secondary", "sm", "hidden md:inline-flex")}
               title="Meetings & Scoping"
             >
               <span>Meetings &amp; Scoping</span>
             </Link>
             <Link
               href="/client/dashboard#milestones"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors shadow-2xs"
+              className={adminButton("secondary", "sm", "hidden sm:inline-flex")}
               title="Milestone Journey"
             >
               <span>Milestone Journey</span>
@@ -105,7 +106,7 @@ export default async function ClientPortalLayout({
 
             <Link
               href="/client/actions"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-slate-50 text-[var(--lit-navy,#0B2545)] text-xs font-semibold transition-colors shadow-2xs"
+              className={adminButton("secondary", "sm", "hidden sm:inline-flex")}
               title="Approvals & Tasks"
             >
               <span>Approvals &amp; Tasks</span>

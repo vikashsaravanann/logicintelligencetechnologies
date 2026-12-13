@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { Loader2, Copy, Check, Link2, ShieldCheck, Sparkles, KeyRound } from "lucide-react";
 import { issueOnboardingLink, type IssueResult } from "./actions";
@@ -140,7 +141,7 @@ export function IssueLinkForm() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 disabled:opacity-50 transition-all shadow-2xs shrink-0"
+            className={adminButton("primary", "md", "shrink-0")}
           >
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
             <span>{loading ? "Generating & Sending…" : "Generate & Send Invitation"}</span>

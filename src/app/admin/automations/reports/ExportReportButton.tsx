@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { Download, Check, Copy, FileText, ShieldCheck } from "lucide-react";
 
@@ -55,7 +56,7 @@ export function ExportReportButton({
     <div className="flex items-center gap-2">
       <button
         onClick={handleCopy}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+        className={adminButton("secondary", "sm")}
         title="Copy Sanitized JSON Report"
       >
         {copied ? (
@@ -73,7 +74,7 @@ export function ExportReportButton({
 
       <button
         onClick={handleDownload}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] text-white text-xs font-bold hover:bg-[var(--lit-teal-dark,#188580)] transition-colors shadow-2xs cursor-pointer"
+        className={adminButton("primary", "sm")}
         title="Download Zero-PII Audit Artifact"
       >
         <Download className="w-3.5 h-3.5" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -517,7 +518,7 @@ export default function SowStageClient({
               </div>
               <Link
                 href={`/engagement/${engagementRef}/initial-invoice`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-[#1565C0] text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-xs transition-colors"
+                className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
                 <span>Continue to the advance payment</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -617,7 +618,7 @@ export default function SowStageClient({
               <button
                 type="submit"
                 disabled={isSigning || !agreedToAllTerms || !agreedToIpTerms || !agreedToPaymentTerms || !signerName.trim()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-[#1565C0] disabled:bg-slate-300 text-white px-8 py-3 rounded-xl font-semibold shadow-xs transition-colors"
+                className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
                 {isSigning ? (
                   <span>Executing Agreement...</span>
@@ -693,7 +694,7 @@ export default function SowStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingQuestion || !questionText.trim()}
-                    className="bg-[#0B2545] hover:bg-[#1565C0] disabled:bg-slate-300 text-white px-5 py-2 rounded-lg font-semibold text-xs transition-colors"
+                    className={adminButton("primary", "md")}
                   >
                     {isSubmittingQuestion ? 'Submitting...' : 'Send Inquiry'}
                   </button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import { DigitalAgreementWorkspace } from '@/components/agreements/DigitalAgreementWorkspace';
 import {
@@ -136,7 +137,7 @@ export default function StageDocumentCard({
               href={fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] text-xs font-semibold text-white shadow-2xs transition-colors min-h-[44px] w-full sm:w-auto"
+              className={adminButton("primary", "md", "w-full sm:w-auto")}
             >
               <span>Open Official Tax Invoice</span>
             </a>

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -81,14 +82,14 @@ export default async function GscSiteDetailPage({
         <div className="sm:self-end flex items-center gap-2">
           <Link
             href={`/admin/seo/url-inspection?site=${site.siteCode}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors"
+            className={adminButton("secondary", "sm")}
           >
             <Eye className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Inspect URL</span>
           </Link>
           <Link
             href={`/admin/seo/sitemaps?site=${site.siteCode}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[var(--lit-teal,#1FA9A2)] text-white shadow-2xs hover:bg-[var(--lit-teal,#1FA9A2)]/90 transition-colors"
+            className={adminButton("primary", "sm")}
           >
             <FileCode className="w-3.5 h-3.5" />
             <span>Validate Sitemap</span>

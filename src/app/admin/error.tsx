@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 export default function AdminError({
   error,
   reset,
@@ -19,7 +20,7 @@ export default function AdminError({
       <button
         type="button"
         onClick={reset}
-        className="mt-6 rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400"
+        className={adminButton("primary", "md", "mt-6")}
       >
         Try again
       </button>

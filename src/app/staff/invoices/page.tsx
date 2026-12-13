@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -27,7 +28,7 @@ export default async function StaffInvoicesPage() {
         </div>
         <Link
           href="/staff/invoices/new"
-          className="inline-flex justify-center rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2 text-sm font-semibold text-white"
+          className={adminButton("primary", "md")}
         >
           New preparation
         </Link>

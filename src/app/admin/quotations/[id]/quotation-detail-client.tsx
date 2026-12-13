@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -240,7 +241,7 @@ https://www.logicintelligencetechnologies.in`;
               <button
                 onClick={handlePublish}
                 disabled={isPublishing}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold hover:bg-[var(--lit-navy,#0B2545)]/90 transition-colors shadow-xs"
+                className={adminButton("primary", "md")}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{isPublishing ? "Publishing..." : "Publish Quotation"}</span>
@@ -260,7 +261,7 @@ https://www.logicintelligencetechnologies.in`;
               download={`LIT_Quotation_${quotation.quotation_ref}.pdf`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold transition-colors"
+              className={adminButton("secondary", "md")}
             >
               <Download className="w-3.5 h-3.5" />
               <span>PDF</span>
@@ -268,7 +269,7 @@ https://www.logicintelligencetechnologies.in`;
 
             <button
               onClick={handleDuplicate}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium transition-colors"
+              className={adminButton("secondary", "sm")}
               title="Duplicate to new draft"
             >
               <span>Duplicate</span>
@@ -278,7 +279,7 @@ https://www.logicintelligencetechnologies.in`;
               href={clientPortalUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-medium transition-colors"
+              className={adminButton("secondary", "sm")}
               title="Preview Client View"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -670,7 +671,7 @@ https://www.logicintelligencetechnologies.in`;
                 />
                 <button
                   onClick={handleCopyPortalLink}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg transition-colors"
+                  className={adminButton("primary", "sm")}
                 >
                   {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedLink ? "Copied" : "Copy"}</span>
@@ -710,7 +711,7 @@ https://www.logicintelligencetechnologies.in`;
 
                 <button
                   onClick={handleCopyEmailText}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                  className={adminButton("secondary", "sm")}
                 >
                   {copiedEmailText ? (
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -730,7 +731,7 @@ https://www.logicintelligencetechnologies.in`;
                   href={whatsappHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors"
+                  className={adminButton("primary", "md")}
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Dispatch Pre-filled WhatsApp Message</span>

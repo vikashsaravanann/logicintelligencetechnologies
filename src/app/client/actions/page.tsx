@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -155,7 +156,7 @@ export default function ClientActionsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/engagement"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold shadow-2xs transition-colors"
+            className={adminButton("secondary", "md")}
           >
             <GitBranch className="w-3.5 h-3.5 text-teal-600" />
             <span>View all steps</span>
@@ -291,7 +292,7 @@ export default function ClientActionsPage() {
                   {item.actionUrl && (
                     <Link
                       href={item.actionUrl}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white text-xs font-semibold shadow-2xs transition-colors"
+                      className={adminButton("primary", "md")}
                     >
                       <span>Review &amp; Act</span>
                       <ArrowRight className="w-3.5 h-3.5 text-cyan-300" />

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
@@ -93,7 +94,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
                     href={`/api/admin/careers/resume?path=${encodeURIComponent(resumePath)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] text-[#1565C0] font-bold text-xs uppercase tracking-wider hover:bg-[#DBEAFE] transition-all w-full sm:w-auto"
+                    className={adminButton("secondary", "md", "w-full sm:w-auto")}
                   >
                     <FileText className="w-4 h-4" />
                     <span>Download Resume PDF</span>
@@ -101,7 +102,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
                 )}
                 <Link
                   href={acceptHref}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1565C0] text-white font-bold text-xs uppercase tracking-wider hover:bg-[#0D47A1] transition-all shadow-2xs w-full sm:w-auto"
+                  className={adminButton("primary", "md", "w-full sm:w-auto")}
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Accept &amp; Send Agreement</span>
@@ -113,7 +114,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
 
           <Link
             href="/admin/proposals/new"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-bold text-xs uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shadow-2xs w-full sm:w-auto"
+            className={adminButton("primary", "md", "w-full sm:w-auto")}
           >
             <Plus className="w-4 h-4" />
             <span>Generate Proposal</span>

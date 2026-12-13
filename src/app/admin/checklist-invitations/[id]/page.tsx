@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -92,7 +93,7 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
         {inv.proposal_id && (
           <Link
             href={`/admin/proposals/${inv.proposal_id}`}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-semibold hover:bg-purple-100 transition-colors shadow-2xs"
+            className={adminButton("secondary", "md")}
           >
             <FileText className="w-3.5 h-3.5 text-purple-600" />
             <span>Open Linked Proposal</span>

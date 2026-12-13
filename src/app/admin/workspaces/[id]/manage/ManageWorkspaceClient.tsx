@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import {
   Settings,
@@ -220,7 +221,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
           <button
             onClick={handleResendInvite}
             disabled={resending}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+            className={adminButton("primary", "md")}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${resending ? "animate-spin" : ""}`} />
             <span>{resending ? "Dispatching..." : "Resend Invitation"}</span>

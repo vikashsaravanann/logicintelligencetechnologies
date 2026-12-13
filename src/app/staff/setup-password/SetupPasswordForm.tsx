@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -82,7 +83,7 @@ export function StaffSetupPasswordForm({ workspaceId }: { workspaceId: string })
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+        className={adminButton("primary", "md", "w-full")}
       >
         {busy ? "Saving…" : "Save password and continue"}
       </button>

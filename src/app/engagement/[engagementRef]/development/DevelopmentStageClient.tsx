@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -248,7 +249,7 @@ export default function DevelopmentStageClient({
               href="https://www.logicintelligencetechnologies.in"
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1 bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-2xs"
+              className={adminButton("secondary", "sm")}
             >
               <span>Visit Site</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -415,7 +416,7 @@ export default function DevelopmentStageClient({
 
               <Link
                 href={`/engagement/${engagementRef}/delivery-acceptance`}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#1565C0] hover:bg-[#0B2545] text-white font-semibold text-xs shadow-md transition-colors flex items-center justify-center gap-2"
+                className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
                 <span>Proceed to Stage 10: Delivery & Acceptance</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -681,7 +682,7 @@ export default function DevelopmentStageClient({
                 <button
                   type="submit"
                   disabled={isSubmittingRfc}
-                  className="px-5 py-2 bg-[#1565C0] hover:bg-[#0B2545] text-white rounded-xl font-semibold flex items-center gap-2 cursor-pointer shadow-xs"
+                  className={adminButton("primary", "md")}
                 >
                   {isSubmittingRfc ? 'Dispatching RFC...' : 'Submit Change Request'}
                 </button>

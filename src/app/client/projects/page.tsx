@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
@@ -60,14 +61,14 @@ export default async function ClientProjectsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/client/support"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs tracking-wide shadow-2xs transition-all"
+            className={adminButton("secondary", "md")}
           >
             <PlusCircle className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Open Ticket</span>
           </Link>
           <Link
             href="/book-consultation"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs tracking-wide shadow-sm transition-all"
+            className={adminButton("primary", "md")}
           >
             <Calendar className="w-4 h-4 text-cyan-300" />
             <span>Book Review Call</span>
@@ -200,7 +201,7 @@ export default async function ClientProjectsPage() {
                   </span>
                   <Link
                     href={`/client/projects/${p.id}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[var(--lit-teal,#1FA9A2)] hover:text-teal-700 bg-teal-50 hover:bg-teal-100/80 border border-teal-200 transition-colors"
+                    className={adminButton("secondary", "sm")}
                   >
                     <span>Sprint Details</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -225,14 +226,14 @@ export default async function ClientProjectsPage() {
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/book-consultation"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs transition-colors shadow-2xs"
+                className={adminButton("primary", "md")}
               >
                 <Calendar className="w-4 h-4 text-cyan-300" />
                 <span>Schedule Consultation</span>
               </Link>
               <Link
                 href="/client/support"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-semibold text-xs transition-colors"
+                className={adminButton("secondary", "md")}
               >
                 <PlusCircle className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
                 <span>Contact Engineering</span>

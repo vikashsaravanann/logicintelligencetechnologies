@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
@@ -352,7 +353,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
           <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex flex-wrap items-center gap-3">
             <Link
               href={`/admin/workspaces/${createdResult.workspaceId}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs"
+              className={adminButton("primary", "md")}
             >
               <span>Open Staff Workspace</span>
               <ArrowRight className="w-4 h-4" />
@@ -385,7 +386,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
 
             <Link
               href="/admin/workspaces"
-              className="inline-flex items-center gap-2 rounded-xl bg-transparent hover:bg-slate-100 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] transition-all"
+              className={adminButton("secondary", "md")}
             >
               <span>Return to Workspaces Directory</span>
             </Link>
@@ -639,7 +640,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
             <button
               type="button"
               onClick={generateSecurePassword}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-xs font-bold uppercase tracking-wider text-amber-800 border border-amber-200 transition-colors shadow-2xs self-start sm:self-center cursor-pointer"
+              className={adminButton("secondary", "sm", "self-start")}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>Generate Secure Password</span>
@@ -860,14 +861,14 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
         <div className="flex items-center justify-end gap-3 pt-2">
           <Link
             href="/admin/workspaces"
-            className="px-5 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs"
+            className={adminButton("secondary", "md")}
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 disabled:opacity-50 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-2xs transition-all cursor-pointer"
+            className={adminButton("primary", "md")}
           >
             <span>Review & Provision Workspace</span>
             <ArrowRight className="w-4 h-4" />
@@ -946,7 +947,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                 type="button"
                 onClick={handleConfirmSubmit}
                 disabled={loading}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+                className={adminButton("primary", "md")}
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>Confirm & Provision Workspace</span>

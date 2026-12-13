@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { sendAdminEmail } from "../../actions";
 import { Mail, Loader2, Send, X } from "lucide-react";
@@ -98,7 +99,7 @@ export function LeadActions({ email, name }: LeadActionsProps) {
             <button
               onClick={handleSendEmail}
               disabled={sending || !message.trim() || !subject.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 shadow-2xs"
+              className={adminButton("primary", "md")}
             >
               {sending ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

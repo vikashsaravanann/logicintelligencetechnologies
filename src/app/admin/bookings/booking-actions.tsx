@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
 import { updateBookingStatus, sendAdminEmail } from "../actions";
@@ -69,7 +70,7 @@ export function BookingActions({
       <div className="flex items-center gap-1.5">
         <Link
           href={`/admin/bookings/${bookingId}`}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-blue,#1565C0)] hover:text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider transition-all shadow-2xs"
+          className={adminButton("secondary", "sm")}
           title="Inspect Complete Client Details & Architecture Notes"
         >
           <Eye className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
@@ -163,7 +164,7 @@ export function BookingActions({
               type="button"
               onClick={handleSendEmail}
               disabled={sending || !message.trim() || !subject.trim()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white text-[11px] font-bold uppercase tracking-wider transition-all disabled:opacity-50 shadow-2xs"
+              className={adminButton("primary", "sm")}
             >
               {sending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
               <span>Send</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -289,7 +290,7 @@ export function CreateInvoiceForm() {
             <button
               type="button"
               onClick={handleAddLineItem}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-slate-50 hover:bg-slate-100 text-[var(--lit-navy,#0B2545)] hover:text-blue-600 text-xs font-semibold transition-all shadow-2xs cursor-pointer"
+              className={adminButton("secondary", "sm")}
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Line Item</span>
@@ -472,14 +473,14 @@ export function CreateInvoiceForm() {
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <Link
               href="/admin/invoices"
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:bg-slate-50 text-sm font-medium transition-colors text-center"
+              className={adminButton("secondary", "md", "w-full sm:w-auto")}
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading || grandTotal <= 0}
-              className="w-full sm:w-auto bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[var(--lit-navy,#0B2545)]/90 font-medium px-5 py-2.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+              className={adminButton("primary", "md", "w-full sm:w-auto")}
             >
               {loading ? (
                 <>

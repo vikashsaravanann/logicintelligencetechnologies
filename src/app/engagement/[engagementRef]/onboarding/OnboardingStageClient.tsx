@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import StageDocumentCard from '../components/StageDocumentCard';
@@ -438,7 +439,7 @@ export default function OnboardingStageClient({
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href={`/engagement/${engagementRef}/technical-spec`}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#1565C0] text-white text-xs font-semibold rounded-lg hover:bg-[#0B2545] transition-colors shadow-xs"
+              className={adminButton("primary", "md")}
             >
               <span>Proceed to Stage 08: Technical Specification</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -864,7 +865,7 @@ export default function OnboardingStageClient({
               type="button"
               onClick={handleSaveDraft}
               disabled={isSubmitting}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors cursor-pointer"
+              className={adminButton("secondary", "md", "w-full sm:w-auto")}
             >
               Save Draft
             </button>
@@ -872,7 +873,7 @@ export default function OnboardingStageClient({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#1565C0] hover:bg-[#0B2545] text-white font-semibold text-xs shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className={adminButton("primary", "md", "w-full sm:w-auto")}
             >
               {isSubmitting ? (
                 <>

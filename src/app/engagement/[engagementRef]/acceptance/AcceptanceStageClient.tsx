@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -330,7 +331,7 @@ export default function AcceptanceStageClient({
               </div>
               <Link
                 href={`/engagement/${engagementRef}/sow`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-[#1565C0] text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-xs transition-colors"
+                className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
                 <span>Proceed to Stage 5: Statement of Work (SOW)</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -444,7 +445,7 @@ export default function AcceptanceStageClient({
               <button
                 type="submit"
                 disabled={isSubmitting || !hasAuthority || !agreedToScope || !agreedToMilestones || !signerName.trim()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-[#1565C0] disabled:bg-slate-300 text-white px-8 py-2.5 rounded-xl font-semibold shadow-xs transition-colors"
+                className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
                 {isSubmitting ? (
                   <span>Recording Digital Assent...</span>
@@ -520,7 +521,7 @@ export default function AcceptanceStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingRevision || !revisionDetails.trim()}
-                    className="bg-[#0B2545] hover:bg-[#1565C0] disabled:bg-slate-300 text-white px-5 py-2 rounded-lg font-semibold text-xs transition-colors"
+                    className={adminButton("primary", "md")}
                   >
                     {isSubmittingRevision ? 'Submitting...' : 'Submit Revision Request'}
                   </button>
@@ -577,7 +578,7 @@ export default function AcceptanceStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingDecline}
-                    className="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-lg font-semibold text-xs transition-colors"
+                    className={adminButton("danger", "md")}
                   >
                     {isSubmittingDecline ? 'Submitting...' : 'Confirm Decline'}
                   </button>

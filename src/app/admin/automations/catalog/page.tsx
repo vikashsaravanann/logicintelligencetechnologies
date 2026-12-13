@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
@@ -100,7 +101,7 @@ export default async function AutomationCatalogPage({
           </div>
           <button
             type="submit"
-            className="px-3 py-2 text-xs font-semibold rounded-xl bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[var(--lit-blue,#1565C0)] transition-colors"
+            className={adminButton("primary", "sm")}
           >
             Search
           </button>

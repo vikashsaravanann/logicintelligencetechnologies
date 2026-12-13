@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
@@ -76,7 +77,7 @@ export default async function ClientSupportPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/support#open-ticket"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs uppercase tracking-wider shadow-sm transition-all"
+            className={adminButton("primary", "md")}
           >
             <Plus className="w-4 h-4 text-cyan-300" />
             <span>Open New Ticket</span>
@@ -215,7 +216,7 @@ export default async function ClientSupportPage() {
                       <td className="py-4 px-6 text-right">
                         <Link
                           href={`/support/${t.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-[var(--lit-teal,#1FA9A2)] hover:text-teal-700 text-xs font-bold border border-teal-200 transition-colors"
+                          className={adminButton("secondary", "sm")}
                         >
                           <span>Discussion</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -240,7 +241,7 @@ export default async function ClientSupportPage() {
                       <div className="pt-2">
                         <Link
                           href="/support#open-ticket"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 shadow-2xs transition-colors"
+                          className={adminButton("primary", "md")}
                         >
                           <Plus className="w-3.5 h-3.5 text-cyan-300" />
                           <span>Submit Ticket</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -155,7 +156,7 @@ export function ChecklistDetailActions({
             type="button"
             onClick={handleSendEmail}
             disabled={sendingEmail}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-blue,#1565C0)] hover:bg-[#0D47A1] text-white text-xs font-semibold shadow-2xs disabled:opacity-50 transition-colors"
+            className={adminButton("primary", "md")}
           >
             {sendingEmail ? (
               <>
@@ -173,7 +174,7 @@ export function ChecklistDetailActions({
           <button
             type="button"
             onClick={handleWhatsApp}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition-colors"
+            className={adminButton("primary", "md")}
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span>Share via WhatsApp</span>
@@ -251,7 +252,7 @@ export function ChecklistDetailActions({
             <button
               type="submit"
               disabled={savingReview}
-              className="px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-semibold disabled:opacity-50"
+              className={adminButton("primary", "md")}
             >
               {savingReview ? "Saving…" : "Save Review"}
             </button>
@@ -324,7 +325,7 @@ export function ChecklistDetailActions({
                 <button
                   type="submit"
                   disabled={creatingProposal}
-                  className="px-5 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-bold uppercase tracking-wider text-xs"
+                  className={adminButton("primary", "md")}
                 >
                   {creatingProposal ? "Generating Draft…" : "Create Editable Draft"}
                 </button>

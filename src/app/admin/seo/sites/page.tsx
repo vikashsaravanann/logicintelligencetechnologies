@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -193,7 +194,7 @@ export default async function GscSitesPage() {
                 </span>
                 <Link
                   href={`/admin/seo/sites/${site.siteCode.toLowerCase()}`}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 hover:bg-slate-100 text-[var(--lit-navy,#0B2545)] border border-slate-200 transition-colors"
+                  className={adminButton("secondary", "sm")}
                 >
                   <span>Property Details</span>
                   <ChevronRight className="w-3.5 h-3.5" />

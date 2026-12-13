@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
@@ -165,7 +166,7 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/admin/workspaces/new"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+              className={adminButton("primary", "md")}
             >
               <Plus className="w-4 h-4" />
               <span>Create Staff Workspace</span>
@@ -292,7 +293,7 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
           <div className="pt-2">
             <Link
               href="/admin/workspaces/new"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-xs font-bold uppercase tracking-wider text-white shadow-2xs"
+              className={adminButton("primary", "md")}
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create Staff Workspace</span>
@@ -417,7 +418,7 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
 
                           <Link
                             href={`/admin/workspaces/${ws.id}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[var(--lit-blue,#1565C0)] font-bold text-xs uppercase tracking-wider border border-blue-200 transition-colors shadow-2xs"
+                            className={adminButton("primary", "sm")}
                           >
                             <span>Manage</span>
                             <ExternalLink className="w-3 h-3" />

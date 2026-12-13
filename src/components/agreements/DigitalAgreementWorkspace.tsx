@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import type { AgreementClauseSection } from '@/lib/agreements/agreement-catalog';
 import { computeAgreementSha256Hex } from '@/lib/agreements/tamper-hash';
@@ -288,7 +289,7 @@ export function DigitalAgreementWorkspace({
               <button
                 type="submit"
                 disabled={!consentChecked || submitting}
-                className="px-6 py-3 rounded-full bg-[#121826] hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-40 transition-all cursor-pointer"
+                className={adminButton("primary", "md")}
               >
                 {submitting ? 'Generating Cryptographic Seal...' : 'Sign Digital Agreement'}
               </button>

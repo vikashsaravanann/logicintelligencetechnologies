@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -139,7 +140,7 @@ export default function ClientMessagesView({ userEmail, initialMessages = [] }: 
           </div>
           <Link
             href="/book-consultation"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs shadow-2xs transition-colors"
+            className={adminButton("primary", "sm")}
           >
             <Calendar className="w-3.5 h-3.5 text-cyan-300" />
             <span>Book Call</span>
@@ -294,7 +295,7 @@ export default function ClientMessagesView({ userEmail, initialMessages = [] }: 
             <button
               type="submit"
               disabled={!input.trim() || isSending}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 disabled:opacity-50 text-white font-semibold text-xs tracking-wide shadow-2xs transition-all shrink-0"
+              className={adminButton("primary", "md", "shrink-0")}
             >
               <Send className="w-3.5 h-3.5 text-cyan-300" />
               <span>{isSending ? "Sending..." : "Send"}</span>
@@ -318,7 +319,7 @@ export default function ClientMessagesView({ userEmail, initialMessages = [] }: 
         </div>
         <Link
           href="/client/support"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[var(--lit-teal,#1FA9A2)] hover:text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors shrink-0"
+          className={adminButton("secondary", "md", "shrink-0")}
         >
           <span>Open Support Desk</span>
         </Link>

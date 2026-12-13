@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
@@ -184,7 +185,7 @@ export default async function ClientDocumentsPage() {
                           href={file.file_path}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold shadow-2xs transition-colors"
+                          className={adminButton("secondary", "sm")}
                         >
                           <Download className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
                           <span>Download</span>
@@ -209,7 +210,7 @@ export default async function ClientDocumentsPage() {
                       <div className="pt-2">
                         <Link
                           href="/client/projects"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-[var(--lit-teal,#1FA9A2)] hover:text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-colors"
+                          className={adminButton("secondary", "sm")}
                         >
                           <span>Review Active Projects</span>
                           <ArrowRight className="w-3.5 h-3.5" />

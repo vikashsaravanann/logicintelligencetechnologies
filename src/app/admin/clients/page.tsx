@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -111,7 +112,7 @@ export default async function ClientsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/proposals"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] font-semibold text-xs tracking-wider transition-all shadow-2xs"
+            className={adminButton("secondary", "md")}
           >
             <FileSignature className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
             <span>Approved Proposals</span>
@@ -268,7 +269,7 @@ export default async function ClientsPage() {
                         <div className="pt-2">
                           <Link
                             href="/admin/proposals"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold uppercase tracking-wider hover:bg-[var(--lit-navy,#0B2545)]/90 transition-all shadow-2xs"
+                            className={adminButton("primary", "md")}
                           >
                             <FileSignature className="w-3.5 h-3.5" />
                             <span>Browse Proposals</span>

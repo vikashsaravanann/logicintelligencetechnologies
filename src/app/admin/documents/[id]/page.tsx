@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -263,7 +264,7 @@ export default async function DocumentDetailPage({ params }: Props) {
                     <input type="hidden" name="versionId" value={v.id} />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-blue-500 hover:text-blue-600 text-xs font-semibold transition-all shadow-2xs cursor-pointer"
+                      className={adminButton("secondary", "sm")}
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>

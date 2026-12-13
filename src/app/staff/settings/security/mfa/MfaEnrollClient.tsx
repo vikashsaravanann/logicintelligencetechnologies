@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import { useEffect, useState } from "react";
 import { getClientSupabase } from "@/lib/supabase/client";
 
@@ -144,7 +145,7 @@ export function MfaEnrollClient() {
           type="button"
           disabled={busy}
           onClick={startEnroll}
-          className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          className={adminButton("primary", "md")}
         >
           {busy ? "Starting…" : "Enroll authenticator app"}
         </button>
@@ -173,7 +174,7 @@ export function MfaEnrollClient() {
             type="button"
             disabled={busy}
             onClick={verifyEnroll}
-            className="rounded-lg bg-[var(--lit-teal,#1FA9A2)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            className={adminButton("primary", "md")}
           >
             {busy ? "Verifying…" : "Verify and enable"}
           </button>

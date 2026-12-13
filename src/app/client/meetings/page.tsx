@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -92,7 +93,7 @@ export default async function ClientMeetingsPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/book-consultation"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs tracking-wide shadow-sm transition-all"
+            className={adminButton("primary", "md")}
           >
             <CalendarPlus className="w-4 h-4 text-cyan-300" />
             <span>Book New Review Call</span>
@@ -146,7 +147,7 @@ export default async function ClientMeetingsPage() {
             <div className="pt-2">
               <Link
                 href="/book-consultation"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-semibold text-xs tracking-wide shadow-2xs transition-all"
+                className={adminButton("primary", "md")}
               >
                 <CalendarPlus className="w-3.5 h-3.5 text-cyan-300" />
                 <span>Schedule Consultation</span>

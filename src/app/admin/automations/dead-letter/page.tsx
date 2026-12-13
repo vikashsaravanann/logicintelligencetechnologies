@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
@@ -148,7 +149,7 @@ export default async function DeadLetterQueuePage({
                       <input type="hidden" name="eventId" value={e.id} />
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-white shadow-2xs transition-all"
+                        className={adminButton("secondary", "sm")}
                       >
                         <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                         <span>Re-queue</span>
@@ -176,7 +177,7 @@ export default async function DeadLetterQueuePage({
                       <input type="hidden" name="stepId" value={s.id} />
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-white shadow-2xs transition-all"
+                        className={adminButton("secondary", "sm")}
                       >
                         <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                         <span>Retry Step</span>

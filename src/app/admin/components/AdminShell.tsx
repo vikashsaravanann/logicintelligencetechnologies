@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import Image from "next/image";
 import { Shield } from "lucide-react";
@@ -53,7 +54,7 @@ export function AdminShell({
           <form action="/auth/signout" method="post">
             <button
               type="submit"
-              className="rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--lit-navy,#0B2545)] shadow-2xs transition-colors hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lit-teal,#1FA9A2)]"
+              className={adminButton("secondary", "sm")}
             >
               Sign out
             </button>

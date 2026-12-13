@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -578,7 +579,7 @@ export default function StaffProjectDetailClient({
                 <button
                   type="submit"
                   disabled={sendingMessage || !newMessage.trim()}
-                  className="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50 transition-all cursor-pointer shadow-2xs shrink-0"
+                  className={adminButton("primary", "md", "shrink-0")}
                 >
                   {sendingMessage ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -644,7 +645,7 @@ export default function StaffProjectDetailClient({
                     />
                     <button
                       onClick={copyInviteUrl}
-                      className="px-3 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white font-bold text-xs shrink-0 cursor-pointer shadow-2xs"
+                      className={adminButton("primary", "sm", "shrink-0")}
                     >
                       {copiedUrl ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     </button>
@@ -724,7 +725,7 @@ export default function StaffProjectDetailClient({
                   <button
                     type="submit"
                     disabled={inviting}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50 transition-all cursor-pointer shadow-2xs"
+                    className={adminButton("primary", "md")}
                   >
                     {inviting ? (
                       <>

@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -275,7 +276,7 @@ export default function NewEngagementForm() {
               />
               <button
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
+                className={adminButton("primary", "md", "shrink-0")}
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? "Copied!" : "Copy Portal Link"}</span>
@@ -307,7 +308,7 @@ export default function NewEngagementForm() {
               />
               <button
                 onClick={handleCopyWorkspaceLink}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
+                className={adminButton("primary", "md", "shrink-0")}
               >
                 {copiedWorkspaceLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedWorkspaceLink ? "Copied!" : "Copy Workspace Link"}</span>
@@ -349,7 +350,7 @@ export default function NewEngagementForm() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               onClick={handleCopyEmailText}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-bold text-[var(--lit-navy,#0B2545)] transition-all shadow-2xs cursor-pointer"
+              className={adminButton("secondary", "md")}
             >
               {copiedEmail ? <Check className="w-4 h-4 text-emerald-600" /> : <Mail className="w-4 h-4 text-[#1565C0]" />}
               <span>{copiedEmail ? "Email Copied!" : "Copy Email Draft (Dual Links)"}</span>
@@ -357,7 +358,7 @@ export default function NewEngagementForm() {
 
             <button
               onClick={handleCopyWhatsApp}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-xs font-bold text-[var(--lit-navy,#0B2545)] transition-all shadow-2xs cursor-pointer"
+              className={adminButton("secondary", "md")}
             >
               {copiedWhatsApp ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4 text-emerald-600" />}
               <span>{copiedWhatsApp ? "WhatsApp Text Copied!" : "Copy WhatsApp Message"}</span>
@@ -366,7 +367,7 @@ export default function NewEngagementForm() {
             <Link
               href={createdResult.workspaceUrl}
               target="_blank"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all shadow-xs"
+              className={adminButton("primary", "md")}
             >
               <span>Launch Workspace</span>
               <ExternalLink className="w-4 h-4" />
@@ -375,7 +376,7 @@ export default function NewEngagementForm() {
             <Link
               href={createdResult.portalUrl}
               target="_blank"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-blue,#1565C0)] hover:bg-[#0B2545] text-white text-xs font-bold transition-all shadow-xs"
+              className={adminButton("primary", "md")}
             >
               <span>Open engagement portal</span>
               <ExternalLink className="w-4 h-4" />
@@ -383,7 +384,7 @@ export default function NewEngagementForm() {
 
             <button
               onClick={handleResetForm}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-all ml-auto cursor-pointer"
+              className={adminButton("secondary", "md", "ml-auto")}
             >
               <PlusCircle className="w-4 h-4" />
               <span>Create Another Portal</span>
@@ -582,7 +583,7 @@ export default function NewEngagementForm() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md disabled:opacity-50"
+              className={adminButton("primary", "md")}
             >
               {loading ? (
                 <>

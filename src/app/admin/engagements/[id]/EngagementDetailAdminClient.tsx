@@ -1,5 +1,6 @@
 'use client';
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -307,7 +308,7 @@ export default function EngagementDetailAdminClient({
             <Link
               href={`/engagement/${engagement.engagement_ref}/${stage.stage_key}`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#DFE7EF] hover:border-[#1565C0] text-[#1565C0] text-xs font-semibold rounded-lg shadow-2xs transition-colors"
+              className={adminButton("secondary", "sm")}
             >
               <span>Preview Client View</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1066,7 +1067,7 @@ export default function EngagementDetailAdminClient({
             <Link
               href={`/engagement/${engagement.engagement_ref}`}
               target="_blank"
-              className="px-4 py-2 bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-semibold rounded-lg transition-colors shadow-xs flex items-center gap-1.5"
+              className={adminButton("primary", "md")}
             >
               <span>Visit Client Portal</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -1184,7 +1185,7 @@ export default function EngagementDetailAdminClient({
               <Link
                 href={`/engagement/${engagement.engagement_ref}/${currentStageRecord.stage_key}`}
                 target="_blank"
-                className="px-3 py-1.5 text-xs border border-slate-200 text-slate-700 hover:text-[#0B2545] hover:border-slate-400 rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
+                className={adminButton("secondary", "sm")}
               >
                 <span>Client View</span>
                 <ExternalLink className="w-3 h-3" />
@@ -1340,7 +1341,7 @@ export default function EngagementDetailAdminClient({
                           <Link
                             href={`/engagement/${engagement.engagement_ref}/${stage.stage_key}`}
                             target="_blank"
-                            className="px-2.5 py-1 text-[11px] border border-slate-200 text-slate-600 hover:text-[#0B2545] hover:border-slate-400 rounded-lg transition-colors"
+                            className={adminButton("secondary", "sm")}
                           >
                             Preview
                           </Link>
@@ -1431,7 +1432,7 @@ export default function EngagementDetailAdminClient({
                 href={doc.file_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1 bg-white border border-[#DFE7EF] hover:border-[#1565C0] text-[#1565C0] text-[11px] font-semibold rounded-lg shadow-xs"
+                className={adminButton("secondary", "sm")}
               >
                 Download PDF
               </a>

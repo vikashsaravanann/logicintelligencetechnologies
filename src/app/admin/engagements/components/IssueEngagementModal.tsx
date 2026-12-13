@@ -1,5 +1,6 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -255,7 +256,7 @@ export function IssueEngagementModal({
                   />
                   <button
                     onClick={handleCopyLink}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs shrink-0 cursor-pointer"
+                    className={adminButton("primary", "md", "shrink-0")}
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedLink ? "Copied" : "Copy"}</span>
@@ -288,7 +289,7 @@ export function IssueEngagementModal({
                   />
                   <button
                     onClick={handleCopyWorkspace}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs shrink-0 cursor-pointer"
+                    className={adminButton("primary", "md", "shrink-0")}
                   >
                     {copiedWorkspace ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedWorkspace ? "Copied" : "Copy"}</span>
@@ -327,7 +328,7 @@ export function IssueEngagementModal({
                     href={createdResult.workspaceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-2xs transition-colors"
+                    className={adminButton("primary", "md")}
                   >
                     <LayoutDashboard className="w-3.5 h-3.5" />
                     <span>Workspace</span>
@@ -336,7 +337,7 @@ export function IssueEngagementModal({
                     href={createdResult.portalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1565C0] hover:bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold shadow-2xs transition-colors"
+                    className={adminButton("primary", "md")}
                   >
                     <span>Engagement portal</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -469,14 +470,14 @@ export function IssueEngagementModal({
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-black cursor-pointer"
+                      className={adminButton("secondary", "md")}
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                      className={adminButton("primary", "md")}
                     >
                       {loading ? (
                         <>
