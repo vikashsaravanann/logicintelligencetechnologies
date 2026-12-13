@@ -778,7 +778,7 @@ export const MASTER_DOCUMENT_FIELD_REGISTRY: Record<DocumentCode, DocumentFieldS
     },
     {
       key: 'verifiedUtrAndAmount',
-      label: 'Verified Bank UTR & Settled Amount',
+      label: 'Payment Reference & Settled Amount',
       documentCode: 'LIT-RECEIPT',
       stageKey: 'initial-invoice',
       section: 'Bank Reconciliation',

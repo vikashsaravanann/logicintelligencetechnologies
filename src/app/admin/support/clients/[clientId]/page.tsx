@@ -137,7 +137,7 @@ export default async function StaffSupportClientViewPage({
       {/* Technical Stages Overview */}
       <section className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 space-y-4 shadow-xs">
         <h2 className="text-lg font-bold text-[var(--lit-navy,#0B2545)]">
-          13-Stage Technical & Delivery Progression (Read-Only Support View)
+          Project Progress (read-only support view)
         </h2>
         {ctx.technical_stages.length === 0 ? (
           <p className="text-sm text-[var(--lit-text-muted,#4A607A)]">

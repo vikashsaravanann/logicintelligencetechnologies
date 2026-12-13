@@ -78,7 +78,7 @@ export interface PaymentHistoryRecord {
   paymentMethod: string; // e.g. "UPI Manual Transfer"
   paymentDate: string; // e.g. "October 14, 2026"
   utrReference: string; // e.g. "428910398471"
-  receivingBankRef?: string; // e.g. "AXIS BANK / PTAXIS"
+  receivingBankRef?: string; // e.g. "Cashfree Payments"
   amountPaid: number;
   receiptNumber: string;
 }
@@ -1300,7 +1300,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
 
   // Render Payment History Rows
   for (const ph of receiptData.paymentHistory) {
-    const methodLine = `${ph.paymentMethod}${ph.utrReference ? ` (UTR: ${ph.utrReference})` : ""}`;
+    const methodLine = `${ph.paymentMethod}${ph.utrReference ? ` (Ref: ${ph.utrReference})` : ""}`;
     page.drawText(methodLine, {
       x: phMethodX,
       y: cursorY,

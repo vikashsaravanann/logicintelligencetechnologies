@@ -64,7 +64,7 @@ function StageApprovalModalDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isPaymentStage && !notes.trim()) {
-      setError('Please provide the transaction reference (UTR / IMPS / NEFT ref) from your bank statement.');
+      setError('Please provide the payment reference (Cashfree payment ID or bank reference).');
       return;
     }
     setError(null);
@@ -146,12 +146,12 @@ function StageApprovalModalDialog({
             </div>
           </div>
 
-          {/* Input field (Notes or Bank Credit UTR) */}
+          {/* Input field (notes or payment reference) */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-[#0B2545]">
               {inputLabel ||
                 (isPaymentStage
-                  ? 'Receiving Bank Credit Transaction Reference (UTR / IMPS / NEFT) *'
+                  ? 'Payment reference (Cashfree payment ID or bank reference) *'
                   : 'Super Admin Verification Notes & Audit Remarks *')}
             </label>
             {isPaymentStage ? (
@@ -177,7 +177,7 @@ function StageApprovalModalDialog({
             )}
             <p className="text-[10px] text-slate-500">
               {isPaymentStage
-                ? 'Matches against Axis Bank account credits to reconcile client deposit.'
+                ? 'Use this only for payments made outside Cashfree. It is logged in the audit trail.'
                 : 'This note is logged in the permanent audit trail and visible in stage history.'}
             </p>
           </div>
@@ -217,7 +217,7 @@ function StageApprovalModalDialog({
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
                   <span>
-                    {isPaymentStage ? 'Confirm Bank Credit & Reconcile' : 'Confirm & Unlock Next Stage'}
+                    {isPaymentStage ? 'Mark payment received' : 'Confirm & Unlock Next Stage'}
                   </span>
                   <ArrowRight className="w-3 h-3" />
                 </>

@@ -1416,7 +1416,7 @@ export async function reconcileEngagementStagePayment(input: {
     bank_verified: true,
     reconciled_at: now,
     reconciled_by: actorName,
-    notes: reconciliationNotes || 'Manual bank credit verified in receiving account.',
+    notes: reconciliationNotes || 'Payment marked as received by Super Admin.',
     verified_amount: verifiedAmount || currentStage.snapshot?.amount || defaultMilestoneAmount,
     transaction_ref: transactionRef || `BANK-REC-${Date.now()}`,
   };
@@ -1575,7 +1575,7 @@ export async function reconcileEngagementStagePayment(input: {
               paymentMethod: 'UPI Manual Transfer',
               paymentDate: formattedDate,
               utrReference: reconciliationData.transaction_ref,
-              receivingBankRef: 'AXIS BANK / PTAXIS',
+              receivingBankRef: 'Cashfree Payments',
               amountPaid: milestoneAmount,
               receiptNumber: receiptDocNumber,
             },
@@ -1773,7 +1773,7 @@ export async function reconcileEngagementStagePayment(input: {
       engagement,
       approvedStageKey: stageKey,
       nextStageKey,
-      adminNotes: reconciliationNotes || `Manual bank credit verified in receiving account. Ref: ${reconciliationData.transaction_ref}`,
+      adminNotes: reconciliationNotes || `Payment marked as received. Ref: ${reconciliationData.transaction_ref}`,
       attachments: emailAttachments.length > 0 ? emailAttachments : undefined,
       attachmentRefs: emailAttachmentRefs.length > 0 ? emailAttachmentRefs : undefined,
     });
@@ -1786,7 +1786,7 @@ export async function reconcileEngagementStagePayment(input: {
     stage: updatedStage,
     nextStage: updatedNextStage,
     stages: refreshedStages,
-    message: `Receiving bank credit verified! Stage ${stageKey} marked verified, and Stage ${nextStageKey} unlocked.`,
+    message: `Payment recorded. Stage ${stageKey} marked paid and stage ${nextStageKey} unlocked.`,
   };
 }
 

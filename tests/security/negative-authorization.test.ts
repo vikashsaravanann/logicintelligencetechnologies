@@ -41,17 +41,14 @@ test("S01 Negative Authorization: Client API routes strip and reject spoofed x-c
   }
 });
 
-test("S02 & S04 Negative Authorization: Payment actions strictly enforce cryptographic token matching", () => {
+test("S02 & S04 Negative Authorization: payment requests are only readable by their secure token", () => {
   const dbCode = source("src/lib/payments/db.ts");
-  assert.ok(
-    dbCode.includes("req.secure_token !== input.secureToken.trim()"),
-    "Payment submission and declaration must verify matching secure_token"
-  );
-  assert.ok(
-    dbCode.includes("Unauthorized: Invalid payment token for this request"),
-    "Payment verification must throw Unauthorized on token mismatch"
-  );
+  assert.ok(dbCode.includes("export async function getPaymentRequestByToken"), "payment requests are looked up by secure token");
+  assert.ok(!dbCode.includes("export async function recordPaymentAttempt"), "client-reported UTR submissions are removed");
+  const webhook = source("src/app/api/webhooks/cashfree/route.ts");
+  assert.ok(/verify/i.test(webhook), "Cashfree webhook verifies its signature before settling");
 });
+
 
 test("S05 Negative Authorization: Financial & Invoice PDF endpoints deny unauthorized callers & prevent cache poisoning", () => {
   const financialPdfCode = source("src/app/api/documents/financial/[id]/route.ts");

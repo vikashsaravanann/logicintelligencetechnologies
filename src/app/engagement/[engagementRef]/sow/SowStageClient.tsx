@@ -519,7 +519,7 @@ export default function SowStageClient({
                 href={`/engagement/${engagementRef}/initial-invoice`}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-[#1565C0] text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-xs transition-colors"
               >
-                <span>Proceed to Stage 6 Initial Payment & UPI QR</span>
+                <span>Continue to the advance payment</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>

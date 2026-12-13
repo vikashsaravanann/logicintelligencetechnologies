@@ -50,7 +50,7 @@ export default async function StaffStageInspectorPage({
         >
           ← Project
         </Link>
-        <h1 className="mt-2 text-xl font-bold text-slate-900">13-Stage Technical Inspector</h1>
+        <h1 className="mt-2 text-xl font-bold text-slate-900">Stage Inspector</h1>
         <p className="text-sm text-slate-600">
           {eng.project_title || eng.company_name} · {eng.engagement_ref}
         </p>

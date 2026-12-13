@@ -361,7 +361,7 @@ export default function EngagementHubClient({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#B9DCFF] bg-[#E7F3FF] text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
               <ListChecks className="w-3 h-3" />
-              Universal 13-Stage Governance
+              9-Step Client Journey
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
               <ShieldCheck className="w-3 h-3 text-teal-600" />
@@ -369,14 +369,14 @@ export default function EngagementHubClient({
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-mono font-medium">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              Zero Payment Gateways · Bank UPI Audit
+              Online payments via Cashfree
             </span>
           </div>
           <h1 className="mt-2 font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
             Enterprise Client Lifecycle & Engagement Portal
           </h1>
           <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] max-w-3xl leading-relaxed">
-            Confidential client journey governance, 13-stage milestone progression, technical discovery reviews, proposal preparation, and verified manual bank payment reconciliation.
+            Follow every project from requirements to handover: quotation, agreement, online payments, development and delivery.
           </p>
         </div>
 
@@ -426,8 +426,8 @@ export default function EngagementHubClient({
             color: 'text-[var(--lit-navy,#0B2545)]',
           },
           {
-            label: 'Total Stages Governed',
-            value: '13 Stages',
+            label: 'Client Steps',
+            value: '9 Steps',
             color: 'text-[var(--lit-blue,#1565C0)]',
           },
           {
@@ -436,8 +436,8 @@ export default function EngagementHubClient({
             color: 'text-emerald-700',
           },
           {
-            label: 'Payment Governance',
-            value: 'Manual UPI',
+            label: 'Payments',
+            value: 'Cashfree',
             color: 'text-purple-700',
           },
         ].map((kpi) => (
@@ -507,8 +507,8 @@ export default function EngagementHubClient({
               3. Dedicated Milestone Invoicing
             </span>
             <p className="text-[11px] text-[#52677C] leading-normal">
-              Stages 6 &amp; 11 use dynamic UPI QR billing forms with manual Super Admin bank credit
-              verification before unlocking next stages.
+              The advance and final payments are paid online through Cashfree. The next step unlocks automatically
+              once Cashfree confirms the payment.
             </p>
           </div>
         </div>
@@ -695,7 +695,7 @@ export default function EngagementHubClient({
                         <div className="space-y-1 w-36">
                           <div className="flex items-center justify-between text-[10px] font-mono">
                             <span className="font-bold text-[var(--lit-navy,#0B2545)]">
-                              {eng.completedCount} / 13 Stages
+                              {eng.completedCount} / 9 steps
                             </span>
                             <span className="text-[var(--lit-text-muted,#52677C)]">
                               {eng.progressPercent}%
@@ -822,7 +822,7 @@ export default function EngagementHubClient({
                             <Link
                               href={`/engagement/${eng.engagement_ref}`}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-blue,#1565C0)] text-white font-semibold text-[10px] transition-colors shadow-2xs"
-                              aria-label={`Visit full 13-stage portal for ${eng.company_name}`}
+                              aria-label={`Open the project portal for ${eng.company_name}`}
                             >
                               <span>Visit All</span>
                               <ArrowRight className="w-3 h-3" />
@@ -844,7 +844,7 @@ export default function EngagementHubClient({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
           <div>
             <h2 className="text-xl font-bold font-poppins text-[#0B2545] tracking-tight">
-              Canonical 13-Stage Client Lifecycle Governance
+              The 9-Step Client Journey
             </h2>
             <p className="text-xs text-[#52677C]">
               Sequential milestone gating, client deliverables, and Super Admin authorization rules.
@@ -947,7 +947,7 @@ export default function EngagementHubClient({
                 Invoicing, Onboarding &amp; Execution
               </h3>
               <p className="text-xs text-[#52677C] mb-4 leading-normal">
-                Initial 50% milestone invoicing via bank UPI, credentials handover, and iterative development sprints.
+                50% advance paid online, secure credentials handover, and iterative development sprints.
               </p>
 
               <ul className="space-y-2.5 text-xs">
@@ -957,7 +957,7 @@ export default function EngagementHubClient({
                   </span>
                   <div>
                     <strong className="text-[#0B2545] block">Initial 50% Milestone Invoicing</strong>
-                    <span className="text-[10px] text-purple-700 font-mono font-semibold">[DEDICATED INVOICE &amp; UPI]</span>
+                    <span className="text-[10px] text-purple-700 font-mono font-semibold">[ONLINE PAYMENT · CASHFREE]</span>
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
@@ -1117,16 +1117,16 @@ export default function EngagementHubClient({
         </div>
       </div>
 
-      {/* Corporate Legal & Manual Banking Credentials */}
+      {/* Company registration and payments */}
       <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-2xs space-y-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
           <h3 className="text-sm font-bold text-[#0B2545]">
-            Corporate Credentials &amp; Manual Bank Settlement Protocol
+            Company Registration &amp; Payments
           </h3>
         </div>
         <p className="text-xs text-[#52677C] leading-relaxed">
-          Logic Intelligence Technologies operates strictly under manual banking reconciliation without third-party payment aggregator lock-in. Client invoice payments are remitted directly via official UPI/IMPS and manually verified by the Super Admin against verified bank credit statements before issuing tax receipts and advancing stage progression.
+          All client payments are made online through Cashfree Payments (UPI, cards, net banking and wallets). As soon as Cashfree confirms a payment, the GST invoice and receipt are emailed and the next step unlocks.
         </p>
         <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600 pt-2 border-t border-slate-100">
           <span>
@@ -1138,11 +1138,7 @@ export default function EngagementHubClient({
           </span>
           <span>·</span>
           <span>
-            Beneficiary: <strong>S VIKASH</strong>
-          </span>
-          <span>·</span>
-          <span>
-            UPI: <strong>9342877474@ptaxis</strong>
+            Payments: <strong>Cashfree</strong>
           </span>
         </div>
       </div>

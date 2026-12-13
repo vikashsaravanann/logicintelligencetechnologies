@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { getPortalContext, listOwnRows } from "@/lib/client-portal/data";
 import { getEngagementByRef, getEngagementsByEmail, getEngagementStages } from "@/lib/engagements/db";
-import { ClientEngagement } from "@/lib/engagements/types";
+import { ClientEngagement, ENGAGEMENT_STEPS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from "@/lib/engagements/types";
 import { getFinancialsForEngagement } from "@/lib/engagements/financials";
 import { formatINR, formatIST } from "@/lib/format/datetime";
 import { ensureWelcomeEmail } from "@/lib/email/send-welcome";
@@ -99,9 +99,8 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
   }
 
   const stages = primaryEngagement ? await getEngagementStages(primaryEngagement.id) : [];
-  const completedStagesCount = stages.filter((s) =>
-    ["completed", "signed", "verified", "paid", "accepted"].includes(s.status)
-  ).length;
+  const completedStagesCount = countCompletedSteps(stages);
+  const progressPct = Math.round((completedStagesCount / ENGAGEMENT_STEP_COUNT) * 100);
 
   const initialInvoiceStage = stages.find((s) => s.stage_key === "initial-invoice");
   const isInitialInvoicePending =
@@ -166,7 +165,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
         </div>
       </div>
 
-      {/* UPGRADE 01: Next Best Action Card & 13-Stage Journey Header */}
+      {/* Next action and progress */}
       {primaryEngagement && (
         <div id="milestones" data-anchor="journey" className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-gradient-to-br from-white via-white to-[var(--lit-cloud,#F7F9FC)] p-6 sm:p-8 shadow-sm space-y-6">
           <span id="journey" className="sr-only" aria-hidden="true" />
@@ -189,7 +188,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold shadow-2xs transition-all self-start sm:self-auto"
             >
               <GitBranch className="w-3.5 h-3.5 text-teal-600" />
-              <span>Visit 13-Stage Timeline</span>
+              <span>View all steps</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -224,23 +223,26 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
             </div>
           )}
 
-          {/* 13-Stage Step Dots / Progress Indicator */}
+          {/* 9-step progress */}
           <div className="space-y-2 pt-2">
             <div className="flex items-center justify-between text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
-              <span>Lifecycle Milestone Progression</span>
+              <span>Project progress</span>
               <span className="font-bold text-[var(--lit-navy,#0B2545)]">
-                {completedStagesCount} of 13 Stages Completed ({Math.round((completedStagesCount / 13) * 100)}%)
+                {completedStagesCount} of {ENGAGEMENT_STEP_COUNT} steps done ({progressPct}%)
               </span>
             </div>
             <div className="flex items-center gap-1 sm:gap-1.5 w-full overflow-x-auto pb-1">
-              {stages.map((st) => {
-                const isComplete = ["completed", "signed", "verified", "paid", "accepted"].includes(st.status);
-                const isAvail = ["available", "in_progress", "changes_requested"].includes(st.status);
+              {ENGAGEMENT_STEPS.map((step) => {
+                const own = stages.filter((st) => step.stageKeys.includes(st.stage_key));
+                const isComplete = own.length > 0 && own.every((st) => isStageDone(st.status));
+                const isAvail = own.some((st) => ["available", "in_progress", "changes_requested", "submitted", "under_review"].includes(st.status));
+                const target = own.find((st) => !isStageDone(st.status)) ?? own[0];
                 return (
                   <Link
-                    key={st.stage_key}
-                    href={`/engagement/${primaryEngagement.engagement_ref}/${st.stage_key}`}
-                    title={`Stage ${st.ordinal}: ${st.title} (${st.status})`}
+                    key={step.step}
+                    href={`/engagement/${primaryEngagement.engagement_ref}${target ? `/${target.stage_key}` : ""}`}
+                    title={`Step ${step.step}: ${step.title}`}
+                    aria-label={`Step ${step.step}: ${step.title}${isComplete ? " (done)" : isAvail ? " (in progress)" : ""}`}
                     className={`flex-1 min-w-[20px] h-2.5 rounded-full transition-all ${
                       isComplete
                         ? "bg-emerald-500 hover:bg-emerald-600"
@@ -432,7 +434,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                         REF: {primaryEngagement.engagement_ref}
                       </span>
                       <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)]">
-                        Enterprise 13-Stage Delivery
+                        Project progress
                       </span>
                     </div>
                   </div>
@@ -445,13 +447,13 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                   <div className="flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)] mb-1.5 font-mono">
                     <span>Lifecycle Milestone Progress</span>
                     <span className="font-bold text-[var(--lit-navy,#0B2545)]">
-                      {Math.round((completedStagesCount / 13) * 100)}% ({completedStagesCount}/13 Stages Completed)
+                      {progressPct}% ({completedStagesCount}/{ENGAGEMENT_STEP_COUNT} steps done)
                     </span>
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                     <div
                       className="h-full bg-gradient-to-r from-[var(--lit-teal,#1FA9A2)] to-[var(--lit-blue,#1565C0)] transition-all duration-500 rounded-full"
-                      style={{ width: `${Math.round((completedStagesCount / 13) * 100)}%` }}
+                      style={{ width: `${progressPct}%` }}
                     />
                   </div>
                 </div>
@@ -465,7 +467,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                     href={`/engagement/${primaryEngagement.engagement_ref}`}
                     className="font-semibold text-[var(--lit-navy,#0B2545)] hover:text-[var(--lit-teal,#1FA9A2)] transition-colors inline-flex items-center gap-1"
                   >
-                    <span>View 13-Stage Timeline</span>
+                    <span>View all steps</span>
                     <ArrowRight className="w-3 h-3" />
                   </Link>
                 </div>

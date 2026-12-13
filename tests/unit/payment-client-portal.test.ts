@@ -9,8 +9,6 @@ import {
   isValidSha256,
   isTamilNaduPlaceOfSupply,
   formatPaiseToRupees,
-  buildUpiUri as buildUpiUriFromPaise,
-  DEFAULT_BENEFICIARY_PROFILE,
 } from "../../src/lib/payments/calculations";
 
 describe("Payment Client Portal - Unit Tests", () => {
@@ -122,29 +120,6 @@ describe("Payment Client Portal - Unit Tests", () => {
       assert.equal(isValidSha256(""), false);
       assert.equal(isValidSha256(null), false);
     });
-  });
-
-  describe("Dynamic UPI URI Generation", () => {
-
-    it("generates correct NPCI UPI URI using calculations.ts with paise", () => {
-      const uri = buildUpiUriFromPaise({
-        payeeVpa: DEFAULT_BENEFICIARY_PROFILE.upi_id,
-        payeeName: DEFAULT_BENEFICIARY_PROFILE.account_holder_name,
-        amountPaise: 5900000, // ₹59,000.00
-        transactionRef: "LIT-STAGE11-TEST456",
-        transactionNote: "Final Project Handover",
-      });
-
-      assert.ok(uri.startsWith("upi://pay?"));
-      const parsed = new URL(uri);
-      assert.equal(parsed.searchParams.get("pa"), "9342877474@ptaxis");
-      assert.equal(parsed.searchParams.get("pn"), "S VIKASH");
-      assert.equal(parsed.searchParams.get("am"), "59000.00");
-      assert.equal(parsed.searchParams.get("cu"), "INR");
-      assert.equal(parsed.searchParams.get("tr"), "LIT-STAGE11-TEST456");
-      assert.equal(parsed.searchParams.get("tn"), "Final Project Handover");
-    });
-
   });
 
   describe("Mobile Deep-Link Intent Generation", () => {

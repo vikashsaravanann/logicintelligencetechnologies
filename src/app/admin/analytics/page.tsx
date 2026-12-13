@@ -1,281 +1,223 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import {
-  Users,
-  FileText,
-  DollarSign,
-  Calendar,
-  Ticket,
-  AlertTriangle,
-  BarChart3,
-  ShieldCheck,
-  TrendingUp,
-} from "lucide-react";
+import { formatPaise } from "@/config/catalog";
+import { formatINR } from "@/lib/format/datetime";
+import { outstandingRevenue, paidRevenue, type InvoiceAmountRow } from "@/lib/admin/kpis";
+import { AdminBackLink } from "../components/AdminBackLink";
+import { AdminCard, AdminEmpty, AdminPageHeader, AdminStat } from "../components/ui";
 
 export const metadata: Metadata = {
-  title: "Enterprise Operations Analytics | Logic Intelligence Technologies",
-  description: "Deterministic operational metrics across leads, proposals, invoices, consultations, and support pipelines.",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  title: "Revenue & Analytics | Admin | Logic Intelligence Technologies",
+  description: "Money collected, what sells, and how enquiries turn into paying clients.",
+  robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
 
-function tally(rows: Array<Record<string, unknown>> | null, key: string): Array<[string, number]> {
-  const counts: Record<string, number> = {};
-  for (const r of rows ?? []) {
-    const v = String(r[key] ?? "unknown");
-    counts[v] = (counts[v] ?? 0) + 1;
-  }
-  return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+const PURPOSE_LABEL: Record<string, string> = {
+  consultation: "₹49 consultations",
+  service_starter: "Service starting plans",
+  maintenance: "Maintenance plans",
+  agent_plan: "AI Agent plans",
+  voice_plan: "Voice Agent plans",
+  chatbot_channel: "Chatbot channels",
+  healthcare_plan: "Health Care plans",
+  quotation_milestone: "Quotation payments",
+};
+
+const MONTHS = 6;
+
+function monthKey(d: Date) {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 export default async function AnalyticsPage() {
   await requireCapabilityPage("analytics.read", "/admin/analytics");
 
-  const [leadsRes, proposalsRes, invoicesRes, bookingsRes, ticketsRes] = await Promise.all([
-    supabaseAdmin.from("contact_leads").select("lifecycle_stage"),
-    supabaseAdmin.from("proposals").select("status"),
-    supabaseAdmin.from("invoices").select("status"),
-    supabaseAdmin.from("bookings").select("status"),
-    supabaseAdmin.from("support_tickets").select("status"),
+  const now = new Date();
+  const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (MONTHS - 1), 1));
+  const sinceIso = since.toISOString();
+
+  const [ordersRes, invoicesRes, enquiriesRes, chatRes, consultsRes, engagementsRes] = await Promise.all([
+    supabaseAdmin
+      .from("payment_orders")
+      .select("purpose, item_name, total_paise, gst_paise, paid_at")
+      .eq("status", "paid")
+      .gte("paid_at", sinceIso),
+    supabaseAdmin.from("invoices").select("amount, status"),
+    supabaseAdmin.from("contact_leads").select("id", { count: "exact", head: true }).gte("created_at", sinceIso).neq("source", "careers"),
+    supabaseAdmin.from("ai_captured_leads").select("id", { count: "exact", head: true }).gte("created_at", sinceIso),
+    supabaseAdmin.from("bookings").select("id", { count: "exact", head: true }).gte("created_at", sinceIso),
+    supabaseAdmin.from("client_engagements").select("id", { count: "exact", head: true }).gte("created_at", sinceIso),
   ]);
 
-  const anyError = Boolean(
-    leadsRes.error || proposalsRes.error || invoicesRes.error || bookingsRes.error || ticketsRes.error,
-  );
+  const orders = ordersRes.data ?? [];
+  const totalPaise = orders.reduce((t, o) => t + (o.total_paise || 0), 0);
+  const gstPaise = orders.reduce((t, o) => t + (o.gst_paise || 0), 0);
+  const avgPaise = orders.length ? Math.round(totalPaise / orders.length) : 0;
 
-  const totalLeads = leadsRes.data?.length ?? 0;
-  const totalProposals = proposalsRes.data?.length ?? 0;
-  const totalInvoices = invoicesRes.data?.length ?? 0;
-  const totalBookings = bookingsRes.data?.length ?? 0;
-  const totalTickets = ticketsRes.data?.length ?? 0;
+  // Month buckets, oldest first, including empty months so the chart has no gaps.
+  const months: { key: string; label: string; paise: number; count: number }[] = [];
+  for (let i = 0; i < MONTHS; i++) {
+    const d = new Date(Date.UTC(since.getUTCFullYear(), since.getUTCMonth() + i, 1));
+    months.push({
+      key: monthKey(d),
+      label: d.toLocaleString("en-IN", { month: "short", timeZone: "UTC" }),
+      paise: 0,
+      count: 0,
+    });
+  }
+  for (const o of orders) {
+    if (!o.paid_at) continue;
+    const m = months.find((x) => x.key === monthKey(new Date(o.paid_at)));
+    if (m) {
+      m.paise += o.total_paise || 0;
+      m.count += 1;
+    }
+  }
+  const maxMonth = Math.max(1, ...months.map((m) => m.paise));
 
-  const tiles = [
-    {
-      label: "Leads",
-      total: totalLeads,
-      err: Boolean(leadsRes.error),
-      icon: Users,
-      tone: "text-teal-700 bg-teal-50 border-teal-200",
-      description: "Inbound CRM prospects",
-    },
-    {
-      label: "Proposals",
-      total: totalProposals,
-      err: Boolean(proposalsRes.error),
-      icon: FileText,
-      tone: "text-blue-700 bg-blue-50 border-blue-200",
-      description: "Digital SOW agreements",
-    },
-    {
-      label: "Invoices",
-      total: totalInvoices,
-      err: Boolean(invoicesRes.error),
-      icon: DollarSign,
-      tone: "text-emerald-700 bg-emerald-50 border-emerald-200",
-      description: "Billing & settlement ledger",
-    },
-    {
-      label: "Bookings",
-      total: totalBookings,
-      err: Boolean(bookingsRes.error),
-      icon: Calendar,
-      tone: "text-purple-700 bg-purple-50 border-purple-200",
-      description: "Consultation schedule",
-    },
-    {
-      label: "Tickets",
-      total: totalTickets,
-      err: Boolean(ticketsRes.error),
-      icon: Ticket,
-      tone: "text-rose-700 bg-rose-50 border-rose-200",
-      description: "Enterprise client requests",
-    },
+  const byPurpose = Object.entries(
+    orders.reduce<Record<string, { paise: number; count: number }>>((acc, o) => {
+      const k = o.purpose || "other";
+      acc[k] = acc[k] || { paise: 0, count: 0 };
+      acc[k].paise += o.total_paise || 0;
+      acc[k].count += 1;
+      return acc;
+    }, {}),
+  ).sort((a, b) => b[1].paise - a[1].paise);
+
+  const topItems = Object.entries(
+    orders.reduce<Record<string, { paise: number; count: number }>>((acc, o) => {
+      const k = o.item_name || "Unnamed";
+      acc[k] = acc[k] || { paise: 0, count: 0 };
+      acc[k].paise += o.total_paise || 0;
+      acc[k].count += 1;
+      return acc;
+    }, {}),
+  )
+    .sort((a, b) => b[1].paise - a[1].paise)
+    .slice(0, 8);
+
+  const invoices = (invoicesRes.data ?? []) as InvoiceAmountRow[];
+  const enquiries = (enquiriesRes.count ?? 0) + (chatRes.count ?? 0);
+  const funnel = [
+    { label: "Enquiries (forms + chatbot)", count: enquiries },
+    { label: "Consultations booked", count: consultsRes.count ?? 0 },
+    { label: "Paid orders", count: orders.length },
+    { label: "Engagements started", count: engagementsRes.count ?? 0 },
   ];
+  const funnelMax = Math.max(1, ...funnel.map((f) => f.count));
 
-  const breakdowns: Array<{
-    title: string;
-    total: number;
-    rows: Array<[string, number]>;
-    err: boolean;
-    barColor: string;
-    icon: typeof Users;
-  }> = [
-    {
-      title: "Leads by Lifecycle Stage",
-      total: totalLeads,
-      rows: tally(leadsRes.data, "lifecycle_stage"),
-      err: Boolean(leadsRes.error),
-      barColor: "bg-[var(--lit-teal,#1FA9A2)]",
-      icon: Users,
-    },
-    {
-      title: "Proposals by Contract Status",
-      total: totalProposals,
-      rows: tally(proposalsRes.data, "status"),
-      err: Boolean(proposalsRes.error),
-      barColor: "bg-blue-600",
-      icon: FileText,
-    },
-    {
-      title: "Invoices by Settlement Status",
-      total: totalInvoices,
-      rows: tally(invoicesRes.data, "status"),
-      err: Boolean(invoicesRes.error),
-      barColor: "bg-emerald-600",
-      icon: DollarSign,
-    },
-    {
-      title: "Support Tickets by Resolution Status",
-      total: totalTickets,
-      rows: tally(ticketsRes.data, "status"),
-      err: Boolean(ticketsRes.error),
-      barColor: "bg-rose-600",
-      icon: Ticket,
-    },
-  ];
+  const anyError = [ordersRes, invoicesRes, enquiriesRes, consultsRes, engagementsRes].some((r) => r.error);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-[10px] font-bold uppercase tracking-wider mb-2 font-mono">
-            <BarChart3 className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />
-            Deterministic Operations · Live Database Aggregations
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)] mb-1">
-            Enterprise Operations Analytics
-          </h1>
-          <p className="text-[var(--lit-text-muted,#52677C)] text-sm">
-            Real counts directly aggregated from operational tables. Zero projection or synthetic models.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-xs font-mono font-medium text-[var(--lit-navy,#0B2545)] shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Live Aggregations</span>
-          </div>
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
+        title="Revenue & Analytics"
+        description={`Last ${MONTHS} months. Online payments come from Cashfree; amounts include GST.`}
+      />
 
       {anyError ? (
-        <div
-          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs font-medium text-amber-800 flex items-center gap-2.5 shadow-2xs"
-          role="alert"
-        >
-          <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-          <span>Some figures could not be loaded and show as error states below. Remaining metrics are live.</span>
-        </div>
+        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          Some figures could not be loaded. The rest are live.
+        </p>
       ) : null}
 
-      {/* Aggregate Volume KPI Strip */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {tiles.map((t) => (
-          <div
-            key={t.label}
-            className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs transition-all hover:border-[var(--lit-teal,#1FA9A2)]/30"
-          >
-            <div className="flex items-center justify-between pb-3">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-                {t.label}
-              </span>
-              <div className={`p-1.5 rounded-lg border ${t.tone}`}>
-                <t.icon className="w-3.5 h-3.5" />
-              </div>
-            </div>
-            <div className="text-2xl sm:text-3xl font-black text-[var(--lit-navy,#0B2545)] font-mono tracking-tight">
-              {t.err ? "—" : t.total}
-            </div>
-            <p className="text-[11px] font-medium text-[var(--lit-text-muted,#52677C)] mt-1 truncate">
-              {t.description}
-            </p>
-          </div>
-        ))}
-      </div>
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <AdminStat label="Collected online" value={formatPaise(totalPaise)} hint={`${orders.length} paid orders`} tone="good" />
+        <AdminStat label="GST collected" value={formatPaise(gstPaise)} hint="Included above" />
+        <AdminStat label="Average order" value={orders.length ? formatPaise(avgPaise) : "—"} />
+        <AdminStat
+          label="Outstanding invoices"
+          value={invoicesRes.error ? "—" : formatINR(outstandingRevenue(invoices))}
+          hint={invoicesRes.error ? undefined : `${formatINR(paidRevenue(invoices))} paid to date`}
+          href="/admin/invoices"
+        />
+      </section>
 
-      {/* Distribution Breakdowns Grid */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {breakdowns.map((b) => (
-          <div
-            key={b.title}
-            className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-2xs space-y-5"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--lit-border-light,#DFE7EF)] pb-3">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)]">
-                  <b.icon className="w-3.5 h-3.5" />
+      <AdminCard title="Money collected per month">
+        {orders.length === 0 ? (
+          <AdminEmpty title="No paid orders in this period" />
+        ) : (
+          <div className="flex h-48 items-end gap-2 sm:gap-4" role="img" aria-label="Monthly online revenue">
+            {months.map((m) => (
+              <div key={m.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+                <span className="text-[10px] font-semibold tabular-nums text-slate-600 sm:text-xs">
+                  {m.paise ? formatPaise(m.paise) : ""}
                 </span>
-                <span>{b.title}</span>
-              </h2>
-              <span className="text-xs font-mono font-bold text-[var(--lit-navy,#0B2545)] bg-[var(--lit-cloud,#F7F9FC)] px-2.5 py-0.5 rounded-full border border-[var(--lit-border-light,#DFE7EF)]">
-                {b.total} Total
-              </span>
-            </div>
-
-            {b.err ? (
-              <p className="text-xs text-rose-600 py-6 text-center font-medium">Could not load breakdown data.</p>
-            ) : b.rows.length === 0 ? (
-              <p className="text-xs text-[var(--lit-text-muted,#52677C)] py-6 text-center font-medium">No records recorded yet.</p>
-            ) : (
-              <ul className="space-y-3.5">
-                {b.rows.map(([statusKey, count]) => {
-                  const percentage = b.total > 0 ? Math.round((count / b.total) * 100) : 0;
-                  return (
-                    <li key={statusKey} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[var(--lit-navy,#0B2545)] capitalize">
-                          {statusKey}
-                        </span>
-                        <div className="flex items-center gap-2 font-mono">
-                          <span className="text-[var(--lit-text-muted,#52677C)] font-medium">
-                            {percentage}%
-                          </span>
-                          <span className="font-bold text-[var(--lit-navy,#0B2545)] bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] px-2 py-0.5 rounded-md text-[11px]">
-                            {count}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-[var(--lit-cloud,#F7F9FC)] overflow-hidden border border-[var(--lit-border-light,#DFE7EF)]/50">
-                        <div
-                          className={`h-full rounded-full ${b.barColor} transition-all duration-500`}
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                <span
+                  className="w-full max-w-14 rounded-t-lg bg-[#1565C0]"
+                  style={{ height: `${Math.max(2, (m.paise / maxMonth) * 100)}%`, opacity: m.paise ? 1 : 0.15 }}
+                />
+                <span className="text-xs text-slate-500">{m.label}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
+      </AdminCard>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <AdminCard title="Revenue by type">
+          {byPurpose.length === 0 ? (
+            <AdminEmpty title="Nothing sold yet" />
+          ) : (
+            <ul className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+              {byPurpose.map(([purpose, v]) => (
+                <li key={purpose} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="text-slate-700">{PURPOSE_LABEL[purpose] || purpose}</span>
+                  <span className="text-right">
+                    <span className="font-semibold tabular-nums">{formatPaise(v.paise)}</span>
+                    <span className="ml-2 text-xs text-slate-500">× {v.count}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminCard>
+
+        <AdminCard title="Best sellers">
+          {topItems.length === 0 ? (
+            <AdminEmpty title="Nothing sold yet" />
+          ) : (
+            <ol className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+              {topItems.map(([name, v], i) => (
+                <li key={name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <span className="min-w-0 truncate text-slate-700">
+                    <span className="mr-2 text-xs text-slate-400">{i + 1}</span>
+                    {name}
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums">{formatPaise(v.paise)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </AdminCard>
       </div>
 
-      {/* Operational Compliance Footer Notice */}
-      <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="text-xs font-bold text-[var(--lit-navy,#0B2545)]">
-              Operational Data Integrity Standard
-            </h4>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-              All metrics query authoritative PostgreSQL tables directly with row counts. Zero third-party web tracking, pixel telemetry, or synthetic conversion projections.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] bg-[var(--lit-cloud,#F7F9FC)] px-2.5 py-1 rounded-md border border-[var(--lit-border-light,#DFE7EF)]">
-            SOC-2 Type II Compatible
-          </span>
-        </div>
-      </div>
+      <AdminCard title="From enquiry to client">
+        <ul className="space-y-3">
+          {funnel.map((f, i) => {
+            const prev = i > 0 ? funnel[i - 1].count : 0;
+            const rate = i > 0 && prev > 0 ? Math.round((f.count / prev) * 100) : null;
+            return (
+              <li key={f.label} className="grid grid-cols-[minmax(0,13rem)_1fr_5rem] items-center gap-3 text-xs sm:text-sm">
+                <span className="truncate text-slate-700">{f.label}</span>
+                <span className="h-3 overflow-hidden rounded-full bg-slate-100">
+                  <span className="block h-full rounded-full bg-[#1565C0]" style={{ width: `${(f.count / funnelMax) * 100}%` }} />
+                </span>
+                <span className="text-right tabular-nums">
+                  <span className="font-semibold">{f.count}</span>
+                  {rate !== null ? <span className="ml-1 text-[11px] text-slate-500">({rate}%)</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3 text-xs text-slate-500">Percentages compare each step with the one above it.</p>
+      </AdminCard>
     </div>
   );
 }

@@ -159,7 +159,7 @@ export default function EngagementsAdminClient({
 
         <div className="bg-white p-5 rounded-2xl border border-[#DFE7EF] shadow-xs">
           <span className="text-xs font-semibold text-[#52677C]">Client Lifecycle Stages</span>
-          <div className="text-2xl font-bold text-[#1565C0] mt-1">13 Stages</div>
+          <div className="text-2xl font-bold text-[#1565C0] mt-1">9 Steps</div>
           <span className="text-[11px] text-slate-500">Universal Master Schema</span>
         </div>
 
@@ -172,7 +172,7 @@ export default function EngagementsAdminClient({
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-[#DFE7EF] shadow-xs">
-          <span className="text-xs font-semibold text-[#52677C]">Manual UPI Verification</span>
+          <span className="text-xs font-semibold text-[#52677C]">Cashfree payments</span>
           <div className="text-2xl font-bold text-emerald-600 mt-1">2 Milestones</div>
           <span className="text-[11px] text-slate-500">Stages 06 &amp; 11 (50% / 50%)</span>
         </div>
@@ -256,7 +256,7 @@ export default function EngagementsAdminClient({
               Active Client Engagements
             </h3>
             <p className="text-xs text-[#52677C]">
-              Enterprise contracts managed under the 13-stage lifecycle engine.
+              Client projects and the step each one is on.
             </p>
           </div>
 

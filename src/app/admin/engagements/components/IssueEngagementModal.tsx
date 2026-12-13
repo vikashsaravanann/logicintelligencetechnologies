@@ -193,7 +193,7 @@ export function IssueEngagementModal({
                 Create Client Lifecycle Portal &amp; Workspace
               </h3>
               <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-                Initializes 13-stage milestone gates and connects isolated client workspace.
+                Creates the client's project portal and private workspace.
               </p>
             </div>
           </div>
@@ -230,11 +230,11 @@ export function IssueEngagementModal({
                 </p>
               </div>
 
-              {/* Link 1: 13-Stage Engagement Milestone Portal */}
+              {/* Link 1: engagement portal */}
               <div className="p-3.5 rounded-2xl bg-[var(--lit-cloud,#F7F9FC)] border border-[#B9DCFF] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="font-mono font-bold text-[10px] uppercase tracking-wider text-[#1565C0] block">
-                    1. 13-Stage Engagement Milestone Portal (Private Link)
+                    1. Engagement portal (private link)
                   </label>
                   <a
                     href={createdResult.portalUrl}
@@ -338,7 +338,7 @@ export function IssueEngagementModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1565C0] hover:bg-[var(--lit-navy,#0B2545)] text-white text-xs font-bold shadow-2xs transition-colors"
                   >
-                    <span>13-Stage Portal</span>
+                    <span>Engagement portal</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>

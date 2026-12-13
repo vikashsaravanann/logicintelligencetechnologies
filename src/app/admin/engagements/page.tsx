@@ -7,7 +7,7 @@ import EngagementsAdminClient from './EngagementsAdminClient';
 
 export const metadata: Metadata = {
   title: 'Client Lifecycle Engagements | Admin | Logic Intelligence Technologies',
-  description: 'Manage 13-stage client lifecycles, stage unlock gates, identity corrections, and manual payments.',
+  description: 'Every client project, its current step, and what is waiting on you.',
   robots: {
     index: false,
     follow: false,
@@ -29,7 +29,7 @@ export default async function AdminEngagementsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0B2545]">
-            Client Lifecycle Engagements (13-Stage Architecture)
+            Engagements
           </h1>
           <p className="mt-1 text-sm text-[#52677C]">
             Canonical overview of client onboarding journeys, prerequisite gates, identity correction review queue, and payment clearance.

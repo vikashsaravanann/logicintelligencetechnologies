@@ -197,7 +197,7 @@ export default function NewEngagementForm() {
         <div className="mt-3 flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-blue-50 text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
             <Layers className="w-3 h-3" />
-            13-Stage Lifecycle
+            Client Journey
           </span>
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-mono font-medium">
             <ShieldCheck className="w-3 h-3 text-emerald-600" />
@@ -208,7 +208,7 @@ export default function NewEngagementForm() {
           Create Client Engagement
         </h1>
         <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
-          Initialize a complete 13-stage engagement portal, seed milestone prerequisite gates, link standard master templates, and dispatch the invitation access email.
+          Create the client's engagement portal, set up every step, and send the invitation access email.
         </p>
       </div>
 
@@ -251,11 +251,11 @@ export default function NewEngagementForm() {
             </div>
           </div>
 
-          {/* Link 1: 13-Stage Milestone Portal */}
+          {/* Link 1: engagement portal */}
           <div className="p-4 rounded-2xl bg-white border border-[#B9DCFF] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-[#1565C0] uppercase tracking-wider block">
-                1. 13-Stage Engagement Milestone Portal (Private Client Link)
+                1. Engagement portal (private client link)
               </span>
               <Link
                 href={createdResult.portalUrl}
@@ -377,7 +377,7 @@ export default function NewEngagementForm() {
               target="_blank"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--lit-blue,#1565C0)] hover:bg-[#0B2545] text-white text-xs font-bold transition-all shadow-xs"
             >
-              <span>Open 13-Stage Portal</span>
+              <span>Open engagement portal</span>
               <ExternalLink className="w-4 h-4" />
             </Link>
 
@@ -550,7 +550,7 @@ export default function NewEngagementForm() {
                   rows={3}
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  placeholder="e.g. Thank you for connecting with us today. Please find your dedicated 13-stage lifecycle portal below where you can review technical requirements and proceed with milestone execution."
+                  placeholder="e.g. Thank you for connecting with us today. Please find your project portal below where you can review technical requirements and proceed with milestone execution."
                   className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565C0]"
                 />
               </div>

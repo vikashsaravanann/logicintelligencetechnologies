@@ -28,15 +28,6 @@ export const DEFAULT_COMPANY_CREDENTIALS: Readonly<Omit<CompanyCredentials, "id"
   updated_by: null,
 };
 
-export const DEFAULT_BENEFICIARY_PROFILE: Readonly<Omit<PaymentBeneficiaryProfile, "id" | "updated_at" | "created_at">> = {
-  profile_label: "Founder Primary UPI",
-  upi_id: "9342877474@ptaxis",
-  account_holder_name: "S VIKASH",
-  display_brand_name: "Logic Intelligence Technologies",
-  is_active: true,
-  verified_at: null,
-  verified_by: null,
-};
 
 /**
  * Checks if place of supply is within Tamil Nadu (State Code 33).
@@ -192,26 +183,3 @@ export function calculateTaxAndTotals(input: TaxCalculationInput): TaxCalculatio
   };
 }
 
-/**
- * Builds a standards-compliant NPCI UPI Deep Link (upi://pay).
- */
-export function buildUpiUri(options: UpiUriOptions): string {
-  const amountRupees = (Math.max(0, options.amountPaise) / 100).toFixed(2);
-  const params = new URLSearchParams();
-
-  params.set("pa", options.payeeVpa.trim());
-  params.set("pn", options.payeeName.trim());
-  params.set("tn", options.transactionNote.trim());
-  params.set("am", amountRupees);
-  params.set("cu", "INR");
-
-  if (options.transactionRef) {
-    params.set("tr", options.transactionRef.trim());
-  }
-
-  if (options.merchantCode) {
-    params.set("mc", options.merchantCode.trim());
-  }
-
-  return `upi://pay?${params.toString()}`;
-}

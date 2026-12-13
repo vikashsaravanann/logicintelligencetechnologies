@@ -651,10 +651,17 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   // or (admin) deliberately 404 for everyone so the route is not advertised.
   "/resources",
   "/resources/[slug]",
-  "/admin/subscriptions",
+  "/admin/orders",
   "/admin/forbidden",
   "/admin/leads",
   "/admin/ai-leads",
+  "/admin/outreach",
+  "/admin/outreach/analytics",
+  "/admin/outreach/compliance",
+  "/admin/outreach/playbook",
+  "/admin/outreach/queue",
+  "/admin/outreach/studio",
+  "/admin/outreach/suppression",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

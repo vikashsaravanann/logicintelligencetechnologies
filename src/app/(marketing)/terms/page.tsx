@@ -72,7 +72,7 @@ export default function TermsOfServicePage() {
             <ul className="list-disc space-y-1.5 pl-5 text-xs sm:text-sm leading-relaxed">
               <li>
                 <strong>Custom Software &amp; Web Platforms:</strong> Full-stack Next.js, React, PostgreSQL, and cloud
-                deployments scoped by milestone within the 13-stage engagement workspace.
+                deployments scoped by milestone within the client engagement portal.
               </li>
               <li>
                 <strong>Omnichannel AI Agents:</strong> Automated AI customer operations, lead qualification, and

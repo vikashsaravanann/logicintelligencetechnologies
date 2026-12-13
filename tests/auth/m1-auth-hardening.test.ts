@@ -15,7 +15,6 @@ import path from 'node:path';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { resolveClientIdentity, assertClientEngagementAccess } = require('../../src/lib/auth/client-identity');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { submitBillingDetails, recordPaymentAttempt } = require('../../src/lib/payments/db');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { getClientNotifications, getUnreadNotificationCount } = require('../../src/lib/client-portal/v4-actions');
 
@@ -226,51 +225,6 @@ describe('Milestone 1 (AUTH01 - AUTH16) Auth & Database Hardening Behavioral Tes
 
       assert.ok(migrationSql.includes('staff_select_assigned_subscriptions'), 'Must create SELECT-only policy for staff');
       assert.ok(migrationSql.includes('super_admin_delete_subscriptions'), 'Must restrict DELETE strictly to super_admin');
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // AUTH11: Mandatory Payment Token Validation & Terminal State Checking
-  // ---------------------------------------------------------------------------
-  describe('AUTH11: Mandatory Payment Token Validation & Terminal State Rejection', () => {
-    test('submitBillingDetails rejects absent, empty, or whitespace secureToken', async () => {
-      // Test missing token
-      await assert.rejects(
-        async () => {
-          await submitBillingDetails({
-            paymentRequestId: '00000000-0000-0000-0000-000000000001',
-            clientLegalName: 'Test Client',
-            contactName: 'Test Contact',
-            contactEmail: 'client@example.com',
-            addressLine1: '123 Main St',
-            city: 'Coimbatore',
-            state: 'Tamil Nadu',
-            pincode: '641001',
-            secureToken: '', // Empty token
-          });
-        },
-        (err: Error) => {
-          assert.match(err.message, /Payment request not found|Unauthorized: Invalid payment token/);
-          return true;
-        }
-      );
-    });
-
-    test('recordPaymentAttempt rejects empty secureToken and blocks submissions on terminal states', async () => {
-      await assert.rejects(
-        async () => {
-          await recordPaymentAttempt({
-            paymentRequestId: '00000000-0000-0000-0000-000000000001',
-            utr: '123456789012',
-            reportedAmountPaise: 100000,
-            secureToken: '   ', // Whitespace token
-          });
-        },
-        (err: Error) => {
-          assert.match(err.message, /Payment request not found|Unauthorized: Invalid payment token/);
-          return true;
-        }
-      );
     });
   });
 

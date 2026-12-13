@@ -12,7 +12,7 @@ import EngagementDetailAdminClient from './EngagementDetailAdminClient';
 
 export const metadata: Metadata = {
   title: 'Manage Engagement Lifecycle | Admin | Logic Intelligence Technologies',
-  description: 'Super-Admin controller for 13-stage gates, manual unlocks, and audit ledgers.',
+  description: 'Engagement detail: stages, submissions, payments and audit history.',
   robots: {
     index: false,
     follow: false,

@@ -45,10 +45,10 @@ const DEFAULT_DELIVERABLES = [
   },
   {
     id: "D-04",
-    title: "Zero-Gateway Audited Manual UPI Payment Clearance Architecture",
-    description: "Direct UPI payment verification suite with dynamic amount-specific QR generation, UTR reporting, Super Admin bank reconciliation, and zero third-party gateway cuts.",
+    title: "Online Payments via Cashfree with Automatic Invoices",
+    description: "Online payments through Cashfree: server-priced checkout, signed webhook confirmation, automatic GST invoice and receipt, and an admin payments dashboard.",
     format: "Payment Clearance Module + Admin Reconciliation Portal",
-    acceptance: "AC-04: UTR uniqueness constraint; verified bank matching workflow",
+    acceptance: "AC-04: Signed webhook confirms the exact amount before any step unlocks",
   },
   {
     id: "D-05",
@@ -82,13 +82,13 @@ const DEFAULT_PHASES = [
   {
     phase: "Phase 3 · Weeks 5–6",
     title: "Client Engagement Portal & PDF Document Generation Engine",
-    desc: "Build 13-stage progression workflows, A4 Tax Invoice / Receipt single-page generators, and interactive checklist interfaces.",
+    desc: "Build step-by-step client progress workflows, A4 Tax Invoice / Receipt single-page generators, and interactive checklist interfaces.",
     gate: "Gate 3: Mid-sprint progress review and demo deployment.",
   },
   {
     phase: "Phase 4 · Weeks 7–8",
     title: "Direct UPI Payment Engine & AI Assistant Integration",
-    desc: "Implement dynamic UPI QR code generator, UTR duplicate prevention, Super Admin reconciliation portal, and Groq LPU RAG assistant.",
+    desc: "Implement Cashfree checkout with signed webhooks, automatic invoices, and the AI assistant.",
     gate: "Gate 4: Integration testing and compliance audit complete.",
   },
   {

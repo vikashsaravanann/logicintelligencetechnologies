@@ -57,13 +57,6 @@ const NAV_HIDDEN: Record<string, string> = {
   "/admin/automations/approvals": "retired from admin sidebar",
   "/admin/automations/reports": "retired from admin sidebar",
   "/admin/automations/governance": "retired from admin sidebar",
-  "/admin/outreach": "retired from admin sidebar",
-  "/admin/outreach/analytics": "retired from admin sidebar",
-  "/admin/outreach/compliance": "retired from admin sidebar",
-  "/admin/outreach/playbook": "retired from admin sidebar",
-  "/admin/outreach/queue": "retired from admin sidebar",
-  "/admin/outreach/studio": "retired from admin sidebar",
-  "/admin/outreach/suppression": "retired from admin sidebar",
 };
 
 test("every nav href resolves to an existing admin page", () => {

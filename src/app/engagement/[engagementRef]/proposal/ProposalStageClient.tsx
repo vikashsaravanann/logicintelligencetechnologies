@@ -131,7 +131,7 @@ export default function ProposalStageClient({
     {
       phase: 'Phase 3 · Weeks 5–6',
       title: 'Client Engagement Portal & PDF Document Generation Engine',
-      desc: 'Build 13-stage progression workflows, A4 Tax Invoice / Receipt single-page generators, and interactive checklist interfaces.',
+      desc: 'Build step-by-step client progress workflows, A4 Tax Invoice / Receipt single-page generators, and interactive checklist interfaces.',
       gate: 'Gate 3: Mid-sprint progress review and demo deployment.',
     },
     {
@@ -525,7 +525,7 @@ export default function ProposalStageClient({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-            <span className="font-bold text-[#0B2545] block">1. 13-Stage Client Engagement Portal</span>
+            <span className="font-bold text-[#0B2545] block">1. Client Engagement Portal</span>
             <p className="text-slate-600 leading-relaxed text-[11px]">
               <strong>What it does for you:</strong> Guides {companyName}&apos;s team seamlessly from initial scoping to production handover with automated draft saving, milestone locks, and bilateral digital execution.
             </p>

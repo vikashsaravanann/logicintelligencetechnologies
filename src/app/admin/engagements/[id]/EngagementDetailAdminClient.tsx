@@ -161,7 +161,7 @@ export default function EngagementDetailAdminClient({
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.error || 'Failed to verify bank credit');
+          throw new Error(data.error || 'Failed to record the payment');
         }
 
         if (data.stages && Array.isArray(data.stages)) {
@@ -185,7 +185,7 @@ export default function EngagementDetailAdminClient({
 
         setSuccessMessage(
           data.message ||
-            `Receiving bank credit verified! Payment marked verified, downstream stage unlocked, and Tax Invoice & Receipt issued.`
+            `Payment recorded. The next stage is unlocked and the invoice and receipt have been issued.`
         );
         setTimeout(() => setSuccessMessage(null), 4500);
       } else {
@@ -277,7 +277,7 @@ export default function EngagementDetailAdminClient({
     }
   };
 
-  // Render client submission data inspector for any of the 13 stages
+  // Render client submission data inspector for any stage
   const renderStageSubmissionInspector = (stage: EngagementStage) => {
     const snap = (stage.snapshot || {}) as Record<string, any>;
     const hasData = Object.keys(snap).length > 0;
@@ -721,13 +721,13 @@ export default function EngagementDetailAdminClient({
 
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Client Reported UTR
+                  Payment reference
                 </span>
                 <span className="text-sm font-mono font-bold text-[#1565C0] mt-1 block">
-                  {utr || 'Pending client submission'}
+                  {utr || 'Not paid yet'}
                 </span>
                 <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  Mode: UPI Direct / IMPS Transfer
+                  Paid online through Cashfree
                 </span>
               </div>
 
@@ -741,17 +741,17 @@ export default function EngagementDetailAdminClient({
                     isVerified ? 'text-emerald-800' : 'text-amber-800'
                   }`}
                 >
-                  Bank Credit Status
+                  Payment status
                 </span>
                 <span
                   className={`text-xs font-bold mt-1 block ${
                     isVerified ? 'text-emerald-700' : 'text-amber-800'
                   }`}
                 >
-                  {isVerified ? '✓ Verified in AXIS BANK / PTAXIS' : 'Awaiting Super Admin Verification'}
+                  {isVerified ? '✓ Paid' : 'Waiting for payment'}
                 </span>
                 <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  Beneficiary: S VIKASH (9342877474@ptaxis)
+                  Confirmed automatically by Cashfree
                 </span>
               </div>
             </div>
@@ -762,10 +762,10 @@ export default function EngagementDetailAdminClient({
                 <div className="space-y-0.5">
                   <span className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                     <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Reconcile Payment &amp; Issue Legal Documents</span>
+                    <span>Record a payment received outside Cashfree</span>
                   </span>
                   <p className="text-[11px] text-slate-600">
-                    Verify receiving bank credit in Axis Bank, generate Tax Invoice &amp; Payment Receipt PDFs, advance to {isInitial ? 'Stage 07 Onboarding' : 'Stage 12 Handover'}, and dispatch email with both PDF attachments.
+                    Only needed if the client paid another way. Cashfree payments are recorded automatically. This issues the invoice and receipt, unlocks {isInitial ? 'onboarding' : 'handover'}, and emails the client.
                   </p>
                 </div>
                 <button
@@ -1102,7 +1102,7 @@ export default function EngagementDetailAdminClient({
         </div>
       )}
 
-      {/* Interactive 13-Stage Quick Navigator & Inspector Header */}
+      {/* Stage navigator */}
       <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
           <div>
@@ -1126,7 +1126,7 @@ export default function EngagementDetailAdminClient({
           </div>
         </div>
 
-        {/* 13 Stage Pills */}
+        {/* Stage pills */}
         <div className="flex flex-wrap gap-1.5 pb-2">
           {stages.map((st) => {
             const isSelected = st.stage_key === activeInspectorStageKey;
@@ -1204,7 +1204,7 @@ export default function EngagementDetailAdminClient({
                     <span>
                       {currentStageRecord.stage_key === 'initial-invoice' ||
                       currentStageRecord.stage_key === 'final-payment'
-                        ? 'Verify Bank Credit'
+                        ? 'Mark payment received'
                         : '✓ Approve & Unlock Next Stage'}
                     </span>
                   </button>
@@ -1264,12 +1264,12 @@ export default function EngagementDetailAdminClient({
         </div>
       </div>
 
-      {/* 13-Stage Lifecycle Gates Matrix Table */}
+      {/* Stage status table */}
       <div className="bg-white rounded-2xl border border-[#DFE7EF] p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-bold text-[#0B2545]">
-              13-Stage Universal Lifecycle Gates &amp; Status Matrix
+              All stages and their status
             </h3>
             <p className="text-xs text-[#52677C]">
               Super-Admin control plane for stage transitions, audit records, and downstream unlocks.

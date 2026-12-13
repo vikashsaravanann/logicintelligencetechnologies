@@ -99,7 +99,7 @@ export default function CookiePolicyPage() {
             <h2 className="text-lg font-bold text-[#121826]">2. Managing Browser Cookies</h2>
             <p className="text-xs sm:text-sm leading-relaxed">
               You may configure your browser to block or clear cookies at any time. Please note that disabling strictly
-              necessary authentication cookies will prevent sign-in access to the Client, Staff, Admin, and 13-stage
+              necessary authentication cookies will prevent sign-in access to the Client, Staff, Admin, and engagement
               Engagement portals, whereas public marketing pages remain fully accessible.
             </p>
           </div>

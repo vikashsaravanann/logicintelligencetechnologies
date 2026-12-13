@@ -92,7 +92,7 @@ export default function PaymentVerifiedDualDocumentEmail({
           ) : null}
           {utrReference ? (
             <EmailInfoRow
-              label="UTR / Reference"
+              label="Payment reference"
               value={
                 <span style={{ fontFamily: EMAIL.fontMono, fontSize: "13px" }}>
                   {utrReference}

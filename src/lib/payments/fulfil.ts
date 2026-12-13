@@ -369,7 +369,7 @@ async function sendAdminAlert(order: PaymentOrderRow): Promise<void> {
       customerPhone: order.customer_phone,
       companyName: order.company_name ?? undefined,
       paymentReference: order.cashfree_payment_id ?? "—",
-      adminUrl: `${siteUrl()}/admin/orders?ref=${encodeURIComponent(order.order_reference)}`,
+      adminUrl: `${siteUrl()}/admin/payments?ref=${encodeURIComponent(order.order_reference)}`,
     }),
   });
 }

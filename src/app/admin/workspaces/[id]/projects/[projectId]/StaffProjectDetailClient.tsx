@@ -216,7 +216,7 @@ export default function StaffProjectDetailClient({
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
-            <span>13-Stage Journey</span>
+            <span>Client Journey</span>
           </button>
 
           <button
@@ -257,7 +257,7 @@ export default function StaffProjectDetailClient({
         </div>
       </div>
 
-      {/* TAB 1: 13-STAGE LIFECYCLE JOURNEY */}
+      {/* TAB 1: CLIENT JOURNEY */}
       {activeTab === "stages" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">

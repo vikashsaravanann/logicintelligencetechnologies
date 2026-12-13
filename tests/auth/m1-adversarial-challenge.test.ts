@@ -16,9 +16,6 @@ import { NextRequest } from 'next/server';
 // Services under test
 const { resolveClientIdentity, assertClientEngagementAccess } = require('../../src/lib/auth/client-identity');
 const {
-  submitBillingDetails,
-  recordPaymentAttempt,
-  reconcileAndApprovePayment,
   createPaymentRequest,
   createFinancialDocument,
   calculateTaxAndTotals,
@@ -325,27 +322,6 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
       assert.ok(sql.includes('WHERE (proposal_id = $1 AND $1 IS NOT NULL)'));
     });
 
-    test('reconcileAndApprovePayment TypeScript API rejects missing or empty bank credit reference', async () => {
-      const resultEmpty = await reconcileAndApprovePayment({
-        paymentRequestId: '00000000-0000-0000-0000-000000000001',
-        paymentAttemptId: '00000000-0000-0000-0000-000000000002',
-        adminUserId: '05991d42-44b3-4fbb-baaa-c6db030844c7',
-        bankCreditReference: '   ',
-        bankCreditAmountPaise: 100000,
-      });
-      assert.strictEqual(resultEmpty.success, false);
-      assert.match(resultEmpty.error!, /Bank credit reference is required/);
-
-      const resultZeroAmount = await reconcileAndApprovePayment({
-        paymentRequestId: '00000000-0000-0000-0000-000000000001',
-        paymentAttemptId: '00000000-0000-0000-0000-000000000002',
-        adminUserId: '05991d42-44b3-4fbb-baaa-c6db030844c7',
-        bankCreditReference: 'REF123456',
-        bankCreditAmountPaise: 0,
-      });
-      assert.strictEqual(resultZeroAmount.success, false);
-      assert.match(resultZeroAmount.error!, /Bank credit amount must be greater than zero/);
-    });
   });
 
   // ===========================================================================
@@ -353,88 +329,7 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
   // ===========================================================================
   describe('Challenge 3: Token Edge Cases, Whitespace, Revocation, and Null Values', () => {
 
-    test('submitBillingDetails rejects absent, empty, whitespace, and non-string tokens', async () => {
-      const invalidTokens = [
-        '',
-        '   ',
-        '\t\n\r',
-        null as unknown as string,
-        undefined as unknown as string,
-      ];
 
-      for (const tok of invalidTokens) {
-        await assert.rejects(
-          async () => {
-            await submitBillingDetails({
-              paymentRequestId: '00000000-0000-0000-0000-000000000001',
-              customerType: 'individual',
-              legalName: 'Test Client',
-              email: 'test@example.com',
-              phone: '9876543210',
-              addressLine1: '123 Main St',
-              city: 'Coimbatore',
-              state: 'Tamil Nadu',
-              postalCode: '641001',
-              secureToken: tok,
-            });
-          },
-          (err: Error) => {
-            assert.match(err.message, /Payment request not found|Unauthorized: Invalid payment token/);
-            return true;
-          }
-        );
-      }
-    });
-
-    test('recordPaymentAttempt rejects invalid tokens and empty UTR references', async () => {
-      // Empty UTR
-      await assert.rejects(
-        async () => {
-          await recordPaymentAttempt({
-            paymentRequestId: '00000000-0000-0000-0000-000000000001',
-            utr: '   ',
-            reportedAmountPaise: 10000,
-            secureToken: 'valid-token-string',
-          });
-        },
-        (err: Error) => {
-          assert.match(err.message, /UTR \/ Transaction reference is required/);
-          return true;
-        }
-      );
-
-      // Non-positive amount
-      await assert.rejects(
-        async () => {
-          await recordPaymentAttempt({
-            paymentRequestId: '00000000-0000-0000-0000-000000000001',
-            utr: 'UTR1234567890',
-            reportedAmountPaise: -500,
-            secureToken: 'valid-token-string',
-          });
-        },
-        (err: Error) => {
-          assert.match(err.message, /Reported payment amount must be greater than zero/);
-          return true;
-        }
-      );
-
-      // Whitespace token
-      await assert.rejects(
-        async () => {
-          await recordPaymentAttempt({
-            paymentRequestId: '00000000-0000-0000-0000-000000000001',
-            utr: 'UTR1234567890',
-            reportedAmountPaise: 10000,
-            secureToken: '  \n\t  ',
-          });
-        },
-        (err: Error) => {
-          assert.match(err.message, /Payment request not found|Unauthorized: Invalid payment token/);
-          return true;
-        }
-      );
-    });
 
     test('createPaymentRequest rejects invalid stage numbers and non-positive subtotals', async () => {
       // Stage numbers other than 6 and 11

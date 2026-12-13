@@ -44,7 +44,7 @@ export default function TechnicalSpecStageClient({
     },
     {
       id: 'BR-02',
-      title: 'Manual UPI Dynamic Financial Settlement',
+      title: 'Online Milestone Payments (Cashfree)',
       goal: 'Take payments online through Cashfree with automatic, webhook-verified confirmation.',
       priority: 'Critical',
       source: 'Financial Architecture Spec',
@@ -83,15 +83,15 @@ export default function TechnicalSpecStageClient({
     },
     {
       id: 'FR-03',
-      title: 'Dynamic Correct-Amount UPI Payment QR Engine',
+      title: 'Server-Priced Cashfree Checkout',
       description: 'The system shall create gateway payment orders with exact paise amounts and confirm them only after a signed webhook or a server-side status check.',
       priority: 'Critical',
       acRef: 'AC-03',
     },
     {
       id: 'FR-04',
-      title: 'Super Admin Bank Credit Reconciliation Gate',
-      description: 'The system shall restrict Stage 7 and Stage 12 progression until Super Admin enters bank credit proof.',
+      title: 'Verified Payment Webhook Gate',
+      description: 'The system shall unlock onboarding and handover only after a signed Cashfree webhook confirms the exact amount.',
       priority: 'Critical',
       acRef: 'AC-04',
     },
@@ -129,7 +129,7 @@ export default function TechnicalSpecStageClient({
   const acceptanceCriteria = [
     { id: 'AC-01', rule: 'All 50 enterprise checklist items persist to PostgreSQL with zero data loss.', approver: 'Lead QA' },
     { id: 'AC-02', rule: 'Every sign-off mutation computes a verifiable 64-character hex SHA-256 digest.', approver: 'Security Architect' },
-    { id: 'AC-03', rule: 'Generated UPI QR matches standard NPCI spec with exact milestone paise amount.', approver: 'Finance Lead' },
+    { id: 'AC-03', rule: 'Checkout amount is looked up on the server; the client cannot change it.', approver: 'Finance Lead' },
     { id: 'AC-04', rule: 'Manual reconciliation atomic RPC verifies bank statement ID before unlocking next stage.', approver: 'Super Admin' },
     { id: 'AC-05', rule: 'Change requests cannot alter approved base contract without bilateral digital assent.', approver: 'Project Lead' },
     { id: 'AC-06', rule: 'Delivery report includes verified test pass counts, commit SHA, and Lighthouse scores.', approver: 'Client Signatory' },
@@ -463,8 +463,8 @@ export default function TechnicalSpecStageClient({
                     </tr>
                     <tr className="hover:bg-slate-50/60">
                       <td className="p-3 font-bold text-blue-900">payment_attempts</td>
-                      <td className="p-3 text-slate-700">id, utr, reported_amount_paise, status</td>
-                      <td className="p-3 text-emerald-800 font-sans">Unique UTR constraint; Admin reconciliation</td>
+                      <td className="p-3 text-slate-700">order_reference, cashfree_order_id, total_paise, status</td>
+                      <td className="p-3 text-emerald-800 font-sans">Unique order reference; idempotent webhook</td>
                       <td className="p-3 font-sans text-slate-500">7-year statutory retention</td>
                     </tr>
                   </tbody>

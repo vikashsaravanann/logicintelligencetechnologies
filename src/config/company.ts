@@ -23,12 +23,6 @@ export const COMPANY = {
     gstin: null, // Zero fabricated GSTIN; explicitly null until registered
     pan: null,
   },
-  beneficiary: {
-    accountHolder: 'S VIKASH',
-    upiId: '9342877474@ptaxis',
-    brandName: 'Logic Intelligence Technologies',
-    bankName: 'AXIS BANK (PTAXIS)',
-  },
   email: 'hello@logicintelligencetechnologies.in',
   contactEmail: 'contact@logicintelligencetechnologies.in',
   supportEmail: 'support@logicintelligencetechnologies.in',

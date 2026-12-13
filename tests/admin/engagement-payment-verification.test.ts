@@ -50,7 +50,7 @@ describe("Admin & Payment Workflows Verification", () => {
       project_title: "AI Diagnostic Clinical Engine",
     };
 
-    it("generates 1-click email draft containing portal link, MSME number, and bank details", () => {
+    it("generates 1-click email draft containing portal link, MSME number, and Cashfree payment note", () => {
       const emailText = generatePortalEmailCopyText(mockEngagement);
 
       assert.ok(emailText.includes("LIT-ENG-2026-TEST"), "Must include engagement reference");
@@ -58,10 +58,9 @@ describe("Admin & Payment Workflows Verification", () => {
       assert.ok(emailText.includes("Dr. Rajesh Sundaram"), "Must include client contact name");
       assert.ok(emailText.includes("/engagement/LIT-ENG-2026-TEST"), "Must include portal URL");
       assert.ok(emailText.includes("UDYAM-TN-03-0345274"), "Must include official MSME number");
-      assert.ok(emailText.includes("9342877474@ptaxis"), "Must include verified UPI ID");
-      assert.ok(emailText.includes("S VIKASH"), "Must include beneficiary name");
-      assert.ok(emailText.includes("13-stage engineering governance process"), "Must outline 13-stage governance");
-      assert.ok(emailText.includes("Zero third-party payment gateways"), "Must state zero 3rd-party gateway policy");
+      assert.ok(emailText.includes("Cashfree"), "Must say payments are made through Cashfree");
+      assert.ok(!emailText.includes("@ptaxis"), "Must not include the old UPI ID");
+      assert.ok(emailText.includes("9. Support & maintenance"), "Must outline the 9 client steps");
     });
 
     it("generates formatted WhatsApp text with quick portal link and reference code", () => {

@@ -33,7 +33,7 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
         "Monitor assigned client engagements, issue binding Digital Agreements, review quotations, and track executive deliverables.",
       quickActions: [
         { label: "Digital Agreements Studio", href: "/staff/agreements", desc: "Create & dispatch 30-type contracts" },
-        { label: "Client Engagements", href: "/staff/projects", desc: "Review 13-stage delivery gates" },
+        { label: "Client Engagements", href: "/staff/projects", desc: "Review delivery steps" },
         { label: "Quotations & Commercials", href: "/staff/quotations", desc: "Draft & review commercial quotes" },
         { label: "Leads Pipeline", href: "/staff/leads", desc: "Review incoming enquiries" },
       ],
@@ -60,7 +60,7 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
       badge: "Operations & Delivery Workspace",
       headline: "Execution Pipelines, SLAs & Client Milestones",
       summary:
-        "Coordinate assigned client engagements, manage 13-stage delivery checklists, and resolve operational bottlenecks.",
+        "Coordinate assigned client engagements, manage delivery checklists, and resolve operational bottlenecks.",
       quickActions: [
         { label: "Assigned Engagements", href: "/staff/projects", desc: "Manage active client stages" },
         { label: "Digital Agreements", href: "/staff/agreements", desc: "Prepare SOW & onboarding docs" },

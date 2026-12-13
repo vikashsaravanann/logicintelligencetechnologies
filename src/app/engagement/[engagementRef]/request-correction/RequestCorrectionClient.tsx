@@ -122,7 +122,7 @@ export default function RequestCorrectionClient({
                 href={`/engagement/${engagementRef}`}
                 className="inline-flex items-center justify-center rounded-2xl bg-[#0B2545] hover:bg-[#1565C0] px-6 py-3 text-xs font-semibold text-white transition-colors"
               >
-                Return to All 13 Stages
+                Back to all steps
               </Link>
             </div>
           </div>

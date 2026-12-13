@@ -58,7 +58,7 @@ export default function DiscoveryStageClient({
     { id: 'cap_admin', name: 'Enterprise Super Admin & Audit Portal', selected: true },
     { id: 'cap_auth', name: 'Role-Based Access Control (RBAC) & Multi-Factor Auth', selected: true },
     { id: 'cap_db', name: 'PostgreSQL Relational DB with Row-Level Security (RLS)', selected: true },
-    { id: 'cap_payment', name: 'Zero-Gateway Audited Manual UPI Payment Flow', selected: true },
+    { id: 'cap_payment', name: 'Online Payments (Cashfree)', selected: true },
     { id: 'cap_ai', name: 'Groq LPU AI Assistant with Domain-Isolated RAG', selected: true },
     { id: 'cap_analytics', name: 'Edge Telemetry, Audit Logs & Performance Analytics', selected: true },
     { id: 'cap_mobile', name: 'Responsive Mobile & Tablet Viewport Optimization', selected: true },

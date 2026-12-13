@@ -3,7 +3,9 @@ import { requireCapabilityPage, getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { AdminBackLink } from "../components/AdminBackLink";
 import CompanySettingsForm from "./company-settings-form";
-import { DEFAULT_COMPANY_CREDENTIALS, DEFAULT_BENEFICIARY_PROFILE } from "@/lib/payments/calculations";
+import { DEFAULT_COMPANY_CREDENTIALS } from "@/lib/payments/calculations";
+import { getCashfreeMode, isCashfreeConfigured } from "@/lib/payments/cashfree";
+import { COMPANY } from "@/config/company";
 import {
   Building2,
   Award,
@@ -42,15 +44,8 @@ export default async function AdminCompanyPage() {
 
   const creds = dbCredentials || DEFAULT_COMPANY_CREDENTIALS;
 
-  // Fetch active beneficiary profile
-  const { data: dbBeneficiary } = await supabaseAdmin
-    .from("payment_beneficiary_profiles")
-    .select("*")
-    .eq("is_active", true)
-    .limit(1)
-    .maybeSingle();
-
-  const beneficiary = dbBeneficiary || DEFAULT_BENEFICIARY_PROFILE;
+  const cashfreeMode = getCashfreeMode();
+  const cashfreeReady = isCashfreeConfigured();
 
   return (
     <div className="space-y-6">
@@ -185,48 +180,42 @@ export default async function AdminCompanyPage() {
         isSuperAdmin={isSuperAdmin}
       />
 
-      {/* Primary Payment Beneficiary Profile Display */}
+      {/* How clients pay */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+        <div className="p-6 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-[#0B2545] text-white flex items-center justify-center">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
-                Authoritative Receiving UPI Account
-              </h3>
+              <h3 className="text-base font-bold text-slate-900">Online payments</h3>
               <p className="text-xs text-slate-500">
-                Centrally verified banking destination used for client milestone QR codes and VPA routing.
+                Every client payment goes through Cashfree. Invoices and receipts are issued automatically when Cashfree confirms a payment.
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+          <span
+            className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md border ${
+              cashfreeReady ? "text-emerald-700 bg-emerald-50 border-emerald-200" : "text-red-700 bg-red-50 border-red-200"
+            }`}
+          >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Active Routing
+            {cashfreeReady ? "Connected" : "Keys missing"}
           </span>
         </div>
 
         <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div className="text-xs text-slate-500 font-medium">Beneficiary VPA / UPI ID</div>
-            <div className="text-base font-mono font-bold text-slate-900 mt-1">
-              {beneficiary.upi_id}
-            </div>
+            <div className="text-xs text-slate-500 font-medium">Payment gateway</div>
+            <div className="text-base font-bold text-slate-900 mt-1">Cashfree Payments</div>
           </div>
-
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div className="text-xs text-slate-500 font-medium">Account Holder Name</div>
-            <div className="text-base font-bold text-slate-900 mt-1">
-              {beneficiary.account_holder_name}
-            </div>
+            <div className="text-xs text-slate-500 font-medium">Mode</div>
+            <div className="text-base font-bold text-slate-900 mt-1 capitalize">{cashfreeMode}</div>
           </div>
-
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div className="text-xs text-slate-500 font-medium">Display Brand</div>
-            <div className="text-base font-medium text-slate-900 mt-1">
-              {beneficiary.display_brand_name}
-            </div>
+            <div className="text-xs text-slate-500 font-medium">Webhook</div>
+            <div className="text-xs font-mono text-slate-900 mt-1 break-all">{COMPANY.websiteUrl}/api/webhooks/cashfree</div>
           </div>
         </div>
       </div>

@@ -54,7 +54,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { label: "Quotations", href: "/admin/quotations", capability: "proposals.read", match: startsWith("/admin/quotations") },
       { label: "Invoices", href: "/admin/invoices", capability: "invoices.read", match: startsWith("/admin/invoices") },
       { label: "Payments", href: "/admin/payments", capability: "payment.verify", match: startsWith("/admin/payments") },
-      { label: "Online Orders", href: "/admin/orders", capability: "payment.verify", match: startsWith("/admin/orders") },
+      { label: "Subscriptions", href: "/admin/subscriptions", capability: "payment.verify", match: startsWith("/admin/subscriptions") },
     ],
   },
   {
@@ -123,7 +123,7 @@ export function navViewForRole(role: StaffRole | null | undefined): AdminNavGrou
  * Active-state rule for a nav href, mirroring the `match` predicates in
  * ADMIN_NAV_GROUPS:
  * - Dashboard is active on "/admin" and the command-center path.
- * - Exact-match routes (/admin/outreach, /admin/automations) match strictly.
+ * - Exact-match routes (/admin/automations) match strictly.
  * - Disambiguates parent prefixes when a more specific sibling route is matched (NAV04).
  * - Explicitly supports URL hash fragments (e.g. #milestones / #journey) without selecting multiple items.
  * - Strips URL hashes and query parameters cleanly when hash is absent.
@@ -168,7 +168,7 @@ export function isActiveNav(
   }
 
   // Exact match paths with distinct dedicated sub-routes
-  if (cleanHref === "/admin/outreach" || cleanHref === "/admin/automations") {
+  if (cleanHref === "/admin/automations") {
     return cleanPath === cleanHref;
   }
 

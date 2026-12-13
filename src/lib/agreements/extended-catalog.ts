@@ -96,7 +96,7 @@ function buildComprehensiveClauses(
   const governanceRowsByCategory: Record<ExtendedAgreementCategory, string[][]> = {
     client_commercial: [
       ["Milestone & UAT Gate", "Written UAT acceptance within 7 business days", "Portal stage sign-off"],
-      ["Commercial & GST Billing", "18% GST compliant invoice; integer paise ledger", "GSTIN & UTR verification"],
+      ["Commercial & GST Billing", "18% GST compliant invoice; integer paise ledger", "GSTIN check & Cashfree payment confirmation"],
       ["Security & DPDP Scope", "Least-privilege tenant isolation; encrypted transit", "Security audit log"],
       ["Code & Asset Handover", "Full Git/credential handover upon final settlement", "Handover acceptance gate"],
     ],

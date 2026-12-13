@@ -96,7 +96,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse" />
-            Bank Credit Audit Pending
+            Payment pending
           </span>
         );
       case 'locked':
@@ -180,7 +180,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
         </div>
       </div>
 
-      {/* 13 Stage Cards Grid */}
+      {/* Stage cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredStages.map((key) => {
           const def = CANONICAL_13_STAGES[key];

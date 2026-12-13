@@ -50,9 +50,9 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
     }
     return { summary, details };
   } else if (action === 'report_payment') {
-    summary = 'Payment reported with UTR; pending Super Admin verification';
+    summary = 'Payment reported; waiting for confirmation';
     if (payload.utr || payload.transaction_ref) {
-      details.push({ label: 'UTR Reference', value: String(payload.utr || payload.transaction_ref) });
+      details.push({ label: 'Payment reference', value: String(payload.utr || payload.transaction_ref) });
     }
     return { summary, details };
   }
@@ -149,7 +149,7 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
     case 'final-payment': {
       summary = stageKey === 'initial-invoice' ? 'Initial 50% deposit payment reported' : 'Final 50% settlement payment reported';
       if (payload.utr) {
-        details.push({ label: 'Reported 12-Digit UTR', value: String(payload.utr) });
+        details.push({ label: 'Payment reference', value: String(payload.utr) });
       }
       if (payload.amount || payload.reportedAmount) {
         const amt = payload.amount || payload.reportedAmount;

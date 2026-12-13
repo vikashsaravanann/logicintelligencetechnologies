@@ -80,7 +80,7 @@ export default function DevelopmentStageClient({
       commitSha: 'd289115',
       completionDate: '2026-10-14',
       tasks: [
-        'Relational schema migrations for 13-stage lifecycle and audit ledgers',
+        'Relational schema migrations for the client lifecycle and audit ledgers',
         'Strict Row Level Security (RLS) policies and super_admin gate enforcement',
         'Client identity change request quarantine queue implementation',
       ],

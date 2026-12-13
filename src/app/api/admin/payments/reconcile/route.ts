@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
 
     if (!transactionRef || typeof transactionRef !== 'string' || !transactionRef.trim()) {
       return NextResponse.json(
-        { success: false, error: 'Valid bank transaction reference (bank credit ref or UTR) is required.' },
+        { success: false, error: 'A payment reference is required.' },
         { status: 400 }
       );
     }

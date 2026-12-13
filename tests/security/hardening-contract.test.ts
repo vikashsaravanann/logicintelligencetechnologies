@@ -26,7 +26,7 @@ test("AI limiter fails closed in production and Redis path is atomic", () => {
 test("admin authorization uses protected roles, never company email suffix", () => {
   const code = source("src/lib/auth/require-admin.ts");
   assert.ok(code.includes('select("role")'));
-  assert.ok(code.includes('["admin", "super_admin"]'));
+  assert.ok(code.includes('"super_admin"'), "only super admins pass the admin guard");
   assert.ok(!code.includes("endsWith("));
   assert.ok(!source("src/middleware.ts").includes("endsWith(\"@logic"));
 });

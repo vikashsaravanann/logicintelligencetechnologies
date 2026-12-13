@@ -87,7 +87,7 @@ export default function AcceptanceStageClient({
       'D-01: 50-Point Enterprise Architectural Audit & Compliance Alignment',
       'D-02: Production Next.js 15 Web Application + Custom REST Middleware',
       'D-03: Supabase Database Schema with Strict RLS & Immutable Audit Trails',
-      'D-04: Zero-Gateway Audited Manual UPI Payment Clearance Architecture',
+      'D-04: Online Payments via Cashfree with Automatic Invoices',
       'D-05: AI Assistant Pipeline with Groq LPU + Domain-Isolated RAG Embeddings',
       'D-06: Comprehensive Handover Manifest, Transfer Runbooks & 90-Day SLA Support',
     ],

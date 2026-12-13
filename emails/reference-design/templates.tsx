@@ -415,8 +415,8 @@ export function ReferenceInvoicePaymentEmail({
     { label: "Status", value: verified ? "Payment verified" : "Invoice ready" },
     ...(dueDate ? [{ label: "Due date", value: dueDate }] : []),
     ...(paymentDate ? [{ label: "Payment date", value: paymentDate }] : []),
-    ...(utrReference ? [{ label: "UTR reference", value: utrReference }] : []),
-    ...(bankCreditReference ? [{ label: "Bank credit reference", value: bankCreditReference }] : []),
+    ...(utrReference ? [{ label: "Payment reference", value: utrReference }] : []),
+    ...(bankCreditReference ? [{ label: "Bank reference", value: bankCreditReference }] : []),
   ];
 
   return (

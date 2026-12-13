@@ -149,14 +149,14 @@ export default async function AdminDashboardPage() {
           label="Collected this month"
           value={paidOrdersMonth.error ? "—" : formatPaise(collectedMonth)}
           hint="Online payments via Cashfree, incl. GST"
-          href="/admin/orders?status=paid"
+          href="/admin/payments?status=paid"
           tone="good"
         />
         <AdminStat
           label="Paid orders (30 days)"
           value={paidOrders30.error ? "—" : orders30.length}
           hint={paidOrders30.error ? undefined : `${formatPaise(sum(orders30))} total`}
-          href="/admin/orders"
+          href="/admin/payments"
         />
         <AdminStat
           label="Outstanding invoices"
@@ -181,7 +181,7 @@ export default async function AdminDashboardPage() {
         />
         <AdminStat label="Upcoming calls" value={n(upcomingCalls)} href="/admin/bookings" />
         <AdminStat label="Active engagements" value={active.length} href="/admin/engagements" />
-        <AdminStat label="Active maintenance plans" value={n(activeMaintenance)} href="/admin/orders?purpose=maintenance" />
+        <AdminStat label="Active maintenance plans" value={n(activeMaintenance)} href="/admin/subscriptions" />
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -233,7 +233,7 @@ export default async function AdminDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <AdminCard
           title="Recent online orders"
-          action={<AdminButtonLink href="/admin/orders" size="sm">All orders</AdminButtonLink>}
+          action={<AdminButtonLink href="/admin/payments" size="sm">All payments</AdminButtonLink>}
         >
           {(recentOrders.data || []).length === 0 ? (
             <AdminEmpty title="No online orders yet" body="Cashfree payments for consultations, plans and quotations appear here." />

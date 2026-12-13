@@ -158,7 +158,7 @@ export default function ClientActionsPage() {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-semibold shadow-2xs transition-colors"
           >
             <GitBranch className="w-3.5 h-3.5 text-teal-600" />
-            <span>Visit 13-Stage Timeline</span>
+            <span>View all steps</span>
           </Link>
         </div>
       </div>
