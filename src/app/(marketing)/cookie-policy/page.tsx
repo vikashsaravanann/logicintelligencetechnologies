@@ -6,6 +6,7 @@ import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | Logic Intelligence Technologies",
@@ -117,6 +118,7 @@ export default function CookiePolicyPage() {
               Contact Privacy Desk
             </Link>
           </div>
+          <LegalContactCard />
         </div>
       </section>
     </PageShell>

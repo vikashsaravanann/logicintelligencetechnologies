@@ -6,6 +6,7 @@ import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
   title: "Service Delivery Policy | Logic Intelligence Technologies",
@@ -128,6 +129,7 @@ export default function DeliveryPolicyPage() {
               Book Consultation — ₹49
             </Link>
           </div>
+          <LegalContactCard />
         </div>
       </section>
     </PageShell>

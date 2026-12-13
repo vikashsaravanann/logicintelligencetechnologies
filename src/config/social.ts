@@ -1,4 +1,4 @@
-import { COMPANY } from "./company";
+import { COMPANY, whatsappChatUrl } from "./company";
 
 export interface SocialLink {
   platform: string;
@@ -52,7 +52,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
   {
     platform: "WhatsApp",
-    url: `https://wa.me/${COMPANY.whatsappNumber}`,
+    url: whatsappChatUrl(),
     label: "Official WhatsApp Business Line",
   },
 ];

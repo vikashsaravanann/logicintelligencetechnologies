@@ -6,6 +6,7 @@ import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
   title: "Data Processing Addendum (DPA) | Logic Intelligence Technologies",
@@ -95,6 +96,7 @@ export default function DataProcessingAddendumPage() {
               Request Signed DPA
             </Link>
           </div>
+          <LegalContactCard />
         </div>
       </section>
     </PageShell>

@@ -552,7 +552,7 @@ export function BroadcastForm() {
               <div className="flex items-center gap-3 text-xs text-[var(--lit-text-muted,#52677C)] mt-1">
                 <span>To: <strong className="text-[var(--lit-navy,#0B2545)]">{fullName || "Client"}</strong> &lt;{email || "recipient@example.com"}&gt;</span>
                 <span>•</span>
-                <span>From: hello@logicintelligence.com</span>
+                <span>From: hello@logicintelligencetechnologies.in</span>
               </div>
             </div>
 

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getPortalContext, listOwnRows } from "@/lib/client-portal/data";
 import { formatINR, formatIST } from "@/lib/format/datetime";
+import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
   title: "Invoices & Billing | Client Portal | Logic Intelligence Technologies",
@@ -253,30 +254,31 @@ export default async function ClientInvoicesPage() {
         <div className="flex items-center gap-2">
           <Building className="w-4 h-4 text-teal-600" />
           <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-            Remittance & Statutory Billing Information
+            Billing details
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-[var(--lit-text-muted,#52677C)]">
           <div className="p-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
             <span className="font-mono uppercase font-bold text-[10px] text-[var(--lit-navy,#0B2545)] block mb-1">
-              Beneficiary Entity
+              Billed by
             </span>
-            <p className="text-[var(--lit-ink,#121826)] font-medium">Logic Intelligence Technologies Private Limited</p>
-            <p className="text-[11px] mt-0.5">Bengaluru, Karnataka, India</p>
+            <p className="text-[var(--lit-ink,#121826)] font-medium">{COMPANY.legalName}</p>
+            <p className="text-[11px] mt-0.5">{COMPANY.address}</p>
+            <p className="text-[11px] mt-0.5">MSME {COMPANY.registration.msmeUdyamNumber}</p>
           </div>
           <div className="p-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
             <span className="font-mono uppercase font-bold text-[10px] text-[var(--lit-navy,#0B2545)] block mb-1">
-              Electronic Transfer
+              How to pay
             </span>
-            <p className="text-[var(--lit-ink,#121826)] font-medium">NEFT / RTGS / IMPS Bank Transfer</p>
-            <p className="text-[11px] mt-0.5">Wire routing provided on individual tax invoices</p>
+            <p className="text-[var(--lit-ink,#121826)] font-medium">Online through Cashfree</p>
+            <p className="text-[11px] mt-0.5">UPI, cards, net banking and wallets. Your receipt is emailed automatically.</p>
           </div>
           <div className="p-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
             <span className="font-mono uppercase font-bold text-[10px] text-[var(--lit-navy,#0B2545)] block mb-1">
-              Direct Inquiries
+              Billing questions
             </span>
-            <p className="text-[var(--lit-ink,#121826)] font-medium">accounts@logicintelligence.com</p>
-            <p className="text-[11px] mt-0.5">Dispute resolution SLA: &lt; 24 business hours</p>
+            <p className="text-[var(--lit-ink,#121826)] font-medium break-all">{COMPANY.email}</p>
+            <p className="text-[11px] mt-0.5">We reply within one business day.</p>
           </div>
         </div>
       </div>

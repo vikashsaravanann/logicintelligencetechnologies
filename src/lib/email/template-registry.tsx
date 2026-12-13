@@ -390,7 +390,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
         email="priya@example.com"
         parsedDevice="macOS / Chrome 129"
         ipAddress="103.21.14.8"
-        location="Bengaluru, India"
+        location="Coimbatore, India"
         when="2026-10-14 18:30 IST"
       />
     ),
