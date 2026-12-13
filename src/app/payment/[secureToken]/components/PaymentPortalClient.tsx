@@ -36,7 +36,7 @@ export function PaymentPortalClient({ paymentData }: Props) {
       paymentToken: request.secure_token,
       intake: "none",
       title: request.milestone_title || stageLabel,
-      subtitle: `${stageLabel} · ${company?.legal_name ?? "Logic Intelligence Technologies"}`,
+      subtitle: `${stageLabel} · ${company?.enterprise_name ?? "Logic Intelligence Technologies"}`,
       basePaise: request.total_payable_paise - gstPaise,
       gstPaise,
       totalPaise: request.total_payable_paise,

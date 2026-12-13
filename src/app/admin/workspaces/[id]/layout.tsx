@@ -25,7 +25,7 @@ export default async function WorkspaceDetailLayout({
       notFound();
     }
     if (err?.message?.includes("FORBIDDEN")) {
-      redirect("/admin/forbidden?need=workspace_ownership_or_super_admin");
+      notFound();
     }
     throw err;
   }

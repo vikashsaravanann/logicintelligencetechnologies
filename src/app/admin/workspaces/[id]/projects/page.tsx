@@ -39,7 +39,7 @@ export default async function WorkspaceProjectsPage({
   } catch (err: any) {
     if (err?.message?.includes("NOT_FOUND")) notFound();
     if (err?.message?.includes("FORBIDDEN")) {
-      redirect("/admin/forbidden?need=workspace_ownership_or_super_admin");
+      notFound();
     }
     throw err;
   }

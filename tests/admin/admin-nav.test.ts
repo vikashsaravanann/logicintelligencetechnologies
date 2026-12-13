@@ -22,7 +22,6 @@ function adminPageRoutes(dir = ADMIN_DIR, segs: string[] = []): string[] {
 // Pages intentionally not in the nav, each with a reason.
 const NAV_HIDDEN: Record<string, string> = {
   "/admin": "redirects to command-center",
-  "/admin/forbidden": "shown on capability denial",
   "/admin/email-preview": "reached from the Emails page (Template Gallery)",
   "/admin/emails/new": "reached from the Emails page",
   "/admin/emails/mailboxes": "reached from the Emails page",

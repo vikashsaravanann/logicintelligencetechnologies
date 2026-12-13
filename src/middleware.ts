@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { isCompanyOnlyPath, isProtectedPath, isPublicPath } from "@/lib/routing/public-paths";
-import { isStaffRole } from "@/config/roles";
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
@@ -81,6 +80,22 @@ export async function middleware(req: NextRequest) {
   // Not a signed-in area: unknown paths fall through to the 404 page.
   if (!isProtectedPath(path)) return res;
 
+  // Super Admin area: anyone who is not an active super admin gets a plain 404,
+  // so the route's existence is never revealed (no login redirect, no notice).
+  if (isCompanyOnlyPath(path)) {
+    const notFound = () => NextResponse.rewrite(new URL("/__not-found", req.url), { status: 404 });
+    try {
+      const supabase = createMiddlewareClient({ req, res });
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || user.is_anonymous || !user.email_confirmed_at) return notFound();
+      const { data: profile, error } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (error || profile?.role !== "super_admin") return notFound();
+      return res;
+    } catch {
+      return notFound();
+    }
+  }
+
   try {
     const supabase = createMiddlewareClient({ req, res });
     const {
@@ -96,13 +111,6 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
 
-    if (isCompanyOnlyPath(path)) {
-      const { data: profile, error } = await supabase.from("profiles")
-        .select("role").eq("id", user.id).maybeSingle();
-      if (error || !profile || !isStaffRole(profile.role)) {
-        return NextResponse.redirect(new URL("/profile?notice=admin-required", req.url));
-      }
-    }
   } catch {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("next", safeNextPath(requested, path));

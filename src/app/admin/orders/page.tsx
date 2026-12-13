@@ -138,7 +138,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
                       <p className="font-medium text-slate-900">{o.customer_name}</p>
                       <p className="text-xs text-slate-600">{o.customer_email}</p>
                       <p className="text-xs text-slate-600">{o.customer_phone}</p>
-                      {o.customer_company ? <p className="text-xs text-slate-500">{o.customer_company}</p> : null}
+                      {o.company_name ? <p className="text-xs text-slate-500">{o.company_name}</p> : null}
                       {o.gstin ? <p className="text-xs font-mono text-slate-500">GSTIN {o.gstin}</p> : null}
                     </td>
                     <td className="p-3 max-w-xs">

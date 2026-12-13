@@ -43,7 +43,7 @@ export default async function WorkspaceProjectInspectionPage({
   } catch (err: any) {
     if (err?.message?.includes("NOT_FOUND")) notFound();
     if (err?.message?.includes("FORBIDDEN")) {
-      redirect("/admin/forbidden?need=workspace_ownership_or_super_admin");
+      notFound();
     }
     throw err;
   }
@@ -59,7 +59,7 @@ export default async function WorkspaceProjectInspectionPage({
   );
 
   if (!isSuperAdmin && !isAssigned) {
-    redirect("/admin/forbidden?need=project_assignment_or_super_admin");
+    notFound();
   }
 
   const rawStages = await getEngagementStages(engagement.id);

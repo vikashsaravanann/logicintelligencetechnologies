@@ -283,7 +283,6 @@ export const MODULE_CATEGORIES: ModuleCategory[] = [
       { href: "/admin/workspaces/new", label: "Create Staff Workspace", badge: "+ Action", desc: "Dedicated personnel workspace creator with credentials, role and assignments", capability: "team.manage" },
       { href: "/admin/audit", label: "Cryptographic Audit Log", badge: "SHA-256", desc: "Immutable SHA-256 trail of all administrative actions", capability: "audit.read" },
       { href: "/admin/command-center", label: "Executive Command Center", badge: "Dashboard", desc: "Real-time operations, revenue metrics, KPIs and master module index", capability: "dashboard.view" },
-      { href: "/admin/forbidden", label: "Access Forbidden Safety Screen", badge: "Security", desc: "Capability-denied guard & session safety handling", capability: "dashboard.view" },
       { href: "/profile", label: "Staff Profile & Settings", badge: "Account", desc: "Authenticated user settings and profile management", capability: "dashboard.view", isExternalPreview: true },
     ],
   },

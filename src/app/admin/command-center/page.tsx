@@ -53,7 +53,7 @@ export default async function AdminCommandCenterPage() {
   if (session.role !== "super_admin") {
     redirect("/staff/dashboard?denied=command-center");
   }
-  const isSuperAdmin = true;
+  const isSuperAdmin = session.role === "super_admin";
 
   const now = new Date();
   const nowIso = now.toISOString();

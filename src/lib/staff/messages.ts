@@ -59,23 +59,28 @@ export async function listStaffInbox(staffUserId: string): Promise<StaffInboxThr
     return [];
   }
 
-  const { data: allThreads, error } = await supabaseAdmin
-    .from("conversation_threads")
-    .select("thread_id, client_email, subject, engagement_ref, updated_at, created_at")
-    .eq("status", "active")
-    .order("updated_at", { ascending: false })
-    .limit(80);
-
+  // Filter in the database (not after a global LIMIT) so an assigned client's
+  // thread can never fall off the list because other clients were more active.
+  const cols = "thread_id, client_email, subject, engagement_ref, updated_at, created_at";
+  const [byEmail, byRef] = await Promise.all([
+    scope.emails.size
+      ? supabaseAdmin.from("conversation_threads").select(cols).eq("status", "active")
+          .in("client_email", [...scope.emails]).order("updated_at", { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+    scope.refs.size
+      ? supabaseAdmin.from("conversation_threads").select(cols).eq("status", "active")
+          .in("engagement_ref", [...scope.refs]).order("updated_at", { ascending: false }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const error = byEmail.error || byRef.error;
   if (error) {
     console.error("[staff/messages] list threads:", error.message);
     return [];
   }
-
-  const filtered = (allThreads || []).filter((t) => {
-    const email = (t.client_email || "").toLowerCase();
-    const ref = t.engagement_ref || "";
-    return scope.emails.has(email) || (ref && scope.refs.has(ref));
-  });
+  const seen = new Set<string>();
+  const filtered = [...(byEmail.data || []), ...(byRef.data || [])]
+    .filter((t) => (seen.has(t.thread_id) ? false : (seen.add(t.thread_id), true)))
+    .sort((x, y) => String(y.updated_at || y.created_at).localeCompare(String(x.updated_at || x.created_at)));
 
   const result: StaffInboxThread[] = [];
   for (const t of filtered) {

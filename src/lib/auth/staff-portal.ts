@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/session";
 import { getSelfStaffWorkspace } from "@/lib/workspaces/service";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -49,7 +49,7 @@ export async function requireStaffPortal(
     if (isSuperAdmin) {
       redirect("/admin/command-center");
     }
-    redirect(`/admin/forbidden?need=staff.workspace`);
+    notFound();
   }
 
   let status = self.status || "active";

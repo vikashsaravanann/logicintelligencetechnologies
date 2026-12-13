@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   createRouteHandlerClient,
   createServerComponentClient,
@@ -105,11 +105,15 @@ export async function requireStaffPage(currentPath: string): Promise<StaffSessio
   return session;
 }
 
-/** Require a specific capability for a page. Non-capable staff → /admin/forbidden. */
-export async function requireCapabilityPage(cap: Capability, currentPath: string): Promise<StaffSession> {
-  const session = await requireStaffPage(currentPath);
-  if (!hasCapability(session.role, cap)) {
-    redirect(`/admin/forbidden?need=${encodeURIComponent(cap)}`);
+/**
+ * Guard for Super Admin pages (everything under /admin). Only an active
+ * super_admin passes; everyone else, including other staff roles, gets a 404.
+ * The capability is still checked so the matrix stays the single source of truth.
+ */
+export async function requireCapabilityPage(cap: Capability, _currentPath: string): Promise<StaffSession> {
+  const session = await getStaffSession();
+  if (!session || session.role !== "super_admin" || !hasCapability(session.role, cap)) {
+    notFound();
   }
   return session;
 }
@@ -142,6 +146,16 @@ export async function requireCapabilityApi(_req: Request, cap: Capability): Prom
     return { ok: false, status: 503, message: "Authorization service unavailable" };
   }
   if (!session) return { ok: false, status: 401, message: "Unauthorized" };
+  // Super Admin APIs: other staff roles get the same 404 as an unknown route.
+  let isAdminApi = false;
+  try {
+    isAdminApi = new URL(_req.url).pathname.toLowerCase().startsWith("/api/admin");
+  } catch {
+    isAdminApi = false;
+  }
+  if (isAdminApi && session.role !== "super_admin") {
+    return { ok: false, status: 404, message: "Not found" };
+  }
   if (!hasCapability(session.role, cap)) {
     return { ok: false, status: 403, message: "Forbidden: missing capability" };
   }

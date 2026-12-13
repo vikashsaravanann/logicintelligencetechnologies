@@ -334,45 +334,6 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
             </section>
           )}
 
-          {/* Pricing Tiers */}
-          {srv.pricing && srv.pricing.length > 0 && (
-            <section className="py-10 max-w-5xl mx-auto mb-10">
-              <h2 className="text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-10 text-center tracking-tight">
-                Service Pricing
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {srv.pricing.map((tier, i) => (
-                  <div key={i} className="bg-white p-8 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0]/40 transition-all shadow-xs flex flex-col justify-between h-full">
-                    <div>
-                      <h3 className="text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2 tracking-tight">{tier.tier}</h3>
-                      <div className="text-2xl font-mono font-bold text-[var(--lit-navy,#0B2545)] mb-6">
-                        {tier.price}
-                      </div>
-                      {'details' in tier && (tier as any).details.length > 0 && (
-                        <ul className="space-y-3 mb-8">
-                          {(tier as any).details.map((detail: string, j: number) => (
-                            <li key={j} className="flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
-                              <ChevronRight className="w-4 h-4 text-[#1565C0] shrink-0 mt-0.5" />
-                              <span>{detail}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <div className="pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
-                      <Link
-                        href={`/book-consultation?topic=${encodeURIComponent(srv.title)}`}
-                        className="w-full block text-center py-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] hover:bg-[var(--lit-navy,#0B2545)] hover:text-white text-[var(--lit-navy,#0B2545)] font-bold transition-all text-xs uppercase tracking-wider border border-[var(--lit-border-light,#DFE7EF)]"
-                      >
-                        Book Consultation — ₹49
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
           {/* FAQs */}
           {srv.faqs && srv.faqs.length > 0 && (
             <section className="py-10 max-w-3xl mx-auto mb-10">
