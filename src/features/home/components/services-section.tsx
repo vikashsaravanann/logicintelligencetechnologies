@@ -96,7 +96,7 @@ export default function ServicesSection() {
               id="home-products-heading"
               className="max-w-[600px] font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-bold leading-[1.08] tracking-tight text-[#121826]"
             >
-              Review your working prototype before financial commitment.
+              Published starting prices. Clear milestones. You own the result.
             </h2>
           </div>
 

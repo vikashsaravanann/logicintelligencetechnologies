@@ -18,7 +18,7 @@ export default function HowItWorksSection() {
       title: "Agreement & Advance Payment",
       badge: "Days 3–5",
       desc: "You sign the SHA-256 verified agreement and pay the advance online through Cashfree. Your GST invoice and receipt arrive by email instantly.",
-      deliverable: "Live Working Prototype",
+      deliverable: "Signed Agreement & Invoice",
       icon: PenTool,
     },
     {

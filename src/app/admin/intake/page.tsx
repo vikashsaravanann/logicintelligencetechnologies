@@ -176,7 +176,7 @@ export default async function AdminIntakePage({
         }
       }
 
-      // 5. Fetch Free Demo Leads
+      // 5. Historic demo requests (the free-demo form has been retired)
       const { data: demoLeads } = await supabaseAdmin
         .from("demo_leads")
         .select("*")
@@ -189,7 +189,7 @@ export default async function AdminIntakePage({
             id: `demo_${d.id}`,
             reference: `LIT-DEMO-${d.id.substring(0, 8).toUpperCase()}`,
             entity: "corporate",
-            type: "Free Demo Request",
+            type: "Demo Request (legacy)",
             customerName: d.name,
             customerEmail: d.email,
             customerPhone: d.phone || null,

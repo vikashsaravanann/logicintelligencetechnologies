@@ -33,10 +33,10 @@ export default function HandoverStageClient({
   const initialAssetCategories = [
     {
       id: 1,
-      category: '01. Source Code & GitHub Repositories',
+      category: '01. Source Code & Repositories',
       status: 'Ready for Custody',
-      details: 'GitHub repository transfer / owner rights prepared for client engineering team. Branch protection and v1.0.0 release tag verified.',
-      reference: 'github.com/lit-infrastructure/engagement-repo',
+      details: 'Repository ownership transferred to your engineering team, with branch protection and a v1.0.0 release tag.',
+      reference: 'Your organisation repository (shared at handover)',
     },
     {
       id: 2,

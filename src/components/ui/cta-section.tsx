@@ -18,7 +18,7 @@ interface CTASectionProps {
 
 export default function CTASection({
   title = "Ready to Build Your System?",
-  subtitle = "Explore our transparent pricing tiers or request a zero-obligation working prototype.",
+  subtitle = "See starting prices for every service, or book a ₹49 consultation for a custom quote.",
   primaryCta = {
     label: "View Packages",
     href: "/packages",

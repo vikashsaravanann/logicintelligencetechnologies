@@ -22,7 +22,7 @@ export default function PackagesSection() {
           </h2>
 
           <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
-            Fixed scope, verifiable milestones, zero hidden costs, and working prototype review prior to commitment.
+            Fixed scope, clear milestones, published starting prices and no hidden costs.
           </p>
         </div>
 

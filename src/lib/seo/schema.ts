@@ -216,7 +216,7 @@ export const JOB_SEATS = [
 ];
 
 export const HOW_TO_STEPS = [
-  { name: "Book a free consultation", text: "Share goals, constraints, and timeline." },
+  { name: "Book a ₹49 consultation", text: "Share goals, constraints, and timeline." },
   { name: "Review the architecture plan", text: "Review the itemised quotation, sign the agreement and pay online." },
   {
     name: "Go live and hand over source",
