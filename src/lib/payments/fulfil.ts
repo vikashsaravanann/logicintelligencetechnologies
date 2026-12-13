@@ -1,0 +1,375 @@
+/**
+ * Post-payment fulfilment. Runs exactly once per order: settleCashfreePayment
+ * only calls it from the request that flipped the order to "paid".
+ *
+ * 1. Issue the GST tax invoice + payment receipt (PDF, stored, hashed).
+ * 2. Email both PDFs to the client and alert the LIT admin inbox.
+ * 3. Purpose-specific follow-up: confirm the booking, open the engagement and
+ *    client portal, or mark the quotation milestone paid.
+ */
+
+import "server-only";
+import React from "react";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { DOCUMENTS_BUCKET } from "@/lib/documents/storage";
+import {
+  generatePaymentReceiptPdf,
+  generateTaxInvoicePdf,
+  type PaymentReceiptData,
+  type TaxInvoiceData,
+} from "@/lib/pdf/invoice-receipt-generator";
+import { sendEmail } from "@/lib/email/send-email";
+import { getLeadNotificationRecipients } from "@/lib/email/recipients";
+import { formatPaise, type PurchasePurpose } from "@/config/catalog";
+import OrderPaidEmail from "@/emails/order-paid-email";
+import AdminNewOrderEmail from "@/emails/admin-new-order-email";
+import { siteUrl, type PaymentOrderRow } from "./checkout";
+
+export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
+  consultation: "Paid consultation (₹49)",
+  service_starter: "Service starting plan",
+  maintenance: "Maintenance & Care plan",
+  agent_plan: "AI Agent plan",
+  voice_plan: "AI Voice Agent plan",
+  chatbot_channel: "AI chatbot channel",
+  healthcare_plan: "Health Care plan",
+  quotation_milestone: "Quotation milestone payment",
+};
+
+const TN_STATE_CODE = "33";
+
+export async function fulfilPaidOrder(order: PaymentOrderRow): Promise<void> {
+  const docs = await issueOrderDocuments(order);
+  const followUp = await runPurposeFollowUp(order, docs);
+
+  await sendClientConfirmation(order, docs, followUp);
+  await sendAdminAlert(order);
+
+  await supabaseAdmin
+    .from("payment_orders")
+    .update({ fulfilled_at: new Date().toISOString(), fulfilment_error: null })
+    .eq("id", order.id);
+}
+
+// ---------------------------------------------------------------------------
+// 1. Invoice + receipt
+// ---------------------------------------------------------------------------
+
+interface IssuedDocs {
+  invoiceNumber: string;
+  receiptNumber: string;
+  invoiceBytes: Uint8Array;
+  receiptBytes: Uint8Array;
+  invoiceId: string | null;
+  receiptId: string | null;
+}
+
+async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> {
+  const now = new Date(order.paid_at ?? Date.now());
+  const year = now.getFullYear();
+  const suffix = order.order_reference.slice(-8);
+  const invoiceNumber = `LIT-INV-${year}-${suffix}`;
+  const receiptNumber = `LIT-REC-${year}-${suffix}`;
+  const dateLabel = now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+  const billing = order.billing as { address?: string; city?: string; state?: string; postalCode?: string };
+  const interstate = !!order.gstin && !order.gstin.startsWith(TN_STATE_CODE);
+  const subtotal = order.base_paise / 100;
+  const gst = order.gst_paise / 100;
+  const total = order.total_paise / 100;
+  const half = Math.round((order.gst_paise / 2)) / 100;
+
+  const client = {
+    legalName: order.company_name || order.customer_name,
+    attentionName: order.company_name ? `${order.customer_name} (${order.company_name})` : order.customer_name,
+    billingAddress: [billing.address, [billing.city, billing.state, billing.postalCode].filter(Boolean).join(", ")]
+      .filter((l): l is string => !!l && l.trim().length > 0),
+    email: order.customer_email,
+    phone: order.customer_phone,
+    gstin: order.gstin ?? undefined,
+  };
+  if (client.billingAddress.length === 0) client.billingAddress = ["Address not provided"];
+
+  const items = [{ description: order.item_name, quantity: 1, unitPrice: subtotal, taxRatePercent: 18, amount: subtotal }];
+  const tax = interstate
+    ? { taxType: "INTER_STATE" as const, cgstAmount: 0, sgstAmount: 0, igstAmount: gst }
+    : { taxType: "INTRA_STATE" as const, cgstAmount: half, sgstAmount: gst - half, igstAmount: 0 };
+
+  const invoiceData: TaxInvoiceData = {
+    invoiceNumber,
+    dateIssued: dateLabel,
+    dueDate: dateLabel,
+    placeOfSupply: interstate ? `State code ${order.gstin?.slice(0, 2)}` : "Tamil Nadu (Code 33)",
+    milestoneRef: order.order_reference,
+    client,
+    items,
+    ...tax,
+    taxRatePercent: 18,
+    subtotal,
+    totalTaxAmount: gst,
+    totalPayable: total,
+    status: "paid",
+    amountPaid: total,
+    amountDue: 0,
+    notes: `Paid online via Cashfree · Payment ID ${order.cashfree_payment_id ?? "—"} · Order ${order.order_reference}`,
+  };
+
+  const receiptData: PaymentReceiptData = {
+    receiptNumber,
+    invoiceNumber,
+    datePaid: dateLabel,
+    placeOfSupply: invoiceData.placeOfSupply,
+    milestoneRef: order.order_reference,
+    client,
+    items,
+    ...tax,
+    taxRatePercent: 18,
+    subtotal,
+    totalTaxAmount: gst,
+    totalAmount: total,
+    amountPaid: total,
+    remainingBalance: 0,
+    paymentHistory: [
+      {
+        paymentMethod: `Online (Cashfree${order.payment_method ? ` · ${order.payment_method}` : ""})`,
+        paymentDate: dateLabel,
+        utrReference: order.cashfree_payment_id ?? order.order_reference,
+        receivingBankRef: "Cashfree Payments",
+        amountPaid: total,
+        receiptNumber,
+      },
+    ],
+    notes: `Official payment receipt for order ${order.order_reference}.`,
+  };
+
+  const [invoicePdf, receiptPdf] = await Promise.all([
+    generateTaxInvoicePdf(invoiceData),
+    generatePaymentReceiptPdf(receiptData),
+  ]);
+
+  const invoicePath = `financial-docs/orders/${order.id}/${invoiceNumber}.pdf`;
+  const receiptPath = `financial-docs/orders/${order.id}/${receiptNumber}.pdf`;
+  await Promise.all([
+    supabaseAdmin.storage.from(DOCUMENTS_BUCKET).upload(invoicePath, invoicePdf.buffer, { contentType: "application/pdf", upsert: true }),
+    supabaseAdmin.storage.from(DOCUMENTS_BUCKET).upload(receiptPath, receiptPdf.buffer, { contentType: "application/pdf", upsert: true }),
+  ]);
+
+  const row = (docType: "invoice" | "receipt", number: string, path: string, pdf: { sha256: string; bytes: Uint8Array }) => ({
+    payment_order_id: order.id,
+    payment_request_id: order.payment_request_id,
+    doc_type: docType,
+    document_number: number,
+    title: `${docType === "invoice" ? "Tax Invoice" : "Payment Receipt"} - ${order.item_name}`,
+    storage_path: path,
+    sha256_hash: pdf.sha256,
+    byte_size: pdf.bytes.length,
+    client_id: order.client_id,
+    status: "issued",
+    issued_at: now.toISOString(),
+  });
+
+  const { data: inserted } = await supabaseAdmin
+    .from("financial_documents")
+    .upsert(
+      [row("invoice", invoiceNumber, invoicePath, invoicePdf), row("receipt", receiptNumber, receiptPath, receiptPdf)],
+      { onConflict: "document_number" }
+    )
+    .select("id, doc_type");
+
+  const invoiceId = inserted?.find((d) => d.doc_type === "invoice")?.id ?? null;
+  const receiptId = inserted?.find((d) => d.doc_type === "receipt")?.id ?? null;
+  await supabaseAdmin.from("payment_orders").update({ invoice_id: invoiceId, receipt_id: receiptId }).eq("id", order.id);
+
+  return { invoiceNumber, receiptNumber, invoiceBytes: invoicePdf.bytes, receiptBytes: receiptPdf.bytes, invoiceId, receiptId };
+}
+
+// ---------------------------------------------------------------------------
+// 2. Purpose follow-up
+// ---------------------------------------------------------------------------
+
+interface FollowUp {
+  nextSteps: string;
+  actionLabel?: string;
+  actionUrl?: string;
+}
+
+async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Promise<FollowUp> {
+  const base = siteUrl();
+  switch (order.purpose) {
+    case "consultation": {
+      if (order.booking_id) {
+        await supabaseAdmin
+          .from("bookings")
+          .update({ status: "Pending", updated_at: new Date().toISOString() })
+          .eq("id", order.booking_id);
+      }
+      return {
+        nextSteps:
+          "Your consultation fee is paid. We will confirm your slot and send the Google Meet invitation shortly. After the call we send a written quotation with a secure payment link.",
+      };
+    }
+
+    case "quotation_milestone": {
+      if (order.payment_request_id) {
+        const { data: req } = await supabaseAdmin
+          .from("engagement_payment_requests")
+          .update({ status: "approved", invoice_id: docs.invoiceId, receipt_id: docs.receiptId, updated_at: new Date().toISOString() })
+          .eq("id", order.payment_request_id)
+          .select("engagement_id, stage_number")
+          .maybeSingle();
+        if (req?.engagement_id) {
+          const { data: eng } = await supabaseAdmin
+            .from("client_engagements")
+            .select("engagement_ref")
+            .eq("id", req.engagement_id)
+            .maybeSingle();
+          if (eng?.engagement_ref) {
+            const { reconcileEngagementStagePayment } = await import("@/lib/engagements/db");
+            await reconcileEngagementStagePayment({
+              engagementRef: eng.engagement_ref,
+              stageKey: req.stage_number === 11 ? "final-payment" : "initial-invoice",
+              actorName: "Cashfree (automatic)",
+              reconciliationNotes: `Paid online via Cashfree. Order ${order.order_reference}, payment ${order.cashfree_payment_id}.`,
+              verifiedAmount: formatPaise(order.total_paise, { decimals: true }),
+              transactionRef: order.cashfree_payment_id ?? order.order_reference,
+            });
+            return {
+              nextSteps: "Your milestone payment is recorded and the next project stage is now open in your client portal.",
+              actionLabel: "Open client portal",
+              actionUrl: `${base}/engagement/${eng.engagement_ref}`,
+            };
+          }
+        }
+      }
+      return { nextSteps: "Your milestone payment is recorded. Your project lead will confirm the next step shortly." };
+    }
+
+    case "maintenance": {
+      return {
+        nextSteps:
+          "Your Maintenance & Care plan is active. Our support team will review the access details you shared and confirm your first monthly health check within two business days.",
+      };
+    }
+
+    default: {
+      // Starting plans and product plans open a tracked engagement with a client portal.
+      const engagementRef = await openEngagementForOrder(order);
+      return {
+        nextSteps:
+          "Your project is now open. Use the client portal to share your onboarding details; your project lead will then confirm the technical plan and timeline.",
+        actionLabel: engagementRef ? "Open client portal" : undefined,
+        actionUrl: engagementRef ? `${base}/engagement/${engagementRef}` : undefined,
+      };
+    }
+  }
+}
+
+/** Create the engagement, mark every stage before onboarding as complete, and send the portal invitation. */
+async function openEngagementForOrder(order: PaymentOrderRow): Promise<string | null> {
+  if (order.engagement_id) return null;
+  const { createEngagement } = await import("@/lib/engagements/db");
+  const { ORDERED_STAGE_KEYS } = await import("@/lib/engagements/types");
+
+  const requirements = order.requirements as { summary?: string; timeline?: string };
+  const result = await createEngagement({
+    companyName: order.company_name || order.customer_name,
+    contactName: order.customer_name,
+    contactEmail: order.customer_email,
+    contactPhone: order.customer_phone,
+    projectTitle: order.item_name,
+    budgetRange: String(order.base_paise / 100),
+    notes: [`Online order ${order.order_reference}`, requirements.summary, requirements.timeline && `Timeline: ${requirements.timeline}`]
+      .filter(Boolean)
+      .join("\n"),
+    sendEmailImmediately: true,
+  });
+  if (!result.success || !result.engagement) {
+    throw new Error(`Engagement could not be created: ${result.error ?? "unknown error"}`);
+  }
+  const engagement = result.engagement;
+
+  const onboardingIndex = ORDERED_STAGE_KEYS.indexOf("onboarding");
+  const doneKeys = ORDERED_STAGE_KEYS.slice(0, Math.max(onboardingIndex, 0));
+  const now = new Date().toISOString();
+  if (doneKeys.length > 0) {
+    await supabaseAdmin
+      .from("engagement_stages")
+      .update({ status: "approved", completed_at: now, approved_at: now, unlocked_at: now, updated_at: now })
+      .eq("engagement_id", engagement.id)
+      .in("stage_key", doneKeys);
+    await supabaseAdmin
+      .from("engagement_stages")
+      .update({ status: "available", unlocked_at: now, updated_at: now })
+      .eq("engagement_id", engagement.id)
+      .eq("stage_key", "onboarding");
+    await supabaseAdmin
+      .from("client_engagements")
+      .update({
+        current_stage: "onboarding",
+        metadata: { ...(engagement.metadata ?? {}), created_via: "online_checkout", payment_order: order.order_reference },
+        updated_at: now,
+      })
+      .eq("id", engagement.id);
+  }
+
+  await supabaseAdmin.from("payment_orders").update({ engagement_id: engagement.id }).eq("id", order.id);
+  return engagement.engagement_ref;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Emails
+// ---------------------------------------------------------------------------
+
+async function sendClientConfirmation(order: PaymentOrderRow, docs: IssuedDocs, followUp: FollowUp): Promise<void> {
+  const paidOn = new Date(order.paid_at ?? Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  await sendEmail({
+    to: order.customer_email,
+    subject: `Payment received — ${order.item_name} (${docs.invoiceNumber})`,
+    from: "hello",
+    category: "transactional",
+    templateKey: "order-paid",
+    idempotencyKey: `order-paid:${order.id}`,
+    attachments: [
+      { filename: `${docs.invoiceNumber}.pdf`, content: Buffer.from(docs.invoiceBytes), contentType: "application/pdf" },
+      { filename: `${docs.receiptNumber}.pdf`, content: Buffer.from(docs.receiptBytes), contentType: "application/pdf" },
+    ],
+    react: React.createElement(OrderPaidEmail, {
+      recipientName: order.customer_name,
+      orderReference: order.order_reference,
+      itemName: order.item_name,
+      subtotal: formatPaise(order.base_paise, { decimals: true }),
+      gst: formatPaise(order.gst_paise, { decimals: true }),
+      amountPaid: formatPaise(order.total_paise, { decimals: true }),
+      paymentDate: paidOn,
+      paymentReference: order.cashfree_payment_id ?? order.order_reference,
+      invoiceNumber: docs.invoiceNumber,
+      receiptNumber: docs.receiptNumber,
+      nextSteps: followUp.nextSteps,
+      actionLabel: followUp.actionLabel,
+      actionUrl: followUp.actionUrl,
+    }),
+  });
+}
+
+async function sendAdminAlert(order: PaymentOrderRow): Promise<void> {
+  await sendEmail({
+    to: getLeadNotificationRecipients(),
+    subject: `New paid order ${order.order_reference} — ${formatPaise(order.total_paise, { decimals: true })}`,
+    from: "noReply",
+    category: "transactional",
+    templateKey: "admin-new-order",
+    idempotencyKey: `admin-new-order:${order.id}`,
+    react: React.createElement(AdminNewOrderEmail, {
+      orderReference: order.order_reference,
+      purposeLabel: PURPOSE_LABELS[order.purpose],
+      itemName: order.item_name,
+      amountPaid: formatPaise(order.total_paise, { decimals: true }),
+      customerName: order.customer_name,
+      customerEmail: order.customer_email,
+      customerPhone: order.customer_phone,
+      companyName: order.company_name ?? undefined,
+      paymentReference: order.cashfree_payment_id ?? "—",
+      adminUrl: `${siteUrl()}/admin/orders?ref=${encodeURIComponent(order.order_reference)}`,
+    }),
+  });
+}

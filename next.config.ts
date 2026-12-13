@@ -96,17 +96,17 @@ const nextConfig: NextConfig = {
           "default-src 'self'",
           // Next.js requires 'unsafe-inline' for style injection; nonce-based
           // hardening is the next step after CSP report analysis.
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://sdk.cashfree.com",
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
           "font-src 'self' https://fonts.gstatic.com data:",
           "img-src 'self' data: blob: https:",
           // Supabase storage for document previews and avatars.
-          "frame-src 'self' blob:",
+          "frame-src 'self' blob: https://*.cashfree.com",
           // Supabase + Vercel API calls.
-          "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com",
+          "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://*.cashfree.com",
           "object-src 'none'",
           "base-uri 'self'",
-          "form-action 'self'",
+          "form-action 'self' https://*.cashfree.com",
           "upgrade-insecure-requests",
         ].join('; '),
       },

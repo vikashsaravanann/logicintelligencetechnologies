@@ -1,0 +1,254 @@
+/**
+ * LIT online checkout: create → pay at Cashfree → settle → fulfil.
+ *
+ * Trust rules
+ * - The amount always comes from the server-side catalogue or the quotation
+ *   record, never from the browser.
+ * - An order is marked paid only after Cashfree itself reports the order PAID
+ *   with a successful payment for the exact amount in INR. The browser return
+ *   URL is only a hint to go and check.
+ */
+
+import "server-only";
+import crypto from "crypto";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import type { PurchasePurpose } from "@/config/catalog";
+import {
+  cashfreeCustomerId,
+  createCashfreeOrder,
+  fetchCashfreeOrder,
+  fetchCashfreePayments,
+  rupeesToPaise,
+  type CashfreePayment,
+} from "./cashfree";
+
+export type PaymentOrderStatus = "created" | "active" | "paid" | "failed" | "expired" | "review";
+
+export interface PaymentOrderRow {
+  id: string;
+  order_reference: string;
+  purpose: PurchasePurpose;
+  item_slug: string;
+  item_name: string;
+  item_options: Record<string, unknown>;
+  base_paise: number;
+  gst_paise: number;
+  total_paise: number;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  company_name: string | null;
+  gstin: string | null;
+  billing: Record<string, unknown>;
+  requirements: Record<string, unknown>;
+  status: PaymentOrderStatus;
+  cashfree_order_id: string | null;
+  cashfree_payment_id: string | null;
+  payment_session_id: string | null;
+  payment_method: string | null;
+  paid_at: string | null;
+  failure_reason: string | null;
+  fulfilled_at: string | null;
+  fulfilment_error: string | null;
+  client_id: string | null;
+  booking_id: string | null;
+  engagement_id: string | null;
+  quotation_id: string | null;
+  payment_request_id: string | null;
+  invoice_id: string | null;
+  receipt_id: string | null;
+  created_at: string;
+}
+
+export function siteUrl(): string {
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://www.logicintelligencetechnologies.in"
+  ).replace(/\/$/, "");
+}
+
+export function newOrderReference(): string {
+  const d = new Date();
+  const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+  return `LIT-ORD-${ymd}-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+}
+
+export interface CreatePaymentOrderInput {
+  purpose: PurchasePurpose;
+  itemSlug: string;
+  itemName: string;
+  itemOptions?: Record<string, unknown>;
+  basePaise: number;
+  gstPaise: number;
+  totalPaise: number;
+  customer: { name: string; email: string; phone: string; company?: string; gstin?: string };
+  billing?: Record<string, unknown>;
+  requirements?: Record<string, unknown>;
+  links?: { bookingId?: string; quotationId?: string; paymentRequestId?: string; engagementId?: string; clientId?: string };
+  ipHash?: string;
+}
+
+export async function createPaymentOrder(input: CreatePaymentOrderInput): Promise<PaymentOrderRow> {
+  const { data, error } = await supabaseAdmin
+    .from("payment_orders")
+    .insert({
+      order_reference: newOrderReference(),
+      purpose: input.purpose,
+      item_slug: input.itemSlug,
+      item_name: input.itemName,
+      item_options: input.itemOptions ?? {},
+      base_paise: input.basePaise,
+      gst_paise: input.gstPaise,
+      total_paise: input.totalPaise,
+      customer_name: input.customer.name,
+      customer_email: input.customer.email.toLowerCase(),
+      customer_phone: input.customer.phone,
+      company_name: input.customer.company || null,
+      gstin: input.customer.gstin ? input.customer.gstin.toUpperCase() : null,
+      billing: input.billing ?? {},
+      requirements: input.requirements ?? {},
+      booking_id: input.links?.bookingId ?? null,
+      quotation_id: input.links?.quotationId ?? null,
+      payment_request_id: input.links?.paymentRequestId ?? null,
+      engagement_id: input.links?.engagementId ?? null,
+      client_id: input.links?.clientId ?? null,
+      ip_hash: input.ipHash ?? null,
+    })
+    .select("*")
+    .single();
+  if (error || !data) throw new Error(`Could not record the order: ${error?.message ?? "unknown error"}`);
+  return data as PaymentOrderRow;
+}
+
+export async function getOrderByReference(reference: string): Promise<PaymentOrderRow | null> {
+  if (!/^LIT-ORD-[A-Z0-9-]{6,40}$/.test(reference)) return null;
+  const { data } = await supabaseAdmin.from("payment_orders").select("*").eq("order_reference", reference).maybeSingle();
+  return (data as PaymentOrderRow) ?? null;
+}
+
+/** Create (or reuse) the Cashfree order and return its payment session id. */
+export async function ensureCashfreeCheckout(order: PaymentOrderRow): Promise<{ paymentSessionId: string }> {
+  if (order.status === "paid") throw new Error("This order is already paid.");
+
+  // Reuse a live session when the order was already created at Cashfree.
+  if (order.cashfree_order_id && order.payment_session_id) {
+    try {
+      const existing = await fetchCashfreeOrder(order.cashfree_order_id);
+      if (existing.order_status === "ACTIVE") return { paymentSessionId: existing.payment_session_id };
+    } catch {
+      /* fall through and create a fresh attempt */
+    }
+  }
+
+  // Cashfree order ids are single use, so a retry after expiry gets a suffix.
+  const attempt = order.cashfree_order_id ? `${order.order_reference}-R${Date.now().toString(36).toUpperCase()}` : order.order_reference;
+  const base = siteUrl();
+  const cf = await createCashfreeOrder({
+    orderId: attempt,
+    amountPaise: order.total_paise,
+    customer: {
+      id: cashfreeCustomerId(order.customer_email),
+      name: order.customer_name,
+      email: order.customer_email,
+      phone: order.customer_phone,
+    },
+    returnUrl: `${base}/api/payments/cashfree/return?ref=${encodeURIComponent(order.order_reference)}`,
+    notifyUrl: `${base}/api/webhooks/cashfree`,
+    expiresAt: new Date(Date.now() + 60 * 60_000),
+    note: `Logic Intelligence Technologies — ${order.item_name}`,
+    tags: { purpose: order.purpose, reference: order.order_reference },
+  });
+
+  await supabaseAdmin
+    .from("payment_orders")
+    .update({ cashfree_order_id: cf.order_id, payment_session_id: cf.payment_session_id, status: "active" })
+    .eq("id", order.id)
+    .neq("status", "paid");
+
+  return { paymentSessionId: cf.payment_session_id };
+}
+
+export async function findOrderByCashfreeId(cashfreeOrderId: string): Promise<PaymentOrderRow | null> {
+  const { data } = await supabaseAdmin
+    .from("payment_orders")
+    .select("*")
+    .eq("cashfree_order_id", cashfreeOrderId)
+    .maybeSingle();
+  return (data as PaymentOrderRow) ?? null;
+}
+
+export type SettleOutcome = "paid" | "already_paid" | "processing" | "failed" | "review";
+
+/**
+ * Ask Cashfree what happened and record it. Safe to call many times (return
+ * redirect, webhook, admin re-check): only the first successful call moves the
+ * order to "paid", and only that call triggers fulfilment.
+ */
+export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ outcome: SettleOutcome; order: PaymentOrderRow }> {
+  if (order.status === "paid") return { outcome: "already_paid", order };
+  if (!order.cashfree_order_id) return { outcome: "processing", order };
+
+  const cfOrder = await fetchCashfreeOrder(order.cashfree_order_id);
+  const payments = await fetchCashfreePayments(order.cashfree_order_id);
+  const success = payments.find((p) => p.payment_status === "SUCCESS");
+
+  if (cfOrder.order_status === "PAID" && success) {
+    const amountOk =
+      rupeesToPaise(Number(cfOrder.order_amount)) === order.total_paise &&
+      rupeesToPaise(Number(success.payment_amount)) === order.total_paise &&
+      cfOrder.order_currency === "INR" &&
+      (success.payment_currency ?? "INR") === "INR";
+
+    if (!amountOk) {
+      await markOrder(order.id, { status: "review", failure_reason: "Paid amount does not match the order total." });
+      return { outcome: "review", order: { ...order, status: "review" } };
+    }
+
+    // Conditional update: only the caller that flips the row wins.
+    const { data: flipped } = await supabaseAdmin
+      .from("payment_orders")
+      .update({
+        status: "paid",
+        cashfree_payment_id: String(success.cf_payment_id),
+        payment_method: success.payment_group ?? null,
+        paid_at: success.payment_completion_time || success.payment_time || new Date().toISOString(),
+        failure_reason: null,
+      })
+      .eq("id", order.id)
+      .neq("status", "paid")
+      .select("*")
+      .maybeSingle();
+
+    if (!flipped) return { outcome: "already_paid", order };
+
+    const paidOrder = flipped as PaymentOrderRow;
+    const { fulfilPaidOrder } = await import("./fulfil");
+    await fulfilPaidOrder(paidOrder).catch(async (err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[checkout] fulfilment failed", paidOrder.order_reference, message);
+      await supabaseAdmin.from("payment_orders").update({ fulfilment_error: message.slice(0, 500) }).eq("id", paidOrder.id);
+    });
+    return { outcome: "paid", order: paidOrder };
+  }
+
+  if (cfOrder.order_status === "EXPIRED" || cfOrder.order_status === "TERMINATED") {
+    await markOrder(order.id, { status: "expired", failure_reason: "The payment window closed before payment." });
+    return { outcome: "failed", order: { ...order, status: "expired" } };
+  }
+
+  const latest = latestAttempt(payments);
+  if (latest && ["FAILED", "USER_DROPPED", "CANCELLED", "VOID"].includes(latest.payment_status)) {
+    await markOrder(order.id, { status: "failed", failure_reason: latest.payment_message?.slice(0, 300) ?? latest.payment_status });
+    return { outcome: "failed", order: { ...order, status: "failed" } };
+  }
+  return { outcome: "processing", order };
+}
+
+function latestAttempt(payments: CashfreePayment[]): CashfreePayment | undefined {
+  return [...payments].sort((a, b) => String(b.payment_time ?? "").localeCompare(String(a.payment_time ?? "")))[0];
+}
+
+async function markOrder(id: string, patch: Partial<PaymentOrderRow>): Promise<void> {
+  await supabaseAdmin.from("payment_orders").update(patch).eq("id", id).neq("status", "paid");
+}

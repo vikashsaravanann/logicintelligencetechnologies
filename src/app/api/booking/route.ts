@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import * as React from "react";
 import { z } from "zod";
 import { insertLead } from "@/lib/forms/persist";
-import { sendEmail } from "@/lib/email/send-email";
-import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
-import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
-import ConsultationRegistrationReceivedEmail from "@/emails/consultation-registration-received-email";
+import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
+import { PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
 import {
   formatConsultationDateTime,
-  getConsultationDurationMinutes,
   convertZonedDateTimeToUtcIso,
 } from "@/lib/calendar/consultation-ics";
 
@@ -20,7 +16,7 @@ export const runtime = "nodejs";
 const bookingSchema = z.object({
   name: z.string().min(2, "Name is required").max(100),
   email: z.string().email("Valid email required").max(254),
-  phone: z.string().max(40).optional(),
+  phone: z.string().trim().min(10, "Phone number is required for payment").max(40),
   company: z.string().max(160).optional(),
   consultationType: z.string().min(2).max(100),
   slotTime: z.string().min(5).max(80),
@@ -72,7 +68,7 @@ export async function POST(req: NextRequest) {
 
     const normalizedSlotTime = normalizeSlotTimeToIso(rawSlotTime, timezone);
 
-    // Initial status is 'Pending' awaiting admin review and meeting confirmation
+    // The slot is held as "Awaiting Payment" until the ₹49 consultation fee is paid via Cashfree.
     const stored = await insertLead("bookings", {
       name,
       email,
@@ -82,7 +78,7 @@ export async function POST(req: NextRequest) {
       slot_time: normalizedSlotTime,
       timezone,
       notes: notes || null,
-      status: "Pending",
+      status: "Awaiting Payment",
     });
 
     if (!stored.ok) {
@@ -90,87 +86,39 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: stored.message }, { status: 503 });
     }
 
-    const idemBase = stored.id;
-    const durationMinutes = getConsultationDurationMinutes(consultationType);
-    const durationLabel = `${durationMinutes} Mins`;
+    // Open the ₹49 Cashfree checkout. The amount comes from the catalogue, not the request.
+    let checkout: Awaited<ReturnType<typeof startCheckout>>;
+    try {
+      checkout = await startCheckout({
+        purpose: "consultation",
+        slug: "consultation",
+        customer: { name, email, phone: phone || "", company },
+        requirements: { summary: notes || undefined, timeline: consultationType },
+        bookingId: stored.id,
+        ip: clientIp(req),
+      });
+    } catch (payErr) {
+      const message =
+        payErr instanceof CheckoutError || payErr instanceof PaymentProviderUnavailableError
+          ? payErr.message
+          : "The payment could not be started. Please try again.";
+      console.error("[Booking API] checkout failed:", payErr);
+      return NextResponse.json({ success: false, message }, { status: 503 });
+    }
+
     const slotFormatted = formatConsultationDateTime(normalizedSlotTime, timezone);
-
-    const requirements = [
-      `Type: ${consultationType}`,
-      `Slot: ${slotFormatted} (${normalizedSlotTime})`,
-      `Timezone: ${timezone}`,
-      `Status: Pending Admin Confirmation`,
-      phone ? `Phone: ${phone}` : "",
-      notes ? `Notes: ${notes}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    // 1. Internal notification to Admin and Engineering Lead
-    try {
-      const internal = await sendEmail({
-        to: getLeadNotificationRecipients(),
-        from: "noReply",
-        replyTo: email,
-        subject: `New consultation booking request: ${name} — ${consultationType}`,
-        category: "transactional",
-        eventType: "booking-internal",
-        templateKey: "new-lead-notification-email",
-        idempotencyKey: `booking:${idemBase}:internal`,
-        react: React.createElement(NewLeadNotificationEmail, {
-          fullName: name,
-          companyName: company || "—",
-          email,
-          phone: phone || "—",
-          service: consultationType,
-          requirements,
-          submissionDate: new Date().toISOString(),
-        }),
-      });
-      if (!internal.success) {
-        console.error("[Booking Email] internal failed:", internal.message);
-      }
-    } catch (emailErr) {
-      console.error("[Booking Email] internal exception:", emailErr);
-    }
-
-    // 2. Customer Registration Received Acknowledgement Email
-    try {
-      const customer = await sendEmail({
-        to: email,
-        from: "hello",
-        subject: `Consultation Request Received: ${consultationType} — Logic Intelligence Technologies`,
-        category: "transactional",
-        eventType: "booking-received",
-        templateKey: "consultation-registration-received",
-        idempotencyKey: `consultation-booking:${idemBase}:received`,
-        react: React.createElement(ConsultationRegistrationReceivedEmail, {
-          fullName: name,
-          consultationType,
-          bookingRef: stored.id,
-          slotFormatted,
-          timezone: `${timezone} (${timezone === "Asia/Kolkata" ? "IST · UTC+05:30" : timezone})`,
-          duration: durationLabel,
-          companyName: company || undefined,
-          notes: notes || undefined,
-        }),
-      });
-      if (!customer.success) {
-        console.error("[Booking Email] customer failed:", customer.message);
-      }
-    } catch (emailErr) {
-      console.error("[Booking Email] customer exception:", emailErr);
-    }
 
     return NextResponse.json(
       {
         success: true,
         requestId: stored.id,
         bookingId: stored.id,
-        status: "Pending",
+        status: "Awaiting Payment",
         slotFormatted,
-        notificationStatus: "delivered",
-        message: "Your consultation request has been received! Our engineering team will review your requirements and dispatch your official Google Meet conference invitation shortly.",
+        orderReference: checkout.orderReference,
+        paymentSessionId: checkout.paymentSessionId,
+        cashfreeMode: checkout.mode,
+        message: "Your slot is held. Complete the ₹49 consultation payment to confirm it.",
       },
       { status: 201 }
     );

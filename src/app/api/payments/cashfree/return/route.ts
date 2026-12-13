@@ -1,0 +1,35 @@
+import { NextRequest, NextResponse } from "next/server";
+import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
+import { getOrderByReference, settleCashfreePayment } from "@/lib/payments/checkout";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+function back(request: NextRequest, reference: string | null, status: string) {
+  const path = reference ? `/pay/${reference}?status=${status}` : "/pricing";
+  return NextResponse.redirect(new URL(path, request.url), { status: 303, headers: { "Cache-Control": "no-store" } });
+}
+
+/**
+ * Cashfree sends the customer's browser here after the attempt. Nothing in the
+ * request is trusted: settlement re-reads the order from Cashfree. The webhook
+ * is the safety net if the customer never comes back.
+ */
+export async function GET(request: NextRequest) {
+  const reference = request.nextUrl.searchParams.get("ref");
+  const order = reference ? await getOrderByReference(reference) : null;
+  if (!order) return back(request, null, "unverified");
+
+  if (!(await rateLimit(`cf-return:${clientIp(request)}`, 30, 5 * 60_000))) {
+    return back(request, order.order_reference, "processing");
+  }
+
+  try {
+    const { outcome } = await settleCashfreePayment(order);
+    const status = outcome === "already_paid" ? "paid" : outcome;
+    return back(request, order.order_reference, status);
+  } catch (err) {
+    console.error("[cashfree-return] settle failed:", order.order_reference, err);
+    return back(request, order.order_reference, "processing");
+  }
+}

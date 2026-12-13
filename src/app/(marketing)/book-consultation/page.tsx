@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -24,6 +23,7 @@ import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { trackEvent } from "@/lib/analytics";
 import { convertZonedDateTimeToUtcIso } from "@/lib/calendar/consultation-ics";
+import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 
 const CONSULTATION_TYPES = [
   {
@@ -65,7 +65,6 @@ const AVAILABLE_SLOTS = [
 ];
 
 export default function BookConsultationPage() {
-  const router = useRouter();
   const [selectedType, setSelectedType] = useState(CONSULTATION_TYPES[0]);
   const [selectedTimezone, setSelectedTimezone] = useState(TIMEZONES[0].value);
   const [selectedDate, setSelectedDate] = useState(() => {
@@ -82,6 +81,13 @@ export default function BookConsultationPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Prefill the topic from service and pricing pages (?topic=...), and warm up the payment SDK.
+  useEffect(() => {
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    if (topic) setNotes((prev) => prev || `Interested in: ${topic.slice(0, 120)}\n`);
+    void preloadCashfree();
+  }, []);
+
   function parseSlotToTime(slot: string): string {
     const match = slot.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
     if (!match) return "10:00:00";
@@ -97,7 +103,7 @@ export default function BookConsultationPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email) return;
+    if (!name || !email || !phone) return;
 
     setLoading(true);
     setError(null);
@@ -112,7 +118,7 @@ export default function BookConsultationPage() {
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim() || undefined,
+          phone: phone.trim(),
           company: company.trim() || undefined,
           consultationType: selectedType.title,
           slotTime: slotDateTime,
@@ -122,7 +128,7 @@ export default function BookConsultationPage() {
       });
 
       const data = await res.json();
-      if (!res.ok) {
+      if (!res.ok || !data.paymentSessionId) {
         throw new Error(data.message || data.error || "Failed to schedule booking.");
       }
 
@@ -131,21 +137,12 @@ export default function BookConsultationPage() {
         timezone: selectedTimezone,
       });
 
-      const bookingRef = data.requestId || data.bookingId || "";
-      const queryParams = new URLSearchParams({
-        name,
-        type: selectedType.title,
-        date: selectedDate,
-        slot: selectedSlot,
-        tz: selectedTimezone,
-        ref: bookingRef,
-        status: data.status || "received",
-      });
-
-      router.push(`/booking/success?${queryParams.toString()}`);
+      // Hand over to Cashfree for the ₹49 consultation fee. On return the
+      // server verifies the payment and shows /pay/<reference>.
+      const sdkError = await openCashfreeCheckout(data.paymentSessionId, data.cashfreeMode);
+      if (sdkError) throw new Error(sdkError);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally {
       setLoading(false);
     }
   };
@@ -180,10 +177,10 @@ export default function BookConsultationPage() {
             Engineering Consultation Schedule
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
-            Schedule a Technical Briefing
+            Book a Consultation — ₹49
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
-            Direct 1-on-1 architecture review with our Principal Engineers. Scrutinize latency requirements, data compliance, and full-stack feasibility before committing capital.
+            Talk to a LIT technical lead about what you need. Pick a slot, pay ₹49 (GST included) online, and after the call we send you a written quotation with a secure payment link.
           </p>
         </div>
 
@@ -358,9 +355,11 @@ export default function BookConsultationPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className={labelClass}>Phone / WhatsApp Number (Optional)</label>
+                  <label className={labelClass}>Phone / WhatsApp Number *</label>
                   <input
                     type="tel"
+                    required
+                    minLength={10}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
@@ -394,7 +393,7 @@ export default function BookConsultationPage() {
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--lit-border-light,#DFE7EF)]">
                 <p className="text-xs text-slate-500 flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#1FA9A2] shrink-0" />
-                  <span>Calendar invite with Google Meet / Teams link dispatched automatically.</span>
+                  <span>₹49 (incl. GST) paid securely via Cashfree. Invoice and receipt are emailed instantly; the Google Meet invite follows once we confirm your slot.</span>
                 </p>
 
                 <button
@@ -405,11 +404,11 @@ export default function BookConsultationPage() {
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      <span>Reserving Slot…</span>
+                      <span>Opening secure payment…</span>
                     </>
                   ) : (
                     <>
-                      <span>Confirm Consultation</span>
+                      <span>Pay ₹49 &amp; Book</span>
                       <ArrowRight className="w-4 h-4 ml-1.5" />
                     </>
                   )}
