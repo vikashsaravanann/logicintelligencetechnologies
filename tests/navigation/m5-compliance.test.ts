@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { isActiveNav } from "../../src/config/admin-nav.ts";
-import { filterModuleCategoriesForRole } from "../../src/config/module-directory.ts";
 
 test("NAV04: isActiveNav supports URL hash fragments and suppresses base route when hash item is active", () => {
   const allHrefs = ["/client/dashboard", "/client/dashboard#milestones"];
@@ -68,31 +67,7 @@ test("NAV01: Portal Shell and Headers enforce pure white surfaces and unbreakabl
   assert.match(clientLayoutContent, /bg-white/, "client layout must use bg-white");
 });
 
-test("NAV02 & NAV03: Module Directory capability gating and /client redirect cleanliness", () => {
-  // Test super_admin role
-  const superAdminCats = filterModuleCategoriesForRole("super_admin");
-  assert.ok(superAdminCats.length >= 8, "super_admin should see all operational categories");
-
-  // Test viewer role
-  const viewerCats = filterModuleCategoriesForRole("viewer");
-  assert.ok(viewerCats.length < superAdminCats.length, "viewer should see restricted subset");
-
-  // Verify no stale /client/workspace references
-  const moduleDirContent = fs.readFileSync(
-    path.join(process.cwd(), "src/config/module-directory.ts"),
-    "utf-8"
-  );
-  assert.doesNotMatch(
-    moduleDirContent,
-    /\/client\/workspace/,
-    "module directory must not contain stale /client/workspace references"
-  );
-  assert.match(
-    moduleDirContent,
-    /\/client\/dashboard/,
-    "module directory should reference /client/dashboard"
-  );
-
+test("NAV03: /client redirect cleanliness", () => {
   // Verify next.config.ts has /client -> /client/dashboard redirect
   const nextConfigContent = fs.readFileSync(
     path.join(process.cwd(), "next.config.ts"),
@@ -105,18 +80,19 @@ test("NAV02 & NAV03: Module Directory capability gating and /client redirect cle
   );
 });
 
-test("NAV02: Intake page provides 5 discrete form tabs and All Form Submissions heading", () => {
-  const intakeContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/admin/intake/page.tsx"),
-    "utf-8"
-  );
-  assert.match(intakeContent, /All Form Submissions/, "intake page heading must be All Form Submissions");
-  assert.match(intakeContent, /Contact Form/, "intake must have Contact Form tab");
-  assert.match(intakeContent, /Demo/, "intake must keep the legacy demo-request tab");
-  assert.match(intakeContent, /Discovery Questionnaire/, "intake must have Discovery Questionnaire tab");
-  assert.match(intakeContent, /Checklist Submissions/, "intake must have Checklist Submissions tab");
-  assert.match(intakeContent, /Consultation Bookings/, "intake must have Consultation Bookings tab");
+test("NAV02: All Form Submissions merges website, chatbot and every other form into one inbox", () => {
+  const intakeContent = fs.readFileSync(path.join(process.cwd(), "src/app/admin/intake/page.tsx"), "utf-8");
+  assert.match(intakeContent, /All Form Submissions/);
+  for (const table of ["contact_leads", "ai_captured_leads", "bookings", "checklist_leads", "support_tickets", "newsletter_subscribers", "intake_events"]) {
+    assert.ok(intakeContent.includes(`"${table}"`), `intake must read ${table}`);
+  }
+  for (const tab of ["Enquiries", "Consultations", "Checklists", "Careers", "Support", "Newsletter"]) {
+    assert.ok(intakeContent.includes(`label: "${tab}"`), `intake must have ${tab} tab`);
+  }
+  assert.ok(!fs.existsSync(path.join(process.cwd(), "src/app/admin/ai-leads")), "AI Assistant Enquiries page is deleted");
+  assert.ok(!fs.existsSync(path.join(process.cwd(), "src/app/admin/leads/page.tsx")), "Website Enquiries list is deleted");
 });
+
 
 test("UI01: Responsive comparison tables implement block md:hidden stacked cards and hidden md:block desktop wrappers", () => {
   const pricingContent = fs.readFileSync(

@@ -319,14 +319,14 @@ describe('Milestone 1 (AUTH01 - AUTH16) Auth & Database Hardening Behavioral Tes
   // AUTH13: Command Center Financial Metrics Scoping
   // ---------------------------------------------------------------------------
   describe('AUTH13: Command Center Financial Scoping for Non-Superadmin Staff', () => {
-    test('Command Center restricts commercial revenue metrics and scopes engagements for staff', () => {
-      const pagePath = path.join(process.cwd(), 'src/app/admin/command-center/page.tsx');
-      const content = fs.readFileSync(pagePath, 'utf8');
-
-      assert.ok(content.includes('const isSuperAdmin = session.role === "super_admin"'));
-      assert.ok(content.includes('isSuperAdmin ? supabaseAdmin.from("invoices").select("amount, status") : Promise.resolve('));
-      assert.ok(content.includes('value: !isSuperAdmin ? "Restricted" :'));
-      assert.ok(content.includes('staff_client_assignments'));
+    test('Dashboard (Command Center) is reachable only by super admins', () => {
+      const layout = fs.readFileSync(path.join(process.cwd(), 'src/app/admin/layout.tsx'), 'utf8');
+      const mw = fs.readFileSync(path.join(process.cwd(), 'src/middleware.ts'), 'utf8');
+      const page = fs.readFileSync(path.join(process.cwd(), 'src/app/admin/command-center/page.tsx'), 'utf8');
+      assert.ok(layout.includes('requireSuperAdminPage('));
+      assert.ok(mw.includes('profile?.role !== "super_admin"'));
+      assert.ok(page.includes('requireCapabilityPage("dashboard.view"'));
+      assert.ok(!page.includes('const isSuperAdmin = true'));
     });
   });
 

@@ -35,10 +35,9 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: "Inquiries & Forms",
     items: [
-      { label: "All Form Submissions", href: "/admin/intake", capability: "leads.read", match: startsWith("/admin/intake") },
+      { label: "All Form Submissions", href: "/admin/intake", capability: "leads.read",
+        match: (p) => startsWith("/admin/intake")(p) || startsWith("/admin/leads")(p) },
       { label: "Careers Applications", href: "/admin/careers", capability: "leads.read", match: startsWith("/admin/careers") },
-      { label: "Website Enquiries", href: "/admin/leads", capability: "leads.read", match: startsWith("/admin/leads") },
-      { label: "AI Assistant Enquiries", href: "/admin/ai-leads", capability: "leads.read", match: startsWith("/admin/ai-leads") },
       { label: "Bookings", href: "/admin/bookings", capability: "bookings.read", match: startsWith("/admin/bookings") },
     ],
   },

@@ -653,6 +653,8 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/resources/[slug]",
   "/admin/subscriptions",
   "/admin/forbidden",
+  "/admin/leads",
+  "/admin/ai-leads",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
       { source: '/free-demo', destination: '/book-consultation', permanent: true },
       { source: '/solutions', destination: '/services', permanent: true },
       { source: '/solutions/:path*', destination: '/services/:path*', permanent: true },
+      { source: '/admin/leads', destination: '/admin/intake?tab=enquiry', permanent: true },
+      { source: '/admin/ai-leads', destination: '/admin/intake?tab=enquiry', permanent: true },
       { source: '/resources', destination: '/services', permanent: true },
       { source: '/resources/:path*', destination: '/services', permanent: true },
       { source: '/voice-shield', destination: '/products/logic-voice', permanent: true },
