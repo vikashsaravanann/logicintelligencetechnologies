@@ -7,7 +7,7 @@ import AgreementHashVerifier from "./verify-client";
 export const metadata: Metadata = {
   title: "Digital Agreement Verification | Logic Intelligence Technologies",
   description:
-    "Verify the canonical SHA-256 cryptographic digest of any digitally executed Logic Intelligence Technologies agreement under Section 10A IT Act 2000.",
+    "Check that an agreement, quotation, invoice or receipt was genuinely issued by Logic Intelligence Technologies.",
   alternates: { canonical: "/verify" },
 };
 
@@ -20,13 +20,13 @@ export default function VerifyAgreementPage() {
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-4 pb-6 border-b border-[#DFE7EF]">
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            Cryptographic Contract Integrity
+            Document Verification
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-[#121826] tracking-tight leading-[1.08]">
-            Digital Agreement Verification Portal
+            Verify a LIT Document
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
-            Every Statement of Work (LIT/01), Commercial Proposal (LIT/02), Onboarding Charter (LIT/03), Technical Specification (LIT/04), Delivery Acceptance (LIT/05), Change Request (LIT/06), and Maintenance SLA (LIT/07) executed digitally on Logic Intelligence Technologies produces an immutable 256-bit canonical SHA-256 audit seal.
+            Every agreement, quotation, invoice and receipt we issue carries a unique 64-character SHA-256 code. Paste it below to confirm the document is genuine and unchanged.
           </p>
         </div>
 
@@ -36,28 +36,28 @@ export default function VerifyAgreementPage() {
           <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#121826]">
               <FileCheck2 className="w-4 h-4 text-[#1565C0]" />
-              <span>1. Canonical Payload</span>
+              <span>1. A unique code</span>
             </div>
             <p className="text-xs text-[#52677C] leading-relaxed">
-              Reference code, agreement type, effective date, recipient email, and all clauses are serialized deterministically before hashing.
+              When a document is signed or issued, its full contents are turned into one 64-character code.
             </p>
           </div>
           <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#121826]">
               <Lock className="w-4 h-4 text-[#1565C0]" />
-              <span>2. Tamper Evidence</span>
+              <span>2. Changes show up</span>
             </div>
             <p className="text-xs text-[#52677C] leading-relaxed">
-              Changing even one character in any clause or schedule immediately invalidates the 64-character SHA-256 digest.
+              Editing even one character of the document gives a completely different code.
             </p>
           </div>
           <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-bold text-[#121826]">
               <ShieldCheck className="w-4 h-4 text-[#1565C0]" />
-              <span>3. Legal Validity</span>
+              <span>3. Checked against our records</span>
             </div>
             <p className="text-xs text-[#52677C] leading-relaxed">
-              Executed certificates capture signatory name, role, organization, verified email, and UTC timestamp under Section 10A IT Act 2000, ESIGN, and eIDAS.
+              Only codes we actually issued verify. Signed agreements record the signatory, organisation and UTC time of signing.
             </p>
           </div>
         </div>

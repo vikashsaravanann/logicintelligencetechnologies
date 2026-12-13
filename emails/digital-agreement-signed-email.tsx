@@ -142,6 +142,12 @@ export default function DigitalAgreementSignedEmail({
 
         <EmailMuted>
           You can revisit or print the executed agreement copy anytime from this link.
+          {/^[0-9a-f]{64}$/.test(sha256Hash) ? (
+            <>
+              {" "}Anyone can confirm this agreement is genuine at{" "}
+              <a href={`${EMAIL.siteUrl}/verify?hash=${sha256Hash}`}>{`${EMAIL.siteUrl.replace(/^https?:\/\//, "")}/verify`}</a>.
+            </>
+          ) : null}
         </EmailMuted>
       </EmailContent>
       <EmailFooter />
