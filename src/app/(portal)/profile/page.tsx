@@ -1,22 +1,17 @@
 import { cookies } from "next/headers";
 import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
 import { redirect } from "next/navigation";
-import Image from "next/image";
 import BackButton from "@/components/navigation/back-button";
 import { env } from "@/config/env";
 import { getUserPortalData } from "./actions/portal";
 import { PortalTabs } from "./components/portal-tabs";
 import { Building2, Mail, Phone } from "lucide-react";
 import { COMPANY } from "@/config/company";
+import { AvatarUploader } from "./components/avatar-uploader";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProfilePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ notice?: string }>;
-}) {
-  const { notice } = await searchParams;
+export default async function ProfilePage() {
   const cookieStore = await cookies();
   const supabase = createServerComponentClient(
     { cookies: () => cookieStore as any },
@@ -44,7 +39,6 @@ export default async function ProfilePage({
     projects: [],
     invoices: [],
     supportTickets: [],
-    clientFiles: [],
     onboarding: [],
     user: session.user,
   };
@@ -66,7 +60,7 @@ export default async function ProfilePage({
     { k: "Projects", v: String(portalData.projects.length) },
     { k: "Invoices", v: String(portalData.invoices.length) },
     { k: "Tickets", v: String(portalData.supportTickets.length) },
-    { k: "Files", v: String(portalData.clientFiles.length) },
+    { k: "Onboarding", v: String(portalData.onboarding.length) },
   ];
 
   return (
@@ -89,38 +83,15 @@ export default async function ProfilePage({
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {notice === "admin-required" && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900 shadow-xs"
-          >
-            <p className="font-semibold text-amber-950">This account cannot open the admin dashboard.</p>
-            <p className="mt-1 text-amber-900/90 leading-relaxed">
-              {session.user.email} is signed in, but its role is{" "}
-              <strong className="text-amber-950 font-bold">{profile?.role || "not set"}</strong>. The admin dashboard needs the role{" "}
-              <strong className="text-amber-950 font-bold">admin</strong> or <strong className="text-amber-950 font-bold">super_admin</strong>, which only a database
-              administrator can assign in Supabase.
-            </p>
-          </div>
-        )}
 
         <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 mb-6 shadow-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-7">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[var(--lit-border-light,#DFE7EF)] bg-white shrink-0 mx-auto sm:mx-0 relative shadow-xs">
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt={fullName || "Profile"}
-                  width={112}
-                  height={112}
-                  className="w-full h-full object-cover object-center"
-                />
-              ) : (
-                <span className="w-full h-full flex items-center justify-center text-3xl font-bold text-white bg-gradient-to-br from-[var(--lit-navy,#0B2545)] to-[var(--lit-blue,#1565C0)]">
-                  {initial}
-                </span>
-              )}
-            </div>
+            <AvatarUploader
+              customUrl={(profile?.avatar_url as string | null | undefined) ?? null}
+              providerUrl={avatarUrl ?? null}
+              initial={initial}
+              name={fullName}
+            />
 
             <div className="flex-1 text-center sm:text-left min-w-0">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--lit-light-blue,#E7F3FF)] text-[var(--lit-blue,#1565C0)] text-[11px] font-bold uppercase tracking-wider mb-2">

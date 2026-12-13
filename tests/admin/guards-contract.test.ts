@@ -42,12 +42,13 @@ test("admin server actions require a capability and record an audit entry", () =
   }
 });
 
-test("middleware gates company-only paths by staff role, not email suffix", () => {
+test("middleware gates the Super Admin area by profile role, not email suffix, and 404s everyone else", () => {
   const mw = read("src/middleware.ts");
-  assert.ok(mw.includes("isStaffRole("), "middleware must use isStaffRole");
+  assert.ok(mw.includes('profile?.role !== "super_admin"'), "middleware must check the super_admin role");
+  assert.ok(mw.includes("status: 404"), "non-super-admins must get a 404");
   assert.ok(!mw.includes('endsWith("@logic'), "middleware must not use an email-suffix check");
 });
 
-test("admin layout requires a staff session", () => {
-  assert.ok(read("src/app/admin/layout.tsx").includes("requireStaffPage("));
+test("admin layout requires a super admin session", () => {
+  assert.ok(read("src/app/admin/layout.tsx").includes("requireSuperAdminPage("));
 });

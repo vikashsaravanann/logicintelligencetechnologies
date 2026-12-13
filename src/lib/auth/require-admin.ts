@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   createRouteHandlerClient,
   createServerComponentClient,
@@ -29,7 +29,7 @@ async function resolveAdmin(supabase: SupabaseClient): Promise<AdminApiAuth> {
   }
   if (!user) return { ok: false, status: 401, message: "Unauthorized" };
   if (user.is_anonymous || !user.email_confirmed_at) {
-    return { ok: false, status: 403, message: "Forbidden: Admin access required" };
+    return { ok: false, status: 404, message: "Not found" };
   }
   // HARDENED: Removed hardcoded email allowlist bypass.
   // Privilege strictly derives from protected database profiles.role.
@@ -38,8 +38,9 @@ async function resolveAdmin(supabase: SupabaseClient): Promise<AdminApiAuth> {
     .select("role")
     .eq("id", user.id)
     .maybeSingle();
-  if (error || !profile || !["admin", "super_admin"].includes(profile.role)) {
-    return { ok: false, status: 403, message: "Forbidden: Admin access required" };
+  // The Super Admin area is for super_admin only; everyone else sees a 404.
+  if (error || !profile || profile.role !== "super_admin") {
+    return { ok: false, status: 404, message: "Not found" };
   }
   return { ok: true, userId: user.id, email: user.email ?? null, role: profile.role };
 }
@@ -82,16 +83,14 @@ export async function requireAdminAction(): Promise<Extract<AdminApiAuth, { ok: 
   return auth;
 }
 
-/** Server component layouts: redirects instead of rendering admin UI. */
-export async function requireAdminPage(currentPath: string): Promise<Extract<AdminApiAuth, { ok: true }>> {
+/** Server component layouts: anyone who is not a super admin gets a 404. */
+export async function requireAdminPage(_currentPath: string): Promise<Extract<AdminApiAuth, { ok: true }>> {
   const cookieStore = await cookies();
   const supabase = createServerComponentClient(
     { cookies: () => cookieStore as any },
     { supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL, supabaseKey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
   );
   const auth = await resolveAdmin(supabase);
-  if (!auth.ok) {
-    redirect(auth.status === 401 ? `/login?next=${encodeURIComponent(currentPath)}` : "/profile?notice=admin-required");
-  }
+  if (!auth.ok) notFound();
   return auth;
 }

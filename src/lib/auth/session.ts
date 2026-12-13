@@ -98,10 +98,17 @@ export async function requireStaffPage(currentPath: string): Promise<StaffSessio
     const { data } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }) as never);
     if (data?.user && !data.user.is_anonymous) {
       // Signed in but not staff (unconfirmed handled upstream): show why.
-      redirect("/profile?notice=admin-required");
+      redirect("/profile");
     }
     redirect(`/login?next=${encodeURIComponent(currentPath)}`);
   }
+  return session;
+}
+
+/** Super Admin area layout guard: only an active super_admin renders; others get a 404. */
+export async function requireSuperAdminPage(): Promise<StaffSession> {
+  const session = await getStaffSession();
+  if (!session || session.role !== "super_admin") notFound();
   return session;
 }
 
