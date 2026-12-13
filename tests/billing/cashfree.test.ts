@@ -1,0 +1,114 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+require.cache[require.resolve("server-only")] = {
+  id: require.resolve("server-only"),
+  filename: require.resolve("server-only"),
+  loaded: true,
+  exports: {},
+} as unknown as NodeJS.Module;
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import fs from "node:fs";
+const { verifyWebhookSignature, rupeesToPaise, paiseToRupees } = require("../../src/lib/payments/cashfree.ts");
+import {
+  CONSULTATION_FEE_PAISE,
+  SERVICE_COUNT,
+  SERVICE_STARTER_PLANS,
+  resolveCatalogItem,
+  withGst,
+} from "../../src/config/catalog.ts";
+
+const SECRET = "cfsk_test_dummy_secret_for_unit_tests";
+
+function sign(timestamp: string, body: string, secret = SECRET) {
+  return crypto.createHmac("sha256", secret).update(timestamp + body).digest("base64");
+}
+
+test("CF01 webhook signature: a correct HMAC is accepted", () => {
+  process.env.CASHFREE_SECRET_KEY = SECRET;
+  const body = JSON.stringify({ type: "PAYMENT_SUCCESS_WEBHOOK", data: { order: { order_id: "LIT-ORD-1" } } });
+  const ts = "1765700000";
+  assert.equal(verifyWebhookSignature(body, ts, sign(ts, body)), true);
+});
+
+test("CF02 webhook signature: altered body, wrong secret, wrong timestamp or empty values are rejected", () => {
+  process.env.CASHFREE_SECRET_KEY = SECRET;
+  const body = '{"amount":4900}';
+  const ts = "1765700000";
+  const good = sign(ts, body);
+  assert.equal(verifyWebhookSignature('{"amount":1}', ts, good), false, "altered body");
+  assert.equal(verifyWebhookSignature(body, "1765700001", good), false, "different timestamp");
+  assert.equal(verifyWebhookSignature(body, ts, sign(ts, body, "other-secret")), false, "wrong secret");
+  assert.equal(verifyWebhookSignature(body, ts, ""), false, "empty signature");
+  assert.equal(verifyWebhookSignature(body, "", good), false, "empty timestamp");
+});
+
+test("CF03 webhook signature: no secret configured means nothing verifies", () => {
+  const saved = process.env.CASHFREE_SECRET_KEY;
+  delete process.env.CASHFREE_SECRET_KEY;
+  try {
+    assert.equal(verifyWebhookSignature("{}", "1", sign("1", "{}")), false);
+  } finally {
+    process.env.CASHFREE_SECRET_KEY = saved;
+  }
+});
+
+test("CF04 rupee/paise conversion is exact for common amounts", () => {
+  assert.equal(rupeesToPaise(49), 4900);
+  assert.equal(rupeesToPaise(1178.82), 117882);
+  assert.equal(rupeesToPaise(0.1 + 0.2), 30);
+  assert.equal(paiseToRupees(117882), 1178.82);
+});
+
+test("CF05 server-side pricing: the ₹49 consultation is GST-inclusive and totals exactly ₹49", () => {
+  const item = resolveCatalogItem("consultation", "anything");
+  assert.ok(item);
+  assert.equal(item.totalPaise, CONSULTATION_FEE_PAISE);
+  assert.equal(item.totalPaise, 4900);
+  assert.equal(item.basePaise + item.gstPaise, 4900);
+});
+
+test("CF06 server-side pricing: all 20 services price at starting price + 18% GST", () => {
+  assert.equal(SERVICE_COUNT, 20);
+  for (const svc of SERVICE_STARTER_PLANS) {
+    const item = resolveCatalogItem("service_starter", svc.slug);
+    assert.ok(item, svc.slug);
+    assert.deepEqual(
+      { basePaise: item.basePaise, gstPaise: item.gstPaise, totalPaise: item.totalPaise },
+      withGst(svc.startingPricePaise),
+      svc.slug
+    );
+    assert.ok(item.totalPaise > 0, `${svc.slug} must not be free`);
+  }
+});
+
+test("CF07 server-side pricing: unknown items and maintenance without a tier are refused", () => {
+  assert.equal(resolveCatalogItem("service_starter", "not-a-real-service"), null);
+  assert.equal(resolveCatalogItem("maintenance", SERVICE_STARTER_PLANS[0].slug), null);
+});
+
+test("CF08 checkout API never reads an amount from the request body", () => {
+  const route = fs.readFileSync("src/app/api/checkout/create/route.ts", "utf8");
+  const from = route.indexOf("const bodySchema");
+  const schemaBlock = route.slice(from, route.indexOf("\n});", from));
+  assert.ok(!/amount|price|paise|total/i.test(schemaBlock), "request schema must not accept a price");
+  const start = fs.readFileSync("src/lib/payments/start-checkout.ts", "utf8");
+  assert.ok(start.includes("resolveCatalogItem("), "price must come from the server catalogue");
+});
+
+test("CF09 settlement re-checks Cashfree and requires PAID, INR and the exact amount", () => {
+  const src = fs.readFileSync("src/lib/payments/checkout.ts", "utf8");
+  assert.ok(src.includes("fetchCashfreeOrder(") && src.includes("fetchCashfreePayments("));
+  assert.ok(src.includes('order_status === "PAID"'));
+  assert.ok(src.includes("=== order.total_paise"));
+  assert.ok(src.includes('order_currency === "INR"'));
+  // Idempotent: only the first caller flips the row to paid and runs fulfilment.
+  assert.ok(src.includes('.neq("status", "paid")'));
+});
+
+test("CF10 webhook route verifies the signature on the raw body before acting", () => {
+  const src = fs.readFileSync("src/app/api/webhooks/cashfree/route.ts", "utf8");
+  assert.ok(src.includes("verifyWebhookSignature("));
+  assert.match(src, /await \w+\.text\(\)/, "must verify the raw body, not re-serialised JSON");
+});

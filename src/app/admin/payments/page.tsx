@@ -57,7 +57,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
     supabaseAdmin
       .from("engagement_payment_requests")
       .select("id, milestone_title, total_payable_paise, status, secure_token, expires_at, created_at, engagement_id")
-      .not("status", "in", "(paid,verified,cancelled,void)")
+      .not("status", "in", "(approved,rejected,cancelled)")
       .order("created_at", { ascending: false })
       .limit(50),
   ]);
