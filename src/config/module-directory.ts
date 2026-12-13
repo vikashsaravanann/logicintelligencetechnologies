@@ -84,7 +84,7 @@ export const MODULE_CATEGORIES: ModuleCategory[] = [
       { href: "/admin/quotations/coupons", label: "Discount Coupons", badge: "Promotions", desc: "Commercial partner discount codes & percentage offsets", capability: "coupon.manage" },
       { href: "/admin/proposals", label: "Proposals & SOWs", badge: "Contracts", desc: "Master commercial terms & binding SOW agreements", capability: "proposals.read" },
       { href: "/admin/proposals/new", label: "Draft Proposal", badge: "+ Action", desc: "50/50 milestone structure proposal generator", capability: "proposals.write" },
-      { href: "/admin/subscriptions", label: "Maintenance Subscriptions", badge: "Billing", desc: "Recurring plans, SLA entitlements & renewal orders", capability: "payment.verify" },
+      { href: "/admin/orders", label: "Online Orders", badge: "Billing", desc: "Cashfree orders: consultations, plans, maintenance and milestones", capability: "payment.verify" },
     ],
   },
   {

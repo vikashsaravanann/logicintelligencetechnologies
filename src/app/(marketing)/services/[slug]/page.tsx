@@ -18,6 +18,8 @@ import ServiceHeroConsole from "@/components/services/service-hero-console";
 import ProcessTimeline from "@/components/ui/process-timeline";
 import FAQAccordion from "@/components/ui/faq-accordion";
 import CTASection from "@/components/ui/cta-section";
+import PurchaseActions from "@/components/checkout/purchase-actions";
+import { NO_UPPER_PRICE_NOTE, formatPaise, getServicePlan, withGst } from "@/config/catalog";
 
 // Alias resolution map to handle canonical routes from audit
 const SLUG_ALIASES: Record<string, string> = {
@@ -71,6 +73,7 @@ export default async function ServiceDetailPage({ params }: Props) {
   if (!service) {
     notFound();
   }
+  const plan = getServicePlan(service.slug);
 
   const serviceVisualSrc = getServiceVisual(canonicalSlug);
   const serviceFaqs =
@@ -133,19 +136,19 @@ export default async function ServiceDetailPage({ params }: Props) {
             {service.description}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/book-consultation"
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="#starting-plan"
               className="px-6 sm:px-8 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#133966] transition-all flex items-center gap-2 group shadow-xs"
             >
-              <span>Book Consultation</span>
+              <span>{plan ? `Starting from ${formatPaise(plan.startingPricePaise)}${plan.unit === "month" ? "/mo" : ""}` : "See pricing"}</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2] transition-transform group-hover:translate-x-1" />
-            </Link>
+            </a>
             <Link
-              href="/book-consultation"
+              href={`/book-consultation?topic=${encodeURIComponent(service.title)}`}
               className="px-6 sm:px-7 py-3.5 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-sm hover:bg-[#F7F9FC] transition-all shadow-2xs"
             >
-              Book Consultation
+              Book Consultation — ₹49
             </Link>
           </div>
         </div>
@@ -225,29 +228,47 @@ export default async function ServiceDetailPage({ params }: Props) {
 
         {/* Pricing Tiers & Why Us */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-16">
-          {service.pricing && service.pricing.length > 0 && (
-            <div className="lg:col-span-6 rounded-2xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs">
-              <h3 className="text-lg sm:text-xl font-bold font-display text-[var(--lit-navy,#0B2545)] mb-6 uppercase tracking-wider flex items-center gap-2">
+          {plan ? (
+            <div id="starting-plan" className="scroll-mt-32 lg:col-span-6 rounded-2xl border border-[#1FA9A2] ring-2 ring-[#1FA9A2]/15 bg-white p-6 sm:p-8 shadow-sm lit-liquid-glass">
+              <h3 className="text-lg sm:text-xl font-bold font-display text-[var(--lit-navy,#0B2545)] mb-1 uppercase tracking-wider flex items-center gap-2">
                 <Zap className="w-5 h-5 text-[#1565C0]" />
-                <span>Published Investment Tiers</span>
+                <span>Starting Plan</span>
               </h3>
-              <div className="space-y-3">
-                {service.pricing.map((p, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-4 rounded-xl bg-[#F7F9FC] border border-[#DFE7EF]"
-                  >
-                    <span className="font-semibold text-sm text-[var(--lit-navy,#0B2545)]">
-                      {p.tier}
-                    </span>
-                    <span className="text-[var(--lit-blue,#1565C0)] font-mono font-bold text-sm">
-                      {p.price}
-                    </span>
-                  </div>
+              <p className="text-xs text-[var(--lit-text-muted,#52677C)] mb-5">{NO_UPPER_PRICE_NOTE}</p>
+              <p className="flex items-baseline gap-1.5 mb-5">
+                <span className="text-xs uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">from</span>
+                <span className="text-4xl font-bold font-display text-[var(--lit-navy,#0B2545)]">{formatPaise(plan.startingPricePaise)}</span>
+                {plan.unit === "month" ? <span className="text-sm text-[var(--lit-text-muted,#52677C)]">/mo</span> : null}
+                <span className="text-xs text-[var(--lit-text-muted,#52677C)]">+ 18% GST</span>
+              </p>
+              <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1565C0] mb-3">Included at this price</p>
+              <ul className="space-y-2 mb-6">
+                {plan.baselineScope.map((b) => (
+                  <li key={b} className="flex items-start gap-2 text-sm text-[var(--lit-ink,#121826)]">
+                    <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" />
+                    <span>{b}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
+              <PurchaseActions
+                payLabel={`Pay starting plan — ${formatPaise(withGst(plan.startingPricePaise).totalPaise)}`}
+                consultTopic={service.title}
+                item={{
+                  purpose: "service_starter",
+                  slug: plan.slug,
+                  title: `${plan.name} — Starting Plan`,
+                  subtitle: plan.baselineScope.join(" · "),
+                  ...withGst(plan.startingPricePaise),
+                }}
+              />
+              <p className="mt-4 text-xs text-[var(--lit-text-muted,#52677C)]">
+                Need it maintained after launch?{" "}
+                <Link href={`/maintenance/plans#${plan.slug}`} className="text-[#1565C0] font-semibold hover:underline">
+                  Care plans from {formatPaise(plan.maintenance.essential)}/mo
+                </Link>
+              </p>
             </div>
-          )}
+          ) : null}
 
           {service.whyUs && service.whyUs.length > 0 && (
             <div className="lg:col-span-6 rounded-2xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs">
@@ -285,9 +306,9 @@ export default async function ServiceDetailPage({ params }: Props) {
         {/* Bottom Conversion CTA */}
         <CTASection
           title="Ready to Build Your System?"
-          subtitle="Connect directly with our engineering team in Coimbatore for an architectural roadmap and working prototype."
-          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
-          secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+          subtitle="Pay the starting plan online if it fits, or book a ₹49 consultation and we will send an itemised quotation."
+          primaryCta={{ label: "View All Pricing", href: "/pricing#services" }}
+          secondaryCta={{ label: "Book Consultation — ₹49", href: `/book-consultation?topic=${encodeURIComponent(service.title)}` }}
         />
       </div>
     </div>

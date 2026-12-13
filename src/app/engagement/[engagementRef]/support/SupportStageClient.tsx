@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import StageDocumentCard from '../components/StageDocumentCard';
-import MaintenancePlansSection from '@/components/maintenance/MaintenancePlansSection';
+import { MAINTENANCE_TIERS } from '@/config/catalog';
 import CorrectionRequestModal from '@/components/maintenance/CorrectionRequestModal';
 
 interface SupportStageClientProps {
@@ -716,52 +716,28 @@ export default function SupportStageClient({
           <div className="p-3 bg-emerald-50/60 rounded-xl border-2 border-emerald-500">
             <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Default Project Inclusions</div>
             <div className="font-bold text-slate-900 text-sm mt-0.5">Standard 90-Day Production Warranty</div>
-            <div className="font-mono font-bold text-base text-emerald-800 mt-1">₹0 / Included in Contract</div>
+            <div className="font-mono font-bold text-base text-emerald-800 mt-1">Included in your project contract</div>
             <p className="text-[11px] text-slate-600 mt-1">Comprehensive defect remediation for all delivered components under approved SOW scope.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Option 1 · Evaluation</div>
-              <div className="font-bold text-slate-900 text-xs mt-0.5">FREE TRIAL</div>
-              <div className="font-mono font-bold text-sm text-slate-900 mt-1">₹0 <span className="text-[10px] font-normal text-emerald-600">/ 30 Days</span></div>
-              <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">₹20 refundable verification</div>
-              <p className="text-[10px] text-slate-500 mt-2">30 consecutive days of trial access. Self-service knowledge base, FAQs, and ticket preparation. No auto-conversion or recurring debit.</p>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Option 2 · Entry Care</div>
-              <div className="font-bold text-slate-900 text-xs mt-0.5">STANDARD</div>
-              <div className="font-mono font-bold text-sm text-slate-900 mt-1">₹999 <span className="text-[10px] font-normal text-slate-500">/mo</span></div>
-              <div className="text-[10px] text-slate-500 mt-0.5">₹1,178.82 incl. 18% GST</div>
-              <p className="text-[10px] text-slate-500 mt-2">Entry-level paid maintenance support: basic support ticketing, business-hours assistance, and monthly project health summary.</p>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Option 3 · Routine Care</div>
-              <div className="font-bold text-slate-900 text-xs mt-0.5">BASIC</div>
-              <div className="font-mono font-bold text-sm text-slate-900 mt-1">₹4,999 <span className="text-[10px] font-normal text-slate-500">/mo</span></div>
-              <div className="text-[10px] text-slate-500 mt-0.5">₹5,898.82 incl. 18% GST</div>
-              <p className="text-[10px] text-slate-500 mt-2">Routine bug remediation, basic security updates, monthly telemetry review, and 1 minor enhancement hr/mo.</p>
-            </div>
-
-            <div className="p-3 bg-blue-50/50 rounded-xl border border-blue-200">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Option 4 · Most Popular</div>
-              <div className="font-bold text-slate-900 text-xs mt-0.5">PRO</div>
-              <div className="font-mono font-bold text-sm text-slate-900 mt-1">₹9,999 <span className="text-[10px] font-normal text-slate-500">/mo</span></div>
-              <div className="text-[10px] text-slate-500 mt-0.5">₹11,798.82 incl. 18% GST</div>
-              <p className="text-[10px] text-slate-500 mt-2">3 enhancement hrs/mo, weekly health reviews, error monitoring, and &lt;8h priority SLA.</p>
-            </div>
-
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Option 5 · Mission Critical</div>
-              <div className="font-bold text-slate-900 text-xs mt-0.5">ENTERPRISE</div>
-              <div className="font-mono font-bold text-sm text-slate-900 mt-1">₹19,999 <span className="text-[10px] font-normal text-slate-500">/mo</span></div>
-              <div className="text-[10px] text-slate-500 mt-0.5">₹23,598.82 incl. 18% GST</div>
-              <p className="text-[10px] text-slate-500 mt-2">6 enhancement hrs/mo, designated lead, monthly architecture reviews, & &lt;4h SLA.</p>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {(['essential', 'growth', 'priority'] as const).map((tier) => (
+              <div key={tier} className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="font-bold text-slate-900 text-xs">{MAINTENANCE_TIERS[tier].name}</div>
+                <div className="text-[10px] text-[#1565C0] font-semibold mt-0.5">{MAINTENANCE_TIERS[tier].response}</div>
+                <ul className="text-[10px] text-slate-500 mt-2 list-disc pl-4 space-y-0.5">
+                  {MAINTENANCE_TIERS[tier].features.slice(0, 4).map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-          <p className="text-[11px] text-slate-500 italic">Note: Care plans can be activated at any time prior to or upon conclusion of the 90-day complimentary warranty period. Advance monthly billing applies for paid tiers.</p>
+          <p className="text-[11px] text-slate-600">
+            Each service has its own fixed monthly price for every level (shown with GST). See the full price list on the{' '}
+            <a href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance &amp; Care plans page</a>.
+          </p>
+          <p className="text-[11px] text-slate-500 italic">Note: Care plans can be activated at any time during or after the 90-day warranty period included in your contract. Plans are billed in advance, monthly or annually.</p>
         </div>
       ),
     },
@@ -773,7 +749,7 @@ export default function SupportStageClient({
           <p>For contracted maintenance plans:</p>
           <ul className="list-disc pl-5 space-y-1">
             <li>Invoicing is issued on the 1st of each calendar month in advance.</li>
-            <li>Payment is due within <strong>7 business days</strong> of invoice date via dynamic UPI or NEFT/RTGS bank transfer.</li>
+            <li>Payment is due within <strong>7 business days</strong> of invoice date, paid online through the secure Cashfree link (UPI, cards, netbanking).</li>
             <li>A 15-day grace period is provided before non-emergency SLA services are temporarily paused.</li>
           </ul>
         </div>
@@ -966,14 +942,19 @@ export default function SupportStageClient({
         </div>
       </div>
 
-      {/* Tab 0: Maintenance Plans & 30-Day Free Trial */}
+      {/* Tab 0: Maintenance & Care plans (per service, paid via Cashfree) */}
       {activeTab === 'plans' && (
-        <MaintenancePlansSection
-          engagementRef={engagementRef}
-          engagementId={engagementId || engagementRef}
-          companyName={companyName}
-          contactEmail={contactEmail}
-        />
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+          <h3 className="text-lg font-bold text-slate-900">Keep your project maintained</h3>
+          <p className="text-sm text-slate-600 mt-1">
+            Choose your service and a care level (Essential, Growth or Priority). Prices are fixed per service and shown with GST.
+            You pay securely online and receive a GST invoice and receipt by email.
+          </p>
+          <a href="/maintenance/plans" className="lit-btn lit-btn-primary mt-5 inline-flex">
+            View plans &amp; choose
+          </a>
+          <p className="text-xs text-slate-500 mt-3">Questions? Reply to any LIT email or contact {contactEmail || 'support'}.</p>
+        </div>
       )}
 
       {/* Phase 8 Structured Correction Request Modal */}

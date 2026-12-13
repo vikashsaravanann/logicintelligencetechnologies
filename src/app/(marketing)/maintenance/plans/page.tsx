@@ -1,352 +1,245 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  PlanIdentifier,
-  MAINTENANCE_PLANS,
-  MAINTENANCE_FEATURES_MATRIX,
-  formatPaiseToInr,
-} from '@/config/maintenance-plans';
+import { Check, HelpCircle, ShieldCheck, Wrench } from 'lucide-react';
 import BackButton from '@/components/navigation/back-button';
-import { Check, Shield, Sparkles, ArrowRight, HelpCircle } from 'lucide-react';
+import CheckoutDialog, { type CheckoutItem } from '@/components/checkout/checkout-dialog';
+import {
+  MAINTENANCE_TIERS,
+  SERVICE_STARTER_PLANS,
+  formatPaise,
+  maintenancePrice,
+  withGst,
+  type BillingCycle,
+  type MaintenanceTier,
+} from '@/config/catalog';
+
+const TIERS: MaintenanceTier[] = ['essential', 'growth', 'priority'];
+
+const FAQS = [
+  {
+    q: 'Can I take a plan for a website or app LIT did not build?',
+    a: 'Yes. Choose the service that best matches it. In the first week we review the code and hosting; if it needs repair work before it can be maintained, we quote that separately.',
+  },
+  {
+    q: 'What is not included?',
+    a: 'New features, redesigns and large changes. Growth and Priority include monthly hours for small improvements; anything bigger is quoted separately.',
+  },
+  {
+    q: 'How does billing work?',
+    a: 'Monthly plans are paid each month; annual plans are paid once for 12 months. Every payment produces a GST invoice and receipt by email.',
+  },
+  {
+    q: 'Can I switch level later?',
+    a: 'Yes. Upgrades apply from the next billing period. Tell your account contact or email support.',
+  },
+];
 
 export default function PublicMaintenancePlansPage() {
-  const [selectedPlanId, setSelectedPlanId] = useState<PlanIdentifier>('PRO');
-  const [showRoadmap, setShowRoadmap] = useState(false);
+  const [serviceSlug, setServiceSlug] = useState(SERVICE_STARTER_PLANS[0].slug);
+  const [cycle, setCycle] = useState<BillingCycle>('monthly');
+  const [checkout, setCheckout] = useState<CheckoutItem | null>(null);
 
-  const selectedPlan = MAINTENANCE_PLANS[selectedPlanId];
+  // Deep link: /maintenance/plans#business-website selects that service.
+  useEffect(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && SERVICE_STARTER_PLANS.some((s) => s.slug === hash)) setServiceSlug(hash);
+  }, []);
+
+  const service = SERVICE_STARTER_PLANS.find((s) => s.slug === serviceSlug) ?? SERVICE_STARTER_PLANS[0];
+
+  function choose(tier: MaintenanceTier) {
+    const price = maintenancePrice(service.slug, tier, cycle);
+    if (!price) return;
+    setCheckout({
+      purpose: 'maintenance',
+      slug: service.slug,
+      tier,
+      cycle,
+      intake: 'maintenance',
+      title: `${MAINTENANCE_TIERS[tier].name} — ${service.name}`,
+      subtitle: `${cycle === 'annual' ? 'Annual plan (12 months)' : 'Monthly plan'} · ${MAINTENANCE_TIERS[tier].response}`,
+      ...price,
+    });
+  }
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-28 sm:pt-36 pb-24 overflow-x-hidden"
-    >
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-28 sm:pt-36 pb-24 overflow-x-hidden">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Navigation Breadcrumb */}
         <div className="mb-6">
           <BackButton fallbackHref="/" label="Back to Home" inline />
         </div>
 
-        {/* Hero Header (CSC Circle Centered-Dash Style) */}
-        <div className="text-center mb-14 max-w-3xl mx-auto flex flex-col items-center gap-4">
+        <div className="text-center mb-12 max-w-3xl mx-auto flex flex-col items-center gap-4">
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            SLA Guarantees &amp; Production Engineering
+            After launch
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
-            Software Maintenance &amp; Care Plans
+            Maintenance &amp; Care Plans
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
-            Reliable, post-launch software maintenance, routine bug investigation, security reviews, and dedicated minor enhancement allowances for your production systems.
+            Fixed monthly prices for each of our {SERVICE_STARTER_PLANS.length} services. Pick your service, choose a level, and we keep it
+            secure, updated and running.
           </p>
         </div>
 
-        {/* Five Plans Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-16">
-          {(Object.keys(MAINTENANCE_PLANS) as PlanIdentifier[]).map((planId) => {
-            const plan = MAINTENANCE_PLANS[planId];
-            const isSelected = selectedPlanId === planId;
-            const isFreeTrial = plan.planType === 'free_trial';
-
-            return (
-              <div
-                key={planId}
-                onClick={() => setSelectedPlanId(planId)}
-                className={`relative flex flex-col justify-between rounded-2xl p-6 border-2 transition-all cursor-pointer ${
-                  isSelected
-                    ? 'border-[#1565C0] bg-blue-50/40 shadow-md ring-2 ring-blue-500/20'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-xs'
+        {/* Controls */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-end justify-center gap-4 mb-12 max-w-3xl mx-auto">
+          <div className="flex-1">
+            <label htmlFor="mp-service" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Your service
+            </label>
+            <select
+              id="mp-service"
+              value={serviceSlug}
+              onChange={(e) => setServiceSlug(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] text-sm text-slate-900 focus:outline-none focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15"
+            >
+              {SERVICE_STARTER_PLANS.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-full p-1.5 inline-flex shadow-xs self-center">
+            {(['monthly', 'annual'] as BillingCycle[]).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCycle(c)}
+                aria-pressed={cycle === c}
+                className={`px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 ${
+                  cycle === c ? 'bg-[var(--lit-navy,#0B2545)] text-white shadow-sm' : 'text-slate-600 hover:text-[var(--lit-navy,#0B2545)]'
                 }`}
               >
-                {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-xs">
-                    Most Popular
-                  </div>
-                )}
+                {c === 'monthly' ? 'Monthly' : 'Annual'}
+              </button>
+            ))}
+          </div>
+        </div>
 
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      {plan.badge}
-                    </span>
-                    {isSelected && <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />}
-                  </div>
-
-                  <h3 className="text-lg font-bold text-slate-900 mt-1">{plan.name}</h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{plan.shortDescription}</p>
-
-                  {/* Pricing */}
-                  <div className="mt-5 pt-4 border-t border-slate-100">
-                    {isFreeTrial ? (
-                      <div>
-                        <div className="text-2xl font-extrabold text-[#0B2545]">₹0</div>
-                        <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">
-                          ₹20 refundable verification
-                        </div>
-                        <div className="text-[10px] text-slate-400">30 Days · No auto-debit</div>
-                      </div>
-                    ) : (
-                      <div>
-                        <div className="text-2xl font-extrabold text-[#0B2545]">
-                          {formatPaiseToInr(plan.basePricePaise)}
-                          <span className="text-xs font-normal text-slate-500"> /mo</span>
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
-                          + 18% GST ({formatPaiseToInr(plan.gstAmountPaise)})
-                        </div>
-                        <div className="text-[11px] text-slate-700 font-semibold">
-                          Total: {formatPaiseToInr(plan.totalPricePaise)} /mo
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Highlights */}
-                  <div className="mt-5 space-y-2 text-xs text-slate-600">
-                    <div className="flex items-center gap-2">
-                      <Shield className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                      <span>SLA: {plan.slaResponseTime}</span>
+        {/* Tier cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+          {TIERS.map((tier) => {
+            const t = MAINTENANCE_TIERS[tier];
+            const price = maintenancePrice(service.slug, tier, cycle)!;
+            const popular = tier === 'growth';
+            return (
+              <div
+                key={tier}
+                className={`relative flex flex-col rounded-2xl border bg-white p-7 transition-all duration-300 hover:-translate-y-1 ${
+                  popular ? 'border-[#1FA9A2] ring-2 ring-[#1FA9A2]/20 shadow-md lit-liquid-glass' : 'border-[var(--lit-border-light,#DFE7EF)] shadow-xs'
+                }`}
+              >
+                {popular ? (
+                  <div className="absolute -top-3.5 inset-x-0 flex justify-center">
+                    <div className="bg-[var(--lit-navy,#0B2545)] text-white text-[10px] font-bold tracking-widest uppercase px-4 py-1 rounded-full shadow-sm">
+                      Most Popular
                     </div>
-                    {plan.enhancementHoursMonthly > 0 && (
-                      <div className="flex items-center gap-2 font-medium text-slate-800">
-                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>{plan.enhancementHoursMonthly} hr/mo Enhancements</span>
-                      </div>
-                    )}
                   </div>
+                ) : null}
+                <h2 className="text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] text-center">{t.name}</h2>
+                <p className="text-xs text-center text-[#1565C0] font-semibold mt-1">{t.response}</p>
+                <div className="text-center my-6 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
+                  <p className="text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
+                    {formatPaise(price.basePaise)}
+                    <span className="text-sm font-medium text-slate-500">/{cycle === 'annual' ? 'yr' : 'mo'}</span>
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    + GST {formatPaise(price.gstPaise, { decimals: true })} = <strong>{formatPaise(price.totalPaise, { decimals: true })}</strong>
+                  </p>
                 </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-100">
-                  <Link
-                    href={`/login?next=${encodeURIComponent('/engagement')}`}
-                    className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 ${
-                      isSelected
-                        ? 'bg-blue-600 text-white shadow-xs hover:bg-blue-700'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
-                    }`}
-                  >
-                    <span>{plan.ctaButtonText}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+                <ul className="space-y-3 flex-1">
+                  {t.features.map((f) => (
+                    <li key={f} className="flex items-start gap-3 text-sm text-slate-700">
+                      <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={() => choose(tier)} className="lit-btn lit-btn-primary w-full justify-center mt-8">
+                  <Wrench className="w-4 h-4" aria-hidden />
+                  <span>Choose {t.name}</span>
+                </button>
               </div>
             );
           })}
         </div>
 
-        {/* Selected Plan In-Depth Details */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mb-16 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-5 mb-6 gap-3">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
-                Tier In-Depth Specification
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#0B2545] mt-1">
-                {selectedPlan.name} — Full Service Scope
-              </h2>
-            </div>
-            <div className="text-left sm:text-right">
-              <span className="text-xs text-slate-400">Total Monthly Investment</span>
-              <div className="text-lg font-bold font-mono text-slate-900">
-                {formatPaiseToInr(selectedPlan.totalPricePaise)}
-              </div>
-            </div>
+        {/* All services table */}
+        <section className="mb-20">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">Monthly prices for every service</h2>
+            <p className="text-sm text-slate-600 mt-2">Prices before 18% GST. Tap a service to select it above.</p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">Included Services & SLA</h3>
-              <ul className="space-y-2.5 text-xs text-slate-600">
-                {selectedPlan.includedServices.map((svc, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>{svc}</span>
-                  </li>
+          <div className="overflow-x-auto rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)]">
+                  <th className="text-left p-4 text-slate-600 font-semibold">Service</th>
+                  {TIERS.map((t) => (
+                    <th key={t} className="p-4 text-center text-[var(--lit-navy,#0B2545)] font-bold">
+                      {MAINTENANCE_TIERS[t].name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+                {SERVICE_STARTER_PLANS.map((s) => (
+                  <tr key={s.slug} id={s.slug} className={`scroll-mt-40 ${s.slug === serviceSlug ? 'bg-blue-50/40' : 'hover:bg-slate-50/60'}`}>
+                    <td className="p-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setServiceSlug(s.slug);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="text-left font-medium text-slate-800 hover:text-[#1565C0]"
+                      >
+                        {s.name}
+                      </button>
+                    </td>
+                    {TIERS.map((t) => (
+                      <td key={t} className="p-4 text-center">
+                        <span className="font-semibold text-slate-900">{formatPaise(s.maintenance[t])}</span>
+                        <span className="block text-[11px] text-slate-500">
+                          {formatPaise(withGst(s.maintenance[t]).totalPaise, { decimals: true })} incl. GST
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </ul>
-            </div>
-
-            <div className="space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">Scope Boundaries & Exclusions</h3>
-              <ul className="space-y-2.5 text-xs text-slate-600">
-                {selectedPlan.serviceLimits.map((lmt, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="text-slate-400 font-bold shrink-0 mt-0.5">—</span>
-                    <span>{lmt}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-6 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
-                <span className="font-bold text-slate-900 block">Target Audience:</span>
-                <p>{selectedPlan.targetAudience}</p>
-              </div>
-            </div>
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
 
-        {/* Complete Feature Comparison Table */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs mb-16">
-          <div className="p-6 bg-slate-50 border-b border-slate-200">
-            <h2 className="text-lg font-bold text-[#0B2545]">Comprehensive Feature Comparison Matrix</h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Side-by-side comparison of SLA, included services, and engineering allocations.
-            </p>
-          </div>
-
-          <div>
-            {/* Mobile: Stacked Vertical Comparisons (Zero Horizontal Scroll on 320px/375px/390px) */}
-            <div className="block md:hidden p-4 space-y-4">
-              {[
-                { key: 'freeTrial', label: 'Free Trial', price: '₹20 (Refundable)' },
-                { key: 'standard', label: 'Standard', price: '₹999/mo + GST' },
-                { key: 'basic', label: 'Basic', price: '₹4,999/mo + GST' },
-                { key: 'pro', label: 'Pro (Recommended)', price: '₹9,999/mo + GST', highlight: true },
-                { key: 'enterprise', label: 'Enterprise', price: '₹19,999/mo + GST' },
-              ].map((tier) => (
-                <div
-                  key={tier.key}
-                  className={`rounded-xl p-4 border text-xs space-y-3 ${
-                    tier.highlight
-                      ? 'border-blue-300 bg-blue-50/50 shadow-2xs'
-                      : 'border-slate-200 bg-white shadow-2xs'
-                  }`}
-                >
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <span className="font-bold text-slate-900 text-sm">{tier.label}</span>
-                    <span className="font-semibold text-slate-600">{tier.price}</span>
-                  </div>
-                  <div className="space-y-2">
-                    {MAINTENANCE_FEATURES_MATRIX.map((row) => {
-                      const val = (row as any)[tier.key];
-                      const display = typeof val === 'boolean' ? (val ? 'Included' : 'Not included') : val;
-                      const isYes = val === true;
-                      const isNo = val === false;
-                      return (
-                        <div key={row.id} className="flex items-start justify-between gap-2 py-1 border-b border-slate-100 last:border-0">
-                          <span className="text-slate-700 font-medium">{row.name}</span>
-                          <span
-                            className={`font-semibold shrink-0 text-right ${
-                              isYes
-                                ? 'text-emerald-700'
-                                : isNo
-                                ? 'text-slate-400'
-                                : 'text-slate-800'
-                            }`}
-                          >
-                            {display}
-                          </span>
-                        </div>
-                      );
-                    })}
+        <section className="max-w-4xl mx-auto mb-16">
+          <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] text-center mb-8">Questions</h2>
+          <div className="space-y-4">
+            {FAQS.map((f) => (
+              <div key={f.q} className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-2xl p-6 shadow-xs">
+                <div className="flex items-start gap-3.5">
+                  <HelpCircle className="w-5 h-5 text-[#1565C0] shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{f.q}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{f.a}</p>
                   </div>
                 </div>
-              ))}
-            </div>
-
-            {/* Desktop: Side-by-side Matrix Table (md:block) */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="bg-slate-100 border-b border-slate-200 text-slate-700">
-                    <th className="p-4 font-bold">Service / Entitlement</th>
-                    <th className="p-4 text-center font-bold">Free Trial</th>
-                    <th className="p-4 text-center font-bold">Standard</th>
-                    <th className="p-4 text-center font-bold">Basic</th>
-                    <th className="p-4 text-center font-bold text-blue-700 bg-blue-50/50">Pro</th>
-                    <th className="p-4 text-center font-bold">Enterprise</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {MAINTENANCE_FEATURES_MATRIX.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/60">
-                      <td className="p-4 font-medium text-slate-900">{row.name}</td>
-                      <td className="p-4 text-center text-slate-600">
-                        {typeof row.freeTrial === 'boolean' ? (row.freeTrial ? '✓' : '—') : row.freeTrial}
-                      </td>
-                      <td className="p-4 text-center text-slate-600">
-                        {typeof row.standard === 'boolean' ? (row.standard ? '✓' : '—') : row.standard}
-                      </td>
-                      <td className="p-4 text-center text-slate-600">
-                        {typeof row.basic === 'boolean' ? (row.basic ? '✓' : '—') : row.basic}
-                      </td>
-                      <td className="p-4 text-center font-semibold text-blue-900 bg-blue-50/30">
-                        {typeof row.pro === 'boolean' ? (row.pro ? '✓' : '—') : row.pro}
-                      </td>
-                      <td className="p-4 text-center font-semibold text-slate-900">
-                        {typeof row.enterprise === 'boolean' ? (row.enterprise ? '✓' : '—') : row.enterprise}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* Future Scope & Roadmap Section */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs mb-16">
-          <div
-            onClick={() => setShowRoadmap(!showRoadmap)}
-            className="flex items-center justify-between p-6 bg-slate-50 border-b border-slate-200 cursor-pointer"
-          >
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">
-                  Future Roadmap
-                </span>
-                <h2 className="text-lg font-bold text-[#0B2545]">Planned Future Capabilities</h2>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                Notice: Planned items are in active development and not yet contractual entitlements.
-              </p>
-            </div>
-            <button type="button" className="text-xs text-blue-600 font-semibold">
-              {showRoadmap ? 'Collapse Roadmap ▲' : 'Expand Roadmap ▼'}
-            </button>
+            ))}
           </div>
+        </section>
 
-          {showRoadmap && (
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              {(Object.keys(MAINTENANCE_PLANS) as PlanIdentifier[]).map((planId) => {
-                const plan = MAINTENANCE_PLANS[planId];
-                return (
-                  <div key={planId} className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-                    <h3 className="text-xs font-bold text-slate-800 uppercase">{plan.name}</h3>
-                    <div className="space-y-2">
-                      {plan.plannedFeatures.map((feat, idx) => (
-                        <div key={idx} className="p-2.5 bg-white rounded-lg border border-slate-100 text-[11px]">
-                          <span className="font-bold text-slate-900 block">{feat.title}</span>
-                          <span className="text-slate-500 mt-0.5 block leading-relaxed">{feat.description}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Enterprise Bottom Banner */}
-        <div className="bg-gradient-to-r from-[#0B2545] to-[#134074] text-white rounded-2xl p-8 shadow-lg text-center space-y-4">
-          <h2 className="text-2xl font-bold">Need a Custom Enterprise SLA or 24/7 Hotline?</h2>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-            We architect tailored service level agreements for critical healthcare, financial, and high-concurrency infrastructure.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/book-consultation"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition-colors shadow-sm"
-            >
-              <span>Book Consultation</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
+        <p className="flex items-center justify-center gap-2 text-xs text-slate-500">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          Need something larger than a care plan? <Link href="/book-consultation" className="text-[#1565C0] underline">Book a ₹49 consultation</Link>.
+        </p>
       </div>
+      <CheckoutDialog item={checkout} onClose={() => setCheckout(null)} />
     </main>
   );
 }

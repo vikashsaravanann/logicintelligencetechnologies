@@ -20,7 +20,9 @@ export interface CheckoutItem {
   cycle?: "monthly" | "annual";
   paymentToken?: string;
   /** Maintenance plans collect the site/app being maintained and access details. */
-  intake?: "project" | "maintenance";
+  intake?: "project" | "maintenance" | "none";
+  /** Known client details (for example from a quotation) used to prefill the form. */
+  prefill?: Partial<Record<"name" | "email" | "phone" | "company" | "gstin" | "address" | "city" | "state" | "postalCode", string>>;
 }
 
 interface CheckoutDialogProps {
@@ -183,45 +185,45 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
             <legend className="sr-only">Your details</legend>
             <div>
               <label className={labelClass} htmlFor="co-name">Full name *</label>
-              <input ref={firstFieldRef} id="co-name" name="name" required minLength={2} maxLength={100} autoComplete="name" className={inputClass} />
+              <input ref={firstFieldRef} id="co-name" name="name" defaultValue={item.prefill?.name ?? ""} required minLength={2} maxLength={100} autoComplete="name" className={inputClass} />
             </div>
             <div>
               <label className={labelClass} htmlFor="co-company">Company / organisation</label>
-              <input id="co-company" name="company" maxLength={160} autoComplete="organization" className={inputClass} />
+              <input id="co-company" name="company" defaultValue={item.prefill?.company ?? ""} maxLength={160} autoComplete="organization" className={inputClass} />
             </div>
             <div>
               <label className={labelClass} htmlFor="co-email">Email *</label>
-              <input id="co-email" name="email" type="email" required maxLength={254} autoComplete="email" className={inputClass} />
+              <input id="co-email" name="email" defaultValue={item.prefill?.email ?? ""} type="email" required maxLength={254} autoComplete="email" className={inputClass} />
             </div>
             <div>
               <label className={labelClass} htmlFor="co-phone">Phone (WhatsApp) *</label>
-              <input id="co-phone" name="phone" type="tel" required minLength={10} maxLength={20} autoComplete="tel" inputMode="tel" className={inputClass} />
+              <input id="co-phone" name="phone" defaultValue={item.prefill?.phone ?? ""} type="tel" required minLength={10} maxLength={20} autoComplete="tel" inputMode="tel" className={inputClass} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelClass} htmlFor="co-gstin">GSTIN (optional, for a B2B invoice)</label>
-              <input id="co-gstin" name="gstin" maxLength={15} placeholder="33ABCDE1234F1Z5" className={`${inputClass} uppercase`} />
+              <input id="co-gstin" name="gstin" defaultValue={item.prefill?.gstin ?? ""} maxLength={15} placeholder="33ABCDE1234F1Z5" className={`${inputClass} uppercase`} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelClass} htmlFor="co-address">Billing address</label>
-              <input id="co-address" name="address" maxLength={300} autoComplete="street-address" className={inputClass} />
+              <input id="co-address" name="address" defaultValue={item.prefill?.address ?? ""} maxLength={300} autoComplete="street-address" className={inputClass} />
             </div>
             <div>
               <label className={labelClass} htmlFor="co-city">City</label>
-              <input id="co-city" name="city" maxLength={80} autoComplete="address-level2" className={inputClass} />
+              <input id="co-city" name="city" defaultValue={item.prefill?.city ?? ""} maxLength={80} autoComplete="address-level2" className={inputClass} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelClass} htmlFor="co-state">State</label>
-                <input id="co-state" name="state" maxLength={80} autoComplete="address-level1" className={inputClass} />
+                <input id="co-state" name="state" defaultValue={item.prefill?.state ?? ""} maxLength={80} autoComplete="address-level1" className={inputClass} />
               </div>
               <div>
                 <label className={labelClass} htmlFor="co-pin">PIN code</label>
-                <input id="co-pin" name="postalCode" maxLength={12} autoComplete="postal-code" inputMode="numeric" className={inputClass} />
+                <input id="co-pin" name="postalCode" defaultValue={item.prefill?.postalCode ?? ""} maxLength={12} autoComplete="postal-code" inputMode="numeric" className={inputClass} />
               </div>
             </div>
           </fieldset>
 
-          {isMaintenance ? (
+          {item.intake === "none" ? null : isMaintenance ? (
             <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <legend className="text-xs font-bold uppercase tracking-wider text-[#1565C0] mb-3">What we will maintain</legend>
               <div className="sm:col-span-2">

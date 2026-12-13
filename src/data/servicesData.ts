@@ -39,16 +39,12 @@ export const servicesData = [
       { title: "Scalable Architecture", desc: "Built to handle growth from 100 to 1,00,000 users" },
       { title: "Security First", desc: "SSL, input validation, JWT auth, data encryption built in" }
     ],
-    pricing: [
-      { tier: "Basic Web App", price: "₹25,000 – ₹50,000" },
-      { tier: "Standard Platform", price: "₹50,000 – ₹1,50,000" },
-      { tier: "Enterprise System", price: "Custom Quote" }
-    ],
+    pricing: [],
     faqs: [
       { q: "How long does a full stack project take?", a: "Typically 4 to 12 weeks depending on complexity." },
       { q: "Do you provide source code after completion?", a: "Yes — full source code ownership is transferred to you." },
       { q: "Can you work with our existing system?", a: "Yes — we can integrate with or upgrade existing platforms." },
-      { q: "What if I need changes after launch?", a: "We offer paid maintenance plans and free bug fixes for 30 days post-launch." }
+      { q: "What if I need changes after launch?", a: "Every project includes a 30-day bug-fix warranty. After that, you can choose a monthly Maintenance & Care plan." }
     ]
   },
   {
@@ -81,11 +77,7 @@ export const servicesData = [
       { step: "Day 13–14", desc: "Go live with your domain" }
     ],
     whyUs: [],
-    pricing: [
-      { tier: "Starter Hotel Site", price: "₹12,999", details: ["Up to 5 pages", "Room gallery", "Booking inquiry form", "WhatsApp + Maps", "Mobile responsive", "Delivered in 7 days"] },
-      { tier: "Pro Hotel Site", price: "₹24,999", details: ["Up to 12 pages", "Full room detail pages", "Dynamic pricing display", "SEO optimization", "Blog section", "Multi-language", "3 months support", "Delivered in 12 days"] },
-      { tier: "Premium Resort Package", price: "₹45,000+", details: ["Unlimited pages", "Online payment integration", "Admin panel for self-updates", "Advanced SEO", "Virtual tour integration", "6 months support", "Custom scope"] }
-    ],
+    pricing: [],
     faqs: [
       { q: "Will I be able to update room prices myself?", a: "Yes — we provide an easy admin panel or train you to update content via WhatsApp instruction." },
       { q: "Do I need to pay MakeMyTrip commission?", a: "No — your website takes direct bookings. Zero commission to anyone." },
@@ -113,11 +105,7 @@ export const servicesData = [
     techStack: {},
     process: [],
     whyUs: [],
-    pricing: [
-      { tier: "Basic Travel Site", price: "₹15,999" },
-      { tier: "Pro Travel Portal", price: "₹28,999" },
-      { tier: "Premium Travel Platform", price: "₹55,000+" }
-    ],
+    pricing: [],
     faqs: [
       { q: "Can I update the package prices myself?", a: "Yes — we give you an easy admin panel to update prices, add destinations, and manage content." },
       { q: "Can the quotation system handle international packages?", a: "Yes — we configure it for any destination and any currency." },
@@ -157,11 +145,7 @@ export const servicesData = [
       { step: "Ongoing Support", desc: "We are here after launch" }
     ],
     whyUs: [],
-    pricing: [
-      { tier: "Simple Software", price: "₹30,000 – ₹75,000" },
-      { tier: "Mid-Complexity System", price: "₹75,000 – ₹2,00,000" },
-      { tier: "Enterprise Software", price: "Custom Quote" }
-    ],
+    pricing: [],
     faqs: []
   },
   {
@@ -197,11 +181,7 @@ export const servicesData = [
       { step: "Post-launch updates", desc: "" }
     ],
     whyUs: [],
-    pricing: [
-      { tier: "Simple 2D Game", price: "₹40,000 – ₹1,00,000" },
-      { tier: "Mid-Level Game", price: "₹1,00,000 – ₹3,00,000" },
-      { tier: "Complex 3D / Multiplayer", price: "Custom Quote" }
-    ],
+    pricing: [],
     faqs: []
   },
   {
@@ -228,11 +208,7 @@ export const servicesData = [
     },
     process: [],
     whyUs: [],
-    pricing: [
-      { tier: "Starter Store (up to 50 products)", price: "₹20,000" },
-      { tier: "Growth Store (up to 200 products)", price: "₹40,000" },
-      { tier: "Full Marketplace (unlimited)", price: "Custom Quote" }
-    ],
+    pricing: [],
     faqs: []
   },
   {
@@ -264,18 +240,14 @@ export const servicesData = [
       { step: "Support", desc: "" }
     ],
     whyUs: [],
-    pricing: [
-      { tier: "Simple App", price: "₹40,000 – ₹80,000" },
-      { tier: "Mid-Level App", price: "₹80,000 – ₹2,00,000" },
-      { tier: "Complex App", price: "Custom Quote" }
-    ],
+    pricing: [],
     faqs: []
   },
   {
     id: "seo-optimization",
     slug: "seo-optimization",
     title: "SEO Optimization",
-    subtitle: "Rank on Google. Get Free Traffic. Grow Your Business Without Paying for Ads",
+    subtitle: "Rank on Google. Get Organic Traffic. Grow Your Business Without Paying for Ads",
     icon: "Search",
     description: "SEO (Search Engine Optimization) means optimizing your website so it appears at the top of Google when your customers search for services you offer.\n\nExample: If you run a hotel in Ooty — SEO makes your website appear when someone searches 'hotels in Ooty' or 'best resort near Ooty'.\n\nThis brings you free, high-quality traffic every month — forever — without paying for ads.",
     whatWeBuild: [
@@ -288,11 +260,7 @@ export const servicesData = [
     techStack: {},
     process: [],
     whyUs: [],
-    pricing: [
-      { tier: "Starter", price: "₹5,000/month (5 keywords, 2 blog posts)" },
-      { tier: "Growth", price: "₹10,000/month (15 keywords, 4 blog posts)" },
-      { tier: "Aggressive", price: "₹20,000/month (30+ keywords, 8 blog posts)" }
-    ],
+    pricing: [],
     faqs: []
   },
   {
@@ -323,11 +291,7 @@ export const servicesData = [
       { step: "Design System", desc: "" }
     ],
     whyUs: [],
-    pricing: [
-      { tier: "Landing Page Design", price: "₹5,000 – ₹10,000" },
-      { tier: "Full Website Design", price: "₹15,000 – ₹35,000" },
-      { tier: "Mobile App Design", price: "₹20,000 – ₹50,000" }
-    ],
+    pricing: [],
     faqs: []
   },
   {
@@ -353,11 +317,7 @@ export const servicesData = [
     techStack: {},
     process: [],
     whyUs: [],
-    pricing: [
-      { tier: "Logo Only", price: "₹2,999" },
-      { tier: "Logo + Brand Kit", price: "₹7,999" },
-      { tier: "Full Brand Identity", price: "₹15,000" }
-    ],
+    pricing: [],
     faqs: []
   },
   {

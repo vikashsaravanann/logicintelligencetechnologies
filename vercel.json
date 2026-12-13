@@ -15,10 +15,6 @@
     {
       "path": "/api/cron/outreach-followups",
       "schedule": "0 4 * * *"
-    },
-    {
-      "path": "/api/internal/payments/reconcile",
-      "schedule": "0 6 * * *"
     }
   ]
 }

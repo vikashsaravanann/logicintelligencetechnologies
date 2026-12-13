@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import ServiceCardAnimation from "@/components/services/service-card-animation";
 import CTASection from "@/components/ui/cta-section";
+import { SERVICE_COUNT, formatPaise, getServicePlan } from "@/config/catalog";
 
 export const metadata: Metadata = {
   title: "Enterprise Engineering & AI | Logic Intelligence Technologies",
@@ -125,11 +126,11 @@ export default function ServicesPage() {
           </span>
 
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] leading-[1.08] tracking-tight">
-            Engineering Excellence For Enterprise Scale
+            Our Services
           </h1>
 
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed mb-4">
-            From bespoke full-stack applications and autonomous AI systems to high-throughput cloud infrastructure — we architect software that scales deterministically.
+            20 services, from business websites and e-commerce to CRM, mobile apps, SaaS and AI agents. Each one has a published starting price; pay online if the baseline fits, or book a ₹49 consultation for a custom quote.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -160,8 +161,8 @@ export default function ServicesPage() {
       <section className="py-8 px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           {[
-            { label: "Engineering Disciplines", value: "18 Specializations", note: "Web, AI, Cloud & ERP" },
-            { label: "Delivery Model", value: "Fixed Scope", note: "Zero Hidden Invoices" },
+            { label: "Services", value: `${SERVICE_COUNT} Services`, note: "Web, AI, Cloud & Software" },
+            { label: "Pricing", value: "Starting Prices", note: "Published for every service" },
             { label: "Code Ownership", value: "100% Client Owned", note: "IP Transferred on Completion" },
             { label: "Warranty Support", value: "30 Days Included", note: "Post-Launch Assurance" },
           ].map((metric) => (
@@ -183,17 +184,17 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Services Grid (18 Disciplines) */}
+      {/* Services Grid (all services) */}
       <section className="px-6 lg:px-8 max-w-7xl mx-auto py-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <p className="text-xs font-mono font-semibold uppercase tracking-[0.16em] text-[#1FA9A2] mb-2">
             Service Catalog
           </p>
           <h2 className="text-2xl sm:text-4xl font-display font-bold text-[var(--lit-navy,#0B2545)]">
-            Explore All 18 Capabilities
+            Explore All {SERVICE_COUNT} Services
           </h2>
           <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-2">
-            Every service is backed by production architecture documentation, structured milestone delivery, and transparent pricing.
+            Every service has a published starting price and baseline scope. The final price depends on your requirements.
           </p>
         </div>
 
@@ -226,6 +227,17 @@ export default function ServicesPage() {
                     <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] line-clamp-3 mb-6 leading-relaxed">
                       {svc.description}
                     </p>
+                    {(() => {
+                      const plan = getServicePlan(svc.slug);
+                      return plan ? (
+                        <p className="mb-5 text-sm text-[var(--lit-navy,#0B2545)]">
+                          <span className="text-[11px] uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] mr-1.5">Starting from</span>
+                          <strong className="font-display text-lg">{formatPaise(plan.startingPricePaise)}</strong>
+                          {plan.unit === "month" ? <span className="text-xs text-[var(--lit-text-muted,#52677C)]">/mo</span> : null}
+                          <span className="text-[11px] text-[var(--lit-text-muted,#52677C)]"> + GST</span>
+                        </p>
+                      ) : null;
+                    })()}
 
                     {svc.whatWeBuild && svc.whatWeBuild.length > 0 && (
                       <div className="space-y-2 mb-6 pt-4 border-t border-[#DFE7EF]">
@@ -245,14 +257,14 @@ export default function ServicesPage() {
                       href={`/services/${svc.slug}`}
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[var(--lit-blue,#1565C0)] transition-colors"
                     >
-                      <span>Explore Architecture</span>
+                      <span>View details &amp; pay</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform text-[#1FA9A2]" />
                     </Link>
                     <Link
-                      href="/book-consultation"
+                      href={`/book-consultation?topic=${encodeURIComponent(svc.title)}`}
                       className="text-xs text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] font-medium transition-colors"
                     >
-                      Book Consultation
+                      Consult — ₹49
                     </Link>
                   </div>
                 </div>
@@ -271,7 +283,7 @@ export default function ServicesPage() {
             Need a Bespoke Architecture or High-Volume Pipeline?
           </h2>
           <p className="text-[var(--lit-text-muted,#52677C)] max-w-2xl mx-auto mb-8 text-sm sm:text-base leading-relaxed">
-            Schedule a technical discovery session with our systems architects. We analyze your requirements and deliver a complete technical specification and working prototype.
+            Book a ₹49 consultation with our technical team. We analyse your requirements and send a written technical plan and itemised quotation.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
@@ -292,9 +304,9 @@ export default function ServicesPage() {
 
         <CTASection
           title="Ready to Build Your System?"
-          subtitle="Explore our transparent pricing tiers or request a zero-obligation working prototype."
-          primaryCta={{ label: "View Packages", href: "/packages" }}
-          secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+          subtitle="See starting prices for every service, or book a ₹49 consultation for a custom quote."
+          primaryCta={{ label: "View Pricing", href: "/pricing#services" }}
+          secondaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
         />
       </section>
     </div>

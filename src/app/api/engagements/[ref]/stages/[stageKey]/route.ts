@@ -11,7 +11,6 @@ import { getVerifiedClientUser } from '@/lib/auth/client-auth';
 import { assertClientEngagementAccess } from '@/lib/auth/client-identity';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { hasCapability } from '@/config/roles';
-import { reconcilePayments } from '@/lib/payments/reconciler';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -264,7 +263,7 @@ export async function POST(
           return NextResponse.json(
             {
               success: false,
-              error: `Payment stages (${stageKey}) cannot be marked verified via generic stage action. Reconcile bank credit via /api/admin/payments/reconcile.`,
+              error: `Payment stages (${stageKey}) cannot be marked verified via generic stage action. Online payments are confirmed automatically by Cashfree; offline transfers are reconciled via /api/admin/payments/reconcile.`,
             },
             { status: 400 }
           );
@@ -283,14 +282,6 @@ export async function POST(
       actorRole: verifiedActorRole,
       actorId: verifiedActorId,
     });
-
-    if (result.success && action === 'report_payment_utr' && process.env.NODE_ENV !== 'test') {
-      try {
-        await reconcilePayments();
-      } catch (reconcileErr) {
-        console.warn('[API stages/report_payment_utr] non-blocking reconcile error:', reconcileErr);
-      }
-    }
 
     if (!result.success) {
       return NextResponse.json(
@@ -358,7 +349,7 @@ export async function PATCH(
         return NextResponse.json(
           {
             success: false,
-            error: `Payment stages (${stageKey}) cannot be marked verified via generic status override. Reconcile bank credit via /api/admin/payments/reconcile.`,
+            error: `Payment stages (${stageKey}) cannot be marked verified via generic status override. Online payments are confirmed automatically by Cashfree; offline transfers are reconciled via /api/admin/payments/reconcile.`,
           },
           { status: 400 }
         );
