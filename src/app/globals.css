@@ -44,3 +44,8 @@
 @media (prefers-reduced-motion: reduce) {
   .lit-page-enter { animation: none; }
 }
+
+/* Hide floating WhatsApp / chat buttons while the mobile menu drawer is open. */
+body[data-menu-open="true"] .lit-floating-action {
+  visibility: hidden;
+}

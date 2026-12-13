@@ -86,9 +86,13 @@ export default function Navbar() {
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = isOpen ? "hidden" : "";
+    // Lets the floating WhatsApp/chat buttons step aside while the drawer is open.
+    if (isOpen) document.body.dataset.menuOpen = "true";
+    else delete document.body.dataset.menuOpen;
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      delete document.body.dataset.menuOpen;
     };
   }, [isOpen]);
 
@@ -244,7 +248,7 @@ export default function Navbar() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 w-[max(55vw,232px)] max-w-[360px] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-[70] overflow-y-auto overscroll-contain"
+              className="fixed top-0 right-0 w-[max(50vw,200px)] max-w-[360px] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-[70] overflow-y-auto overscroll-contain"
               role="dialog"
               aria-modal="true"
             >
@@ -334,9 +338,10 @@ export default function Navbar() {
                 <Link
                   href={PRIMARY_CTA.href}
                   onClick={() => setIsOpen(false)}
-                  className="mt-3 px-4 py-3.5 text-center rounded-xl text-[12px] font-bold text-white uppercase tracking-[0.08em] bg-[#121826] hover:bg-slate-800 shadow-sm min-h-[48px] flex items-center justify-center transition-colors"
+                  className="mt-3 px-3 py-3 text-center rounded-xl text-[12px] font-bold leading-tight text-white bg-[#121826] hover:bg-slate-800 shadow-sm min-h-[48px] flex flex-col items-center justify-center transition-colors"
                 >
-                  Book Consultation — ₹49
+                  <span>Book Consultation</span>
+                  <span className="text-[11px] font-semibold text-white/75">₹49</span>
                 </Link>
               </div>
             </motion.div>

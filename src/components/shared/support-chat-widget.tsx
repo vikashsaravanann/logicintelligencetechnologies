@@ -247,7 +247,7 @@ export default function SupportChatWidget() {
         aria-label={open ? "Close LOGIC AI Assistant" : "Open LOGIC AI Assistant"}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[60] w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
+        className={`lit-floating-action fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[60] w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
           open
             ? "bg-gradient-to-r from-cyan-600 to-blue-600 text-white border border-cyan-400/50 shadow-cyan-500/40 p-0"
             : "bg-[#081328] border-2 border-cyan-400/80 shadow-cyan-500/30 overflow-hidden p-1 sm:p-1.5 group"
