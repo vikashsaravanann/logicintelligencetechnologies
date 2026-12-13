@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const { count: pendingCount, error } = await supabaseAdmin
-      .from("email_events")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "pending");
+      .from("email_outbox")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "queued");
 
     if (error) {
       console.error("[health/email]", error);

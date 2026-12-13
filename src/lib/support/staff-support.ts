@@ -1037,7 +1037,7 @@ export async function getRedactedStaffSupportContext(params: {
     // 3. Fetch canonical support tickets linked to this client/engagement (FORMS03)
     let ticketQuery = supabase
       .from('support_tickets')
-      .select('id, ticket_ref, client_id, engagement_id, assigned_staff_id, customer_email, subject, original_message, component, severity, status, sla_target_hours, resolution_notes, resolved_at, created_at')
+      .select('id, ticket_ref, client_id, engagement_id, assigned_staff_id, customer_email:requester_email, subject, original_message:message, component, severity, status, sla_target_hours, resolution_notes, resolved_at, created_at')
       .order('created_at', { ascending: false });
 
     if (engagementId) {
@@ -1441,9 +1441,9 @@ export async function createCanonicalSupportTicket(input: {
       client_id: ticket.client_id,
       engagement_id: ticket.engagement_id,
       assigned_staff_id: ticket.assigned_staff_id,
-      customer_email: ticket.customer_email,
+      requester_email: ticket.customer_email,
       subject: ticket.subject,
-      original_message: ticket.original_message,
+      message: ticket.original_message,
       component: ticket.component,
       severity: ticket.severity,
       status: ticket.status,
@@ -1473,7 +1473,7 @@ export async function listCanonicalSupportTickets(filter?: {
   if (supabase) {
     let query = supabase
       .from('support_tickets')
-      .select('id, ticket_ref, client_id, engagement_id, assigned_staff_id, customer_email, subject, original_message, component, severity, status, sla_target_hours, resolution_notes, resolved_at, created_at')
+      .select('id, ticket_ref, client_id, engagement_id, assigned_staff_id, customer_email:requester_email, subject, original_message:message, component, severity, status, sla_target_hours, resolution_notes, resolved_at, created_at')
       .order('created_at', { ascending: false });
 
     if (filter?.clientId) query = query.eq('client_id', filter.clientId);

@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       const { data: engagements } = await supabaseAdmin
         .from("client_engagements")
         .select("id, engagement_ref, project_title, company_name, current_stage")
-        .ilike("client_email", email);
+        .ilike("contact_email", email);
 
       if (Array.isArray(engagements)) {
         for (const eng of engagements) {

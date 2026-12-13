@@ -1091,7 +1091,7 @@ export async function acceptQuotation(
         signer_email: signer.email,
         signer_title: signer.designation || null,
         accepted_total_paise: quote.total_payable_paise,
-        ip_address: signer.ipAddress || null,
+        client_ip: signer.ipAddress || null,
       });
 
       await supabaseAdmin.from("quotation_audit_logs").insert({

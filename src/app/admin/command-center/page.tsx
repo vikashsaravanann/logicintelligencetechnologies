@@ -85,7 +85,7 @@ export default async function AdminDashboardPage() {
     supabaseAdmin.from("maintenance_subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
     supabaseAdmin
       .from("contact_leads")
-      .select("id, name, company, project_type, status, created_at")
+      .select("id, name, company, project_type, status:pipeline_stage, created_at")
       .neq("source", "careers")
       .order("created_at", { ascending: false })
       .limit(5),

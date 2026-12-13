@@ -759,10 +759,11 @@ export async function approveAndIssueInvoiceFromPreparation(params: {
       await supabaseClient.from('commercial_approval_events').insert({
         entity_type: 'invoice_issue',
         entity_id: invoiceId,
-        actor_id: params.actorUserId,
-        action: 'approve_and_issue',
-        previous_state: { status: 'submitted_for_super_admin' },
-        new_state: { status: 'approved_and_issued', invoice_id: invoiceId, invoice_code: invoiceNumber, amount_paise: amountPaise },
+        actor_user_id: params.actorUserId,
+        actor_role: 'super_admin',
+        decision: 'issued',
+        before_state: { status: 'submitted_for_super_admin' },
+        after_state: { status: 'approved_and_issued', invoice_id: invoiceId, invoice_code: invoiceNumber, amount_paise: amountPaise },
         notes: params.approvalNotes ?? null,
       });
     } catch (e: any) {

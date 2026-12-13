@@ -35,7 +35,7 @@ async function runInvoiceReminders() {
   const nowIso = new Date().toISOString();
   const { data: dueInvoices, error } = await supabase
     .from('invoices')
-    .select('id, invoice_number, status, due_date')
+    .select('id, invoice_code, status, due_date')
     .in('status', ['issued', 'pending', 'overdue'])
     .lt('due_date', nowIso)
     .limit(50);

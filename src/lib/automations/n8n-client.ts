@@ -328,10 +328,12 @@ export async function setWorkflowActiveState(
     // Record audit event
     try {
       await supabaseAdmin.from("ops_audit_events").insert({
-        actor_id: metadata?.actor ?? "system",
+        // actor_id is a uuid column: only store real user ids; anything else goes in metadata.
+        actor_id: /^[0-9a-f-]{36}$/i.test(String(metadata?.actor ?? "")) ? metadata?.actor : null,
         action: active ? "workflow.activate" : "workflow.deactivate",
+        target_type: "n8n_workflow",
         target_id: id,
-        payload_redacted: { active, reason: metadata?.reason ?? "Manual toggle" },
+        metadata: { active, actor: metadata?.actor ?? "system", reason: metadata?.reason ?? "Manual toggle" },
       });
     } catch {
       // Non-fatal if audit table does not yet exist
