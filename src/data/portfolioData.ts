@@ -1,156 +1,198 @@
 export type PortfolioProject = {
   slug: string;
   title: string;
+  /** One short sentence a busy reader gets in two seconds. */
+  headline: string;
   description: string;
   category: string;
   tags: string[];
   image: string;
   accentLabel?: string;
-  externalUrl?: string;
   results?: string;
+  /** Who this kind of system is for. */
   client?: string;
   problem?: string;
   solution?: string;
+  /** Four plain steps, from the customer's point of view. */
+  howItWorks?: string[];
   metrics?: { label: string; value: string }[];
   testimonialId?: string;
 };
 
 /**
- * Curated production case studies & architecture blueprints.
- * Visuals are rendered via live interactive WorkCardAnimation & WorkHeroConsole components.
+ * Solution case studies: systems we design and build for clients, written so
+ * a non-technical reader understands them at a glance. Numbers are plain
+ * facts about the system (channels, steps), not unverified performance claims.
  */
 export const portfolioProjects: PortfolioProject[] = [
   {
     slug: "omniflow-ai",
-    title: "OmniFlow AI — Omnichannel Support & Routing Engine",
+    title: "OmniFlow AI — one assistant for every chat app",
+    headline: "Your customers message on five apps. One AI answers all of them.",
     description:
-      "Unified AI agent orchestrating customer conversations across WhatsApp, Instagram, Messenger, Discord, and Telegram with deterministic human handoff.",
-    category: "AI SaaS",
-    tags: ["Next.js", "TypeScript", "AI Agents", "Webhooks"],
+      "An AI assistant that replies on WhatsApp, Instagram, Messenger, Telegram and Discord from one inbox, and hands the chat to a person whenever needed.",
+    category: "AI Chatbots",
+    tags: ["WhatsApp", "Instagram", "Messenger", "Telegram", "Discord"],
     image: "/images/work/work-vaulthr-v2.svg",
-    accentLabel: "WhatsApp · IG · Discord · TG",
-    client: "B2B SaaS Support Teams",
+    accentLabel: "5 apps · 1 inbox",
+    client: "Businesses with busy support or sales chats",
     problem:
-      "Support teams juggled disconnected inboxes across five messaging channels. Unstructured AI replies risked policy drift, and escalations lacked conversation context.",
+      "Messages arrived on five different apps. The team switched between them all day, replies were slow at night, and when a chat was passed on, the next person had to ask everything again.",
     solution:
-      "Engineered a single omnichannel state machine with typed intent routing, retrieval-grounded answers, and one-click human-in-the-loop takeover with full thread history.",
+      "One AI assistant connected to all five apps. It answers only from the business's own approved information, saves every lead, and lets a team member take over the chat in one tap with the full history in front of them.",
+    howItWorks: [
+      "A customer sends a message on any of the five apps.",
+      "The assistant finds the answer in your approved information.",
+      "It replies, or books a call, and saves the lead.",
+      "If it needs a person, your team takes over with the full chat.",
+    ],
     metrics: [
-      { label: "Channel Coverage", value: "5 Unified Channels" },
-      { label: "Median Response", value: "< 380ms Routing" },
-      { label: "Escalation", value: "Zero-Context-Loss Handoff" },
+      { label: "Chat apps", value: "5 in one inbox" },
+      { label: "Replies", value: "24/7" },
+      { label: "Handover to a person", value: "1 tap" },
     ],
     results:
-      "Consolidated multi-channel customer support into one auditable AI inbox with deterministic guardrails and predictable escalation.",
+      "Every message, from every app, is answered in one place — day and night — and nothing gets lost when a person steps in.",
   },
   {
     slug: "kinetix-commerce",
-    title: "Kinetix Commerce — Headless D2C & Subscription Store",
+    title: "Kinetix Commerce — your own online store",
+    headline: "Sell from your own store instead of paying marketplace fees.",
     description:
-      "High-throughput direct-to-consumer commerce platform featuring real-time inventory locking, recurring billing, and instant edge storefront caching.",
+      "A brand-owned online store with one-time and subscription orders, UPI and card payments, and stock that never oversells during a sale.",
     category: "E-Commerce",
-    tags: ["Next.js", "Razorpay", "PostgreSQL", "Edge Cache"],
+    tags: ["Online store", "Subscriptions", "UPI & cards", "Stock control"],
     image: "/images/work/work-greenleaf-v2.svg",
-    accentLabel: "Edge Storefront · Subscriptions",
-    client: "D2C Consumer Brands",
+    accentLabel: "Own store · Subscriptions",
+    client: "Direct-to-consumer brands",
     problem:
-      "Marketplace fees compressed margins while legacy storefront templates stalled during flash launches and oversold low-stock SKUs.",
+      "Marketplace fees ate into every sale, the old store slowed down during launches, and low-stock products were sometimes sold twice.",
     solution:
-      "Built a custom headless storefront with atomic inventory reservations, UPI/Card subscription rails, and an operator console for SKU bundles and fulfillment.",
-    metrics: [
-      { label: "Cart Latency", value: "Sub-90ms Updates" },
-      { label: "Checkout Rails", value: "UPI + Cards + AutoPay" },
-      { label: "Stock Integrity", value: "Atomic SKU Locking" },
+      "A fast store the brand owns, with subscriptions, UPI and card checkout, and stock that is held the moment a customer adds an item to the cart. A simple admin screen manages products, bundles and orders.",
+    howItWorks: [
+      "A shopper adds a product; that stock is held for them.",
+      "They pay by UPI or card, once or as a subscription.",
+      "The order appears instantly in the admin screen.",
+      "The team packs and ships; the customer gets updates.",
     ],
-    results:
-      "Delivered an owned brand storefront capable of handling flash-sale traffic spikes without overselling or checkout drop-offs.",
+    metrics: [
+      { label: "Payments", value: "UPI + cards" },
+      { label: "Orders", value: "One-time & subscription" },
+      { label: "Overselling", value: "Prevented" },
+    ],
+    results: "The brand keeps its margin, owns its customer list, and can run launches without the store falling over.",
   },
   {
     slug: "carepulse-health",
-    title: "CarePulse — Clinical Triage & Appointment Suite",
+    title: "CarePulse — clinic booking without the double-bookings",
+    headline: "Patients book online. Reminders go out on their own.",
     description:
-      "ABDM-ready outpatient scheduling, automated WhatsApp/SMS visit reminders, and role-isolated clinician dashboards for multi-specialty clinics.",
+      "Online appointment booking for clinics, with WhatsApp and SMS reminders and a separate screen for each doctor and the front desk.",
     category: "Health Care",
-    tags: ["Next.js", "FastAPI", "FHIR", "RBAC"],
+    tags: ["Online booking", "WhatsApp reminders", "Doctor screens", "Access control"],
     image: "/images/work/work-mediconnect-v2.svg",
-    accentLabel: "ABDM / FHIR · Zero Double-Booking",
-    client: "Multi-Specialty Clinics",
+    accentLabel: "Booking · Reminders",
+    client: "Multi-specialty clinics",
     problem:
-      "Paper registers and manual phone confirmations caused frequent double-bookings, high no-show rates, and fragmented patient visit histories.",
+      "Bookings lived in paper registers and phone calls. The same slot was often given twice, many patients forgot to come, and visit history was scattered.",
     solution:
-      "Deployed a patient self-scheduling portal paired with automated pre-visit nudges, doctor room allocation, and strict role-based access control.",
-    metrics: [
-      { label: "Scheduling", value: "Self-Serve Slot Engine" },
-      { label: "Reminders", value: "Automated SMS & WhatsApp" },
-      { label: "Compliance", value: "RBAC + Audit Trail" },
+      "Patients pick a free slot online. The system sends reminders before the visit, assigns the doctor's room, and shows each person only what their role needs.",
+    howItWorks: [
+      "A patient chooses a doctor and a free time online.",
+      "They get a confirmation and a reminder before the visit.",
+      "The front desk checks them in with one click.",
+      "The doctor sees the patient's history on their screen.",
     ],
-    results:
-      "Eliminated manual booking conflicts and streamlined front-desk check-ins across distributed outpatient clinics.",
+    metrics: [
+      { label: "Booking", value: "Online, 24/7" },
+      { label: "Reminders", value: "WhatsApp & SMS" },
+      { label: "Double-bookings", value: "Blocked" },
+    ],
+    results: "The front desk stops juggling calls, the same slot can't be booked twice, and patients turn up more reliably.",
   },
   {
     slug: "ledgergrid-os",
-    title: "LedgerGrid OS — Multi-Tenant B2B Billing & Ops",
+    title: "LedgerGrid — quotes to invoices in one place",
+    headline: "From quotation to paid invoice, without spreadsheets.",
     description:
-      "Enterprise SaaS operations workspace with automated quotation-to-invoice pipelines, GST-ready PDF ledgers, and cryptographic audit logs.",
+      "A workspace that turns approved quotations into GST invoices, collects client approvals online, and keeps a record of every change.",
     category: "SaaS",
-    tags: ["React", "Node.js", "PostgreSQL", "PDF Engine"],
+    tags: ["Quotations", "GST invoices", "Client approvals", "Audit trail"],
     image: "/images/work/work-luxe-interiors-v2.svg",
-    accentLabel: "Multi-Tenant · GST Ledgers",
-    client: "Mid-Market Service Teams",
+    accentLabel: "Quote → Invoice",
+    client: "Service businesses and agencies",
     problem:
-      "Finance and operations teams relied on manual spreadsheets to reconcile proposals, client approvals, and recurring invoices across departments.",
+      "Quotations, client approvals and invoices were tracked in separate spreadsheets. Numbers drifted, approvals were lost in email, and nobody could see what was still unpaid.",
     solution:
-      "Architected a unified tenant workspace linking client portals, automated quotation/invoice PDF generation, and role-scoped approval workflows.",
-    metrics: [
-      { label: "Billing Cycle", value: "Proposal → Invoice Sync" },
-      { label: "Isolation", value: "Strict Tenant Scoping" },
-      { label: "Auditability", value: "Immutable Event Logs" },
+      "One workspace where a quotation is sent, approved by the client online, and turned into a GST invoice automatically, with each team seeing only its own data.",
+    howItWorks: [
+      "Your team creates a quotation from a template.",
+      "The client reviews and approves it online.",
+      "A GST invoice is created from it automatically.",
+      "Payments and pending amounts show on one dashboard.",
     ],
-    results:
-      "Replaced fragmented billing spreadsheets with a single source of truth for proposals, client approvals, and revenue tracking.",
+    metrics: [
+      { label: "Flow", value: "Quote → Invoice" },
+      { label: "Invoices", value: "GST-ready PDFs" },
+      { label: "History", value: "Every change logged" },
+    ],
+    results: "One source of truth for quotes, approvals and revenue — no more reconciling spreadsheets at month end.",
   },
   {
     slug: "voxdesk-ai",
-    title: "VoxDesk AI — Low-Latency Voice & Lead Qualification",
+    title: "VoxDesk AI — a voice assistant that answers your calls",
+    headline: "Every call answered, even after hours.",
     description:
-      "Real-time conversational voice and web intake agent that qualifies inbound leads, checks calendar availability, and syncs structured notes to CRM.",
-    category: "AI SaaS",
-    tags: ["WebRTC", "Streaming STT", "TypeScript", "CRM Sync"],
+      "An AI voice assistant that answers calls, asks the right questions, books a meeting in your calendar and sends the notes to your CRM.",
+    category: "AI Voice",
+    tags: ["Voice AI", "Lead qualification", "Calendar booking", "CRM"],
     image: "/images/work/work-urbanfit-v2.svg",
-    accentLabel: "340ms Voice Turn · CRM Sync",
-    client: "High-Volume Inbound Teams",
+    accentLabel: "Calls · Bookings · CRM",
+    client: "Teams that get many inbound calls",
     problem:
-      "After-hours calls and unformatted contact submissions went unanswered for hours, causing qualified prospects to drop before discovery calls.",
+      "Calls after office hours went to voicemail and web enquiries sat unread for hours, so good prospects moved on before anyone called back.",
     solution:
-      "Implemented a streaming voice and structured web-intake pipeline with sub-400ms turn latency, slot verification, and instant CRM webhook dispatch.",
-    metrics: [
-      { label: "Voice Latency", value: "340ms Median Turn" },
-      { label: "Lead Capture", value: "24/7 Structured Intake" },
-      { label: "Handoff", value: "Instant Calendar Sync" },
+      "A voice assistant that picks up immediately, asks a few qualifying questions, checks your calendar and books the meeting, then saves a clean summary to your CRM.",
+    howItWorks: [
+      "A prospect calls or fills in the enquiry form.",
+      "The assistant asks what they need, in natural speech.",
+      "It offers free times from your calendar and books one.",
+      "A short summary lands in your CRM for the sales team.",
     ],
-    results:
-      "Enabled round-the-clock prospect qualification with clean, structured discovery briefs waiting in the sales pipeline.",
+    metrics: [
+      { label: "Calls answered", value: "24/7" },
+      { label: "Meetings", value: "Booked automatically" },
+      { label: "Notes", value: "Sent to your CRM" },
+    ],
+    results: "No more missed calls: every enquiry is answered, qualified and waiting in the pipeline the next morning.",
   },
   {
     slug: "aromakitchen-ops",
-    title: "AromaKitchen — Cloud Ordering & Kitchen Telemetry",
+    title: "AromaKitchen — online ordering for restaurants",
+    headline: "Orders go straight from the customer's phone to the kitchen screen.",
     description:
-      "Multi-outlet restaurant ordering platform featuring live kitchen dispatch boards, dynamic prep-time estimates, and unified payment settlement.",
+      "Online ordering for restaurants with several outlets: customers order and pay online, and each kitchen sees its orders live on a screen.",
     category: "E-Commerce",
-    tags: ["Next.js", "Supabase", "UPI", "Realtime"],
+    tags: ["Online ordering", "Kitchen screen", "UPI & cards", "Branch reports"],
     image: "/images/work/work-freshbite-v2.jpg",
-    accentLabel: "Live Kitchen Dispatch · UPI",
-    client: "Multi-Outlet Cloud Kitchens",
+    accentLabel: "Order → Kitchen",
+    client: "Restaurants and cloud kitchens",
     problem:
-      "Phone-based order intake and manual ticket writing slowed peak-hour kitchen throughput and delayed payment reconciliation across branches.",
+      "Orders came in by phone and were written on paper tickets, which slowed the kitchen at peak hours and made it hard to match payments across branches.",
     solution:
-      "Shipped a location-aware ordering storefront synced to real-time kitchen display consoles, with automated UPI/Card checkout and branch analytics.",
-    metrics: [
-      { label: "Order Flow", value: "Live Kitchen Console" },
-      { label: "Settlement", value: "UPI + Card Checkout" },
-      { label: "Visibility", value: "Branch-Level Telemetry" },
+      "An ordering site that sends each order to the right branch's kitchen screen, takes UPI and card payments, and gives the owner reports for every outlet.",
+    howItWorks: [
+      "A customer picks a branch and orders on their phone.",
+      "They pay online by UPI or card.",
+      "The order appears instantly on that kitchen's screen.",
+      "The owner sees sales and timings for every branch.",
     ],
-    results:
-      "Unified guest ordering and back-of-house kitchen fulfillment across outlets with real-time status tracking.",
+    metrics: [
+      { label: "Orders", value: "Straight to the kitchen" },
+      { label: "Payments", value: "UPI + cards" },
+      { label: "Reports", value: "Per branch" },
+    ],
+    results: "Faster service at peak hours, no lost tickets, and one view of every branch's sales.",
   },
 ];
 

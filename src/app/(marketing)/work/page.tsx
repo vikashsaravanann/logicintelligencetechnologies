@@ -52,13 +52,13 @@ export default function WorkPage() {
         <div className="text-center mb-16 max-w-3xl mx-auto flex flex-col items-center gap-4">
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            Production Architecture &amp; Delivery
+            Our Work
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">
-            Engineered Systems &amp; Case Studies
+            What We Build, Explained Simply
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
-            From omnichannel AI routers and low-latency voice agents to Health Care scheduling and headless E-Commerce engines, inspect how we architect production software.
+            AI chat assistants, voice agents, clinic booking, online stores and billing systems. Each one in plain words: the problem, what we built, how it works and what changes for the business.
           </p>
         </div>
 

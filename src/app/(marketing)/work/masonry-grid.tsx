@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PortfolioProject } from "@/data/portfolioData";
 import WorkCardAnimation from "@/components/work/work-card-animation";
 
@@ -64,20 +64,11 @@ export default function MasonryGrid({ projects }: { projects: PortfolioProject[]
                   <h2 className="text-lg font-bold font-poppins text-[var(--lit-ink,#121826)] group-hover:text-[#1565C0] transition-colors leading-snug">
                     {project.title}
                   </h2>
-                  {project.externalUrl && (
-                    <a
-                      href={project.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-slate-400 hover:text-[#1565C0] transition-colors p-1 rounded-md shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`Visit live site for ${project.title}`}
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
-                  )}
                 </div>
 
+                <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)] leading-snug mb-2">
+                  {project.headline}
+                </p>
                 <p className="text-slate-600 leading-relaxed mb-6 flex-1 text-sm">
                   {project.description}
                 </p>

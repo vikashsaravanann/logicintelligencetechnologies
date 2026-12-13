@@ -3,7 +3,7 @@
 import BackButton from "@/components/navigation/back-button";
 import Link from "next/link";
 import Image from "next/image";
-import { ExternalLink, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { PortfolioProject } from "@/data/portfolioData";
 import WorkHeroConsole from "@/components/work/work-hero-console";
 
@@ -48,7 +48,7 @@ export default function CaseStudyContent({
             </span>
             {project.client && (
               <span className="inline-block px-3 py-0.5 rounded-full border border-[#DFE7EF] bg-[#F8FAFC] text-[#52677C] text-xs font-medium">
-                Client: {project.client}
+                Built for: {project.client}
               </span>
             )}
           </div>
@@ -57,6 +57,9 @@ export default function CaseStudyContent({
             {project.title}
           </h1>
 
+          <p className="text-lg sm:text-xl font-semibold text-[var(--lit-navy,#0B2545)] leading-snug mb-3 max-w-2xl">
+            {project.headline}
+          </p>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed mb-8 max-w-2xl">
             {project.description}
           </p>
@@ -104,7 +107,7 @@ export default function CaseStudyContent({
                 <section className="p-8 rounded-2xl border border-amber-200 bg-amber-50/50 shadow-xs">
                   <h2 className="text-xl font-bold font-poppins text-amber-900 mb-3 flex items-center gap-2.5">
                     <span className="w-3 h-3 rounded-full bg-amber-500 block shrink-0" />
-                    Operational Bottleneck &amp; Scope
+                    The problem
                   </h2>
                   <p className="leading-relaxed text-base md:text-lg text-slate-700 font-normal">
                     {project.problem}
@@ -116,7 +119,7 @@ export default function CaseStudyContent({
                 <section className="p-8 rounded-2xl border border-teal-200 bg-teal-50/40 shadow-xs">
                   <h2 className="text-xl font-bold font-poppins text-teal-900 mb-3 flex items-center gap-2.5">
                     <span className="w-3 h-3 rounded-full bg-teal-500 block shrink-0" />
-                    Architecture &amp; System Execution
+                    What we built
                   </h2>
                   <p className="leading-relaxed text-base md:text-lg text-slate-700 font-normal">
                     {project.solution}
@@ -124,13 +127,27 @@ export default function CaseStudyContent({
                 </section>
               )}
 
+              {project.howItWorks && project.howItWorks.length > 0 && (
+                <section className="p-8 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[#F7F9FC] shadow-xs">
+                  <h2 className="text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">How it works</h2>
+                  <ol className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {project.howItWorks.map((step, i) => (
+                      <li key={step} className="flex items-start gap-3 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] p-4">
+                        <span className="inline-flex w-7 h-7 shrink-0 items-center justify-center rounded-full bg-[#E7F3FF] text-[#1565C0] text-sm font-bold">{i + 1}</span>
+                        <span className="text-sm text-slate-700 leading-relaxed">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
               {project.results && (
                 <section className="p-8 md:p-10 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white relative overflow-hidden shadow-sm">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-wider uppercase mb-3">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Verified Delivery
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> The result
                   </div>
                   <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-3">
-                    Production Outcome
+                    What changes for the business
                   </h2>
                   <p className="text-base md:text-lg text-slate-700 leading-relaxed font-normal">
                     {project.results}
@@ -142,7 +159,7 @@ export default function CaseStudyContent({
             project.results && (
               <section className="p-8 md:p-10 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white mb-14 relative overflow-hidden shadow-sm">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-wider uppercase mb-3">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Delivered Impact
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> The result
                 </div>
                 <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-3">
                   Production Outcome
@@ -184,23 +201,12 @@ export default function CaseStudyContent({
           {/* Action Row */}
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-center pt-8 border-t border-[var(--lit-border-light,#DFE7EF)]">
             <Link
-              href="/contact"
+              href={`/book-consultation?topic=${encodeURIComponent(`Something like ${project.title.split(" — ")[0]}`)}`}
               className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] shadow-sm text-center flex items-center justify-center gap-2 transition-all"
             >
-              <span>Contact Us</span>
+              <span>Build something like this — ₹49 consultation</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-            {project.externalUrl && (
-              <a
-                href={project.externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-[var(--lit-navy,#0B2545)] bg-white hover:bg-slate-50 transition-colors text-center inline-flex items-center justify-center gap-2 border border-[var(--lit-border-light,#DFE7EF)] shadow-2xs"
-              >
-                <span>View Live Site</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            )}
           </div>
         </div>
       </article>
