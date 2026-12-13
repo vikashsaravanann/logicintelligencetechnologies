@@ -8,11 +8,9 @@ import AdminGenericEmail from "../../emails/admin-generic-email";
 import BroadcastEmail from "../../emails/broadcast-email";
 import ChecklistDownloadEmail from "../../emails/checklist-download-email";
 import ChecklistSubmissionEmail from "../../emails/checklist-submission-email";
-import DemoReadyEmail from "../../emails/demo-ready-email";
 import EnterpriseChecklistAdminAlertEmail from "../../emails/enterprise-checklist-admin-alert-email";
 import EnterpriseChecklistInvitationEmail from "../../emails/enterprise-checklist-invitation-email";
 import EnterpriseChecklistSubmissionReceiptEmail from "../../emails/enterprise-checklist-submission-receipt-email";
-import FreeDemoConfirmationEmail from "../../emails/free-demo-confirmation-email";
 import InvoiceEmail from "../../emails/invoice-email";
 import JobApplicationEmail from "../../emails/job-application-email";
 import LeadConfirmationEmail from "../../emails/lead-confirmation-email";
@@ -29,8 +27,6 @@ import PaymentReceivedEmail from "../../emails/payment-received-email";
 import ProjectDeliveredEmail from "../../emails/project-delivered-email";
 import ProjectKickoffEmail from "../../emails/project-kickoff-email";
 import ProposalSentEmail from "../../emails/proposal-sent-email";
-import ResourceAccessEmail from "../../emails/resource-access-email";
-import ResourceDeliveryEmail from "../../emails/resource-delivery-email";
 import TestimonialRequestEmail from "../../emails/testimonial-request-email";
 import WeeklyRecognitionEmail from "../../emails/weekly-recognition-email";
 import WelcomeEmail from "../../emails/welcome-email";
@@ -56,7 +52,7 @@ describe("LIT EMAIL v3 Reference-Family Template Suite", () => {
       element: (
         <ChecklistDownloadEmail
           fullName="Alexander Wright"
-          downloadUrl="https://www.logicintelligencetechnologies.in/resources/checklist.pdf"
+          downloadUrl="https://www.logicintelligencetechnologies.in/api/checklist/download?token=sample"
         />
       ),
     },
@@ -68,15 +64,6 @@ describe("LIT EMAIL v3 Reference-Family Template Suite", () => {
           type="Enterprise Deployment Checklist"
           answers={["Section 1: Completed", "Security Review: Passed"]}
           submissionDate="2026-10-14"
-        />
-      ),
-    },
-    {
-      name: "DemoReadyEmail",
-      element: (
-        <DemoReadyEmail
-          fullName="Elena Rostova"
-          demoUrl="https://www.logicintelligencetechnologies.in/demos/enterprise-ai"
         />
       ),
     },
@@ -116,14 +103,6 @@ describe("LIT EMAIL v3 Reference-Family Template Suite", () => {
             { number: 1, title: "Deterministic Latency SLA", phase: "Phase 1: Architecture" },
             { number: 2, title: "Zero-PHI Boundary Enforcement", phase: "Phase 2: Security" },
           ]}
-        />
-      ),
-    },
-    {
-      name: "FreeDemoConfirmationEmail",
-      element: (
-        <FreeDemoConfirmationEmail
-          fullName="Marcus Vance"
         />
       ),
     },
@@ -293,26 +272,6 @@ describe("LIT EMAIL v3 Reference-Family Template Suite", () => {
         <ProposalSentEmail
           fullName="Marcus Vance"
           proposalUrl="https://www.logicintelligencetechnologies.in/proposals/PRP-9021"
-        />
-      ),
-    },
-    {
-      name: "ResourceAccessEmail",
-      element: (
-        <ResourceAccessEmail
-          fullName="Sarah Chen"
-          resourceTitle="Enterprise Deployment Whitepaper"
-          downloadUrl="https://www.logicintelligencetechnologies.in/resources/whitepaper-2026"
-        />
-      ),
-    },
-    {
-      name: "ResourceDeliveryEmail",
-      element: (
-        <ResourceDeliveryEmail
-          fullName="Sarah Chen"
-          resourceTitle="Enterprise Deployment Whitepaper"
-          downloadUrl="https://www.logicintelligencetechnologies.in/resources"
         />
       ),
     },

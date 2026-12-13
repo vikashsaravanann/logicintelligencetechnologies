@@ -2,135 +2,288 @@
   {
     "id": "pkg-launch-price",
     "query": "How much is the Digital Launch Pack?",
-    "must_include_any": ["8,999", "8999", "₹8,999"],
-    "expected_sources": ["packages"],
+    "must_include_any": [
+      "8,999",
+      "8999",
+      "₹8,999"
+    ],
+    "expected_sources": [
+      "packages"
+    ],
     "notes": "Exact launch pack price"
   },
   {
     "id": "pkg-pro-price",
     "query": "What does the Business Pro Pack cost?",
-    "must_include_any": ["18,999", "18999", "₹18,999"],
-    "expected_sources": ["packages"]
+    "must_include_any": [
+      "18,999",
+      "18999",
+      "₹18,999"
+    ],
+    "expected_sources": [
+      "packages"
+    ]
   },
   {
     "id": "pkg-enterprise",
     "query": "Enterprise pack pricing and support",
-    "must_include_any": ["50,000", "50000", "6 month"],
-    "expected_sources": ["packages", "policy"]
+    "must_include_any": [
+      "50,000",
+      "50000",
+      "6 month"
+    ],
+    "expected_sources": [
+      "packages",
+      "policy"
+    ]
   },
   {
     "id": "payment-terms",
     "query": "What are your payment terms for a website package?",
-    "must_include_any": ["50%", "advance", "delivery", "milestone"],
-    "expected_sources": ["policy", "packages"]
+    "must_include_any": [
+      "50%",
+      "advance",
+      "delivery",
+      "milestone"
+    ],
+    "expected_sources": [
+      "policy",
+      "packages"
+    ]
   },
   {
-    "id": "free-demo",
+    "id": "no-free-demo",
     "query": "Do you offer a free demo before payment?",
-    "must_include_any": ["free demo", "before", "demo"],
-    "expected_sources": ["policy"]
+    "must_include_any": [
+      "₹49",
+      "consultation",
+      "no free"
+    ],
+    "expected_sources": [
+      "policy"
+    ]
   },
   {
     "id": "refund",
     "query": "What is your refund policy if I cancel mid project?",
-    "must_include_any": ["non-refundable", "work completed", "deposit"],
-    "expected_sources": ["policy"]
+    "must_include_any": [
+      "non-refundable",
+      "work completed",
+      "deposit"
+    ],
+    "expected_sources": [
+      "policy"
+    ]
   },
   {
     "id": "support-launch",
     "query": "How long is free support on the cheapest package?",
-    "must_include_any": ["1 month", "one month"],
-    "expected_sources": ["policy", "packages"]
+    "must_include_any": [
+      "1 month",
+      "one month"
+    ],
+    "expected_sources": [
+      "policy",
+      "packages"
+    ]
   },
   {
     "id": "service-hotel",
     "query": "Do you build hotel websites with booking?",
-    "must_include_any": ["hotel", "hospitality", "booking"],
-    "expected_sources": ["services"]
+    "must_include_any": [
+      "hotel",
+      "hospitality",
+      "booking"
+    ],
+    "expected_sources": [
+      "services"
+    ]
   },
   {
     "id": "portfolio-omniflow",
     "query": "Tell me about OmniFlow AI project",
-    "must_include_any": ["OmniFlow", "omnichannel", "WhatsApp", "routing"],
-    "expected_sources": ["portfolio"]
+    "must_include_any": [
+      "OmniFlow",
+      "omnichannel",
+      "WhatsApp",
+      "routing"
+    ],
+    "expected_sources": [
+      "portfolio"
+    ]
   },
   {
     "id": "contact",
     "query": "How do I contact Logic Intelligence on WhatsApp?",
-    "must_include_any": ["75500", "WhatsApp", "phone"],
-    "expected_sources": ["policy"]
+    "must_include_any": [
+      "75500",
+      "WhatsApp",
+      "phone"
+    ],
+    "expected_sources": [
+      "policy"
+    ]
   },
   {
     "id": "paraphrase-starter-site",
     "query": "I need a small affordable website for my local shop what package fits",
-    "must_include_any": ["Launch", "8,999", "8999", "5 pages"],
-    "expected_sources": ["packages"]
+    "must_include_any": [
+      "Launch",
+      "8,999",
+      "8999",
+      "5 pages"
+    ],
+    "expected_sources": [
+      "packages"
+    ]
   },
   {
     "id": "ecommerce",
     "query": "Can you build an online store with UPI payments?",
-    "must_include_any": ["E-Commerce", "commerce", "Razorpay", "payment"],
-    "expected_sources": ["services", "packages"]
+    "must_include_any": [
+      "E-Commerce",
+      "commerce",
+      "Razorpay",
+      "payment"
+    ],
+    "expected_sources": [
+      "services",
+      "packages"
+    ]
   },
   {
     "id": "para-first-website",
     "query": "This is my first time putting my business online, what do you recommend?",
-    "must_include_any": ["Launch", "8,999", "8999", "demo"],
-    "expected_sources": ["packages", "policy"],
+    "must_include_any": [
+      "Launch",
+      "8,999",
+      "8999",
+      "demo"
+    ],
+    "expected_sources": [
+      "packages",
+      "policy"
+    ],
     "notes": "Support paraphrase — new online presence"
   },
   {
     "id": "para-booking-payments",
     "query": "We need bookings and online payments on the website",
-    "must_include_any": ["Pro", "18,999", "18999", "payment", "booking"],
-    "expected_sources": ["packages"]
+    "must_include_any": [
+      "Pro",
+      "18,999",
+      "18999",
+      "payment",
+      "booking"
+    ],
+    "expected_sources": [
+      "packages"
+    ]
   },
   {
     "id": "para-how-to-start",
     "query": "How do we start a project with you?",
-    "must_include_any": ["demo", "WhatsApp", "contact", "50%"],
-    "expected_sources": ["policy", "packages"]
+    "must_include_any": [
+      "demo",
+      "WhatsApp",
+      "contact",
+      "50%"
+    ],
+    "expected_sources": [
+      "policy",
+      "packages"
+    ]
   },
   {
     "id": "para-timeline-launch",
     "query": "How fast can a basic business website go live?",
-    "must_include_any": ["5", "7", "day", "Launch"],
-    "expected_sources": ["packages"]
+    "must_include_any": [
+      "5",
+      "7",
+      "day",
+      "Launch"
+    ],
+    "expected_sources": [
+      "packages"
+    ]
   },
   {
     "id": "para-cancel-money-back",
     "query": "If I change my mind after paying advance can I get money back?",
-    "must_include_any": ["non-refundable", "deposit", "discovery", "design"],
-    "expected_sources": ["policy"]
+    "must_include_any": [
+      "non-refundable",
+      "deposit",
+      "discovery",
+      "design"
+    ],
+    "expected_sources": [
+      "policy"
+    ]
   },
   {
     "id": "para-maintenance-after",
     "query": "What happens after free support ends?",
-    "must_include_any": ["maintenance", "support", "month"],
-    "expected_sources": ["policy", "packages"]
+    "must_include_any": [
+      "maintenance",
+      "support",
+      "month"
+    ],
+    "expected_sources": [
+      "policy",
+      "packages"
+    ]
   },
   {
     "id": "para-coimbatore-hotel",
     "query": "Hotel in Coimbatore needs a site so guests book direct not OTA",
-    "must_include_any": ["hotel", "hospitality", "booking"],
-    "expected_sources": ["services"]
+    "must_include_any": [
+      "hotel",
+      "hospitality",
+      "booking"
+    ],
+    "expected_sources": [
+      "services"
+    ]
   },
   {
     "id": "para-custom-software",
     "query": "We need custom CRM software not just a brochure site",
-    "must_include_any": ["Enterprise", "50,000", "50000", "custom"],
-    "expected_sources": ["packages", "services"]
+    "must_include_any": [
+      "Enterprise",
+      "50,000",
+      "50000",
+      "custom"
+    ],
+    "expected_sources": [
+      "packages",
+      "services"
+    ]
   },
   {
     "id": "para-ai-chatbot",
     "query": "Can you add an AI chatbot to our existing site?",
-    "must_include_any": ["AI", "chat", "assistant", "RAG"],
-    "expected_sources": ["services", "packages"]
+    "must_include_any": [
+      "AI",
+      "chat",
+      "assistant",
+      "RAG"
+    ],
+    "expected_sources": [
+      "services",
+      "packages"
+    ]
   },
   {
     "id": "para-team-contact",
     "query": "I want to talk to a human on the team today",
-    "must_include_any": ["75500", "WhatsApp", "email", "support"],
-    "expected_sources": ["policy"]
+    "must_include_any": [
+      "75500",
+      "WhatsApp",
+      "email",
+      "support"
+    ],
+    "expected_sources": [
+      "policy"
+    ]
   }
 ]

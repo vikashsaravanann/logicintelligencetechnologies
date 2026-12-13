@@ -84,7 +84,6 @@ export function organizationNode() {
       COMPANY.telegramUrl,
       COMPANY.threadsUrl,
       COMPANY.whatsappGroupUrl,
-      COMPANY.githubUrl,
     ].filter(Boolean),
     founder: { "@id": FOUNDER_ID },
     contactPoint: [
@@ -153,7 +152,6 @@ export function founderNode() {
       `${SITE}/about/founder`,
       FOUNDER.linkedinUrl,
       FOUNDER.instagramUrl,
-      FOUNDER.githubUrl,
       FOUNDER.companyUrl,
     ],
   };
@@ -219,7 +217,7 @@ export const JOB_SEATS = [
 
 export const HOW_TO_STEPS = [
   { name: "Book a free consultation", text: "Share goals, constraints, and timeline." },
-  { name: "Review the architecture plan", text: "See the proposed structure before you pay." },
+  { name: "Review the architecture plan", text: "Review the itemised quotation, sign the agreement and pay online." },
   {
     name: "Go live and hand over source",
     text: "DNS, SSL, Search Console, and repository on full payment.",
@@ -287,15 +285,15 @@ export const HOWTO_STEPS = HOW_TO_STEPS;
 export const DEMO_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "How does the initial consultation work?",
-    a: "Yes. We scope and, when it fits, share a working direction before any payment.",
+    a: "You pay ₹49 online through Cashfree, pick a slot, and our technical lead reviews your requirements. We then send an itemised quotation. There are no free demos.",
   },
   {
     q: "How long until a reply?",
     a: "Typically 48–72 hours with next steps after you submit the form.",
   },
   {
-    q: "What happens after the demo?",
-    a: "If you approve the direction, we move to a fixed-scope package or custom SOW. Source and go-live handoff follow full payment.",
+    q: "What happens after the consultation?",
+    a: "You receive an itemised quotation with an online payment link. You accept it, sign the agreement, and pay the advance. Source and go-live handoff follow full payment.",
   },
 ];
 

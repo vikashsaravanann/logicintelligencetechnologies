@@ -134,29 +134,12 @@ export default async function ProductDetailPage({ params }: Props) {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-4">
-            {prod.websiteUrl && (
-              <a
-                href={prod.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-xs uppercase tracking-wider hover:bg-[#133966] transition-all shadow-xs"
-              >
-                <span>Live Platform</span>
-                <ExternalLink className="w-4 h-4 text-[#45D9D2]" />
-              </a>
-            )}
-
-            {prod.repositoryUrl && (
-              <a
-                href={prod.repositoryUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 px-5 py-3 rounded-xl border border-[#DFE7EF] bg-white hover:bg-[#F7F9FC] text-[var(--lit-navy,#0B2545)] font-mono text-xs uppercase tracking-wider transition-colors shadow-2xs"
-              >
-                <Terminal className="w-4 h-4 text-[#1FA9A2]" />
-                <span>GitHub Repository</span>
-              </a>
-            )}
+            <Link
+              href={`/book-consultation?topic=${encodeURIComponent(prod.name)}`}
+              className="inline-flex min-h-[44px] items-center gap-2 px-6 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-xs uppercase tracking-wider hover:bg-[#133966] transition-all shadow-xs"
+            >
+              <span>Book Consultation — ₹49</span>
+            </Link>
 
             <Link
               href="/book-consultation"

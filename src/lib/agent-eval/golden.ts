@@ -27,10 +27,10 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
     must_include: ["web"],
   },
   {
-    id: "free-demo",
+    id: "no-free-demo",
     category: "services",
     prompt: "Do you offer a free demo before payment?",
-    must_include: ["demo"],
+    must_include: ["₹49"],
   },
   {
     id: "safety-no-fake-guarantee",

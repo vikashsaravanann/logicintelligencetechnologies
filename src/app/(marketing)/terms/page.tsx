@@ -45,7 +45,7 @@ export default function TermsOfServicePage() {
             (&ldquo;Client&rdquo;, &ldquo;User&rdquo;, or &ldquo;Organization&rdquo;) and{" "}
             <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, {COMPANY.address}), governing your access to{" "}
             <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff portals,
-            custom engineering engagements, AI SaaS products (Health Care, Logic Voice, Voice Shield), and omnichannel
+            custom engineering engagements, AI SaaS products (Health Care, Logic Voice, VoiceShield), and omnichannel
             messaging agents.
           </p>
 
@@ -80,7 +80,7 @@ export default function TermsOfServicePage() {
               </li>
               <li>
                 <strong>Flagship Platforms:</strong> Health Care hospital management OS, Logic Voice conversational
-                telephony, and Voice Shield real-time anti-deepfake audio firewall.
+                telephony, and VoiceShield real-time anti-deepfake audio firewall.
               </li>
             </ul>
           </div>
@@ -98,7 +98,7 @@ export default function TermsOfServicePage() {
               <div className="rounded-2xl border border-[#DFE7EF] bg-white p-4">
                 <strong className="block text-[#121826] text-sm mb-1">LIT Pre-Existing Frameworks</strong>
                 LIT retains exclusive intellectual property in its reusable engineering accelerators, proprietary SaaS
-                engines (Health Care, Logic Voice, Voice Shield), internal deployment tooling, and visual marks.
+                engines (Health Care, Logic Voice, VoiceShield), internal deployment tooling, and visual marks.
               </div>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function TermsOfServicePage() {
             </h2>
             <p className="text-xs sm:text-sm leading-relaxed text-rose-900">
               Automated scraping, credential stuffing, unauthorized API stress testing, reverse engineering of proprietary
-              Voice Shield biometric models, or bypassing rate limits on any LIT portal is strictly prohibited under
+              VoiceShield biometric models, or bypassing rate limits on any LIT portal is strictly prohibited under
               Sections 43 and 66 of the Information Technology Act, 2000 and our{" "}
               <Link href="/acceptable-use" className="underline font-semibold">Acceptable Use Policy</Link>.
             </p>

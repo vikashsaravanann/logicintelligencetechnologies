@@ -7,11 +7,9 @@ import AdminGenericEmail from "@/emails/admin-generic-email";
 import BroadcastEmail from "@/emails/broadcast-email";
 import ChecklistDownloadEmail from "@/emails/checklist-download-email";
 import ChecklistSubmissionEmail from "@/emails/checklist-submission-email";
-import DemoReadyEmail from "@/emails/demo-ready-email";
 import EnterpriseChecklistAdminAlertEmail from "@/emails/enterprise-checklist-admin-alert-email";
 import EnterpriseChecklistInvitationEmail from "@/emails/enterprise-checklist-invitation-email";
 import EnterpriseChecklistSubmissionReceiptEmail from "@/emails/enterprise-checklist-submission-receipt-email";
-import FreeDemoConfirmationEmail from "@/emails/free-demo-confirmation-email";
 import InvoiceEmail from "@/emails/invoice-email";
 import JobApplicationEmail from "@/emails/job-application-email";
 import LeadConfirmationEmail from "@/emails/lead-confirmation-email";
@@ -27,8 +25,6 @@ import PaymentVerifiedDualDocumentEmail from "@/emails/payment-verified-dual-doc
 import ProjectDeliveredEmail from "@/emails/project-delivered-email";
 import ProjectKickoffEmail from "@/emails/project-kickoff-email";
 import ProposalSentEmail from "@/emails/proposal-sent-email";
-import ResourceAccessEmail from "@/emails/resource-access-email";
-import ResourceDeliveryEmail from "@/emails/resource-delivery-email";
 import TestimonialRequestEmail from "@/emails/testimonial-request-email";
 import WeeklyRecognitionEmail from "@/emails/weekly-recognition-email";
 import WelcomeEmail from "@/emails/welcome-email";
@@ -355,35 +351,6 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       />
     ),
   },
-  "free-demo-confirmation": {
-    key: "free-demo-confirmation",
-    name: "Free Demo Request Confirmation",
-    category: "lifecycle",
-    description: "Confirms client request to schedule an enterprise AI product demonstration.",
-    defaultSender: "hello@logicintelligencetechnologies.in",
-    replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Demo requested: Logic Voice Enterprise Engine",
-    getElement: () => (
-      <FreeDemoConfirmationEmail
-        fullName="Marcus Vance"
-      />
-    ),
-  },
-  "demo-ready": {
-    key: "demo-ready",
-    name: "Demo Environment Ready",
-    category: "lifecycle",
-    description: "Provides credentials and URL for a provisioned client sandbox demo.",
-    defaultSender: "hello@logicintelligencetechnologies.in",
-    replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Your demo is ready",
-    getElement: () => (
-      <DemoReadyEmail
-        fullName="Elena Rostova"
-        demoUrl="https://www.logicintelligencetechnologies.in/demos/enterprise-ai"
-      />
-    ),
-  },
   "project-kickoff": {
     key: "project-kickoff",
     name: "Project Kickoff",
@@ -484,7 +451,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     getElement: () => (
       <ChecklistDownloadEmail
         fullName="Alexander Wright"
-        downloadUrl="https://www.logicintelligencetechnologies.in/resources/checklist.pdf"
+        downloadUrl="https://www.logicintelligencetechnologies.in/api/checklist/download?token=sample"
       />
     ),
   },
@@ -532,38 +499,6 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       <JobApplicationEmail
         fullName="Priya Sharma"
         role="Principal Speech AI Engineer"
-      />
-    ),
-  },
-  "resource-access": {
-    key: "resource-access",
-    name: "Expiring Resource Access Link",
-    category: "transactional",
-    description: "Sends time-bounded download link for whitepapers and technical guides.",
-    defaultSender: "resources@logicintelligencetechnologies.in",
-    replyTo: "no-reply@logicintelligencetechnologies.in",
-    subject: "Your resource is ready: Enterprise Deployment Whitepaper",
-    getElement: () => (
-      <ResourceAccessEmail
-        fullName="Sarah Chen"
-        resourceTitle="Enterprise Deployment Whitepaper"
-        downloadUrl="https://www.logicintelligencetechnologies.in/resources/whitepaper-2026"
-      />
-    ),
-  },
-  "resource-delivery": {
-    key: "resource-delivery",
-    name: "Permanent Resource Delivery",
-    category: "transactional",
-    description: "Delivers public whitepaper or document attachment to requesting user.",
-    defaultSender: "resources@logicintelligencetechnologies.in",
-    replyTo: "no-reply@logicintelligencetechnologies.in",
-    subject: "Enterprise Deployment Whitepaper from Logic Intelligence Technologies",
-    getElement: () => (
-      <ResourceDeliveryEmail
-        fullName="Sarah Chen"
-        resourceTitle="Enterprise Deployment Whitepaper"
-        downloadUrl="https://www.logicintelligencetechnologies.in/resources"
       />
     ),
   },

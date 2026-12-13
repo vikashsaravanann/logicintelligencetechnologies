@@ -45,7 +45,6 @@ export const COMPANY = {
   facebookUrl: 'https://www.facebook.com/logicintelligencetechnologies/',
   youtubeUrl: 'https://www.youtube.com/@logicintelligencetechnologies',
   threadsUrl: 'https://www.threads.com/@logicintelligencetechnologies/',
-  githubUrl: 'https://github.com/vikashsaravanann',
   websiteUrl: 'https://www.logicintelligencetechnologies.in',
   logoIconPath: '/apple-icon.png',
   logoFullPath: '/assets/logo.jpg',
@@ -62,7 +61,6 @@ export const COMPANY = {
     bio: 'Vikash Saravanan is an AI and data science engineer and the Founder & CEO of Logic Intelligence Technologies. His work focuses on full-stack software engineering, intelligent automation, workflow systems, and scalable application architecture.',
     portfolioUrl: 'https://www.logicintelligencetechnologies.in/about/founder',
     linkedinUrl: 'https://www.linkedin.com/in/vikash-saravanan-j7528/',
-    githubUrl: 'https://github.com/vikashsaravanann',
     instagramUrl: 'https://www.instagram.com/vikash.saravanann/',
   },
   emails: {
@@ -81,9 +79,6 @@ export const COMPANY = {
       legalLine: 'Health Care — a product of Logic Intelligence Technologies',
       path: '/healthcare',
       plansPath: '/healthcare/plans',
-      websiteUrl: 'https://healthcare.logicintelligencetechnologies.in',
-      loginUrl: 'https://healthcare.logicintelligencetechnologies.in/login',
-      organizationStoreUrl: 'https://healthcare.logicintelligencetechnologies.in/organization-store',
       description:
         'A comprehensive hospital and clinic management platform connecting clinical workflows, administrative operations, and facility management into a unified workspace with role-based access and subscription-based deployment.',
     },
@@ -93,8 +88,6 @@ export const COMPANY = {
       category: 'AI Voice Assistant',
       legalLine: 'Logic Voice — an AI product by Logic Intelligence Technologies',
       path: '/products/logic-voice',
-      websiteUrl: 'https://logicvoice.logicintelligencetechnologies.in/',
-      githubUrl: 'https://github.com/vikashsaravanann/logic-voice',
       description:
         'A voice-first personal AI assistant designed to let users interact naturally through speech, understanding, reasoning, planning, and executing approved tools.',
     },

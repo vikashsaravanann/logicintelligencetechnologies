@@ -58,7 +58,7 @@ export const FOUNDER = {
   projects: [
     {
       name: 'Logic Voice - Logic Intelligence Technologies',
-      url: 'https://logicvoice.logicintelligencetechnologies.in/',
+      url: 'https://www.logicintelligencetechnologies.in/products/logic-voice',
       description:
         'A voice-first personal AI assistant engineered for real-time speech recognition, natural-language reasoning, multi-step deterministic planning, and authorized tool execution. Logic Voice integrates bidirectional speech pipelines, low-latency audio processing, context-aware memory retention, and secure API scaffolding to execute complex computer workflows through conversational commands.',
       technologies: [
@@ -120,7 +120,6 @@ export const FOUNDER = {
   portfolioUrl: 'https://www.logicintelligencetechnologies.in/about/founder',
   companyUrl: 'https://www.logicintelligencetechnologies.in/',
   linkedinUrl: 'https://www.linkedin.com/in/vikash-saravanan-j7528/',
-  githubUrl: 'https://github.com/vikashsaravanann',
   instagramUrl: 'https://www.instagram.com/vikash.saravanann/',
   imageUrl: 'https://www.logicintelligencetechnologies.in/images/founder/founder-hero-portrait.jpg',
   ogImageUrl: 'https://www.logicintelligencetechnologies.in/images/founder/founder-hero-portrait.jpg',

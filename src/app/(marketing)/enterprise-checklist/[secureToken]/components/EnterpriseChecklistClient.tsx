@@ -677,7 +677,7 @@ export default function EnterpriseChecklistClient({
 
               <div className="flex items-center gap-2">
                 <a
-                  href="/resources/website-development-checklist.pdf"
+                  href={`/api/enterprise-checklists/${token}/pdf`}
                   target="_blank"
                   rel="noreferrer"
                   className="px-3.5 py-1.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors"
@@ -698,7 +698,7 @@ export default function EnterpriseChecklistClient({
 
             <div className="flex-1 w-full bg-slate-100 relative">
               <iframe
-                src="/resources/website-development-checklist.pdf#toolbar=1"
+                src={`/api/enterprise-checklists/${token}/pdf#toolbar=1`}
                 title="50-Point Enterprise Deployment Checklist PDF"
                 className="w-full h-full border-0"
               />

@@ -132,10 +132,10 @@ export default async function BookingSuccessPage({ searchParams }: Props) {
               Return to Homepage
             </Link>
             <Link
-              href="/resources"
+              href="/services"
               className="lit-btn lit-btn-secondary w-full sm:w-auto justify-center text-xs"
             >
-              Resources
+              Explore Services
             </Link>
           </div>
         </div>

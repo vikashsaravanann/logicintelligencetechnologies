@@ -108,31 +108,15 @@ export default function ProductFactsPage() {
             </div>
             <div className="p-4 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono font-semibold uppercase tracking-wider">
-                Live Platform Endpoint
+                Deployment Model
               </p>
-              <a
-                href={COMPANY.products.logicVoice.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#1565C0] hover:underline inline-flex items-center gap-1.5 font-mono text-xs mt-0.5 font-medium"
-              >
-                <span>{COMPANY.products.logicVoice.websiteUrl}</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              <p className="text-[var(--lit-ink,#121826)] font-semibold text-sm">Custom-deployed and configured for each client engagement</p>
             </div>
             <div className="p-4 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono font-semibold uppercase tracking-wider">
-                Source Repository
+                Source Code
               </p>
-              <a
-                href="https://github.com/vikashsaravanann/logic-voice"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0] inline-flex items-center gap-1.5 font-mono text-xs mt-0.5 font-medium"
-              >
-                <GitBranch className="w-3.5 h-3.5 text-[#0E7A74]" />
-                <span>vikashsaravanann/logic-voice</span>
-              </a>
+              <p className="text-[var(--lit-ink,#121826)] font-semibold text-sm">Proprietary — not publicly distributed</p>
             </div>
           </div>
 
@@ -196,31 +180,15 @@ export default function ProductFactsPage() {
             </div>
             <div className="p-4 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono font-semibold uppercase tracking-wider">
-                Live Platform Endpoint
+                Deployment Model
               </p>
-              <a
-                href={COMPANY.products.healthcare.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#1565C0] hover:underline inline-flex items-center gap-1.5 font-mono text-xs mt-0.5 font-medium"
-              >
-                <span>{COMPANY.products.healthcare.websiteUrl}</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              <p className="text-[var(--lit-ink,#121826)] font-semibold text-sm">Custom-deployed and configured for each client engagement</p>
             </div>
             <div className="p-4 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono font-semibold uppercase tracking-wider">
-                Source Repository
+                Source Code
               </p>
-              <a
-                href="https://github.com/vikashsaravanann/lit-smart-hospital-platform"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0] inline-flex items-center gap-1.5 font-mono text-xs mt-0.5 font-medium"
-              >
-                <GitBranch className="w-3.5 h-3.5 text-[#0E7A74]" />
-                <span>vikashsaravanann/lit-smart-hospital-platform</span>
-              </a>
+              <p className="text-[var(--lit-ink,#121826)] font-semibold text-sm">Proprietary — not publicly distributed</p>
             </div>
           </div>
 

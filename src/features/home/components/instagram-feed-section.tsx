@@ -25,7 +25,7 @@ const FLAGSHIP_HIGHLIGHTS = [
   },
   {
     category: "AI Security",
-    title: "Voice Shield — Deepfake & Fraud Guard",
+    title: "VoiceShield — Deepfake & Fraud Guard",
     summary:
       "Real-time synthetic voice detection and verification guardrails protecting support desks, financial approvals, and executive lines.",
     href: "/products/logic-voice#voice-shield",

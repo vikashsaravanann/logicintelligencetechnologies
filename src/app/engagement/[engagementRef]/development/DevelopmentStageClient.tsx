@@ -148,9 +148,9 @@ export default function DevelopmentStageClient({
     scheduleImpact: '2 business days (absorbed within Sprint 5 without delaying final target date).',
     commercialImpact: {
       itemDescription: 'Audit Log Cryptographic Export Module',
-      netAmount: '₹0.00 (Complementary Enterprise Add-on)',
-      tax: '₹0.00 (18% GST)',
-      total: '₹0.00 (Approved within initial SOW contingency allowance)',
+      netAmount: 'Covered by approved SOW contingency',
+      tax: 'Included',
+      total: 'Within approved SOW contingency allowance',
     },
     newDeliverable: 'CR-D-01: Cryptographic CSV/JSON Audit Exporter with SHA-256 checksums.',
     revisedCompletionDate: '2026-10-22 (Unchanged)',

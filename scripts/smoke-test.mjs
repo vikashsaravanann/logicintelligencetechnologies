@@ -19,7 +19,6 @@ const SMOKE_ROUTES = [
   { path: '/work', expectedStatus: 200, name: 'Work' },
   { path: '/packages', expectedStatus: 200, name: 'Packages' },
   { path: '/blog', expectedStatus: 200, name: 'Blog' },
-  { path: '/resources', expectedStatus: 200, name: 'Resources' },
   { path: '/contact', expectedStatus: 200, name: 'Contact' },
   { path: '/book-consultation', expectedStatus: 200, name: 'Consultation' },
   { path: '/free-demo', expectedStatus: 200, name: 'Free Demo' },
@@ -31,7 +30,7 @@ const SMOKE_ROUTES = [
   { path: '/robots.txt', expectedStatus: 200, name: 'Robots.txt' },
   { path: '/sitemap.xml', expectedStatus: 200, name: 'Sitemap.xml' },
   { path: '/api/health', expectedStatus: 200, name: 'Health Check' },
-  { path: '/resources/company-profile.pdf', expectedStatus: 404, name: 'Gated PDF Protection Check' },
+  { path: '/resources', expectedStatus: 308, name: 'Resources removed (redirects to /services)' },
   { path: '/docs/jobs-leadership.pdf', expectedStatus: 200, name: 'Public Corporate PDF Check' },
 ];
 

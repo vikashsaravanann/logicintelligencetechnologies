@@ -16,7 +16,7 @@ const DATABASES = [
 ];
 
 const AI_LAYERS = [
-  { id: "voice", label: "Logic Voice + Voice Shield", note: "Sub-280ms speech-to-speech + deepfake guard" },
+  { id: "voice", label: "Logic Voice + VoiceShield", note: "Sub-280ms speech-to-speech + deepfake guard" },
   { id: "rag", label: "Enterprise RAG / Knowledge Agent", note: "Zero-training isolation + citation grounding" },
   { id: "fullstack", label: "Core Full-Stack Platform (No AI)", note: "Deterministic workflows & high-throughput APIs" },
 ];

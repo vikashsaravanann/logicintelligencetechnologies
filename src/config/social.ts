@@ -55,10 +55,4 @@ export const SOCIAL_LINKS: SocialLink[] = [
     url: COMPANY.whatsappGroupUrl,
     label: "Official WhatsApp Community",
   },
-  {
-    platform: "GitHub",
-    url: COMPANY.githubUrl,
-    label: "Company GitHub",
-    handle: "Logic-Intelligence",
-  },
 ];

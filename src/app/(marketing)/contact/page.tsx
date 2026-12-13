@@ -25,7 +25,7 @@ const PROJECT_TYPES = [
   "Omnichannel AI Chatbots (WhatsApp, Instagram, Messenger, Discord, Telegram)",
   "CRM Automation & Technical SEO / AEO",
   "Health Care OS Deployment",
-  "Logic Voice & Voice Shield Integration",
+  "Logic Voice & VoiceShield Integration",
 ];
 
 export default function ContactPage() {

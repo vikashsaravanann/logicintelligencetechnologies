@@ -46,7 +46,7 @@ export const PUBLIC_SERVICES: readonly ServiceDefinition[] = [
   },
   {
     id: "voice-shield-web",
-    name: "Voice Shield platform",
+    name: "VoiceShield platform",
     description: "voiceshield.logicintelligencetechnologies.in",
     url: "https://voiceshield.logicintelligencetechnologies.in/",
     kind: "page",

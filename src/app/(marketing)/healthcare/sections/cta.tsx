@@ -1,9 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, ExternalLink, MessageSquare } from 'lucide-react';
+import { ArrowRight, MessageSquare } from 'lucide-react';
 import { COMPANY } from '@/config/company';
 
-const HEALTHCARE_URL = 'https://healthcare.logicintelligencetechnologies.in';
-const ORG_STORE_URL = `${HEALTHCARE_URL}/organization-store`;
 
 export default function HealthcareCTA() {
   return (
@@ -17,19 +15,10 @@ export default function HealthcareCTA() {
             Bring Healthcare to <span className="font-serif font-normal italic text-[#1565C0]">Your Organization</span>
           </h2>
           <p className="mx-auto mb-9 max-w-4xl text-base leading-relaxed text-[#52677C] sm:text-lg md:text-xl">
-            Explore the live platform, review subscription tiers and module options, or reach out to discuss custom integration with the Healthcare team.
+            Review the Health Care plans and modules, then book a paid ₹49 consultation. We configure and deploy Health Care for your organisation.
           </p>
 
           <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <a
-              href={HEALTHCARE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#121826] px-7 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 sm:w-auto"
-            >
-              Explore Healthcare Platform
-              <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-            </a>
             <Link
               href="/healthcare#plans"
               className="group inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl bg-[#111827] px-7 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#263247] sm:w-auto"
@@ -40,9 +29,9 @@ export default function HealthcareCTA() {
           </div>
 
           <div className="mt-6 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-[#33445a] sm:flex-row sm:gap-7">
-            <a href={ORG_STORE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 underline decoration-[#9bd8f5] underline-offset-4 hover:text-[#173d59]">
-              Organization Store <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            </a>
+            <Link href="/book-consultation?topic=Health%20Care" className="inline-flex items-center gap-2 underline decoration-[#9bd8f5] underline-offset-4 hover:text-[#173d59]">
+              Book Consultation — ₹49
+            </Link>
             <Link href="/contact" className="inline-flex items-center gap-2 underline decoration-[#9bd8f5] underline-offset-4 hover:text-[#173d59]">
               <MessageSquare className="h-3.5 w-3.5" aria-hidden /> Contact Us
             </Link>

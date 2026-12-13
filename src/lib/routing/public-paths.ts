@@ -27,7 +27,6 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/products",
   "/proposal",
   "/refund-policy",
-  "/resources",
   "/services",
   "/support",
   "/terms",

@@ -228,7 +228,7 @@ function buildComprehensiveClauses(
       id: `${code}-07`,
       number: "07",
       title: "Confidentiality, Non-Disclosure & Trade Secrets",
-      body: `Each party (and specifically any executive, employee, contractor, or partner accessing Company systems) shall maintain strict confidentiality over all proprietary codebases, client lists, financial terms, pricing tables, API keys, and unreleased R&D initiatives (including Logic Voice, Health Care OS, and Voice Shield).`,
+      body: `Each party (and specifically any executive, employee, contractor, or partner accessing Company systems) shall maintain strict confidentiality over all proprietary codebases, client lists, financial terms, pricing tables, API keys, and unreleased R&D initiatives (including Logic Voice, Health Care OS, and VoiceShield).`,
       bullets: [
         "Confidentiality obligations survive termination of this Agreement for five (5) years, and perpetually for trade secrets and source code.",
         "Zero unauthorized uploading of proprietary source code, client PII, or internal documents into public third-party AI training tools.",

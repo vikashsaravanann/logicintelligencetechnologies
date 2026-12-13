@@ -17,7 +17,6 @@ import PaymentReceivedEmail from "@/emails/payment-received-email";
 import ProjectKickoffEmail from "@/emails/project-kickoff-email";
 import ProjectDeliveredEmail from "@/emails/project-delivered-email";
 import ProposalSentEmail from "@/emails/proposal-sent-email";
-import DemoReadyEmail from "@/emails/demo-ready-email";
 import TestimonialRequestEmail from "@/emails/testimonial-request-email";
 import MaintenanceRenewalEmail from "@/emails/maintenance-renewal-email";
 import WelcomeEmail from "@/emails/welcome-email";
@@ -158,14 +157,6 @@ export async function POST(req: Request) {
         reactComponent = React.createElement(ProposalSentEmail, {
           fullName: fullName || "Client",
           proposalUrl: safeUrl(data.proposalUrl, site),
-        });
-        break;
-      case "demo-ready":
-        fromAddress = "hello";
-        subject = "Your custom demo is ready";
-        reactComponent = React.createElement(DemoReadyEmail, {
-          fullName: fullName || "Client",
-          demoUrl: safeUrl(data.demoUrl, site),
         });
         break;
       case "testimonial-request":

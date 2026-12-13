@@ -2,7 +2,6 @@ import { COMPANY } from "@/config/company";
 import { servicesData } from "@/data/servicesData";
 import { industriesData } from "@/data/industriesData";
 import { productsData } from "@/data/productsData";
-import { PDF_RESOURCES } from "@/config/pdfs";
 import { packagesData } from "@/data/packagesData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { blogPosts } from "@/data/blogData";
@@ -105,15 +104,11 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   "/voice-shield": [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
-    { name: "Voice Shield", path: "/voice-shield" },
+    { name: "VoiceShield", path: "/voice-shield" },
   ],
   "/pricing": [
     { name: "Home", path: "/" },
     { name: "Pricing & Investment", path: "/pricing" },
-  ],
-  "/resources": [
-    { name: "Home", path: "/" },
-    { name: "Resources & Whitepapers", path: "/resources" },
   ],
   "/packages": [
     { name: "Home", path: "/" },
@@ -313,14 +308,6 @@ for (const prod of productsData) {
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
     { name: prod.name, path: `/products/${prod.slug}` },
-  ];
-}
-
-for (const res of PDF_RESOURCES) {
-  STATIC_REGISTRY[`/resources/${res.slug}`] = [
-    { name: "Home", path: "/" },
-    { name: "Resources", path: "/resources" },
-    { name: res.title, path: `/resources/${res.slug}` },
   ];
 }
 

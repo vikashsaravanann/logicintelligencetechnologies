@@ -5,30 +5,14 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-// Gated corporate resources are streamed from private/resources (never public
-// static assets). The website-development-checklist backs the /checklist lead
-// magnet, and the jobs/leadership one-pager is a direct download from
-// public/docs. Keep this list in sync with src/config/pdfs.ts.
-const PRIVATE_RESOURCES_DIR = path.join(rootDir, 'private/resources');
+// The website-development-checklist backs the /checklist lead magnet and is
+// streamed from private/checklist (never a public static asset). The
+// jobs/leadership one-pager is a direct download from public/docs.
+const PRIVATE_CHECKLIST_DIR = path.join(rootDir, 'private/checklist');
 const PUBLIC_DOCS_DIR = path.join(rootDir, 'public/docs');
 
 const EXPECTED = [
-  { dir: PRIVATE_RESOURCES_DIR, file: 'company-profile.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'services-brochure.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'ai-rpa-capabilities.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'portfolio.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'pricing-guide.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'case-studies.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'onboarding-guide.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'technology-stack.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'founder-profile.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'security-compliance.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'faq.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'contact-engagement.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'brand-book.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'investor-briefing.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'knowledge-assistant.pdf' },
-  { dir: PRIVATE_RESOURCES_DIR, file: 'website-development-checklist.pdf' },
+  { dir: PRIVATE_CHECKLIST_DIR, file: 'website-development-checklist.pdf' },
   { dir: PUBLIC_DOCS_DIR, file: 'jobs-leadership.pdf' },
 ];
 

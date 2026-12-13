@@ -15,9 +15,9 @@ export default function HowItWorksSection() {
     },
     {
       id: "02",
-      title: "Prototype Demonstration",
+      title: "Agreement & Advance Payment",
       badge: "Days 3–5",
-      desc: "We build a functioning interactive prototype demonstration so you verify look, feel, and performance before financial commitment.",
+      desc: "You sign the SHA-256 verified agreement and pay the advance online through Cashfree. Your GST invoice and receipt arrive by email instantly.",
       deliverable: "Live Working Prototype",
       icon: PenTool,
     },

@@ -234,8 +234,8 @@ export default async function BlogPostPage({
               href: "/book-consultation",
             }}
             secondaryCta={{
-              label: "Resources",
-              href: "/resources",
+              label: "View Services",
+              href: "/services",
             }}
           />
         </div>

@@ -80,25 +80,19 @@ export default function LogicVoiceProductPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <a
-              href="https://logicvoice.logicintelligencetechnologies.in/"
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/book-consultation?topic=Logic%20Voice"
               className="group inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-200 shadow-sm min-h-[48px]"
             >
               <Zap className="w-4 h-4 text-[#45D9D2]" />
-              <span>Launch Logic Voice</span>
-              <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform text-[#45D9D2]" />
-            </a>
-            <a
-              href="https://github.com/vikashsaravanann/logic-voice"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-xl border border-[#DFE7EF] bg-white hover:bg-[#F7F9FC] text-[var(--lit-navy,#0B2545)] font-mono text-xs tracking-wider uppercase transition-colors shadow-2xs min-h-[48px]"
+              <span>Book Consultation — ₹49</span>
+            </Link>
+            <Link
+              href="/pricing#ai-agents"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 rounded-xl border border-[#CBD5E1] bg-white text-[#121826] font-semibold text-xs tracking-wider uppercase hover:bg-slate-50 transition-colors duration-200 min-h-[48px]"
             >
-              <Terminal className="w-4 h-4 text-[#1FA9A2]" />
-              <span>View GitHub Repository</span>
-            </a>
+              <span>View Pricing</span>
+            </Link>
           </div>
         </section>
 
@@ -302,7 +296,7 @@ export default function LogicVoiceProductPage() {
           </p>
         </section>
 
-        {/* Unified Omnichannel AI Agents, Chatbots & Voice Shield Hub */}
+        {/* Unified Omnichannel AI Agents, Chatbots & VoiceShield Hub */}
         <section id="omnichannel-agents" className="my-16 space-y-8">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#1565C0]">
@@ -374,7 +368,7 @@ export default function LogicVoiceProductPage() {
           </div>
         </section>
 
-        {/* Integrated Voice Shield AI Security Section */}
+        {/* Integrated VoiceShield AI Security Section */}
         <section
           id="voice-shield"
           className="my-16 rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-10 space-y-6"
@@ -383,7 +377,7 @@ export default function LogicVoiceProductPage() {
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#047857]">
                 <ShieldCheck className="w-4 h-4" />
-                Voice Shield · AI Audio Security
+                VoiceShield · AI Audio Security
               </span>
               <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#121826]">
                 Real-Time Deepfake &amp; Synthetic Voice Defense
@@ -405,21 +399,12 @@ export default function LogicVoiceProductPage() {
         <section className="rounded-3xl border border-[#DFE7EF] bg-white p-8 sm:p-12 text-center shadow-xs">
           <div className="max-w-2xl mx-auto space-y-5">
             <h2 className="text-2xl sm:text-3xl font-bold text-[#121826]">
-              Launch Logic Voice &amp; Omnichannel AI Agents
+              Deploy Logic Voice &amp; Omnichannel AI Agents
             </h2>
             <p className="text-[#52677C] text-sm sm:text-base leading-relaxed">
-              Explore the official Logic Voice application, review the open codebase on GitHub, or book an engineering consultation.
+              Logic Voice is custom-deployed for each client. Review the specifications above, then book a ₹49 consultation to scope your deployment.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-              <a
-                href="https://logicvoice.logicintelligencetechnologies.in/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#121826] text-white font-semibold text-xs tracking-wider uppercase hover:bg-slate-800 transition-colors duration-200 min-h-[48px] shadow-xs"
-              >
-                <span>Open Application</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
               <Link
                 href="/book-consultation"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl border border-[#CBD5E1] bg-white text-[#121826] font-semibold text-xs tracking-wider uppercase hover:bg-slate-50 transition-colors duration-200 min-h-[48px]"
@@ -427,15 +412,6 @@ export default function LogicVoiceProductPage() {
                 <span>Book Consultation</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <a
-                href="https://github.com/vikashsaravanann/logic-voice"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] text-[#52677C] font-mono text-xs tracking-wider uppercase hover:text-[#121826] transition-colors duration-200 min-h-[48px]"
-              >
-                <span>GitHub Source</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
             </div>
             <div className="flex flex-wrap justify-center items-center gap-3 pt-6 border-t border-[#DFE7EF] text-[11px] font-mono text-[#64748B] uppercase">
               <span>Logic Intelligence Technologies</span>

@@ -5,8 +5,6 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ExternalLink, Heart, Building2, Users, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { COMPANY } from '@/config/company';
 
-const HEALTHCARE_URL = 'https://healthcare.logicintelligencetechnologies.in';
-
 const stats = [
   { icon: Building2, label: 'Organization Types', value: '4+', desc: 'Clinics to Multi-Hospital Groups', color: 'text-[#1565C0]', bg: 'bg-[#E7F3FF]' },
   { icon: Users, label: 'Role Workspaces', value: '8+', desc: 'Dedicated per staff discipline', color: 'text-[#0E7A74]', bg: 'bg-[#1FA9A2]/10' },
@@ -63,15 +61,6 @@ export default function HealthcareHero() {
             transition={{ duration: 0.45, delay: 0.15 }}
             className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 pt-2"
           >
-            <a
-              href={HEALTHCARE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white text-xs uppercase tracking-wider bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] transition-all shadow-sm min-h-[48px]"
-            >
-              <span>Explore Healthcare Platform</span>
-              <ExternalLink className="w-4 h-4 text-[#45D9D2] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden />
-            </a>
 
             <Link
               href="/healthcare#plans"
@@ -81,15 +70,6 @@ export default function HealthcareHero() {
               <ArrowRight className="w-4 h-4 text-[#1FA9A2] group-hover:translate-x-1 transition-transform" aria-hidden />
             </Link>
 
-            <a
-              href={`${HEALTHCARE_URL}/login`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-mono text-xs uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] border border-[#DFE7EF] bg-white hover:bg-[#F7F9FC] hover:text-[var(--lit-navy,#0B2545)] transition-all shadow-2xs min-h-[48px]"
-            >
-              <span>Open Staff Portal</span>
-              <ExternalLink className="w-4 h-4 opacity-60" aria-hidden />
-            </a>
           </motion.div>
 
           {/* Stats row */}

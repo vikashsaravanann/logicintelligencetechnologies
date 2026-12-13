@@ -85,10 +85,10 @@ export function buildSeedChunks(): KnowledgeChunk[] {
     },
     {
       source: "policy",
-      source_id: "free-demo",
+      source_id: "consultation-policy",
       title: "Consultation policy",
       content:
-        "Logic Intelligence Technologies offers a architecture consultation when scope fits — clients can see direction before payment. Start at /book-consultation or WhatsApp the team.",
+        "Logic Intelligence Technologies does not offer free demos, free trials or free tiers. Clients either pay a service's starting plan online or book a paid ₹49 consultation at /book-consultation for a custom quote.",
       is_price_constrained: false,
     },
     {

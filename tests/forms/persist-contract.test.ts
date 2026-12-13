@@ -5,7 +5,6 @@ import path from "node:path";
 
 const routes = [
   "src/app/api/contact/route.ts",
-  "src/app/api/free-demo/route.ts",
   "src/app/api/checklist/route.ts",
   "src/app/api/jobs/apply/route.ts",
   "src/app/api/newsletter/route.ts",

@@ -139,7 +139,7 @@ const PILLARS = [
   {
     icon: Shield,
     title: "Transparent Pricing",
-    body: "Published rates with working interactive prototypes before payment",
+    body: "Published starting prices for all 20 services, paid online through Cashfree",
     color: "text-[var(--lit-teal,#1FA9A2)] bg-[#E0F7F6] border-[#A7ECE8]",
   },
   {

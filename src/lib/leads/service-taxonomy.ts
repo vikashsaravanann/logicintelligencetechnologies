@@ -868,7 +868,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
   AI_AGENTS: {
     category: "AI_AGENTS",
     displayName: "AI Agents & Private RAG Systems",
-    tagline: "Autonomous agentic reasoning, domain-specific RAG knowledge bases, and secure Voice Shield AI.",
+    tagline: "Autonomous agentic reasoning, domain-specific RAG knowledge bases, and secure VoiceShield AI.",
     pricingGuidance: {
       startingPrice: "₹24,999",
       startingPriceInINR: 24999,
@@ -897,7 +897,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
         name: "Enterprise Private AI Architecture",
         startingPrice: "₹95,000+",
         startingPriceInINR: 95000,
-        description: "Proprietary LIT Voice Shield integration, on-premise / private VPC model hosting, and zero data leakage.",
+        description: "Proprietary LIT VoiceShield integration, on-premise / private VPC model hosting, and zero data leakage.",
         targetAudience: "Healthcare, legal, and financial institutions handling sensitive customer data.",
       },
     ],
@@ -906,7 +906,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Vector embeddings (pgvector / Pinecone / Qdrant) with hybrid keyword search",
       "Model routing across OpenAI GPT-4o, Anthropic Claude 3.5 Sonnet, and Gemini 1.5",
       "Structured output enforcement via Pydantic / Zod schemas",
-      "LIT Voice Shield audio synthesis and real-time streaming",
+      "LIT VoiceShield audio synthesis and real-time streaming",
     ],
     deliverables: [
       "Production-ready AI Agent API endpoints and interactive web widget",

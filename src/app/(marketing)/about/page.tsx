@@ -40,8 +40,8 @@ const values = [
     accent: "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]",
   },
   {
-    title: "Free Prototype Demo First",
-    desc: "Review a functioning prototype demonstration of your product architecture before committing budget.",
+    title: "Milestone-Based Delivery",
+    desc: "Clear starting prices, a signed agreement, and payments tied to delivered milestones with automatic GST invoices.",
     icon: PlayCircle,
     accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BFDBFE]",
   },

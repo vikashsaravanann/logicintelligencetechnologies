@@ -8,10 +8,8 @@ import {
   ArrowRight,
   Box,
   CheckCircle2,
-  ExternalLink,
   ShieldCheck,
   Sparkles,
-  Terminal,
   Layers,
   Cpu,
   Lock,
@@ -21,7 +19,7 @@ import CTASection from "@/components/ui/cta-section";
 export const metadata: Metadata = {
   title: "Products & Platforms | Logic Intelligence Technologies",
   description:
-    "Explore proprietary AI products and enterprise platforms developed by Logic Intelligence Technologies, including Logic Voice, Health Care, and Voice Shield.",
+    "Explore proprietary AI products and enterprise platforms developed by Logic Intelligence Technologies, including Logic Voice, Health Care, and VoiceShield.",
   alternates: {
     canonical: "/products",
   },
@@ -122,17 +120,6 @@ export default function ProductsPage() {
             const isHealthcare = prod.slug === "lit-healthcare";
             const isVoiceShield = prod.slug === "voice-shield";
 
-            const liveUrl = isLogicVoice
-              ? "https://logicvoice.logicintelligencetechnologies.in/"
-              : isHealthcare
-              ? "https://healthcare.logicintelligencetechnologies.in/"
-              : null;
-
-            const gitHubUrl = isHealthcare
-              ? "https://github.com/vikashsaravanann/lit-smart-hospital-platform"
-              : isLogicVoice
-              ? "https://github.com/vikashsaravanann/logic-voice"
-              : null;
 
             const internalPage = isLogicVoice
               ? "/products/logic-voice"
@@ -206,31 +193,12 @@ export default function ProductsPage() {
                 </div>
 
                 <div className="pt-6 border-t border-[#DFE7EF] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    {liveUrl && (
-                      <a
-                        href={liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-xs hover:bg-[#133966] transition-all shadow-xs"
-                      >
-                        <span>Live Platform</span>
-                        <ExternalLink className="w-3.5 h-3.5 text-[#45D9D2]" />
-                      </a>
-                    )}
-                    {gitHubUrl && (
-                      <a
-                        href={gitHubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DFE7EF] bg-white hover:bg-[#F7F9FC] text-[var(--lit-navy,#0B2545)] font-mono text-xs transition-colors"
-                        title="Verified Repository"
-                      >
-                        <Terminal className="w-3.5 h-3.5 text-[#1FA9A2]" aria-hidden />
-                        <span>Code</span>
-                      </a>
-                    )}
-                  </div>
+                  <Link
+                    href={`/book-consultation?topic=${encodeURIComponent(prod.name)}`}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-xs hover:bg-[#133966] transition-all shadow-xs"
+                  >
+                    <span>Book Consultation — ₹49</span>
+                  </Link>
 
                   <Link
                     href={internalPage}

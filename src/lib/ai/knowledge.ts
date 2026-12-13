@@ -69,7 +69,7 @@ FOUNDER & EXPERTISE:
 PAYMENT & PROCESS (summary):
 - Launch & Pro packs: typically 50% advance, 50% on delivery
 - Enterprise: milestone-based
-- Architecture consultation available before payment when scope fits
+- Paid ₹49 consultation (no free demos, trials or free tiers); every service has a starting price
 - Free support window depends on package (1 / 3 / 6 months)
 
 GENERAL KNOWLEDGE & SCOPE:

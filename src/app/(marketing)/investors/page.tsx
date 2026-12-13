@@ -47,7 +47,7 @@ const OPERATING_POINTS = [
   },
   {
     title: "Live Production Platforms",
-    desc: "Health Care modular clinical platform, Logic Voice AI OS, Voice Shield acoustic defense firewall, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
+    desc: "Health Care modular clinical platform, Logic Voice AI OS, VoiceShield acoustic defense firewall, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
     icon: Cpu,
     color: "bg-[#E0F2F1] text-[#00796B] border-[#80CBC4]",
     tag: "Proprietary IP",
@@ -91,7 +91,7 @@ const METRICS = [
   {
     metric: "3 Flagships",
     label: "Proprietary Software Assets",
-    sub: "Healthcare, Logic Voice, Voice Shield",
+    sub: "Healthcare, Logic Voice, VoiceShield",
   },
   {
     metric: "₹8,999 - ₹50k+",

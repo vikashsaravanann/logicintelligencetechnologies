@@ -39,7 +39,7 @@ const STARTER_PROMPTS = [
   },
   {
     label: "🎙️ Logic Voice & Telephony Architecture",
-    prompt: "Explain Logic Voice latency and how Voice Shield defends against synthetic voice fraud.",
+    prompt: "Explain Logic Voice latency and how VoiceShield defends against synthetic voice fraud.",
     icon: ShieldCheck,
   },
   {
@@ -48,8 +48,8 @@ const STARTER_PROMPTS = [
     icon: Zap,
   },
   {
-    label: "🚀 Request Free Architecture Demo",
-    prompt: "How can I request a working architecture prototype demo before making any commitment?",
+    label: "📅 Book a ₹49 Consultation",
+    prompt: "How do I book a paid ₹49 consultation?",
     icon: Sparkles,
   },
 ];

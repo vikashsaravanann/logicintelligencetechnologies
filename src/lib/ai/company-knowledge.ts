@@ -32,7 +32,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 - Product Name: Health Care (LIT Hospital Management OS)
 - Category: Enterprise Smart Hospital Management & Clinical Intelligence Platform
-- Live URL: https://healthcare.logicintelligencetechnologies.in/ (or ${COMPANY.websiteUrl}/healthcare)
+- Product page: ${COMPANY.websiteUrl}/healthcare (custom-deployed per client; no public demo link)
 - Deployment Scale: Enterprise smart hospital management and clinical operating system developed by Logic Intelligence Technologies.
 - Core Architectural Pillars:
   • Multi-Tenant Clinical Workspaces: Dedicated, isolated environments for multi-branch hospital chains, specialty clinics, and medical trusts.
@@ -49,7 +49,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 - Product Name: Logic Voice (Personal AI Voice OS & Autonomous Telephony)
 - Category: Conversational Voice Intelligence Engine
-- Live URL: https://logicvoice.logicintelligencetechnologies.in/ (or ${COMPANY.websiteUrl}/products/logic-voice)
+- Product page: ${COMPANY.websiteUrl}/products/logic-voice (custom-deployed per client; no public demo link)
 - Latency Benchmark: Low-latency conversational voice responsiveness designed for real-time natural dialogue over WebRTC and SIP telephony.
 - Technical Architecture:
   • Full-Duplex Audio Streaming: Bi-directional WebRTC and SIP trunking bridge for live phone calls and browser voice consoles.
@@ -60,11 +60,11 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Telephony & Call Center Automation: Automates tier-1 customer inquiries, patient appointment scheduling, lead qualification, and emergency hospital triage routing with warm human transfer.
 
 ================================================================================
-4. FLAGSHIP PRODUCT 3: VOICE SHIELD (ZERO-TRUST ANTI-DEEPFAKE VOICE FIREWALL)
+4. FLAGSHIP PRODUCT 3: VOICESHIELD (ZERO-TRUST ANTI-DEEPFAKE VOICE FIREWALL)
 ================================================================================
-- Product Name: Voice Shield
+- Product Name: VoiceShield
 - Category: Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall
-- Live URL: ${COMPANY.websiteUrl}/products/logic-voice#voice-shield
+- Product page: ${COMPANY.websiteUrl}/products/logic-voice#voice-shield (custom-deployed per client)
 - Defense Mechanism: Real-time inline acoustic frequency and spectral phase analysis against synthetic voice cloning and AI impersonation.
 - Key Capabilities & Threat Mitigation:
   • Zero-Shot Voice Clone Intercept: Real-time spectral analysis intercepts generative voice cloning models and neural voice-conversion GANs.
@@ -88,11 +88,12 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 
 - Enterprise AI Architecture (Starting from ₹38,999 – Custom Quote):
   • Target: Hospitals, financial institutions, enterprise supply chains, and high-volume operations.
-  • Scope: Custom private RAG, autonomous multi-agent pipelines, Voice Shield audio security, on-premise or hybrid cloud deployment, dedicated SLAs.
+  • Scope: Custom private RAG, autonomous multi-agent pipelines, VoiceShield audio security, on-premise or hybrid cloud deployment, dedicated SLAs.
 
-- Free Architecture Demo Policy:
-  • Prospective clients can test and review a customized interactive architecture demo BEFORE making any advance payment.
-  • 100% money-back guarantee if delivery milestones fail our strict QA criteria.
+- Engagement & Payment Policy:
+  • There are NO free demos, free trials or free tiers. Every engagement starts with either a paid ₹49 consultation or a direct online payment of the service's starting plan.
+  • All prices are STARTING prices (plus 18% GST). There is no fixed upper price; the final quote depends on the client's requirements.
+  • Payments are taken online through Cashfree; invoices and receipts are emailed automatically.
 
 ================================================================================
 7. CORE ENGINEERING SERVICES
@@ -196,7 +197,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
     query.includes("comparison") ||
     query.includes("compare the");
 
-  // 2. Voice Shield / Deepfake / Biometrics
+  // 2. VoiceShield / Deepfake / Biometrics
   if (
     query.includes("voice shield") ||
     query.includes("deepfake") ||
@@ -208,17 +209,17 @@ export function generateAuthoritativeReply(userQuery: string): string {
   ) {
     if (query.includes("accuracy") || query.includes("detection rate") || query.includes("benchmark")) {
       return (
-        `No validated public benchmark accuracy figure is currently published for **Voice Shield**.\n` +
+        `No validated public benchmark accuracy figure is currently published for **VoiceShield**.\n` +
         `- The system is engineered as an inline acoustic biometrics and synthetic clone detection firewall for active telephone/SIP streams.\n` +
         `- It performs real-time frequency analysis without permanent raw audio retention, conforming to DPDP Act 2023 and HIPAA guidelines.\n` +
-        `Explore the platform at [Voice Shield](${COMPANY.websiteUrl}/voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
+        `Explore the platform at [VoiceShield](${COMPANY.websiteUrl}/voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
       );
     }
 
     if (isDetailed) {
       return (
-        `### Voice Shield Architecture & Defense Engine\n` +
-        `**Voice Shield** is an acoustic biometric defense firewall engineered to intercept synthetic voice clones and AI impersonation on active SIP/telephony streams.\n` +
+        `### VoiceShield Architecture & Defense Engine\n` +
+        `**VoiceShield** is an acoustic biometric defense firewall engineered to intercept synthetic voice clones and AI impersonation on active SIP/telephony streams.\n` +
         `- **Inline Frequency Analysis:** Inspects acoustic resonance anomalies in real time without conversational lag.\n` +
         `- **Synthetic Clone Interception:** Targets generative voice cloning models and neural voice conversion tools.\n` +
         `- **Dynamic Liveness Challenges:** Validates vocal tract physiological acoustic signatures that generative models cannot replicate.\n` +
@@ -226,16 +227,16 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Regulatory Alignment:** Adheres strictly to India's DPDP Act 2023, HIPAA privacy invariants, and banking security protocols.\n` +
         `- **Financial & Treasury Safeguards:** Prevents voice-authorized transaction fraud, executive spoofing, and unauthorized wire instructions.\n` +
         `- **Healthcare Prescription Protection:** Pairs with hospital systems to verify clinician voice authorization for sensitive medical orders.\n` +
-        `1. Review technical documentation and threat modeling at [Voice Shield](${COMPANY.websiteUrl}/voice-shield).\n` +
+        `1. Review technical documentation and threat modeling at [VoiceShield](${COMPANY.websiteUrl}/voice-shield).\n` +
         `2. Request an interactive security evaluation with our engineering team at [Book Consultation](${COMPANY.websiteUrl}/book-consultation).`
       );
     }
 
     return (
-      `**Voice Shield** is an acoustic biometric firewall protecting telephone and SIP streams against synthetic AI voice fraud.\n` +
+      `**VoiceShield** is an acoustic biometric firewall protecting telephone and SIP streams against synthetic AI voice fraud.\n` +
       `- Real-time inline frequency analysis detects generative voice clones without conversational delay.\n` +
       `- Zero-retention architecture ensures strict compliance with DPDP Act 2023 and HIPAA privacy standards.\n` +
-      `Explore specifications at [Voice Shield](${COMPANY.websiteUrl}/voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
+      `Explore specifications at [VoiceShield](${COMPANY.websiteUrl}/voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
     );
   }
 
@@ -259,7 +260,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Action Gate Integration:** Executes appointment scheduling, CRM updates, and webhook actions with explicit confirmation safeguards.\n` +
         `- **Call Center Workflow Automation:** Manages inbound tier-1 customer inquiries, patient triage routing, and appointment confirmation.\n` +
         `- **Warm Human Handoff:** Automatically transfers complex or emergency conversations to designated human operators.\n` +
-        `1. Test the live interactive console at [Logic Voice](https://logicvoice.logicintelligencetechnologies.in).\n` +
+        `1. Review the specifications at [Logic Voice](${COMPANY.websiteUrl}/products/logic-voice).\n` +
         `2. Schedule an enterprise telephony evaluation with our engineering desk at **${COMPANY.phone}**.`
       );
     }
@@ -268,7 +269,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
       `**Logic Voice** is a conversational voice engine engineered for real-time autonomous telephony and speech workflows.\n` +
       `- Full-duplex WebRTC and SIP streaming deliver fluid, interruptible conversations with regional accent adaptation.\n` +
       `- Capable of automating customer inquiries, appointment booking, and triage routing with verified safety gates.\n` +
-      `Learn more at [Logic Voice](https://logicvoice.logicintelligencetechnologies.in) or message our team at **${COMPANY.phone}**.`
+      `Learn more at [Logic Voice](${COMPANY.websiteUrl}/products/logic-voice) or message our team at **${COMPANY.phone}**.`
     );
   }
 
@@ -294,7 +295,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Pharmacy & Inventory Management:** Automated stock tracking, low-inventory notifications, and prescription dispensing verification.\n` +
         `- **Billing & Insurance Automation:** Itemized patient billing, insurance claim document compilation, and tariff management.\n` +
         `- **Zero-Trust Data Isolation:** Enforces strict Row-Level Security (RLS) in PostgreSQL to ensure impenetrable patient data boundaries.\n` +
-        `1. Explore platform modules at [Health Care](https://healthcare.logicintelligencetechnologies.in).\n` +
+        `1. Explore platform modules at [Health Care](${COMPANY.websiteUrl}/healthcare).\n` +
         `2. Arrange a clinical demonstration by contacting our healthcare team at **${COMPANY.phone}**.`
       );
     }
@@ -324,12 +325,11 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `We provide transparent fixed-price engineering tiers and custom enterprise architecture:\n` +
         `- **Digital Launch Pack (₹8,999):** High-performance responsive web infrastructure, SEO, contact automation, and 1 month support.\n` +
         `- **Business Pro Pack (₹18,999):** Custom workflow engines, client portals, automated notifications, payment gateway, and 3 months support.\n` +
-        `- **Enterprise AI Architecture (From ₹38,999+):** Custom private RAG, multi-agent pipelines, Voice Shield audio security, and priority SLA.\n` +
-        `- **Healthcare SaaS Subscriptions:** Clinic Essential (₹5,999/mo), Clinic Pro (₹14,999/mo), Hospital Standard (₹39,999/mo), Hospital Advanced (₹99,999/mo).\n` +
+        `- **Enterprise AI Architecture (From ₹38,999+):** Custom private RAG, multi-agent pipelines, VoiceShield audio security, and priority SLA.\n` +
+        `- **Healthcare SaaS Subscriptions:** Clinic from ₹4,999/mo + ₹25,000 setup, Hospital from ₹14,999/mo + ₹75,000 setup, Multi-facility from ₹39,999/mo (all + GST).\n` +
         `- **Enterprise Custom Quotes:** Tailored quotes for multi-facility healthcare institutions and high-volume deployments.\n` +
-        `- **Risk-Free Pre-Payment Prototype:** We build an interactive architecture demo before advance payment is required.\n` +
         `1. View complete package specifications at [Packages](${COMPANY.websiteUrl}/packages).\n` +
-        `2. Request your free prototype demo at [Book Consultation](${COMPANY.websiteUrl}/book-consultation) or WhatsApp **${COMPANY.phone}**.\n` +
+        `2. Book a paid ₹49 consultation at [Book Consultation](${COMPANY.websiteUrl}/book-consultation) or WhatsApp **${COMPANY.phone}**.\n` +
         `3. Or schedule an executive architecture consultation at [Consultation](${COMPANY.websiteUrl}/book-consultation).`
       );
     }
@@ -337,7 +337,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
     return (
       `**Logic Intelligence Technologies** offers transparent engineering packages starting from **₹8,999** for the Digital Launch Pack.\n` +
       `- Business Pro Pack is available at **₹18,999**, alongside custom Enterprise AI Architecture and healthcare subscription tiers.\n` +
-      `- Every engagement includes a risk-free **Free Architecture Demo** built before any advance payment is made.\n` +
+      `- Every service lists a starting price; you can pay the starting plan online or book a ₹49 consultation for a custom quote.\n` +
       `Review commercial details at [Packages](${COMPANY.websiteUrl}/packages) or message us at **${COMPANY.phone}**.`
     );
   }
@@ -353,7 +353,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   ) {
     return (
       `**${FOUNDER.name}** is the Founder, CEO & Chief Systems Architect of **Logic Intelligence Technologies**.\n` +
-      `- He leads engineering across **Health Care**, **Logic Voice**, and the **Voice Shield** acoustic firewall.\n` +
+      `- He leads engineering across **Health Care**, **Logic Voice**, and the **VoiceShield** acoustic firewall.\n` +
       `- Based in Coimbatore, Tamil Nadu, he focuses on deterministic software systems, healthcare computing, and audio security.\n` +
       `Reach our leadership desk at **${COMPANY.email}** or on WhatsApp at **${COMPANY.phone}**.`
     );
@@ -370,9 +370,9 @@ export function generateAuthoritativeReply(userQuery: string): string {
     query.includes("develop")
   ) {
     return (
-      `We engineer clinical software (**Health Care**), conversational voice (**Logic Voice**), and deepfake defense (**Voice Shield**).\n` +
+      `We engineer clinical software (**Health Care**), conversational voice (**Logic Voice**), and deepfake defense (**VoiceShield**).\n` +
       `- Our stack spans modern Next.js applications, multi-agent AI swarms, automated CRM pipelines, and secure cloud backends.\n` +
-      `- Packages begin from **₹8,999** with our complimentary **Free Architecture Demo** before any financial commitment.\n` +
+      `- Packages begin from **₹8,999** (starting prices, + GST). Book a ₹49 consultation for a custom quote.\n` +
       `Schedule an architecture session at [Book Consultation](${COMPANY.websiteUrl}/book-consultation) or WhatsApp **${COMPANY.phone}**.`
     );
   }
@@ -384,7 +384,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
       `**Logic Intelligence Technologies** develops three core proprietary platforms:\n` +
       `- **Health Care:** Clinical hospital OS with bed telemetry, EMR/EHR clinical records, and pharmacy management.\n` +
       `- **Logic Voice:** Low-latency conversational voice engine for autonomous telephony, call routing, and WebRTC audio.\n` +
-      `- **Voice Shield:** Acoustic biometric firewall protecting telephony streams from synthetic voice cloning and deepfakes.\n` +
+      `- **VoiceShield:** Acoustic biometric firewall protecting telephony streams from synthetic voice cloning and deepfakes.\n` +
       `- **Omnichannel AI Platform:** Integrated lead intelligence pipeline with intent scoring and automated workflow triggers.\n` +
       `- **Zero-Trust Security:** Built on strict PostgreSQL Row-Level Security, audit trails, and DPDP Act 2023 compliance.\n` +
       `- **Modern Cloud Architecture:** Deployed across Next.js, FastAPI, and scalable containerized microservices.\n` +
@@ -397,7 +397,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   // 9. Short Information Default
   return (
     `**Logic Intelligence Technologies** is an enterprise AI systems studio engineering healthcare, voice, and audio security platforms.\n` +
-    `- Flagship products include **Health Care** (hospital OS), **Logic Voice** (telephony AI), and **Voice Shield** (anti-deepfake firewall).\n` +
+    `- Flagship products include **Health Care** (hospital OS), **Logic Voice** (telephony AI), and **VoiceShield** (anti-deepfake firewall).\n` +
     `- We offer fixed-price engineering tiers starting from **₹8,999** backed by a complimentary pre-payment architecture demo.\n` +
     `Explore platforms at [${COMPANY.websiteUrl}](${COMPANY.websiteUrl}) or connect on WhatsApp at **${COMPANY.phone}**.`
   );

@@ -7,13 +7,13 @@ const steps = [
   {
     number: '01',
     icon: Store,
-    title: 'Visit Organization Store',
+    title: 'Book a Consultation',
     description:
-      'Browse available subscription tiers at the Healthcare Organization Store. Review plan capabilities, included features, and pricing.',
+      'Book a paid ₹49 consultation. We review your facility, departments and workflows, and recommend the right Health Care plan.',
     action: {
-      label: 'Open Organization Store',
-      href: 'https://healthcare.logicintelligencetechnologies.in/organization-store',
-      external: true,
+      label: 'Book Consultation — ₹49',
+      href: '/book-consultation?topic=Health%20Care',
+      external: false,
     },
     accent: 'bg-[#1FA9A2]/10 text-[#0E7A74] border-[#1FA9A2]/25',
   },

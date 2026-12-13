@@ -10,14 +10,7 @@ export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const requested = `${path}${req.nextUrl.search}`;
 
-  if (
-    path.startsWith("/resources/") &&
-    path.toLowerCase().endsWith(".pdf") &&
-    !path.toLowerCase().endsWith("/press-kit.pdf")
-  ) {
-    return new NextResponse("Not Found", { status: 404 });
-  }
-  if (path === "/checklist.pdf" || path === "/resources/website-development-checklist.pdf") {
+  if (path === "/checklist.pdf") {
     return new NextResponse("Not Found", { status: 404 });
   }
 

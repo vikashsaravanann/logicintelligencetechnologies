@@ -97,7 +97,7 @@ export default function DirectorSeatAnimation({ id, title }: DirectorSeatAnimati
         </div>
         <div className="flex justify-between text-[11px]">
           <span className="text-slate-400">In-Band Guard</span>
-          <span className="text-sky-400">Voice Shield Biometrics</span>
+          <span className="text-sky-400">VoiceShield Biometrics</span>
         </div>
       </div>
       <div className="flex items-center justify-between text-[10px] text-slate-400 pt-2 border-t border-slate-800">

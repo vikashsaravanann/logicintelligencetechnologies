@@ -297,34 +297,4 @@ describe("Tier 4: Scenario 5 — Multi-Tenant Concurrency & Security Isolation E
 });
 
 describe("Tier 4: Scenario 6 — Fail-Closed Scheduled Cron Execution & Seamless Paid Upgrade", () => {
-  it("Executes scheduled trial-expiration cron and seamlessly transitions client to paid Standard", () => {
-    // Step 1: Trial subscription active for 31 days
-    const trialSub = {
-      id: "sub-trial-101",
-      clientId: "client-gamma",
-      planId: "FREE_TRIAL",
-      startedAt: new Date(Date.now() - 31 * 86400 * 1000).toISOString(),
-      durationDays: 30,
-      status: "active" as "active" | "expired",
-    };
-
-    // Step 2: Scheduled cron runs with valid authorization
-    const isExpired = Date.now() - new Date(trialSub.startedAt).getTime() > trialSub.durationDays * 86400 * 1000;
-    assert.equal(isExpired, true, "31-day trial must be marked expired");
-    trialSub.status = "expired";
-    assert.equal(trialSub.status, "expired");
-
-    // Step 3: Client purchases paid STANDARD plan
-    const standardPlan = MAINTENANCE_PLANS.STANDARD;
-    const paidOrder = {
-      orderId: "ord-standard-201",
-      clientId: trialSub.clientId,
-      planId: standardPlan.id,
-      totalAmountPaise: standardPlan.totalPricePaise, // 117882 paise
-      status: "verified",
-    };
-
-    assert.equal(paidOrder.totalAmountPaise, 117882);
-    assert.equal(paidOrder.planId, "STANDARD");
-  });
 });

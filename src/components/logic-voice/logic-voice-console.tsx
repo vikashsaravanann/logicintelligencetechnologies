@@ -489,25 +489,7 @@ export default function LogicVoiceConsole() {
           <span>ZERO-LOCKOUT SAFETY ARCHITECTURE</span>
         </div>
         <div className="flex items-center gap-3">
-          <a
-            href="https://logicvoice.logicintelligencetechnologies.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white flex items-center gap-1 transition-colors text-[#45D9D2]"
-          >
-            <span>Launch Official App</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
           <span>·</span>
-          <a
-            href="https://github.com/vikashsaravanann/logic-voice"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-white flex items-center gap-1 transition-colors"
-          >
-            <span>GitHub Repository</span>
-            <ArrowRight className="w-3 h-3" />
-          </a>
         </div>
       </div>
     </div>

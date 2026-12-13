@@ -52,7 +52,7 @@ export default function CompanyFactsPage() {
             },
             {
               q: "What are the official social media profiles of Logic Intelligence Technologies?",
-              a: "Official profiles: LinkedIn (https://www.linkedin.com/company/logic-intelligence-technologies/), Instagram (https://www.instagram.com/logicintelligencetechnologies/), X (https://x.com/logicintelltech), YouTube (https://www.youtube.com/@logicintelligencetechnologies), Threads (https://www.threads.com/@logicintelligencetechnologies/), and GitHub (https://github.com/vikashsaravanann).",
+              a: "Official profiles: LinkedIn (https://www.linkedin.com/company/logic-intelligence-technologies/), Instagram (https://www.instagram.com/logicintelligencetechnologies/), X (https://x.com/logicintelltech), YouTube (https://www.youtube.com/@logicintelligencetechnologies), and Threads (https://www.threads.com/@logicintelligencetechnologies/).",
             },
           ]),
         ]}
@@ -218,14 +218,6 @@ export default function CompanyFactsPage() {
                 <Link href="/healthcare" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
                   Platform Overview <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-                <a
-                  href="https://healthcare.logicintelligencetechnologies.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[11px] text-slate-500 hover:text-[var(--lit-blue)] flex items-center gap-1 font-mono"
-                >
-                  Live Portal <ExternalLink className="w-3 h-3" />
-                </a>
               </div>
             </div>
 
@@ -249,25 +241,17 @@ export default function CompanyFactsPage() {
                 <Link href="/products/logic-voice" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
                   Architecture Overview <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-                <a
-                  href="https://logicvoice.logicintelligencetechnologies.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[11px] text-slate-500 hover:text-[var(--lit-blue)] flex items-center gap-1 font-mono"
-                >
-                  Launch App <ExternalLink className="w-3 h-3" />
-                </a>
               </div>
             </div>
 
-            {/* Voice Shield */}
+            {/* VoiceShield */}
             <div className="bg-white border border-[#DFE7EF] hover:border-[#1FA9A2]/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between transition-all group shadow-xs hover:shadow-lg">
               <div className="space-y-3">
                 <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#F1ECFF] text-[#7C3AED] border border-[#DDD6FE] inline-block">
                   AI Biometrics &amp; Security
                 </span>
                 <h3 className="text-xl font-display font-bold text-[var(--lit-ink)] group-hover:text-[#7C3AED] transition-colors">
-                  Voice Shield
+                  VoiceShield
                 </h3>
                 <p className="text-xs text-[#7C3AED] font-mono font-bold uppercase tracking-wider">
                   Real-Time Audio Defense &amp; Deepfake Intercept

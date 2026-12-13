@@ -44,7 +44,7 @@ export default function AboutSection() {
               Logic Intelligence Technologies is an AI technology company headquartered in Coimbatore, Tamil Nadu. We deliver genuine systems engineering — eliminating opaque pricing, fragile templates, and superficial sales pitches.
             </p>
             <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
-              Our engineering process is direct: transparent scope, deterministic code, and a functional prototype demonstration before you commit budget. From AI voice assistants to hospital clinical platforms, every system is crafted in-house.
+              Our engineering process is direct: transparent starting prices, deterministic code, and milestone-based delivery with automatic GST invoices. From AI voice assistants to hospital clinical platforms, every system is crafted in-house.
             </p>
 
             <div className="pt-4 border-t border-[#DFE7EF]">

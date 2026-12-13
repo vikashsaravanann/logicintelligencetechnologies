@@ -14,7 +14,7 @@ export interface NavGroup {
 export const PRIMARY_NAV: NavItem[] = [
   { label: "HOME", href: "/" },
   { label: "PRODUCTS", href: "/products" },
-  { label: "SOLUTIONS", href: "/services" },
+  { label: "SERVICES", href: "/services" },
   { label: "WORK", href: "/work" },
   { label: "PRICING", href: "/pricing" },
   { label: "CONTACT US", href: "/contact" },
@@ -48,7 +48,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/products", label: "PRODUCTS", description: "SAAS, WEBSITES & AI AGENTS" },
       { href: "/healthcare", label: "HEALTH CARE", description: "SMART HOSPITAL OS & PLANS", highlight: true },
-      { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICE SHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
+      { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICESHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
       { href: "/products/facts", label: "PRODUCT FACTS", description: "PUBLIC FACT SHEET" },
     ],
   },
@@ -56,7 +56,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     id: "services",
     label: "SERVICES & PRICING",
     items: [
-      { href: "/services", label: "SOLUTIONS", description: "WEBSITES, SAAS & CHATBOTS" },
+      { href: "/services", label: "SERVICES", description: "ALL 20 SERVICES WITH STARTING PRICES" },
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
       { href: "/work", label: "WORK", description: "CASE STUDIES" },
       { href: "/packages", label: "VIEW PACKAGES", description: "FIXED-SCOPE BUNDLES" },
@@ -66,10 +66,9 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "resources",
-    label: "RESOURCES",
+    id: "insights",
+    label: "INSIGHTS & TRUST",
     items: [
-      { href: "/resources", label: "RESOURCES", description: "FRAMEWORKS AND BRIEFS" },
       { href: "/blog", label: "BLOG", description: "ENGINEERING AND BUSINESS" },
       { href: "/architecture", label: "ARCHITECTURE", description: "SYSTEMS & STACK CONFIGURATOR" },
       { href: "/docs/api", label: "API DOCS", description: "REST & WEBSOCKET SPECIFICATIONS" },

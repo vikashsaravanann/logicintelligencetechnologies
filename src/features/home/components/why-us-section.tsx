@@ -130,7 +130,7 @@ export default function WhyUsSection() {
                 <p className="text-emerald-400">{`[OK] Strict TypeScript: 0 Errors`}</p>
                 <p className="text-emerald-400">{`[OK] Unit, Integration & Security Suites Passing`}</p>
                 <p className="text-emerald-400">{`[OK] DPDP Act 2023 & RLS Isolation Active`}</p>
-                <p className="text-[#60A5FA]">{`[OK] Prototype Demonstration: READY`}</p>
+                <p className="text-[#60A5FA]">{`[OK] Signed Agreement + Advance Paid: READY`}</p>
               </div>
             </div>
           </motion.div>

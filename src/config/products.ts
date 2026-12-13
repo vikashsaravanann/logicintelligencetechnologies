@@ -13,9 +13,6 @@ export interface ProductItem {
   techStack: string[];
   status: 'Live' | 'Beta' | 'Enterprise Ready' | 'Active Development' | 'In Pilot';
   metrics?: ProductMetric[];
-  websiteUrl?: string;
-  repositoryUrl?: string;
-  portalUrl?: string;
 }
 
 export const PRODUCTS_CONFIG: ProductItem[] = [
@@ -36,8 +33,6 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
     ],
     techStack: ['React', 'Vite', 'FastAPI', 'Python', 'Supabase', 'PostgreSQL'],
     status: 'In Pilot',
-    websiteUrl: 'https://healthcare.logicintelligencetechnologies.in',
-    portalUrl: '/healthcare',
   },
   {
     slug: 'logic-voice',
@@ -60,9 +55,6 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
       { label: 'Action Model', value: 'Tool-Assisted' },
       { label: 'Target State', value: 'Personal AI OS' },
     ],
-    websiteUrl: 'https://logicvoice.logicintelligencetechnologies.in/',
-    repositoryUrl: 'https://github.com/vikashsaravanann/logic-voice',
-    portalUrl: '/products/logic-voice',
   },
   {
     slug: 'omni-apply',
@@ -80,11 +72,10 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
     ],
     techStack: ['Python 3.11', 'Playwright', 'FastAPI', 'Pydantic', 'AsyncIO'],
     status: 'Active Development',
-    repositoryUrl: 'https://github.com/vikashsaravanann/omni-apply',
   },
   {
     slug: 'voice-shield',
-    name: 'Voice Shield',
+    name: 'VoiceShield',
     tagline: 'Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall',
     category: 'AI Security & Voice Biometrics',
     description:
@@ -104,8 +95,6 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
       { label: 'Detection Accuracy', value: '99.4%' },
       { label: 'Retention', value: 'Zero-Storage' },
     ],
-    websiteUrl: '/products/logic-voice#voice-shield',
-    portalUrl: '/products/logic-voice#voice-shield',
   },
 ];
 

@@ -22,8 +22,8 @@ export default function CredentialsStripSection() {
     },
     {
       icon: ShieldCheck,
-      title: "Risk-Free Prototype",
-      subtitle: "Working Demo Before Payment",
+      title: "Milestone-Based Delivery",
+      subtitle: "Pay Online, Invoice Instantly",
       accent: "text-[var(--lit-teal)]",
       bg: "bg-[#ECFDF5]",
       border: "border-[#A7F3D0]",

@@ -8,8 +8,6 @@ export interface ProductItem {
   techStack: string[];
   status: "Live" | "Beta" | "Enterprise Ready" | "Active Development";
   metrics: { label: string; value: string }[];
-  websiteUrl?: string;
-  repositoryUrl?: string;
 }
 
 export const productsData: ProductItem[] = [
@@ -32,8 +30,6 @@ export const productsData: ProductItem[] = [
       { label: "Action Model", value: "Tool-Assisted" },
       { label: "Target State", value: "Personal AI OS" }
     ],
-    websiteUrl: "https://logicvoice.logicintelligencetechnologies.in/",
-    repositoryUrl: "https://github.com/vikashsaravanann/logic-voice"
   },
   {
     slug: "lit-healthcare",
@@ -54,12 +50,10 @@ export const productsData: ProductItem[] = [
       { label: "Architecture", value: "FHIR-Ready" },
       { label: "Security", value: "Role-Based RLS" }
     ],
-    websiteUrl: "https://healthcare.logicintelligencetechnologies.in/",
-    repositoryUrl: "https://github.com/vikashsaravanann/lit-smart-hospital-platform"
   },
   {
     slug: "voice-shield",
-    name: "Voice Shield",
+    name: "VoiceShield",
     tagline: "Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall",
     category: "AI Security & Voice Biometrics",
     description: "An enterprise-grade real-time audio security firewall and voice biometric verification engine engineered by Logic Intelligence Technologies, defending telephony, SIP trunking, WebRTC, and voice interfaces against synthetic voice cloning and deepfake fraud.",
@@ -76,7 +70,6 @@ export const productsData: ProductItem[] = [
       { label: "Deepfake Accuracy", value: "99.4%" },
       { label: "Compliance", value: "Zero-Retention" }
     ],
-    websiteUrl: "/products/logic-voice#voice-shield"
   }
 ];
 

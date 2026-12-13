@@ -10,7 +10,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 export const metadata: Metadata = {
   title: "Acceptable Use Policy | Logic Intelligence Technologies",
   description:
-    "Permitted and prohibited uses of Logic Intelligence Technologies SaaS products, omnichannel messaging bots, Voice Shield, and APIs.",
+    "Permitted and prohibited uses of Logic Intelligence Technologies SaaS products, omnichannel messaging bots, VoiceShield, and APIs.",
   alternates: { canonical: "/acceptable-use" },
 };
 
@@ -43,7 +43,7 @@ export default function AcceptableUsePolicyPage() {
           <p className="text-base leading-relaxed">
             This Acceptable Use Policy (&ldquo;AUP&rdquo;) applies to every user, client, developer, and organization
             accessing <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;) portals, APIs, Health Care workspaces,
-            Logic Voice telephony, Voice Shield, and omnichannel messaging integrations.
+            Logic Voice telephony, VoiceShield, and omnichannel messaging integrations.
           </p>
 
           <div className="rounded-3xl border border-rose-200 bg-rose-50/40 p-6 sm:p-8 space-y-3">
@@ -56,7 +56,7 @@ export default function AcceptableUsePolicyPage() {
               </li>
               <li>
                 <strong>Voice Cloning &amp; Fraud:</strong> Using Logic Voice or any LIT endpoint to impersonate
-                individuals, forge biometric audio, or bypass Voice Shield deepfake defenses.
+                individuals, forge biometric audio, or bypass VoiceShield deepfake defenses.
               </li>
               <li>
                 <strong>Unauthorized Scraping &amp; Rate-Limit Bypass:</strong> Automated scraping, credential stuffing,

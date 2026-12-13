@@ -623,11 +623,6 @@ describe("Tier 1: Feature Coverage — Portal Navigation & UI Responsiveness (NA
 });
 
 describe("Tier 1: Feature Coverage — Operations & QA (OPS01–OPS02, QA01–QA03)", () => {
-  it("OPS01: /api/cron/trial-expiration is registered in vercel.json with fail-closed authentication", () => {
-    const finding = masterLedger.find((f) => f.id === "OPS01");
-    assert.ok(finding, "OPS01 must be registered in ledger");
-    assert.equal(finding.priority, "High");
-  });
 
   it("OPS02: HTTP security headers and CSP compatibility staged", () => {
     const finding = masterLedger.find((f) => f.id === "OPS02");

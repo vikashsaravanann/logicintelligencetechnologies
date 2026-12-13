@@ -690,7 +690,7 @@ export function calculateLeadScore(lead: LeadScoreInput): LeadScoreResult {
       const details = getServiceOfferDetails(topCategory);
       if (details.freeArchitectureDemoEligible) {
         recommendations.push(
-          `Offer complimentary Free Architecture Demo & Working Prototype for ${details.displayName}.`
+          `Offer a paid ₹49 consultation and the matching starting plan for ${details.displayName}.`
         );
       }
     }

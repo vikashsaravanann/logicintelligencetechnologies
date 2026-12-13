@@ -192,7 +192,7 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
           <div className="mt-12">
             <CTASection
               title="Ready to Launch This Package?"
-              subtitle="Schedule an onboarding call with our technical lead or request a working demo before any payment."
+              subtitle="Pay the starting package online, or book a ₹49 consultation with our technical lead for a custom quote."
               primaryCta={{ label: "Contact Us", href: "/contact" }}
               secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
             />
@@ -394,7 +394,7 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
           <div className="mt-12">
             <CTASection
               title="Ready to Build With Us?"
-              subtitle="Schedule an engineering review or request a working prototype before payment."
+              subtitle="Pay the starting package online, or book a ₹49 consultation for a custom quote."
               primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
               secondaryCta={{ label: "Contact Us", href: "/contact" }}
             />

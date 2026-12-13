@@ -35,7 +35,7 @@ function getLocalFallbackReply(userText: string): string {
     );
   }
   if (/demo|free/i.test(lower)) {
-    return `Yes — architecture consultation before you pay when scope fits. Start at ${COMPANY.websiteUrl}/book-consultation or WhatsApp ${COMPANY.phone}.`;
+    return `We do not offer free demos. Book a paid ₹49 consultation at ${COMPANY.websiteUrl}/book-consultation or WhatsApp ${COMPANY.phone}.`;
   }
   return `I'm LOGIC AI from ${COMPANY.displayName}. Ask about packages, services, or scoping — or WhatsApp **${COMPANY.phone}**.`;
 }

@@ -134,7 +134,7 @@ export async function captureLead(args: {
       return { ok: false, error: "Could not save lead" };
     }
 
-    // Internal notification (same pattern as free-demo)
+    // Internal notification (same pattern as lead capture)
     try {
       await sendEmail({
         to: [

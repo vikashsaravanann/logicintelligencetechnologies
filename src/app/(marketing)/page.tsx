@@ -12,7 +12,7 @@ import PackagesSection from '@/features/home/components/packages-section';
 import TrustBadgesSection from '@/features/home/components/trust-badges-section';
 import ConnectSection from '@/features/home/components/connect-section';
 import InstagramFeedSection from '@/features/home/components/instagram-feed-section';
-import FreeDemoCTA from '@/features/leads/components/free-demo-cta';
+import ConsultationCTA from '@/features/leads/components/consultation-cta';
 
 export const metadata: Metadata = {
   title: 'Logic Intelligence Technologies | Thoughtful Technology, Built to Work',
@@ -45,7 +45,7 @@ export default function HomePage() {
       <TrustBadgesSection />
       <ConnectSection />
       <InstagramFeedSection />
-      <FreeDemoCTA />
+      <ConsultationCTA />
     </div>
   );
 }

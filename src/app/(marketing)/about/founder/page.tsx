@@ -146,7 +146,7 @@ export default function FounderPage() {
         },
         {
           q: "What are Vikash Saravanan's official LinkedIn, Instagram, and GitHub profiles?",
-          a: "Vikash Saravanan's official profiles are LinkedIn (https://www.linkedin.com/in/vikash-saravanan-j7528/), Instagram (https://www.instagram.com/vikash.saravanann/), and GitHub (https://github.com/vikashsaravanann).",
+          a: "Vikash Saravanan's official profiles are LinkedIn (https://www.linkedin.com/in/vikash-saravanan-j7528/) and Instagram (https://www.instagram.com/vikash.saravanann/).",
         },
       ]),
     ],
@@ -220,14 +220,6 @@ export default function FounderPage() {
                   className="inline-flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-xl border border-[#DFE7EF] bg-white text-xs font-mono uppercase tracking-wider text-slate-700 hover:text-[var(--lit-blue)] hover:border-[#BFDBFE] shadow-2xs transition-all"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-[#1FA9A2]" /> LinkedIn
-                </a>
-                <a
-                  href={FOUNDER.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 px-3.5 rounded-xl border border-[#DFE7EF] bg-white text-xs font-mono uppercase tracking-wider text-slate-700 hover:text-[var(--lit-blue)] hover:border-[#BFDBFE] shadow-2xs transition-all"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#1FA9A2]" /> GitHub
                 </a>
                 <a
                   href={FOUNDER.instagramUrl}

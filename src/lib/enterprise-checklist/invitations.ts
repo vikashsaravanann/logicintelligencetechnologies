@@ -61,7 +61,7 @@ export async function createChecklistInvitation(
       .insert({
         document_title: "The 50-Point Enterprise Deployment Checklist",
         document_version: "1.0",
-        source_pdf_path: "private/resources/website-development-checklist.pdf",
+        source_pdf_path: "private/checklist/website-development-checklist.pdf",
         source_pdf_sha256: "32a114705c56eaf06686d677af51c86ce6bd586b724a01cf1ab4bbb26f988404",
         checkpoint_count: 50,
         phase_count: 8,

@@ -133,7 +133,7 @@ export default function AudioThreatSimulator() {
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             </div>
             <h3 className="text-lg font-bold text-[var(--lit-navy,#0B2545)] tracking-tight">
-              Voice Shield In-Band Telephony Firewall
+              VoiceShield In-Band Telephony Firewall
             </h3>
           </div>
         </div>

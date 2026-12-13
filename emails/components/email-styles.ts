@@ -79,6 +79,5 @@ export const EMAIL = {
     { name: "LinkedIn", icon: "linkedin", href: COMPANY.linkedinUrl },
     { name: "Instagram", icon: "instagram", href: COMPANY.instagramUrl },
     { name: "X", icon: "x", href: COMPANY.xUrl },
-    { name: "GitHub", icon: "github", href: COMPANY.githubUrl },
   ],
 } as const;

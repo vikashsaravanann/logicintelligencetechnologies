@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-export default function FreeDemoCTA() {
+export default function ConsultationCTA() {
   return (
     <section className="relative overflow-hidden bg-white px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       <div className="mx-auto max-w-6xl text-center">
@@ -15,7 +15,7 @@ export default function FreeDemoCTA() {
           </h2>
 
           <p className="mx-auto mb-8 max-w-2xl text-sm leading-relaxed text-[#52677C] sm:text-base">
-            From full-stack SaaS platforms and Healthcare OS to autonomous WhatsApp, Instagram, Messenger, Discord, and Telegram chatbots — start with a scoped architecture session.
+            From full-stack SaaS platforms and Healthcare OS to autonomous WhatsApp, Instagram, Messenger, Discord, and Telegram chatbots — pay a starting plan online, or book a ₹49 consultation for a custom quote.
           </p>
 
           <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
@@ -23,14 +23,14 @@ export default function FreeDemoCTA() {
               href="/book-consultation"
               className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#121826] px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1E293B] sm:w-auto"
             >
-              <span>Book Consultation</span>
+              <span>Book Consultation — ₹49</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/contact"
+              href="/pricing"
               className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-6 py-3 text-sm font-semibold text-[#121826] transition hover:bg-slate-50 sm:w-auto"
             >
-              Contact Us
+              View Pricing
             </Link>
           </div>
           <Link

@@ -6,7 +6,6 @@ import { blogPosts } from '@/data/blogData';
 import { servicesData } from '@/data/servicesData';
 import { industriesData } from '@/data/industriesData';
 import { productsData } from '@/data/productsData';
-import { PDF_RESOURCES } from '@/config/pdfs';
 
 export const dynamic = 'force-static';
 
@@ -28,7 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/healthcare`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${baseUrl}/products/logic-voice`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.95 },
     { url: `${baseUrl}/pricing`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${baseUrl}/resources`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/packages`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/work`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/blog`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.8 },
@@ -75,12 +73,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
-  const resourceRoutes: MetadataRoute.Sitemap = PDF_RESOURCES.map((res) => ({
-    url: `${baseUrl}/resources/${res.slug}`,
-    lastModified: new Date(res.publishedAt),
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }));
 
   const packageRoutes: MetadataRoute.Sitemap = packagesData.map((pkg) => ({
     url: `${baseUrl}/packages/${pkg.slug}`,
@@ -108,7 +100,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...serviceRoutes,
     ...industryRoutes,
     ...productRoutes,
-    ...resourceRoutes,
     ...packageRoutes,
     ...workRoutes,
     ...blogRoutes,

@@ -35,7 +35,7 @@ const DATA_INVENTORY = [
   },
   {
     category: "Omnichannel AI & Voice Workloads",
-    elements: "WhatsApp, Instagram, Messenger, Discord, Telegram, and WebRTC/SIP voice payloads processed for contracted bots and Voice Shield.",
+    elements: "WhatsApp, Instagram, Messenger, Discord, Telegram, and WebRTC/SIP voice payloads processed for contracted bots and VoiceShield.",
     purpose: "Real-time intent routing, deepfake biometric defense, and automated support execution. Never used to train shared external models.",
     retention: "RAM-only volatile processing for audio streams; tenant-isolated retention per client SLA.",
   },
@@ -82,7 +82,7 @@ export default function PrivacyPolicyPage() {
           <p className="text-base leading-relaxed">
             <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, headquartered at {COMPANY.address}) operates{" "}
             <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff/admin
-            delivery portals, Health Care clinical software, Logic Voice conversational telephony, Voice Shield acoustic
+            delivery portals, Health Care clinical software, Logic Voice conversational telephony, VoiceShield acoustic
             biometrics, and omnichannel AI agents. We process personal and enterprise data strictly in compliance with
             the <strong>Digital Personal Data Protection Act, 2023 (&ldquo;DPDP Act&rdquo;)</strong>, the{" "}
             <strong>Information Technology Act, 2000</strong>, and applicable Indian data security rules.
@@ -106,7 +106,7 @@ export default function PrivacyPolicyPage() {
                 <span className="font-bold text-[#121826] block text-sm">Data Processor (Client Deployments)</span>
                 <p className="mt-1 font-semibold text-[#1565C0]">Enterprise &amp; SaaS Workspaces</p>
                 <p className="mt-1 text-[#475569]">
-                  When deploying Health Care, Logic Voice, Voice Shield, or custom omnichannel AI agents for a Client,
+                  When deploying Health Care, Logic Voice, VoiceShield, or custom omnichannel AI agents for a Client,
                   the Client remains the Data Fiduciary and LIT processes payload data strictly under the{" "}
                   <Link href="/dpa" className="text-[#1565C0] underline font-medium">Data Processing Addendum (DPA)</Link>.
                 </p>

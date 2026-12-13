@@ -84,8 +84,8 @@ export async function POST(req: Request) {
         let downloadUrl = "https://www.logicintelligencetechnologies.in/checklist";
 
         if (isLeadMagnet) {
-          const { resolveResourcePdfPath } = await import("@/lib/resources/pdf-resolver");
-          const resolvedPath = resolveResourcePdfPath("website-development-checklist.pdf");
+          const { resolveChecklistPdfPath } = await import("@/lib/checklist-pdf/pdf-resolver");
+          const resolvedPath = resolveChecklistPdfPath();
 
           if (resolvedPath && fs.existsSync(resolvedPath)) {
             attachments.push({
@@ -95,12 +95,12 @@ export async function POST(req: Request) {
           }
 
           try {
-            const { issueResourceAccessToken } = await import("@/lib/resources/access-token");
+            const { issueResourceAccessToken } = await import("@/lib/checklist-pdf/access-token");
             const tokenInfo = issueResourceAccessToken("website-development-checklist");
             const siteUrl = (
               process.env.NEXT_PUBLIC_SITE_URL || "https://www.logicintelligencetechnologies.in"
             ).replace(/\/$/, "");
-            downloadUrl = `${siteUrl}/api/resources/website-development-checklist/download?token=${encodeURIComponent(
+            downloadUrl = `${siteUrl}/api/checklist/download?token=${encodeURIComponent(
               tokenInfo.token
             )}`;
           } catch (tErr) {

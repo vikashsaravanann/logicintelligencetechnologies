@@ -74,8 +74,8 @@ export default function BlogListPage() {
                 href: "/book-consultation",
               }}
               secondaryCta={{
-                label: "Resources",
-                href: "/resources",
+                label: "View Services",
+                href: "/services",
               }}
             />
           </div>
