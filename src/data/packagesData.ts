@@ -13,7 +13,7 @@ export const packagesData = [
       { title: "Contact form integration", desc: "Visitors can send you messages directly from your website — delivered to your email instantly." },
       { title: "Google Maps embed", desc: "We embed your location on your website so customers can find you easily." },
       { title: "WhatsApp chat button", desc: "A floating WhatsApp button so customers can message you directly from your website." },
-      { title: "1 month free support", desc: "After delivery, we fix any bugs or small changes within 1 month — completely free." },
+      { title: "1 month support included", desc: "After delivery, we fix any bugs or small changes within 1 month at no extra cost." },
       { title: "Domain + hosting setup assistance", desc: "We guide you step by step to buy your domain and set up hosting — we do it with you or for you." },
       { title: "SSL certificate setup", desc: "Your website will have HTTPS — the padlock that shows visitors your site is secure and trustworthy." },
       { title: "Delivery in 5–7 working days", desc: "You will have your live website within one week of providing us your content and photos." }
@@ -51,8 +51,8 @@ export const packagesData = [
       { title: "Blog section", desc: "Write articles to improve your SEO traffic." },
       { title: "Payment gateway", desc: "Accept payments via Razorpay (UPI, Netbanking, Cards)." },
       { title: "Advanced animations", desc: "Premium scroll and hover effects." },
-      { title: "3 months support", desc: "Extended free support period." },
-      { title: "2 rounds free revisions", desc: "Make sure it's absolutely perfect." },
+      { title: "3 months support", desc: "Extended support period, included in the price." },
+      { title: "2 rounds of revisions included", desc: "Make sure it's absolutely perfect." },
       { title: "Up to 10 pages maximum", desc: "More room to explain your business." }
     ],
     whatYouNeed: [],

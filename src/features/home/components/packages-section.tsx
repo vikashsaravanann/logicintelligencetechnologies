@@ -101,7 +101,7 @@ export default function PackagesSection() {
                     className="flex min-h-[38px] items-center justify-center text-xs font-mono tracking-wider uppercase text-[#52677C] hover:text-[#1565C0] font-semibold transition-colors"
                   >
                     <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#1565C0]" />
-                    <span>Book Consultation</span>
+                    <span>Book Consultation — ₹49</span>
                   </Link>
                 </div>
               </div>

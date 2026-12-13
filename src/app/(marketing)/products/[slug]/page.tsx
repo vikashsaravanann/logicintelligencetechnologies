@@ -254,7 +254,7 @@ export default async function ProductDetailPage({ params }: Props) {
         <CTASection
           title={`Interested in Licensing or Deploying ${prod.name}?`}
           subtitle="Speak with our engineering directors to evaluate technical architecture, security requirements, and production rollout schedules."
-          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+          primaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
           secondaryCta={{ label: "Contact Us", href: "/contact" }}
         />
       </div>

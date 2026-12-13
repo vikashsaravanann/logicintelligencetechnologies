@@ -24,7 +24,7 @@ export default function CTASection({
     href: "/packages",
   },
   secondaryCta = {
-    label: "Book Consultation",
+    label: "Book Consultation — ₹49",
     href: "/book-consultation",
   },
   className = "",

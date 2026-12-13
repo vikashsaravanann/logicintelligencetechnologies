@@ -70,7 +70,7 @@ export default function WorkPage() {
           <CTASection
             title="Ready to Ship Your Next Production System?"
             subtitle="Partner with our engineering team to design deterministic AI workflows, scalable SaaS workspaces, and high-throughput commerce platforms."
-            primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+            primaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
             secondaryCta={{ label: "Contact Us", href: "/contact" }}
           />
         </div>

@@ -409,7 +409,7 @@ export default function LogicVoiceProductPage() {
                 href="/book-consultation"
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl border border-[#CBD5E1] bg-white text-[#121826] font-semibold text-xs tracking-wider uppercase hover:bg-slate-50 transition-colors duration-200 min-h-[48px]"
               >
-                <span>Book Consultation</span>
+                <span>Book Consultation — ₹49</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>

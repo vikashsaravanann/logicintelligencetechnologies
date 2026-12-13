@@ -101,7 +101,7 @@ export default function TestimonialsSection() {
                   href="/book-consultation"
                   className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#121826] px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-xs hover:bg-[#1E293B] transition-all w-full sm:w-auto"
                 >
-                  <span>Book Consultation</span>
+                  <span>Book Consultation — ₹49</span>
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
                 <Link

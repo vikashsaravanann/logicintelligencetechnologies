@@ -429,14 +429,14 @@ export default function ChecklistLeadMagnet() {
       {/* Enterprise CTA */}
       <CTASection
         title="Ready to Apply This Production Standard to Your Stack?"
-        subtitle="Schedule an architecture session with our engineers to benchmark your deployment across our 50 quality gates."
+        subtitle="Book a ₹49 consultation and our engineers will review your project against these 50 quality gates, then send a quotation."
         primaryCta={{
-          label: "Book Consultation",
-          href: "/book-consultation",
+          label: "Book Consultation — ₹49",
+          href: `/book-consultation?topic=${encodeURIComponent("Project checklist review")}`,
         }}
         secondaryCta={{
-          label: "Contact Us",
-          href: "/contact",
+          label: "See All Prices",
+          href: "/pricing",
         }}
       />
     </main>

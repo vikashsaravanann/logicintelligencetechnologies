@@ -316,7 +316,7 @@ export default function ProductsPage() {
               href="/book-consultation"
               className="inline-flex min-h-[44px] items-center justify-center gap-2 px-8 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#133966] transition-all shadow-xs"
             >
-              <span>Book Consultation</span>
+              <span>Book Consultation — ₹49</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
             </Link>
             <Link
@@ -331,7 +331,7 @@ export default function ProductsPage() {
         <CTASection
           title="Ready to Build or License a Platform?"
           subtitle="Connect directly with our engineering team for a technical walkthrough or custom platform scoping."
-          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+          primaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
           secondaryCta={{ label: "Solutions", href: "/services" }}
         />
       </section>

@@ -202,7 +202,7 @@ export default async function TicketDetailPage({ params }: Props) {
             title="Have Additional Architecture Questions?"
             subtitle="Schedule an engineering review or speak with our solutions architect for mission-critical deployments."
             primaryCta={{
-              label: "Book Consultation",
+              label: "Book Consultation — ₹49",
               href: "/book-consultation",
             }}
             secondaryCta={{

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { getServicePlan, formatPaise } from "@/config/catalog";
 import BackButton from "@/components/navigation/back-button";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
@@ -46,6 +47,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
+
+const INDUSTRY_SERVICES: Record<string, string[]> = {
+  healthcare: ["custom-saas-development", "ai-agents-automation", "mobile-app-development"],
+  education: ["school-management-software", "business-website", "mobile-app-development"],
+  retail: ["ecommerce-website", "billing-software", "crm-software"],
+  manufacturing: ["software-development", "billing-software", "cloud-deployment"],
+  finance: ["custom-saas-development", "api-development", "crm-software"],
+  startups: ["full-stack-development", "custom-saas-development", "ai-agents-automation"],
+};
 
 export default async function IndustryDetailPage({ params }: Props) {
   const { slug } = await params;
@@ -98,17 +108,17 @@ export default async function IndustryDetailPage({ params }: Props) {
 
           <div className="flex flex-wrap gap-4">
             <Link
-              href="/book-consultation"
+              href={`/book-consultation?topic=${encodeURIComponent(ind.title)}`}
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white text-sm font-semibold hover:bg-[#123663] transition-all shadow-sm group"
             >
-              <span>Book Consultation</span>
+              <span>Book Consultation — ₹49</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/contact"
+              href="/pricing#services"
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-[var(--lit-navy,#0B2545)] text-sm font-semibold border border-[var(--lit-border-light,#DFE7EF)] hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs"
             >
-              Contact Us
+              See All Prices
             </Link>
           </div>
         </div>
@@ -201,12 +211,38 @@ export default async function IndustryDetailPage({ params }: Props) {
           </div>
         </div>
 
+        {/* Services for this industry, with starting prices */}
+        {(INDUSTRY_SERVICES[ind.slug] ?? []).length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-xl sm:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">Services for {ind.title}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {(INDUSTRY_SERVICES[ind.slug] ?? []).map((slug) => {
+                const plan = getServicePlan(slug);
+                if (!plan) return null;
+                return (
+                  <Link
+                    key={slug}
+                    href={`/services/${slug}#starting-plan`}
+                    className="group rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs hover:border-[#1565C0]/40 hover:shadow-md transition-all"
+                  >
+                    <p className="font-semibold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0]">{plan.name}</p>
+                    <p className="mt-1 text-sm text-[#52677C]">
+                      From <strong className="text-[var(--lit-navy,#0B2545)]">{formatPaise(plan.startingPricePaise)}</strong>
+                      {plan.unit === "month" ? "/month" : ""} + GST
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Bottom Conversion CTA */}
         <CTASection
           title="Ready to Build for Your Domain?"
           subtitle="Consult our industry systems architect to analyze requirements and deliver a structured roadmap."
-          primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
-          secondaryCta={{ label: "Contact Us", href: "/contact" }}
+          primaryCta={{ label: "Book Consultation — ₹49", href: `/book-consultation?topic=${encodeURIComponent(ind.title)}` }}
+          secondaryCta={{ label: "See All Prices", href: "/pricing#services" }}
         />
       </div>
     </main>

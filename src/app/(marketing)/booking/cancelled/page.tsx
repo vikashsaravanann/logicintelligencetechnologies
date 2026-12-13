@@ -74,7 +74,7 @@ export default function BookingCancelledPage() {
               className="px-6 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
             >
               <Calendar className="w-4 h-4" />
-              <span>Book Consultation</span>
+              <span>Book Consultation — ₹49</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
             <Link

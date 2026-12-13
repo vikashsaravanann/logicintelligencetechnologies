@@ -335,7 +335,7 @@ export default function ContactPage() {
                 href="/book-consultation"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#121826] transition-colors"
               >
-                <span>Book Consultation</span>
+                <span>Book Consultation — ₹49</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

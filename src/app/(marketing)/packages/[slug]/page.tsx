@@ -110,23 +110,23 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
                 {pkg.price}
               </span>
               <span className="text-xs uppercase tracking-wider text-slate-500 font-mono block mt-1">
-                Starting Investment · Fixed Price
+                Starting price + GST · final price depends on your requirements
               </span>
             </div>
             
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/contact"
+                href={`/book-consultation?topic=${encodeURIComponent(pkg.title)}`}
                 className="px-8 py-3.5 rounded-xl font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] shadow-sm transition-all w-full sm:w-auto text-xs uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <span>Contact Us</span>
+                <span>Book Consultation — ₹49</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/book-consultation"
+                href="/pricing#services"
                 className="px-8 py-3.5 rounded-xl font-bold text-[var(--lit-navy,#0B2545)] bg-white hover:bg-slate-50 transition-all w-full sm:w-auto border border-[var(--lit-border-light,#DFE7EF)] text-xs uppercase tracking-wider shadow-2xs"
               >
-                Book Consultation
+                See All Prices
               </Link>
             </div>
           </section>
@@ -194,7 +194,7 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
               title="Ready to Launch This Package?"
               subtitle="Pay the starting package online, or book a ₹49 consultation with our technical lead for a custom quote."
               primaryCta={{ label: "Contact Us", href: "/contact" }}
-              secondaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+              secondaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
             />
           </div>
         </div>
@@ -244,17 +244,17 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
             <p className="text-lg text-slate-600 mb-8 max-w-2xl leading-relaxed">{srv.subtitle}</p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href="/contact"
+                href={`/book-consultation?topic=${encodeURIComponent(srv.title)}`}
                 className="px-8 py-3.5 rounded-xl font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] shadow-sm transition-all w-full sm:w-auto text-center text-xs uppercase tracking-wider flex items-center justify-center gap-2"
               >
-                <span>Contact Us</span>
+                <span>Book Consultation — ₹49</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/book-consultation"
+                href="/pricing#services"
                 className="px-8 py-3.5 rounded-xl font-bold text-[var(--lit-navy,#0B2545)] bg-white hover:bg-slate-50 transition-all w-full sm:w-auto border border-[var(--lit-border-light,#DFE7EF)] text-center text-xs uppercase tracking-wider shadow-2xs"
               >
-                Book Consultation
+                See All Prices
               </Link>
             </div>
           </section>
@@ -361,10 +361,10 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
                     </div>
                     <div className="pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
                       <Link
-                        href="/contact"
+                        href={`/book-consultation?topic=${encodeURIComponent(srv.title)}`}
                         className="w-full block text-center py-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] hover:bg-[var(--lit-navy,#0B2545)] hover:text-white text-[var(--lit-navy,#0B2545)] font-bold transition-all text-xs uppercase tracking-wider border border-[var(--lit-border-light,#DFE7EF)]"
                       >
-                        Contact Us
+                        Book Consultation — ₹49
                       </Link>
                     </div>
                   </div>
@@ -395,7 +395,7 @@ export default async function PackageOrServiceDetailPage({ params }: { params: P
             <CTASection
               title="Ready to Build With Us?"
               subtitle="Pay the starting package online, or book a ₹49 consultation for a custom quote."
-              primaryCta={{ label: "Book Consultation", href: "/book-consultation" }}
+              primaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
               secondaryCta={{ label: "Contact Us", href: "/contact" }}
             />
           </div>

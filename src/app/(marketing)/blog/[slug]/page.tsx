@@ -230,7 +230,7 @@ export default async function BlogPostPage({
             title="Need Architecture Advice for Your Next Build?"
             subtitle="Book a 30-minute discovery call to evaluate tech stack options, cost estimates, and risk analysis."
             primaryCta={{
-              label: "Book Consultation",
+              label: "Book Consultation — ₹49",
               href: "/book-consultation",
             }}
             secondaryCta={{

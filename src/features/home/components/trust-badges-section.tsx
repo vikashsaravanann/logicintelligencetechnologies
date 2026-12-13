@@ -61,7 +61,7 @@ export default function TrustBadgesSection() {
                   <Link href={item.href!} className={`${containerClass} border-[#CBD5E1]`}>
                     {content}
                     <div className="mt-4 text-xs font-mono font-bold text-[#1565C0] flex items-center gap-1.5 group-hover:translate-x-1 transition-transform">
-                      <span>Book Consultation</span>
+                      <span>Book Consultation — ₹49</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </div>
                   </Link>

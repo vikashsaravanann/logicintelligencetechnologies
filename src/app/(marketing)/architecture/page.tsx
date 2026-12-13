@@ -357,7 +357,7 @@ export default function ArchitecturePage() {
             title="Architected for Uncompromising Enterprise Standards"
             subtitle="Schedule an architectural deep dive with our Principal Systems Engineers or request custom deployment documentation."
             primaryCta={{
-              label: "Book Consultation",
+              label: "Book Consultation — ₹49",
               href: "/book-consultation",
             }}
             secondaryCta={{

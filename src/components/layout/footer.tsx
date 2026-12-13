@@ -8,7 +8,7 @@ import { COMPANY } from "@/config/company";
 
 const helpLinks = [
   { href: "/contact", label: "Contact" },
-  { href: "/book-consultation", label: "Book Consultation" },
+  { href: "/book-consultation", label: "Book Consultation — ₹49" },
   { href: "/pricing", label: "Pricing" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms and Conditions" },

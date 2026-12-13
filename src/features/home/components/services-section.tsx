@@ -109,7 +109,7 @@ export default function ServicesSection() {
                 href="/book-consultation"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#121826] px-5 py-3 text-xs font-semibold tracking-wide text-white transition hover:bg-[#1E293B]"
               >
-                <span>Book Consultation</span>
+                <span>Book Consultation — ₹49</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link

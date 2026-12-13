@@ -21,7 +21,7 @@ export const PRIMARY_NAV: NavItem[] = [
 ];
 
 export const PRIMARY_CTA = {
-  label: "Book Consultation",
+  label: "Book Consultation — ₹49",
   href: "/book-consultation",
 } as const;
 

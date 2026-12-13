@@ -132,7 +132,7 @@ export default function StackConfigurator() {
           href={`/book-consultation?stack=${encodeURIComponent(`${selectedCloud.id}+${selectedDb.id}+${selectedAi.id}`)}`}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-5 py-3 text-xs font-bold text-white shrink-0 transition-colors"
         >
-          <span>Book Consultation</span>
+          <span>Book Consultation — ₹49</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
       </div>

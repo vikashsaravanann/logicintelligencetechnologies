@@ -29,7 +29,7 @@ export default function ConnectSection() {
     },
     {
       icon: Calendar,
-      label: "Book Consultation",
+      label: "Book Consultation — ₹49",
       val: "Schedule Live Session",
       href: "/book-consultation",
       desc: "Architecture scoping session",

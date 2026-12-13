@@ -109,7 +109,7 @@ export default function IndustriesPage() {
             href="/book-consultation"
             className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#1565C0] text-white font-semibold text-sm transition-all shadow-xs"
           >
-            <span>Book Consultation</span>
+            <span>Book Consultation — ₹49</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -128,7 +128,7 @@ export default function IndustriesPage() {
                 href="/book-consultation"
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 w-full sm:w-auto px-7 py-3 rounded-xl bg-[#121826] text-white font-semibold text-sm hover:bg-slate-800 shadow-xs transition-all"
               >
-                <span>Book Consultation</span>
+                <span>Book Consultation — ₹49</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link

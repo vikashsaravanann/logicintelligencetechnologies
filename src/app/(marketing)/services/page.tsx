@@ -153,7 +153,7 @@ export default function ServicesPage() {
               href="/book-consultation"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1FA9A2]/10 hover:bg-[#1FA9A2]/20 border border-[#1FA9A2]/30 text-[#0E7A74] font-semibold text-sm transition-all"
             >
-              <span>Book Consultation</span>
+              <span>Book Consultation — ₹49</span>
             </Link>
           </div>
         </div>
@@ -303,7 +303,7 @@ export default function ServicesPage() {
               href="/book-consultation"
               className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#133966] transition-all shadow-xs"
             >
-              <span>Book Consultation</span>
+              <span>Book Consultation — ₹49</span>
               <ArrowRight className="w-4 h-4 text-[#45D9D2]" />
             </Link>
             <Link
