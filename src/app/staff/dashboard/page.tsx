@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { presetForJobTitle } from "@/config/staff-role-presets";
 import {
   Briefcase,
   CheckCircle2,
@@ -99,6 +100,22 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
   };
 }
 
+/** Pages that need a module or role; anything not listed is open to every active staff member. */
+const SHORTCUT_CAPABILITY: Record<string, string> = {
+  "/staff/leads": "leads.read",
+  "/staff/quotations": "quotation.technical_draft.create",
+  "/staff/invoices": "invoice.preparation.create",
+  "/staff/seo": "seo.read",
+  "/staff/automations": "automations.read",
+};
+
+function canOpen(href: string, ctx: { role: string; capabilities: string[]; isSuperAdmin: boolean }): boolean {
+  if (ctx.isSuperAdmin) return true;
+  if (href === "/staff/agreements") return ["admin", "operations"].includes(ctx.role);
+  const cap = SHORTCUT_CAPABILITY[href];
+  return !cap || ctx.capabilities.includes(cap);
+}
+
 export default async function StaffDashboardPage({
   searchParams,
 }: {
@@ -106,7 +123,14 @@ export default async function StaffDashboardPage({
 }) {
   const params = await searchParams;
   const ctx = await requireStaffPortal("/staff/dashboard");
-  const roleConfig = getRoleWorkspaceConfig(ctx.role, ctx.department);
+  const baseConfig = getRoleWorkspaceConfig(ctx.role, ctx.department);
+  const preset = presetForJobTitle(ctx.jobTitle);
+  const roleConfig = {
+    ...baseConfig,
+    summary: preset ? preset.focus : baseConfig.summary,
+    // Only show shortcuts this person can actually open.
+    quickActions: baseConfig.quickActions.filter((a) => canOpen(a.href, ctx)),
+  };
 
   let tasks: Array<{
     id: string;

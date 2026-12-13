@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/session";
-import { listDigitalAgreements } from "@/lib/agreements/db";
+import { listDigitalAgreements, listDigitalAgreementsForStaff } from "@/lib/agreements/db";
 import { AgreementsStudioView } from "@/components/agreements/AgreementsStudioView";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,9 @@ export default async function StaffAgreementsStudioPage() {
     redirect("/staff/dashboard?notice=agreements-restricted");
   }
 
-  const agreements = await listDigitalAgreements(100);
+  // Super Admin sees everything; other staff see only their own and their assigned clients' agreements.
+  const agreements =
+    session.role === "super_admin" ? await listDigitalAgreements(100) : await listDigitalAgreementsForStaff(session.userId, 100);
 
   return (
     <AgreementsStudioView

@@ -119,6 +119,45 @@ export async function listDigitalAgreements(limit = 100): Promise<DigitalAgreeme
   return data as DigitalAgreementRecord[];
 }
 
+/**
+ * Agreements a staff member may see: ones they created, plus ones sent to the
+ * contact email of a client engagement they are actively assigned to.
+ * Other staff members' agreements (including HR contracts) stay private.
+ */
+export async function listDigitalAgreementsForStaff(staffUserId: string, limit = 100): Promise<DigitalAgreementRecord[]> {
+  if (!isAdminClientConfigured()) return [];
+  const supabase = createAdminClient();
+
+  const { data: assignments } = await supabase
+    .from("staff_client_assignments")
+    .select("engagement_id, expires_at")
+    .eq("staff_user_id", staffUserId)
+    .eq("status", "active");
+  const engagementIds = (assignments || [])
+    .filter((a) => !a.expires_at || new Date(a.expires_at).getTime() > Date.now())
+    .map((a) => a.engagement_id)
+    .filter(Boolean) as string[];
+
+  let clientEmails: string[] = [];
+  if (engagementIds.length) {
+    const { data: engs } = await supabase.from("client_engagements").select("contact_email").in("id", engagementIds);
+    clientEmails = Array.from(new Set((engs || []).map((e) => String(e.contact_email || "").toLowerCase()).filter(Boolean)));
+  }
+
+  const [own, forClients] = await Promise.all([
+    supabase.from("digital_agreements").select("*").eq("created_by", staffUserId).order("created_at", { ascending: false }).limit(limit),
+    clientEmails.length
+      ? supabase.from("digital_agreements").select("*").in("recipient_email", clientEmails).order("created_at", { ascending: false }).limit(limit)
+      : Promise.resolve({ data: [] as DigitalAgreementRecord[], error: null }),
+  ]);
+
+  const byId = new Map<string, DigitalAgreementRecord>();
+  for (const row of [...(own.data || []), ...(forClients.data || [])] as DigitalAgreementRecord[]) byId.set(row.id, row);
+  return Array.from(byId.values())
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, limit);
+}
+
 export async function markDigitalAgreementSigned(input: {
   token: string;
   signedName: string;

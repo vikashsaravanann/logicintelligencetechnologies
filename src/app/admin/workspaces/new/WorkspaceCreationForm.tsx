@@ -22,7 +22,8 @@ import {
   ArrowRight,
   Shield,
 } from "lucide-react";
-import { StaffRole, StaffWorkspaceCreatedResult } from "@/lib/workspaces/types";
+import { DEPARTMENTS, StaffRole, StaffWorkspaceCreatedResult } from "@/lib/workspaces/types";
+import { STAFF_ROLE_OPTIONS, STAFF_ROLE_PRESETS } from "@/config/staff-role-presets";
 import AssignProjectsModal from "../components/AssignProjectsModal";
 
 interface EngagementOption {
@@ -36,15 +37,6 @@ interface WorkspaceCreationFormProps {
   engagements: EngagementOption[];
 }
 
-const DEPARTMENTS = [
-  "Engineering",
-  "AI Research & Development",
-  "Operations",
-  "Customer Success & Support",
-  "Product & Design",
-  "Cybersecurity & Infrastructure",
-  "Executive & Management",
-];
 
 const AVAILABLE_MODULES = [
   { id: "leads.read", label: "Leads & Intake Inquiries", desc: "View incoming client inquiries and intake metadata" },
@@ -66,6 +58,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
   const [phone, setPhone] = useState("+91");
   const [department, setDepartment] = useState("Engineering");
   const [jobTitle, setJobTitle] = useState("");
+  const [jobRoleId, setJobRoleId] = useState("");
   const [employmentType, setEmploymentType] = useState<"full_time" | "contractor" | "intern" | "part_time">("full_time");
   const [employeeCode, setEmployeeCode] = useState("");
 
@@ -122,6 +115,18 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
   const hasSymbol = /[^A-Za-z0-9]/.test(temporaryPassword);
   const passwordsMatch = temporaryPassword === confirmPassword && temporaryPassword.length > 0;
   const isPasswordValid = hasLength && hasUpper && hasLower && hasNumber && hasSymbol && passwordsMatch;
+
+  // Picking a job opening fills in the department, system role and modules for that job.
+  const applyJobRole = (roleId: string) => {
+    setJobRoleId(roleId);
+    const option = STAFF_ROLE_OPTIONS.find((o) => o.roleId === roleId);
+    const preset = STAFF_ROLE_PRESETS[roleId];
+    if (!option || !preset) return;
+    setJobTitle(option.title);
+    setDepartment(preset.department);
+    setSystemRole(preset.systemRole as StaffRole);
+    setAllowedModules([...preset.modules]);
+  };
 
   const toggleModule = (id: string) => {
     setAllowedModules((prev) =>
@@ -534,6 +539,31 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                   </option>
                 ))}
               </select>
+            </div>
+
+            {/* Job opening preset */}
+            <div className="sm:col-span-2">
+              <label htmlFor="job-role-preset" className="block text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5">
+                Job role
+              </label>
+              <select
+                id="job-role-preset"
+                value={jobRoleId}
+                onChange={(e) => applyJobRole(e.target.value)}
+                className="w-full bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl px-4 py-2.5 text-sm text-[var(--lit-ink,#121826)] focus:outline-none focus:border-[var(--lit-teal,#1FA9A2)] focus:ring-1 focus:ring-[var(--lit-teal,#1FA9A2)] transition-colors shadow-2xs cursor-pointer"
+              >
+                <option value="">Custom (set everything by hand)</option>
+                {STAFF_ROLE_OPTIONS.map((o) => (
+                  <option key={o.roleId} value={o.roleId}>
+                    {o.title} · {o.tierLabel}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[11px] text-slate-500">
+                {jobRoleId && STAFF_ROLE_PRESETS[jobRoleId]
+                  ? `Fills in the department, system role and modules for this job: ${STAFF_ROLE_PRESETS[jobRoleId].focus} You can still change them below.`
+                  : "Pick the job this person was hired for. Their workspace will show only the tools that job needs."}
+              </p>
             </div>
 
             {/* Job Title */}

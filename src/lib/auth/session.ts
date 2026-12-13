@@ -126,9 +126,13 @@ export async function requireCapabilityPage(cap: Capability, _currentPath: strin
 }
 
 /** Require a capability for a server action; audits a denial then throws. */
+/**
+ * Guard for Super Admin portal server actions. Server actions can be invoked
+ * directly, so the Super Admin role is checked here too, not only in the layout.
+ */
 export async function requireCapabilityAction(cap: Capability, action: string): Promise<StaffSession> {
   const session = await getStaffSession();
-  if (!session || !hasCapability(session.role, cap)) {
+  if (!session || session.role !== "super_admin" || !hasCapability(session.role, cap)) {
     await recordAdminAction({
       actor: session ? { userId: session.userId, email: session.email, role: session.role } : null,
       action,

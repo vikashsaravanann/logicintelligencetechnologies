@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import * as React from "react";
 import { getStaffSession } from "@/lib/auth/session";
-import { createDigitalAgreement, listDigitalAgreements } from "@/lib/agreements/db";
+import { createDigitalAgreement, listDigitalAgreements, listDigitalAgreementsForStaff } from "@/lib/agreements/db";
 import { sendEmail } from "@/lib/email/send-email";
 import DigitalAgreementDispatchEmail from "../../../../emails/digital-agreement-dispatch-email";
 import { COMPANY } from "@/config/company";
@@ -30,7 +30,8 @@ export async function GET() {
   if (!["super_admin", "admin", "operations"].includes(session.role)) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
-  const agreements = await listDigitalAgreements(150);
+  const agreements =
+    session.role === "super_admin" ? await listDigitalAgreements(150) : await listDigitalAgreementsForStaff(session.userId, 150);
   return NextResponse.json({ ok: true, agreements });
 }
 
