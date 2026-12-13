@@ -106,7 +106,7 @@ export default function DevelopmentStageClient({
       commitSha: 'd89a999',
       completionDate: '2026-10-15',
       tasks: [
-        'Manual UPI QR generation matching approved Founder account (9342877474@ptaxis)',
+        'Online checkout with webhook-verified payment confirmation',
         'Zero-PSP architecture compliance with manual receiving bank reconciliation',
         'Comprehensive multi-device viewport testing and accessibility checks',
       ],

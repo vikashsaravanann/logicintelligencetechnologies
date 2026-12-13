@@ -84,10 +84,10 @@ export default function ProposalStageClient({
     },
     {
       id: 'D-04',
-      title: 'Zero-Gateway Audited Manual UPI Payment Clearance Architecture',
-      description: 'Direct UPI payment verification suite with dynamic amount-specific QR generation, UTR reporting, Super Admin bank reconciliation, and zero third-party gateway cuts.',
-      format: 'Payment Clearance Module + Admin Reconciliation Portal',
-      acceptance: 'AC-04: UTR uniqueness constraint; verified bank matching workflow',
+      title: 'Online Payments with Automatic Confirmation',
+      description: 'Payment-gateway checkout (UPI, cards, net banking) with webhook-verified confirmation, automatic invoices and an admin payments view.',
+      format: 'Checkout Module + Admin Payments View',
+      acceptance: 'AC-04: Signed webhook verification; duplicate-payment protection',
       owner: 'LIT Financial Systems Team',
       status: 'Ready for Review',
     },
@@ -136,8 +136,8 @@ export default function ProposalStageClient({
     },
     {
       phase: 'Phase 4 · Weeks 7–8',
-      title: 'Direct UPI Payment Engine & AI Assistant Integration',
-      desc: 'Implement dynamic UPI QR code generator, UTR duplicate prevention, Super Admin reconciliation portal, and Groq LPU RAG assistant.',
+      title: 'Online Payments & AI Assistant Integration',
+      desc: 'Implement gateway checkout with verified confirmation, an admin payments view, and the RAG assistant.',
       gate: 'Gate 4: Integration testing and compliance audit complete.',
     },
     {
@@ -157,7 +157,7 @@ export default function ProposalStageClient({
     : [
         'Existing digital workflows rely on disparate tools with no unified database, leading to data synchronization bottlenecks, slow response times, and poor multi-device usability.',
         'Need for strict credential-free delegated access, database-enforced Row Level Security (RLS), and zero-unauthenticated exposure of sensitive client or proprietary records.',
-        'Third-party payment gateways incur high transaction surcharges (2–3%), unpredictable settlement holds, and account freeze risks. A direct, bank-verified UPI settlement architecture is needed.',
+        'Payments are collected manually today, which delays confirmation and makes reconciliation slow. Customers need to pay online and get an instant, verified confirmation.',
         `Customers require immediate, accurate answers to technical and operational queries without exposing ${companyName}'s private internal documentation to public AI training loops.`,
       ];
 
@@ -505,7 +505,7 @@ export default function ProposalStageClient({
               <ul className="text-slate-300 space-y-1 text-[11px]">
                 <li>• Groq LPU Ultra-Low Latency Inference</li>
                 <li>• FastEmbed bge-small-en-v1.5 Embeddings</li>
-                <li>• Direct Manual UPI Clearance (9342877474@ptaxis)</li>
+                <li>• Payment-gateway checkout with verified webhooks</li>
                 <li>• Cryptographic SHA-256 Audit Digests</li>
               </ul>
             </div>
@@ -533,11 +533,11 @@ export default function ProposalStageClient({
           </div>
 
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-            <span className="font-bold text-[#0B2545] block">2. Direct Audited UPI Payment Portal</span>
+            <span className="font-bold text-[#0B2545] block">2. Online Payments</span>
             <p className="text-slate-600 leading-relaxed text-[11px]">
-              <strong>What it does for you:</strong> Eliminates payment gateway transaction charges via dynamic UPI QR generation, UTR reference tracking, and Super Admin bank-credit verification.
+              <strong>What it does for you:</strong> Customers pay online by UPI, card or net banking and get an instant confirmation; invoices are created automatically.
             </p>
-            <div className="text-[10px] font-mono text-[#1565C0]">Acceptance: Zero-PSP fraud prevention and UTR unique constraint</div>
+            <div className="text-[10px] font-mono text-[#1565C0]">Acceptance: Verified webhooks and duplicate-payment protection</div>
           </div>
 
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
@@ -958,7 +958,7 @@ export default function ProposalStageClient({
           <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
             <span className="font-mono text-[10px] font-bold text-slate-400">STEP 4 (STAGE 6)</span>
             <span className="font-bold text-slate-700 block">Initial 50% Payment</span>
-            <p className="text-slate-500 text-[11px]">Pay initial deposit via dynamic UPI QR code.</p>
+            <p className="text-slate-500 text-[11px]">Pay the advance online through Cashfree.</p>
           </div>
         </div>
 

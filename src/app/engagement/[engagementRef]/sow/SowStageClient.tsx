@@ -114,13 +114,13 @@ export default function SowStageClient({
       num: 3,
       title: 'Project Overview & Platform Mandate',
       summary: 'Outlines the high-performance Next.js 15 web platform, custom REST APIs, Supabase PostgreSQL database architecture, and domain-isolated AI assistant.',
-      content: `LIT is engaged by ${companyName} to design, engineer, verify, and deploy a bespoke enterprise digital platform consisting of a responsive Next.js 15 web application, secure Supabase backend with Row-Level Security, direct manual UPI payment clearing portal, and domain-isolated conversational AI pipelines.`,
+      content: `LIT is engaged by ${companyName} to design, engineer, verify, and deploy a bespoke enterprise digital platform consisting of a responsive Next.js 15 web application, secure Supabase backend with Row-Level Security, online payments, and domain-isolated conversational AI pipelines.`,
     },
     {
       num: 4,
       title: 'Business Objectives (OBJ-01 to OBJ-04)',
       summary: 'Measurable organizational outcomes and technical milestones required for successful completion.',
-      content: '• OBJ-01: Modern High-Speed Web Infrastructure — Deliver edge TTFB < 50ms and Lighthouse performance scores >= 90.\n• OBJ-02: Relational Data Isolation & RLS — Enforce 100% database Row-Level Security with zero unauthenticated data leaks.\n• OBJ-03: Zero-Gateway Direct UPI Clearance — Provide fraud-resistant manual UPI payment settlement with duplicate UTR locks.\n• OBJ-04: Domain-Isolated AI Assistant — Deploy a privacy-first conversational assistant with zero PHI/PII leakage risk.',
+      content: '• OBJ-01: Modern High-Speed Web Infrastructure — Deliver edge TTFB < 50ms and Lighthouse performance scores >= 90.\n• OBJ-02: Relational Data Isolation & RLS — Enforce 100% database Row-Level Security with zero unauthenticated data leaks.\n• OBJ-03: Secure Online Payments — Collect payments through a verified payment gateway with automatic confirmation and duplicate-payment protection.\n• OBJ-04: Domain-Isolated AI Assistant — Deploy a privacy-first conversational assistant with zero PHI/PII leakage risk.',
     },
     {
       num: 5,
@@ -180,7 +180,7 @@ export default function SowStageClient({
       num: 14,
       title: 'Payment Schedule (Strictly Two 50% Milestones)',
       summary: 'Preserves the canonical two-installment structure: 50% post-SOW execution at Stage 6, and 50% post-Delivery Acceptance at Stage 11.',
-      content: `PAYMENT STRUCTURE (STRICTLY TWO 50% INSTALLMENTS):\n• Milestone 1: ${sowMeta.commercial.financials.depositFormatted} (50%) due upon bilateral execution of this SOW, payable at Stage 6 via verified manual UPI transfer.\n• Milestone 2: ${sowMeta.commercial.financials.settlementFormatted} (50%) due upon formal sign-off of Delivery Acceptance (Stage 10), payable at Stage 11 prior to production handover (Stage 12).`,
+      content: `PAYMENT STRUCTURE (STRICTLY TWO 50% INSTALLMENTS):\n• Milestone 1: ${sowMeta.commercial.financials.depositFormatted} (50%) due upon execution of this SOW, payable online through Cashfree at the Advance Payment step.\n• Milestone 2: ${sowMeta.commercial.financials.settlementFormatted} (50%) due upon formal sign-off of Delivery Acceptance, payable online through Cashfree before production handover.`,
     },
     {
       num: 15,

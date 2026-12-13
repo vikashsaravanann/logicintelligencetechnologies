@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { notFound, redirect } from 'next/navigation';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
-import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS } from '@/lib/engagements/types';
+import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, ENGAGEMENT_STEP_COUNT, countCompletedSteps } from '@/lib/engagements/types';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { getStaffSession } from '@/lib/auth/session';
 import { getVerifiedClientUser } from '@/lib/auth/client-auth';
@@ -73,8 +73,8 @@ export default async function EngagementLayout({ children, params }: EngagementL
   const stages = await getEngagementStages(engagement.id);
   const isSuperAdmin = await isCurrentUserSuperAdmin();
 
-  const completedCount = stages.filter((s) => ['completed', 'signed', 'verified', 'paid', 'accepted'].includes(s.status)).length;
-  const progressPercent = Math.round((completedCount / 13) * 100);
+  const completedCount = countCompletedSteps(stages);
+  const progressPercent = Math.round((completedCount / ENGAGEMENT_STEP_COUNT) * 100);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#121826] font-sans flex flex-col overflow-x-hidden selection:bg-[#1565C0]/20 selection:text-[#0B2545]">
@@ -131,16 +131,16 @@ export default async function EngagementLayout({ children, params }: EngagementL
                 href={`/engagement/${engagementRef}`}
                 className="inline-flex items-center gap-1.5 bg-[#0B2545] hover:bg-[#1565C0] text-white px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-2xs transition-colors min-h-[40px]"
               >
-                <span>All 13 Stages</span>
+                <span>All {ENGAGEMENT_STEP_COUNT} Steps</span>
               </Link>
             </div>
           </div>
 
-          {/* 13-Stage Linear Progress Indicator */}
+          {/* Step progress indicator */}
           <div className="py-2.5 border-t border-[#DFE7EF]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold text-[#0B2545]">Engagement Progress:</span>
-              <span className="text-[#475569]">{completedCount} of 13 Stages Completed ({progressPercent}%)</span>
+              <span className="text-[#475569]">{completedCount} of {ENGAGEMENT_STEP_COUNT} Steps Completed ({progressPercent}%)</span>
               <span className="lg:hidden font-mono text-[11px] text-[#1565C0]">
                 · {engagement?.engagement_ref || engagementRef}
               </span>

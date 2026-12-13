@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { EngagementStage, CANONICAL_13_STAGES, StageKey, StageStatus } from '@/lib/engagements/types';
+import { EngagementStage, CANONICAL_13_STAGES, StageKey, StageStatus, stepForStage } from '@/lib/engagements/types';
 
 interface VisitAllFilterClientProps {
   engagementRef: string;
@@ -202,10 +202,10 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-8 h-8 rounded-lg bg-[#0B2545] text-white flex items-center justify-center font-mono font-bold text-xs shadow-2xs">
-                      {String(def.ordinal).padStart(2, '0')}
+                      {stepForStage(key).step}
                     </span>
                     <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">
-                      Stage {def.ordinal}
+                      Step {stepForStage(key).step} · {stepForStage(key).title}
                     </span>
                   </div>
                   {getStatusBadge(status)}

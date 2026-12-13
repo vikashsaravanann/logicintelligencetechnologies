@@ -1,6 +1,11 @@
 /**
- * LIT 13-Stage Universal Client Lifecycle Engine
- * Specifications: LIT_13_STAGE_CLIENT_LIFECYCLE_MANUAL_UPI_PAYMENT_PORTAL_MASTER_PROMPT_V2.md
+ * LIT client engagement lifecycle.
+ *
+ * The database tracks 13 fine-grained stages (keys below; constrained in
+ * engagement_stages). Clients see them as 9 steps (ENGAGEMENT_STEPS): stages
+ * that a client experiences as one action are grouped, and a step is complete
+ * when every stage in it is complete. Payments are collected online through
+ * Cashfree and verified automatically.
  */
 
 export type StageKey =
@@ -125,11 +130,11 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
   'initial-invoice': {
     ordinal: 6,
     key: 'initial-invoice',
-    title: 'Initial Payment Request & Verification',
-    shortTitle: 'Initial Deposit (50%)',
-    description: 'Manual UPI payment request (50% deposit), dynamic amount-specific QR, and bank credit audit.',
-    clientActionLabel: 'Scan UPI QR & Submit UTR',
-    adminActionLabel: 'Reconcile Bank Credit & Issue Tax Document',
+    title: 'Advance Payment',
+    shortTitle: 'Advance Payment (50%)',
+    description: 'Pay the 50% advance online through Cashfree. Payment is verified automatically and your GST invoice and receipt are emailed instantly.',
+    clientActionLabel: 'Pay Advance Online',
+    adminActionLabel: 'Review Payment & Tax Documents',
     prerequisiteKey: 'sow',
     prerequisiteDesc: 'Requires executed SOW / Service Agreement signed by both parties.',
     documentMasterRef: null,
@@ -144,7 +149,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     clientActionLabel: 'Complete Intake Form',
     adminActionLabel: 'Verify Technical Access & Schedule Kickoff',
     prerequisiteKey: 'initial-invoice',
-    prerequisiteDesc: 'Requires verified initial payment credit and issued payment receipt.',
+    prerequisiteDesc: 'Unlocks once the advance payment is confirmed.',
     documentMasterRef: 'LIT-03 Digital Onboarding Guide',
     badgeText: 'Stage 07 · Kickoff & Access',
   },
@@ -190,11 +195,11 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
   'final-payment': {
     ordinal: 11,
     key: 'final-payment',
-    title: 'Final Payment Request & Settlement',
-    shortTitle: 'Final Settlement (50%)',
-    description: 'Final 50% delivery settlement via manual UPI QR, UTR submission, and Super Admin audit.',
-    clientActionLabel: 'Scan UPI QR & Submit Final UTR',
-    adminActionLabel: 'Reconcile Final Bank Credit & Issue Tax Invoice',
+    title: 'Final Payment',
+    shortTitle: 'Final Payment (50%)',
+    description: 'Pay the remaining 50% online through Cashfree after you accept the delivery. Your invoice and receipt are emailed instantly.',
+    clientActionLabel: 'Pay Final Amount Online',
+    adminActionLabel: 'Review Payment & Tax Documents',
     prerequisiteKey: 'delivery-acceptance',
     prerequisiteDesc: 'Requires signed Delivery & Acceptance Report.',
     documentMasterRef: null,
@@ -209,7 +214,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     clientActionLabel: 'Confirm Repository & Account Transfer',
     adminActionLabel: 'Execute Ownership Transfer & Transfer Manifest',
     prerequisiteKey: 'final-payment',
-    prerequisiteDesc: 'Requires verified final settlement funds credited to receiving bank.',
+    prerequisiteDesc: 'Unlocks once the final payment is confirmed.',
     documentMasterRef: null,
     badgeText: 'Stage 12 · Ownership Transfer',
   },
@@ -243,6 +248,53 @@ export const ORDERED_STAGE_KEYS: StageKey[] = [
   'handover',
   'support',
 ];
+
+/** Statuses that mean a stage is finished. */
+export const DONE_STAGE_STATUSES: readonly StageStatus[] = [
+  'completed',
+  'signed',
+  'verified',
+  'paid',
+  'accepted',
+  'approved',
+  'not_applicable',
+];
+
+export interface EngagementStep {
+  step: number;
+  title: string;
+  summary: string;
+  stageKeys: StageKey[];
+}
+
+/** The 9 steps a client sees. Every stage key belongs to exactly one step. */
+export const ENGAGEMENT_STEPS: EngagementStep[] = [
+  { step: 1, title: 'Requirements', summary: 'Your checklist and discovery answers.', stageKeys: ['checklist', 'discovery'] },
+  { step: 2, title: 'Quotation & Acceptance', summary: 'Review the itemised quote and accept it.', stageKeys: ['proposal', 'acceptance'] },
+  { step: 3, title: 'Agreement', summary: 'E-sign the agreement (SHA-256 sealed).', stageKeys: ['sow'] },
+  { step: 4, title: 'Advance Payment', summary: 'Pay the advance online; invoice arrives instantly.', stageKeys: ['initial-invoice'] },
+  { step: 5, title: 'Onboarding & Technical Plan', summary: 'Secure intake, then the technical blueprint.', stageKeys: ['onboarding', 'technical-spec'] },
+  { step: 6, title: 'Development', summary: 'Sprint progress, previews and change requests.', stageKeys: ['development'] },
+  { step: 7, title: 'Delivery & Acceptance', summary: 'Review the delivery and sign off.', stageKeys: ['delivery-acceptance'] },
+  { step: 8, title: 'Final Payment & Handover', summary: 'Pay the balance; code and accounts are handed over.', stageKeys: ['final-payment', 'handover'] },
+  { step: 9, title: 'Support & Maintenance', summary: 'Your maintenance plan and support.', stageKeys: ['support'] },
+];
+
+export const ENGAGEMENT_STEP_COUNT = ENGAGEMENT_STEPS.length;
+
+export function stepForStage(key: StageKey): EngagementStep {
+  return ENGAGEMENT_STEPS.find((s) => s.stageKeys.includes(key)) ?? ENGAGEMENT_STEPS[0];
+}
+
+export function isStageDone(status: StageStatus | string): boolean {
+  return (DONE_STAGE_STATUSES as readonly string[]).includes(status);
+}
+
+/** How many of the 9 client steps are fully complete. */
+export function countCompletedSteps(stages: Array<{ stage_key: StageKey | string; status: StageStatus | string }>): number {
+  const done = new Set(stages.filter((s) => isStageDone(s.status)).map((s) => s.stage_key));
+  return ENGAGEMENT_STEPS.filter((step) => step.stageKeys.every((k) => done.has(k))).length;
+}
 
 export const CANONICAL_STAGE_UUIDS: Record<StageKey, string> = {
   'checklist': '3478510e-1296-4d90-8aa2-039940f29ab3',

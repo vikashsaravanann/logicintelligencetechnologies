@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
-import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageKey, StageStatus } from '@/lib/engagements/types';
+import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageKey, StageStatus, ENGAGEMENT_STEP_COUNT, countCompletedSteps } from '@/lib/engagements/types';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { SuperAdminInspectButton } from '@/components/shared/SuperAdminInspectButton';
 import EngagementVisitAllClient from './EngagementVisitAllClient';
@@ -28,10 +28,10 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
     stagesByKey[s.stage_key] = s;
   }
 
-  const completedCount = stages.filter((s) => ['completed', 'signed', 'verified', 'paid', 'accepted'].includes(s.status)).length;
+  const completedCount = countCompletedSteps(stages);
   const activeCount = stages.filter((s) => ['available', 'in_progress', 'submitted', 'under_review', 'payment_requested', 'verification_pending'].includes(s.status)).length;
   const lockedCount = stages.filter((s) => s.status === 'locked').length;
-  const progressPercent = Math.round((completedCount / 13) * 100);
+  const progressPercent = Math.round((completedCount / ENGAGEMENT_STEP_COUNT) * 100);
 
   const nextActionKey =
     ORDERED_STAGE_KEYS.find((k) => {
@@ -69,14 +69,14 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
           <div className="max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 bg-[#E7F3FF] border border-[#B9DCFF] px-3 py-1 rounded-full text-xs font-semibold text-[#1565C0]">
               <span className="w-2 h-2 rounded-full bg-[#1565C0] animate-pulse" />
-              Universal 13-Stage Enterprise Governance
+              Your Project, Step by Step
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight">
               Client Journey & Milestone Portal
             </h1>
             <p className="text-sm text-[#52677C] leading-relaxed">
               Welcome, <strong className="text-slate-800">{engagement?.contact_name || 'Client Representative'}</strong> ({engagement?.company_name || 'Organization'}). 
-              This portal tracks your complete 13-stage engineering lifecycle from the initial 50-point checklist baseline to final IP handover and post-launch SLA support.
+              This portal tracks your project in 9 clear steps: requirements, quotation, agreement, advance payment, onboarding, development, delivery, final payment and handover, then support.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#52677C]">
               <span className="flex items-center gap-1.5">
@@ -128,7 +128,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Total Stages</span>
+            <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Total Steps</span>
             <span className="p-2 rounded-xl bg-[#E7F3FF] text-[#1565C0]">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -136,8 +136,8 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-[#0B2545]">13</span>
-            <span className="text-xs font-medium text-[#52677C]">Canonical</span>
+            <span className="text-2xl font-black text-[#0B2545]">{ENGAGEMENT_STEP_COUNT}</span>
+            <span className="text-xs font-medium text-[#52677C]">Steps</span>
           </div>
           <p className="mt-1 text-xs text-[#52677C]">A-Z end-to-end lifecycle</p>
         </div>
@@ -225,7 +225,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
         </div>
       </div>
 
-      {/* Interactive 13-Stage Grid with Filter Component */}
+      {/* Stage grid with filters */}
       <EngagementVisitAllClient
         engagementRef={engagementRef}
         stages={stages}

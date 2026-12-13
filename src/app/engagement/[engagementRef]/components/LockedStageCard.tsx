@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { StageKey, CANONICAL_13_STAGES, ORDERED_STAGE_KEYS } from '@/lib/engagements/types';
+import { StageKey, CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, stepForStage } from '@/lib/engagements/types';
 
 interface LockedStageCardProps {
   engagementRef: string;
@@ -30,7 +30,7 @@ export default function LockedStageCard({ engagementRef, stageKey }: LockedStage
       <div className="space-y-2">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
           <span className="w-2 h-2 rounded-full bg-amber-500" />
-          <span>Stage {String(currentDef.ordinal).padStart(2, '0')} · Locked by Governance</span>
+          <span>Step {stepForStage(currentDef.key).step} · Not unlocked yet</span>
         </div>
         <h2 className="text-2xl font-extrabold text-[#0B2545] tracking-tight">
           {currentDef.title}
@@ -63,7 +63,7 @@ export default function LockedStageCard({ engagementRef, stageKey }: LockedStage
             href={`/engagement/${engagementRef}/${prereqKey}`}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B2545] hover:bg-[#1565C0] text-white text-xs font-semibold shadow-xs transition-colors"
           >
-            <span>Complete Stage {prereqDef.ordinal}: {prereqDef.title}</span>
+            <span>First complete: {prereqDef.title}</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>

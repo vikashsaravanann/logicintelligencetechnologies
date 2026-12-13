@@ -45,7 +45,7 @@ export default function TechnicalSpecStageClient({
     {
       id: 'BR-02',
       title: 'Manual UPI Dynamic Financial Settlement',
-      goal: 'Enable zero-gateway-fee manual UPI payments with dynamic QR generation and Super Admin bank reconciliation.',
+      goal: 'Take payments online through Cashfree with automatic, webhook-verified confirmation.',
       priority: 'Critical',
       source: 'Financial Architecture Spec',
     },
@@ -84,7 +84,7 @@ export default function TechnicalSpecStageClient({
     {
       id: 'FR-03',
       title: 'Dynamic Correct-Amount UPI Payment QR Engine',
-      description: 'The system shall generate localized UPI payment strings with exact paise amounts linked to 9342877474@ptaxis.',
+      description: 'The system shall create gateway payment orders with exact paise amounts and confirm them only after a signed webhook or a server-side status check.',
       priority: 'Critical',
       acRef: 'AC-03',
     },
@@ -526,7 +526,7 @@ export default function TechnicalSpecStageClient({
                     <tr>
                       <td className="p-2.5 font-mono font-bold">v2.0</td>
                       <td className="p-2.5 text-slate-600">2026-10-14</td>
-                      <td className="p-2.5 text-slate-700">Incorporated manual UPI payment portal and RLS tenant model.</td>
+                      <td className="p-2.5 text-slate-700">Incorporated Cashfree online payments and RLS tenant model.</td>
                       <td className="p-2.5 text-slate-600">Security Team</td>
                     </tr>
                     <tr className="bg-emerald-50/40">

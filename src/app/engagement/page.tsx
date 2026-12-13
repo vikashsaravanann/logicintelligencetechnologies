@@ -9,7 +9,7 @@ import { redirect } from 'next/navigation';
 export const metadata: Metadata = {
   title: 'Client Lifecycle & Engagement Registry | Logic Intelligence Technologies',
   description:
-    'Universal 13-stage client lifecycle portal, technical requirements intake, proposal governance, and verified manual bank payment reconciliation.',
+    'Client engagement lifecycle: requirements, quotations, agreements, online Cashfree payments, delivery and handover.',
   robots: {
     index: false,
     follow: false,

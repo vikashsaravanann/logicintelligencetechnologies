@@ -51,15 +51,15 @@ export default function DeliveryAcceptanceStageClient({
     },
     {
       code: 'D-02',
-      title: 'Authenticated 13-Stage Client Engagement Portal',
+      title: 'Authenticated Client Engagement Portal',
       status: 'VERIFIED PASS',
-      details: '13 dedicated stage interfaces with sequential unlocking and audit tracking.',
+      details: 'Step-by-step project portal with sequential unlocking and audit tracking.',
     },
     {
       code: 'D-03',
-      title: 'Dynamic UPI Manual Payment Portal & Dual-Document Engine',
+      title: 'Online Payments & Invoice/Receipt Engine',
       status: 'VERIFIED PASS',
-      details: 'Localized UPI QR generation, UTR fraud prevention, and A4 invoice/receipt rendering.',
+      details: 'Gateway checkout with verified confirmation, and A4 invoice/receipt rendering.',
     },
     {
       code: 'D-04',
