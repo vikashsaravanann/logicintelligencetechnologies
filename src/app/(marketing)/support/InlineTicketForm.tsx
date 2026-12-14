@@ -1,7 +1,10 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import React, { useState } from "react";
-import { CheckCircle2, AlertCircle, Send } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, AlertCircle, Send, Lightbulb } from "lucide-react";
+import { SUPPORT_CATEGORIES, type SupportCategoryKey } from "@/config/support-categories";
 
 export default function InlineTicketForm() {
   const [name, setName] = useState("");
@@ -9,6 +12,7 @@ export default function InlineTicketForm() {
   const [subject, setSubject] = useState("");
   const [priority, setPriority] = useState<"Low" | "Medium" | "High" | "Critical">("Medium");
   const [message, setMessage] = useState("");
+  const [category, setCategory] = useState<SupportCategoryKey>("website");
   const [submitting, setSubmitting] = useState(false);
   const [ticketId, setTicketId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +31,7 @@ export default function InlineTicketForm() {
           subject,
           priority,
           message,
+          category,
           pageUrl: typeof window !== "undefined" ? window.location.href : undefined,
         }),
       });
@@ -34,7 +39,7 @@ export default function InlineTicketForm() {
       if (!res.ok || data.success === false) {
         throw new Error(data.message || "Could not submit support ticket.");
       }
-      setTicketId(data.ticketId || data.reference || "SUP-CREATED");
+      setTicketId(data.ticketRef || data.ticketId || "SUP-CREATED");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -46,13 +51,17 @@ export default function InlineTicketForm() {
     return (
       <div className="rounded-3xl border border-emerald-200 bg-emerald-50/50 p-8 text-center space-y-3">
         <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-        <h3 className="text-xl font-bold text-[#121826]">Support Ticket Logged</h3>
+        <h3 className="text-xl font-bold text-[#121826]">Ticket received</h3>
         <p className="text-sm text-[#52677C]">
-          Reference: <span className="font-mono font-bold text-[#121826]">{ticketId}</span>
+          Ticket number: <span className="font-mono font-bold text-[#121826]">{ticketId}</span>
         </p>
         <p className="text-xs text-[#52677C]">
-          Our engineering support desk has received your ticket and will respond to <span className="font-mono">{email}</span> per your SLA tier.
+          We have emailed a copy to <span className="font-mono">{email}</span> and will reply there. Signed-in clients can
+          follow the status in their profile.
         </p>
+        <Link href="/profile" className="inline-flex text-xs font-semibold text-[#1565C0] hover:underline">
+          View my tickets
+        </Link>
       </div>
     );
   }
@@ -60,10 +69,36 @@ export default function InlineTicketForm() {
   return (
     <form onSubmit={handleSubmit} className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-[#121826]">Submit a Support Ticket</h2>
+        <h2 className="text-xl font-bold text-[#121826]">Raise a support ticket</h2>
         <p className="text-xs text-[#52677C] mt-1">
-          Logged directly into our engineering escalation queue with instant email confirmation.
+          You get a ticket number straight away and an email copy.
         </p>
+      </div>
+
+      <div>
+        <label htmlFor="support-category" className="block text-xs font-semibold text-[#121826] mb-1.5">What is it about? *</label>
+        <select
+          id="support-category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value as SupportCategoryKey)}
+          className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+        >
+          {SUPPORT_CATEGORIES.map((c) => (
+            <option key={c.key} value={c.key}>{c.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4" aria-live="polite">
+        <p className="flex items-center gap-2 text-xs font-semibold text-amber-900">
+          <Lightbulb className="w-4 h-4 shrink-0" aria-hidden />
+          Try this first
+        </p>
+        <ul className="mt-2 space-y-1.5 text-xs text-amber-900/90 list-disc pl-5">
+          {SUPPORT_CATEGORIES.find((c) => c.key === category)?.tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -128,7 +163,7 @@ export default function InlineTicketForm() {
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Include affected URL/system, expected vs actual behavior, and urgency..."
+          placeholder="Which page or product, what you expected, and what happened instead"
           className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-3 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
         />
       </div>
@@ -143,8 +178,7 @@ export default function InlineTicketForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50 cursor-pointer"
-      >
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50 cursor-pointer" aria-busy={submitting}>{submitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
         <Send className="w-4 h-4" />
         <span>{submitting ? "Submitting Ticket..." : "Submit Support Ticket"}</span>
       </button>

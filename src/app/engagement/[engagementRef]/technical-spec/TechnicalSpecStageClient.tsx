@@ -522,7 +522,7 @@ export default function TechnicalSpecStageClient({
                       <td className="p-2.5 font-mono font-bold">v1.0</td>
                       <td className="p-2.5 text-slate-600">2026-10-12</td>
                       <td className="p-2.5 text-slate-700">Initial technical architecture draft from Discovery intake.</td>
-                      <td className="p-2.5 text-slate-600">LIT Lead Architect</td>
+                      <td className="p-2.5 text-slate-600">LIT Engineering Lead</td>
                     </tr>
                     <tr>
                       <td className="p-2.5 font-mono font-bold">v2.0</td>

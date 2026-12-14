@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -444,7 +445,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                                 type="submit"
                                 className={adminButton("secondary", "sm")}
                                 title="Mark invoice as paid"
-                              >
+                              ><FormPendingSpinner />
                                 <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                                 <span>Mark paid</span>
                               </button>

@@ -210,7 +210,7 @@ export default function ProductFactsPage() {
               See Our Proprietary Platforms in Action
             </h2>
             <p className="text-[#52677C] text-sm sm:text-base leading-relaxed">
-              Explore Logic Voice and Health Care live, or schedule a technical walkthrough with our lead architects.
+              Book a ₹49 consultation to see how Logic Voice or Health Care would fit your business.
             </p>
             <div className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-2">
               <Link

@@ -14,23 +14,23 @@ const CATEGORY_ORDER: Array<{
 }> = [
   {
     key: "client_commercial",
-    label: "Client, Commercial & Engagement Agreements (10)",
-    desc: "SOW, Commercial Proposal, Onboarding Guide, Tech Spec, Acceptance, Change Request, Maintenance SLA, DPA, NDA & MoU.",
+    label: "Client, Commercial & Engagement Agreements (15)",
+    desc: "Master Services Agreement, Project SOW, Website Terms, Proposal, Onboarding, Tech Spec, Acceptance, Change Request, Maintenance SLA, Hosting & Domain, Code Escrow, Handover Certificate, DPA, NDA & MoU.",
   },
   {
     key: "executive_leadership",
     label: "Executive, Co-Founder & Leadership Agreements (6)",
-    desc: "Co-Founder Agreement, C-Suite CXO Employment, Executive LOI & 90-Day Trial, ESOP Vesting, Board Advisor & Non-Compete.",
+    desc: "Co-Founder Agreement, Executive Leadership Employment, Executive LOI & 90-Day Trial, Equity Commitment, Board Advisor & Executive Non-Solicitation.",
   },
   {
     key: "staff_hr",
-    label: "Full-Time Staff & HR Agreements (8)",
-    desc: "Offer Letter, Full-Time Employment, Probation Charter, Employee NDA, IP Assignment, Remote/Device Security, AUP & DPDP Undertaking.",
+    label: "Full-Time Staff & HR Agreements (11)",
+    desc: "Offer Letter, Full-Time Employment, Probation Charter, Employee NDA, IP Assignment, Remote/Device Security, AUP, DPDP Undertaking, POSH, Code of Conduct & Background Verification Consent.",
   },
   {
     key: "contractor_partner",
-    label: "Contractors, Digital Marketing & Intern Agreements (6)",
-    desc: "Contractor MSA, Digital Marketing / Social Media Handler, AI Consultant, Internship, Commission Partner & Exit Release.",
+    label: "Contractors, Digital Marketing & Intern Agreements (7)",
+    desc: "Contractor MSA, Digital Marketing / Social Media Handler, AI Consultant, Internship, Commission Partner, Subcontractor DPA & Exit Release.",
   },
 ];
 
@@ -125,7 +125,7 @@ export function AgreementsStudioView({
         )}
       </section>
 
-      {/* All 30 Templates Categorized */}
+      {/* All 39 templates, by category */}
       <div className="space-y-8">
         {CATEGORY_ORDER.map((cat) => {
           const items = ALL_30_AGREEMENTS.filter((item) => item.category === cat.key);

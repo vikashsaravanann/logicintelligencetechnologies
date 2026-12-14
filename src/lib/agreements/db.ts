@@ -1,3 +1,4 @@
+import type { AgreementClauseSection } from "./agreement-catalog";
 import crypto from "node:crypto";
 import { createAdminClient, isAdminClientConfigured } from "@/lib/supabase/admin";
 import { getExtendedAgreement } from "./extended-catalog";
@@ -25,6 +26,8 @@ export interface DigitalAgreementRecord {
   signed_ip: string | null;
   signed_user_agent: string | null;
   sha256_hash: string | null;
+  /** Exact clauses shown at signing; rendering uses this once signed. */
+  signed_clauses?: AgreementClauseSection[] | null;
   source_lead_id: string | null;
   provisioned_staff_user_id?: string | null;
   created_by: string | null;
@@ -169,6 +172,8 @@ export async function markDigitalAgreementSigned(input: {
   signedOrg: string;
   signedAtUtc: string;
   sha256Hash: string;
+  /** The rendered clauses that produced sha256Hash. */
+  clauses: AgreementClauseSection[];
   ip: string;
   userAgent: string;
 }): Promise<{ ok: true; record: DigitalAgreementRecord } | { ok: false; error: string }> {
@@ -191,6 +196,7 @@ export async function markDigitalAgreementSigned(input: {
       signed_org: input.signedOrg.trim(),
       signed_at_utc: input.signedAtUtc,
       sha256_hash: input.sha256Hash,
+      signed_clauses: input.clauses,
       signed_ip: input.ip,
       signed_user_agent: input.userAgent.slice(0, 300),
       updated_at: new Date().toISOString(),

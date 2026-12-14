@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -734,7 +735,7 @@ export default async function AutomationsPage({
                       <button
                         type="submit"
                         className={adminButton("secondary", "sm")}
-                      >
+                      ><FormPendingSpinner />
                         <Play className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                         <span>{auto.actionLabel ?? "Run Now"}</span>
                       </button>
@@ -964,7 +965,7 @@ export default async function AutomationsPage({
                         <button
                           type="submit"
                           className={adminButton("secondary", "sm")}
-                        >
+                        ><FormPendingSpinner />
                           <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                           <span>Retry Event</span>
                         </button>
@@ -1001,7 +1002,7 @@ export default async function AutomationsPage({
                         <button
                           type="submit"
                           className={adminButton("secondary", "sm")}
-                        >
+                        ><FormPendingSpinner />
                           <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                           <span>Retry Step</span>
                         </button>

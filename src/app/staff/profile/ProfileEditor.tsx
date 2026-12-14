@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -384,8 +385,7 @@ export function ProfileEditor({
             <button
               type="submit"
               disabled={busy}
-              className={adminButton("primary", "md")}
-            >
+              className={adminButton("primary", "md")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
               {busy ? "Saving…" : "Save Personal Details"}
             </button>
             {feedback}
@@ -452,8 +452,7 @@ export function ProfileEditor({
             <button
               type="submit"
               disabled={busy}
-              className={adminButton("primary", "md")}
-            >
+              className={adminButton("primary", "md")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
               {busy ? "Saving…" : "Save About Me"}
             </button>
             {feedback}
@@ -591,8 +590,7 @@ export function ProfileEditor({
             <button
               type="submit"
               disabled={busy}
-              className={adminButton("primary", "md")}
-            >
+              className={adminButton("primary", "md")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
               {busy ? "Saving…" : "Save Private Information"}
             </button>
             {feedback}
@@ -656,8 +654,7 @@ function AddEntryForm({
       <button
         type="submit"
         disabled={busy}
-        className={adminButton("secondary", "sm")}
-      >
+        className={adminButton("secondary", "sm")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
         Add {type}
       </button>
     </form>

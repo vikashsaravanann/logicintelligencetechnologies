@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -136,7 +137,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
                 className="h-10 w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white pl-9 pr-3 text-sm focus:border-[#1565C0] focus:outline-none focus:ring-2 focus:ring-[#1565C0]/15"
               />
             </label>
-            <button type="submit" className={adminButton("primary")}>
+            <button type="submit" className={adminButton("primary")}><FormPendingSpinner />
               Search
             </button>
           </form>

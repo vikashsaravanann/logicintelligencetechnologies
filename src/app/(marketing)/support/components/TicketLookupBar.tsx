@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, Ticket, AlertCircle } from "lucide-react";
@@ -40,7 +41,7 @@ export default function TicketLookupBar() {
           <button
             type="submit"
             className="absolute right-1.5 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-xs"
-          >
+          ><FormPendingSpinner />
             <span>Track</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>

@@ -1,4 +1,5 @@
 'use client';
+import { Loader2 } from "lucide-react";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
@@ -1058,8 +1059,7 @@ export default function ProposalStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingClarification || !clarificationNotes.trim()}
-                    className="px-4 py-2 bg-[#0B2545] text-white rounded-lg hover:bg-[#1565C0] disabled:bg-slate-300 transition-colors cursor-pointer"
-                  >
+                    className="px-4 py-2 bg-[#0B2545] text-white rounded-lg hover:bg-[#1565C0] disabled:bg-slate-300 transition-colors cursor-pointer" aria-busy={isSubmittingClarification}>{isSubmittingClarification ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                     {isSubmittingClarification ? 'Submitting...' : 'Submit Request'}
                   </button>
                 </div>

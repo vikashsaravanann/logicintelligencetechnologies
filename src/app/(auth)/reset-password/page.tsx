@@ -1,10 +1,11 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Lock, Eye, EyeOff, ArrowRight, Shield, KeyRound, CheckCircle2 } from "lucide-react";
+import { Lock, Eye, EyeOff, ArrowRight, Shield, CheckCircle2 } from "lucide-react";
 import { BackButton } from "@/components/navigation/back-button";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { COMPANY } from "@/config/company";
@@ -61,15 +62,15 @@ export default function ResetPasswordPage() {
   const isMatch = Boolean(confirm && password === confirm);
 
   return (
-    <main className="min-h-screen w-full bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <main className="h-[100svh] w-full overflow-hidden bg-[radial-gradient(ellipse_at_top_left,#EEF2FF_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#E0F2FE_0%,transparent_55%)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex flex-col justify-center py-3 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md mx-auto">
-        <div className="mb-6">
+        <div className="mb-3">
           <BackButton fallbackHref="/login" label="Sign In" inline />
         </div>
 
-        <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-3xl p-7 sm:p-10 shadow-sm">
+        <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-3xl p-6 sm:p-8 shadow-[0_20px_60px_-25px_rgba(11,37,69,0.25)]">
           {/* Header */}
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-4">
             <span className="relative block w-10 h-10 rounded-xl overflow-hidden border border-[var(--lit-border-light,#DFE7EF)] bg-white shrink-0">
               <Image
                 src={COMPANY.logoIconPath}
@@ -84,18 +85,13 @@ export default function ResetPasswordPage() {
                 {COMPANY.displayName}
               </p>
               <p className="text-[10px] text-[var(--lit-text-muted,#52677C)]">
-                Secure Account Services
+                Client Portal
               </p>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-[var(--lit-light-blue,#E7F3FF)] text-[var(--lit-blue,#1565C0)] border border-blue-200 mb-3">
-            <KeyRound className="w-3.5 h-3.5" />
-            Credential Update
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-heading mb-2">
-            Set a new <span className="font-serif italic font-normal text-[var(--lit-teal,#1FA9A2)]">password</span>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-heading mb-1.5">
+            Set a new password
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6 leading-relaxed">
             Choose a strong password that you have not used on this enterprise portal previously.
@@ -168,8 +164,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading || !isMinLength || !isMatch}
-              className="w-full min-h-11 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[var(--lit-teal,#1FA9A2)] disabled:opacity-40 transition-colors shadow-xs"
-            >
+              className="w-full min-h-11 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[var(--lit-teal,#1FA9A2)] disabled:opacity-40 transition-colors shadow-xs" aria-busy={loading}>{loading ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
               {loading ? "Updating credentials…" : "Update Password"}
               {!loading && <ArrowRight className="w-4 h-4" />}
             </button>

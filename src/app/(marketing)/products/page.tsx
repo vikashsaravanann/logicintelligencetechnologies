@@ -79,7 +79,7 @@ export default function ProductsPage() {
             { label: "Flagship Platforms", value: "3 Systems", note: "Voice, Health, Defense" },
             { label: "Execution Standard", value: "100% Deterministic", note: "Type-Safe Boundaries" },
             { label: "Voice Defense", value: "<15ms Latency", note: "Zero-Retention Biometrics" },
-            { label: "Healthcare OS", value: "Multi-Tenant", note: "FHIR-Ready Architecture" },
+            { label: "Health Care", value: "Multi-Tenant", note: "FHIR-Ready Architecture" },
           ].map((metric) => (
             <div
               key={metric.label}

@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import Image from "next/image";
@@ -55,7 +56,7 @@ export function AdminShell({
             <button
               type="submit"
               className={adminButton("secondary", "sm")}
-            >
+            ><FormPendingSpinner />
               Sign out
             </button>
           </form>

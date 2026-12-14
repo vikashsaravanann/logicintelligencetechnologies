@@ -74,7 +74,7 @@ export default async function AdminCareersPage() {
           className={adminButton("primary", "md", "shrink-0")}
         >
           <FileCheck2 className="w-4 h-4" />
-          <span>Open 30 Digital Agreements Studio</span>
+          <span>Open Digital Agreements Studio</span>
         </Link>
       </div>
 

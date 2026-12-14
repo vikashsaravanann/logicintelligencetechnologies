@@ -28,7 +28,7 @@ export { QUICK_ANSWERS };
 import { productsData } from "@/data/productsData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { industriesData } from "@/data/industriesData";
-import { OPEN_ROLES, JOB_TIER_TABS } from "@/data/jobsRolesData";
+import { OPEN_ROLES, JOB_CATEGORIES, ROLE_LOCATION_NOTE, ROLE_WORK_MODE } from "@/data/jobsRolesData";
 
 const SITE = COMPANY.websiteUrl.replace(/\/$/, "");
 const u = (path: string) => `${SITE}${path}`;
@@ -179,11 +179,18 @@ function partnersDoc(): string {
 }
 
 function careersDoc(): string {
-  const lines = ["# Careers at Logic Intelligence Technologies", "", `All open roles: ${u("/jobs")}`, ""];
-  for (const tab of JOB_TIER_TABS.filter((t) => t.key !== "all")) {
-    lines.push(`## ${tab.label}`);
-    for (const r of OPEN_ROLES.filter((role) => role.tier === tab.key)) {
-      lines.push(`- [${r.title}](${u(`/jobs/apply/${r.id}`)}): ${r.summary} Location: ${r.location}. Reports to: ${r.reportsTo}.`);
+  const lines = [
+    "# Careers at Logic Intelligence Technologies",
+    "",
+    `All open roles: ${u("/jobs")}`,
+    `Every role is ${ROLE_WORK_MODE.toLowerCase()}. ${ROLE_LOCATION_NOTE}.`,
+    "",
+  ];
+  for (const c of JOB_CATEGORIES) {
+    const roles = OPEN_ROLES.filter((role) => role.tier === c.key);
+    lines.push(`## ${c.label} (${roles.length})`, `${c.blurb} Team page: ${u(`/jobs/category/${c.slug}`)}`, "");
+    for (const r of roles) {
+      lines.push(`- [${r.title}](${u(`/jobs/apply/${r.id}`)}): ${r.summary} Reports to: ${r.reportsTo}.`);
     }
     lines.push("");
   }

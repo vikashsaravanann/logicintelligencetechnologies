@@ -5,6 +5,8 @@ import { CheckCircle2, Clock, AlertTriangle, XCircle } from "lucide-react";
 import { getOrderByReference, settleCashfreePayment } from "@/lib/payments/checkout";
 import { formatPaise } from "@/config/catalog";
 import RetryPaymentButton from "./retry-payment-button";
+import ConsultationConfirmed, { type ConsultationBooking } from "./consultation-confirmed";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Payment status", robots: { index: false, follow: false } };
@@ -27,6 +29,19 @@ export default async function PayStatusPage({ params }: { params: Promise<{ refe
 
   const view: View =
     order.status === "paid" ? "paid" : order.status === "review" ? "review" : order.status === "failed" || order.status === "expired" ? "failed" : "processing";
+
+  if (view === "paid" && order.purpose === "consultation") {
+    let booking: ConsultationBooking | null = null;
+    if (order.booking_id) {
+      const { data } = await supabaseAdmin
+        .from("bookings")
+        .select("consultation_type, slot_time, timezone, duration_minutes, company")
+        .eq("id", order.booking_id)
+        .maybeSingle();
+      booking = (data as ConsultationBooking | null) ?? null;
+    }
+    return <ConsultationConfirmed order={order} booking={booking} />;
+  }
 
   const copy: Record<View, { icon: React.ReactNode; title: string; body: string }> = {
     paid: {

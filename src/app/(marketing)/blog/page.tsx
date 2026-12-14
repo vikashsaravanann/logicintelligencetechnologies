@@ -60,7 +60,7 @@ export default function BlogListPage() {
           <div className="mt-20">
             <CTASection
               title="Have a Complex Software Architecture Question?"
-              subtitle="Discuss your system requirements, performance bottlenecks, or build-vs-buy decisions directly with our lead architects."
+              subtitle="Talk through your requirements, performance problems or build-versus-buy decisions with Vikash Saravanan, Founder & CEO."
               primaryCta={{
                 label: "Book Consultation — ₹49",
                 href: "/book-consultation",

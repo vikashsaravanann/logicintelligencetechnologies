@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { transitionDocumentAction } from "./actions";
 import { ArrowRight, CheckCircle2, AlertTriangle, ShieldCheck, XCircle, RotateCcw } from "lucide-react";
 
@@ -61,7 +62,7 @@ export function DocumentActions({ documentId, status, nextStatuses }: DocumentAc
             <button
               type="submit"
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all shadow-2xs cursor-pointer ${style.badge}`}
-            >
+            ><FormPendingSpinner />
               <Icon className="w-3.5 h-3.5" />
               <span>Move to {to.replace("_", " ")}</span>
             </button>

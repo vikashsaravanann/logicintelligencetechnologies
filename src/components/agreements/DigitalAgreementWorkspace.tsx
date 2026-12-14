@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import type { AgreementClauseSection } from '@/lib/agreements/agreement-catalog';
@@ -289,8 +290,7 @@ export function DigitalAgreementWorkspace({
               <button
                 type="submit"
                 disabled={!consentChecked || submitting}
-                className={adminButton("primary", "md")}
-              >
+                className={adminButton("primary", "md")} aria-busy={submitting}>{submitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                 {submitting ? 'Generating Cryptographic Seal...' : 'Sign Digital Agreement'}
               </button>
             </div>

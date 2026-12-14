@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -180,7 +181,7 @@ export default async function AdminMessagesPage({ searchParams }: Props) {
                     className="w-full resize-y rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 text-sm focus:border-[#1565C0] focus:outline-none focus:ring-2 focus:ring-[#1565C0]/15"
                   />
                 </label>
-                <button type="submit" className={adminButton("primary")}>
+                <button type="submit" className={adminButton("primary")}><FormPendingSpinner />
                   Send reply
                 </button>
               </form>

@@ -1,4 +1,5 @@
 'use client';
+import { Loader2 } from "lucide-react";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
@@ -619,8 +620,7 @@ export default function SowStageClient({
               <button
                 type="submit"
                 disabled={isSigning || !agreedToAllTerms || !agreedToIpTerms || !agreedToPaymentTerms || !signerName.trim()}
-                className={adminButton("primary", "md", "w-full sm:w-auto")}
-              >
+                className={adminButton("primary", "md", "w-full sm:w-auto")} aria-busy={isSigning}>{isSigning ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                 {isSigning ? (
                   <span>Executing Agreement...</span>
                 ) : (
@@ -695,8 +695,7 @@ export default function SowStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingQuestion || !questionText.trim()}
-                    className={adminButton("primary", "md")}
-                  >
+                    className={adminButton("primary", "md")} aria-busy={isSubmittingQuestion}>{isSubmittingQuestion ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                     {isSubmittingQuestion ? 'Submitting...' : 'Send Inquiry'}
                   </button>
                 </div>

@@ -13,7 +13,7 @@ import {
   Shield,
   User,
   CheckCircle2,
-  Sparkles,
+  Loader2,
 } from "lucide-react";
 import { COMPANY } from "@/config/company";
 import { getClientSupabase } from "@/lib/supabase/client";
@@ -138,7 +138,7 @@ export default function LoginPage() {
     return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
   };
 
-  const handleOAuthLogin = async (provider: "google" | "github") => {
+  const handleOAuthLogin = async (provider: "google") => {
     if (!supabase) return;
     try {
       setOauthBusy(provider);
@@ -323,19 +323,19 @@ export default function LoginPage() {
     "w-full min-h-11 pl-11 pr-4 py-2.5 bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl text-sm text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)] transition-all shadow-2xs";
   const busy = isLoading || Boolean(oauthBusy);
   const heading =
-    mode === "signup" ? "Create an account" : mode === "forgot" ? "Reset password" : mode === "verify" ? "Verify your email" : "Sign in to portal";
+    mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : mode === "verify" ? "Verify your email" : "Welcome back";
   const sub =
     mode === "signup"
-      ? "Enter your details to create a secure enterprise account."
+      ? "Use your work email. We will send a code to confirm it."
       : mode === "forgot"
-        ? "Enter your registered email address to receive a secure password reset link."
+        ? "Enter your email and we will send you a link to set a new password."
         : mode === "verify"
           ? "Enter the 6-digit code we emailed you. It expires in 10 minutes."
-        : "Access your client project deliverables, invoices, and AI workspace.";
+        : "Sign in to see your projects, invoices and support tickets.";
 
   if (!ready) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center text-[var(--lit-text-muted,#52677C)] text-sm">
+      <div className="h-[100svh] overflow-hidden bg-[var(--lit-cloud,#F7F9FC)] flex items-center justify-center text-[var(--lit-text-muted,#52677C)] text-sm">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 border-2 border-[var(--lit-teal,#1FA9A2)] border-t-transparent rounded-full animate-spin" />
           <span>Verifying session…</span>
@@ -344,146 +344,142 @@ export default function LoginPage() {
     );
   }
 
+  const switchMode = (next: "signin" | "signup") => {
+    setMode(next);
+    setServerError(null);
+    setServerSuccess(null);
+  };
+
+  const fieldLabel = "block text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1";
+
   return (
-    <main className="min-h-screen w-full bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] relative flex flex-col justify-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-5xl mx-auto">
-        <div className="mb-6">
+    <main className="relative h-[100svh] w-full overflow-hidden bg-[radial-gradient(ellipse_at_top_left,#EEF2FF_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#E0F2FE_0%,transparent_55%)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex items-center justify-center px-4 py-3 sm:px-6">
+      <div className="w-full max-w-[440px] lg:max-w-[920px] max-h-full flex flex-col">
+        <div className="mb-2 sm:mb-3 shrink-0">
           <BackButton fallbackHref="/" label="Home" inline />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm overflow-hidden">
-          {/* Left Editorial Panel */}
-          <aside className="lg:col-span-5 bg-[var(--lit-navy,#0B2545)] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-[var(--lit-teal,#1FA9A2)]/10 blur-3xl pointer-events-none" />
-
-            <div>
-              <div className="flex items-center gap-3 mb-8">
-                <span className="relative block w-10 h-10 rounded-xl overflow-hidden border border-white/20 bg-white shrink-0">
-                  <Image
-                    src={COMPANY.logoIconPath}
-                    alt={`${COMPANY.displayName} Logo`}
-                    width={40}
-                    height={40}
-                    className="w-full h-full object-cover"
-                  />
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-[0_20px_60px_-25px_rgba(11,37,69,0.25)] overflow-hidden min-h-0">
+          {/* Brand panel: laptop and larger only, keeps phones scroll-free */}
+          <aside className="hidden lg:flex flex-col justify-between bg-[var(--lit-navy,#0B2545)] text-white p-10 relative overflow-hidden">
+            <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-[#6D4AFF]/25 blur-3xl pointer-events-none" aria-hidden />
+            <div className="absolute -top-24 -left-16 w-64 h-64 rounded-full bg-[var(--lit-teal,#1FA9A2)]/20 blur-3xl pointer-events-none" aria-hidden />
+            <div className="relative">
+              <div className="flex items-center gap-3 mb-10">
+                <span className="relative block w-11 h-11 rounded-xl overflow-hidden border border-white/20 bg-white shrink-0">
+                  <Image src={COMPANY.logoIconPath} alt="" width={44} height={44} className="w-full h-full object-cover" />
                 </span>
-                <div>
-                  <p className="text-xs font-semibold tracking-wider uppercase font-mono text-white">
-                    {COMPANY.displayName}
-                  </p>
-                  <p className="text-[10px] tracking-wide text-cyan-300">
-                    {COMPANY.tagline}
-                  </p>
+                <div className="leading-tight">
+                  <p className="text-sm font-semibold">{COMPANY.displayName}</p>
+                  <p className="text-[11px] text-cyan-200/90">Client Portal</p>
                 </div>
               </div>
-
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-white/10 text-cyan-300 border border-white/15 mb-4">
-                <Sparkles className="w-3.5 h-3.5" />
-                Enterprise Portal
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3 font-heading leading-tight">
-                Where logic meets <span className="font-serif italic font-normal text-cyan-300">intelligence</span>.
+              <h2 className="text-3xl font-bold tracking-tight leading-tight font-heading mb-3">
+                Your projects, <span className="text-cyan-300">in one place</span>.
               </h2>
-              <p className="text-zinc-300 text-sm leading-relaxed mb-8">
-                Sign in to view engineering sprints, download milestone documents, inspect cloud architecture, and utilize the AI workspace.
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Track progress, sign agreements, pay invoices and raise support tickets with Logic Intelligence Technologies.
               </p>
-
-              <ul className="space-y-3.5 text-xs sm:text-sm text-zinc-200">
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-cyan-300 mt-0.5 shrink-0" />
-                  <span>One-tap federated sign-in via Google Workspace</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-cyan-300 mt-0.5 shrink-0" />
-                  <span>Real-time milestone tracking and invoice vault</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-cyan-300 mt-0.5 shrink-0" />
-                  <span>High-assurance cryptographic session tokens</span>
-                </li>
+              <ul className="mt-8 space-y-3 text-sm text-zinc-200">
+                {["Project stages and files", "Invoices and receipts", "Support tickets and messages"].map((t) => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden />
+                    <span>{t}</span>
+                  </li>
+                ))}
               </ul>
             </div>
-
-            <div className="mt-8 pt-6 border-t border-white/10 text-[11px] text-zinc-400 flex items-center justify-between">
-              <span>Encrypted SSL • DPDPA / GDPR</span>
-              <Link href="/security" className="text-cyan-300 hover:underline">
-                Security
-              </Link>
+            <div className="relative pt-6 border-t border-white/10 text-[11px] text-zinc-400 flex items-center justify-between">
+              <span>Encrypted connection · DPDP Act 2023</span>
+              <Link href="/security" className="text-cyan-300 hover:underline">Security</Link>
             </div>
           </aside>
 
-          {/* Right Form Panel */}
-          <section className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
-            <div className="mb-6">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-heading mb-1.5">
+          {/* Form panel */}
+          <section className="p-5 sm:p-8 lg:p-10 flex flex-col justify-center min-h-0">
+            <div className="flex items-center gap-2.5 mb-4 lg:hidden">
+              <span className="relative block w-9 h-9 rounded-xl overflow-hidden border border-[var(--lit-border-light,#DFE7EF)] bg-white shrink-0">
+                <Image src={COMPANY.logoIconPath} alt="" width={36} height={36} className="w-full h-full object-cover" />
+              </span>
+              <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)] leading-tight">{COMPANY.displayName}</p>
+            </div>
+
+            {(mode === "signin" || mode === "signup") && (
+              <div className="flex rounded-2xl bg-slate-100 p-1 ring-1 ring-slate-200/80 mb-4" role="tablist" aria-label="Account">
+                {(["signin", "signup"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === m}
+                    onClick={() => switchMode(m)}
+                    className={`flex-1 rounded-xl py-2 text-xs sm:text-sm font-semibold transition ${
+                      mode === m ? "bg-white text-[var(--lit-navy,#0B2545)] shadow-sm" : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    {m === "signin" ? "Sign in" : "Create account"}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mb-4">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-heading">
                 {heading}
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)]">
-                {sub}
-              </p>
+              <p className="mt-1 text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] leading-snug">{sub}</p>
             </div>
 
             {serverError && (
-              <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex gap-3 items-start">
-                <Shield className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+              <div role="alert" className="mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex gap-2.5 items-start">
+                <Shield className="w-4 h-4 shrink-0 mt-0.5 text-red-600" aria-hidden />
                 <p className="leading-snug">{serverError}</p>
               </div>
             )}
             {serverSuccess && (
-              <div className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex gap-3 items-start">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+              <div role="status" className="mb-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex gap-2.5 items-start">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" aria-hidden />
                 <p className="leading-snug">{serverSuccess}</p>
               </div>
             )}
 
             {mode !== "forgot" && mode !== "verify" && (
               <>
-                <div className="grid grid-cols-2 gap-3 mb-5">
-                  <button
-                    type="button"
-                    onClick={() => handleOAuthLogin("google")}
-                    disabled={busy}
-                    className="min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] text-xs sm:text-sm font-semibold hover:bg-[var(--lit-cloud,#F7F9FC)] disabled:opacity-50 transition-colors shadow-2xs"
-                  >
+                <button
+                  type="button"
+                  onClick={() => handleOAuthLogin("google")}
+                  disabled={busy}
+                  aria-busy={busy}
+                  className="w-full min-h-11 flex items-center justify-center gap-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] text-sm font-semibold hover:bg-[var(--lit-cloud,#F7F9FC)] disabled:opacity-60 transition-colors shadow-2xs"
+                >
+                  {oauthBusy ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+                  ) : (
                     <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                       <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                       <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                     </svg>
-                    <span>Google</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOAuthLogin("github")}
-                    disabled={busy}
-                    className="min-h-11 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[#24292f] text-white text-xs sm:text-sm font-semibold hover:bg-[#2f363d] disabled:opacity-50 transition-colors shadow-2xs"
-                  >
-                    <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
-                      <path d="M12 .5C5.73.5.75 5.48.75 11.76c0 4.97 3.22 9.18 7.69 10.66.56.1.77-.24.77-.54v-1.9c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.72 2.84 3.82 2.04.12-.79.4-1.33.72-1.64-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.42.1-2.96 0 0 .95-.3 3.1 1.15a10.7 10.7 0 0 1 5.64 0c2.14-1.45 3.09-1.15 3.09-1.15.6 1.54.22 2.68.11 2.96.72.79 1.16 1.79 1.16 3.02 0 4.32-2.64 5.27-5.15 5.55.41.36.77 1.06.77 2.14v3.17c0 .3.2.65.78.54A11.02 11.02 0 0 0 23.25 11.76C23.25 5.48 18.27.5 12 .5z" />
-                    </svg>
-                    <span>GitHub</span>
-                  </button>
-                </div>
+                  )}
+                  <span>Continue with Google</span>
+                </button>
 
-                <div className="relative my-5">
+                <div className="relative my-3.5" aria-hidden>
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-[var(--lit-border-light,#DFE7EF)]" />
                   </div>
-                  <div className="relative flex justify-center text-xs uppercase tracking-wider font-mono">
-                    <span className="px-3 bg-white text-[var(--lit-text-muted,#52677C)]">or continue with email</span>
+                  <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+                    <span className="px-3 bg-white text-[var(--lit-text-muted,#52677C)]">or use email</span>
                   </div>
                 </div>
               </>
             )}
 
             {mode === "verify" ? (
-              <form onSubmit={handleVerify} className="space-y-4">
+              <form onSubmit={handleVerify} className="space-y-3">
                 <div>
-                  <label htmlFor="otp-code" className="block text-xs font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5 font-mono">
-                    6-digit code
-                  </label>
+                  <label htmlFor="otp-code" className={fieldLabel}>6-digit code</label>
                   <input
                     id="otp-code"
                     type="text"
@@ -493,7 +489,7 @@ export default function LoginPage() {
                     maxLength={6}
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    className="w-full min-h-14 px-4 text-center text-2xl font-mono tracking-[0.6em] bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)]"
+                    className="w-full min-h-12 px-4 text-center text-2xl font-mono tracking-[0.6em] bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)]"
                     placeholder="••••••"
                     autoFocus
                   />
@@ -501,9 +497,11 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={busy || code.length !== 6}
-                  className="w-full min-h-11 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[var(--lit-teal,#1FA9A2)] disabled:opacity-50 transition-colors shadow-xs"
+                  aria-busy={isLoading}
+                  className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#13315C] disabled:opacity-60 transition-colors shadow-xs"
                 >
-                  {isLoading ? "Checking…" : "Verify and continue"}
+                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                  <span>{isLoading ? "Checking…" : "Verify and continue"}</span>
                 </button>
                 <p className="text-center text-xs text-[var(--lit-text-muted,#52677C)]">
                   Didn&apos;t get it? Check spam, or{" "}
@@ -514,172 +512,101 @@ export default function LoginPage() {
                 </p>
               </form>
             ) : (
-            <form onSubmit={mode === "forgot" ? handleForgot : handleSubmit} className="space-y-4">
-              {mode === "signup" && (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5 font-mono">
-                    Full name
-                  </label>
-                  <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" />
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={inputBase}
-                      placeholder="Jane Doe"
-                      autoComplete="name"
-                    />
+              <form onSubmit={mode === "forgot" ? handleForgot : handleSubmit} className="space-y-3" noValidate>
+                {mode === "signup" && (
+                  <div>
+                    <label htmlFor="login-name" className={fieldLabel}>Full name</label>
+                    <div className="relative">
+                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
+                      <input id="login-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className={inputBase} placeholder="Your name" autoComplete="name" />
+                    </div>
+                    {fieldErrors.name && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.name}</p>}
                   </div>
-                  {fieldErrors.name && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.name}</p>}
-                </div>
-              )}
+                )}
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5 font-mono">
-                  Corporate email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={inputBase}
-                    placeholder="name@company.com"
-                    autoComplete="email"
-                    required
-                  />
-                </div>
-                {fieldErrors.email && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.email}</p>}
-              </div>
-
-              {mode !== "forgot" && (
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5 font-mono">
-                    Password
-                  </label>
+                  <label htmlFor="login-email" className={fieldLabel}>Email</label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" />
-                    <input
-                      type={showPass ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={inputBase + " pr-11"}
-                      placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
-                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] min-h-8 min-w-8 flex items-center justify-center"
-                      aria-label={showPass ? "Hide password" : "Show password"}
-                    >
-                      {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
+                    <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputBase} placeholder="name@company.com" autoComplete="email" required />
                   </div>
-                  {fieldErrors.password && (
-                    <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.password}</p>
-                  )}
+                  {fieldErrors.email && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.email}</p>}
                 </div>
-              )}
 
-              {mode === "signup" && (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1.5 font-mono">
-                    Confirm password
-                  </label>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" />
-                    <input
-                      type={showPass ? "text" : "password"}
-                      value={confirm}
-                      onChange={(e) => setConfirm(e.target.value)}
-                      className={inputBase + " pr-11"}
-                      placeholder="Repeat password"
-                      autoComplete="new-password"
-                      required
-                    />
+                {mode !== "forgot" && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label htmlFor="login-password" className={fieldLabel.replace(" mb-1", "")}>Password</label>
+                      {mode === "signin" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMode("forgot");
+                            setServerError(null);
+                            setServerSuccess(null);
+                          }}
+                          className="text-xs text-[var(--lit-blue,#1565C0)] hover:underline font-medium"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
+                      <input
+                        id="login-password"
+                        type={showPass ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={inputBase + " pr-11"}
+                        placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPass((v) => !v)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] min-h-8 min-w-8 flex items-center justify-center"
+                        aria-label={showPass ? "Hide password" : "Show password"}
+                      >
+                        {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    {fieldErrors.password && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.password}</p>}
                   </div>
-                  {fieldErrors.confirm && (
-                    <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.confirm}</p>
-                  )}
-                </div>
-              )}
+                )}
 
-              {mode === "signin" && (
-                <div className="flex items-center justify-end">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("forgot");
-                      setServerError(null);
-                      setServerSuccess(null);
-                    }}
-                    className="text-xs text-[var(--lit-blue,#1565C0)] hover:underline font-medium"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-              )}
+                {mode === "signup" && (
+                  <div>
+                    <label htmlFor="login-confirm" className={fieldLabel}>Confirm password</label>
+                    <div className="relative">
+                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
+                      <input id="login-confirm" type={showPass ? "text" : "password"} value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputBase + " pr-11"} placeholder="Repeat password" autoComplete="new-password" required />
+                    </div>
+                    {fieldErrors.confirm && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.confirm}</p>}
+                  </div>
+                )}
 
-              <button
-                type="submit"
-                disabled={busy}
-                className="w-full mt-2 min-h-11 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[var(--lit-teal,#1FA9A2)] disabled:opacity-50 transition-colors shadow-xs"
-              >
-                {isLoading ? "Authenticating…" : mode === "forgot" ? "Send Reset Link" : heading}
-                {!isLoading && <ArrowRight className="w-4 h-4" />}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  aria-busy={isLoading}
+                  className="w-full !mt-4 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#13315C] disabled:opacity-60 transition-colors shadow-xs"
+                >
+                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
+                  <span>{isLoading ? "Please wait…" : mode === "forgot" ? "Send reset link" : mode === "signup" ? "Create account" : "Sign in"}</span>
+                  {!isLoading && <ArrowRight className="w-4 h-4" aria-hidden />}
+                </button>
+              </form>
             )}
 
-            <div className="mt-6 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
-              {mode === "signin" && (
-                <>
-                  Need an account?{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("signup");
-                      setServerError(null);
-                    }}
-                    className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline"
-                  >
-                    Create one
-                  </button>
-                </>
-              )}
-              {mode === "signup" && (
-                <>
-                  Already registered?{" "}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("signin");
-                      setServerError(null);
-                    }}
-                    className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline"
-                  >
-                    Sign in
-                  </button>
-                </>
-              )}
-              {(mode === "forgot" || mode === "verify") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("signin");
-                    setServerError(null);
-                    setServerSuccess(null);
-                  }}
-                  className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline"
-                >
-                  Return to sign in
+            {(mode === "forgot" || mode === "verify") && (
+              <div className="mt-4 text-center text-xs">
+                <button type="button" onClick={() => switchMode("signin")} className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline">
+                  Back to sign in
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </section>
         </div>
       </div>

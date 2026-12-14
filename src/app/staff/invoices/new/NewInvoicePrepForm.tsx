@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -103,8 +104,7 @@ export function NewInvoicePrepForm({ projects }: { projects: ProjectOpt[] }) {
       <button
         type="submit"
         disabled={busy}
-        className={adminButton("primary", "md")}
-      >
+        className={adminButton("primary", "md")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
         {busy ? "Saving…" : "Save preparation request"}
       </button>
     </form>

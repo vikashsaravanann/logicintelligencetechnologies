@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -235,7 +236,7 @@ export default async function RecordSignaturePage({ params }: Props) {
               <button
                 type="submit"
                 className="w-full py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
-              >
+              ><FormPendingSpinner />
                 <Upload className="w-4 h-4" />
                 <span>Upload & Record Executed Signature</span>
               </button>

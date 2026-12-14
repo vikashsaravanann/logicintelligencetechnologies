@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -159,7 +160,7 @@ function PaidEnquiryForm() {
         </div>
         {error ? <ErrorNote message={error} /> : null}
         <div className="flex flex-col items-center gap-3 pt-2">
-          <button type="submit" disabled={busy} className="lit-btn-pay w-full sm:w-auto sm:min-w-[320px] disabled:opacity-60">
+          <button type="submit" disabled={busy} className="lit-btn-pay w-full sm:w-auto sm:min-w-[320px] disabled:opacity-60" aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
             <CreditCard className="w-4 h-4" aria-hidden />
             <span>{busy ? "Opening secure payment…" : `Pay ${formatPaise(PROJECT_ENQUIRY_FEE_PAISE)} & Submit Enquiry`}</span>
           </button>
@@ -257,7 +258,7 @@ function GeneralContactForm() {
           </div>
           {error ? <ErrorNote message={error} /> : null}
           <div className="flex justify-center pt-2">
-            <button type="submit" disabled={busy} className="inline-flex w-full sm:w-auto sm:min-w-[320px] items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-50">
+            <button type="submit" disabled={busy} className="inline-flex w-full sm:w-auto sm:min-w-[320px] items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition-colors disabled:opacity-50" aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
               <Send className="w-4 h-4" aria-hidden />
               <span>{busy ? "Sending…" : "Send Message"}</span>
             </button>

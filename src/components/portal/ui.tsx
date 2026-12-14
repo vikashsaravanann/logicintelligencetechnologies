@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 /**
  * Shared building blocks for the Super Admin portal, so every page uses the
  * same button sizes, header layout, stat tiles and cards.
@@ -328,7 +329,7 @@ export function AdminSearch({
         aria-label={placeholder}
         className="h-9 min-w-0 flex-1 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 text-sm text-[var(--lit-navy,#0B2545)] placeholder:text-slate-400 focus:border-[#1565C0] focus:outline-none focus:ring-2 focus:ring-[#1565C0]/15"
       />
-      <button type="submit" className={adminButton("secondary", "sm")}>
+      <button type="submit" className={adminButton("secondary", "sm")}><FormPendingSpinner />
         Search
       </button>
     </form>

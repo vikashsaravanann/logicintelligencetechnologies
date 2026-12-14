@@ -147,6 +147,14 @@ export interface AutoProvisionResult {
   loginSetupLink?: string;
 }
 
+const NON_ONBOARDING_AGREEMENT_TYPES = new Set([
+  "background-check-consent",
+  "posh-acknowledgement",
+  "code-of-conduct-coi",
+  "subcontractor-dpa",
+  "exit-settlement-release",
+]);
+
 /**
  * Idempotently provisions a Staff Workspace in Supabase + caches role metadata in Redis
  * when an internal/executive/staff/contractor Digital Agreement is signed.
@@ -160,6 +168,12 @@ export async function autoProvisionStaffWorkspaceForAgreement(
 
   if (agreement.agreement_category === "client_commercial") {
     return { provisioned: false, skippedReason: "client_commercial_agreement" };
+  }
+
+  // Supporting documents that never onboard anyone: a candidate's consent, policy
+  // acknowledgements, a subcontractor's data terms, or a leaver's exit release.
+  if (NON_ONBOARDING_AGREEMENT_TYPES.has(agreement.agreement_type)) {
+    return { provisioned: false, skippedReason: "non_onboarding_agreement" };
   }
 
   const email = agreement.recipient_email.trim().toLowerCase();

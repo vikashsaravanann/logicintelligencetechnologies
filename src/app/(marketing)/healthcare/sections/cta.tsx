@@ -9,10 +9,10 @@ export default function HealthcareCTA() {
       <div className="w-full overflow-hidden rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] px-6 py-12 text-center sm:px-10 sm:py-16 md:px-16 md:py-20">
         <div className="mx-auto max-w-6xl">
           <span className="mb-6 inline-flex rounded-full border border-[#DFE7EF] bg-white px-5 py-2 text-xs font-semibold uppercase tracking-[.18em] text-[#1565C0]">
-            Healthcare OS
+            Health Care
           </span>
           <h2 className="mx-auto mb-6 max-w-5xl break-words text-[clamp(2.1rem,5vw,4.5rem)] font-bold leading-[1.04] tracking-[-.045em] text-[#121826]">
-            Bring Healthcare to <span className="font-serif font-normal italic text-[#1565C0]">Your Organization</span>
+            Bring Health Care to <span className="font-serif font-normal italic text-[#1565C0]">Your Organization</span>
           </h2>
           <p className="mx-auto mb-9 max-w-4xl text-base leading-relaxed text-[#52677C] sm:text-lg md:text-xl">
             Review the Health Care plans and modules, then book a paid ₹49 consultation. We configure and deploy Health Care for your organisation.

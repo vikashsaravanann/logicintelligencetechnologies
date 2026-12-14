@@ -2,7 +2,7 @@ name: Email outbox drain
 
 # Retries queued or failed transactional emails every 10 minutes. Vercel Hobby
 # cron jobs only run daily, so this schedule lives in GitHub Actions instead.
-# Needs the repository secret CRON_SECRET (same value as in Vercel); without it
+# Needs the repository secret OUTBOX_DRAIN_SECRET (same value as in Vercel); without it
 # the job skips cleanly.
 on:
   schedule:
@@ -20,14 +20,14 @@ jobs:
     steps:
       - name: Drain due emails
         env:
-          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
         run: |
-          if [ -z "${CRON_SECRET}" ]; then
-            echo "CRON_SECRET is not configured in GitHub secrets; skipping."
+          if [ -z "${OUTBOX_DRAIN_SECRET}" ]; then
+            echo "OUTBOX_DRAIN_SECRET is not configured in GitHub secrets; skipping."
             exit 0
           fi
           status=$(curl -sS -o /tmp/outbox.json -w "%{http_code}" --max-time 60 \
-            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
             "https://www.logicintelligencetechnologies.in/api/cron/email-outbox")
           echo "HTTP ${status}"; head -c 400 /tmp/outbox.json; echo
           [ "${status}" = "200" ]

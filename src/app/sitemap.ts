@@ -6,7 +6,7 @@ import { blogPosts } from '@/data/blogData';
 import { servicesData } from '@/data/servicesData';
 import { industriesData } from '@/data/industriesData';
 import { productsData } from '@/data/productsData';
-import { OPEN_ROLES } from '@/data/jobsRolesData';
+import { OPEN_ROLES, JOB_CATEGORIES } from '@/data/jobsRolesData';
 
 export const dynamic = 'force-static';
 
@@ -59,6 +59,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: LAST_RELEASE_DATE,
     changeFrequency: 'monthly',
     priority: 0.5,
+  }));
+  const jobCategoryRoutes: MetadataRoute.Sitemap = JOB_CATEGORIES.map((c) => ({
+    url: `${baseUrl}/jobs/category/${c.slug}`,
+    lastModified: LAST_RELEASE_DATE,
+    changeFrequency: 'monthly',
+    priority: 0.6,
   }));
   const serviceRoutes: MetadataRoute.Sitemap = servicesData.map((svc) => ({
     url: `${baseUrl}/services/${svc.slug}`,
@@ -114,6 +120,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...packageRoutes,
     ...workRoutes,
     ...blogRoutes,
+    ...jobCategoryRoutes,
     ...roleRoutes,
   ];
 

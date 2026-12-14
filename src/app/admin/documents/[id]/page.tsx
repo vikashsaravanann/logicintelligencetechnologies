@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -265,7 +266,7 @@ export default async function DocumentDetailPage({ params }: Props) {
                     <button
                       type="submit"
                       className={adminButton("secondary", "sm")}
-                    >
+                    ><FormPendingSpinner />
                       <Download className="w-3.5 h-3.5" />
                       <span>Download</span>
                     </button>
@@ -308,7 +309,7 @@ export default async function DocumentDetailPage({ params }: Props) {
             <button
               type="submit"
               className="w-full py-2.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
-            >
+            ><FormPendingSpinner />
               <Upload className="w-3.5 h-3.5" />
               <span>Upload Revision</span>
             </button>
@@ -335,7 +336,7 @@ export default async function DocumentDetailPage({ params }: Props) {
             <button
               type="submit"
               className="w-full py-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-slate-50 hover:bg-slate-100 text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider transition-all shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
-            >
+            ><FormPendingSpinner />
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               <span>Verify Latest Version Integrity</span>
             </button>

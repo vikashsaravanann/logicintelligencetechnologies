@@ -909,7 +909,7 @@ export function ClientQuotationView({
                     {quotation.project_title}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
-                    Our lead architect will review requested adjustments, update milestones and deliverables, and send an amended revision draft.
+                    Our team will review the requested changes, update the milestones and deliverables, and send you a revised quotation.
                   </p>
                 </div>
               </div>

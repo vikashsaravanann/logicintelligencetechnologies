@@ -7,7 +7,7 @@ import {
   Globe,
   CheckCircle2,
   ShieldCheck,
-  ArrowRight,
+  CreditCard,
   Loader2,
   User,
   Mail,
@@ -391,17 +391,18 @@ export default function BookConsultationPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="lit-btn lit-btn-primary lit-btn-lg w-full sm:w-auto justify-center disabled:opacity-50"
+                  className="lit-btn-pay w-full sm:w-auto sm:min-w-[240px]"
+                  aria-busy={loading}
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
                       <span>Opening secure payment…</span>
                     </>
                   ) : (
                     <>
+                      <CreditCard className="w-4 h-4" aria-hidden />
                       <span>Pay ₹49 &amp; Book</span>
-                      <ArrowRight className="w-4 h-4 ml-1.5" />
                     </>
                   )}
                 </button>
@@ -445,7 +446,7 @@ export default function BookConsultationPage() {
                 Actionable Follow-up
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Receive an executive briefing memo within 24 hours summarizing discussed topology, identified bottlenecks, and recommended timelines.
+                After the call you receive a written summary of what we discussed, plus a scope and quotation with a secure payment link.
               </p>
             </div>
           </div>

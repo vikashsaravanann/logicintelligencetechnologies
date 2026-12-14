@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
@@ -92,7 +93,7 @@ export function AdminMobileNav({
             </div>
 
             <form action="/auth/signout" method="post" className="border-t border-[var(--lit-border-light,#DFE7EF)] px-4 py-4">
-              <button type="submit" className={adminButton("secondary", "sm", "w-full justify-center")}>
+              <button type="submit" className={adminButton("secondary", "sm", "w-full justify-center")}><FormPendingSpinner />
                 Sign out
               </button>
             </form>

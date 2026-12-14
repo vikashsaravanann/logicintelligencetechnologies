@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -83,8 +84,7 @@ export function StaffSetupPasswordForm({ workspaceId }: { workspaceId: string })
       <button
         type="submit"
         disabled={busy}
-        className={adminButton("primary", "md", "w-full")}
-      >
+        className={adminButton("primary", "md", "w-full")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
         {busy ? "Saving…" : "Save password and continue"}
       </button>
     </form>

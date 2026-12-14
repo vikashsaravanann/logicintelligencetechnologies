@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -198,7 +199,7 @@ export default async function UrlInspectionPage({
                 <button
                   type="submit"
                   className={adminButton("primary", "md", "shrink-0")}
-                >
+                ><FormPendingSpinner />
                   Inspect URL
                 </button>
               </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -682,8 +683,7 @@ export default function DevelopmentStageClient({
                 <button
                   type="submit"
                   disabled={isSubmittingRfc}
-                  className={adminButton("primary", "md")}
-                >
+                  className={adminButton("primary", "md")} aria-busy={isSubmittingRfc}>{isSubmittingRfc ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                   {isSubmittingRfc ? 'Dispatching RFC...' : 'Submit Change Request'}
                 </button>
               </div>

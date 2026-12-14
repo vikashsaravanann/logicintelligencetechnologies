@@ -1,4 +1,5 @@
 'use client';
+import { Loader2 } from "lucide-react";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
@@ -446,8 +447,7 @@ export default function AcceptanceStageClient({
               <button
                 type="submit"
                 disabled={isSubmitting || !hasAuthority || !agreedToScope || !agreedToMilestones || !signerName.trim()}
-                className={adminButton("primary", "md", "w-full sm:w-auto")}
-              >
+                className={adminButton("primary", "md", "w-full sm:w-auto")} aria-busy={isSubmitting}>{isSubmitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                 {isSubmitting ? (
                   <span>Recording Digital Assent...</span>
                 ) : (
@@ -522,8 +522,7 @@ export default function AcceptanceStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingRevision || !revisionDetails.trim()}
-                    className={adminButton("primary", "md")}
-                  >
+                    className={adminButton("primary", "md")} aria-busy={isSubmittingRevision}>{isSubmittingRevision ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                     {isSubmittingRevision ? 'Submitting...' : 'Submit Revision Request'}
                   </button>
                 </div>
@@ -579,8 +578,7 @@ export default function AcceptanceStageClient({
                   <button
                     type="submit"
                     disabled={isSubmittingDecline}
-                    className={adminButton("danger", "md")}
-                  >
+                    className={adminButton("danger", "md")} aria-busy={isSubmittingDecline}>{isSubmittingDecline ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                     {isSubmittingDecline ? 'Submitting...' : 'Confirm Decline'}
                   </button>
                 </div>

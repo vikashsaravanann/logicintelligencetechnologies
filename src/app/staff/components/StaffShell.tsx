@@ -1,5 +1,6 @@
 "use client";
 
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import Image from "next/image";
@@ -167,7 +168,7 @@ export function StaffShell({
             <button
               type="submit"
               className={adminButton("secondary", "sm")}
-            >
+            ><FormPendingSpinner />
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sign out</span>
             </button>

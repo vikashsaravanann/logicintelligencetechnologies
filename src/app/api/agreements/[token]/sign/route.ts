@@ -85,6 +85,7 @@ export async function POST(
       signedOrg: d.signedOrg,
       signedAtUtc,
       sha256Hash,
+      clauses,
       ip,
       userAgent: ua,
     });

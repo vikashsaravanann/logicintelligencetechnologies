@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
 import { Metadata } from "next";
@@ -271,7 +272,7 @@ export default async function AdminAuditPage({
             <button
               type="submit"
               className={adminButton("primary", "md")}
-            >
+            ><FormPendingSpinner />
               <Search className="h-3.5 w-3.5" />
               <span>Apply Filter</span>
             </button>

@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -150,7 +151,7 @@ export default async function DeadLetterQueuePage({
                       <button
                         type="submit"
                         className={adminButton("secondary", "sm")}
-                      >
+                      ><FormPendingSpinner />
                         <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                         <span>Re-queue</span>
                       </button>
@@ -178,7 +179,7 @@ export default async function DeadLetterQueuePage({
                       <button
                         type="submit"
                         className={adminButton("secondary", "sm")}
-                      >
+                      ><FormPendingSpinner />
                         <RefreshCw className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
                         <span>Retry Step</span>
                       </button>

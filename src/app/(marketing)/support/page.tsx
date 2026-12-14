@@ -364,7 +364,7 @@ export default function SupportHubPage() {
         <div className="mt-16">
           <CTASection
             title="Need Direct Enterprise Architecture Escalation?"
-            subtitle="Connect with our lead architects to review mission-critical deployments, SLA agreements, or custom private VPC topologies."
+            subtitle="Talk to our team about critical deployments, support plans or response times for your project."
             primaryCta={{
               label: "Submit Support Ticket",
               href: "#open-ticket",

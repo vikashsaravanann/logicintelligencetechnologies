@@ -102,13 +102,14 @@ async function recoverStuckRows(): Promise<number> {
 }
 
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
+  // Vercel cron sends CRON_SECRET; the 10-minute GitHub Actions drain sends
+  // its own OUTBOX_DRAIN_SECRET. Either is accepted; nothing else is.
+  const secrets = [process.env.CRON_SECRET, process.env.OUTBOX_DRAIN_SECRET].filter(
+    (s): s is string => Boolean(s && s.length >= 16)
+  );
   const authHeader = request.headers.get("authorization") ?? "";
-  if (
-    !secret ||
-    !authHeader.startsWith("Bearer ") ||
-    !timingEqual(authHeader.slice(7), secret)
-  ) {
+  const presented = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (!presented || !secrets.some((s) => timingEqual(presented, s))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

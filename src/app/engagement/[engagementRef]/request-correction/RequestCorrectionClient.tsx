@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -199,8 +200,7 @@ export default function RequestCorrectionClient({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={adminButton("primary", "md")}
-              >
+                className={adminButton("primary", "md")} aria-busy={isSubmitting}>{isSubmitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                 <Send className="w-4 h-4" />
                 <span>{isSubmitting ? 'Submitting...' : 'Submit Correction Request'}</span>
               </button>

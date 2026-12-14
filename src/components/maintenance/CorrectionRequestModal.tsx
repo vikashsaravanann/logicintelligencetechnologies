@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from "lucide-react";
 import React, { useState } from 'react';
 
 interface CorrectionRequestModalProps {
@@ -206,8 +207,7 @@ export default function CorrectionRequestModal({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-[#0B2545] hover:bg-[#1565C0] text-white font-bold rounded-lg transition-colors disabled:opacity-50"
-                >
+                  className="px-5 py-2 bg-[#0B2545] hover:bg-[#1565C0] text-white font-bold rounded-lg transition-colors disabled:opacity-50" aria-busy={isSubmitting}>{isSubmitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                   {isSubmitting ? 'Submitting...' : 'Submit Request'}
                 </button>
               </div>

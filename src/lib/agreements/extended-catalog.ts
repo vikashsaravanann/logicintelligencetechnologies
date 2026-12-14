@@ -104,7 +104,7 @@ function buildComprehensiveClauses(
       ["Executive OKR Cadence", "Weekly founder sync + monthly P&L / KPI review", "Executive scorecard"],
       ["Unit Economics & Margin", "Cloud, AI token & delivery gross margin discipline", "Ledger & cloud audit"],
       ["Security & Compliance", "Zero-trust RBAC; DPDP Act 2023 governance", "Quarterly access review"],
-      ["Vesting / Trial Milestones", "90-day trial or 4-year vest / 1-year cliff tracking", "Board / Founder sign-off"],
+      ["Trial & Equity Milestones", "90-day trial; equity only by signed grant after incorporation", "Founder & CEO sign-off"],
     ],
     staff_hr: [
       ["Sprint & Code Quality", "Clean PRs, peer code review & zero secret leaks", "Git commit & CI checks"],
@@ -123,13 +123,13 @@ function buildComprehensiveClauses(
   const commercialBulletsByCategory: Record<ExtendedAgreementCategory, string[]> = {
     client_commercial: [
       `Agreed Project Fee / Retainer Schedule: ${ctx.compensationOrFee}.`,
-      "All invoices are calculated in integer minor units (paise) with 18% GST applied where mandated.",
+      "All amounts are calculated in paise. GST is not charged while Logic Intelligence Technologies has no GSTIN; once registered, GST at the applicable rate is added and shown on every invoice.",
       "Delayed milestone payments beyond 7 business days permit controlled sprint pause without penalty.",
       "Change requests outside the approved SOW require a separate signed Change Request (LIT/06).",
     ],
     executive_leadership: [
       `Executive Compensation & Equity / Revenue Track: ${ctx.compensationOrFee}.`,
-      "Equity grants (if applicable) follow standard 4-year vesting with a 1-year cliff, triggered only after satisfactory 90-day trial completion.",
+      "Logic Intelligence Technologies is currently a sole proprietorship and cannot issue shares or options. Any equity referred to here is a written commitment to grant equity after the business is incorporated as a company, by a separate signed grant, vesting over 4 years with a 1-year cliff after a satisfactory 90-day trial.",
       "Statutory TDS deductions and expense reimbursements require valid supporting tax documentation.",
       "No oral modification to equity percentages, revenue-share tiers, or severance terms is valid.",
     ],
@@ -160,10 +160,10 @@ function buildComprehensiveClauses(
     agreementType === "digital-marketing-handler"
       ? "The Handler shall not manage competing local/regional software agency ad accounts or repurpose Company ad creatives, pixel audiences, or prompt libraries for external clients."
       : category === "executive_leadership"
-      ? "During the active term and for twelve (12) months thereafter, the Executive shall not solicit Company clients, pipeline leads, or employees, nor hold competing executive/advisory roles without prior written Board/Founder consent."
+      ? "During the active term, the Executive shall not hold a competing executive or advisory role without prior written consent of the Founder & CEO. For twelve (12) months after separation, the Executive shall not solicit Company clients, pipeline leads or employees. No restraint on working in the same field after separation is imposed, consistent with Section 27 of the Indian Contract Act, 1872; confidentiality and IP obligations continue."
       : category === "client_commercial"
       ? "For twelve (12) months following completion, Client shall not directly solicit or hire Company engineers or subcontractors assigned to the engagement without written consent."
-      : "During the active term and for twelve (12) months following separation, Counterparty shall not solicit Company clients, leads, or staff, nor engage in undisclosed conflicting side-contracts.";
+      : "During the active term, Counterparty shall not take undisclosed conflicting work. For twelve (12) months following separation, Counterparty shall not solicit Company clients, leads or staff. No restraint on working in the same field after separation is imposed, consistent with Section 27 of the Indian Contract Act, 1872.";
 
   return [
     {
@@ -212,23 +212,36 @@ function buildComprehensiveClauses(
       body: `All financial obligations, retainers, salaries, equity grants, or project fees under this Agreement are governed by the agreed schedule: ${ctx.compensationOrFee}. Payments are processed strictly against valid invoices or payroll records in compliance with applicable Indian tax and statutory regulations.`,
       bullets: commercialBulletsByCategory[category],
     },
-    {
-      id: `${code}-06`,
-      number: "06",
-      title: "Intellectual Property Assignment & Ownership",
-      body: `${ipClause} To the fullest extent permitted under Section 19 of the Copyright Act, 1957 and the Patents Act, 1970, the Counterparty hereby irrevocably assigns to ${COMPANY.legalName} all right, title, and interest worldwide in any inventions, source code, UI designs, AI workflows, documentation, and creative assets conceived or produced in connection with this engagement.`,
-      bullets: [
-        "Assignment is perpetual, irrevocable, royalty-free, and global, effective immediately upon creation.",
-        "Pre-existing background IP must be disclosed in writing prior to commencement; otherwise, integrated assets are licensed perpetually to the Company.",
-        "Counterparty waives moral rights to the extent permissible under applicable law to enable commercial modification and deployment.",
-      ],
-      mandatoryAck: true,
-    },
+    category === "client_commercial"
+      ? {
+          id: `${code}-06`,
+          number: "06",
+          title: "Intellectual Property & Ownership",
+          body: `${ipClause} Bespoke deliverables created for the Client under a signed scope become the Client's property on full payment of the related fees. Until then, ${COMPANY.legalName} grants the Client a licence to review and test them only.`,
+          bullets: [
+            `${COMPANY.legalName} keeps ownership of its pre-existing tools, libraries, templates and know-how, and grants the Client a perpetual, royalty-free licence to use any of them that are built into the delivered system.`,
+            "Each party keeps ownership of its own brand names, logos, content and data shared for the project.",
+            "Open-source components remain under their own licences, which are listed at handover.",
+          ],
+          mandatoryAck: true,
+        }
+      : {
+          id: `${code}-06`,
+          number: "06",
+          title: "Intellectual Property Assignment & Ownership",
+          body: `${ipClause} To the fullest extent permitted under Section 19 of the Copyright Act, 1957 and the Patents Act, 1970, the Counterparty hereby irrevocably assigns to ${COMPANY.legalName} all right, title, and interest worldwide in any inventions, source code, UI designs, AI workflows, documentation, and creative assets conceived or produced in connection with this engagement.`,
+          bullets: [
+            "Assignment is perpetual, irrevocable, royalty-free, and global, effective immediately upon creation.",
+            "Pre-existing background IP must be disclosed in writing prior to commencement; otherwise, integrated assets are licensed perpetually to the Company.",
+            "Counterparty waives moral rights to the extent permissible under applicable law to enable commercial modification and deployment.",
+          ],
+          mandatoryAck: true,
+        },
     {
       id: `${code}-07`,
       number: "07",
       title: "Confidentiality, Non-Disclosure & Trade Secrets",
-      body: `Each party (and specifically any executive, employee, contractor, or partner accessing Company systems) shall maintain strict confidentiality over all proprietary codebases, client lists, financial terms, pricing tables, API keys, and unreleased R&D initiatives (including Logic Voice, Health Care OS, and VoiceShield).`,
+      body: `Each party (and specifically any executive, employee, contractor, or partner accessing Company systems) shall maintain strict confidentiality over all proprietary codebases, client lists, financial terms, pricing tables, API keys, and unreleased R&D initiatives (including Logic Voice, Health Care and VoiceShield).`,
       bullets: [
         "Confidentiality obligations survive termination of this Agreement for five (5) years, and perpetually for trade secrets and source code.",
         "Zero unauthorized uploading of proprietary source code, client PII, or internal documents into public third-party AI training tools.",
@@ -298,11 +311,11 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
   // A. Client, Commercial & Engagement Agreements (10)
   makeDef(
     "sow-service-agreement", "LIT/01", "DIG-SOW", "client_commercial", "Client & Commercial",
-    "Statement of Work & Master Service Agreement",
-    "Binding full-scope software engineering SOW, milestone acceptance, IP transfer & DPDP compliance.",
+    "Master Services Agreement",
+    "The standing terms for all work with a client: payments, acceptance, IP, confidentiality and data protection. Each project is then defined in its own Project Statement of Work (LIT/31).",
     "Client Authorized Signatory",
-    "Logic Intelligence Technologies agrees to design, engineer, test, and deploy the scoped software deliverables in accordance with approved technical specifications and milestone schedules.",
-    ["Deliver production-grade code, schema migrations, and deployment documentation per milestone.", "Client provides timely feedback, environment access, and milestone payments per Schedule A."],
+    "This Master Services Agreement sets the terms that apply to every project Logic Intelligence Technologies delivers for the Client. The scope, milestones, fees and timeline of each project are set out in a separate Project Statement of Work (LIT/31) that refers to this Agreement. If a Project Statement of Work conflicts with this Agreement, this Agreement prevails unless the Statement of Work expressly says otherwise.",
+    ["Deliver each project to the scope, milestones and acceptance criteria in its signed Project Statement of Work.", "Client provides timely feedback, access to required accounts and payment of each milestone as invoiced.", "Changes to a signed scope are made only through a signed Change Request (LIT/06)."],
     "Upon full payment of applicable milestones, bespoke client deliverables transfer as specified, while LIT retains ownership of pre-existing reusable engineering kits and generic frameworks."
   ),
   makeDef(
@@ -391,37 +404,37 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
   makeDef(
     "co-founder-agreement", "LIT/11", "DIG-COF", "executive_leadership", "Executive & Leadership",
     "Co-Founder Agreement",
-    "Founder equity split, 4-year vesting with 1-year cliff, decision rights, IP assignment & exit rules.",
+    "Commitment to grant co-founder equity on incorporation, 4-year vesting with 1-year cliff, decision rights, IP assignment & exit rules.",
     "Co-Founder",
     "Governs the partnership between the Founder & CEO (Vikash Saravanan) and an incoming Co-Founder, establishing fiduciary duties, vesting cliffs, and deadlock resolution.",
-    ["4-year vesting schedule with mandatory 1-year cliff; early departure forfeits unvested equity.", "Full-time operational commitment and strict IP assignment to the Company."],
+    ["Logic Intelligence Technologies is a sole proprietorship today and cannot issue shares. The agreed equity percentage is a binding commitment to be granted when the business is incorporated as a company.", "Vesting over 4 years with a 1-year cliff, counted from the Co-Founder's start date; early departure forfeits the unvested part.", "Full-time operational commitment and strict IP assignment to the Company."],
     "All code, product architecture, customer relationships, and inventions created by the Co-Founder belong exclusively and irrevocably to Logic Intelligence Technologies."
   ),
   makeDef(
     "c-suite-employment-agreement", "LIT/12", "DIG-CXO", "executive_leadership", "Executive & Leadership",
-    "C-Suite Executive Employment Agreement",
-    "Executive mandate for CTO, COO, CFO, CBO, CCO, or CMO with KPIs, confidentiality & non-compete.",
-    "C-Suite Executive",
-    "Defines executive authority, departmental P&L/delivery ownership, board/founder reporting, compensation, and fiduciary governance for C-Suite officers.",
+    "Executive Leadership Employment Agreement",
+    "Executive mandate for the CTO, COO, CFO, CBO/CRO, Chief AI Officer or CMO, with KPIs, confidentiality and non-solicitation.",
+    "Executive",
+    "Defines executive authority, departmental P&L/delivery ownership, founder reporting, compensation, and fiduciary governance for members of the Executive Leadership team.",
     ["Direct reporting to the Founder & CEO with weekly KPI accountability.", "Includes 60–90 day mutual evaluation/probation alignment and gardening-leave rights."],
     "All executive strategies, technical architectures, playbooks, and inventions created during tenure vest 100% in Logic Intelligence Technologies."
   ),
   makeDef(
     "executive-loi-trial", "LIT/13", "DIG-LOI", "executive_leadership", "Executive & Leadership",
     "Executive Letter of Intent (LOI) & 90-Day Trial Charter",
-    "Milestone-gated 90-day leadership trial prior to formal equity grant or permanent CXO appointment.",
+    "Milestone-gated 90-day leadership trial before a permanent executive appointment or any equity commitment.",
     "Executive Candidate",
-    "Sets clear, measurable 30/60/90-day execution milestones during a structured leadership trial before permanent C-Suite appointment or equity issuance.",
-    ["No verbal equity promises; equity vests strictly upon entity milestones and signed grant.", "Weekly review against documented revenue, engineering, or operational KPIs."],
+    "Sets clear, measurable 30/60/90-day execution milestones during a structured leadership trial before a permanent executive appointment or any equity commitment.",
+    ["No verbal equity promises; any equity is granted only by a signed grant after the business is incorporated as a company.", "Weekly review against documented revenue, engineering, or operational KPIs."],
     "All prototypes, pipelines, code, and documents produced during the trial period are the sole property of Logic Intelligence Technologies."
   ),
   makeDef(
     "esop-equity-vesting", "LIT/14", "DIG-ESOP", "executive_leadership", "Executive & Leadership",
-    "ESOP / Equity Vesting Grant Agreement",
-    "4-year vesting schedule, 1-year cliff, good-leaver/bad-leaver provisions, and exercise rules.",
-    "Option Grantee",
-    "Documents conditional stock option or equity participation rights subject to continuous service, board approval, and statutory compliance under the Companies Act, 2013.",
-    ["Standard 4-year vesting with 1-year cliff; zero vesting prior to 12 months of active service.", "Subject to cap-table governance and formal company registration rules."],
+    "Equity Commitment & Future Vesting Agreement",
+    "Written commitment to grant equity or options after incorporation, with 4-year vesting, 1-year cliff and good-leaver/bad-leaver rules.",
+    "Equity Recipient",
+    "Logic Intelligence Technologies is currently a sole proprietorship registered as an MSME and cannot issue shares or stock options. This Agreement records a binding commitment to grant the stated equity or options once the business is incorporated as a company, under the Companies Act, 2013 and the company's articles at that time.",
+    ["The grant is made by a separate instrument within 90 days of incorporation; service before incorporation counts towards vesting.", "Vesting over 4 years with a 1-year cliff; nothing vests before 12 months of active service.", "Good leavers keep vested equity; bad leavers (for example, termination for fraud or IP misuse) forfeit it."],
     "Equity participation confers no independent right to Company source code or brand IP outside active employment/directorship."
   ),
   makeDef(
@@ -435,11 +448,11 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
   ),
   makeDef(
     "executive-non-compete", "LIT/16", "DIG-NCO", "executive_leadership", "Executive & Leadership",
-    "Executive Non-Compete & Non-Solicitation Covenant",
-    "Post-separation client, employee, and trade-secret protection covenant.",
+    "Executive Confidentiality & Non-Solicitation Covenant",
+    "No competing work during employment; after exit, confidentiality and a 12-month non-solicitation only.",
     "Executive Officer",
-    "Protects the Company's core client relationships, engineering team, and proprietary AI architectures during tenure and for 12 months post-separation.",
-    ["Strict prohibition on soliciting clients, leads, or staff for 12 months.", "Prohibits launching directly competing clones using Company trade secrets."],
+    "Protects the Company's client relationships, team and trade secrets. During employment the Executive may not take competing roles. After separation the Executive is free to work in the same field, consistent with Section 27 of the Indian Contract Act, 1872, but remains bound by confidentiality and by a 12-month non-solicitation of clients, leads and staff.",
+    ["No competing role or business during employment without written consent of the Founder & CEO.", "For 12 months after exit, no solicitation of Company clients, leads or staff.", "Company trade secrets and source code may never be used, during or after employment."],
     "Reinforces perpetual ownership of all Company trade secrets and intellectual property."
   ),
 
@@ -503,7 +516,7 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
     "Acceptable Use & Information Security Policy",
     "Zero-trust access rules, credential hygiene, AI tool boundaries, and incident reporting.",
     "Authorized User",
-    "Establishes mandatory cybersecurity rules for accessing GitHub, Vercel, Supabase, Resend, and client production environments.",
+    "Establishes mandatory cybersecurity rules for accessing code repositories, hosting, databases, email providers and client production environments.",
     ["Never hardcode secrets or prefix server keys with NEXT_PUBLIC_.", "Production deploys require code review and verification gates."],
     "All logs, audit trails, and repository artifacts are monitored and owned by the Company."
   ),
@@ -572,7 +585,92 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
     ["Confirm permanent deletion of local Company repos, client files, and credentials.", "Reaffirm surviving NDA, IP assignment, and 12-month non-solicitation covenants."],
     "Reaffirms that all intellectual property created during tenure remains permanently vested in Logic Intelligence Technologies."
   ),
+  // E. Added December 2026 (LIT/31 to LIT/39)
+  makeDef(
+    "project-sow", "LIT/31", "DIG-PSOW", "client_commercial", "Client & Commercial",
+    "Project Statement of Work",
+    "Scope, milestones, fees, timeline and acceptance criteria for one project under the Master Services Agreement (LIT/01).",
+    "Client Authorized Signatory",
+    "This Project Statement of Work defines one project delivered under the Master Services Agreement (LIT/01) between the parties. It lists what will be built, the milestones and their fees, the timeline, and how each milestone is accepted.",
+    ["Scope: the features, pages and integrations listed in Schedule A; anything not listed is out of scope.", "Milestones are invoiced as listed; work on the next milestone starts after the previous one is accepted and paid.", "Acceptance: the Client tests each milestone and accepts it or lists defects within 7 business days; silence after that period counts as acceptance."],
+    "Ownership of this project's bespoke deliverables passes to the Client on full payment, as set out in the Master Services Agreement."
+  ),
+  makeDef(
+    "website-terms-of-engagement", "LIT/32", "DIG-WTE", "client_commercial", "Client & Commercial",
+    "Website & App Terms of Engagement",
+    "Short-form terms for fixed-price websites and small apps: what is included, content, revisions, payment and launch.",
+    "Client",
+    "For fixed-price website and small app projects, these terms replace a full Master Services Agreement. They set out what the starting plan includes, what the Client supplies, how many revision rounds apply and when the site goes live.",
+    ["Included scope is the starting plan bought plus anything added in writing.", "The Client supplies text, images and logos, or pays for content creation as an extra.", "Two revision rounds per page design are included; further rounds are quoted.", "The site goes live after final payment; domain and hosting are registered in the Client's name."],
+    "On full payment the Client owns the site's design and content; LIT keeps its reusable components and licenses them to the Client for this site."
+  ),
+  makeDef(
+    "hosting-domain-management", "LIT/33", "DIG-HST", "client_commercial", "Client & Commercial",
+    "Hosting, Domain & Email Management Agreement",
+    "Who owns the domain and hosting accounts, renewals, backups, and access on exit.",
+    "Client",
+    "Covers the domain names, hosting, SSL certificates and business email records that LIT sets up or manages for the Client, so ownership and renewals are never in doubt.",
+    ["Domains and hosting accounts are registered in the Client's name; LIT acts only as the technical manager.", "Renewal fees are paid by the Client at cost; LIT reminds the Client at least 30 days before expiry.", "On exit, LIT transfers all access within 7 business days and removes its own access."],
+    "The Client owns its domain names, accounts and data at all times; LIT gains no rights in them."
+  ),
+  makeDef(
+    "source-code-escrow", "LIT/34", "DIG-ESC", "client_commercial", "Client & Commercial",
+    "Source Code Escrow Agreement (Optional)",
+    "Optional deposit of source code with an agreed escrow so the Client can continue if LIT cannot.",
+    "Client",
+    "Optional arrangement for clients who license software from LIT rather than owning it, such as Health Care. LIT deposits the current source code and build instructions with an agreed independent escrow, to be released to the Client only on defined events.",
+    ["LIT updates the deposit after each major release, at least every 6 months.", "Release events: LIT ceases business, or fails to fix a critical defect within 30 days of written notice.", "Escrow fees are paid by the Client unless agreed otherwise."],
+    "Released code may be used only to run and maintain the Client's own installation; ownership stays with LIT."
+  ),
+  makeDef(
+    "project-handover-certificate", "LIT/35", "DIG-HND", "client_commercial", "Client & Commercial",
+    "Project Asset Handover Certificate",
+    "Itemised record of everything handed over at the end of a project: code, accounts, credentials and documents.",
+    "Client Authorized Signatory",
+    "Records exactly which assets LIT handed over to the Client at the end of a project, so both sides have a clear, signed list.",
+    ["Lists the code repository, hosting and domain accounts, admin logins, design files, and documentation handed over.", "Confirms that LIT has removed or handed over its own access as agreed.", "Lists any open-source licences that apply to the delivered system."],
+    "Signing confirms the transfer of the bespoke deliverables to the Client under the governing agreement, subject to full payment."
+  ),
+  makeDef(
+    "subcontractor-dpa", "LIT/36", "DIG-SDPA", "contractor_partner", "Contractors & Partners",
+    "Subcontractor Data Processing Agreement",
+    "Data protection terms for subcontractors who may see client personal data, under the DPDP Act 2023.",
+    "Subcontractor",
+    "Applies when a subcontractor helps LIT on a client project and may access personal data. It passes LIT's data protection duties under the DPDP Act, 2023 on to the subcontractor.",
+    ["Process personal data only on LIT's written instructions and only for the project.", "No onward sharing or further subcontracting without LIT's written consent.", "Report any data breach to LIT within 24 hours and delete project data when the work ends."],
+    "The subcontractor gains no rights in any personal or client data it handles."
+  ),
+  makeDef(
+    "posh-acknowledgement", "LIT/37", "DIG-POSH", "staff_hr", "Full-Time Staff & HR",
+    "Prevention of Sexual Harassment (POSH) Policy Acknowledgement",
+    "Acknowledgement of LIT's policy under the Sexual Harassment of Women at Workplace Act, 2013, and how to raise a complaint.",
+    "Team Member",
+    "Confirms that the team member has read and will follow LIT's policy on preventing sexual harassment, made under the Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013.",
+    ["Know what counts as sexual harassment, including online and in client settings.", "Know how to raise a complaint and that complaints are handled confidentially and without retaliation.", "Complete the POSH awareness session within 30 days of joining."],
+    "This acknowledgement creates no IP obligations; it records policy awareness only."
+  ),
+  makeDef(
+    "code-of-conduct-coi", "LIT/38", "DIG-COC", "staff_hr", "Full-Time Staff & HR",
+    "Code of Conduct & Conflict of Interest Declaration",
+    "Honest dealing with clients, gifts, side work and conflicts, with a yearly declaration.",
+    "Team Member",
+    "Sets the standards of conduct expected of everyone at LIT and asks each person to declare any conflict of interest, now and whenever one arises.",
+    ["Never promise clients prices, discounts, timelines or features that are not approved in writing.", "Declare side work, investments or relationships that could conflict with LIT's interests.", "Do not accept gifts above ₹2,000 in value from clients or vendors without approval."],
+    "Work created for LIT remains governed by the person's employment or contractor agreement."
+  ),
+  makeDef(
+    "background-check-consent", "LIT/39", "DIG-BGV", "staff_hr", "Full-Time Staff & HR",
+    "Background Verification Consent",
+    "Consent under the DPDP Act 2023 to verify identity, education and past employment before joining.",
+    "Candidate",
+    "Records the candidate's consent for LIT to verify their identity, education and previous employment before an offer becomes final, under the Digital Personal Data Protection Act, 2023.",
+    ["Checks are limited to identity, education, previous employment and, for finance roles, credit standing.", "Results are used only for this hiring decision and deleted within 6 months if the candidate does not join.", "The candidate may see and correct the information collected about them."],
+    "No IP terms apply; this document covers consent for data processing only."
+  ),
 ];
+
+/** Every agreement template (39). Kept under the original export name for existing imports. */
+export const ALL_AGREEMENTS = ALL_30_AGREEMENTS;
 
 export const ALL_30_AGREEMENTS_MAP: Record<string, ExtendedAgreementDefinition> = Object.fromEntries(
   ALL_30_AGREEMENTS.map((item) => [item.type, item])

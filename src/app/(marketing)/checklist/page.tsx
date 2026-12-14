@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import {
   CheckCircle2,
@@ -401,15 +402,14 @@ export default function ChecklistLeadMagnet() {
                       <option>Website + Omnichannel AI Agents</option>
                       <option>Custom AI SaaS Platform</option>
                       <option>WhatsApp / Instagram / Messenger / Discord / Telegram Bots</option>
-                      <option>LIT Smart Healthcare OS</option>
+                      <option>Health Care</option>
                     </select>
                   </div>
                   {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-xs disabled:opacity-50 cursor-pointer"
-                  >
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-xs disabled:opacity-50 cursor-pointer" aria-busy={isSubmitting}>{isSubmitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                     {isSubmitting ? (
                       "Generating UUID & Submitting…"
                     ) : (

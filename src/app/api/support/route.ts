@@ -9,6 +9,9 @@ import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { sanitizeMultilineText, sanitizePersonName } from "@/lib/email/validation";
 import { COMPANY } from "@/config/company";
+import crypto from "crypto";
+import { getSignedInUserId } from "@/lib/auth/session";
+import { SUPPORT_CATEGORY_KEYS } from "@/config/support-categories";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,7 +23,15 @@ const ticketSchema = z.object({
   message: z.string().min(10).max(5000),
   priority: z.enum(["Low", "Medium", "High", "Critical"]).default("Medium"),
   pageUrl: z.string().max(500).optional(),
+  category: z.enum(SUPPORT_CATEGORY_KEYS).default("other"),
 });
+
+/** Human-friendly ticket number, e.g. SUP-20261215-7F3A. */
+function newTicketRef(): string {
+  const d = new Date();
+  const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+  return `SUP-${ymd}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -49,9 +60,15 @@ export async function POST(req: NextRequest) {
     const subject = sanitizePersonName(parsed.data.subject, 200);
     const message = sanitizeMultilineText(parsed.data.message, 5000);
     const priority = parsed.data.priority;
+    const category = parsed.data.category;
+    const ticketRef = newTicketRef();
+    const userId = await getSignedInUserId().catch(() => null);
 
-    // user_id intentionally omitted for public web submissions (nullable after migration)
+    // Signed-in clients get the ticket linked to their account; guests are matched by email.
     const stored = await insertLead("support_tickets", {
+      ...(userId ? { user_id: userId } : {}),
+      ticket_ref: ticketRef,
+      component: category,
       subject: `[${priority}] ${subject}`,
       message: `From: ${name} (${email})\n\n${message}`,
       status: "Open",
@@ -112,6 +129,7 @@ export async function POST(req: NextRequest) {
         success: true,
         message: "Support request received",
         ticketId: stored.id,
+        ticketRef,
       },
       { status: 201 }
     );

@@ -666,6 +666,8 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/admin/profile",
   "/staff/automations",
   "/staff/seo",
+  // Replaced by the verified /pay/[reference] confirmation (never trusted URL params).
+  "/booking/success",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

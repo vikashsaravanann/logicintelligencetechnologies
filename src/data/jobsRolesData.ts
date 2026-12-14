@@ -1,4 +1,4 @@
-export type JobTierKey = "c_suite" | "directors" | "managers" | "staff";
+export type JobTierKey = "co_founder" | "executive" | "directors" | "managers" | "staff";
 
 export interface RoleQuestion {
   key: string;
@@ -32,25 +32,43 @@ export interface RoleBrief {
   operating: string[];
 }
 
-export const JOB_TIER_TABS: Array<{ key: "all" | JobTierKey; label: string }> = [
-  { key: "all", label: "All Open Roles (24)" },
-  { key: "c_suite", label: "C-Suite & Co-Founder (7)" },
-  { key: "directors", label: "Directors & Heads (6)" },
-  { key: "managers", label: "Managers & Leads (5)" },
-  { key: "staff", label: "Engineering & Staff (6)" },
+export interface JobCategory {
+  key: JobTierKey;
+  /** URL segment used by /jobs/category/[slug]. */
+  slug: string;
+  label: string;
+  /** One short line shown on the category card. */
+  blurb: string;
+}
+
+/** The 5 hiring categories, in display order (3 + 2 grid on /jobs). */
+export const JOB_CATEGORIES: JobCategory[] = [
+  { key: "co_founder", slug: "co-founder", label: "Co-Founder", blurb: "Build Logic Intelligence Technologies alongside the founder, with an equity commitment." },
+  { key: "executive", slug: "executive-leadership", label: "Executive Leadership", blurb: "Own a whole function: technology, operations, finance, revenue, AI or marketing." },
+  { key: "directors", slug: "directors-and-heads", label: "Directors & Heads", blurb: "Lead a department and the people in it, from engineering to people operations." },
+  { key: "managers", slug: "managers-and-leads", label: "Managers & Leads", blurb: "Run teams and client accounts day to day, and keep delivery on track." },
+  { key: "staff", slug: "engineering-and-staff", label: "Engineering & Staff", blurb: "Design, build, test and sell the software our clients use every day." },
 ];
 
+export function getJobCategory(slugOrKey: string): JobCategory | undefined {
+  return JOB_CATEGORIES.find((c) => c.slug === slugOrKey || c.key === slugOrKey);
+}
+
+/** Hiring arrangement shared by every role. */
+export const ROLE_WORK_MODE = "Hybrid";
+export const ROLE_LOCATION_NOTE = "Open to applicants across India and worldwide";
+
 export const OPEN_ROLES: OpenLeadershipRole[] = [
-  // TIER 1: C-SUITE & CO-FOUNDER (7) — Founder & CEO is Vikash Saravanan (Filled)
+  // CO-FOUNDER (1) + EXECUTIVE LEADERSHIP (6) — Founder & CEO is Vikash Saravanan (Filled)
   {
     id: "co-founder",
     title: "Co-Founder (Product & Engineering)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Co-Founder",
+    tier: "co_founder",
+    tierLabel: "Co-Founder",
     reportsTo: "Partner with Founder & CEO",
-    location: "Coimbatore / Hybrid",
-    compensation: "Performance-linked + Revenue Share",
-    equityOrTrack: "4-year vest, 1-year cliff (post-LOI)",
+    location: "Hybrid",
+    compensation: "Revenue share + equity on incorporation",
+    equityOrTrack: "Equity granted on incorporation; 4-year vesting, 1-year cliff",
     recommendedAgreementType: "co-founder-agreement",
     summary: "Co-own technical execution, core SaaS architecture, and enterprise delivery alongside Vikash Saravanan.",
     deliverables: ["Ship multi-tenant SaaS & AI systems", "Co-lead engineering standards", "90-day trial milestones"],
@@ -91,12 +109,12 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   {
     id: "cto",
     title: "Chief Technology Officer (CTO)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Executive",
+    tier: "executive",
+    tierLabel: "Executive Leadership",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Hybrid",
-    compensation: "Revenue-backed + Equity Track",
-    equityOrTrack: "4-year vest, 1-year cliff",
+    location: "Hybrid",
+    compensation: "Revenue-backed pay + equity on incorporation",
+    equityOrTrack: "Equity granted on incorporation; 4-year vesting, 1-year cliff",
     recommendedAgreementType: "c-suite-employment-agreement",
     summary: "Own the platform: architecture, infrastructure, security, code quality and release reliability across every client and product build.",
     deliverables: ["Architecture & security governance", "Engineering standards and code review", "Zero-downtime releases"],
@@ -138,12 +156,12 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   {
     id: "coo",
     title: "Chief Operating Officer (COO)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Executive",
+    tier: "executive",
+    tierLabel: "Executive Leadership",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Hybrid",
-    compensation: "Revenue-backed + Equity Track",
-    equityOrTrack: "4-year vest, 1-year cliff",
+    location: "Hybrid",
+    compensation: "Revenue-backed pay + equity on incorporation",
+    equityOrTrack: "Equity granted on incorporation; 4-year vesting, 1-year cliff",
     recommendedAgreementType: "c-suite-employment-agreement",
     summary: "Run daily company operations, delivery SLAs, client onboarding pipelines, HR loops, and vendor compliance.",
     deliverables: ["Standardize 6-stage client delivery", "Own hiring & onboarding ops", "Keep delivery on schedule"],
@@ -184,10 +202,10 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   {
     id: "cfo",
     title: "Chief Financial Officer (CFO)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Executive",
+    tier: "executive",
+    tierLabel: "Executive Leadership",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Remote",
+    location: "Hybrid",
     compensation: "Retainer / Revenue-backed",
     equityOrTrack: "Executive / Fractional Track",
     recommendedAgreementType: "c-suite-employment-agreement",
@@ -231,12 +249,12 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   {
     id: "cbo",
     title: "Chief Business Officer (CBO / CRO)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Executive",
+    tier: "executive",
+    tierLabel: "Executive Leadership",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Commission + Base on Revenue",
-    equityOrTrack: "4-year vest, 1-year cliff",
+    equityOrTrack: "Equity granted on incorporation; 4-year vesting, 1-year cliff",
     recommendedAgreementType: "c-suite-employment-agreement",
     summary: "Drive B2B enterprise pipeline, strategic partnerships, Discovery calls, and commercial conversion without discounting.",
     deliverables: ["Build qualified B2B pipeline", "Close SaaS, AI & Web retainers", "Protect published pricing floors"],
@@ -277,12 +295,12 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   {
     id: "caio",
     title: "Chief AI Officer (CAIO)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Executive",
+    tier: "executive",
+    tierLabel: "Executive Leadership",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Hybrid",
-    compensation: "Revenue-backed + Equity Track",
-    equityOrTrack: "4-year vest, 1-year cliff",
+    location: "Hybrid",
+    compensation: "Revenue-backed pay + equity on incorporation",
+    equityOrTrack: "Equity granted on incorporation; 4-year vesting, 1-year cliff",
     recommendedAgreementType: "c-suite-employment-agreement",
     summary: "Own LIT's AI strategy: AI agents, voice agents, RAG, model choice, evaluation, safety guardrails and AI cost per client.",
     deliverables: ["AI agent & voice roadmap", "Evaluation and guardrail standards", "AI cost and latency control"],
@@ -324,12 +342,12 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   {
     id: "cmo",
     title: "Chief Marketing Officer (CMO)",
-    tier: "c_suite",
-    tierLabel: "C-Suite / Executive",
+    tier: "executive",
+    tierLabel: "Executive Leadership",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Remote",
+    location: "Hybrid",
     compensation: "Performance + Retainer",
-    equityOrTrack: "4-year vest, 1-year cliff",
+    equityOrTrack: "Equity granted on incorporation; 4-year vesting, 1-year cliff",
     recommendedAgreementType: "c-suite-employment-agreement",
     summary: "Lead brand positioning, SEO/AEO/GEO authority, paid acquisition, and social distribution across India & global markets.",
     deliverables: ["Own inbound organic & ad ROI", "Direct Instagram, LinkedIn & YouTube", "Publish technical case studies"],
@@ -375,9 +393,9 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "directors",
     tierLabel: "Director / Head",
     reportsTo: "CTO / CEO",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive + Milestone Bonus",
-    equityOrTrack: "Equity Option Eligible",
+    equityOrTrack: "Eligible for equity once the company is incorporated",
     recommendedAgreementType: "executive-loi-trial",
     summary: "Lead full-stack engineering squads, code reviews, CI/CD gates, and on-time production releases.",
     deliverables: ["Enforce TypeScript & test gates", "Eliminate scope creep in sprints", "Mentor full-stack engineers"],
@@ -421,9 +439,9 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "directors",
     tierLabel: "Director / Head",
     reportsTo: "Chief AI Officer",
-    location: "Coimbatore / Hybrid",
-    compensation: "Competitive + Equity Track",
-    equityOrTrack: "Equity Option Eligible",
+    location: "Hybrid",
+    compensation: "Competitive pay + equity on incorporation",
+    equityOrTrack: "Eligible for equity once the company is incorporated",
     recommendedAgreementType: "executive-loi-trial",
     summary: "Architect omnichannel AI agents (WhatsApp, IG, Telegram, FB, Discord), RAG pipelines, and Logic Voice R&D.",
     deliverables: ["Ship retrieval-grounded agents", "Maintain golden-set evals", "Sub-400ms voice/chat latency"],
@@ -467,11 +485,11 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "directors",
     tierLabel: "Director / Head",
     reportsTo: "Founder & CEO",
-    location: "Coimbatore / Hybrid",
-    compensation: "Competitive + Equity Track",
-    equityOrTrack: "Equity Option Eligible",
+    location: "Hybrid",
+    compensation: "Competitive pay + equity on incorporation",
+    equityOrTrack: "Eligible for equity once the company is incorporated",
     recommendedAgreementType: "executive-loi-trial",
-    summary: "Own product roadmaps for Logic Voice, Health Care OS, and client SaaS builds from discovery to launch.",
+    summary: "Own product roadmaps for Logic Voice, Health Care, and client SaaS builds from discovery to launch.",
     deliverables: ["Write crisp technical PRDs", "Run user discovery & prototypes", "Align UX with business ROI"],
     brief: {
       "mission": "Make sure LIT builds the right things, in the right order, for clients and our own products.",
@@ -513,7 +531,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "directors",
     tierLabel: "Director / Head",
     reportsTo: "CBO / CMO",
-    location: "Coimbatore / Remote",
+    location: "Hybrid",
     compensation: "Base + Performance Bonus",
     equityOrTrack: "Performance Track",
     recommendedAgreementType: "executive-loi-trial",
@@ -555,11 +573,11 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
   },
   {
     id: "director-agency-ops",
-    title: "Director of Agency Client Operations",
+    title: "Director of Agency & Client Operations",
     tier: "directors",
     tierLabel: "Director / Head",
     reportsTo: "COO / CEO",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive + Delivery Bonus",
     equityOrTrack: "Leadership Track",
     recommendedAgreementType: "executive-loi-trial",
@@ -605,7 +623,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "directors",
     tierLabel: "Director / Head",
     reportsTo: "COO / CEO",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Leadership Track",
     recommendedAgreementType: "full-time-employment",
@@ -653,7 +671,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "managers",
     tierLabel: "Manager / Lead",
     reportsTo: "Director of Engineering",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time",
     recommendedAgreementType: "full-time-employment",
@@ -699,7 +717,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "managers",
     tierLabel: "Manager / Lead",
     reportsTo: "Director of Product",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time",
     recommendedAgreementType: "full-time-employment",
@@ -745,7 +763,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "managers",
     tierLabel: "Manager / Lead",
     reportsTo: "CMO / Director of Growth",
-    location: "Coimbatore / Remote",
+    location: "Hybrid",
     compensation: "Retainer / Full-Time",
     equityOrTrack: "Performance Track",
     recommendedAgreementType: "digital-marketing-handler",
@@ -791,7 +809,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "managers",
     tierLabel: "Manager / Lead",
     reportsTo: "CBO",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Base + Commission",
     equityOrTrack: "Commission Track",
     recommendedAgreementType: "commission-partner-agreement",
@@ -837,7 +855,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "managers",
     tierLabel: "Manager / Lead",
     reportsTo: "COO",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time",
     recommendedAgreementType: "full-time-employment",
@@ -885,7 +903,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "staff",
     tierLabel: "Engineering Staff",
     reportsTo: "Engineering Manager",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time / Contract",
     recommendedAgreementType: "full-time-employment",
@@ -931,7 +949,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "staff",
     tierLabel: "AI Engineering Staff",
     reportsTo: "Head of AI & Automation",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time / Contract",
     recommendedAgreementType: "full-time-employment",
@@ -977,7 +995,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "staff",
     tierLabel: "Design Staff",
     reportsTo: "Director of Product",
-    location: "Coimbatore / Remote",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time / Contract",
     recommendedAgreementType: "contractor-msa",
@@ -1023,7 +1041,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "staff",
     tierLabel: "Quality & Security",
     reportsTo: "Engineering Manager",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time",
     recommendedAgreementType: "full-time-employment",
@@ -1069,7 +1087,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "staff",
     tierLabel: "Growth & Sales",
     reportsTo: "Sales & Account Manager",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Base + Commission",
     equityOrTrack: "Full-Time",
     recommendedAgreementType: "full-time-employment",
@@ -1115,7 +1133,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     tier: "staff",
     tierLabel: "People & Operations",
     reportsTo: "Head of People & HR",
-    location: "Coimbatore / Hybrid",
+    location: "Hybrid",
     compensation: "Competitive",
     equityOrTrack: "Full-Time",
     recommendedAgreementType: "dpdp-hr-undertaking",

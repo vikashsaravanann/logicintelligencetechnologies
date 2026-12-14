@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -249,8 +250,7 @@ export default function CreateAgreementClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className={adminButton("primary", "md", "w-full sm:w-auto")}
-              >
+                className={adminButton("primary", "md", "w-full sm:w-auto")} aria-busy={submitting}>{submitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                 <Send className="w-3.5 h-3.5" />
                 <span>{submitting ? "Generating & Sending..." : "Generate & Send Digital Agreement"}</span>
               </button>

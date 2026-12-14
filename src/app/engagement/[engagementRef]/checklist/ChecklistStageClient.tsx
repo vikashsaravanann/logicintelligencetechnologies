@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -609,8 +610,7 @@ export default function ChecklistStageClient({
                 <button
                   type="submit"
                   disabled={isSubmitting || isSavingDraft || selectedItems.length === 0}
-                  className={adminButton("primary", "md", "w-full")}
-                >
+                  className={adminButton("primary", "md", "w-full")} aria-busy={isSubmitting}>{isSubmitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                   {isSubmitting ? 'Submitting Scope...' : `Submit Scope (${selectedItems.length} Points)`}
                 </button>
               </div>

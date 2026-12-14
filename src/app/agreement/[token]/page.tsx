@@ -17,7 +17,11 @@ export default async function DigitalAgreementTokenPage({
   const def = getExtendedAgreement(record.agreement_type);
   if (!def) notFound();
 
-  const clauses = def.roleSpecificClauses({
+  // A signed agreement always shows the exact text that was signed.
+  const clauses =
+    record.status === "signed" && Array.isArray(record.signed_clauses) && record.signed_clauses.length
+      ? record.signed_clauses
+      : def.roleSpecificClauses({
     referenceCode: record.reference_code,
     recipientName: record.recipient_name,
     recipientEmail: record.recipient_email,

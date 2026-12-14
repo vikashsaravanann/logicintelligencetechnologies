@@ -33,6 +33,9 @@ const footerlessRouteRoots = [
   "/agreement",
   "/onboard",
   "/onboarding",
+  "/login",
+  "/reset-password",
+  "/auth",
 ];
 
 const socialButtons = [
@@ -154,7 +157,7 @@ export default function Footer() {
               Engineering Systems That Scale
             </h2>
             <p className="mt-2 max-w-md text-xs leading-relaxed text-[#52677C] sm:text-sm">
-              Logic Intelligence Technologies designs and builds production web applications, voice intelligence systems, healthcare OS platforms, and omnichannel AI agents with zero-trust security, row-level isolation, and predictable milestone delivery.
+              Logic Intelligence Technologies designs and builds production web applications, voice intelligence systems, Health Care platforms, and omnichannel AI agents with zero-trust security, row-level isolation, and predictable milestone delivery.
             </p>
             <p className="mt-3 font-mono text-xs font-semibold tracking-[0.18em] text-[#1565C0] uppercase">
               Logic. Intelligence. Scale.

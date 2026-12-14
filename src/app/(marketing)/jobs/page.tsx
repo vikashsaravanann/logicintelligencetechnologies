@@ -7,14 +7,14 @@ import JobsClient from "./jobs-client";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Leadership, Engineering & Team Careers | Logic Intelligence Technologies",
+  title: "Careers: 24 Hybrid Roles | Logic Intelligence Technologies",
   description:
-    "Apply for C-Suite, Director, Manager, Engineering, AI, Design, Sales, Digital Marketing, and HR roles at Logic Intelligence Technologies.",
+    "Apply for Co-Founder, Executive Leadership, Director, Manager, Engineering, AI, Design, Sales, Marketing and HR roles at Logic Intelligence Technologies. All roles are hybrid.",
   alternates: { canonical: "/jobs" },
   openGraph: {
-    title: "Leadership, Engineering & Team Careers | Logic Intelligence Technologies",
+    title: "Careers at Logic Intelligence Technologies",
     description:
-      "24 open seats across Executive Leadership, Directors, Managers, and Core Specialists in Coimbatore & Hybrid/Remote.",
+      "24 hybrid roles across 5 teams: Co-Founder, Executive Leadership, Directors & Heads, Managers & Leads, and Engineering & Staff.",
     url: `${SITE}/jobs`,
     type: "website",
     images: [
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Leadership & Team Careers | Logic Intelligence Technologies",
-    description: "Explore 24 open leadership, engineering, growth, and operations roles.",
+    title: "Careers at Logic Intelligence Technologies",
+    description: "24 hybrid roles across 5 teams. Open to applicants across India and worldwide.",
     images: ["/assets/og-banner.jpg"],
   },
 };

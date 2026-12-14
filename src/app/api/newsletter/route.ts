@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email/send-email";
 import NewsletterDoubleOptinEmail from "@/emails/newsletter-double-optin-email";
 import { z } from "zod";
 import * as React from "react";
+import crypto from "crypto";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { canSubscribe } from "@/lib/email/suppression";
 import { buildOptinConfirmUrl } from "@/lib/email/double-optin";
@@ -51,6 +52,17 @@ export async function POST(req: Request) {
       );
     }
 
+    // Already confirmed and still subscribed: do not downgrade them to "pending"
+    // or send another confirmation email.
+    const { data: existing } = await supabaseAdmin
+      .from("newsletter_subscribers")
+      .select("double_opt_in_status, unsubscribed_at")
+      .eq("email", email)
+      .maybeSingle();
+    if (existing?.double_opt_in_status === "confirmed" && !existing.unsubscribed_at) {
+      return NextResponse.json({ success: true, message: "You are already subscribed. Thank you!" });
+    }
+
     const confirmUrl = buildOptinConfirmUrl(email);
     if (!confirmUrl) {
       console.error(
@@ -58,6 +70,10 @@ export async function POST(req: Request) {
           "double opt-in token cannot be generated. Falling back to confirmed subscription."
       );
     }
+    // Store only a hash of the signed token (for audit); the link itself is the secret.
+    const tokenHash = confirmUrl
+      ? crypto.createHash("sha256").update(new URL(confirmUrl).searchParams.get("token") ?? confirmUrl).digest("hex")
+      : null;
 
     const { error } = await supabaseAdmin.from("newsletter_subscribers").upsert(
       {
@@ -68,7 +84,7 @@ export async function POST(req: Request) {
         policy_version: "2026-09",
         subscribed_at: new Date().toISOString(),
         double_opt_in_status: confirmUrl ? "pending" : "confirmed",
-        confirmation_token: confirmUrl ? email : null,
+        confirmation_token: tokenHash,
         token_expires_at: confirmUrl
           ? new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString()
           : null,
@@ -90,7 +106,7 @@ export async function POST(req: Request) {
       await sendEmail({
         to: email,
         from: "hello",
-        subject: "Please confirm your subscription — Logic Intelligence Technologies",
+        subject: "Please confirm your subscription - Logic Intelligence Technologies",
         category: "transactional",
         eventType: "newsletter-double-optin",
         templateKey: "newsletter-double-optin-email",

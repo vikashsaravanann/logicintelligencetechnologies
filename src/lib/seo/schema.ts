@@ -264,27 +264,41 @@ export const JOBS_FAQ: Array<{ q: string; a: string }> = [
 ];
 
 /** Every open (unfilled) role, as valid JobPosting nodes. */
-export function jobPostings(filledRoleIds: ReadonlySet<string> = new Set()) {
+export function jobPostings(filledRoleIds: ReadonlySet<string> = new Set(), tier?: string) {
   const posted = "2026-12-01";
   const validThrough = "2027-06-30T23:59:59+05:30";
-  return OPEN_ROLES.filter((r) => !filledRoleIds.has(r.id)).map((role) => ({
-    "@type": "JobPosting",
-    "@id": `${SITE}/jobs/apply/${role.id}#job`,
-    title: role.title,
-    description: `<p>${role.summary}</p><ul>${role.deliverables.map((d) => `<li>${d}</li>`).join("")}</ul>`,
-    identifier: { "@type": "PropertyValue", name: "Logic Intelligence Technologies", value: role.id },
-    datePosted: posted,
-    validThrough,
-    employmentType: /remote|contract/i.test(role.location) ? ["CONTRACTOR", "FULL_TIME"] : "FULL_TIME",
-    hiringOrganization: { "@type": "Organization", "@id": ORG_ID, name: "Logic Intelligence Technologies", sameAs: SITE, logo: LOGO_512 },
-    jobLocation: {
-      "@type": "Place",
-      address: { "@type": "PostalAddress", addressLocality: "Coimbatore", addressRegion: "Tamil Nadu", addressCountry: "IN" },
-    },
-    ...(/remote/i.test(role.location) ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } } : {}),
-    directApply: true,
-    url: `${SITE}/jobs/apply/${role.id}`,
-  }));
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return OPEN_ROLES.filter((r) => !filledRoleIds.has(r.id) && (!tier || r.tier === tier)).map((role) => {
+    const brief = role.brief;
+    const description = [
+      `<p>${esc(brief?.mission ?? role.summary)}</p>`,
+      `<p><strong>Work mode:</strong> Hybrid. Open to applicants across India and worldwide.</p>`,
+      `<p><strong>What you will deliver:</strong></p><ul>${role.deliverables.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>`,
+      brief?.responsibilities?.length
+        ? `<p><strong>Responsibilities:</strong></p><ul>${brief.responsibilities.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>`
+        : "",
+    ].join("");
+    return {
+      "@type": "JobPosting",
+      "@id": `${SITE}/jobs/apply/${role.id}#job`,
+      title: role.title,
+      description,
+      identifier: { "@type": "PropertyValue", name: "Logic Intelligence Technologies", value: role.id },
+      datePosted: posted,
+      validThrough,
+      employmentType: "FULL_TIME",
+      hiringOrganization: { "@type": "Organization", "@id": ORG_ID, name: "Logic Intelligence Technologies", sameAs: SITE, logo: LOGO_512 },
+      // Hybrid: an office location plus remote work (Google's documented pattern).
+      jobLocation: {
+        "@type": "Place",
+        address: { "@type": "PostalAddress", addressLocality: "Coimbatore", addressRegion: "Tamil Nadu", addressCountry: "IN" },
+      },
+      jobLocationType: "TELECOMMUTE",
+      applicantLocationRequirements: { "@type": "Country", name: "India" },
+      directApply: true,
+      url: `${SITE}/jobs/apply/${role.id}`,
+    };
+  });
 }
 
 export const HOWTO_STEPS = HOW_TO_STEPS;

@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import Image from "next/image";
 import Link from "next/link";
 import { COMPANY } from "@/config/company";
@@ -130,7 +131,7 @@ export default async function UnsubscribePage({
                   <button
                     type="submit"
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 text-xs font-bold uppercase tracking-wider shadow-sm transition-all focus:ring-2 focus:ring-rose-500/20 focus:outline-none"
-                  >
+                  ><FormPendingSpinner />
                     <BellOff className="h-4 w-4" />
                     <span>Unsubscribe Me</span>
                   </button>

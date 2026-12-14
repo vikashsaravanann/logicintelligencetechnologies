@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -459,7 +460,7 @@ export default function SupportStageClient({
                 badgeColor: 'bg-red-700 text-white',
                 response: '< 1 Hour',
                 resolution: '< 4 Hours',
-                escalation: 'Immediate founder & lead architect pager escalation',
+                escalation: 'Immediate escalation to the Founder & CEO',
               },
               {
                 severity: 'S2 · Major Degradation',
@@ -526,7 +527,7 @@ export default function SupportStageClient({
                   <td className="p-2.5 font-bold text-red-700">S1 · Critical Outage</td>
                   <td className="p-2.5 font-mono font-bold">&lt; 1 Hour</td>
                   <td className="p-2.5 font-mono">&lt; 4 Hours</td>
-                  <td className="p-2.5">Immediate founder & lead architect pager escalation</td>
+                  <td className="p-2.5">Immediate escalation to the Founder & CEO</td>
                 </tr>
                 <tr>
                   <td className="p-2.5 font-bold text-amber-700">S2 · Major Degradation</td>
@@ -1255,8 +1256,7 @@ export default function SupportStageClient({
                 <button
                   type="submit"
                   disabled={isSubmitting || !!secretWarning}
-                  className={adminButton("primary", "md", "w-full sm:w-auto")}
-                >
+                  className={adminButton("primary", "md", "w-full sm:w-auto")} aria-busy={isSubmitting}>{isSubmitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
                   {isSubmitting ? (
                     <span>Dispatching Ticket to Engineers...</span>
                   ) : (

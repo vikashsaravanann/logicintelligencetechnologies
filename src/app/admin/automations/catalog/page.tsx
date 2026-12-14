@@ -1,3 +1,4 @@
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -102,7 +103,7 @@ export default async function AutomationCatalogPage({
           <button
             type="submit"
             className={adminButton("primary", "sm")}
-          >
+          ><FormPendingSpinner />
             Search
           </button>
         </form>

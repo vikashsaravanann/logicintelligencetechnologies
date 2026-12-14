@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, ShieldCheck, Search } from "lucide-react";
@@ -156,7 +157,7 @@ export default function AgreementHashVerifier() {
             placeholder="64-character code, e.g. 3f7a…c91e"
             className="flex-1 rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-3 text-xs font-mono text-[#121826] outline-none focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15"
           />
-          <button type="submit" disabled={busy} className="lit-btn lit-btn-primary justify-center disabled:opacity-60">
+          <button type="submit" disabled={busy} className="lit-btn lit-btn-primary justify-center disabled:opacity-60" aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
             <Search className="w-4 h-4" aria-hidden />
             <span>{busy ? "Checking…" : "Verify"}</span>
           </button>
