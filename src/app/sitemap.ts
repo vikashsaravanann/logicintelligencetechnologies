@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/healthcare`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${baseUrl}/products/logic-voice`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.95 },
     { url: `${baseUrl}/partners/csc-circle`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/partners`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/pricing`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/packages`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/work`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.8 },
@@ -65,7 +66,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const DEDUPED_STATIC_PRODUCT_SLUGS = new Set(['logic-voice', 'lit-healthcare', 'voice-shield']);
+  const DEDUPED_STATIC_PRODUCT_SLUGS = new Set(['logic-voice', 'lit-healthcare']);
   const productRoutes: MetadataRoute.Sitemap = productsData
     .filter((prod) => !DEDUPED_STATIC_PRODUCT_SLUGS.has(prod.slug))
     .map((prod) => ({

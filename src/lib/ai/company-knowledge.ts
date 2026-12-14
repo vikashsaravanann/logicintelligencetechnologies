@@ -64,7 +64,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 - Product Name: VoiceShield
 - Category: Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall
-- Product page: ${COMPANY.websiteUrl}/products/logic-voice#voice-shield (custom-deployed per client)
+- Product page: ${COMPANY.websiteUrl}/products/voice-shield (custom-deployed per client)
 - Defense Mechanism: Real-time inline acoustic frequency and spectral phase analysis against synthetic voice cloning and AI impersonation.
 - Key Capabilities & Threat Mitigation:
   • Zero-Shot Voice Clone Intercept: Real-time spectral analysis intercepts generative voice cloning models and neural voice-conversion GANs.
@@ -213,7 +213,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `No validated public benchmark accuracy figure is currently published for **VoiceShield**.\n` +
         `- The system is engineered as an inline acoustic biometrics and synthetic clone detection firewall for active telephone/SIP streams.\n` +
         `- It performs real-time frequency analysis without storing raw audio, designed for DPDP Act 2023 requirements.\n` +
-        `Explore the platform at [VoiceShield](${COMPANY.websiteUrl}/products/logic-voice#voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
+        `Explore the platform at [VoiceShield](${COMPANY.websiteUrl}/products/voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
       );
     }
 
@@ -228,7 +228,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Privacy by design:** Built for India's DPDP Act 2023 requirements; raw audio is not stored.\n` +
         `- **Financial & Treasury Safeguards:** Prevents voice-authorized transaction fraud, executive spoofing, and unauthorized wire instructions.\n` +
         `- **Healthcare Prescription Protection:** Pairs with hospital systems to verify clinician voice authorization for sensitive medical orders.\n` +
-        `1. Review technical documentation and threat modeling at [VoiceShield](${COMPANY.websiteUrl}/products/logic-voice#voice-shield).\n` +
+        `1. Review technical documentation and threat modeling at [VoiceShield](${COMPANY.websiteUrl}/products/voice-shield).\n` +
         `2. Request an interactive security evaluation with our engineering team at [Book Consultation](${COMPANY.websiteUrl}/book-consultation).`
       );
     }
@@ -237,7 +237,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
       `**VoiceShield** is an acoustic biometric firewall protecting telephone and SIP streams against synthetic AI voice fraud.\n` +
       `- Real-time inline frequency analysis detects generative voice clones without conversational delay.\n` +
       `- Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements.\n` +
-      `Explore specifications at [VoiceShield](${COMPANY.websiteUrl}/products/logic-voice#voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
+      `Explore specifications at [VoiceShield](${COMPANY.websiteUrl}/products/voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
     );
   }
 

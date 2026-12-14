@@ -11,6 +11,12 @@ import {
   ShieldCheck,
   Sparkles,
   Upload,
+  Target,
+  ListChecks,
+  Compass,
+  KeyRound,
+  Ban,
+  Workflow,
 } from "lucide-react";
 import type { OpenLeadershipRole } from "@/data/jobsRolesData";
 
@@ -199,6 +205,59 @@ export function RoleApplyFormClient({
             </div>
           </div>
         </div>
+
+        {/* Complete role specification (read before applying) */}
+        {role.brief ? (
+          <section aria-labelledby="role-brief-title" className="space-y-6">
+            <div className="text-center">
+              <h2 id="role-brief-title" className="text-xl sm:text-2xl font-bold tracking-tight text-[#0B2545]">
+                Complete Role Specification
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm text-[#64748B]">Read this first so you can confirm the role is the right fit.</p>
+            </div>
+            <div className="rounded-3xl border border-[#BFDBFE] bg-[#EFF6FF]/70 p-6 text-center">
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#1565C0]">
+                <Target className="w-4 h-4" aria-hidden /> Mission
+              </p>
+              <p className="mt-2 text-sm sm:text-base font-semibold text-[#0B2545] leading-relaxed max-w-2xl mx-auto">{role.brief.mission}</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[
+                { icon: ListChecks, title: "Core responsibilities", items: role.brief.responsibilities, tone: "text-[#1565C0]" },
+                { icon: Compass, title: "Focus areas", items: role.brief.focusAreas, tone: "text-[#1FA9A2]" },
+                { icon: KeyRound, title: "What you will own", items: role.brief.owns, tone: "text-emerald-600" },
+                { icon: Workflow, title: "How the role operates", items: role.brief.operating, tone: "text-[#6D4AFF]" },
+              ].map(({ icon: Icon, title, items, tone }) => (
+                <div key={title} className="rounded-3xl border border-[#DFE7EF] bg-white p-6 shadow-2xs">
+                  <h3 className="flex items-center gap-2 text-sm font-bold text-[#0B2545] mb-4">
+                    <Icon className={`w-4 h-4 ${tone}`} aria-hidden /> {title}
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {items.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#334155] leading-relaxed">
+                        <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${tone}`} aria-hidden />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-3xl border border-rose-200 bg-rose-50/60 p-6">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-rose-900 mb-4">
+                <Ban className="w-4 h-4 text-rose-600" aria-hidden /> What you must NOT do
+              </h3>
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
+                {role.brief.mustNot.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-rose-900/90 leading-relaxed">
+                    <Ban className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-500" aria-hidden />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
 
         {/* Form Card (CSC Circle /contact rounded-3xl style) */}
         {submitted ? (

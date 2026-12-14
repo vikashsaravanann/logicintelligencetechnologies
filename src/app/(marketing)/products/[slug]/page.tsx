@@ -19,7 +19,7 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-const STATIC_DEDUPED_SLUGS = new Set(["logic-voice", "lit-healthcare", "voice-shield"]);
+const STATIC_DEDUPED_SLUGS = new Set(["logic-voice", "lit-healthcare"]);
 
 export async function generateStaticParams() {
   return productsData
@@ -97,26 +97,31 @@ export default async function ProductDetailPage({ params }: Props) {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12 sm:space-y-16">
-        {/* Product Visual Banner */}
-        <div className="relative w-full aspect-[21/9] sm:aspect-[24/9] rounded-3xl overflow-hidden border border-[#DFE7EF] shadow-xs bg-[#F7F9FC]">
-          {slug === "voice-shield" || !prod.logo ? (
-            <>
-              <SafeImage
-                src={visualSrc}
-                alt={`${prod.name} Architecture Diagram & Visual`}
-                fill
-                priority
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
-            </>
-          ) : (
+        {/* Product logo banner */}
+        {prod.logo && slug === "campus-drivers" ? (
+          <div className="flex items-center justify-center py-4 sm:py-8">
+            {/* Transparent logo shown on its own, large, with no box behind it. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={prod.logo}
+              alt={`${prod.name} logo`}
+              width={320}
+              height={320}
+              className="w-48 h-48 sm:w-72 sm:h-72 object-contain"
+            />
+          </div>
+        ) : prod.logo ? (
+          <div className="relative w-full aspect-[21/9] sm:aspect-[24/9] rounded-3xl overflow-hidden border border-[#DFE7EF] shadow-xs">
             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#F7F9FC] via-white to-[#E7F3FF]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={prod.logo} alt={`${prod.name} logo`} width={160} height={160} className="w-28 h-28 sm:w-40 sm:h-40 rounded-3xl object-cover shadow-sm" />
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="relative w-full aspect-[21/9] sm:aspect-[24/9] rounded-3xl overflow-hidden border border-[#DFE7EF] shadow-xs bg-[#F7F9FC]">
+            <SafeImage src={visualSrc} alt={`${prod.name} visual`} fill priority className="object-cover" />
+          </div>
+        )}
 
         {/* Hero Details */}
         <div className="border-b border-[#DFE7EF] pb-12 sm:pb-16 space-y-5">

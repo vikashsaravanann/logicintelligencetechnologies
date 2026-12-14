@@ -58,7 +58,7 @@ const PRODUCTS = [
     id: "voice-shield",
     name: "VoiceShield",
     badge: "AI Deepfake Defense",
-    href: "/products/logic-voice#voice-shield",
+    href: "/products/voice-shield",
     liveHref: "/book-consultation?topic=VoiceShield",
     isExternal: false,
     cta: "Architecture Specs",

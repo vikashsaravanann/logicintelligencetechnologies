@@ -37,8 +37,8 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/about", label: "COMPANY", description: "WHO WE ARE" },
       { href: "/about/founder", label: "FOUNDER PROFILE", description: "VIKASH SARAVANAN PROFILE" },
-      { href: "/company/facts", label: "COMPANY FACTS", description: "FACT SHEET" },
-      { href: "/jobs", label: "LEADERSHIP JOBS", description: "CEO AND DIRECTOR SEATS" },
+      { href: "/company/facts", label: "COMPANY AT A GLANCE", description: "FACT SHEET" },
+      { href: "/jobs", label: "CAREERS", description: "24 OPEN ROLES" },
       { href: "/investors", label: "INVESTORS", description: "PARTNERSHIP OVERVIEW" },
     ],
   },
@@ -47,10 +47,10 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     label: "PRODUCTS",
     items: [
       { href: "/products", label: "PRODUCTS", description: "SAAS, WEBSITES & AI AGENTS" },
-      { href: "/healthcare", label: "HEALTH CARE", description: "SMART HOSPITAL OS & PLANS", highlight: true },
+      { href: "/healthcare", label: "HEALTH CARE", description: "HOSPITAL & CLINIC PLATFORM", highlight: true },
       { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICESHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
-      { href: "/products/facts", label: "PRODUCT FACTS", description: "PUBLIC FACT SHEET" },
-      { href: "/partners/csc-circle", label: "CSC CIRCLE", description: "OFFICIAL TECHNOLOGY PARTNER" },
+      { href: "/products/facts", label: "PRODUCT OVERVIEW", description: "PUBLIC FACT SHEET" },
+      { href: "/partners", label: "PARTNERS", description: "CSC CIRCLE · OFFICIAL TECHNOLOGY PARTNER" },
     ],
   },
   {
@@ -60,10 +60,10 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/services", label: "SERVICES", description: "ALL 20 SERVICES WITH STARTING PRICES" },
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
       { href: "/work", label: "WORK", description: "CASE STUDIES" },
-      { href: "/packages", label: "VIEW PACKAGES", description: "FIXED-SCOPE BUNDLES" },
-      { href: "/pricing", label: "VIEW PRICING", description: "STARTING PRICES IN INR" },
+      { href: "/packages", label: "PACKAGES", description: "FIXED-SCOPE BUNDLES" },
+      { href: "/pricing", label: "PRICING", description: "STARTING PRICES IN INR" },
       { href: "/maintenance/plans", label: "MAINTENANCE PLANS", description: "POST-LAUNCH SERVICE & SUPPORT TIERS" },
-      { href: "/checklist", label: "PROJECT CHECKLIST", description: "INTERACTIVE DIGITAL CHECKLIST" },
+      { href: "/checklist", label: "PROJECT PLANNER", description: "INTERACTIVE PROJECT CHECKLIST" },
     ],
   },
   {

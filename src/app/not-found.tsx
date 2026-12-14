@@ -35,7 +35,7 @@ export default function NotFound() {
             className="inline-flex items-center justify-center gap-2 rounded-full border border-[#dfe7ef] bg-white px-6 py-3 text-sm font-semibold text-[#121826] hover:bg-[#f7f9fc] transition-colors"
           >
             <Compass className="w-4 h-4" />
-            Solutions
+            Services
           </Link>
           <Link
             href="/contact"

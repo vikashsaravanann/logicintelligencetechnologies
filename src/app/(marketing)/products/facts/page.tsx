@@ -31,7 +31,7 @@ export default function ProductFactsPage() {
         data={breadcrumb([
           { name: "Home", path: "/" },
           { name: "Products", path: "/products" },
-          { name: "Product Facts & Register", path: "/products/facts" },
+          { name: "Product Overview", path: "/products/facts" },
         ])}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">

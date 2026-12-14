@@ -101,9 +101,9 @@
   },
   {
     "id": "portfolio-omniflow",
-    "query": "Tell me about OmniFlow AI project",
+    "query": "Tell me about the AI Customer Chat project",
     "must_include_any": [
-      "OmniFlow",
+      "AI Customer Chat",
       "omnichannel",
       "WhatsApp",
       "routing"

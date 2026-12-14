@@ -334,7 +334,7 @@ export default function Navbar() {
                   );
                 })}
 
-                <div onClick={() => setIsOpen(false)} className="mb-3 pt-4"><AuthNavControl mobile /></div>
+                <div className="mb-3 pt-4 flex justify-center"><AuthNavControl mobile /></div>
                 <Link
                   href={PRIMARY_CTA.href}
                   onClick={() => setIsOpen(false)}

@@ -70,6 +70,13 @@ const TIER_COLORS: Record<JobTierKey, { badge: string; dot: string }> = {
   },
 };
 
+const TIER_SECTIONS: { key: JobTierKey; title: string; blurb: string }[] = [
+  { key: "c_suite", title: "C-Suite & Co-Founder", blurb: "Company-level ownership and equity-linked seats" },
+  { key: "directors", title: "Directors & Heads", blurb: "Own a function end to end" },
+  { key: "managers", title: "Managers & Leads", blurb: "Run delivery, teams and clients day to day" },
+  { key: "staff", title: "Engineering & Staff", blurb: "Build and ship the work" },
+];
+
 export function JobsClient({
   filledRoles = {},
 }: {
@@ -332,8 +339,19 @@ export function JobsClient({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-              {filteredRoles.map((role) => {
+            <div className="mt-10 space-y-16">
+              {TIER_SECTIONS.filter((t) => filteredRoles.some((r) => r.tier === t.key)).map((t) => (
+                <section key={t.key} aria-labelledby={`tier-${t.key}-title`} className="scroll-mt-28" id={`tier-${t.key}`}>
+                  <div className="text-center max-w-2xl mx-auto mb-8">
+                    <h3 id={`tier-${t.key}-title`} className="text-xl sm:text-2xl font-bold tracking-tight text-[#0B2545]">
+                      {t.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#475569]">
+                      {filteredRoles.filter((r) => r.tier === t.key).length} open roles · {t.blurb}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+              {filteredRoles.filter((r) => r.tier === t.key).map((role) => {
                 const badgeStyle = TIER_COLORS[role.tier];
                 const agreementDef = ALL_30_AGREEMENTS_MAP[role.recommendedAgreementType];
                 const agreementLabel =
@@ -447,6 +465,9 @@ export function JobsClient({
                   </article>
                 );
               })}
+                  </div>
+                </section>
+              ))}
             </div>
           )}
         </div>

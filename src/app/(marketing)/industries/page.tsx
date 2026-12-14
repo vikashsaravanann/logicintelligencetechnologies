@@ -8,7 +8,7 @@ import { ArrowRight, Building2, CheckCircle2, Cpu } from "lucide-react";
 import IndustryCardAnimation from "@/components/industries/industry-card-animation";
 
 export const metadata: Metadata = {
-  title: "Industry Solutions & Vertical Architecture | Logic Intelligence Technologies",
+  title: "Industries We Serve | Logic Intelligence Technologies",
   description:
     "Specialized software architecture across Healthcare, Education, Retail, Manufacturing, FinTech, and High-Growth Startups.",
   alternates: {
@@ -82,7 +82,7 @@ export default function IndustriesPage() {
                   href={`/industries/${ind.slug}`}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0] transition-colors"
                 >
-                  <span>Explore Solutions</span>
+                  <span>Explore Services</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
                 <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#E7F3FF] text-[#1565C0] border border-[#1565C0]/20 font-semibold">

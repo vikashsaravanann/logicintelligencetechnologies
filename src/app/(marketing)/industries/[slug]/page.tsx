@@ -149,7 +149,7 @@ export default async function IndustryDetailPage({ params }: Props) {
           <div className="rounded-2xl border border-teal-200 bg-teal-50/40 p-6 sm:p-8 shadow-sm">
             <h2 className="text-sm font-bold text-teal-900 mb-6 uppercase tracking-wider flex items-center gap-2 font-poppins">
               <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
-              <span>Our Architectural Solutions</span>
+              <span>How We Help</span>
             </h2>
             <div className="space-y-3.5">
               {ind.solutions.map((s, idx) => (

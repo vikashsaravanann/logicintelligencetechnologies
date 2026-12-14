@@ -21,6 +21,10 @@ export default function HealthcareHero() {
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center gap-6 max-w-4xl mx-auto">
 
+          {/* Product logo */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logos/products/health-care.webp" alt="Health Care logo" width={112} height={112} className="w-20 h-20 sm:w-28 sm:h-28 rounded-3xl object-cover shadow-sm" />
+
           {/* Product eyebrow (CSC Circle Centered-Dash Style) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}

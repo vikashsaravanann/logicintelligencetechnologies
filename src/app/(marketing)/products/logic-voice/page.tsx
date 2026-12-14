@@ -66,6 +66,8 @@ export default function LogicVoiceProductPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-16 sm:space-y-20">
         {/* Hero Section (CSC Circle Centered-Dash Style) */}
         <section className="text-center pt-4 sm:pt-8 flex flex-col items-center gap-4 max-w-3xl mx-auto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/logos/products/logic-voice.webp" alt="Logic Voice logo" width={112} height={112} className="w-20 h-20 sm:w-28 sm:h-28 rounded-3xl object-cover shadow-sm" />
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
             Logic Intelligence Technologies · Personal AI OS

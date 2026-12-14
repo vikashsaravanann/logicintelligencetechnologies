@@ -131,6 +131,7 @@ export default async function ServiceDetailPage({ params }: Props) {
       <BackToHome href="/services" label="Back to Services" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <span id="specs" className="block scroll-mt-28" aria-hidden />
         <SpecSheetView eyebrow="Service Specifications" title={service.title} subtitle={service.subtitle} plan={plan} sheet={sheet}>
           {/* About this service */}
           <section className="py-8 max-w-4xl mx-auto">

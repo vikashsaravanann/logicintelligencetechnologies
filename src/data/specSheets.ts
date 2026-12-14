@@ -18,6 +18,10 @@ export interface SpecSheet {
   inclusions: SpecItem[];
   whatYouNeed: string[];
   timeline: { day: string; desc: string }[];
+  /** Third-party services we can connect (quoted separately if beyond baseline). */
+  integrations?: string[];
+  /** What moves the price above the starting plan. */
+  priceDrivers?: string[];
 }
 
 /** Payment terms are the same for every online starting plan. */
@@ -166,6 +170,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 3–4", desc: "Front-end, back-end and admin panel" },
       { day: "Week 5", desc: "Testing, fixes and launch" },
     ],
+    integrations: ["Cashfree payments", "Google login", "WhatsApp Business API", "Email (SMTP / Zoho)", "Google Maps", "Analytics (GA4)"],
+    priceDrivers: ["More than 8 pages or extra user roles", "Complex dashboards and reports", "Third-party API integrations", "Multi-language content", "Data migration from an old system"],
   },
   "hotel-website": {
     delivery: "Live in 1–2 weeks",
@@ -188,6 +194,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 7–9", desc: "Your review and revisions" },
       { day: "Day 10", desc: "Website goes live" },
     ],
+    integrations: ["WhatsApp chat", "Google Maps", "Booking engines (on request)", "Google Reviews", "Cashfree advance payments"],
+    priceDrivers: ["Online room booking with live availability", "More than 5 pages", "Multiple properties", "Channel manager integration"],
   },
   "travel-agency-website": {
     delivery: "Live in 2 weeks",
@@ -209,6 +217,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 9–12", desc: "Testing the calculator with real trips; revisions" },
       { day: "Day 14", desc: "Website goes live" },
     ],
+    integrations: ["WhatsApp lead capture", "Cashfree payments", "Google Maps", "Email enquiries"],
+    priceDrivers: ["Live fare or hotel APIs", "More than 6 pages", "Customer login and booking history", "Multi-currency quotes"],
   },
   "software-development": {
     delivery: "Delivered in 4–6 weeks",
@@ -231,6 +241,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 5", desc: "Testing with your real data" },
       { day: "Week 6", desc: "Training and go-live" },
     ],
+    integrations: ["Cashfree payments", "Email and SMS alerts", "Excel / CSV import-export", "REST APIs of your existing tools"],
+    priceDrivers: ["Additional modules", "More user roles", "Integrations with existing software", "Offline or desktop needs", "Data migration"],
   },
   "game-development": {
     delivery: "Delivered in 5–8 weeks",
@@ -252,6 +264,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 6–7", desc: "Levels, sound and polish" },
       { day: "Week 8", desc: "Testing and release build" },
     ],
+    integrations: ["Leaderboards", "Ad networks (on request)", "In-app purchases (on request)", "Analytics"],
+    priceDrivers: ["More levels or game modes", "Multiplayer", "3D graphics", "iOS release in addition to Android/web"],
   },
   "ecommerce-website": {
     delivery: "Live in 2–3 weeks",
@@ -273,6 +287,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 2", desc: "Catalogue, cart, checkout and admin" },
       { day: "Week 3", desc: "Test orders, payments and go-live" },
     ],
+    integrations: ["Cashfree checkout", "Shiprocket / courier APIs", "WhatsApp order updates", "GST invoices", "Google Merchant feed"],
+    priceDrivers: ["More than 50 products", "Product variants and bulk import", "Multi-vendor marketplace", "Loyalty, coupons and subscriptions"],
   },
   "mobile-app-development": {
     delivery: "Delivered in 5–8 weeks",
@@ -294,6 +310,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 6–7", desc: "Testing on real devices" },
       { day: "Week 8", desc: "Play Store submission" },
     ],
+    integrations: ["Firebase push notifications", "Cashfree payments", "Google Maps", "Google / phone login"],
+    priceDrivers: ["More than 6 screens", "iOS in addition to Android", "Offline sync", "Real-time chat or tracking"],
   },
   "seo-optimization": {
     delivery: "Monthly plan · first report in 30 days",
@@ -313,6 +331,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 4", desc: "First blog posts and monthly report" },
       { day: "Every month", desc: "New content, fixes and report" },
     ],
+    integrations: ["Google Search Console", "Google Analytics 4", "Google Business Profile", "Bing Webmaster Tools"],
+    priceDrivers: ["More target keywords", "More blog posts per month", "Local SEO for several locations", "Competitive industries"],
   },
   "ui-ux-design": {
     delivery: "Delivered in 5–7 working days",
@@ -332,6 +352,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 4–6", desc: "Two revision rounds" },
       { day: "Day 7", desc: "Final file and handoff" },
     ],
+    integrations: ["Figma", "Design tokens for developers", "Prototype links for testing"],
+    priceDrivers: ["More screens or pages", "User research and testing sessions", "Full design system", "Mobile app plus web"],
   },
   "logo-branding": {
     delivery: "Delivered in 4–6 working days",
@@ -351,6 +373,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 4–5", desc: "Revisions" },
       { day: "Day 6", desc: "Final files delivered" },
     ],
+    integrations: ["Brand files for print and web", "Social media kit (on request)"],
+    priceDrivers: ["More concepts or revisions", "Full brand guideline book", "Stationery and packaging"],
   },
   "web-designing": {
     delivery: "Delivered in 1–2 weeks",
@@ -369,6 +393,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 7–9", desc: "Revisions" },
       { day: "Day 10", desc: "Handoff" },
     ],
+    integrations: ["Figma", "Responsive layouts", "Handoff files for developers"],
+    priceDrivers: ["More than 5 page designs", "Illustrations or custom icons", "Animation and interaction design"],
   },
   "web-deployment": {
     delivery: "Done in 1–2 working days",
@@ -386,6 +412,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Day 1", desc: "Hosting, domain and SSL" },
       { day: "Day 2", desc: "Email records, checks and handover" },
     ],
+    integrations: ["Vercel / Netlify / VPS", "Cloudflare DNS and SSL", "Zoho / Google Workspace email DNS"],
+    priceDrivers: ["Multiple sites or environments", "Migration from another host", "Uptime monitoring and backups"],
   },
   "business-website": {
     delivery: "Live in 5–7 working days",
@@ -406,6 +434,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 5–6", desc: "Your review and revisions" },
       { day: "Day 7", desc: "Ready to go live" },
     ],
+    integrations: ["WhatsApp chat", "Google Maps", "Contact form email", "Google Analytics"],
+    priceDrivers: ["More than 5 pages", "Blog or CMS editing", "Multi-language", "Online payments"],
   },
   "crm-software": {
     delivery: "Delivered in 4–6 weeks",
@@ -427,6 +457,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 5", desc: "Data import and testing" },
       { day: "Week 6", desc: "Team training and go-live" },
     ],
+    integrations: ["WhatsApp and email follow-ups", "Website lead forms", "Google Calendar", "Excel import"],
+    priceDrivers: ["More user roles or teams", "Custom workflows and automations", "Integrations with accounting or ERP", "Mobile app"],
   },
   "school-management-software": {
     delivery: "Delivered in 4–6 weeks",
@@ -448,6 +480,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 5", desc: "Data import and testing" },
       { day: "Week 6", desc: "Staff training and go-live" },
     ],
+    integrations: ["SMS / WhatsApp alerts to parents", "Cashfree fee payments", "Excel import of students"],
+    priceDrivers: ["Exams and report cards", "Transport and hostel modules", "Parent and student mobile app", "Multiple branches"],
   },
   "billing-software": {
     delivery: "Delivered in 3–4 weeks",
@@ -468,6 +502,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 2–3", desc: "Billing, ledger and reports built" },
       { day: "Week 4", desc: "Testing with real invoices and go-live" },
     ],
+    integrations: ["GST invoice format", "Cashfree payment links", "WhatsApp / email invoices", "Excel export for your accountant"],
+    priceDrivers: ["Inventory and stock", "Multiple branches or GSTINs", "E-invoicing and e-way bill", "Tally export"],
   },
   "api-development": {
     delivery: "Delivered in 2–3 weeks",
@@ -488,6 +524,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 2", desc: "Build and tests" },
       { day: "Week 3", desc: "Documentation and deployment" },
     ],
+    integrations: ["OpenAPI / Swagger docs", "JWT or API-key auth", "Webhooks", "Rate limiting"],
+    priceDrivers: ["More than 10 endpoints", "Third-party API integrations", "High-traffic scaling", "Public developer portal"],
   },
   "cloud-deployment": {
     delivery: "Done in 3–5 working days",
@@ -506,6 +544,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 3–4", desc: "Monitoring and backups" },
       { day: "Day 5", desc: "Runbook and handover" },
     ],
+    integrations: ["Vercel, Render, AWS or GCP", "GitHub Actions CI/CD", "Uptime monitoring", "Automated backups"],
+    priceDrivers: ["Multiple services or environments", "Containers and Kubernetes", "Database replication", "24/7 on-call support"],
   },
   "custom-saas-development": {
     delivery: "MVP in 8–12 weeks",
@@ -528,6 +568,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 9–10", desc: "Billing, admin and security review" },
       { day: "Weeks 11–12", desc: "Beta testing and launch" },
     ],
+    integrations: ["Cashfree subscriptions", "Email and in-app notifications", "Role-based access", "Analytics"],
+    priceDrivers: ["More modules and roles", "Usage-based billing", "White-label / custom domains per tenant", "Enterprise SSO"],
   },
   "ai-agents-automation": {
     delivery: "Live in 2–3 weeks",
@@ -547,6 +589,8 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 2", desc: "Testing with real questions; tuning" },
       { day: "Week 3", desc: "Channel connected and go-live" },
     ],
+    integrations: ["WhatsApp, Instagram, Messenger, Telegram, Discord", "Your website chat", "Google Sheets / CRM", "Human handoff by email or WhatsApp"],
+    priceDrivers: ["More channels or agents", "Actions in your systems (bookings, orders)", "Large knowledge bases", "Voice calling"],
   },
 };
 

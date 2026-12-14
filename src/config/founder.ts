@@ -92,7 +92,7 @@ export const FOUNDER = {
     },
     {
       name: 'VoiceShield - Logic Intelligence Technologies',
-      url: 'https://www.logicintelligencetechnologies.in/products/logic-voice#voice-shield',
+      url: 'https://www.logicintelligencetechnologies.in/products/voice-shield',
       description:
         'Enterprise-grade AI voice biometrics and deepfake audio defense system engineered to protect telephony, financial services, and call centers from synthetic voice clones and unauthorized impersonation. VoiceShield conducts real-time acoustic frequency analysis, zero-shot voice clone detection, and spectral artifact inspection with zero raw audio retention for end-to-end privacy and compliance.',
       technologies: [
@@ -127,6 +127,13 @@ export const FOUNDER = {
       description:
         'A student mobility platform in development: rides, gate drops and travel for students, a partner app for drivers, event QR check-in and an admin ledger.',
       technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Python'],
+    },
+    {
+      name: 'Coimbatore Startup Community (CSC Circle)',
+      url: 'https://www.logicintelligencetechnologies.in/partners/csc-circle',
+      description:
+        'The platform of the Coimbatore Startup Community, built and run by LIT as its official technology partner: member onboarding and directory, events with QR passes and check-in, Cashfree payments, digital agreements and a community admin workspace.',
+      technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Row-Level Security', 'Cashfree'],
     },
   ],
   initiatives: [

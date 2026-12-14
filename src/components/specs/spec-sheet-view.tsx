@@ -1,7 +1,7 @@
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CheckCircle2, ClipboardList, CreditCard, ShieldCheck, Wrench } from "lucide-react";
+import { CheckCircle2, ClipboardList, CreditCard, Plug, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
 import PurchaseActions from "@/components/checkout/purchase-actions";
 import {
   MAINTENANCE_TIERS,
@@ -107,6 +107,45 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
           </ul>
         </div>
       </section>
+
+      {/* Integrations + what changes the price */}
+      {sheet.integrations?.length || sheet.priceDrivers?.length ? (
+        <section className="py-6 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+          {sheet.integrations?.length ? (
+            <div className={`${card} p-6 sm:p-8`}>
+              <h2 className="flex items-center gap-2 text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">
+                <Plug className="w-5 h-5 text-[#1FA9A2]" aria-hidden />
+                Integrations Available
+              </h2>
+              <ul className="space-y-3">
+                {sheet.integrations.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#1FA9A2] shrink-0" aria-hidden />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {sheet.priceDrivers?.length ? (
+            <div className={`${card} p-6 sm:p-8`}>
+              <h2 className="flex items-center gap-2 text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">
+                <TrendingUp className="w-5 h-5 text-[#1565C0]" aria-hidden />
+                What Changes the Price
+              </h2>
+              <ul className="space-y-3">
+                {sheet.priceDrivers.map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 rounded-full bg-[#1565C0] shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-xs text-slate-500">{NO_UPPER_PRICE_NOTE}</p>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {/* What we need + payment terms */}
       <section className="py-6 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">

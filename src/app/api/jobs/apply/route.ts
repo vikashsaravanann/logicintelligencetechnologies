@@ -75,12 +75,12 @@ async function uploadResumeToStorage(
         upsert: false,
       });
     if (error) {
-      console.warn("[jobs] resume storage upload skipped:", error.message);
+      console.error("[jobs] resume storage upload failed:", error.message);
       return null;
     }
     return objectPath;
   } catch (err) {
-    console.warn("[jobs] resume storage upload exception:", err);
+    console.error("[jobs] resume storage upload exception:", err);
     return null;
   }
 }
@@ -180,6 +180,14 @@ export async function POST(req: Request) {
         const buffer = Buffer.from(await file.arrayBuffer());
         attachments = [preparePdfAttachment(resumeFilename, buffer)];
         resumePath = await uploadResumeToStorage(resumeFilename, buffer);
+        if (!resumePath && isAdminClientConfigured()) {
+          // Never accept an application whose resume we could not store: the
+          // admin review screen depends on it.
+          return NextResponse.json(
+            { ok: false, success: false, error: "We could not save your resume. Please try again in a minute." },
+            { status: 503 }
+          );
+        }
       }
 
       name = sanitizePersonName(rawName);

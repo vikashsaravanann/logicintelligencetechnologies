@@ -26,9 +26,9 @@ export type PortfolioProject = {
  */
 export const portfolioProjects: PortfolioProject[] = [
   {
-    slug: "omniflow-ai",
-    title: "OmniFlow AI — one assistant for every chat app",
-    headline: "Your customers message on five apps. One AI answers all of them.",
+    slug: "ai-customer-chat",
+    title: "AI Customer Chat",
+    headline: "One AI assistant that answers customers on WhatsApp, Instagram, Messenger, Telegram and Discord, and passes tricky chats to your team.",
     description:
       "An AI assistant that replies on WhatsApp, Instagram, Messenger, Telegram and Discord from one inbox, and hands the chat to a person whenever needed.",
     category: "AI Chatbots",
@@ -55,9 +55,9 @@ export const portfolioProjects: PortfolioProject[] = [
       "Every message, from every app, is answered in one place — day and night — and nothing gets lost when a person steps in.",
   },
   {
-    slug: "kinetix-commerce",
-    title: "Kinetix Commerce — your own online store",
-    headline: "Sell from your own store instead of paying marketplace fees.",
+    slug: "online-store",
+    title: "Online Store",
+    headline: "A fast online shop with subscriptions and UPI checkout, so you sell from your own store instead of paying marketplace fees.",
     description:
       "A brand-owned online store with one-time and subscription orders, UPI and card payments, and stock that never oversells during a sale.",
     category: "E-Commerce",
@@ -83,9 +83,9 @@ export const portfolioProjects: PortfolioProject[] = [
     results: "The brand keeps its margin, owns its customer list, and can run launches without the store falling over.",
   },
   {
-    slug: "carepulse-health",
-    title: "CarePulse — clinic booking without the double-bookings",
-    headline: "Patients book online. Reminders go out on their own.",
+    slug: "clinic-booking-system",
+    title: "Clinic Booking System",
+    headline: "Patients book online, urgent cases go first, and doctors see the day at a glance.",
     description:
       "Online appointment booking for clinics, with WhatsApp and SMS reminders and a separate screen for each doctor and the front desk.",
     category: "Health Care",
@@ -111,9 +111,9 @@ export const portfolioProjects: PortfolioProject[] = [
     results: "The front desk stops juggling calls, the same slot can't be booked twice, and patients turn up more reliably.",
   },
   {
-    slug: "ledgergrid-os",
-    title: "LedgerGrid — quotes to invoices in one place",
-    headline: "From quotation to paid invoice, without spreadsheets.",
+    slug: "gst-billing-software",
+    title: "GST Billing Software",
+    headline: "Invoices, payments and GST-ready accounts for businesses that run more than one branch or client.",
     description:
       "A workspace that turns approved quotations into GST invoices, collects client approvals online, and keeps a record of every change.",
     category: "SaaS",
@@ -139,9 +139,9 @@ export const portfolioProjects: PortfolioProject[] = [
     results: "One source of truth for quotes, approvals and revenue — no more reconciling spreadsheets at month end.",
   },
   {
-    slug: "voxdesk-ai",
-    title: "VoxDesk AI — a voice assistant that answers your calls",
-    headline: "Every call answered, even after hours.",
+    slug: "ai-phone-receptionist",
+    title: "AI Phone Receptionist",
+    headline: "An AI voice that answers your business phone, understands what the caller needs and books the meeting.",
     description:
       "An AI voice assistant that answers calls, asks the right questions, books a meeting in your calendar and sends the notes to your CRM.",
     category: "AI Voice",
@@ -167,9 +167,9 @@ export const portfolioProjects: PortfolioProject[] = [
     results: "No more missed calls: every enquiry is answered, qualified and waiting in the pipeline the next morning.",
   },
   {
-    slug: "aromakitchen-ops",
-    title: "AromaKitchen — online ordering for restaurants",
-    headline: "Orders go straight from the customer's phone to the kitchen screen.",
+    slug: "restaurant-ordering-system",
+    title: "Restaurant Ordering System",
+    headline: "Online orders from every outlet land in one kitchen screen, with UPI payments built in.",
     description:
       "Online ordering for restaurants with several outlets: customers order and pay online, and each kitchen sees its orders live on a screen.",
     category: "E-Commerce",

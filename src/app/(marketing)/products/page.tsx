@@ -116,15 +116,12 @@ export default function ProductsPage() {
           {flagshipProducts.map((prod) => {
             const isLogicVoice = prod.slug === "logic-voice";
             const isHealthcare = prod.slug === "lit-healthcare";
-            const isVoiceShield = prod.slug === "voice-shield";
 
 
             const internalPage = isLogicVoice
               ? "/products/logic-voice"
               : isHealthcare
               ? "/healthcare"
-              : isVoiceShield
-              ? "/products/logic-voice#voice-shield"
               : `/products/${prod.slug}`;
 
             const statusClass =
@@ -332,7 +329,7 @@ export default function ProductsPage() {
           title="Ready to Build or License a Platform?"
           subtitle="Connect directly with our engineering team for a technical walkthrough or custom platform scoping."
           primaryCta={{ label: "Book Consultation — ₹49", href: "/book-consultation" }}
-          secondaryCta={{ label: "Solutions", href: "/services" }}
+          secondaryCta={{ label: "Services", href: "/services" }}
         />
       </section>
     </div>

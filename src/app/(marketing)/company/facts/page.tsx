@@ -19,7 +19,7 @@ import JsonLd from "@/components/seo/json-ld";
 import { SITE, breadcrumb, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
-  title: "Company Facts | Logic Intelligence Technologies",
+  title: "Company at a Glance | Logic Intelligence Technologies",
   description:
     "Authoritative public fact sheet for Logic Intelligence Technologies — corporate identity, leadership, products, and contact details.",
 };
@@ -47,7 +47,7 @@ const FACT_PRODUCTS = [
     status: "Custom deployment",
     tagline: "Voice deepfake defence",
     summary: "Checks live calls for cloned or synthetic voices before money or data moves. Audio is processed in memory and not stored.",
-    href: "/products/logic-voice#voice-shield",
+    href: "/products/voice-shield",
   },
   {
     name: "Groundline",
@@ -77,7 +77,7 @@ export default function CompanyFactsPage() {
           breadcrumb([
             { name: "Home", path: "/" },
             { name: "Company", path: "/about" },
-            { name: "Company Facts", path: "/company/facts" },
+            { name: "Company at a Glance", path: "/company/facts" },
           ]),
           faqPage(`${SITE}/company/facts`, [
             {

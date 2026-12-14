@@ -57,5 +57,5 @@ export function getAllServiceSlugs(): string[] {
 export const SERVICE_CATEGORIES = [
   { id: 'web-engineering', label: 'Web & System Engineering' },
   { id: 'ai-automation', label: 'AI & Workflow Automation' },
-  { id: 'enterprise-solutions', label: 'Enterprise Platform Solutions' },
+  { id: 'enterprise-solutions', label: 'Enterprise Platforms' },
 ] as const;

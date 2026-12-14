@@ -19,7 +19,7 @@ const WORK_VISUAL_SPECS: Record<
     bars: number[];
   }
 > = {
-  "omniflow-ai": {
+  "ai-customer-chat": {
     node: "omnichannel://agent-router",
     stack: "WhatsApp · IG · Discord · TG",
     telemetry: "99.94% SLA · <380ms",
@@ -27,7 +27,7 @@ const WORK_VISUAL_SPECS: Record<
     accentColor: "text-sky-400",
     bars: [65, 82, 54, 94, 78, 98, 88],
   },
-  "kinetix-commerce": {
+  "online-store": {
     node: "commerce://checkout-mesh",
     stack: "Next.js · Edge Cache · Cashfree",
     telemetry: "Sub-90ms Cart Sync",
@@ -35,7 +35,7 @@ const WORK_VISUAL_SPECS: Record<
     accentColor: "text-emerald-400",
     bars: [58, 76, 84, 72, 95, 89, 96],
   },
-  "carepulse-health": {
+  "clinic-booking-system": {
     node: "health://abdm-scheduler",
     stack: "FHIR · RBAC · SMS Nudges",
     telemetry: "Zero Double-Bookings",
@@ -43,7 +43,7 @@ const WORK_VISUAL_SPECS: Record<
     accentColor: "text-teal-400",
     bars: [70, 68, 85, 90, 82, 91, 94],
   },
-  "ledgergrid-os": {
+  "gst-billing-software": {
     node: "saas://tenant-billing",
     stack: "PostgreSQL · Audit · Webhooks",
     telemetry: "Multi-Tenant Isolation",
@@ -51,7 +51,7 @@ const WORK_VISUAL_SPECS: Record<
     accentColor: "text-indigo-400",
     bars: [62, 79, 88, 75, 92, 85, 97],
   },
-  "voxdesk-ai": {
+  "ai-phone-receptionist": {
     node: "voice://sip-neural-core",
     stack: "WebRTC · Streaming STT · CRM",
     telemetry: "340ms Voice Turn",
@@ -59,7 +59,7 @@ const WORK_VISUAL_SPECS: Record<
     accentColor: "text-amber-400",
     bars: [74, 88, 69, 95, 84, 91, 93],
   },
-  "aromakitchen-ops": {
+  "restaurant-ordering-system": {
     node: "ops://kitchen-dispatch",
     stack: "Realtime DB · UPI · POS Sync",
     telemetry: "Multi-Outlet Dispatch",

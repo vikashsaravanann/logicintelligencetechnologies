@@ -366,52 +366,63 @@ export default function PricingPage() {
               className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-[var(--lit-border-light,#DFE7EF)] text-sm focus:outline-none focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15"
             />
           </div>
-          <div className="grid gap-5 grid-cols-1 md:grid-cols-2">
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((s) => {
               const price = withGst(s.startingPricePaise);
               return (
                 <article
                   key={s.slug}
-                  className="flex flex-col rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-xs hover:border-[#1565C0]/40 transition-colors"
+                  className="relative flex flex-col rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs hover:border-[#1565C0]/40 hover:-translate-y-1 transition-all duration-300"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-                        <Link href={`/services/${s.slug}`} className="hover:text-[#1565C0]">
-                          {s.name}
-                        </Link>
-                      </h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Starting price · {GST_PRICE_NOTE}</p>
+                  <div className="p-7 flex flex-col flex-1">
+                    <div className="text-[10px] font-mono font-semibold tracking-[0.2em] text-[#1565C0] uppercase mb-2 text-center">Service</div>
+                    <h3 className="text-lg sm:text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-4 text-center leading-snug">
+                      <Link href={`/services/${s.slug}`} className="hover:text-[#1565C0]">
+                        {s.name}
+                      </Link>
+                    </h3>
+                    <div className="flex flex-col items-center gap-1 pb-6 mb-6 border-b border-[var(--lit-border-light,#DFE7EF)] text-center">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-sm text-slate-500 font-medium">from</span>
+                        <span className="text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight">
+                          {formatPaise(s.startingPricePaise)}
+                        </span>
+                        {s.unit === 'month' ? <span className="text-slate-500 text-sm font-medium">/mo</span> : null}
+                      </div>
+                      <span className="text-xs font-medium text-slate-500">Starting price · {GST_PRICE_NOTE}</span>
                     </div>
-                    <p className="text-right shrink-0">
-                      <span className="block text-[10px] uppercase tracking-wider text-slate-500">from</span>
-                      <span className="text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-                        {formatPaise(s.startingPricePaise)}
-                        {s.unit === 'month' ? <span className="text-xs text-slate-500 font-medium">/mo</span> : null}
-                      </span>
-                    </p>
+                    <ul className="space-y-3 flex-1">
+                      {s.baselineScope.map((b) => (
+                        <li key={b} className="flex items-start gap-3">
+                          <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-slate-100 text-slate-600">
+                            <Check className="w-2.5 h-2.5" />
+                          </div>
+                          <span className="text-xs sm:text-sm text-slate-700 leading-snug">{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-8 pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
+                      <PurchaseActions
+                        layout="stack"
+                        payLabel={`Pay ${formatPaise(price.totalPaise)}`}
+                        consultTopic={s.name}
+                        item={{
+                          purpose: 'service_starter',
+                          slug: s.slug,
+                          title: `${s.name} — Starting Plan`,
+                          subtitle: s.baselineScope.join(' · '),
+                          ...price,
+                        }}
+                      />
+                      <Link
+                        href={`/services/${s.slug}#specs`}
+                        className="mt-4 flex items-center justify-center gap-1 text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0] transition-colors"
+                      >
+                        <span>View Specifications</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#1FA9A2]" />
+                      </Link>
+                    </div>
                   </div>
-                  <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 flex-1">
-                    {s.baselineScope.map((b) => (
-                      <li key={b} className="flex items-start gap-2 text-xs text-slate-700">
-                        <Check className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <PurchaseActions
-                    className="mt-5"
-                    layout="row"
-                    payLabel={`Pay ${formatPaise(price.totalPaise)}`}
-                    consultTopic={s.name}
-                    item={{
-                      purpose: 'service_starter',
-                      slug: s.slug,
-                      title: `${s.name} — Starting Plan`,
-                      subtitle: s.baselineScope.join(' · '),
-                      ...price,
-                    }}
-                  />
                 </article>
               );
             })}
