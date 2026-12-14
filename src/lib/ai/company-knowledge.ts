@@ -399,7 +399,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   return (
     `**Logic Intelligence Technologies** is an enterprise AI systems studio engineering healthcare, voice, and audio security platforms.\n` +
     `- Flagship products include **Health Care** (hospital OS), **Logic Voice** (telephony AI), and **VoiceShield** (anti-deepfake firewall).\n` +
-    `- We offer fixed-price engineering tiers starting from **₹8,999** backed by a complimentary pre-payment architecture demo.\n` +
+    `- Packages start from **₹11,999** with published starting prices for all 20 services. There are no free demos; book a paid **₹49 consultation** for a written quotation.\n` +
     `Explore platforms at [${COMPANY.websiteUrl}](${COMPANY.websiteUrl}) or connect on WhatsApp at **${COMPANY.phone}**.`
   );
 }

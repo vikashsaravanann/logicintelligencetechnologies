@@ -26,21 +26,21 @@ const packages = [
     source: "packages",
     title: "Digital Launch Pack",
     content:
-      "Digital Launch Pack Starting from ₹8,999. up to 5 pages. 1 month free support. Payment 50% advance 50% on delivery. Delivery about 5-7 working days. Best first website Launch pack for local shop.",
+      "Digital Launch Pack price: starting from ₹11,999. up to 5 pages. 1 month support included. Payment 50% advance 50% on delivery. Delivery about 5-7 working days. Best first website Launch pack for local shop.",
     is_price_constrained: true,
   },
   {
     source: "packages",
     title: "Business Pro Pack",
     content:
-      "Business Pro Pack Starting from ₹18,999. booking system online payments payment gateway. 3 months support. Bookings and payments.",
+      "Business Pro Pack cost: starting from ₹34,999. booking system online payments payment gateway. 3 months support. Bookings and payments.",
     is_price_constrained: true,
   },
   {
     source: "packages",
     title: "Enterprise Pack",
     content:
-      "Enterprise Pack Custom Quote starts from ₹50,000. 6 months support. milestone payments.",
+      "Enterprise Pack starts from ₹99,999, final price by scope. 6 months support. milestone payments.",
     is_price_constrained: true,
   },
 ];
@@ -55,16 +55,16 @@ const policies = [
   },
   {
     source: "policy",
-    title: "Free demo policy",
+    title: "No free demo policy",
     content:
-      "Logic Intelligence Technologies offers a free demo when scope fits before payment.",
+      "Logic Intelligence Technologies does not offer a free demo, free trial or free prototype before payment. Book a paid ₹49 consultation instead; the team sends a written quotation after the call.",
     is_price_constrained: false,
   },
   {
     source: "policy",
     title: "Support windows",
     content:
-      "Digital Launch Pack includes about 1 month free support. Business Pro Pack about 3 months. Enterprise about 6 months. After free support paid maintenance plans available.",
+      "Digital Launch Pack includes about 1 month of support. Business Pro Pack about 3 months. Enterprise about 6 months. After that, paid maintenance plans are available.",
     is_price_constrained: true,
   },
   {
@@ -101,12 +101,19 @@ const services = [
     source: "services",
     title: "E-Commerce Website Development",
     content:
-      "E-Commerce online store with Razorpay UPI Netbanking Cards payment gateway.",
+      "E-Commerce online store with Cashfree UPI Netbanking Cards payment gateway.",
     is_price_constrained: false,
   },
 ];
 
 const portfolio = [
+  {
+    source: "portfolio",
+    title: "AI Customer Chat — omnichannel AI chat project",
+    content:
+      "AI Customer Chat project: one AI assistant answering customers on WhatsApp, Instagram, Messenger and the website, with smart routing to a human agent.",
+    is_price_constrained: false,
+  },
   {
     source: "portfolio",
     title: "FreshBite — Restaurant Ordering Platform",

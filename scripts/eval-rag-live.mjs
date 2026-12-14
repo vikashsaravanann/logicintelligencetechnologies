@@ -4,9 +4,9 @@
  */
 const SITE = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "";
 const cases = [
-  { id: "launch-price", q: "How much is the Digital Launch Pack?", must: ["8,999", "8999"] },
-  { id: "pro-price", q: "What does the Business Pro Pack cost?", must: ["18,999", "18999"] },
-  { id: "enterprise", q: "Enterprise pack starting price?", must: ["50,000", "50000"] },
+  { id: "launch-price", q: "How much is the Digital Launch Pack?", must: ["11,999", "11999"] },
+  { id: "pro-price", q: "What does the Business Pro Pack cost?", must: ["34,999", "34999"] },
+  { id: "enterprise", q: "Enterprise pack starting price?", must: ["99,999", "99999"] },
   { id: "launch-support", q: "How long is free support on Digital Launch Pack?", must: ["1 month", "one month"] },
   { id: "pro-support", q: "Support window on Business Pro Pack?", must: ["3 month"] },
   { id: "payment", q: "Payment terms for Launch pack?", must: ["50%"] },

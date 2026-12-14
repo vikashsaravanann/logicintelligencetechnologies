@@ -129,8 +129,8 @@
     "query": "I need a small affordable website for my local shop what package fits",
     "must_include_any": [
       "Launch",
-      "8,999",
-      "8999",
+      "11,999",
+      "11999",
       "5 pages"
     ],
     "expected_sources": [
@@ -156,8 +156,8 @@
     "query": "This is my first time putting my business online, what do you recommend?",
     "must_include_any": [
       "Launch",
-      "8,999",
-      "8999",
+      "11,999",
+      "11999",
       "demo"
     ],
     "expected_sources": [
@@ -171,8 +171,8 @@
     "query": "We need bookings and online payments on the website",
     "must_include_any": [
       "Pro",
-      "18,999",
-      "18999",
+      "34,999",
+      "34999",
       "payment",
       "booking"
     ],
@@ -250,8 +250,8 @@
     "query": "We need custom CRM software not just a brochure site",
     "must_include_any": [
       "Enterprise",
-      "50,000",
-      "50000",
+      "99,999",
+      "99999",
       "custom"
     ],
     "expected_sources": [

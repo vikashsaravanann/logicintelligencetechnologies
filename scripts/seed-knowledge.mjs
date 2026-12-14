@@ -41,27 +41,27 @@ const rows = [
     source_id: "digital-launch-pack",
     title: "Digital Launch Pack",
     content:
-      "Digital Launch Pack Starting from ₹8,999. Everything needed to launch online: up to 5 pages, mobile-responsive, basic SEO, contact form, Google Maps, WhatsApp button, 1-month support. Payment 50% advance, 50% on delivery. Timeline about 5-7 working days.",
+      "Digital Launch Pack Starting from ₹11,999. Everything needed to launch online: up to 5 pages, mobile-responsive, basic SEO, contact form, Google Maps, WhatsApp button, 1-month support. Payment 50% advance, 50% on delivery. Timeline about 5-7 working days.",
     is_price_constrained: true,
-    metadata: { price: "Starting from ₹8,999" },
+    metadata: { price: "Starting from ₹11,999" },
   },
   {
     source: "packages",
     source_id: "business-pro-pack",
     title: "Business Pro Pack",
     content:
-      "Business Pro Pack Starting from ₹18,999. Booking system, admin panel, blog, payment gateway, advanced animations, 3-month support, up to 10 pages. Payment 50% advance, 50% on delivery.",
+      "Business Pro Pack Starting from ₹34,999. Booking system, admin panel, blog, payment gateway, advanced animations, 3-month support, up to 10 pages. Payment 50% advance, 50% on delivery.",
     is_price_constrained: true,
-    metadata: { price: "Starting from ₹18,999" },
+    metadata: { price: "Starting from ₹34,999" },
   },
   {
     source: "packages",
     source_id: "enterprise-pack",
     title: "Enterprise Pack",
     content:
-      "Enterprise Pack Custom Quote starts from ₹50,000. Dedicated project manager, unlimited pages/revisions within scope, 6-month support, advanced backend. Milestone-based payments.",
+      "Enterprise Pack starts from ₹99,999; final price depends on scope. Dedicated project manager, unlimited pages/revisions within scope, 6-month support, advanced backend. Milestone-based payments.",
     is_price_constrained: true,
-    metadata: { price: "Custom from ₹50,000" },
+    metadata: { price: "Starting from ₹99,999" },
   },
   {
     source: "policy",
@@ -74,10 +74,10 @@ const rows = [
   },
   {
     source: "policy",
-    source_id: "free-demo",
-    title: "Free demo policy",
+    source_id: "no-free-demo",
+    title: "No free demo policy",
     content:
-      "Free demo when scope fits — see direction before payment. Start at /free-demo or WhatsApp +91 75500 67712.",
+      "Logic Intelligence Technologies does not offer free demos, free trials or free prototypes. Book a paid ₹49 consultation at /book-consultation or WhatsApp +91 75500 67712; we send a written quotation after the call.",
     is_price_constrained: false,
     metadata: {},
   },
@@ -86,7 +86,7 @@ const rows = [
     source_id: "support-windows",
     title: "Support windows",
     content:
-      "Digital Launch Pack: about 1 month free support. Business Pro Pack: about 3 months. Enterprise: about 6 months.",
+      "Digital Launch Pack: about 1 month of support. Business Pro Pack: about 3 months. Enterprise: about 6 months.",
     is_price_constrained: true,
     metadata: {},
   },
@@ -131,7 +131,7 @@ const rows = [
     source_id: "ecommerce",
     title: "E-Commerce Website Development",
     content:
-      "E-commerce stores with secure payments including Razorpay UPI Netbanking Cards.",
+      "E-commerce stores with secure Cashfree payments: UPI, netbanking and cards.",
     is_price_constrained: false,
     metadata: {},
   },
