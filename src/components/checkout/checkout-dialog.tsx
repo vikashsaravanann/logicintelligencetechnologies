@@ -4,6 +4,7 @@ import { GST_REGISTERED, GST_STATUS_NOTE } from "@/config/tax";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { whatsappChatUrl } from "@/config/company";
 import { ArrowLeft, CheckCircle2, Loader2, Lock, ShieldCheck, Wrench } from "lucide-react";
 import {
   MAINTENANCE_TIERS,
@@ -416,6 +417,18 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
           {error ? (
             <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
               {error}
+              <span className="mt-1 block text-rose-700/90">
+                Your details are kept. Try again, or{" "}
+                <a
+                  href={whatsappChatUrl("Hi Logic Intelligence Technologies, my online payment could not be started on your website. Could you help me complete it?")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline"
+                >
+                  message us on WhatsApp
+                </a>
+                .
+              </span>
             </p>
           ) : null}
 

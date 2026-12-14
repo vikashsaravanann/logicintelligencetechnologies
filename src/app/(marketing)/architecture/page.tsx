@@ -16,8 +16,6 @@ import Link from "next/link";
 import { Metadata } from "next";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import ArchitectureTopologyVisualizer from "./components/ArchitectureTopologyVisualizer";
 import StackConfigurator from "./components/StackConfigurator";
@@ -149,12 +147,6 @@ const ARCHITECTURE_SPECIFICATIONS = [
 export default function ArchitecturePage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Architecture", path: "/architecture" },
-        ])}
-      />
 
       <main
         id="main-content"

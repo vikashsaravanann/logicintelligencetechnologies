@@ -10,6 +10,7 @@
     "build": "NODE_OPTIONS=\"--max-old-space-size=4096\" next build",
     "start": "next start",
     "lint": "eslint",
+    "check:brand": "node scripts/check-brand-words.mjs",
     "typecheck": "NODE_OPTIONS=\"--max-old-space-size=4096\" tsc --noEmit",
     "test": "node --import tsx --test src/lib/email/*.test.ts tests/**/*.test.ts",
     "test:unit": "npm run test",

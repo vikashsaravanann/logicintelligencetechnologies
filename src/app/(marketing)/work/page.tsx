@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import BackButton from "@/components/navigation/back-button";
 import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb, itemListNode } from "@/lib/seo/schema";
+import { itemListNode } from "@/lib/seo/schema";
 import { portfolioProjects } from "@/data/portfolioData";
 import { COMPANY } from "@/config/company";
 import MasonryGrid from "./masonry-grid";
@@ -32,10 +32,6 @@ export default function WorkPage() {
     >
       <JsonLd
         data={[
-          breadcrumb([
-            { name: "Home", path: "/" },
-            { name: "Work", path: "/work" },
-          ]),
           itemListNode(
             "Logic Intelligence Technologies Case Studies",
             portfolioProjects.map((p) => ({ name: p.title, path: `/work/${p.slug}` }))

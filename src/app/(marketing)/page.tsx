@@ -17,6 +17,7 @@ import LitFilm from '@/components/media/lit-film';
 import LitReelRail from '@/components/media/lit-reel-rail';
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: 'Logic Intelligence Technologies | Thoughtful Technology, Built to Work',
   description:
     'We design and build thoughtful digital products, AI systems, and healthcare technology that help people do their best work.',

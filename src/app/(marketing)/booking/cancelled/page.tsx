@@ -12,6 +12,7 @@ import {
 import BackButton from "@/components/navigation/back-button";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Booking Cancelled | Logic Intelligence Technologies",
   description:
     "Your scheduled technical consultation session has been cancelled or released. Reschedule anytime or contact our engineering team.",

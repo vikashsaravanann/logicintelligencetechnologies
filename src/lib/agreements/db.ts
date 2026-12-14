@@ -102,7 +102,11 @@ export async function getDigitalAgreementByToken(
     .eq("secure_token", token)
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error) {
+    console.error("[agreements] token lookup failed", error.code, error.message);
+    return null;
+  }
+  if (!data) return null;
   return data as DigitalAgreementRecord;
 }
 

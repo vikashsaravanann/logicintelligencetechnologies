@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
@@ -18,12 +16,6 @@ export const metadata: Metadata = {
 export default function AcceptableUsePolicyPage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Acceptable Use Policy", path: "/acceptable-use" },
-        ])}
-      />
       <LegalPageHero
         eyebrow="Platform Safety & Compliance"
         title="Acceptable Use Policy"

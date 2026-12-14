@@ -117,18 +117,6 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
-      {
-        source: '/llms.txt',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400' },
-        ],
-      },
-      {
-        source: '/llms-full.txt',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400' },
-        ],
-      },
       // Never allow CDN or intermediate proxies to cache authenticated portals, tokenized documents, or API responses.
       {
         source: '/admin/:path*',
@@ -166,6 +154,18 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'private, no-store, no-cache, must-revalidate' },
         ],
       },
+      // Signed-in pages and private client links: never stored by any shared cache.
+      ...[
+        '/profile', '/profile/:path*', '/engagement/:path*', '/quotation/:path*', '/payment/:path*',
+        '/pay/:path*', '/handover/:path*', '/onboard', '/onboard/:path*', '/login', '/reset-password',
+        '/support/:ticketId', '/enterprise-checklist/:path*', '/booking/:path*',
+      ].map((source) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'private, no-store, no-cache, must-revalidate' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      })),
     ];
   },
 

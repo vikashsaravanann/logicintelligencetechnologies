@@ -1,3 +1,4 @@
+import { limitByIp } from "@/lib/security/rate-limit-response";
 import { NextResponse } from "next/server";
 import { verifyUnsubscribeToken } from "@/lib/email/unsubscribe";
 import { suppressEmail } from "@/lib/email/suppression";
@@ -14,6 +15,9 @@ async function unsubscribeFromToken(token: string | null) {
 }
 
 export async function POST(req: Request) {
+  const limited = await limitByIp(req, "unsubscribe", 20);
+  if (limited) return limited;
+
   const url = new URL(req.url);
   const contentType = req.headers.get("content-type") || "";
   let token = url.searchParams.get("token");

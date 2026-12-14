@@ -5,11 +5,25 @@ import { OPEN_ROLES } from "@/data/jobsRolesData";
 import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import { RoleApplyFormClient } from "./RoleApplyFormClient";
+import { pageMetadata } from "@/lib/seo/metadata";
+import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+// Filled-role badges refresh every 5 minutes; no per-request rendering.
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return OPEN_ROLES.map((role) => ({ roleId: role.id }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ roleId: string }> }): Promise<Metadata> {
+  const { roleId } = await params;
+  const role = OPEN_ROLES.find((r) => r.id === roleId);
+  if (!role) return { robots: { index: false, follow: false } };
+  return pageMetadata({
+    path: `/jobs/apply/${role.id}`,
+    title: `${role.title} | Careers at Logic Intelligence Technologies`,
+    description: role.summary.length > 160 ? `${role.summary.slice(0, 157).trimEnd()}…` : role.summary,
+  });
 }
 
 export default async function RoleApplyPage({

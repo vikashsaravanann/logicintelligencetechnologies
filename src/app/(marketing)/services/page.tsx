@@ -1,9 +1,11 @@
+import { QuickAnswer } from "@/components/seo/quick-answer";
+import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb, itemListNode } from "@/lib/seo/schema";
+import { itemListNode } from "@/lib/seo/schema";
 import { servicesData, getServiceVisual } from "@/data/servicesData";
 import {
   LucideIcon,
@@ -39,6 +41,7 @@ import LitReelRail from "@/components/media/lit-reel-rail";
 import { SERVICE_COUNT, formatPaise, getServicePlan } from "@/config/catalog";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/services" },
   title: "Enterprise Engineering & AI | Logic Intelligence Technologies",
   description:
     "Comprehensive software engineering services: Full-Stack Web Development, Autonomous AI, Cloud Systems, Custom ERP, and Real-Time Systems.",
@@ -108,10 +111,6 @@ export default function ServicesPage() {
     <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
       <JsonLd
         data={[
-          breadcrumb([
-            { name: "Home", path: "/" },
-            { name: "Services", path: "/services" },
-          ]),
           itemListNode(
             "Logic Intelligence Technologies Engineering Services",
             servicesData.map((s) => ({ name: s.title, path: `/services/${s.slug}` }))
@@ -159,6 +158,8 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
+      <QuickAnswer question={QUICK_ANSWERS[0].q} answer={QUICK_ANSWERS[0].a} className="py-10" />
+
 
       {/* Reassurance Metrics Strip */}
       <section className="py-8 px-6 lg:px-8 max-w-7xl mx-auto">

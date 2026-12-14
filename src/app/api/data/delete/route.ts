@@ -1,3 +1,4 @@
+import { limitByIp } from "@/lib/security/rate-limit-response";
 import { NextResponse } from "next/server";
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
@@ -8,6 +9,9 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const limited = await limitByIp(req, "data-delete", 5);
+  if (limited) return limited;
+
   try {
     const cookieStore = await cookies();
     const supabase = createRouteHandlerClient(

@@ -1,3 +1,4 @@
+import { createBreaker } from "@/lib/resilience/circuit-breaker";
 import { redis } from './redis';
 import crypto from 'crypto';
 import {
@@ -229,6 +230,9 @@ async function callProvider(
 /**
  * One configured provider/model per completion; no paid provider races.
  */
+/** Opens after repeated AI provider failures so the chat falls back instantly. */
+const aiBreaker = createBreaker("ai-provider", { threshold: 5, windowSec: 60, openSec: 30 });
+
 export async function completeWithProviders(
   messages: ChatMessage[],
   options?: {
@@ -239,7 +243,7 @@ export async function completeWithProviders(
   }
 ): Promise<ProviderResult> {
   const providers = buildProviders().slice(0, 1);
-  if (!providers.length) {
+  if (!providers.length || (await aiBreaker.isOpen())) {
     return { provider: "none", model: "none", content: "" };
   }
 
@@ -272,7 +276,11 @@ export async function completeWithProviders(
       }
     });
 
-    if (result) return result;
+    if (result) {
+      await aiBreaker.recordSuccess();
+      return result;
+    }
+    await aiBreaker.recordFailure();
     return { provider: "none", model: "none", content: "" };
   } finally {
     clearTimeout(timeout);
@@ -291,7 +299,7 @@ export async function* streamWithProviders(
   options?: { temperature?: number; max_tokens?: number }
 ): AsyncGenerator<{ chunk: string; provider: string; model: string }, ProviderResult, void> {
   const providers = buildProviders().slice(0, 1);
-  if (!providers.length) {
+  if (!providers.length || (await aiBreaker.isOpen())) {
     yield { chunk: "", provider: "none", model: "none" };
     return { provider: "none", model: "none", content: "" };
   }
@@ -356,6 +364,7 @@ export async function* streamWithProviders(
         }
 
         if (full.trim()) {
+          await aiBreaker.recordSuccess();
           return { provider: provider.id, model, content: full };
         }
       } catch (err) {
@@ -366,5 +375,6 @@ export async function* streamWithProviders(
   }
 
   console.warn("[streamWithProviders] all failed", lastError);
+  await aiBreaker.recordFailure();
   return { provider: "none", model: "none", content: "" };
 }

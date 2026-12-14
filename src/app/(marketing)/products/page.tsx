@@ -1,7 +1,7 @@
+import { QuickAnswer } from "@/components/seo/quick-answer";
+import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 import { Metadata } from "next";
 import BackToHome from "@/components/ui/back-to-home";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import Link from "next/link";
 import { productsData } from "@/data/productsData";
 import {
@@ -40,12 +40,6 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Products", path: "/products" },
-        ])}
-      />
       <BackToHome href="/" label="Back to Home" />
 
       {/* Hero Section (CSC Circle Centered-Dash Style) */}
@@ -75,6 +69,8 @@ export default function ProductsPage() {
           </div>
         </div>
       </section>
+      <QuickAnswer question={QUICK_ANSWERS[4].q} answer={QUICK_ANSWERS[4].a} className="py-10" />
+
 
       {/* Reassurance Metrics Strip */}
       <section className="py-8 px-6 lg:px-8 max-w-7xl mx-auto">

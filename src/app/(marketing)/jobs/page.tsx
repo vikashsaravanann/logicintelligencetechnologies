@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { COMPANY } from "@/config/company";
-import { breadcrumb, SITE, ORG_ID } from "@/lib/seo/schema";
-import { OPEN_ROLES } from "@/data/jobsRolesData";
+import { jobPostings, SITE } from "@/lib/seo/schema";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import JobsClient from "./jobs-client";
 
-export const dynamic = "force-dynamic";
+// Filled-role badges refresh every 5 minutes; no per-request rendering.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Leadership, Engineering & Team Careers | Logic Intelligence Technologies",
@@ -39,32 +38,7 @@ export default async function JobsPage() {
   const filledRoles = await getFilledRolesMap();
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [
-      breadcrumb([
-        { name: "Home", path: "/" },
-        { name: "Leadership & Careers", path: "/jobs" },
-      ]),
-      ...OPEN_ROLES.slice(0, 12).map((role) => ({
-        "@type": "JobPosting",
-        title: role.title,
-        description: role.summary,
-        employmentType: role.location.includes("Remote") ? "CONTRACTOR" : "FULL_TIME",
-        hiringOrganization: {
-          "@id": ORG_ID,
-          name: COMPANY.legalName,
-          sameAs: SITE,
-        },
-        jobLocation: {
-          "@type": "Place",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Coimbatore",
-            addressRegion: "Tamil Nadu",
-            addressCountry: "IN",
-          },
-        },
-      })),
-    ],
+    "@graph": jobPostings(new Set(Object.keys(filledRoles))),
   };
 
   return (

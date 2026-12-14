@@ -19,12 +19,11 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { BackButton } from "@/components/navigation/back-button";
-import { JsonLd } from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY } from "@/config/company";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/investors" },
   title: "Investor Operating Briefing | Logic Intelligence Technologies",
   description:
     "Operating briefing for Logic Intelligence Technologies — a bootstrapped, production-first engineering studio in Coimbatore.",
@@ -125,15 +124,9 @@ const DEFENSIVE_MOATS = [
 ];
 
 export default function InvestorsPage() {
-  const breadcrumbs = breadcrumb([
-    { name: "Home", path: "/" },
-    { name: "About Us", path: "/about" },
-    { name: "Investor Operating Briefing", path: "/investors" },
-  ]);
 
   return (
     <PageShell>
-      <JsonLd data={breadcrumbs} />
 
       <main className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-24 sm:pt-28 pb-20 sm:pb-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

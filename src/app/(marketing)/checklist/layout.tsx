@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/json-ld";
-import { SITE, breadcrumb, HOWTO_STEPS, ORG_ID } from "@/lib/seo/schema";
+import { SITE, HOWTO_STEPS, ORG_ID } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/checklist" },
   title: "Website Scoping Checklist",
   description: "The 50-point enterprise deployment checklist used before and during builds.",
 };
@@ -12,10 +13,6 @@ export default function ChecklistLayout({ children }: { children: React.ReactNod
     <>
       <JsonLd
         data={[
-          breadcrumb([
-            { name: "Home", path: "/" },
-            { name: "Checklist", path: "/checklist" },
-          ]),
           {
             "@type": "HowTo",
             name: "Scope a production website with Logic Intelligence Technologies",

@@ -3,27 +3,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
   description:
-    "Terms for custom software, AI agents and chatbots from Logic Intelligence Technologies: starting prices, ₹49 consultations, Cashfree payments, electronic contracts under the IT Act 2000, and IP that passes to you at final handover.",
+    "Terms for LIT projects: starting prices, ₹49 consultations, Cashfree payments, e-contracts under the IT Act 2000, and IP that passes to you at handover.",
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsOfServicePage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Terms of Service", path: "/terms" },
-        ])}
-      />
       <LegalPageHero
         eyebrow="Legal & Commercial Governance"
         title="Terms of Service"

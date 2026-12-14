@@ -54,11 +54,11 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: 'Enterprise AI Products & Smart Hospital Systems | Logic Intelligence',
+    default: 'Logic Intelligence Technologies | AI & Software Engineering, Coimbatore',
     template: '%s',
   },
   description:
-    'Logic Intelligence Technologies builds enterprise AI products, smart hospital systems, and autonomous voice engines. Explore products & book a consultation.',
+    'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, VoiceShield and Health Care.',
   keywords: [
     'Logic Intelligence Technologies',
     'AI technology company',
@@ -69,7 +69,6 @@ export const metadata: Metadata = {
     'healthcare platform',
     'hospital management system',
     'clinic management',
-    'smart hospital',
     'Logic Voice',
     'AI voice assistant',
     'personal AI assistant',
@@ -82,16 +81,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.logicintelligencetechnologies.in'
   ),
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     siteName: COMPANY.legalName,
-    title: 'Enterprise AI Products & Smart Hospital Systems | Logic Intelligence',
+    title: 'Logic Intelligence Technologies | AI & Software Engineering, Coimbatore',
     description:
-      'Logic Intelligence Technologies builds enterprise AI products, smart hospital systems, and autonomous voice engines. Explore products & book a consultation.',
+      'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, VoiceShield and Health Care.',
     images: [
       {
         url: 'https://www.logicintelligencetechnologies.in/assets/og-banner.jpg',
@@ -113,9 +109,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Enterprise AI Products & Smart Hospital Systems | Logic Intelligence',
+    title: 'Logic Intelligence Technologies | AI & Software Engineering, Coimbatore',
     description:
-      'Logic Intelligence Technologies builds enterprise AI products, smart hospital systems, and autonomous voice engines. Explore products & book a consultation.',
+      'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, VoiceShield and Health Care.',
     images: ['https://www.logicintelligencetechnologies.in/assets/og-banner.jpg'],
   },
   icons: {

@@ -14,6 +14,7 @@ import {
 import BackButton from "@/components/navigation/back-button";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Consultation Confirmed | Logic Intelligence Technologies",
   description:
     "Your technical consultation session has been successfully scheduled with our engineering architects.",

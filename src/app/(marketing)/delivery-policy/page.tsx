@@ -3,15 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
   title: "Service Delivery Policy | Logic Intelligence Technologies",
   description:
-    "How Logic Intelligence Technologies delivers projects: the nine steps from requirements to handover, response times, revisions, acceptance, warranty and when your code becomes yours.",
+    "How LIT delivers projects: nine steps from requirements to handover, response times, revisions, acceptance, warranty and code ownership.",
   alternates: { canonical: "/delivery-policy" },
 };
 
@@ -30,12 +28,6 @@ const STEPS: { title: string; body: string }[] = [
 export default function DeliveryPolicyPage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Service Delivery Policy", path: "/delivery-policy" },
-        ])}
-      />
       <LegalPageHero
         eyebrow="How we deliver"
         title="Service Delivery Policy"

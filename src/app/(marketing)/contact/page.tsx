@@ -16,8 +16,6 @@ import {
   Send,
 } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, whatsappChatUrl } from "@/config/company";
 import { GENERAL_CONTACT_TOPICS } from "@/config/contact";
 import { PROJECT_ENQUIRY_FEE_PAISE, formatPaise } from "@/config/catalog";
@@ -277,12 +275,6 @@ export default function ContactPage() {
       tabIndex={-1}
       className="min-h-screen bg-white text-[#121826] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Contact Us", path: "/contact" },
-        ])}
-      />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <BackButton fallbackHref="/" label="Back to Home" inline />

@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { usePathname } from "next/navigation";
-import { generateBreadcrumbJsonLd } from "@/lib/seo/breadcrumb-routes";
+import { generateBreadcrumbJsonLd, isBreadcrumbEligible } from "@/lib/seo/breadcrumb-routes";
 
 /**
  * AutoBreadcrumbsJsonLd
@@ -18,8 +18,12 @@ export function AutoBreadcrumbsJsonLd() {
   const pathname = usePathname();
 
   const jsonLd = useMemo(() => {
-    return generateBreadcrumbJsonLd(pathname || "/");
+    const path = pathname || "/";
+    return isBreadcrumbEligible(path) ? generateBreadcrumbJsonLd(path) : null;
   }, [pathname]);
+
+  // One hidden trail per public page; nothing is rendered visibly.
+  if (!jsonLd) return null;
 
   return (
     <script

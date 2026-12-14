@@ -1,3 +1,7 @@
+import { QuickAnswer } from "@/components/seo/quick-answer";
+import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
+import JsonLd from "@/components/seo/json-ld";
+import { cscNode, founderNode, organizationNode } from "@/lib/seo/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -12,13 +16,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
   title: "CSC Circle — Official Technology Partner | Logic Intelligence Technologies",
   description:
-    "Logic Intelligence Technologies is the official technology partner of the Coimbatore Startup Community (CSC Circle). We designed, built and run its member, event, ticketing and payments platform.",
+    "LIT is the official technology partner of the Coimbatore Startup Community (CSC Circle) and built its member, event, ticketing and payments platform.",
   alternates: { canonical: "/partners/csc-circle" },
   openGraph: {
     title: "CSC Circle × Logic Intelligence Technologies",
@@ -106,14 +108,8 @@ const card = "rounded-3xl border border-[#DFE7EF] bg-white p-7 shadow-xs";
 export default function CscCirclePartnerPage() {
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Partners", path: "/partners" },
-          { name: "CSC Circle", path: "/partners/csc-circle" },
-        ])}
-      />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <JsonLd data={[cscNode(), organizationNode(), founderNode()]} />
         <BackButton fallbackHref="/partners" label="Back to Partners" inline />
 
         {/* Hero */}
@@ -134,6 +130,8 @@ export default function CscCirclePartnerPage() {
         </header>
 
         {/* At a glance */}
+        <QuickAnswer question={QUICK_ANSWERS[5].q} answer={QUICK_ANSWERS[5].a} className="px-0 sm:px-0" />
+
         <section aria-label="Partnership at a glance" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {AT_A_GLANCE.map((f) => (
             <div key={f.label} className="rounded-2xl border border-[#DFE7EF] bg-[#F7F9FC] p-5 text-center">

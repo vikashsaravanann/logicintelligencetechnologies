@@ -47,6 +47,8 @@ jobs:
 
       - name: Lint gate
         run: npm run lint
+      - name: Brand wording check
+        run: npm run check:brand
 
       - name: Unit & security regression gate
         run: npm run test:unit
@@ -117,4 +119,10 @@ jobs:
             exit 1
           fi
           npm run smoke:test
+
+      - name: Notify IndexNow of updated pages
+        continue-on-error: true
+        env:
+          SMOKE_TEST_BASE_URL: ${{ env.CANONICAL_PRODUCTION_URL }}
+        run: node scripts/indexnow-ping.mjs
 

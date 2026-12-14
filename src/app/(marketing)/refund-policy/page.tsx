@@ -3,27 +3,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy | Logic Intelligence Technologies",
   description:
-    "Refund and cancellation terms for the ₹49 consultation, starting plans, milestone payments and maintenance plans paid online through Cashfree at Logic Intelligence Technologies.",
+    "Refund and cancellation terms for the ₹49 consultation, starting plans, milestone payments and maintenance plans paid through Cashfree.",
   alternates: { canonical: "/refund-policy" },
 };
 
 export default function RefundPolicyPage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Refund & Cancellation Policy", path: "/refund-policy" },
-        ])}
-      />
       <LegalPageHero
         eyebrow="Commercial & Billing Governance"
         title="Refund & Cancellation Policy"

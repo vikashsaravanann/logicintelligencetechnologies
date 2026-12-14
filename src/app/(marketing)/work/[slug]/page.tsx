@@ -1,7 +1,7 @@
+import JsonLd from "@/components/seo/json-ld";
+import { ORG_ID, SITE } from "@/lib/seo/schema";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { getProjectBySlug, portfolioProjects } from "@/data/portfolioData";
 import { testimonials } from "@/data/testimonialsData";
 import CaseStudyContent from "./case-study-content";
@@ -49,11 +49,17 @@ export default async function WorkDetailPage({ params }: { params: Promise<{ slu
   return (
     <>
       <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Work", path: "/work" },
-          { name: project.title, path: `/work/${slug}` },
-        ])}
+        data={{
+          "@type": "CreativeWork",
+          "@id": `${SITE}/work/${project.slug}#casestudy`,
+          name: `${project.title} — case study`,
+          headline: project.title,
+          url: `${SITE}/work/${project.slug}`,
+          image: project.image.startsWith("http") ? project.image : `${SITE}${project.image}`,
+          creator: { "@id": ORG_ID },
+          publisher: { "@id": ORG_ID },
+          genre: "Case study",
+        }}
       />
       <CaseStudyContent project={project} linkedTestimonial={linkedTestimonial} />
     </>

@@ -3,8 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
@@ -39,12 +37,6 @@ const COOKIE_INVENTORY = [
 export default function CookiePolicyPage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Cookie Policy", path: "/cookie-policy" },
-        ])}
-      />
       <LegalPageHero
         eyebrow="Legal & Telemetry Governance"
         title="Cookie Policy"

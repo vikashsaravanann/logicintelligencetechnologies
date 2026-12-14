@@ -1,3 +1,4 @@
+import { limitByIp } from "@/lib/security/rate-limit-response";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { getVerifiedClientUser } from "@/lib/auth/client-auth";
@@ -35,6 +36,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await limitByIp(req, "client-change-requests", 20);
+  if (limited) return limited;
+
   try {
     const client = await getVerifiedClientUser();
     if (!client) {

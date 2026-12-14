@@ -3,8 +3,6 @@ import { Terminal, Shield, Zap, Lock } from "lucide-react";
 import { Metadata } from "next";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import ApiDocsInteractive from "./components/ApiDocsInteractive";
 
@@ -33,13 +31,6 @@ export const metadata: Metadata = {
 export default function ApiDocsPage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Products", path: "/products" },
-          { name: "API Documentation", path: "/docs/api" },
-        ])}
-      />
 
       <main
         id="main-content"

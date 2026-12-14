@@ -1,3 +1,5 @@
+import { QuickAnswer } from "@/components/seo/quick-answer";
+import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -20,7 +22,7 @@ import {
 import { BackButton } from "@/components/navigation/back-button";
 import { COMPANY } from "@/config/company";
 import { FOUNDER } from "@/config/founder";
-import { SITE, breadcrumb, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
+import { SITE, cscNode, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
   title: `${FOUNDER.name} — ${FOUNDER.title} | ${FOUNDER.company}`,
@@ -148,6 +150,7 @@ export default function FounderPage() {
     "@graph": [
       organizationNode(),
       founderNode(),
+      cscNode(),
       {
         "@type": "WebPage",
         "@id": `${SITE}/about/founder#webpage`,
@@ -159,11 +162,6 @@ export default function FounderPage() {
           "@type": "ImageObject",
           url: `${SITE}/images/founder/founder-hero-portrait.jpg`,
         },
-        breadcrumb: breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Company", path: "/about" },
-          { name: "Founder", path: "/about/founder" },
-        ]),
       },
       faqPage(`${SITE}/about/founder`, [
         {
@@ -290,6 +288,10 @@ export default function FounderPage() {
           </div>
         </div>
       </section>
+
+      <div className="bg-white py-12 border-b border-[#DFE7EF]">
+        <QuickAnswer question={QUICK_ANSWERS[1].q} answer={QUICK_ANSWERS[1].a} />
+      </div>
 
       {/* At a Glance */}
       <section className="py-20 md:py-24 border-b border-[#DFE7EF] bg-[#F7F9FC]">

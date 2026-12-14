@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb, faqPage, ORG_ID, SITE } from "@/lib/seo/schema";
+import { serviceNode } from "@/lib/seo/schema";
 import { notFound } from "next/navigation";
 import { servicesData } from "@/data/servicesData";
 import { CheckCircle2, Cpu, Layers, ShieldCheck } from "lucide-react";
@@ -25,6 +25,13 @@ const SLUG_ALIASES: Record<string, string> = {
 
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export const revalidate = 3600;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return servicesData.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -106,21 +113,8 @@ export default async function ServiceDetailPage({ params }: Props) {
         ];
 
   const serviceJsonLd = [
-    breadcrumb([
-      { name: "Home", path: "/" },
-      { name: "Services", path: "/services" },
-      { name: service.title, path: `/services/${slug}` },
-    ]),
-    {
-      "@type": "Service",
-      name: service.title,
-      serviceType: service.title,
-      description: service.description,
-      url: `${SITE}/services/${canonicalSlug}`,
-      provider: { "@id": ORG_ID },
-      areaServed: ["Coimbatore", "Tamil Nadu", "India", "Global"],
-    },
-    faqPage(`${SITE}/services/${canonicalSlug}`, serviceFaqs),
+    serviceNode(canonicalSlug, service.title, service.description),
+    // FAQ data comes from <FAQAccordion>, which renders the same questions visibly.
   ];
 
   const card = "rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm";

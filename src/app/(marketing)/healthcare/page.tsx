@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { COMPANY } from '@/config/company';
-import { SITE, healthcarePlatformNode, breadcrumb } from '@/lib/seo/schema';
+import { SITE, healthcarePlatformNode } from '@/lib/seo/schema';
 import BackButton from '@/components/navigation/back-button';
 import HealthcareHero from './sections/hero';
 import HealthcareOverview from './sections/overview';
@@ -39,10 +39,6 @@ export default function HealthcarePage() {
     '@context': 'https://schema.org',
     '@graph': [
       healthcarePlatformNode(),
-      breadcrumb([
-        { name: 'Home', path: '/' },
-        { name: 'Health Care', path: '/healthcare' },
-      ]),
     ],
   };
 

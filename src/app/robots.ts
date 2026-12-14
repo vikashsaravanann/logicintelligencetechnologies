@@ -3,53 +3,35 @@ import { COMPANY } from '@/config/company';
 
 export const dynamic = 'force-static';
 
+/** Private areas: portals, client links, auth and APIs. Never crawled by anyone. */
 const PRIVATE_DISALLOW = [
-  '/admin',
-  '/admin/',
-  '/staff',
-  '/staff/',
-  '/client',
-  '/client/',
-  '/api',
-  '/api/',
-  '/proposal',
-  '/proposal/',
-  '/quotation',
-  '/quotation/',
-  '/payment',
-  '/payment/',
-  '/enterprise-checklist',
-  '/enterprise-checklist/',
-  '/engagement',
-  '/engagement/',
-  '/handover',
-  '/handover/',
-  '/dashboard',
-  '/dashboard/',
-  '/profile',
-  '/profile/',
+  '/admin', '/staff', '/client', '/profile', '/dashboard', '/api/',
+  '/engagement', '/quotation', '/payment', '/pay/', '/proposal', '/agreement',
+  '/handover', '/onboard', '/onboarding', '/enterprise-checklist', '/login',
+  '/reset-password', '/auth', '/booking/', '/support/',
+];
+
+/** Search and AI-answer crawlers that may read every public page and the AI knowledge files. */
+const DISCOVERY_BOTS = [
+  'Googlebot', 'Bingbot', 'Applebot', 'DuckDuckBot', 'YandexBot', 'Yeti',
+  'OAI-SearchBot', 'ChatGPT-User', 'GPTBot',
+  'Claude-SearchBot', 'Claude-User', 'ClaudeBot',
+  'PerplexityBot', 'Perplexity-User',
+  'Google-Extended', 'Applebot-Extended', 'Meta-ExternalAgent', 'DeepSeekBot',
 ];
 
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = COMPANY.websiteUrl.replace(/\/$/, '');
-
   return {
     rules: [
+      { userAgent: '*', allow: '/', disallow: PRIVATE_DISALLOW },
       {
-        userAgent: '*',
-        allow: '/',
+        userAgent: DISCOVERY_BOTS,
+        allow: ['/', '/llms.txt', '/llms-full.txt', '/llms/'],
         disallow: PRIVATE_DISALLOW,
-      },
-      {
-        userAgent: ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended'],
-        allow: ['/', '/llms.txt', '/llms-full.txt'],
-        disallow: PRIVATE_DISALLOW,
-      },
-      {
-        userAgent: 'Yeti',
-        allow: '/',
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

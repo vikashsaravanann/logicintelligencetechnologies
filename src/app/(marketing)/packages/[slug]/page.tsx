@@ -4,8 +4,6 @@ import { servicesData } from "@/data/servicesData";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import SpecSheetView from "@/components/specs/spec-sheet-view";
 import { getPackagePlan } from "@/config/catalog";
@@ -52,13 +50,6 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
       tabIndex={-1}
       className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Packages", path: "/packages" },
-          { name: pkg.title, path: `/packages/${slug}` },
-        ])}
-      />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="mb-6">
           <BackButton fallbackHref="/packages" label="Back to Packages" inline />

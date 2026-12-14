@@ -1,3 +1,5 @@
+import { QuickAnswer } from "@/components/seo/quick-answer";
+import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,9 +18,10 @@ import {
 } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 import JsonLd from "@/components/seo/json-ld";
-import { SITE, breadcrumb, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
+import { SITE, cscNode, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/company/facts" },
   title: "Company at a Glance | Logic Intelligence Technologies",
   description:
     "Authoritative public fact sheet for Logic Intelligence Technologies — corporate identity, leadership, products, and contact details.",
@@ -74,11 +77,8 @@ export default function CompanyFactsPage() {
         data={[
           organizationNode(),
           founderNode(),
-          breadcrumb([
-            { name: "Home", path: "/" },
-            { name: "Company", path: "/about" },
-            { name: "Company at a Glance", path: "/company/facts" },
-          ]),
+          cscNode(),
+          
           faqPage(`${SITE}/company/facts`, [
             {
               q: "What is Logic Intelligence Technologies?",
@@ -113,6 +113,8 @@ export default function CompanyFactsPage() {
         </div>
 
         {/* Corporate Identity */}
+        <QuickAnswer question={QUICK_ANSWERS[0].q} answer={QUICK_ANSWERS[0].a} className="px-0 sm:px-0" />
+
         <section className="space-y-6">
           <h2 className="text-xl font-display font-bold text-[var(--lit-ink)] flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg bg-[#E7F3FF] border border-[#BFDBFE] flex items-center justify-center text-[var(--lit-blue)]">

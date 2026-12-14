@@ -5,9 +5,7 @@ import BackToHome from "@/components/ui/back-to-home";
 import { COMPANY } from "@/config/company";
 import { FOUNDER } from "@/config/founder";
 import styles from "./about-page.module.css";
-import JsonLd from "@/components/seo/json-ld";
 import LitFilm from "@/components/media/lit-film";
-import { breadcrumb } from "@/lib/seo/schema";
 import {
   ExternalLink,
   Mail,
@@ -28,6 +26,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About Us | Logic Intelligence Technologies",
   description:
     "Logic Intelligence Technologies in Coimbatore builds AI agents, custom SaaS, web platforms, and Health Care software.",
@@ -96,12 +95,6 @@ const focusAreas = [
 export default function AboutPage() {
   return (
     <div className={`aboutPage ${styles.aboutPage} min-h-screen bg-white text-[var(--lit-ink)] selection:bg-[#E7F3FF] selection:text-[#1565C0]`}>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "About Us", path: "/about" },
-        ])}
-      />
       {/* Hero Section */}
       <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-20 px-6 lg:px-8 overflow-hidden bg-white border-b border-[#DFE7EF]">
         <div className="max-w-7xl mx-auto">

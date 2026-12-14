@@ -19,8 +19,6 @@ import {
 } from "lucide-react";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import TicketLookupBar from "./components/TicketLookupBar";
 import InlineTicketForm from "./InlineTicketForm";
@@ -131,14 +129,9 @@ const SUPPORT_FAQS = [
 ];
 
 export default function SupportHubPage() {
-  const breadcrumbItems = [
-    { name: "Home", path: "/" },
-    { name: "Support", path: "/support" },
-  ];
 
   return (
     <PageShell>
-      <JsonLd data={breadcrumb(breadcrumbItems)} />
 
       <main
         id="main-content"

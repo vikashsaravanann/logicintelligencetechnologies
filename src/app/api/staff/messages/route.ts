@@ -1,3 +1,4 @@
+import { limitByIp } from "@/lib/security/rate-limit-response";
 import { NextRequest, NextResponse } from "next/server";
 import { getStaffSession } from "@/lib/auth/session";
 import {
@@ -35,6 +36,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await limitByIp(req, "staff-messages", 60);
+  if (limited) return limited;
+
   try {
     const session = await getStaffSession();
     if (!session) {

@@ -20,8 +20,6 @@ import {
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import CTASection from "@/components/ui/cta-section";
 import CopyTicketIdButton from "./components/CopyTicketIdButton";
 
@@ -47,11 +45,6 @@ export default async function TicketDetailPage({ params }: Props) {
     notFound();
   }
 
-  const breadcrumbItems = [
-    { name: "Home", path: "/" },
-    { name: "Support", path: "/support" },
-    { name: `Ticket ${ticketId.slice(0, 8)}`, path: `/support/${ticketId}` },
-  ];
 
   const isResolved =
     ticket.status?.toLowerCase() === "resolved" ||
@@ -68,7 +61,6 @@ export default async function TicketDetailPage({ params }: Props) {
 
   return (
     <PageShell>
-      <JsonLd data={breadcrumb(breadcrumbItems)} />
 
       <main
         id="main-content"

@@ -6,11 +6,12 @@ import { blogPosts } from '@/data/blogData';
 import { servicesData } from '@/data/servicesData';
 import { industriesData } from '@/data/industriesData';
 import { productsData } from '@/data/productsData';
+import { OPEN_ROLES } from '@/data/jobsRolesData';
 
 export const dynamic = 'force-static';
 
 // Verifiable content release baseline timestamp to avoid artificial lastmod spoofing
-const LAST_RELEASE_DATE = new Date('2026-12-03T00:00:00.000Z');
+const LAST_RELEASE_DATE = new Date('2026-12-15T00:00:00.000Z');
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = COMPANY.websiteUrl.replace(/\/$/, '');
@@ -28,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/products/logic-voice`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.95 },
     { url: `${baseUrl}/partners/csc-circle`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/partners`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/maintenance/plans`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/pricing`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/packages`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${baseUrl}/work`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.8 },
@@ -52,6 +54,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/cookie-policy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
   ];
 
+  const roleRoutes: MetadataRoute.Sitemap = OPEN_ROLES.map((role) => ({
+    url: `${baseUrl}/jobs/apply/${role.id}`,
+    lastModified: LAST_RELEASE_DATE,
+    changeFrequency: 'monthly',
+    priority: 0.5,
+  }));
   const serviceRoutes: MetadataRoute.Sitemap = servicesData.map((svc) => ({
     url: `${baseUrl}/services/${svc.slug}`,
     lastModified: LAST_RELEASE_DATE,
@@ -106,6 +114,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...packageRoutes,
     ...workRoutes,
     ...blogRoutes,
+    ...roleRoutes,
   ];
 
   const seen = new Set<string>();

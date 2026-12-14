@@ -1,4 +1,6 @@
 'use client';
+import { QuickAnswer } from "@/components/seo/quick-answer";
+import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 import { CurrencyToggle, Price } from "@/components/pricing/currency";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
@@ -6,7 +8,6 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, HelpCircle, Shield, Lock, FileCheck, ArrowRight, Search, CalendarCheck } from 'lucide-react';
 import BackButton from '@/components/navigation/back-button';
-import JsonLd from '@/components/seo/json-ld';
 import { breadcrumb } from '@/lib/seo/schema';
 import PurchaseActions from '@/components/checkout/purchase-actions';
 import {
@@ -171,7 +172,6 @@ export default function PricingPage() {
       tabIndex={-1}
       className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 sm:pt-36 pb-20 overflow-x-hidden"
     >
-      <JsonLd data={breadcrumb([{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing' }])} />
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="mb-6">
           <BackButton fallbackHref="/" label="Back to Home" inline />
@@ -192,6 +192,7 @@ export default function PricingPage() {
           </p>
         </div>
 
+        <QuickAnswer question={QUICK_ANSWERS[2].q} answer={QUICK_ANSWERS[2].a} className="mb-8 px-0 sm:px-0" />
         <CurrencyToggle className="mb-6" />
 
         {/* Jump links */}

@@ -110,10 +110,10 @@ test("QA-05: Corporate robots.txt disallows private/admin/api routes", () => {
   const robotsTsPath = path.join(CORP_DIR, "src/app/robots.ts");
   assert.ok(existsSync(robotsTsPath), "corporate robots.ts must exist");
   const content = readFileSync(robotsTsPath, "utf8");
-  assert.ok(content.includes("'/admin/'"), "disallows /admin/");
-  assert.ok(content.includes("'/api/'"), "disallows /api/");
-  assert.ok(content.includes("'/client/'"), "disallows /client/");
-  assert.ok(content.includes("'/dashboard/'"), "disallows /dashboard/");
+  // '/admin' (no trailing slash) blocks /admin and everything below it.
+  for (const p of ["/admin", "/api", "/client", "/dashboard"]) {
+    assert.ok(content.includes(`'${p}'`) || content.includes(`'${p}/'`), `disallows ${p}`);
+  }
 });
 
 test("QA-06: Healthcare robots.txt disallows clinical, portal & auth routes", () => {

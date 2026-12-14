@@ -1,3 +1,4 @@
+import { limitByIp } from "@/lib/security/rate-limit-response";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import * as React from "react";
@@ -26,6 +27,9 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ token: string }> }
 ) {
+  const limited = await limitByIp(req, "agreement-sign", 10);
+  if (limited) return limited;
+
   try {
     const { token } = await context.params;
     const existing = await getDigitalAgreementByToken(token);

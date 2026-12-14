@@ -1,3 +1,6 @@
+import { productsData } from "@/data/productsData";
+import { OPEN_ROLES } from "@/data/jobsRolesData";
+import { SERVICE_STARTER_PLANS } from "@/config/catalog";
 import { COMPANY } from "@/config/company";
 import { FOUNDER } from "@/config/founder";
 import { packagesData } from "@/data/packagesData";
@@ -9,6 +12,15 @@ export const LOGO_512 = `${SITE}/icon.png`;
 export const ORG_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
 export const FOUNDER_ID = `${SITE}/#founder`;
+export const CSC_ID = `${SITE}/partners/csc-circle#organization`;
+const PRODUCT_IDS = productsData.map((p) => productId(p.slug));
+
+export function productId(slug: string) {
+  return slug === "lit-healthcare" ? `${SITE}/healthcare#product` : `${SITE}/products/${slug}#product`;
+}
+
+const COMPANY_SUMMARY =
+  "Logic Intelligence Technologies (LIT) is an MSME-registered AI and software engineering company in Coimbatore, Tamil Nadu, India, founded by Vikash Saravanan. It offers 20 services with published starting prices, from websites and custom software to AI agents, and builds its own products: Logic Voice, VoiceShield, Health Care, Groundline and Campus Drivers.";
 
 export function breadcrumb(items: Array<{ name: string; path: string }>) {
   return {
@@ -58,15 +70,24 @@ export function organizationNode() {
       height: 192,
       caption: "Logic Intelligence Technologies",
     },
-    description:
-      "Logic Intelligence Technologies is an AI technology company based in Coimbatore, Tamil Nadu, India, developing intelligent AI products, automation solutions, and connected digital platforms — including Health Care and Logic Voice.",
+    description: COMPANY_SUMMARY,
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "Udyam Registration Number (MSME, Government of India)",
+      value: COMPANY.registration.msmeUdyamNumber,
+    },
+    slogan: COMPANY.tagline,
+    knowsAbout: [
+      "Full-stack web development", "Custom software development", "SaaS development",
+      "AI agents", "AI chatbots", "AI voice agents", "Workflow automation", "CRM software",
+      "E-commerce development", "Mobile app development", "Healthcare software", "SEO",
+    ],
+    owns: PRODUCT_IDS.map((id) => ({ "@id": id })),
     foundingDate: "2025",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Eachanari",
       addressLocality: "Coimbatore",
       addressRegion: "Tamil Nadu",
-      postalCode: "641021",
       addressCountry: "IN",
     },
     geo: {
@@ -85,6 +106,7 @@ export function organizationNode() {
       COMPANY.threadsUrl,
     ].filter(Boolean),
     founder: { "@id": FOUNDER_ID },
+    employee: { "@id": FOUNDER_ID },
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -124,12 +146,19 @@ export function founderNode() {
     alternateName: FOUNDER.alternateNames,
     url: `${SITE}/about/founder`,
     jobTitle: "Founder and Chief Executive Officer",
+    hasOccupation: [
+      { "@type": "Occupation", name: "Founder and Chief Executive Officer", occupationLocation: { "@type": "City", name: "Coimbatore" } },
+      { "@type": "Occupation", name: "Chief Technology Officer, Coimbatore Startup Community (CSC)" },
+    ],
+    affiliation: [{ "@id": CSC_ID }],
     description: FOUNDER.shortBio,
     image: {
       "@type": "ImageObject",
       url: FOUNDER.imageUrl,
     },
-    worksFor: { "@id": ORG_ID },
+    worksFor: [{ "@id": ORG_ID }, { "@id": CSC_ID }],
+    nationality: { "@type": "Country", name: "India" },
+    homeLocation: { "@type": "City", name: "Coimbatore, Tamil Nadu, India" },
     alumniOf: {
       "@type": "CollegeOrUniversity",
       name: FOUNDER.education.institution,
@@ -194,20 +223,6 @@ export function packageOffers() {
   };
 }
 
-export const JOB_SEATS = [
-  {
-    title: "Chief Executive Officer",
-    slug: "ceo",
-    description:
-      "Own P&L, delivery cadence, and the next 90 days of Logic Intelligence Technologies in Coimbatore. Employment seat — not a purchased title.",
-  },
-  {
-    title: "Director of Engineering",
-    slug: "director-engineering",
-    description:
-      "Own the Next.js, FastAPI, and AI delivery stack. Ship production systems with the founder.",
-  },
-];
 
 export const HOW_TO_STEPS = [
   { name: "Book a ₹49 consultation", text: "Share goals, constraints, and timeline." },
@@ -248,29 +263,27 @@ export const JOBS_FAQ: Array<{ q: string; a: string }> = [
   },
 ];
 
-export function jobPostings() {
-  return JOB_SEATS.map((seat) => ({
+/** Every open (unfilled) role, as valid JobPosting nodes. */
+export function jobPostings(filledRoleIds: ReadonlySet<string> = new Set()) {
+  const posted = "2026-12-01";
+  const validThrough = "2027-06-30T23:59:59+05:30";
+  return OPEN_ROLES.filter((r) => !filledRoleIds.has(r.id)).map((role) => ({
     "@type": "JobPosting",
-    title: seat.title,
-    description: seat.description,
-    identifier: {
-      "@type": "PropertyValue",
-      name: "Logic Intelligence Technologies",
-      value: seat.slug,
-    },
-    datePosted: "2026-01-15",
-    employmentType: "FULL_TIME",
-    hiringOrganization: { "@id": ORG_ID },
+    "@id": `${SITE}/jobs/apply/${role.id}#job`,
+    title: role.title,
+    description: `<p>${role.summary}</p><ul>${role.deliverables.map((d) => `<li>${d}</li>`).join("")}</ul>`,
+    identifier: { "@type": "PropertyValue", name: "Logic Intelligence Technologies", value: role.id },
+    datePosted: posted,
+    validThrough,
+    employmentType: /remote|contract/i.test(role.location) ? ["CONTRACTOR", "FULL_TIME"] : "FULL_TIME",
+    hiringOrganization: { "@type": "Organization", "@id": ORG_ID, name: "Logic Intelligence Technologies", sameAs: SITE, logo: LOGO_512 },
     jobLocation: {
       "@type": "Place",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Coimbatore",
-        addressRegion: "Tamil Nadu",
-        addressCountry: "IN",
-      },
+      address: { "@type": "PostalAddress", addressLocality: "Coimbatore", addressRegion: "Tamil Nadu", addressCountry: "IN" },
     },
-    url: `${SITE}/jobs`,
+    ...(/remote/i.test(role.location) ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "India" } } : {}),
+    directApply: true,
+    url: `${SITE}/jobs/apply/${role.id}`,
   }));
 }
 
@@ -327,7 +340,7 @@ export function voiceShieldProductNode_RETIRED() {
 export function healthcarePlatformNode() {
   return {
     "@type": "SoftwareApplication",
-    "@id": `${SITE}/healthcare/#product`,
+    "@id": `${SITE}/healthcare#product`,
     name: "Health Care",
     applicationCategory: "HealthApplication",
     operatingSystem: "Web",
@@ -394,5 +407,93 @@ export function aiVoiceAgentsProductNode() {
       availability: "https://schema.org/InStock",
       url: `${SITE}/products/ai-voice-agents`,
     },
+  };
+}
+
+/** Coimbatore Startup Community, LIT's technology partner. */
+export function cscNode() {
+  return {
+    "@type": "Organization",
+    "@id": CSC_ID,
+    name: "Coimbatore Startup Community (CSC)",
+    alternateName: "CSC Circle",
+    url: `${SITE}/partners/csc-circle`,
+    address: { "@type": "PostalAddress", addressLocality: "Coimbatore", addressRegion: "Tamil Nadu", addressCountry: "IN" },
+    member: { "@id": FOUNDER_ID },
+  };
+}
+
+/** Service node with its published INR starting price (no upper price: scope decides). */
+export function serviceNode(slug: string, name: string, description: string) {
+  const plan = SERVICE_STARTER_PLANS.find((p) => p.slug === slug);
+  const url = `${SITE}/services/${slug}`;
+  return {
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name,
+    serviceType: name,
+    description,
+    url,
+    provider: { "@id": ORG_ID },
+    areaServed: [{ "@type": "Country", name: "India" }, { "@type": "Place", name: "Worldwide" }],
+    ...(plan
+      ? {
+          offers: {
+            "@type": "Offer",
+            url,
+            priceCurrency: "INR",
+            price: (plan.startingPricePaise / 100).toFixed(2),
+            priceSpecification: {
+              "@type": "PriceSpecification",
+              priceCurrency: "INR",
+              minPrice: (plan.startingPricePaise / 100).toFixed(2),
+              description: "Starting price. The final price depends on your requirements.",
+            },
+            availability: "https://schema.org/InStock",
+            seller: { "@id": ORG_ID },
+          },
+        }
+      : {}),
+  };
+}
+
+/** OfferCatalog of all service starting prices, for the pricing page. */
+export function serviceOfferCatalog() {
+  return {
+    "@type": "OfferCatalog",
+    "@id": `${SITE}/pricing#catalog`,
+    name: "Logic Intelligence Technologies — service starting prices",
+    url: `${SITE}/pricing`,
+    itemListElement: SERVICE_STARTER_PLANS.map((p) => ({
+      "@type": "Offer",
+      priceCurrency: "INR",
+      price: (p.startingPricePaise / 100).toFixed(2),
+      url: `${SITE}/services/${p.slug}`,
+      itemOffered: { "@id": `${SITE}/services/${p.slug}#service`, "@type": "Service", name: p.name },
+    })),
+  };
+}
+
+/** SoftwareApplication node for one of LIT's own products. */
+export function productNode(slug: string) {
+  const prod = productsData.find((p) => p.slug === slug);
+  if (!prod) return null;
+  const url = slug === "lit-healthcare" ? `${SITE}/healthcare` : `${SITE}/products/${slug}`;
+  return {
+    "@type": "SoftwareApplication",
+    "@id": productId(slug),
+    name: prod.name,
+    alternateName: prod.tagline,
+    description: prod.description,
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: prod.category,
+    operatingSystem: "Web",
+    url,
+    ...(prod.logo ? { image: `${SITE}${prod.logo}` } : {}),
+    featureList: prod.features,
+    creator: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    brand: { "@type": "Brand", name: prod.name },
+    creativeWorkStatus: prod.status,
   };
 }

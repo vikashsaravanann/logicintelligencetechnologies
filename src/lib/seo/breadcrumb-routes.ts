@@ -5,6 +5,7 @@ import { productsData } from "@/data/productsData";
 import { packagesData } from "@/data/packagesData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { blogPosts } from "@/data/blogData";
+import { OPEN_ROLES } from "@/data/jobsRolesData";
 
 export interface BreadcrumbSegment {
   name: string;
@@ -104,8 +105,7 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   ],
   "/jobs": [
     { name: "Home", path: "/" },
-    { name: "Careers", path: "/careers" },
-    { name: "Open Positions", path: "/jobs" },
+    { name: "Careers", path: "/jobs" },
   ],
   "/book-consultation": [
     { name: "Home", path: "/" },
@@ -242,6 +242,30 @@ for (const ind of industriesData) {
   ];
 }
 
+const SIMPLE_PAGES: Array<[string, string]> = [
+  ["/partners", "Partners"],
+  ["/maintenance/plans", "Maintenance Plans"],
+  ["/dpa", "Data Processing Addendum"],
+  ["/acceptable-use", "Acceptable Use Policy"],
+  ["/delivery-policy", "Service Delivery Policy"],
+  ["/verify", "Verify Agreement"],
+];
+for (const [path, name] of SIMPLE_PAGES) {
+  STATIC_REGISTRY[path] ??= [{ name: "Home", path: "/" }, { name, path }];
+}
+STATIC_REGISTRY["/partners/csc-circle"] = [
+  { name: "Home", path: "/" },
+  { name: "Partners", path: "/partners" },
+  { name: "CSC Circle", path: "/partners/csc-circle" },
+];
+for (const role of OPEN_ROLES) {
+  STATIC_REGISTRY[`/jobs/apply/${role.id}`] = [
+    { name: "Home", path: "/" },
+    { name: "Careers", path: "/jobs" },
+    { name: role.title, path: `/jobs/apply/${role.id}` },
+  ];
+}
+
 for (const prod of productsData) {
   STATIC_REGISTRY[`/products/${prod.slug}`] = [
     { name: "Home", path: "/" },
@@ -332,6 +356,20 @@ export function getBreadcrumbsForPath(rawPathname: string): BreadcrumbSegment[] 
 /**
  * Generates the Google Search Console-compliant Schema.org BreadcrumbList JSON-LD object.
  */
+/** Private areas never get breadcrumb data: they are not for search engines. */
+const PRIVATE_PREFIXES = [
+  "/admin", "/staff", "/client", "/profile", "/engagement", "/quotation", "/payment", "/pay",
+  "/proposal", "/agreement", "/handover", "/onboard", "/enterprise-checklist", "/login",
+  "/reset-password", "/auth", "/booking",
+];
+
+export function isBreadcrumbEligible(pathname: string): boolean {
+  if (!pathname || pathname === "/") return false;
+  // Individual support tickets are private; the /support page itself is public.
+  if (pathname.startsWith("/support/")) return false;
+  return !PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 export function generateBreadcrumbJsonLd(pathname: string, siteUrl: string = COMPANY.websiteUrl) {
   const base = siteUrl.replace(/\/$/, "");
   const items = getBreadcrumbsForPath(pathname);

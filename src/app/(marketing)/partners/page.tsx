@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Handshake, CalendarCheck } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
   title: "Partners | Logic Intelligence Technologies",
@@ -27,7 +25,6 @@ const PARTNERS = [
 export default function PartnersPage() {
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen bg-white text-[var(--lit-ink,#121826)] pt-28 sm:pt-36 pb-20 overflow-x-hidden">
-      <JsonLd data={breadcrumb([{ name: "Home", path: "/" }, { name: "Partners", path: "/partners" }])} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <BackButton fallbackHref="/" label="Back to Home" inline />
 

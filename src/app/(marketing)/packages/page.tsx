@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import BackButton from "@/components/navigation/back-button";
 import JsonLd from "@/components/seo/json-ld";
-import { SITE, breadcrumb, faqPage, packageOffers, PACKAGES_FAQ } from "@/lib/seo/schema";
+import { SITE, faqPage, packageOffers, PACKAGES_FAQ } from "@/lib/seo/schema";
 import PackagesSection from "@/features/home/components/packages-section";
 import Link from "next/link";
 import { servicesData } from "@/data/servicesData";
@@ -47,10 +47,6 @@ export default function PackagesAndServicesPage() {
 
         <JsonLd
           data={[
-            breadcrumb([
-              { name: "Home", path: "/" },
-              { name: "Packages", path: "/packages" },
-            ]),
             packageOffers(),
             faqPage(`${SITE}/packages`, PACKAGES_FAQ),
           ]}

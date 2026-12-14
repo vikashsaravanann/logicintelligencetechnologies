@@ -20,13 +20,12 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { BackButton } from "@/components/navigation/back-button";
-import JsonLd from "@/components/seo/json-ld";
-import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/security" },
   title: "Security & Trust Architecture | Logic Intelligence Technologies",
   description: "Enterprise security controls, zero-persistence processing, cryptographic isolation, and responsible disclosure at Logic Intelligence Technologies.",
 };
@@ -150,12 +149,6 @@ const ARCHITECTURE_LAYERS = [
 export default function SecurityPage() {
   return (
     <PageShell>
-      <JsonLd
-        data={breadcrumb([
-          { name: "Home", path: "/" },
-          { name: "Security & Trust", path: "/security" },
-        ])}
-      />
 
       <div className="bg-[var(--lit-cloud,#F7F9FC)] min-h-screen text-[var(--lit-ink,#121826)]">
         <div className="pt-28 sm:pt-32 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -310,6 +303,41 @@ export default function SecurityPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* How we contact you (anti-phishing) */}
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-8 sm:p-12 shadow-sm mb-20">
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[var(--lit-navy,#0B2545)] tracking-tight text-center mb-3">
+              How We Will (and Will Not) Contact You
+            </h2>
+            <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed text-center max-w-2xl mx-auto mb-8">
+              Fraudsters sometimes pretend to be software companies. Use this list to check that a message really comes from us.
+            </p>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-emerald-800 mb-3">We will</h3>
+                <ul className="space-y-2 text-sm text-[var(--lit-ink,#121826)] leading-relaxed list-disc pl-5">
+                  <li>Email you only from addresses ending in <strong>@logicintelligencetechnologies.in</strong>.</li>
+                  <li>Call or WhatsApp you only from <strong>{COMPANY.phone}</strong>.</li>
+                  <li>Send payment links that open Cashfree checkout from our website, <strong>logicintelligencetechnologies.in</strong>.</li>
+                  <li>Send agreements you can verify at <strong>/verify</strong> using their SHA-256 fingerprint.</li>
+                </ul>
+              </div>
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-6">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-rose-800 mb-3">We will never</h3>
+                <ul className="space-y-2 text-sm text-[var(--lit-ink,#121826)] leading-relaxed list-disc pl-5">
+                  <li>Ask for your password, OTP, card number, CVV or UPI PIN.</li>
+                  <li>Ask you to pay into a personal bank account or UPI ID.</li>
+                  <li>Offer &quot;free&quot; trials or prizes in exchange for payment details.</li>
+                  <li>Ask you to install remote-access apps to &quot;fix&quot; a payment.</li>
+                </ul>
+              </div>
+            </div>
+            <p className="mt-6 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
+              Unsure about a message? Forward it to{" "}
+              <a href={`mailto:${COMPANY.email}`} className="font-semibold text-[var(--lit-blue,#1565C0)] hover:underline">{COMPANY.email}</a>{" "}
+              before you act on it.
+            </p>
           </div>
 
           {/* Responsible Vulnerability Disclosure Section */}
