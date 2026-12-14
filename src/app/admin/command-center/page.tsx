@@ -148,7 +148,7 @@ export default async function AdminDashboardPage() {
         <AdminStat
           label="Collected this month"
           value={paidOrdersMonth.error ? "—" : formatPaise(collectedMonth)}
-          hint="Online payments via Cashfree, incl. GST"
+          hint="Online payments via Cashfree"
           href="/admin/payments?status=paid"
           tone="good"
         />

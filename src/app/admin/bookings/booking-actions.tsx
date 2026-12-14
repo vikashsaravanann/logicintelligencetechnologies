@@ -1,11 +1,12 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { adminButton, actionButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
-import { updateBookingStatus, sendAdminEmail } from "../actions";
+import { updateBookingStatus, sendAdminEmail, deleteBooking } from "../actions";
+import { useRouter } from "next/navigation";
 import { ConfirmBookingModal } from "./components/ConfirmBookingModal";
-import { Mail, CheckCircle2, XCircle, Loader2, Send, X, Eye } from "lucide-react";
+import { Mail, CheckCircle2, XCircle, Loader2, Send, X, Eye, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface BookingActionsProps {
@@ -34,6 +35,28 @@ export function BookingActions({
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const router = useRouter();
+
+  const handleDelete = async () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      setTimeout(() => setConfirmDelete(false), 4000);
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteBooking(bookingId);
+      toast.success("Booking deleted");
+      router.refresh();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete booking");
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  };
 
   const handleUpdateStatus = async (status: string) => {
     setUpdating(true);
@@ -67,13 +90,13 @@ export function BookingActions({
 
   return (
     <div className="relative inline-flex flex-col items-end">
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-end gap-1.5">
         <Link
           href={`/admin/bookings/${bookingId}`}
-          className={adminButton("secondary", "sm")}
-          title="Inspect Complete Client Details & Architecture Notes"
+          className={actionButton("neutral")}
+          title="See full client details and notes"
         >
-          <Eye className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
+          <Eye className="h-3.5 w-3.5 text-[var(--lit-blue,#1565C0)]" />
           <span>Inspect</span>
         </Link>
 
@@ -91,10 +114,10 @@ export function BookingActions({
         <button
           type="button"
           onClick={() => setShowEmail(!showEmail)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider transition-all shadow-2xs"
-          title="Compose Email"
+          className={actionButton("neutral")}
+          title="Write an email to this client"
         >
-          <Mail className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />
+          <Mail className="h-3.5 w-3.5 text-[var(--lit-teal,#1FA9A2)]" />
           <span>Email</span>
         </button>
 
@@ -103,10 +126,10 @@ export function BookingActions({
             type="button"
             onClick={() => handleUpdateStatus("Completed")}
             disabled={updating}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider transition-all disabled:opacity-50"
-            title="Mark as Completed"
+            className={actionButton("success")}
+            title="Mark as completed"
           >
-            {updating ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
+            {updating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
             <span>Complete</span>
           </button>
         )}
@@ -116,13 +139,25 @@ export function BookingActions({
             type="button"
             onClick={() => handleUpdateStatus("Cancelled")}
             disabled={updating}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-[10px] font-bold uppercase tracking-wider transition-all disabled:opacity-50"
-            title="Cancel Booking"
+            className={actionButton("danger")}
+            title="Cancel booking"
           >
-            {updating ? <Loader2 className="w-3 h-3 animate-spin" /> : <XCircle className="w-3 h-3 text-rose-600" />}
+            {updating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5 text-rose-600" />}
             <span>Cancel</span>
           </button>
         )}
+
+        <button
+          type="button"
+          onClick={handleDelete}
+          disabled={deleting}
+          className={actionButton("danger", confirmDelete ? "bg-rose-600! text-white! border-rose-600! hover:bg-rose-700!" : "")}
+          title={confirmDelete ? "Press again to delete permanently" : "Delete this booking"}
+          aria-live="polite"
+        >
+          {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className={`h-3.5 w-3.5 ${confirmDelete ? "text-white" : "text-rose-600"}`} />}
+          <span>{confirmDelete ? "Sure?" : "Delete"}</span>
+        </button>
       </div>
 
       {showEmail && (

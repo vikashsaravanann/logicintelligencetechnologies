@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -146,36 +146,14 @@ export default async function EmailsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      {/* Header & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <AdminBackLink href="/admin/command-center" label="Command Center" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-blue-50 text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
-              <Mail className="w-3 h-3" />
-              Dispatch Ledger
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
-              SMTP Outbox
-            </span>
-          </div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            Outbound Email Dispatch Log
-          </h1>
-          <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Live counts from the SMTP outbox. Administrative email actions are also audited.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/emails/new"
-            className={adminButton("primary", "md")}
-          >
-            <Send className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
-            <span>Compose Email</span>
-          </Link>
-        </div>
-      </div>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Email & outbox"
+        description="Every email the site sent, with its delivery status."
+        actions={
+          <Link href="/admin/emails/new" className={adminButton("primary")}>Compose</Link>
+        }
+      />
 
       {/* Error state if outbox query failed */}
       {statusRes.error && (

@@ -2,7 +2,9 @@
 
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
-import { Menu, X, Shield } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import Image from "next/image";
+import { COMPANY } from "@/config/company";
 import { usePathname } from "next/navigation";
 import type { AdminNavGroupView } from "@/config/admin-nav";
 import { AdminNavLinks } from "./AdminNavLinks";
@@ -56,34 +58,41 @@ export function AdminMobileNav({
           />
           <div
             id="admin-drawer"
-            className="fixed left-0 top-0 z-50 flex h-[100dvh] w-[min(84vw,320px)] flex-col overflow-y-auto border-r border-[var(--lit-border-light,#DFE7EF)] bg-white px-5 pb-6 pt-5 shadow-xl lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin navigation"
+            className="fixed left-0 top-0 z-50 flex h-[100dvh] w-[max(50vw,220px)] max-w-[320px] flex-col overflow-y-auto overscroll-contain border-r border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xl shadow-slate-900/20 lg:hidden"
           >
-            <div className="mb-5 flex items-center justify-between border-b border-[var(--lit-border-light,#DFE7EF)] pb-4">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <Shield className="h-4 w-4 text-[var(--lit-teal,#1FA9A2)]" />
-                  <span className="text-xs font-bold text-[var(--lit-navy,#0B2545)]">LIT Admin</span>
-                </div>
-                <p className="truncate text-xs font-mono text-[var(--lit-text-muted,#52677C)]">{email ?? "Signed in"}</p>
-                <span className="mt-1.5 inline-block rounded-md border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--lit-teal,#1FA9A2)]">
-                  {roleLabel}
+            {/* Brand + account */}
+            <div className="sticky top-0 z-10 border-b border-[var(--lit-border-light,#DFE7EF)] bg-white/95 px-4 pb-4 pt-4 backdrop-blur-sm">
+              <div className="flex items-start justify-between gap-2">
+                <span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
+                  <Image src={COMPANY.logoIconPath} alt={`${COMPANY.displayName} logo`} width={44} height={44} className="h-full w-full object-cover" />
                 </span>
+                <button
+                  type="button"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)]"
+                  aria-label="Close menu"
+                  onClick={() => setOpen(false)}
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)]"
-                aria-label="Close menu"
-                onClick={() => setOpen(false)}
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <p className="mt-3 text-[13px] font-bold leading-snug text-[var(--lit-navy,#0B2545)]">Logic Intelligence Technologies</p>
+              <p className="mt-1 truncate text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]" title={email ?? undefined}>
+                {email ?? "Signed in"}
+              </p>
+              <span className="mt-2 inline-block rounded-md border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--lit-teal,#1FA9A2)]">
+                {roleLabel}
+              </span>
             </div>
-            <AdminNavLinks groups={groups} onNavigate={() => setOpen(false)} />
-            <form action="/auth/signout" method="post" className="mt-6 pt-4 border-t border-[var(--lit-border-light,#DFE7EF)]">
-              <button
-                type="submit"
-                className={adminButton("secondary", "sm", "w-full")}
-              >
+
+            <div className="flex-1 px-3 py-4">
+              <AdminNavLinks groups={groups} onNavigate={() => setOpen(false)} />
+            </div>
+
+            <form action="/auth/signout" method="post" className="border-t border-[var(--lit-border-light,#DFE7EF)] px-4 py-4">
+              <button type="submit" className={adminButton("secondary", "sm", "w-full justify-center")}>
                 Sign out
               </button>
             </form>

@@ -1,3 +1,4 @@
+import { GST_REGISTERED, INVOICE_TITLE } from "@/config/tax";
 /**
  * Post-payment fulfilment. Runs exactly once per order: settleCashfreePayment
  * only calls it from the request that flipped the order to "paid".
@@ -113,12 +114,12 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
           description: order.item_name.replace(` + ${addon.name}`, ""),
           quantity: 1,
           unitPrice: (order.base_paise - addon.basePaise) / 100,
-          taxRatePercent: 18,
+          taxRatePercent: GST_REGISTERED ? 18 : 0,
           amount: (order.base_paise - addon.basePaise) / 100,
         },
-        { description: `${addon.name} (first ${addon.cycle === "annual" ? "year" : "month"})`, quantity: 1, unitPrice: addon.basePaise / 100, taxRatePercent: 18, amount: addon.basePaise / 100 },
+        { description: `${addon.name} (first ${addon.cycle === "annual" ? "year" : "month"})`, quantity: 1, unitPrice: addon.basePaise / 100, taxRatePercent: GST_REGISTERED ? 18 : 0, amount: addon.basePaise / 100 },
       ]
-    : [{ description: order.item_name, quantity: 1, unitPrice: subtotal, taxRatePercent: 18, amount: subtotal }];
+    : [{ description: order.item_name, quantity: 1, unitPrice: subtotal, taxRatePercent: GST_REGISTERED ? 18 : 0, amount: subtotal }];
   const tax = interstate
     ? { taxType: "INTER_STATE" as const, cgstAmount: 0, sgstAmount: 0, igstAmount: gst }
     : { taxType: "INTRA_STATE" as const, cgstAmount: half, sgstAmount: gst - half, igstAmount: 0 };
@@ -132,7 +133,7 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
     client,
     items,
     ...tax,
-    taxRatePercent: 18,
+    taxRatePercent: GST_REGISTERED ? 18 : 0,
     subtotal,
     totalTaxAmount: gst,
     totalPayable: total,
@@ -151,7 +152,7 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
     client,
     items,
     ...tax,
-    taxRatePercent: 18,
+    taxRatePercent: GST_REGISTERED ? 18 : 0,
     subtotal,
     totalTaxAmount: gst,
     totalAmount: total,
@@ -187,7 +188,7 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
     payment_request_id: order.payment_request_id,
     doc_type: docType,
     document_number: number,
-    title: `${docType === "invoice" ? "Tax Invoice" : "Payment Receipt"} - ${order.item_name}`,
+    title: `${docType === "invoice" ? INVOICE_TITLE : "Payment Receipt"} - ${order.item_name}`,
     storage_path: path,
     sha256_hash: pdf.sha256,
     byte_size: pdf.bytes.length,

@@ -72,7 +72,7 @@ export default function PaymentVerifiedDualDocumentEmail({
 
         <EmailBody>
           We are pleased to confirm that your milestone payment has been successfully verified
-          against our bank ledger. Your official Tax Invoice and Payment Receipt have been issued
+          against our bank ledger. Your official invoice and Payment Receipt have been issued
           and are accessible below.
         </EmailBody>
 
@@ -135,7 +135,7 @@ export default function PaymentVerifiedDualDocumentEmail({
                   <tr>
                     <td align="center" style={{ padding: "8px 0" }}>
                       <EmailButton href={invoiceDownloadUrl}>
-                        Download Tax Invoice (PDF)
+                        Download Invoice (PDF)
                       </EmailButton>
                     </td>
                   </tr>

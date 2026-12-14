@@ -1,5 +1,7 @@
 "use client";
 
+import { actionButton } from "@/components/portal/ui";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Send, Check, X, Globe } from "lucide-react";
@@ -40,7 +42,7 @@ export function CitationControls({ id, status }: { id: string; status: Status })
             type="button"
             disabled={pending}
             onClick={() => run(() => promoteCitationTarget(id))}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--lit-teal,#1FA9A2)]/40 bg-[var(--lit-teal,#1FA9A2)]/10 px-2.5 py-1 text-[11px] font-bold text-[var(--lit-teal,#1FA9A2)] transition-colors hover:bg-[var(--lit-teal,#1FA9A2)]/20 disabled:opacity-40"
+            className={actionButton("neutral")}
             title="Create an outreach draft in the approval queue"
           >
             <Send className="h-3 w-3" />
@@ -52,7 +54,7 @@ export function CitationControls({ id, status }: { id: string; status: Status })
             type="button"
             disabled={pending}
             onClick={() => run(() => markCitationStatus({ id, status: "actioned" }))}
-            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-40"
+            className={actionButton("info")}
           >
             <Check className="h-3 w-3" />
             Mark actioned
@@ -63,7 +65,7 @@ export function CitationControls({ id, status }: { id: string; status: Status })
             type="button"
             disabled={pending}
             onClick={() => setShowUrl(true)}
-            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-40"
+            className={actionButton("success")}
           >
             <Globe className="h-3 w-3" />
             Mark live
@@ -74,7 +76,7 @@ export function CitationControls({ id, status }: { id: string; status: Status })
             type="button"
             disabled={pending}
             onClick={() => run(() => markCitationStatus({ id, status: "rejected" }))}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-500 transition-colors hover:bg-slate-100 disabled:opacity-40"
+            className={actionButton("neutral")}
           >
             <X className="h-3 w-3" />
             Reject
@@ -94,7 +96,7 @@ export function CitationControls({ id, status }: { id: string; status: Status })
             type="button"
             disabled={pending || !url}
             onClick={() => run(() => markCitationStatus({ id, status: "live", citationUrl: url }))}
-            className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 disabled:opacity-40"
+            className={actionButton("success")}
           >
             Save
           </button>

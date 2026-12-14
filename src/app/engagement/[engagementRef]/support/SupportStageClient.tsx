@@ -949,7 +949,7 @@ export default function SupportStageClient({
           <h3 className="text-lg font-bold text-slate-900">Keep your project maintained</h3>
           <p className="text-sm text-slate-600 mt-1">
             Choose your service and a care level (Essential, Growth or Priority). Prices are fixed per service and shown with GST.
-            You pay securely online and receive a GST invoice and receipt by email.
+            You pay securely online and receive an invoice and receipt by email.
           </p>
           <a href="/maintenance/plans" className="lit-btn lit-btn-primary mt-5 inline-flex">
             View plans &amp; choose

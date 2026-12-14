@@ -61,7 +61,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
       { href: "/work", label: "WORK", description: "CASE STUDIES" },
       { href: "/packages", label: "VIEW PACKAGES", description: "FIXED-SCOPE BUNDLES" },
-      { href: "/pricing", label: "VIEW PRICING", description: "STARTING PRICES IN INR + GST" },
+      { href: "/pricing", label: "VIEW PRICING", description: "STARTING PRICES IN INR" },
       { href: "/maintenance/plans", label: "MAINTENANCE PLANS", description: "POST-LAUNCH SERVICE & SUPPORT TIERS" },
       { href: "/checklist", label: "PROJECT CHECKLIST", description: "INTERACTIVE DIGITAL CHECKLIST" },
     ],

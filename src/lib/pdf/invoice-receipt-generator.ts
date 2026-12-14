@@ -1,3 +1,4 @@
+import { GST_REGISTERED, GST_RATE_BPS, INVOICE_TITLE } from "@/config/tax";
 import { PDFDocument, rgb, RGB, StandardFonts } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import fs from "fs";
@@ -13,7 +14,7 @@ export const LIT_CREDENTIALS = {
   officialEmail: "hello@logicintelligencetechnologies.in",
   officialWebsite: "https://www.logicintelligencetechnologies.in",
   founderSignatory: "Vikash Saravanan, Founder",
-  unregisteredGstinNotice: "GSTIN: Unregistered (Composition / Threshold)",
+  unregisteredGstinNotice: "Not registered under GST · No GST charged",
   sacCode: "998315",
   sacDescription: "Information Technology & Software Services",
 } as const;
@@ -605,7 +606,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
     });
 
     // Tax rate
-    const taxRateStr = `${item.taxRatePercent ?? 18}%`;
+    const taxRateStr = `${item.taxRatePercent ?? (GST_REGISTERED ? 18 : 0)}%`;
     page.drawText(taxRateStr, {
       x: colTaxX + 20 - assets.fontRegular.widthOfTextAtSize(taxRateStr, 8.5),
       y: cursorY,
@@ -669,8 +670,8 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
 
   // 6. TOTALS BREAKDOWN (Right Aligned)
   const subtotal = invoiceData.subtotal ?? calculatedSubtotal;
-  const taxRate = invoiceData.taxRatePercent ?? 18;
-  const isIntraState = invoiceData.taxType === "INTRA_STATE" || !invoiceData.taxType; // Default intra-state TN
+  const taxRate = invoiceData.taxRatePercent ?? (GST_REGISTERED ? 18 : 0);
+  const isIntraState = GST_REGISTERED && (invoiceData.taxType === "INTRA_STATE" || !invoiceData.taxType); // Default intra-state TN
 
   const totalsColLabelX = rightMargin - 220;
   const totalsRowHeight = 13;
@@ -685,11 +686,11 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
     const sgst = invoiceData.sgstAmount ?? Math.round(subtotal * 0.09 * 100) / 100;
     totalsRows.push([`CGST (9% on ${formatINR(subtotal)})`, formatINR(cgst), false]);
     totalsRows.push([`SGST (9% on ${formatINR(subtotal)})`, formatINR(sgst), false]);
-  } else if (invoiceData.taxType === "INTER_STATE") {
+  } else if (GST_REGISTERED && invoiceData.taxType === "INTER_STATE") {
     const igst = invoiceData.igstAmount ?? Math.round(subtotal * 0.18 * 100) / 100;
     totalsRows.push([`GST - India (18% on ${formatINR(subtotal)})`, formatINR(igst), false]);
   } else {
-    totalsRows.push(["GST (Exempt / Nil)", "₹0.00", false]);
+    totalsRows.push([GST_REGISTERED ? "GST (Exempt / Nil)" : "GST (not registered, not charged)", "₹0.00", false]);
   }
 
   totalsRows.push(["Total", formatINR(invoiceData.totalPayable), true]);
@@ -753,7 +754,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
     color: colorMuted,
   });
 
-  page.drawText("Tax Invoice", {
+  page.drawText(INVOICE_TITLE, {
     x: leftMargin,
     y: cursorY - 12,
     size: 9,
@@ -1137,7 +1138,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
     });
 
     // Tax rate
-    const taxRateStr = `${item.taxRatePercent ?? 18}%`;
+    const taxRateStr = `${item.taxRatePercent ?? (GST_REGISTERED ? 18 : 0)}%`;
     page.drawText(taxRateStr, {
       x: colTaxX + 20 - assets.fontRegular.widthOfTextAtSize(taxRateStr, 8.5),
       y: cursorY,
@@ -1201,7 +1202,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
 
   // 6. TOTALS BREAKDOWN (Right Aligned)
   const subtotal = receiptData.subtotal ?? calculatedSubtotal;
-  const isIntraState = receiptData.taxType === "INTRA_STATE" || !receiptData.taxType;
+  const isIntraState = GST_REGISTERED && (receiptData.taxType === "INTRA_STATE" || !receiptData.taxType);
 
   const totalsColLabelX = rightMargin - 220;
   const totalsRowHeight = 13;
@@ -1216,11 +1217,11 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
     const sgst = receiptData.sgstAmount ?? Math.round(subtotal * 0.09 * 100) / 100;
     totalsRows.push([`CGST (9% on ${formatINR(subtotal)})`, formatINR(cgst), false]);
     totalsRows.push([`SGST (9% on ${formatINR(subtotal)})`, formatINR(sgst), false]);
-  } else if (receiptData.taxType === "INTER_STATE") {
+  } else if (GST_REGISTERED && receiptData.taxType === "INTER_STATE") {
     const igst = receiptData.igstAmount ?? Math.round(subtotal * 0.18 * 100) / 100;
     totalsRows.push([`GST - India (18% on ${formatINR(subtotal)})`, formatINR(igst), false]);
   } else {
-    totalsRows.push(["GST (Exempt / Nil)", "₹0.00", false]);
+    totalsRows.push([GST_REGISTERED ? "GST (Exempt / Nil)" : "GST (not registered, not charged)", "₹0.00", false]);
   }
 
   totalsRows.push(["Total", formatINR(receiptData.totalAmount), true]);
@@ -1382,7 +1383,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
     color: colorMuted,
   });
 
-  page.drawText("Tax Invoice · Payment Receipt Voucher", {
+  page.drawText(`${INVOICE_TITLE} · Payment Receipt`, {
     x: leftMargin,
     y: cursorY - 12,
     size: 9,

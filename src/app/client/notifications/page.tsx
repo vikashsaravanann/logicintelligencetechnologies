@@ -571,7 +571,7 @@ export default function ClientNotificationsPage() {
 
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-[#1565C0] shrink-0" />
-                    <span>Statutory legal contracts, GST tax invoices, and payment receipts are always delivered immediately.</span>
+                    <span>Statutory legal contracts, invoices, and payment receipts are always delivered immediately.</span>
                   </div>
                 </>
               )}

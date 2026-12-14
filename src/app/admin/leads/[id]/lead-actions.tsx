@@ -37,7 +37,7 @@ export function LeadActions({ email, name }: LeadActionsProps) {
     <div className="flex flex-col gap-3 w-full sm:w-auto">
       <button
         onClick={() => setShowEmail(!showEmail)}
-        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-slate-300 text-xs font-bold uppercase tracking-wider shadow-2xs transition-all w-full sm:w-auto"
+        className={adminButton("secondary", "sm", "justify-center w-full sm:w-auto")}
       >
         <Mail className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
         <span>{showEmail ? "Close Email Draft" : "Send Direct Email"}</span>

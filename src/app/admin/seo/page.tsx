@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -49,84 +49,25 @@ export default async function SeoOverviewPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <AdminBackLink href="/admin/command-center" label="Command Center" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono">
-              <Search className="w-3 h-3" />
-              SEO Telemetry
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider font-mono ${
-                isConfigured
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-amber-200 bg-amber-50 text-amber-800"
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isConfigured ? "bg-emerald-500" : "bg-amber-500"
-                }`}
-              />
-              {isConfigured ? "GSC Live Connected" : "GSC Unconfigured"}
-            </span>
-          </div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            SEO &amp; Search Console Operations
-          </h1>
-          <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Executive telemetry covering 4 canonical digital properties, indexability coverage, sitemap ingestion, and 72-hour crawl cycles.
-          </p>
-        </div>
-
-        {/* Quick Sub-navigation actions */}
-        <div className="sm:self-end flex flex-wrap items-center gap-2">
-          <Link
-            href="/admin/seo/url-inspection"
-            className={adminButton("secondary", "sm")}
-          >
-            <Eye className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
-            <span>URL Inspection</span>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="SEO & indexing"
+        description="How Google sees the site: indexing, sitemaps and scheduled checks."
+      />
+      <nav className="flex flex-wrap gap-2" aria-label="SEO tools">
+        {[
+          { href: "/admin/seo/url-inspection", label: "URL inspection" },
+          { href: "/admin/seo/sitemaps", label: "Sitemaps" },
+          { href: "/admin/seo/sites", label: "Sites" },
+          { href: "/admin/seo/schedules", label: "Schedules" },
+          { href: "/admin/command-center/visibility", label: "Visibility" },
+          { href: "/admin/cdn", label: "CDN" },
+        ].map((l) => (
+          <Link key={l.href} href={l.href} className={adminButton("secondary", "sm")}>
+            {l.label}
           </Link>
-          <Link
-            href="/admin/seo/sitemaps"
-            className={adminButton("secondary", "sm")}
-          >
-            <FileCode className="w-3.5 h-3.5 text-amber-600" />
-            <span>Sitemaps</span>
-          </Link>
-          <Link
-            href="/admin/seo/sites"
-            className={adminButton("secondary", "sm")}
-          >
-            <Globe className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Sites Registry</span>
-          </Link>
-          <Link
-            href="/admin/seo/schedules"
-            className={adminButton("secondary", "sm")}
-          >
-            <Calendar className="w-3.5 h-3.5 text-[var(--lit-blue,#1565C0)]" />
-            <span>72h Scheduler</span>
-          </Link>
-          <Link
-            href="/admin/command-center/visibility"
-            className={adminButton("secondary", "sm")}
-          >
-            <Sliders className="w-3.5 h-3.5 text-purple-600" />
-            <span>Visibility Engine</span>
-          </Link>
-          <Link
-            href="/admin/cdn"
-            className={adminButton("secondary", "sm")}
-          >
-            <Clock className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Edge CDN</span>
-          </Link>
-        </div>
-      </div>
+        ))}
+      </nav>
 
       {/* Truthful Alert Banner */}
       {!isConfigured ? (

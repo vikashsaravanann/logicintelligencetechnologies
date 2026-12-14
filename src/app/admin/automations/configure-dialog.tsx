@@ -296,7 +296,7 @@ export default function ConfigureN8nDialog({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                  className={adminButton("secondary", "sm")}
                 >
                   Cancel
                 </button>

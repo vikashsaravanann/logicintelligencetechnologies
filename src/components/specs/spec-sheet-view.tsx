@@ -1,3 +1,4 @@
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CheckCircle2, ClipboardList, CreditCard, ShieldCheck, Wrench } from "lucide-react";
@@ -61,7 +62,7 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
             {perMonth ? <span className="text-xl font-semibold text-slate-500">/mo</span> : null}
           </span>
           <span className="block text-sm text-slate-600 mt-2">
-            + 18% GST ({formatPaise(price.totalPaise)} total) · {sheet.delivery}
+            {GST_REGISTERED ? `+ 18% GST (${formatPaise(price.totalPaise)} total)` : GST_PRICE_NOTE} · {sheet.delivery}
           </span>
         </div>
         <p className="text-xs text-slate-500 max-w-xl mx-auto mb-8">{NO_UPPER_PRICE_NOTE}</p>
@@ -178,7 +179,7 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
                   {formatPaise(plan.maintenance[tier])}
                   <span className="text-sm font-medium text-slate-500">/mo</span>
                 </p>
-                <p className="text-xs text-slate-500 mt-1">+ GST · {t.response}</p>
+                <p className="text-xs text-slate-500 mt-1">{GST_REGISTERED ? "+ GST · " : ""}{t.response}</p>
                 <ul className="mt-4 space-y-2 text-left">
                   {t.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-slate-700">

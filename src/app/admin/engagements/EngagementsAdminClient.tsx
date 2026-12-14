@@ -1,6 +1,6 @@
 'use client';
 
-import { adminButton } from "@/components/portal/ui";
+import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -231,14 +231,14 @@ export default function EngagementsAdminClient({
                   <button
                     onClick={() => handleIdentityAction(req.id, 'reject')}
                     disabled={processingReqId === req.id}
-                    className="px-3 py-1.5 border border-slate-300 hover:border-red-400 text-slate-600 hover:text-red-700 rounded-lg font-medium transition-colors"
+                    className={adminButton("danger", "sm")}
                   >
                     Reject Modification
                   </button>
                   <button
                     onClick={() => handleIdentityAction(req.id, 'approve')}
                     disabled={processingReqId === req.id}
-                    className="px-4 py-1.5 bg-[#1565C0] hover:bg-[#0B2545] text-white rounded-lg font-semibold transition-colors shadow-xs"
+                    className={adminButton("primary", "sm")}
                   >
                     {processingReqId === req.id ? 'Processing...' : 'Authorize & Update Record'}
                   </button>
@@ -348,7 +348,7 @@ export default function EngagementsAdminClient({
                     <button
                       type="button"
                       onClick={() => setNotifyingEngagement(eng)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-amber-400 text-[11px] font-bold uppercase tracking-wider transition-all shadow-2xs"
+                      className={actionButton("neutral")}
                       title={`Send direct workspace notification to ${eng.company_name}`}
                     >
                       <Bell className="w-3 h-3 text-amber-500" />
@@ -403,7 +403,7 @@ export default function EngagementsAdminClient({
                     {/* Copy Link Utility */}
                     <button
                       onClick={() => handleCopyLink(eng)}
-                      className="inline-flex items-center gap-1 px-2 py-1.5 border border-[#DFE7EF] text-[11px] font-semibold text-[#0B2545] hover:border-[#1565C0] hover:text-[#1565C0] rounded-lg transition-colors bg-white shadow-2xs"
+                      className={actionButton("neutral")}
                       title="Copy public client portal access link"
                     >
                       {isCopiedLink ? (
@@ -417,7 +417,7 @@ export default function EngagementsAdminClient({
                     {/* Copy Email Utility */}
                     <button
                       onClick={() => handleCopyEmail(eng)}
-                      className="inline-flex items-center gap-1 px-2 py-1.5 border border-[#DFE7EF] text-[11px] font-semibold text-[#0B2545] hover:border-[#1565C0] hover:text-[#1565C0] rounded-lg transition-colors bg-white shadow-2xs"
+                      className={actionButton("neutral")}
                       title="Copy complete formatted client invitation email"
                     >
                       {isCopiedEmail ? (

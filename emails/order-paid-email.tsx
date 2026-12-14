@@ -1,3 +1,4 @@
+import { GST_REGISTERED } from "../src/config/tax";
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailHeader } from "./components/email-header";
@@ -52,13 +53,13 @@ export default function OrderPaidEmail({
         <EmailTitle>Payment received</EmailTitle>
         <EmailGreeting name={recipientName} />
         <EmailBody>
-          Thank you. We have received your payment. Your GST tax invoice and payment receipt are attached to this email.
+          Thank you. We have received your payment. Your invoice and payment receipt are attached to this email.
         </EmailBody>
         <EmailInfoGrid>
           <EmailInfoRow label="Order" value={orderReference} />
           <EmailInfoRow label="Item" value={itemName} />
-          <EmailInfoRow label="Amount (before GST)" value={subtotal} />
-          <EmailInfoRow label="GST (18%)" value={gst} />
+          {GST_REGISTERED ? <EmailInfoRow label="Amount (before GST)" value={subtotal} /> : null}
+          {GST_REGISTERED ? <EmailInfoRow label="GST (18%)" value={gst} /> : null}
           <EmailInfoRow label="Total paid" value={<strong>{amountPaid}</strong>} />
           <EmailInfoRow label="Paid on" value={paymentDate} />
           <EmailInfoRow label="Payment reference" value={paymentReference} />

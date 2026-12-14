@@ -2,7 +2,8 @@
 
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
-import { updateBookingStatus, sendConsultationConfirmationAction, sendAdminEmail } from "../../actions";
+import { updateBookingStatus, sendConsultationConfirmationAction, sendAdminEmail, deleteBooking } from "../../actions";
+import { useRouter } from "next/navigation";
 import { ConfirmBookingModal } from "../components/ConfirmBookingModal";
 import {
   Send,
@@ -14,6 +15,7 @@ import {
   Copy,
   Check,
   CalendarCheck2,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -93,8 +95,29 @@ export function BookingDetailActions({
     }
   };
 
+  const router = useRouter();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const handleDelete = async () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      setTimeout(() => setConfirmDelete(false), 4000);
+      return;
+    }
+    setDeleting(true);
+    try {
+      await deleteBooking(bookingId);
+      toast.success("Booking deleted");
+      router.push("/admin/bookings");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete booking");
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  };
+
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2">
       {/* Confirm & Set Meet Link */}
       <ConfirmBookingModal
         bookingId={bookingId}
@@ -127,7 +150,7 @@ export function BookingDetailActions({
       <button
         type="button"
         onClick={() => setShowEmailModal(true)}
-        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:border-[var(--lit-teal,#1FA9A2)] text-[var(--lit-navy,#0B2545)] text-xs font-bold uppercase tracking-wider transition-all shadow-2xs"
+        className={adminButton("secondary", "sm")}
         title="Compose email to client"
       >
         <Mail className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
@@ -140,7 +163,7 @@ export function BookingDetailActions({
           type="button"
           onClick={() => handleUpdateStatus("Completed")}
           disabled={updating}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+          className={adminButton("success", "sm")}
         >
           {updating ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -156,7 +179,7 @@ export function BookingDetailActions({
           type="button"
           onClick={() => handleUpdateStatus("Cancelled")}
           disabled={updating}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50"
+          className={adminButton("danger", "sm")}
         >
           {updating ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -166,6 +189,18 @@ export function BookingDetailActions({
           <span>Cancel Session</span>
         </button>
       )}
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={deleting}
+        className={adminButton("danger", "sm", confirmDelete ? "bg-rose-600! text-white! border-rose-600! hover:bg-rose-700!" : "")}
+        title={confirmDelete ? "Press again to delete permanently" : "Delete this booking"}
+        aria-live="polite"
+      >
+        {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+        <span>{confirmDelete ? "Press again to delete" : "Delete"}</span>
+      </button>
 
       {/* Modal for Compose Email */}
       {showEmailModal && (

@@ -1,3 +1,4 @@
+import { GST_RATE_BPS } from "@/config/tax";
 import "server-only";
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -77,7 +78,7 @@ export async function ensureStagePaymentRequest(
         ? `Advance payment (50%) — ${engagement.engagement_ref}`
         : `Final payment (50%) — ${engagement.engagement_ref}`,
     subtotalPaise: halfPaise,
-    gstRateBps: financials.gstApplicable ? 1800 : 0,
+    gstRateBps: financials.gstApplicable ? GST_RATE_BPS : 0,
     expiresInDays: 14,
   });
 

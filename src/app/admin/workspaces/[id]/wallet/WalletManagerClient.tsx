@@ -389,7 +389,7 @@ export default function WalletManagerClient({ workspace }: Props) {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleDownload(doc.id, doc.file_name)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs uppercase tracking-wider border border-emerald-200 transition-all shadow-2xs cursor-pointer"
+                    className={adminButton("success", "sm")}
                     title="Generate 15-minute signed download URL"
                   >
                     <Download className="w-3.5 h-3.5" />

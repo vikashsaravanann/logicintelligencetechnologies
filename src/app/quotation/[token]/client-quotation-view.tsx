@@ -266,7 +266,7 @@ export function ClientQuotationView({
               </p>
               <ol className="mt-3 space-y-1 text-sm text-emerald-900 list-decimal list-inside">
                 <li>E-sign the agreement (it is sealed with a SHA-256 hash you can verify any time).</li>
-                <li>Pay the 50% advance online through Cashfree. Your GST invoice and receipt arrive by email instantly.</li>
+                <li>Pay the 50% advance online through Cashfree. Your invoice and receipt arrive by email instantly.</li>
                 <li>Share your onboarding details, and we start building.</li>
               </ol>
               <div className="mt-4 flex flex-wrap items-center gap-3">

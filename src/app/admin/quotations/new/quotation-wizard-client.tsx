@@ -1,5 +1,7 @@
 "use client";
 
+import { adminButton } from "@/components/portal/ui";
+
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -912,7 +914,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
               type="button"
               disabled={submitting}
               onClick={() => handleSubmit(false)}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-colors"
+              className={adminButton("secondary", "sm", "flex-1 justify-center")}
             >
               <Save className="w-4 h-4" />
               <span>Save as Draft</span>

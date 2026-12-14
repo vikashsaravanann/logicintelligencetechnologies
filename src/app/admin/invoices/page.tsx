@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -158,38 +158,14 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      {/* Navigation & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <AdminBackLink href="/admin/command-center" label="Command Center" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono">
-              <Receipt className="w-3 h-3" />
-              Financial Ledger
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
-              <ShieldCheck className="w-3 h-3 text-teal-600" />
-              GST Compliance
-            </span>
-          </div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            Invoices &amp; Billing
-          </h1>
-          <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
-            Client accounts ledger, milestone disbursements, and real-time payment settlement records.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/invoices/new"
-            className={adminButton("primary", "md")}
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create Invoice</span>
-          </Link>
-        </div>
-      </div>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Invoices"
+        description="Invoices and receipts. Online payments create theirs automatically."
+        actions={
+          <Link href="/admin/invoices/new" className={adminButton("primary")}>New invoice</Link>
+        }
+      />
 
       {/* Stats / KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

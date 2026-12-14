@@ -1,5 +1,7 @@
 "use client";
 
+import { actionButton } from "@/components/portal/ui";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, X } from "lucide-react";
@@ -56,7 +58,7 @@ export function ContentReviewControls({
         type="button"
         disabled={pending || status === "approved"}
         onClick={() => decide("approved")}
-        className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+        className={actionButton("success")}
       >
         <Check className="h-3 w-3" />
         Approve
@@ -65,7 +67,7 @@ export function ContentReviewControls({
         type="button"
         disabled={pending || status === "rejected"}
         onClick={() => decide("rejected")}
-        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition-colors hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"
+        className={actionButton("danger")}
       >
         <X className="h-3 w-3" />
         Reject

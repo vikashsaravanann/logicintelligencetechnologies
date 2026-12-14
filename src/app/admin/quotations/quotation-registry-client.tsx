@@ -286,32 +286,6 @@ export function QuotationRegistryClient({
           ))}
         </div>
 
-        {/* Secondary Hub Links */}
-        <div className="flex items-center gap-2">
-          <Link
-            href="/admin/quotations/catalog"
-            className={adminButton("secondary", "sm")}
-            title="Inspect 77 Canonical IT Services"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-slate-600" />
-            <span>77-Catalog</span>
-          </Link>
-          <Link
-            href="/admin/quotations/coupons"
-            className={adminButton("secondary", "sm")}
-            title="Manage Discount & Launch Coupons"
-          >
-            <Tag className="w-3.5 h-3.5 text-slate-600" />
-            <span>Coupons</span>
-          </Link>
-          <Link
-            href="/admin/quotations/new"
-            className={adminButton("primary", "md")}
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Quotation</span>
-          </Link>
-        </div>
       </div>
 
       {/* Quotations Table */}

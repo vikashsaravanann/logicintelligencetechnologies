@@ -1,4 +1,5 @@
 "use client";
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
@@ -211,7 +212,7 @@ export function ManagePricingModal({
             </div>
 
             <div className="flex justify-between items-center text-slate-700 pt-1 border-t border-slate-200">
-              <span className="font-medium">Total Statutory GST (18%):</span>
+              <span className="font-medium">{GST_REGISTERED ? "Total GST (18%):" : "GST (LIT not registered, not charged):"}</span>
               <span className="font-mono font-bold text-slate-900">
                 {liveFinancials.gstFormatted}
               </span>

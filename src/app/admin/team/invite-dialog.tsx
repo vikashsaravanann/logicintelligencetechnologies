@@ -54,7 +54,7 @@ export function InviteMemberDialog({ canManage }: { canManage: boolean }) {
           setOpen(true);
           setStatus(null);
         }}
-        className="inline-flex items-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#153a66] active:scale-[0.99]"
+        className={adminButton("primary", "sm")}
       >
         <UserPlus className="h-4 w-4" />
         <span>Invite Member</span>
@@ -156,7 +156,7 @@ export function InviteMemberDialog({ canManage }: { canManage: boolean }) {
                   type="button"
                   onClick={() => setOpen(false)}
                   disabled={pending}
-                  className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 py-2 text-xs font-semibold text-[var(--lit-text-muted,#52677C)] hover:bg-slate-50 transition-colors"
+                  className={adminButton("secondary", "sm")}
                 >
                   Cancel
                 </button>

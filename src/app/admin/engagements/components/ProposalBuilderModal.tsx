@@ -1,4 +1,5 @@
 "use client";
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect, useSyncExternalStore } from "react";
@@ -663,7 +664,7 @@ function ProposalBuilderModalDialog({
                   </span>
                 </div>
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">18% GST</span>
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block">{GST_REGISTERED ? "18% GST" : "GST (not charged)"}</span>
                   <span className="text-sm font-mono font-bold text-slate-900 mt-1 block">
                     {liveFinancials.gstFormatted}
                   </span>
@@ -712,7 +713,7 @@ function ProposalBuilderModalDialog({
               type="button"
               disabled={loading}
               onClick={() => handleSave(false)}
-              className="px-4 py-2 bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className={adminButton("primary", "sm")}
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               <span>Save Draft</span>
@@ -723,7 +724,7 @@ function ProposalBuilderModalDialog({
             type="button"
             disabled={loading}
             onClick={() => handleSave(true)}
-            className="w-full sm:w-auto px-5 py-2 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className={adminButton("primary", "sm", "w-full sm:w-auto justify-center")}
           >
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
             <span>Save &amp; Release Proposal to Client (Unlock Step 2)</span>

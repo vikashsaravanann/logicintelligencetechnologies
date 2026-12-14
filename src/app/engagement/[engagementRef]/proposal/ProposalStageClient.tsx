@@ -1,4 +1,5 @@
 'use client';
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
@@ -311,7 +312,7 @@ export default function ProposalStageClient({
 
           <div className="flex flex-col items-start lg:items-end justify-center bg-slate-50 border border-slate-200/80 p-4 rounded-xl">
             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
-              Total Contract Investment (Incl. 18% GST)
+              Total Contract Investment{GST_REGISTERED ? " (Incl. 18% GST)" : ""}
             </span>
             <span className="text-2xl sm:text-3xl font-black font-mono text-[#0B2545] mt-0.5">
               {formatINR(totalPayablePaise)}
@@ -389,7 +390,7 @@ export default function ProposalStageClient({
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase block">Total Investment</span>
             <span className="text-xs font-bold text-[#0B2545] block">{formatINR(totalPayablePaise)}</span>
-            <span className="text-[11px] text-slate-600">Incl. 18% GST (Two 50% Milestones)</span>
+            <span className="text-[11px] text-slate-600">{GST_REGISTERED ? "Incl. 18% GST · " : ""}Two 50% milestones</span>
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase block">Proposal Expiration</span>
@@ -773,7 +774,7 @@ export default function ProposalStageClient({
                 <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">{formatINR(sgstPaise)}</td>
               </tr>
               <tr className="font-medium text-slate-700 bg-slate-50/60">
-                <td colSpan={3} className="py-2.5 px-3 text-right">Total Statutory GST (18%):</td>
+                <td colSpan={3} className="py-2.5 px-3 text-right">{GST_REGISTERED ? "Total GST (18%):" : "GST (not charged):"}</td>
                 <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">{formatINR(gstPaise)}</td>
               </tr>
               <tr className="border-t-2 border-slate-300 bg-slate-100 font-bold text-slate-900">

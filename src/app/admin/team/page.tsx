@@ -1,3 +1,5 @@
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
+import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
 import { Metadata } from "next";
 import { Users, Shield, UserCheck, ShieldAlert, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -56,25 +58,14 @@ export default async function AdminTeamPage() {
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 border border-blue-200 text-blue-700">
-              <Users className="h-4 w-4" />
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
-              Team &amp; Access Governance
-            </h1>
-          </div>
-          <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
-            Member directory and cryptographic role assignments. Guarded by database trigger constraints.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Team"
+        description="Everyone with access, and their role."
+        actions={
           <InviteMemberDialog canManage={canManage} />
-        </div>
-      </div>
+        }
+      />
 
       {/* KPI Overview Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

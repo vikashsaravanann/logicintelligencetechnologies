@@ -107,7 +107,7 @@ export function PaymentPortalClient({ paymentData }: Props) {
               <div className="mt-3 flex flex-wrap gap-3">
                 {invoice ? (
                   <a href={`/api/documents/invoice/${invoice.id}/pdf`} className="lit-btn lit-btn-secondary">
-                    <Download className="w-4 h-4" aria-hidden /> Tax invoice
+                    <Download className="w-4 h-4" aria-hidden /> Invoice
                   </a>
                 ) : null}
                 {receipt ? (
@@ -128,7 +128,7 @@ export function PaymentPortalClient({ paymentData }: Props) {
                 <span>Pay {inr(request.total_payable_paise)} securely</span>
               </button>
               <p className="mt-3 text-center text-xs text-slate-500">
-                UPI, cards, netbanking and wallets via Cashfree. Your GST invoice and receipt are emailed as soon as the payment is confirmed.
+                UPI, cards, netbanking and wallets via Cashfree. Your invoice and receipt are emailed as soon as the payment is confirmed.
               </p>
             </>
           )}

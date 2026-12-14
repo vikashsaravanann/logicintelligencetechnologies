@@ -110,7 +110,7 @@ export default function ImportButton() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] shadow-2xs hover:bg-[var(--lit-cloud,#F7F9FC)] hover:border-slate-300 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--lit-teal,#1FA9A2)]"
+          className={adminButton("secondary", "sm")}
         >
           <FolderSync className="w-4 h-4 text-[var(--lit-blue,#1565C0)]" />
           <span>Sync Workflow Definitions</span>
@@ -278,7 +278,7 @@ export default function ImportButton() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                className={adminButton("secondary", "sm")}
               >
                 Close
               </button>

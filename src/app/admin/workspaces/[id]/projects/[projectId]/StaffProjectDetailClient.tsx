@@ -197,7 +197,7 @@ export default function StaffProjectDetailClient({
                   setInviteSuccess(null);
                   setInviteError(null);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-2xs cursor-pointer"
+                className={adminButton("primary", "sm")}
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Invite Collaborator</span>
@@ -390,7 +390,7 @@ export default function StaffProjectDetailClient({
             {canInvite && (
               <button
                 onClick={() => setShowInviteModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[var(--lit-blue,#1565C0)] text-xs font-bold uppercase tracking-wider border border-blue-200 transition-all cursor-pointer shadow-2xs"
+                className={adminButton("info", "sm")}
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Invite Colleague</span>
@@ -658,7 +658,7 @@ export default function StaffProjectDetailClient({
                       setShowInviteModal(false);
                       setInviteSuccess(null);
                     }}
-                    className="px-4 py-2 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-bold uppercase tracking-wider cursor-pointer shadow-2xs"
+                    className={adminButton("secondary", "sm")}
                   >
                     Close
                   </button>
@@ -717,7 +717,7 @@ export default function StaffProjectDetailClient({
                   <button
                     type="button"
                     onClick={() => setShowInviteModal(false)}
-                    className="px-4 py-2 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] text-xs font-bold uppercase tracking-wider cursor-pointer shadow-2xs"
+                    className={adminButton("secondary", "sm")}
                   >
                     Cancel
                   </button>

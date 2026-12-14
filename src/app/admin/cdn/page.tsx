@@ -99,13 +99,13 @@ export default async function CdnOverviewPage({
       <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[var(--lit-border-light,#DFE7EF)] text-xs font-semibold">
         <Link
           href="/admin/cdn"
-          className="px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white shadow-2xs"
+          className={adminButton("primary", "sm")}
         >
           CDN Overview & Probes
         </Link>
         <Link
           href="/admin/cdn/cache-jobs"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Cache Invalidation Console (R2/R3)
         </Link>

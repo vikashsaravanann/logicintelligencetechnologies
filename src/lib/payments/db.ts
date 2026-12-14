@@ -1,3 +1,4 @@
+import { GST_RATE_BPS } from "@/config/tax";
 import "server-only";
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -80,7 +81,7 @@ export async function createPaymentRequest(input: CreatePaymentRequestInput): Pr
     subtotalPaise: input.subtotalPaise,
     discountPaise: input.discountPaise ?? 0,
     taxMode: input.taxMode ?? "tax_exclusive",
-    gstRateBps: input.gstRateBps ?? 1800,
+    gstRateBps: input.gstRateBps ?? GST_RATE_BPS,
     isInterstate: input.isInterstate ?? false,
   });
 

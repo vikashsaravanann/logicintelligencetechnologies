@@ -39,7 +39,7 @@ export default async function StagePaymentPage({ params }: PageProps) {
       <StageHeader engagementRef={engagementRef} stageKey="initial-invoice" status={stage.status} isSuperAdmin={isSuperAdmin} />
       <StagePaymentCard
         title="Advance payment (50%)"
-        description="Pay the 50% advance to start development. Payment is confirmed automatically and your GST invoice and receipt are emailed straight away."
+        description="Pay the 50% advance to start development. Payment is confirmed automatically and your invoice and receipt are emailed straight away."
         request={request}
       />
     </div>

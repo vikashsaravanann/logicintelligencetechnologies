@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { requireCapabilityPage } from '@/lib/auth/session';
@@ -7,7 +7,7 @@ import { AdminBackLink } from '../components/AdminBackLink';
 import EngagementsAdminClient from './EngagementsAdminClient';
 
 export const metadata: Metadata = {
-  title: 'Client Lifecycle Engagements | Admin | Logic Intelligence Technologies',
+  title: 'Engagements | Admin | Logic Intelligence Technologies',
   description: 'Every client project, its current step, and what is waiting on you.',
   robots: {
     index: false,
@@ -24,29 +24,17 @@ export default async function AdminEngagementsPage() {
   const identityRequests = await listIdentityChangeRequests();
 
   return (
-    <div className="space-y-6">
-      <AdminBackLink href="/admin/command-center" label="Command Center" />
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B2545]">
-            Engagements
-          </h1>
-          <p className="mt-1 text-sm text-[#52677C]">
-            Canonical overview of client onboarding journeys, prerequisite gates, identity correction review queue, and payment clearance.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Link
-            href="/admin/engagements/new"
-            className={adminButton("primary", "md")}
-          >
-            <span>+ Create Client Portal</span>
+    <div className="mx-auto max-w-7xl space-y-6">
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Engagements"
+        description="Every client project, the step it is on, and what is waiting on you."
+        actions={
+          <Link href="/admin/engagements/new" className={adminButton("primary")}>
+            New engagement
           </Link>
-        </div>
-      </div>
-
+        }
+      />
 
       <EngagementsAdminClient
         initialEngagements={engagements}

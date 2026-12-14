@@ -433,7 +433,7 @@ export function BroadcastForm() {
               key={item.token}
               type="button"
               onClick={() => handleInsertToken(item.token)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-xs font-mono text-[var(--lit-navy,#0B2545)] transition-colors group"
+              className={adminButton("info", "sm")}
               title={item.description}
             >
               <span className="text-blue-600 font-semibold">{item.token}</span>

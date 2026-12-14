@@ -221,7 +221,7 @@ export const HOW_TO_STEPS = [
 export const PACKAGES_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "What is included in the Digital Launch Pack?",
-    a: "A business website of up to 5 pages with domain, hosting and SSL set up, SEO basics, WhatsApp, Google Maps, a contact form and 1 month of support. Starting from ₹11,999 + GST.",
+    a: "A business website of up to 5 pages with domain, hosting and SSL set up, SEO basics, WhatsApp, Google Maps, a contact form and 1 month of support. Starting from ₹11,999.",
   },
   {
     q: "Can packages be customized?",

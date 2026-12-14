@@ -1127,7 +1127,7 @@ export default function EngagementHubClient({
           </h3>
         </div>
         <p className="text-xs text-[#52677C] leading-relaxed">
-          All client payments are made online through Cashfree Payments (UPI, cards, net banking and wallets). As soon as Cashfree confirms a payment, the GST invoice and receipt are emailed and the next step unlocks.
+          All client payments are made online through Cashfree Payments (UPI, cards, net banking and wallets). As soon as Cashfree confirms a payment, the invoice and receipt are emailed and the next step unlocks.
         </p>
         <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600 pt-2 border-t border-slate-100">
           <span>

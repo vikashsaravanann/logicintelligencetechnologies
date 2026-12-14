@@ -147,3 +147,30 @@ test("CF13 maintenance add-on is only accepted with a starting plan and is price
   const route = fs.readFileSync("src/app/api/checkout/create/route.ts", "utf8");
   assert.ok(route.includes("maintenanceAddonSchema"), "route must validate the add-on with Zod");
 });
+
+test("CF14 GST switch: no GSTIN means no GST is charged and invoices are not tax invoices", async () => {
+  const tax = await import("../../src/config/tax.ts");
+  const { COMPANY } = await import("../../src/config/company.ts");
+  if (COMPANY.registration.gstin) {
+    assert.equal(tax.GST_RATE_BPS, 1800);
+    assert.equal(tax.INVOICE_TITLE, "Tax Invoice");
+    return;
+  }
+  assert.equal(tax.GST_REGISTERED, false);
+  assert.equal(tax.GST_RATE_BPS, 0);
+  assert.equal(tax.INVOICE_TITLE, "Invoice");
+  const starter = resolveCatalogItem("service_starter", SERVICE_STARTER_PLANS[0].slug);
+  assert.ok(starter);
+  assert.equal(starter.gstPaise, 0, "no GST while unregistered");
+  assert.equal(starter.totalPaise, SERVICE_STARTER_PLANS[0].startingPricePaise);
+  const consult = resolveCatalogItem("consultation", "x");
+  assert.equal(consult?.totalPaise, 4900);
+  assert.equal(consult?.gstPaise, 0);
+  for (const f of [
+    "src/app/api/admin/engagements/pricing/route.ts",
+    "src/app/api/admin/engagements/proposal/route.ts",
+    "src/app/api/admin/quotations/[id]/commercial-approve/route.ts",
+  ]) {
+    assert.ok(fs.readFileSync(f, "utf8").includes("GST_REGISTERED"), `${f} must block GST while unregistered`);
+  }
+});

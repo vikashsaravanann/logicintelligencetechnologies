@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -86,31 +87,31 @@ export default async function SeoSchedulesPage({
       <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[var(--lit-border-light,#DFE7EF)] text-xs font-semibold">
         <Link
           href="/admin/seo"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Overview
         </Link>
         <Link
           href="/admin/seo/sites"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Properties & Hostnames
         </Link>
         <Link
           href="/admin/seo/url-inspection"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           URL Inspection
         </Link>
         <Link
           href="/admin/seo/sitemaps"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Sitemaps & Validation
         </Link>
         <Link
           href="/admin/seo/schedules"
-          className="px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white shadow-2xs"
+          className={adminButton("primary", "sm")}
         >
           72h Schedules
         </Link>

@@ -1,3 +1,4 @@
+import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -264,25 +265,25 @@ export default async function GovernancePage({
       <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[var(--lit-border-light,#DFE7EF)] text-xs font-semibold">
         <Link
           href="/admin/automations"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Automations Overview
         </Link>
         <Link
           href="/admin/automations/approvals"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Dual-Control Approvals
         </Link>
         <Link
           href="/admin/automations/reports"
-          className="px-3 py-1.5 rounded-lg text-[var(--lit-text-muted,#52677C)] hover:bg-slate-100 transition-colors"
+          className={adminButton("secondary", "sm")}
         >
           Reliability & Privacy Reports
         </Link>
         <Link
           href="/admin/automations/governance"
-          className="px-3 py-1.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white shadow-2xs"
+          className={adminButton("primary", "sm")}
         >
           Service Ownership & Runbooks
         </Link>

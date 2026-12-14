@@ -8,12 +8,15 @@
  * Rules
  * - Prices are STARTING prices. There is no fixed upper price: the final quote
  *   depends on the client's requirements.
- * - All prices are exclusive of 18% GST, except the ₹49 consultation, which is
- *   a flat ₹49 inclusive of GST.
+ * - GST follows src/config/tax.ts. LIT is not GST-registered yet, so the rate
+ *   is 0 and no GST is charged. Once a GSTIN is set, prices are exclusive of
+ *   18% GST, except the ₹49 consultation, which stays a flat ₹49.
  * - There are no free tiers, free trials or free demos.
  */
 
-export const GST_RATE_BPS = 1800;
+import { GST_RATE_BPS } from "./tax";
+
+export { GST_RATE_BPS };
 export const CONSULTATION_FEE_PAISE = 4900;
 
 export type PurchasePurpose =
@@ -34,7 +37,7 @@ export interface PriceBreakdown {
   totalPaise: number;
 }
 
-/** base + 18% GST, rounded to the nearest paisa. */
+/** base + GST at the current rate (0 until LIT is GST-registered), rounded to the nearest paisa. */
 export function withGst(basePaise: number): PriceBreakdown {
   const gstPaise = Math.round((basePaise * GST_RATE_BPS) / 10_000);
   return { basePaise, gstPaise, totalPaise: basePaise + gstPaise };

@@ -224,7 +224,7 @@ export function SendNotificationModal({
                   key={tpl.label}
                   type="button"
                   onClick={() => handleApplyTemplate(tpl)}
-                  className="px-2.5 py-1 rounded-lg border border-[#DFE7EF] bg-white hover:border-[#1565C0] hover:text-[#1565C0] text-slate-700 text-xs font-medium transition-all shadow-2xs"
+                  className={adminButton("secondary", "sm")}
                 >
                   {tpl.label}
                 </button>

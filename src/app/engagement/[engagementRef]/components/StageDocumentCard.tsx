@@ -139,7 +139,7 @@ export default function StageDocumentCard({
               rel="noopener noreferrer"
               className={adminButton("primary", "md", "w-full sm:w-auto")}
             >
-              <span>Open Official Tax Invoice</span>
+              <span>Open Invoice</span>
             </a>
           ) : (
             <button

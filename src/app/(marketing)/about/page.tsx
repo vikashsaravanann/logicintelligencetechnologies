@@ -42,7 +42,7 @@ const values = [
   },
   {
     title: "Milestone-Based Delivery",
-    desc: "Clear starting prices, a signed agreement, and payments tied to delivered milestones with automatic GST invoices.",
+    desc: "Clear starting prices, a signed agreement, and payments tied to delivered milestones with automatic invoices.",
     icon: PlayCircle,
     accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BFDBFE]",
   },

@@ -1,4 +1,5 @@
 'use client';
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -28,7 +29,7 @@ const FAQS = [
   },
   {
     q: 'How does billing work?',
-    a: 'Monthly plans are paid each month; annual plans are paid once for 12 months. Every payment produces a GST invoice and receipt by email.',
+    a: 'Monthly plans are paid each month; annual plans are paid once for 12 months. Every payment produces an invoice and receipt by email.',
   },
   {
     q: 'Can I switch level later?',
@@ -149,7 +150,11 @@ export default function PublicMaintenancePlansPage() {
                     <span className="text-sm font-medium text-slate-500">/{cycle === 'annual' ? 'yr' : 'mo'}</span>
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
-                    + GST {formatPaise(price.gstPaise, { decimals: true })} = <strong>{formatPaise(price.totalPaise, { decimals: true })}</strong>
+                    {GST_REGISTERED ? (
+                      <>+ GST {formatPaise(price.gstPaise, { decimals: true })} = <strong>{formatPaise(price.totalPaise, { decimals: true })}</strong></>
+                    ) : (
+                      GST_PRICE_NOTE
+                    )}
                   </p>
                 </div>
                 <ul className="space-y-3 flex-1">
@@ -173,7 +178,7 @@ export default function PublicMaintenancePlansPage() {
         <section className="mb-20">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">Monthly prices for every service</h2>
-            <p className="text-sm text-slate-600 mt-2">Prices before 18% GST. Tap a service to select it above.</p>
+            <p className="text-sm text-slate-600 mt-2">{GST_REGISTERED ? "Prices before 18% GST." : "No GST is charged."} Tap a service to select it above.</p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm">
             <table className="w-full text-sm">
@@ -206,7 +211,7 @@ export default function PublicMaintenancePlansPage() {
                       <td key={t} className="p-4 text-center">
                         <span className="font-semibold text-slate-900">{formatPaise(s.maintenance[t])}</span>
                         <span className="block text-[11px] text-slate-500">
-                          {formatPaise(withGst(s.maintenance[t]).totalPaise, { decimals: true })} incl. GST
+                          {GST_REGISTERED ? `${formatPaise(withGst(s.maintenance[t]).totalPaise, { decimals: true })} incl. GST` : "per month"}
                         </span>
                       </td>
                     ))}

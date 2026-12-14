@@ -1,6 +1,6 @@
 'use client';
 
-import { adminButton } from "@/components/portal/ui";
+import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -526,7 +526,7 @@ export default function EngagementDetailAdminClient({
               <button
                 type="button"
                 onClick={() => setIsProposalModalOpen(true)}
-                className="px-3.5 py-1.5 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap self-start sm:self-center"
+                className={adminButton("primary", "sm", "self-start")}
               >
                 ✏️ Prepare Proposal (LIT-02)
               </button>
@@ -595,14 +595,14 @@ export default function EngagementDetailAdminClient({
                 <button
                   type="button"
                   onClick={() => setIsPricingModalOpen(true)}
-                  className="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+                  className={adminButton("secondary", "sm")}
                 >
                   Quick Pricing
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsProposalModalOpen(true)}
-                  className="px-3.5 py-1.5 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                  className={adminButton("primary", "sm")}
                 >
                   ✏️ Edit Full Proposal (LIT-02)
                 </button>
@@ -773,7 +773,7 @@ export default function EngagementDetailAdminClient({
                   type="button"
                   disabled={updatingStageId === stage.id}
                   onClick={() => handleApproveStage(stageKey)}
-                  className="px-4 py-2 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer whitespace-nowrap self-start sm:self-center disabled:opacity-50"
+                  className={adminButton("primary", "sm", "self-start")}
                 >
                   ✓ Reconcile &amp; Approve
                 </button>
@@ -1049,7 +1049,7 @@ export default function EngagementDetailAdminClient({
             <button
               type="button"
               onClick={() => setIsPricingModalOpen(true)}
-              className="px-4 py-2 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-semibold rounded-lg transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className={adminButton("primary", "sm")}
               title="Edit Quotation, Subtotal, and GST rates for this engagement"
             >
               <DollarSign className="w-3.5 h-3.5 text-white" />
@@ -1058,7 +1058,7 @@ export default function EngagementDetailAdminClient({
             <button
               type="button"
               onClick={() => setIsNotificationModalOpen(true)}
-              className="px-4 py-2 bg-[var(--lit-teal,#1FA9A2)] hover:bg-[#188c86] text-white text-xs font-semibold rounded-lg transition-colors shadow-xs flex items-center gap-1.5"
+              className={adminButton("primary", "sm")}
               title="Send notification to this client workspace"
             >
               <Bell className="w-3.5 h-3.5 text-white" />
@@ -1199,7 +1199,7 @@ export default function EngagementDetailAdminClient({
                     type="button"
                     disabled={updatingStageId === currentStageRecord.id}
                     onClick={() => handleApproveStage(currentStageRecord.stage_key)}
-                    className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className={adminButton("primary", "sm")}
                   >
                     <CheckCircle className="w-3.5 h-3.5" />
                     <span>
@@ -1333,7 +1333,7 @@ export default function EngagementDetailAdminClient({
                           <button
                             type="button"
                             onClick={() => setActiveInspectorStageKey(stage.stage_key)}
-                            className="px-2.5 py-1 text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors shadow-2xs"
+                            className={actionButton("neutral")}
                           >
                             Inspect
                           </button>
@@ -1351,7 +1351,7 @@ export default function EngagementDetailAdminClient({
                               type="button"
                               onClick={() => handleApproveStage(stage.stage_key)}
                               disabled={isUpdating}
-                              className="px-2.5 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors shadow-2xs cursor-pointer"
+                              className={actionButton("success")}
                             >
                               Verify Bank
                             </button>
@@ -1364,7 +1364,7 @@ export default function EngagementDetailAdminClient({
                                 type="button"
                                 onClick={() => handleApproveStage(stage.stage_key)}
                                 disabled={isUpdating}
-                                className="px-2.5 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+                                className={actionButton("success")}
                               >
                                 Approve
                               </button>

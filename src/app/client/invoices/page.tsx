@@ -19,7 +19,7 @@ import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
   title: "Invoices & Billing | Client Portal | Logic Intelligence Technologies",
-  description: "Track milestone payments, GST invoices, settlement statuses, and accounts history.",
+  description: "Track milestone payments, invoices, settlement statuses, and accounts history.",
 };
 
 export const revalidate = 0;

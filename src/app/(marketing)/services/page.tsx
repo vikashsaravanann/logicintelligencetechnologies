@@ -1,3 +1,4 @@
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackToHome from "@/components/ui/back-to-home";
@@ -240,7 +241,7 @@ export default function ServicesPage() {
                           <span className="text-[11px] uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] mr-1.5">Starting from</span>
                           <strong className="font-display text-lg">{formatPaise(plan.startingPricePaise)}</strong>
                           {plan.unit === "month" ? <span className="text-xs text-[var(--lit-text-muted,#52677C)]">/mo</span> : null}
-                          <span className="text-[11px] text-[var(--lit-text-muted,#52677C)]"> + GST</span>
+                          {GST_REGISTERED ? <span className="text-[11px] text-[var(--lit-text-muted,#52677C)]"> + GST</span> : null}
                         </p>
                       ) : null;
                     })()}

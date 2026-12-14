@@ -41,7 +41,7 @@ export function MarkdownMessage({ content, className }: MarkdownMessageProps) {
         node?: unknown;
       }) {
         return (
-          <h1 className="mt-3 mb-1.5 text-lg font-bold tracking-tight text-white" {...props}>
+          <h1 className="mt-3 mb-1.5 text-base sm:text-lg font-bold tracking-tight text-white" {...props}>
             {children}
           </h1>
         );
@@ -55,7 +55,7 @@ export function MarkdownMessage({ content, className }: MarkdownMessageProps) {
         node?: unknown;
       }) {
         return (
-          <h2 className="mt-2.5 mb-1 text-base font-bold tracking-tight text-white" {...props}>
+          <h2 className="mt-2.5 mb-1 text-[15px] sm:text-base font-bold tracking-tight text-white" {...props}>
             {children}
           </h2>
         );
@@ -225,7 +225,7 @@ export function MarkdownMessage({ content, className }: MarkdownMessageProps) {
         }
         return (
           <code
-            className="rounded border border-white/10 bg-white/10 px-1.5 py-0.5 font-mono text-[13px] text-white"
+            className="rounded border border-white/10 bg-white/10 px-1.5 py-0.5 font-mono text-[12px] text-white [overflow-wrap:anywhere]"
             {...props}
           >
             {children}
@@ -239,7 +239,8 @@ export function MarkdownMessage({ content, className }: MarkdownMessageProps) {
   return (
     <div
       className={cn(
-        "prose prose-sm dark:prose-invert max-w-none text-white",
+        "prose prose-sm dark:prose-invert max-w-none min-w-0 text-white break-words [overflow-wrap:anywhere]",
+        "[&_pre]:whitespace-pre-wrap [&_pre]:overflow-x-hidden [&_img]:max-w-full",
         "prose-p:my-1.5 prose-p:text-white",
         "prose-headings:text-white",
         "prose-strong:text-white",

@@ -23,7 +23,7 @@ export interface SpecSheet {
 /** Payment terms are the same for every online starting plan. */
 export const STARTER_PAYMENT_TERMS = [
   "Pay the starting price online (UPI, cards, netbanking)",
-  "GST invoice and receipt emailed instantly",
+  "Invoice and receipt emailed instantly",
   "Extra scope quoted in writing before work starts",
   "Custom quotes: 50% advance, 50% before go-live",
 ];

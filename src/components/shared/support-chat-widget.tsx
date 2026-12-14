@@ -283,7 +283,7 @@ export default function SupportChatWidget() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 32 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-0 z-[90] h-[100dvh] w-full bg-[#070F1E] flex flex-col overflow-hidden overscroll-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+              className="fixed inset-0 z-[90] h-[100dvh] w-full max-w-[100vw] bg-[#070F1E] flex flex-col overflow-hidden overscroll-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
             >
             <div className="mx-auto flex h-full w-full max-w-3xl flex-col overflow-hidden sm:border-x sm:border-cyan-500/15">
             {/* Professional Executive Header */}
@@ -348,21 +348,21 @@ export default function SupportChatWidget() {
             {/* Conversation Feed */}
             <div
               ref={scrollRef}
-              className="flex-1 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain scroll-smooth"
+              className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-4 overscroll-contain scroll-smooth touch-pan-y"
             >
               {messages.map((m, idx) => (
                 <div
                   key={idx}
                   className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
                 >
-                  <div className="flex items-end gap-2 max-w-[90%]">
+                  <div className="flex min-w-0 items-end gap-2 max-w-[92%] sm:max-w-[85%]">
                     {m.role === "assistant" && (
                       <div className="w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 mb-1">
                         <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                       </div>
                     )}
                     <div
-                      className={`relative rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-md ${
+                      className={`relative min-w-0 max-w-full rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-[13px] sm:text-sm leading-relaxed shadow-md break-words [overflow-wrap:anywhere] ${
                         m.role === "user"
                           ? "bg-gradient-to-r from-cyan-600 to-blue-600 border border-cyan-400/40 text-white font-medium rounded-br-sm shadow-cyan-500/20"
                           : "bg-[#0B1A36]/95 border border-cyan-500/30 text-white rounded-bl-sm backdrop-blur-md shadow-md [&_p]:text-white [&_strong]:text-white [&_li]:text-white [&_span]:text-white [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white [&_h4]:text-white [&_a]:text-cyan-300 [&_code]:text-cyan-200"
@@ -372,11 +372,11 @@ export default function SupportChatWidget() {
                         <>
                           <MarkdownMessage content={m.content} />
                           {m.citations && m.citations.length > 0 && (
-                            <div className="mt-2.5 pt-2 border-t border-cyan-500/20 flex flex-wrap gap-1">
+                            <div className="mt-2.5 pt-2 border-t border-cyan-500/20 flex min-w-0 flex-wrap gap-1">
                               {m.citations.map((c) => (
                                 <span
                                   key={c}
-                                  className="text-[10px] rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-cyan-300 font-mono font-medium"
+                                  className="max-w-full truncate text-[10px] rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-cyan-300 font-mono font-medium"
                                 >
                                   Verified: {c}
                                 </span>
@@ -385,7 +385,7 @@ export default function SupportChatWidget() {
                           )}
                         </>
                       ) : (
-                        <p className="whitespace-pre-wrap text-white font-medium">{m.content}</p>
+                        <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-white font-medium">{m.content}</p>
                       )}
                     </div>
                   </div>
@@ -597,7 +597,7 @@ export default function SupportChatWidget() {
                 <button
                   type="button"
                   onClick={() => setShowHandoffModal((prev) => !prev)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] px-2 py-2 text-center text-[11px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
                 >
                   <Headphones className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Talk to Engineer</span>
@@ -605,7 +605,7 @@ export default function SupportChatWidget() {
                 <Link
                   href="/book-consultation"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] px-2 py-2 text-center text-[11px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
                 >
                   <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Book Consultation — ₹49</span>
@@ -613,7 +613,7 @@ export default function SupportChatWidget() {
                 <Link
                   href="/contact"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] px-2 py-2 text-center text-[11px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Project Intake</span>

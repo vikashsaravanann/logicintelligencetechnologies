@@ -297,7 +297,7 @@ export function SupportTicketActions({
                 type="button"
                 onClick={() => setReplyText("")}
                 disabled={sending}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] transition-colors"
+                className={adminButton("ghost", "sm")}
               >
                 Clear
               </button>

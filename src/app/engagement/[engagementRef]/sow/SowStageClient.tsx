@@ -1,4 +1,5 @@
 'use client';
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
@@ -174,7 +175,7 @@ export default function SowStageClient({
     {
       num: 13,
       title: 'Commercial Terms & Scope Quotation',
-      summary: `Commercial quotation subtotal of ${sowMeta.commercial.financials.subtotalFormatted} plus applicable 18% GST (${sowMeta.commercial.financials.gstFormatted}), totaling ${sowMeta.commercial.financials.totalFormatted}.`,
+      summary: `Commercial quotation subtotal of ${sowMeta.commercial.financials.subtotalFormatted} ${GST_REGISTERED ? `plus 18% GST (${sowMeta.commercial.financials.gstFormatted})` : "with no GST (LIT is not GST-registered)"}, totaling ${sowMeta.commercial.financials.totalFormatted}.`,
       content: `Total Contract Value is ${sowMeta.commercial.financials.totalFormatted} inclusive of 18% Goods & Services Tax (CGST 9% [${sowMeta.commercial.financials.cgstFormatted}] + SGST 9% [${sowMeta.commercial.financials.sgstFormatted}]). This professional services agreement reflects the Super Admin commercial quotation and scope schedule.`,
     },
     {
@@ -346,7 +347,7 @@ export default function SowStageClient({
 
           <div className="flex flex-col items-start lg:items-end justify-center bg-slate-50 border border-slate-200/80 p-4 rounded-xl">
             <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
-              Contract Total (Incl. 18% GST)
+              Contract Total{GST_REGISTERED ? " (Incl. 18% GST)" : ""}
             </span>
             <span className="text-2xl sm:text-3xl font-black font-mono text-[#0B2545] mt-0.5">
               {sowMeta.commercial.total}

@@ -250,7 +250,7 @@ https://www.logicintelligencetechnologies.in`;
 
             <button
               onClick={() => setShareModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold hover:bg-blue-100 transition-colors shadow-xs"
+              className={adminButton("info", "sm")}
             >
               <Share2 className="w-3.5 h-3.5" />
               <span>Share & Dispatch</span>

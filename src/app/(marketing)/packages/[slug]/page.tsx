@@ -1,3 +1,4 @@
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import { packagesData } from "@/data/packagesData";
 import { servicesData } from "@/data/servicesData";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!pkg) return { title: "Not Found | Logic Intelligence Technologies" };
 
   const ogUrl = "/assets/og-banner.jpg";
-  const description = `${pkg.subtitle}. ${pkg.price} + GST. ${pkg.delivery}.`;
+  const description = `${pkg.subtitle}. ${pkg.price}${GST_REGISTERED ? " + GST" : ""}. ${pkg.delivery}.`;
   return {
     title: `${pkg.title} | Logic Intelligence Technologies`,
     description,

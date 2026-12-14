@@ -1,4 +1,5 @@
 "use client";
+import { GST_REGISTERED, GST_STATUS_NOTE } from "@/config/tax";
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -356,7 +357,7 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
                 })}
               </div>
               <p className="px-4 pb-4 text-xs text-slate-500 sm:px-5">
-                Prices exclude 18% GST. The first {addonCycle === "annual" ? "year" : "month"} is paid now; the plan starts on the day we hand over your project.{" "}
+                {GST_REGISTERED ? "Prices exclude 18% GST. " : ""}The first {addonCycle === "annual" ? "year" : "month"} is paid now; the plan starts on the day we hand over your project.{" "}
                 <Link href="/maintenance/plans" target="_blank" className="font-semibold text-[#6D4AFF] underline">
                   Compare plans
                 </Link>
@@ -378,17 +379,21 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
                   <dd className="shrink-0 font-medium text-[var(--lit-navy,#0B2545)]">{money(addonPrice.basePaise)}</dd>
                 </div>
               ) : null}
-              <div className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
-                <dt className="text-slate-600">GST (18%)</dt>
-                <dd className="shrink-0 font-medium text-[var(--lit-navy,#0B2545)]">{money(totals.gst)}</dd>
-              </div>
+              {GST_REGISTERED ? (
+                <div className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
+                  <dt className="text-slate-600">GST (18%)</dt>
+                  <dd className="shrink-0 font-medium text-[var(--lit-navy,#0B2545)]">{money(totals.gst)}</dd>
+                </div>
+              ) : (
+                <div className="px-4 py-3 sm:px-5 text-xs text-slate-500">{GST_STATUS_NOTE}</div>
+              )}
             </dl>
           </section>
 
           <div className="flex items-end justify-between gap-4 rounded-2xl bg-[#121826] px-5 py-4 text-white">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Total payable</p>
-              <p className="mt-0.5 text-xs text-white/70">Including GST · invoice and receipt emailed</p>
+              <p className="mt-0.5 text-xs text-white/70">{GST_REGISTERED ? "Including GST · " : ""}Invoice and receipt emailed</p>
             </div>
             <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">{money(totals.total)}</p>
           </div>
@@ -433,7 +438,7 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
 
           <ul className="space-y-1.5 pb-[env(safe-area-inset-bottom)] text-xs text-slate-600">
             <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />UPI, cards, netbanking and wallets, processed by Cashfree Payments</li>
-            <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />Your GST invoice and receipt are emailed as soon as payment is confirmed</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />Your invoice and receipt are emailed as soon as payment is confirmed</li>
           </ul>
         </form>
       </div>

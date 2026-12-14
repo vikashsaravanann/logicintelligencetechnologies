@@ -97,7 +97,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
         <AdminStat label="Active" value={counts.active} tone="good" />
         <AdminStat label="Renewing in 7 days" value={counts.due} tone={counts.due ? "warn" : "default"} />
         <AdminStat label="Lapsed" value={counts.lapsed} tone={counts.lapsed ? "bad" : "default"} />
-        <AdminStat label="Monthly value" value={formatPaise(Math.round(monthlyValue))} hint="Active + due, incl. GST" />
+        <AdminStat label="Monthly value" value={formatPaise(Math.round(monthlyValue))} hint="Active and due plans" />
       </section>
 
       <AdminTabs

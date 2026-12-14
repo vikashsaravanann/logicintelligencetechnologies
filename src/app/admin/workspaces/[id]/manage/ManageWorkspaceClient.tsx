@@ -175,7 +175,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
               />
               <button
                 onClick={() => copyText(wsUrl, "link")}
-                className="px-3.5 py-2 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                className={adminButton("primary", "sm")}
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? "Copied" : "Copy"}</span>
@@ -196,7 +196,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
               />
               <button
                 onClick={() => copyText(loginUrl, "login")}
-                className="px-3.5 py-2 rounded-xl bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                className={adminButton("secondary", "sm")}
               >
                 {copiedLogin ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLogin ? "Copied" : "Copy"}</span>
@@ -251,7 +251,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
           <button
             type="button"
             onClick={() => setShowAssignModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+            className={adminButton("primary", "sm")}
           >
             <Briefcase className="w-3.5 h-3.5" />
             <span>Assign Projects</span>
@@ -301,7 +301,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
                 type="button"
                 onClick={() => handleUpdateStatus("active")}
                 disabled={updating}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+                className={adminButton("primary", "sm")}
               >
                 <PlayCircle className="w-4 h-4" />
                 <span>Reactivate Workspace</span>
@@ -313,7 +313,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
                 type="button"
                 onClick={() => handleUpdateStatus("suspended")}
                 disabled={updating}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+                className={adminButton("secondary", "sm")}
               >
                 <PauseCircle className="w-4 h-4" />
                 <span>Suspend Workspace</span>
@@ -325,7 +325,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
                 type="button"
                 onClick={() => handleUpdateStatus("revoked")}
                 disabled={updating}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+                className={adminButton("danger", "sm")}
               >
                 <XCircle className="w-4 h-4" />
                 <span>Revoke Access</span>

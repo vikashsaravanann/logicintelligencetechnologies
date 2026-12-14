@@ -1,4 +1,5 @@
 'use client';
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
@@ -235,7 +236,7 @@ export default function AcceptanceStageClient({
           <div className="text-left sm:text-right bg-slate-50 border border-slate-200/80 p-3.5 rounded-xl">
             <span className="text-[10px] uppercase font-bold text-slate-500 block">Total Contract Value</span>
             <span className="text-2xl font-black font-mono text-[#0B2545]">{proposalSummary.totalPayable}</span>
-            <span className="text-[11px] text-slate-600 block">Subtotal: {proposalSummary.subtotal} + 18% GST</span>
+            <span className="text-[11px] text-slate-600 block">Subtotal: {proposalSummary.subtotal}{GST_REGISTERED ? " + 18% GST" : ""}</span>
           </div>
         </div>
 

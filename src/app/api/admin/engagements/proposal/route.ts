@@ -1,3 +1,4 @@
+import { GST_REGISTERED } from "@/config/tax";
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin, isAdminClientConfigured } from '@/lib/supabase/admin';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
@@ -54,7 +55,8 @@ export async function POST(req: NextRequest) {
 
     const numericSubtotal = subtotalCheck.subtotal;
     const financials = calculateEngagementFinancials(numericSubtotal, {
-      gstApplicable: typeof gstApplicable === 'boolean' ? gstApplicable : undefined,
+      // No GST until LIT has a GSTIN (src/config/tax.ts).
+      gstApplicable: GST_REGISTERED ? (typeof gstApplicable === 'boolean' ? gstApplicable : undefined) : false,
       discountAmount: typeof discountAmount === 'number' ? discountAmount : 0,
     });
 

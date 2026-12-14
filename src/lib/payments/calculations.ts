@@ -94,7 +94,8 @@ export function calculateTaxAndTotals(input: TaxCalculationInput): TaxCalculatio
   const rawDiscount = typeof input.discountPaise === "bigint" ? Number(input.discountPaise) : (input.discountPaise ?? 0);
   const discountPaise = Math.max(0, Math.min(subtotalPaise, Math.round(rawDiscount)));
   const taxMode = input.taxMode ?? "tax_exclusive";
-  const gstRateBps = Math.max(0, Math.round(input.gstRateBps ?? 1800)); // Default 18% = 1800 bps
+  // Pure GST maths. Callers pass the live rate from src/config/tax.ts (0 until LIT has a GSTIN).
+  const gstRateBps = Math.max(0, Math.round(input.gstRateBps ?? 1800));
 
   let isInterstate = input.isInterstate ?? false;
   if (input.placeOfSupply !== undefined) {

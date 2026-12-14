@@ -23,7 +23,7 @@ export default async function StaffInvoicesPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Invoice Preparation</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Technical completion requests only. Final GST invoices are issued solely by Super Admin.
+            Technical completion requests only. Final invoices are issued solely by Super Admin.
           </p>
         </div>
         <Link

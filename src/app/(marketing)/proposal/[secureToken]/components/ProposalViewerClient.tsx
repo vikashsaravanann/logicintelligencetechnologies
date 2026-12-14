@@ -265,7 +265,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
                     Next Stage · Stage 06 Initial Payment Gate
                   </span>
                   <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                    Online payment through Cashfree with instant GST invoice and receipt.
+                    Online payment through Cashfree with instant invoice and receipt.
                   </p>
                 </div>
                 <Link

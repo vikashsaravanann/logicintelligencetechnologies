@@ -135,7 +135,7 @@ export default function TasksManagerClient({ workspaceId, initialTasks }: Props)
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs self-start sm:self-auto cursor-pointer"
+          className={adminButton("primary", "sm", "self-start")}
         >
           <Plus className="w-4 h-4" />
           <span>Add Task</span>
@@ -375,7 +375,7 @@ export default function TasksManagerClient({ workspaceId, initialTasks }: Props)
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors shadow-2xs"
+                  className={adminButton("secondary", "sm")}
                 >
                   Cancel
                 </button>

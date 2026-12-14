@@ -1,6 +1,6 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
@@ -149,30 +149,14 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
     <div className="space-y-6">
       {/* Top Header */}
       <div className="pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <AdminBackLink href="/admin/command-center" label="Command Center" />
-        <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono mb-2">
-              <Shield className="w-3.5 h-3.5" /> Personnel Governance
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-              Staff Admin Workspaces Directory
-            </h1>
-            <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
-              Person-specific employee workspaces, assigned modules, credentials lifecycle, and access governance.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              href="/admin/workspaces/new"
-              className={adminButton("primary", "md")}
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create Staff Workspace</span>
-            </Link>
-          </div>
-        </div>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Staff workspaces"
+        description="Each staff member's workspace, role and assigned projects."
+        actions={
+          <Link href="/admin/workspaces/new" className={adminButton("primary")}>New workspace</Link>
+        }
+      />
       </div>
 
       {feedback && (

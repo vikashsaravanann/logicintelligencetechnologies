@@ -296,7 +296,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                 />
                 <button
                   onClick={() => copyToClipboard(wsUrl, "ws")}
-                  className="px-4 py-2.5 rounded-xl bg-[var(--lit-teal,#1FA9A2)] hover:bg-[var(--lit-teal,#1FA9A2)]/90 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                  className={adminButton("primary", "sm")}
                 >
                   {copiedWsLink ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedWsLink ? "Copied" : "Copy URL"}</span>
@@ -318,7 +318,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                 />
                 <button
                   onClick={() => copyToClipboard(loginUrl, "login")}
-                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors border border-[var(--lit-border-light,#DFE7EF)] shadow-2xs cursor-pointer"
+                  className={adminButton("secondary", "sm")}
                 >
                   {copiedLoginLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedLoginLink ? "Copied" : "Copy Login Link"}</span>
@@ -340,7 +340,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                 />
                 <button
                   onClick={() => copyToClipboard(createdResult.workspaceId, "uuid")}
-                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors border border-[var(--lit-border-light,#DFE7EF)] shadow-2xs cursor-pointer"
+                  className={adminButton("secondary", "sm")}
                 >
                   {copiedUuid ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedUuid ? "Copied" : "Copy UUID"}</span>
@@ -370,7 +370,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                 setConfirmPassword("");
                 setSelectedEngagements([]);
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-white hover:bg-[var(--lit-cloud,#F7F9FC)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] border border-[var(--lit-border-light,#DFE7EF)] transition-all shadow-2xs cursor-pointer"
+              className={adminButton("secondary", "sm")}
             >
               <span>+ Create Another Workspace</span>
             </button>
@@ -378,7 +378,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
             <button
               type="button"
               onClick={() => setShowAssignModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-all shadow-2xs cursor-pointer"
+              className={adminButton("primary", "sm")}
             >
               <Briefcase className="w-4 h-4" />
               <span>Assign Projects</span>
@@ -939,7 +939,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
               <button
                 type="button"
                 onClick={() => setShowReviewModal(false)}
-                className="px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] transition-colors shadow-2xs"
+                className={adminButton("secondary", "sm")}
               >
                 Back to Edit
               </button>

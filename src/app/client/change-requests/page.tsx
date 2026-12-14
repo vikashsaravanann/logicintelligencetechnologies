@@ -1,4 +1,5 @@
 "use client";
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
@@ -275,7 +276,7 @@ export default function ClientChangeRequestsPage() {
                     </span>
                     <div className="flex items-center gap-4 text-xs font-semibold text-[var(--lit-navy,#0B2545)]">
                       {rfc.estimatedCostInr != null && (
-                        <span>Cost: {formatINR(rfc.estimatedCostInr)} + GST</span>
+                        <span>Cost: {formatINR(rfc.estimatedCostInr)}{GST_REGISTERED ? " + GST" : ""}</span>
                       )}
                       {rfc.estimatedTimelineDays != null && (
                         <span>Schedule: +{rfc.estimatedTimelineDays} working days</span>

@@ -1,4 +1,5 @@
 'use client';
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -40,7 +41,7 @@ const FAQS = [
   },
   {
     q: 'Can I pay online right away?',
-    a: 'Yes. If the baseline scope fits your needs, press “Pay” on any plan. You pay securely through Cashfree (UPI, cards, netbanking, wallets), and your GST invoice and receipt are emailed immediately.',
+    a: 'Yes. If the baseline scope fits your needs, press “Pay” on any plan. You pay securely through Cashfree (UPI, cards, netbanking, wallets), and your invoice and receipt are emailed immediately.',
   },
   {
     q: 'What does the ₹49 consultation include?',
@@ -48,7 +49,9 @@ const FAQS = [
   },
   {
     q: 'Is GST included?',
-    a: 'Prices are shown before 18% GST. The checkout shows the GST amount and the total before you pay, and your tax invoice lists CGST/SGST or IGST.',
+    a: GST_REGISTERED
+      ? 'Prices are shown before 18% GST. The checkout shows the GST amount and the total before you pay, and your tax invoice lists CGST/SGST or IGST.'
+      : 'Logic Intelligence Technologies is not registered under GST yet, so no GST is charged: the price you see is the price you pay. Once we register, 18% GST will be added and shown at checkout.',
   },
   {
     q: 'What does the one-time setup fee cover?',
@@ -107,7 +110,7 @@ function PlanCard({ plan, group }: { plan: RecurringPlan; group: string }) {
             <span className="text-slate-500 text-sm font-medium">/mo</span>
           </div>
           <span className="text-xs font-medium text-slate-500">
-            + {formatPaise(plan.setupPaise)} one-time setup · + 18% GST
+            + {formatPaise(plan.setupPaise)} one-time setup{GST_REGISTERED ? " · + 18% GST" : ""}
           </span>
           {plan.included ? <span className="text-xs font-semibold text-[#1565C0]">{plan.included}</span> : null}
         </div>
@@ -210,7 +213,7 @@ export default function PricingPage() {
                 Book a consultation — {formatPaise(CONSULTATION_FEE_PAISE)}
               </h2>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Tell us your requirements, pay ₹49 (GST included) online, and talk to a LIT technical lead. Within one business day
+                Tell us your requirements, pay ₹49 online, and talk to a LIT technical lead. Within one business day
                 after the call you receive an itemised quotation with a secure payment link.
               </p>
             </div>
@@ -253,7 +256,7 @@ export default function PricingPage() {
                   <p className="mt-3 text-center">
                     <span className="block text-[10px] uppercase tracking-wider text-slate-500">from</span>
                     <span className="text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{formatPaise(p.startingPricePaise)}</span>
-                    <span className="block text-[11px] text-slate-500 mt-1">+ 18% GST</span>
+                    <span className="block text-[11px] text-slate-500 mt-1">{GST_PRICE_NOTE}</span>
                   </p>
                   <ul className="mt-5 space-y-2 flex-1">
                     {p.baselineScope.map((b) => (
@@ -378,7 +381,7 @@ export default function PricingPage() {
                           {s.name}
                         </Link>
                       </h3>
-                      <p className="text-[11px] text-slate-500 mt-0.5">Starting price · + 18% GST</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">Starting price · {GST_PRICE_NOTE}</p>
                     </div>
                     <p className="text-right shrink-0">
                       <span className="block text-[10px] uppercase tracking-wider text-slate-500">from</span>
@@ -444,7 +447,7 @@ export default function PricingPage() {
 
           {/* Maintenance at a glance: stacked cards on phones, full table from md up */}
           <div className="mt-8">
-            <p className="text-xs text-slate-500 mb-4 text-center">Monthly price per service · + 18% GST · annual billing = 12 months</p>
+            <p className="text-xs text-slate-500 mb-4 text-center">Monthly price per service · {GST_PRICE_NOTE} · annual billing = 12 months</p>
             <ul className="block md:hidden space-y-3">
               {SERVICE_STARTER_PLANS.map((s) => (
                 <li key={s.slug} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4">
@@ -497,7 +500,7 @@ export default function PricingPage() {
             {[
               { icon: Shield, title: 'Data Ownership', desc: 'Your business content and customer data stay under your control under the agreed processing terms.' },
               { icon: Lock, title: 'Secure Payments', desc: 'Card and UPI details are entered on Cashfree’s secure page. LIT never sees or stores them.' },
-              { icon: FileCheck, title: 'GST Invoices', desc: 'Every payment produces a GST tax invoice and receipt, emailed instantly and kept in your client portal.' },
+              { icon: FileCheck, title: 'Invoices', desc: 'Every payment produces an invoice and receipt, emailed instantly and kept in your client portal.' },
             ].map((item) => (
               <div key={item.title} className="flex flex-col items-center text-center bg-white border border-[var(--lit-border-light,#DFE7EF)] p-8 rounded-2xl shadow-xs hover:border-[#1565C0]/40 transition-all duration-300 group">
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 text-[#1565C0] group-hover:scale-105 transition-transform">
@@ -532,7 +535,7 @@ export default function PricingPage() {
         </section>
 
         <p className="text-center text-xs text-slate-500 mt-16 max-w-3xl mx-auto leading-relaxed">
-          All prices in Indian Rupees and exclusive of 18% GST unless stated. Starting prices cover the baseline scope listed; work
+          All prices in Indian Rupees. {GST_REGISTERED ? "Prices exclude 18% GST unless stated." : "No GST is charged: LIT is not GST-registered yet."} Starting prices cover the baseline scope listed; work
           beyond it is quoted in writing before it begins. Third-party usage fees (for example Meta conversation charges) are billed at cost.
         </p>
       </div>

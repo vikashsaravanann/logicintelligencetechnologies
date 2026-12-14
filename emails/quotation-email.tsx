@@ -154,7 +154,7 @@ export default function QuotationEmail({
             }}
           >
             * After you accept and e-sign the agreement, you pay the 50% advance online through Cashfree (UPI, cards or
-            net banking) from your client portal. Your GST invoice and receipt are emailed instantly.
+            net banking) from your client portal. Your invoice and receipt are emailed instantly.
           </div>
         </div>
 

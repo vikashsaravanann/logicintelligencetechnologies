@@ -1,3 +1,4 @@
+import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -228,7 +229,7 @@ export default async function IndustryDetailPage({ params }: Props) {
                     <p className="font-semibold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0]">{plan.name}</p>
                     <p className="mt-1 text-sm text-[#52677C]">
                       From <strong className="text-[var(--lit-navy,#0B2545)]">{formatPaise(plan.startingPricePaise)}</strong>
-                      {plan.unit === "month" ? "/month" : ""} + GST
+                      {plan.unit === "month" ? "/month" : ""}{GST_REGISTERED ? " + GST" : ""}
                     </p>
                   </Link>
                 );

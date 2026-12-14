@@ -1,5 +1,7 @@
 "use client";
 
+import { actionButton, adminButton } from "@/components/portal/ui";
+
 import { useState } from "react";
 import { Eye, X, Mail, Clock, CheckCircle2, AlertCircle, Copy, Check, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -39,7 +41,7 @@ export function InspectEmailButton({ email }: { email: InspectEmailData }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-blue,#1565C0)] hover:text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider transition-all shadow-2xs"
+        className={actionButton("neutral")}
         title="Inspect Email Payload & Rendered Preview"
       >
         <Eye className="w-3 h-3 text-[var(--lit-blue,#1565C0)]" />
@@ -189,7 +191,7 @@ export function InspectEmailButton({ email }: { email: InspectEmailData }) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="px-4 py-1.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-bold uppercase tracking-wider text-xs hover:bg-[var(--lit-navy,#0B2545)]/90"
+                className={adminButton("primary", "sm")}
               >
                 Close
               </button>

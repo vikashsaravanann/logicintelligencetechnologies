@@ -277,7 +277,7 @@ export function CouponsManagerClient({
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 rounded-lg shadow-xs transition-colors ml-2"
+            className={adminButton("primary", "sm")}
           >
             <Plus className="w-4 h-4" />
             <span>Create Coupon</span>
@@ -608,7 +608,7 @@ export function CouponsManagerClient({
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                  className={adminButton("secondary", "sm")}
                 >
                   Cancel
                 </button>

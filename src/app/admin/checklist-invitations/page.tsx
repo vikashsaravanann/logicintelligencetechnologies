@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -161,32 +161,11 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <AdminBackLink href="/admin/command-center" label="Command Center" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[#B9DCFF] bg-[#E7F3FF] text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
-              <ListChecks className="w-3 h-3" />
-              SOP Requirements Intake
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
-              <ShieldCheck className="w-3 h-3 text-teal-600" />
-              Version 1.0 (50 Points)
-            </span>
-          </div>
-          <h1 className="mt-2 font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            50-Point Enterprise Checklist Registry
-          </h1>
-          <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">
-            Private client invitation links, live selection telemetry, technical discovery reviews, and proposal draft linkage.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <IssueInvitationModal />
-        </div>
-      </div>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Checklists"
+        description="Project checklists sent to clients, and the answers they gave."
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

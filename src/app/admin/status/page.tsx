@@ -1,3 +1,5 @@
+import { AdminPageHeader, AdminPill, adminButton } from "@/components/portal/ui";
+import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
 import { Metadata } from "next";
 import {
   Activity,
@@ -65,44 +67,14 @@ export default async function StatusPage() {
 
   return (
     <div className="space-y-8">
-      {/* Top Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
-              <Activity className="h-4 w-4" />
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
-              System Status &amp; Infrastructure
-            </h1>
-          </div>
-          <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
-            Live diagnostic probes executed upon page request. Zero synthetic caching.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold uppercase tracking-wider font-mono ${
-              SERVICE_TONE[overall.state]
-            }`}
-          >
-            <span className="relative flex h-2 w-2">
-              <span
-                className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                  overall.state === "OPERATIONAL" ? "bg-emerald-400" : "bg-amber-400"
-                }`}
-              />
-              <span
-                className={`relative inline-flex h-2 w-2 rounded-full ${
-                  overall.state === "OPERATIONAL" ? "bg-emerald-600" : "bg-amber-600"
-                }`}
-              />
-            </span>
-            {overall.label}
-          </span>
-        </div>
-      </header>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="System status"
+        description="Live checks, run each time this page loads."
+        actions={
+          <AdminPill tone={overall.state === "OPERATIONAL" ? "green" : "amber"}>{overall.label}</AdminPill>
+        }
+      />
 
       {/* 4 Health Overview Cards (DB, Cache, Workers, Uptime 99.99%) */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

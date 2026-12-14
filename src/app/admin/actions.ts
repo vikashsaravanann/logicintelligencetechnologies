@@ -167,6 +167,30 @@ export async function updateBookingStatus(bookingId: string, status: string) {
   return { success: true };
 }
 
+/**
+ * Permanently delete a booking. Payment orders and invoices are kept (they are
+ * financial records that must be retained); their link to the booking is cleared.
+ */
+export async function deleteBooking(bookingId: string) {
+  const session = await requireCapabilityAction("bookings.write", "booking.delete");
+  const actor = actorOf(session);
+  if (!z.string().uuid().safeParse(bookingId).success) {
+    await recordAdminAction({ actor, action: "booking.delete", capability: "bookings.write", outcome: "failed", errorCode: "invalid_input" });
+    throw new Error("Invalid booking");
+  }
+  await supabaseAdmin.from("payment_orders").update({ booking_id: null }).eq("booking_id", bookingId);
+  const { error } = await supabaseAdmin.from("bookings").delete().eq("id", bookingId);
+  await recordAdminAction({
+    actor, action: "booking.delete", capability: "bookings.write",
+    target: { type: "booking", id: bookingId },
+    outcome: error ? "failed" : "succeeded",
+    errorCode: error?.code,
+  });
+  if (error) throw new Error("Could not delete booking");
+  revalidatePath("/admin/bookings");
+  return { success: true };
+}
+
 export async function sendConsultationConfirmationAction(
   bookingId: string,
   customMeetingUrl?: string,

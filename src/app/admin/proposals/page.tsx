@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import Link from "next/link";
@@ -85,37 +85,14 @@ export default async function AdminProposalsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      {/* Navigation & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <AdminBackLink href="/admin/command-center" label="Command Center" />
-          <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-blue-50 text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
-              <FileSignature className="w-3 h-3" />
-              Proposals & SOWs
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
-              E-Signature Workflow
-            </span>
-          </div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            Client Proposals & Contracts
-          </h1>
-          <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Generate, dispatch, inspect, and track client proposals, statements of work, and digital signatures.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/proposals/new"
-            className={adminButton("primary", "md")}
-          >
-            <Plus className="w-4 h-4" />
-            <span>Create New Proposal</span>
-          </Link>
-        </div>
-      </div>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Proposals"
+        description="Proposals sent to clients and whether they were accepted."
+        actions={
+          <Link href="/admin/proposals/new" className={adminButton("primary")}>New proposal</Link>
+        }
+      />
 
       {/* KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

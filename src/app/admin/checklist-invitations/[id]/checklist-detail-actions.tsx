@@ -184,7 +184,7 @@ export function ChecklistDetailActions({
             <button
               type="button"
               onClick={() => setShowProposalModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white text-xs font-bold uppercase tracking-wider shadow-2xs transition-colors"
+              className={adminButton("primary", "sm")}
             >
               <FileText className="w-3.5 h-3.5" />
               <span>{proposalSuccess ? "View Draft Proposal" : "Generate Proposal Draft"}</span>
@@ -318,7 +318,7 @@ export function ChecklistDetailActions({
                 <button
                   type="button"
                   onClick={() => setShowProposalModal(false)}
-                  className="px-4 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] hover:bg-slate-50"
+                  className={adminButton("secondary", "md")}
                 >
                   Cancel
                 </button>

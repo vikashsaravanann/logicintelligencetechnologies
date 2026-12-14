@@ -1,3 +1,4 @@
+import { GST_REGISTERED } from "@/config/tax";
 import { NextResponse } from 'next/server';
 import { requireCapabilityApi } from '@/lib/auth/session';
 import { approveAndPriceQuotationBySuperAdmin } from '@/lib/quotations/technical-drafts';
@@ -29,7 +30,7 @@ export async function POST(
     pricedLineItems: Array.isArray(body.pricedLineItems) ? body.pricedLineItems : [],
     discountPaise: body.discountPaise,
     couponCode: body.couponCode ?? null,
-    gstApplicable: body.gstApplicable,
+    gstApplicable: GST_REGISTERED && Boolean(body.gstApplicable), // No GST until LIT has a GSTIN
     gstRateBps: body.gstRateBps,
     commercialNotes: body.commercialNotes ?? null,
   });

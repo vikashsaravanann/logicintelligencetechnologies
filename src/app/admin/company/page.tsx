@@ -1,3 +1,4 @@
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage, getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -49,26 +50,11 @@ export default async function AdminCompanyPage() {
 
   return (
     <div className="space-y-6">
-      <AdminBackLink />
-
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Company Profile & Statutory Registrations
-            </h1>
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-700/10">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              Verified Enterprise
-            </span>
-          </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Authoritative enterprise credentials, MSME / Udyam registration, and statutory tax settings
-            used across invoices, payment receipts, contracts, and legal agreements.
-          </p>
-        </div>
-      </div>
+      <AdminPageHeader
+        back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
+        title="Company"
+        description="Legal name, MSME registration and tax settings used on invoices, receipts and agreements."
+      />
 
       {/* Authoritative MSME Credential Card */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">

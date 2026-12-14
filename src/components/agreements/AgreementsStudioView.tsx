@@ -1,4 +1,4 @@
-import { adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { FileCheck2, Plus, ExternalLink, ShieldCheck } from "lucide-react";
 import type { DigitalAgreementRecord } from "@/lib/agreements/db";
@@ -49,28 +49,13 @@ export function AgreementsStudioView({
 }: AgreementsStudioViewProps) {
   return (
     <div className="space-y-8 text-[#121826]">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#DFE7EF] pb-6">
-        <div>
-          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#1565C0] mb-2">
-            <span aria-hidden className="h-px w-5 bg-[#1565C0]/60" />
-            100% Digital Agreements Studio (30 Templates)
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight">
-            Digital Agreements &amp; E-Sign Dispatch
-          </h1>
-          <p className="text-sm text-[#475569] mt-1">
-            Create, customize, and dispatch any of our 30 long-form digital agreements with
-            SHA-256 verification and automatic Staff Workspace provisioning upon signature.
-          </p>
-        </div>
-        <Link
-          href={backHref}
-          className={adminButton("secondary", "md", "shrink-0")}
-        >
-          {backLabel}
-        </Link>
-      </div>
+      <AdminPageHeader
+        title="Digital agreements"
+        description="Prepare an agreement, send it for e-signature, and verify signed copies by their SHA-256 code."
+        actions={
+          <Link href={backHref} className={adminButton("secondary")}>{backLabel}</Link>
+        }
+      />
 
       {/* Live Sent & Signed Agreements Tracker */}
       <section className="rounded-3xl border border-[#DFE7EF] bg-white p-6 shadow-2xs ring-1 ring-[#DFE7EF]">

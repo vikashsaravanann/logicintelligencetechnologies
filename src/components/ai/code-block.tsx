@@ -19,7 +19,7 @@ export default function CodeBlock({ language, code }: { language: string; code: 
   }
 
   return (
-    <div className="relative my-2.5 rounded-xl overflow-hidden border border-white/10 bg-[#0b1220]">
+    <div className="relative my-2.5 min-w-0 max-w-full rounded-xl overflow-hidden border border-white/10 bg-[#0b1220]">
       {/* Header bar */}
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.07] bg-[#0A1530]/30">
         <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-accent/80 select-none">
@@ -49,6 +49,8 @@ export default function CodeBlock({ language, code }: { language: string; code: 
         language={language}
         style={oneDark}
         showLineNumbers
+        wrapLines
+        wrapLongLines
         lineNumberStyle={{
           minWidth: "2.4em",
           paddingRight: "1em",
@@ -57,11 +59,15 @@ export default function CodeBlock({ language, code }: { language: string; code: 
           fontSize: 11,
         }}
         PreTag="div"
+        codeTagProps={{ style: { whiteSpace: "pre-wrap", wordBreak: "break-word" } }}
         customStyle={{
           margin: 0,
           borderRadius: 0,
-          fontSize: 13,
+          fontSize: 12,
           background: "transparent",
+          overflowX: "hidden",
+          whiteSpace: "pre-wrap",
+          wordBreak: "break-word",
           padding: "0.85rem 0.85rem 0.85rem 0",
         }}
       >

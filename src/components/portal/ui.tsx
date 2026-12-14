@@ -8,7 +8,7 @@
 import Link from "next/link";
 import type { ComponentType, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "success" | "info";
 type Size = "md" | "sm";
 
 const BASE =
@@ -23,10 +23,25 @@ const VARIANTS: Record<Variant, string> = {
     "border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0] hover:text-[#1565C0]",
   ghost: "text-[var(--lit-navy,#0B2545)] hover:bg-slate-100",
   danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
+  success: "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+  info: "border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
 };
 
 export function adminButton(variant: Variant = "secondary", size: Size = "md", extra = ""): string {
   return `${BASE} ${SIZES[size]} ${VARIANTS[variant]} ${extra}`.trim();
+}
+
+type ActionTone = "neutral" | "info" | "success" | "danger";
+const ACTION_TONES: Record<ActionTone, string> = {
+  neutral: "border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)]",
+  info: "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
+  success: "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+  danger: "border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100",
+};
+
+/** Row action buttons (Inspect, Confirm, Email, Complete, Cancel, Delete): identical size, centred icon + label. */
+export function actionButton(tone: ActionTone = "neutral", extra = ""): string {
+  return `inline-flex h-8 min-w-[92px] items-center justify-center gap-1.5 rounded-lg border px-3 text-[11px] font-bold uppercase tracking-wider shadow-2xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565C0]/40 disabled:opacity-50 disabled:pointer-events-none ${ACTION_TONES[tone]} ${extra}`.trim();
 }
 
 export function AdminButtonLink({
@@ -204,5 +219,118 @@ export function AdminTabs({
         );
       })}
     </nav>
+  );
+}
+
+export interface AdminColumn<T> {
+  /** Column heading (also the label on phone cards). */
+  label: string;
+  cell: (row: T) => ReactNode;
+  align?: "left" | "right";
+  /** Leave this column out of the phone card. */
+  hideOnMobile?: boolean;
+}
+
+/**
+ * One table for every admin list. Desktop: a normal table. Phones: each row
+ * becomes a card (first column as the title, the rest as label/value pairs,
+ * right-aligned columns as the card's action row), so nothing scrolls sideways.
+ */
+export function AdminTable<T>({
+  rows,
+  columns,
+  rowKey,
+  empty,
+}: {
+  rows: T[];
+  columns: AdminColumn<T>[];
+  rowKey: (row: T) => string;
+  empty?: ReactNode;
+}) {
+  if (rows.length === 0) return <>{empty ?? <AdminEmpty title="Nothing here yet" />}</>;
+  const [first, ...rest] = columns;
+  const actions = rest.filter((c) => c.align === "right");
+  const details = rest.filter((c) => c.align !== "right" && !c.hideOnMobile);
+  return (
+    <>
+      <div className="hidden overflow-hidden rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white md:block">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
+            <tr>
+              {columns.map((c) => (
+                <th key={c.label} scope="col" className={`px-4 py-3 ${c.align === "right" ? "text-right" : ""}`}>
+                  {c.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+            {rows.map((r) => (
+              <tr key={rowKey(r)} className="align-middle transition-colors hover:bg-[var(--lit-cloud,#F7F9FC)]/70">
+                {columns.map((c) => (
+                  <td key={c.label} className={`px-4 py-3 ${c.align === "right" ? "text-right" : ""}`}>
+                    {c.align === "right" ? <div className="flex flex-wrap items-center justify-end gap-1.5">{c.cell(r)}</div> : c.cell(r)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="space-y-3 md:hidden">
+        {rows.map((r) => (
+          <li key={rowKey(r)} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4">
+            <div className="text-sm">{first.cell(r)}</div>
+            {details.length ? (
+              <dl className="mt-3 space-y-1.5 text-xs">
+                {details.map((c) => (
+                  <div key={c.label} className="flex items-start justify-between gap-3">
+                    <dt className="shrink-0 text-[var(--lit-text-muted,#52677C)]">{c.label}</dt>
+                    <dd className="min-w-0 text-right text-[var(--lit-navy,#0B2545)]">{c.cell(r)}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+            {actions.length ? (
+              <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--lit-border-light,#DFE7EF)] pt-3">
+                {actions.map((c) => (
+                  <div key={c.label} className="contents">
+                    {c.cell(r)}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Search box that submits as ?q= (works without JavaScript). Keeps other filters via hidden fields. */
+export function AdminSearch({
+  placeholder,
+  defaultValue,
+  keep = {},
+}: {
+  placeholder: string;
+  defaultValue?: string;
+  keep?: Record<string, string | undefined>;
+}) {
+  return (
+    <form method="get" role="search" className="flex w-full gap-2 sm:max-w-sm">
+      {Object.entries(keep).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
+      <input
+        type="search"
+        name="q"
+        defaultValue={defaultValue}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="h-9 min-w-0 flex-1 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 text-sm text-[var(--lit-navy,#0B2545)] placeholder:text-slate-400 focus:border-[#1565C0] focus:outline-none focus:ring-2 focus:ring-[#1565C0]/15"
+      />
+      <button type="submit" className={adminButton("secondary", "sm")}>
+        Search
+      </button>
+    </form>
   );
 }

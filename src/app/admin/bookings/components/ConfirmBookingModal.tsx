@@ -1,6 +1,6 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { actionButton, adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { CheckCircle2, Loader2, Video, ExternalLink, X, CalendarCheck2 } from "lucide-react";
 import { sendConsultationConfirmationAction } from "../../actions";
@@ -63,7 +63,7 @@ export function ConfirmBookingModal({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+          className={adminButton("primary", "sm")}
           title="Confirm consultation and dispatch real Google Meet link with calendar invite"
         >
           <CalendarCheck2 className="w-3.5 h-3.5" />
@@ -73,10 +73,10 @@ export function ConfirmBookingModal({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider transition-all shadow-2xs"
+          className={actionButton("info")}
           title="Confirm booking and dispatch official Google Meet link"
         >
-          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-sky-600" />
           <span>{triggerLabel}</span>
         </button>
       )}
