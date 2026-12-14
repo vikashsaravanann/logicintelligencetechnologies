@@ -15,7 +15,7 @@ export const FOUNDER = {
   longBio:
     'Vikash Saravanan is a software engineer and technology entrepreneur working at the intersection of artificial intelligence and applied systems engineering. As the Founder & CEO of Logic Intelligence Technologies, he leads an AI technology company focused on intelligent software products, robust web platforms, intelligent API integrations, and autonomous automation tools including Logic Voice and Health Care.\n\nHe is pursuing a Bachelor of Technology in Artificial Intelligence and Data Science at Rathinam Technical Campus in Coimbatore from 2025 to 2029. His engineering philosophy emphasizes deterministic scaffolding, strict schema validation, state-machine-driven automation, and maintainable production architecture.\n\nA central focus of his work spans voice-first AI interfaces, healthcare technology architectures, and headless browser orchestration using Python and modern full-stack frameworks. By integrating AI models into structured architectures, he develops systems capable of interpreting voice and dynamic interfaces, making context-aware decisions, and executing controlled workflows.',
   companyOverview:
-    'Logic Intelligence Technologies is an AI technology company focused on intelligent AI products and automation solutions. The company develops flagship products including Logic Voice and Health Care, building scalable digital infrastructure, full-stack applications, autonomous workflow systems, and intelligent backend integrations.',
+    'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore. It offers 20 services, from websites and custom software to AI agents, and builds its own products: Logic Voice, VoiceShield, Health Care, Groundline and Campus Drivers.',
   companyCapabilities: {
     fullStackArchitecture:
       'Developing high-performance web platforms using React, Next.js, FastAPI, Supabase, PostgreSQL, and modern cloud deployment infrastructure.',
@@ -77,7 +77,7 @@ export const FOUNDER = {
       name: 'Logic Intelligence Technologies',
       url: 'https://www.logicintelligencetechnologies.in/',
       description:
-        'The flagship enterprise software and AI systems engineering platform delivering sovereign autonomous infrastructure, full-stack microservices, multi-tenant database architectures, and production-grade digital transformations. Engineered with deterministic scaffolding, strict schema validation, robust client lifecycle pipelines, and zero-trust security perimeters for organizations that require absolute precision.',
+        'The company platform: public website, online payments through Cashfree, client portal, staff workspaces, quotations, digital agreements with SHA-256 verification, and an admin console that runs every client engagement from enquiry to handover.',
       technologies: [
         'Next.js 16',
         'React 19',
@@ -86,13 +86,13 @@ export const FOUNDER = {
         'PostgreSQL',
         'Supabase Auth & RLS',
         'Tailwind CSS',
-        'Vercel Enterprise Edge',
+        'Vercel',
         'Autonomous Agent Workflows',
       ],
     },
     {
       name: 'VoiceShield - Logic Intelligence Technologies',
-      url: 'https://www.logicintelligencetechnologies.in/voice-shield',
+      url: 'https://www.logicintelligencetechnologies.in/products/logic-voice#voice-shield',
       description:
         'Enterprise-grade AI voice biometrics and deepfake audio defense system engineered to protect telephony, financial services, and call centers from synthetic voice clones and unauthorized impersonation. VoiceShield conducts real-time acoustic frequency analysis, zero-shot voice clone detection, and spectral artifact inspection with zero raw audio retention for end-to-end privacy and compliance.',
       technologies: [
@@ -107,8 +107,36 @@ export const FOUNDER = {
         'Cryptographic Proofs',
       ],
     },
+    {
+      name: 'Health Care - Logic Intelligence Technologies',
+      url: 'https://www.logicintelligencetechnologies.in/healthcare',
+      description:
+        'A hospital and clinic management platform for appointments, patient records, billing with GST invoices, pharmacy and lab workflows, with role-based access for every department.',
+      technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Row-Level Security'],
+    },
+    {
+      name: 'Groundline - Logic Intelligence Technologies',
+      url: 'https://www.logicintelligencetechnologies.in/products/groundline',
+      description:
+        'Human-guided vision-to-action AI, now a prototype: it turns a product photo and a typed goal into results the user reviews and approves. The camera is used only with consent.',
+      technologies: ['Next.js', 'TypeScript', 'FastAPI', 'Python', 'Supabase', 'Render'],
+    },
+    {
+      name: 'Campus Drivers - Logic Intelligence Technologies',
+      url: 'https://www.logicintelligencetechnologies.in/products/campus-drivers',
+      description:
+        'A student mobility platform in development: rides, gate drops and travel for students, a partner app for drivers, event QR check-in and an admin ledger.',
+      technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Python'],
+    },
   ],
   initiatives: [
+    {
+      project: 'CSC Circle platform',
+      organization: 'Coimbatore Startup Community',
+      role: 'Official Technology Partner (Logic Intelligence Technologies)',
+      description:
+        'Built and runs the community platform: event ticketing with Cashfree payments, QR check-in, member portal, and WhatsApp and email notifications.',
+    },
     {
       project: 'Project Bumblebee',
       organization: 'Deccan Experts',

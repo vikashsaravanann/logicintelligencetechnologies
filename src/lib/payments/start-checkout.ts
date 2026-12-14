@@ -49,6 +49,13 @@ export const requirementsSchema = z
 
 export type CheckoutCustomer = z.infer<typeof customerSchema>;
 
+/** Optional Maintenance & Care plan bought together with a service starting plan. */
+export const maintenanceAddonSchema = z.object({
+  tier: z.enum(["essential", "growth", "priority"]),
+  cycle: z.enum(["monthly", "annual"]),
+});
+export type MaintenanceAddon = z.infer<typeof maintenanceAddonSchema>;
+
 export class CheckoutError extends Error {
   constructor(message: string, readonly status = 400) {
     super(message);
@@ -61,6 +68,8 @@ export interface StartCheckoutInput {
   tier?: "essential" | "growth" | "priority";
   cycle?: "monthly" | "annual";
   paymentToken?: string;
+  /** Only valid with purpose "service_starter". Priced on the server. */
+  maintenanceAddon?: MaintenanceAddon;
   customer: CheckoutCustomer;
   billing?: z.infer<typeof billingSchema>;
   requirements?: z.infer<typeof requirementsSchema>;
@@ -108,11 +117,29 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartChe
     priced = { name: item.name, basePaise: item.basePaise, gstPaise: item.gstPaise, totalPaise: item.totalPaise, slug: item.slug };
   }
 
+  // Optional maintenance plan added at checkout: first period is paid together with the starting plan.
+  let addon: { tier: string; cycle: string; name: string; basePaise: number; gstPaise: number; totalPaise: number } | null = null;
+  if (input.maintenanceAddon) {
+    if (input.purpose !== "service_starter") {
+      throw new CheckoutError("A maintenance plan can only be added to a service starting plan.", 400);
+    }
+    const m = resolveCatalogItem("maintenance", input.slug, { tier: input.maintenanceAddon.tier, cycle: input.maintenanceAddon.cycle });
+    if (!m) throw new CheckoutError("This maintenance plan is not available.", 404);
+    addon = { tier: input.maintenanceAddon.tier, cycle: input.maintenanceAddon.cycle, name: m.name, basePaise: m.basePaise, gstPaise: m.gstPaise, totalPaise: m.totalPaise };
+    priced = {
+      ...priced,
+      name: `${priced.name} + ${m.name}`,
+      basePaise: priced.basePaise + m.basePaise,
+      gstPaise: priced.gstPaise + m.gstPaise,
+      totalPaise: priced.totalPaise + m.totalPaise,
+    };
+  }
+
   const order = await createPaymentOrder({
     purpose: input.purpose,
     itemSlug: priced.slug,
     itemName: priced.name,
-    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null },
+    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}) },
     basePaise: priced.basePaise,
     gstPaise: priced.gstPaise,
     totalPaise: priced.totalPaise,

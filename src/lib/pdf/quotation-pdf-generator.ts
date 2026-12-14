@@ -878,8 +878,8 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   const defaultTerms = [
     "1. Quotation Acceptance: Acceptance confirms the approved service scope, deliverables, and price. It does not constitute payment.",
     "2. Scope Boundary: Only explicitly itemized and priced services above are included. Third-party cloud subscriptions or domain fees are separate.",
-    "3. SOW Requirement: Project commencement is contingent upon mutual execution of the Statement of Work (SOW) at Stage 5.",
-    "4. Payment Verification: Milestone payments are conducted via authorized UPI transfer and verified manually by LIT administration.",
+    "3. Agreement Requirement: Work starts after both parties sign the digital agreement (Step 3), which is sealed with a SHA-256 hash.",
+    "4. Payments: Milestone payments are made online through Cashfree (UPI, cards, netbanking) and verified automatically; a GST invoice and receipt are emailed."
   ];
 
   for (const term of defaultTerms) {

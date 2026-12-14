@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Pricing Packages | Logic Intelligence Technologies",
-    description: "Digital Launch Pack from ₹8,999 · Business Pro from ₹18,999 · Enterprise from ₹50,000. Transparent fixed-price packages for web, e-commerce, and AI software.",
+    description: "Digital Launch Pack from ₹11,999 · Business Pro Pack from ₹34,999 · Enterprise Pack from ₹99,999 · 20 services with published starting prices.",
     images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "LIT Packages & Pricing" }],
   },
 };
@@ -97,7 +97,7 @@ export default function PackagesAndServicesPage() {
               return (
                 <Link
                   key={service.slug}
-                  href={`/packages/${service.slug}`}
+                  href={`/services/${service.slug}`}
                   className="group relative p-7 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0]/40 transition-all duration-300 shadow-xs hover:shadow-md hover:-translate-y-1 flex flex-col justify-between"
                 >
                   <div>

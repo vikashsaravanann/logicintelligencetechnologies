@@ -680,7 +680,7 @@ export async function submitStageAction(input: {
             user_id: engagement.client_id || null,
             requester_name: engagement.contact_name || payload.ticket.requesterName || 'Client Representative',
             requester_email: engagement.contact_email || payload.ticket.requesterEmail || null,
-            subject: payload.ticket.subject || payload.ticket.title || `Stage 13 Support: ${engagement.project_title}`,
+            subject: payload.ticket.subject || payload.ticket.title || `Step 9 Support: ${engagement.project_title}`,
             message: payload.ticket.description || payload.ticket.message || JSON.stringify(payload.ticket),
             priority: payload.ticket.priority || 'Medium',
             source: 'engagement-stage-13',
@@ -1346,8 +1346,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
 }
 
 /**
- * Super Admin: Atomically reconcile receiving bank payment for Stage 6 (initial-invoice)
- * or Stage 11 (final-payment). Verifies bank credit, unlocks downstream stage (onboarding or handover),
+ * Super Admin: Atomically reconcile receiving bank payment for Step 4 (initial-invoice)
+ * or Step 8 (final-payment). Verifies bank credit, unlocks downstream stage (onboarding or handover),
  * upserts reconciliation receipt in document registry, and writes immutable audit record.
  */
 export async function reconcileEngagementStagePayment(input: {
@@ -1492,8 +1492,8 @@ export async function reconcileEngagementStagePayment(input: {
       const formattedDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
       const dueDate = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
       const milestoneRef = isInitial
-        ? 'Stage 6: Initial Project Milestone (50% Deposit)'
-        : 'Stage 11: Final Milestone Settlement (50%)';
+        ? 'Step 4: Initial Project Milestone (50% Deposit)'
+        : 'Step 8: Final Milestone Settlement (50%)';
       const milestoneAmount = isInitial ? financials.depositAmount : financials.settlementAmount;
       const lineItemBase = Math.round((milestoneAmount / 1.18) * 100) / 100;
       const gstAmount = Math.round((milestoneAmount - lineItemBase) * 100) / 100;
@@ -1604,8 +1604,8 @@ export async function reconcileEngagementStagePayment(input: {
             doc_type: 'invoice',
             document_number: invoiceDocNumber,
             title: isInitial
-              ? 'Stage 06 Advance Tax Invoice (GST Rule 46)'
-              : 'Stage 11 Final Tax Invoice (GST Rule 46)',
+              ? 'Step 4 Advance Tax Invoice (GST Rule 46)'
+              : 'Step 8 Final Tax Invoice (GST Rule 46)',
             storage_path: invoiceStoragePath,
             sha256_hash: invoicePdfResult.sha256,
             byte_size: invoicePdfResult.bytes.byteLength,
@@ -1621,8 +1621,8 @@ export async function reconcileEngagementStagePayment(input: {
           engagement_id: engagement.id,
           stage_key: stageKey,
           document_title: isInitial
-            ? 'Stage 06 Advance Tax Invoice (GST Rule 46)'
-            : 'Stage 11 Final Tax Invoice (GST Rule 46)',
+            ? 'Step 4 Advance Tax Invoice (GST Rule 46)'
+            : 'Step 8 Final Tax Invoice (GST Rule 46)',
           master_id: isInitial ? 'LIT-02-INV' : 'LIT-05-INV',
           version_label: 'v1.0 (Verified)',
           file_url: `/api/documents/invoice/${invoiceDocNumber}/pdf`,
@@ -1649,8 +1649,8 @@ export async function reconcileEngagementStagePayment(input: {
             doc_type: 'receipt',
             document_number: receiptDocNumber,
             title: isInitial
-              ? 'Stage 06 Payment Receipt & Reconciliation Certificate'
-              : 'Stage 11 Settlement Receipt & Reconciliation Certificate',
+              ? 'Step 4 Payment Receipt & Reconciliation Certificate'
+              : 'Step 8 Settlement Receipt & Reconciliation Certificate',
             storage_path: receiptStoragePath,
             sha256_hash: receiptPdfResult.sha256,
             byte_size: receiptPdfResult.bytes.byteLength,
@@ -1666,8 +1666,8 @@ export async function reconcileEngagementStagePayment(input: {
           engagement_id: engagement.id,
           stage_key: stageKey,
           document_title: isInitial
-            ? 'Stage 06 Payment Receipt & Reconciliation Certificate'
-            : 'Stage 11 Settlement Receipt & Reconciliation Certificate',
+            ? 'Step 4 Payment Receipt & Reconciliation Certificate'
+            : 'Step 8 Settlement Receipt & Reconciliation Certificate',
           master_id: isInitial ? 'LIT-02-RCPT' : 'LIT-05-RCPT',
           version_label: 'v1.0 (Verified)',
           file_url: `/api/documents/receipt/${receiptDocNumber}/pdf`,

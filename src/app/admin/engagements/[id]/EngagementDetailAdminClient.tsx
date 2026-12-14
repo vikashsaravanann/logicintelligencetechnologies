@@ -520,7 +520,7 @@ export default function EngagementDetailAdminClient({
                   <span>Prepare Client Proposal &amp; Commercial Quotation</span>
                 </span>
                 <p className="text-[11px] text-slate-600">
-                  Craft executive summary, scope deliverables, set contract value, and release Stage 03 to {engagement.company_name}.
+                  Craft executive summary, scope deliverables, set contract value, and release Step 2 to {engagement.company_name}.
                 </p>
               </div>
               <button
@@ -713,7 +713,7 @@ export default function EngagementDetailAdminClient({
                   Milestone Allocation
                 </span>
                 <span className="text-xs font-bold text-[#0B2545] mt-1 block">
-                  {isInitial ? 'Stage 06: Initial 50% Deposit' : 'Stage 11: Final 50% Settlement'}
+                  {isInitial ? 'Step 4: Initial 50% Deposit' : 'Step 8: Final 50% Settlement'}
                 </span>
                 <span className="text-sm font-mono font-bold text-slate-800 mt-0.5 block">
                   {typeof amount === 'number' ? `₹${amount.toLocaleString('en-IN')}` : amount}

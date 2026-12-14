@@ -94,7 +94,7 @@ const SCENARIOS: ThreatScenario[] = [
     telemetryNotes: [
       "Ephemeral phonemic challenge frequency verified during conversational turn-taking",
       "Zero-replay attack verified against 10M-token neural audio memory",
-      "Complies with DPDP Act 2023 & HIPAA biometric privacy standards",
+      "Designed with DPDP Act 2023 and HIPAA privacy requirements in mind",
       "Zero raw voice recordings written to persistent disk",
     ],
     waveColor: "#38BDF8",

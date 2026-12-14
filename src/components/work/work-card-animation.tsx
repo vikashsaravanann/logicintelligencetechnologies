@@ -29,7 +29,7 @@ const WORK_VISUAL_SPECS: Record<
   },
   "kinetix-commerce": {
     node: "commerce://checkout-mesh",
-    stack: "Next.js · Edge Cache · Razorpay",
+    stack: "Next.js · Edge Cache · Cashfree",
     telemetry: "Sub-90ms Cart Sync",
     badge: "D2C Engine Active",
     accentColor: "text-emerald-400",
@@ -47,7 +47,7 @@ const WORK_VISUAL_SPECS: Record<
     node: "saas://tenant-billing",
     stack: "PostgreSQL · Audit · Webhooks",
     telemetry: "Multi-Tenant Isolation",
-    badge: "SOC-2 Ready",
+    badge: "Audit Logging On",
     accentColor: "text-indigo-400",
     bars: [62, 79, 88, 75, 92, 85, 97],
   },

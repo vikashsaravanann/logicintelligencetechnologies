@@ -11,13 +11,8 @@ import {
   Globe,
   Mail,
   Phone,
-  ShieldCheck,
   Cpu,
   ArrowRight,
-  ExternalLink,
-  Layers,
-  Sparkles,
-  CheckCircle2,
 } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 import JsonLd from "@/components/seo/json-ld";
@@ -28,6 +23,49 @@ export const metadata: Metadata = {
   description:
     "Authoritative public fact sheet for Logic Intelligence Technologies — corporate identity, leadership, products, and contact details.",
 };
+
+const FACT_PRODUCTS = [
+  {
+    name: "Health Care",
+    category: "Healthcare",
+    status: "Custom deployment",
+    tagline: "Hospital & clinic management",
+    summary: "Appointments, patient records, GST billing, pharmacy and lab workflows, with role-based access for every department.",
+    href: "/healthcare",
+  },
+  {
+    name: "Logic Voice",
+    category: "Voice AI",
+    status: "Custom deployment",
+    tagline: "Voice-first AI assistant",
+    summary: "Understands speech, plans the steps and runs only the tools you approve, with a person in control of every action.",
+    href: "/products/logic-voice",
+  },
+  {
+    name: "VoiceShield",
+    category: "AI Security",
+    status: "Custom deployment",
+    tagline: "Voice deepfake defence",
+    summary: "Checks live calls for cloned or synthetic voices before money or data moves. Audio is processed in memory and not stored.",
+    href: "/products/logic-voice#voice-shield",
+  },
+  {
+    name: "Groundline",
+    category: "Vision AI",
+    status: "Prototype",
+    tagline: "Human-guided vision-to-action AI",
+    summary: "Turns a product photo and a typed goal into results you review and approve. The camera is used only with consent.",
+    href: "/products/groundline",
+  },
+  {
+    name: "Campus Drivers",
+    category: "Mobility",
+    status: "In development",
+    tagline: "Student mobility platform",
+    summary: "Rides, gate drops and travel for students, a partner app for drivers, event QR check-in and an admin ledger.",
+    href: "/products/campus-drivers",
+  },
+];
 
 export default function CompanyFactsPage() {
   return (
@@ -189,86 +227,41 @@ export default function CompanyFactsPage() {
           </div>
         </section>
 
-        {/* Launched Flagship Products (3 Products) */}
+        {/* Products */}
         <section className="space-y-6">
           <h2 className="text-xl font-display font-bold text-[var(--lit-ink)] flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
               <Cpu className="w-4 h-4" />
             </span>
-            <span>Flagship Launched Products</span>
+            <span>Our Products</span>
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Health Care */}
-            <div className="bg-white border border-[#DFE7EF] hover:border-[#1FA9A2]/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between transition-all group shadow-xs hover:shadow-lg">
-              <div className="space-y-3">
-                <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] inline-block">
-                  Flagship Healthcare Platform
-                </span>
-                <h3 className="text-xl font-display font-bold text-[var(--lit-ink)] group-hover:text-[#1FA9A2] transition-colors">
-                  Health Care
-                </h3>
-                <p className="text-xs text-[#059669] font-mono font-bold uppercase tracking-wider">
-                  Connected Healthcare. Intelligent Decisions.
-                </p>
-                <p className="text-xs sm:text-sm text-[var(--lit-text-muted)] leading-relaxed">
-                  Enterprise smart hospital operating system and clinical intelligence platform delivering modular clinical workflows, multi-tenant governance, and automated patient telemetry.
-                </p>
+          <p className="text-sm text-[var(--lit-text-muted)] max-w-3xl">
+            Each product is custom-deployed for the organisation that uses it. Book a ₹49 consultation to discuss a deployment.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {FACT_PRODUCTS.map((prod) => (
+              <div
+                key={prod.name}
+                className="bg-white border border-[#DFE7EF] hover:border-[#1FA9A2]/40 rounded-2xl p-6 flex flex-col transition-all shadow-xs hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#E7F3FF] text-[#1565C0] border border-[#BFDBFE]">
+                    {prod.category}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap">{prod.status}</span>
+                </div>
+                <h3 className="mt-4 text-xl font-display font-bold text-[var(--lit-ink)]">{prod.name}</h3>
+                <p className="mt-1 text-xs text-[#1565C0] font-mono font-bold uppercase tracking-wider">{prod.tagline}</p>
+                <p className="mt-3 text-sm text-[var(--lit-text-muted)] leading-relaxed">{prod.summary}</p>
+                <div className="mt-auto pt-4">
+                  <div className="pt-4 border-t border-[#DFE7EF]">
+                    <Link href={prod.href} className="text-xs text-[var(--lit-blue)] font-bold hover:underline inline-flex items-center gap-1">
+                      View specifications <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <div className="pt-4 border-t border-[#DFE7EF] flex items-center justify-between">
-                <Link href="/healthcare" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
-                  Platform Overview <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Logic Voice */}
-            <div className="bg-white border border-[#DFE7EF] hover:border-[#1FA9A2]/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between transition-all group shadow-xs hover:shadow-lg">
-              <div className="space-y-3">
-                <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#E7F3FF] text-[#1565C0] border border-[#BFDBFE] inline-block">
-                  Autonomous Speech AI
-                </span>
-                <h3 className="text-xl font-display font-bold text-[var(--lit-ink)] group-hover:text-[var(--lit-blue)] transition-colors">
-                  Logic Voice
-                </h3>
-                <p className="text-xs text-[var(--lit-blue)] font-mono font-bold uppercase tracking-wider">
-                  Voice-First Personal AI Operating System
-                </p>
-                <p className="text-xs sm:text-sm text-[var(--lit-text-muted)] leading-relaxed">
-                  Next-generation voice-first personal AI assistant engineered with real-time speech recognition, autonomous planning, deterministic reasoning, and tool execution.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#DFE7EF] flex items-center justify-between">
-                <Link href="/products/logic-voice" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
-                  Architecture Overview <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            {/* VoiceShield */}
-            <div className="bg-white border border-[#DFE7EF] hover:border-[#1FA9A2]/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between transition-all group shadow-xs hover:shadow-lg">
-              <div className="space-y-3">
-                <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#F1ECFF] text-[#7C3AED] border border-[#DDD6FE] inline-block">
-                  AI Biometrics &amp; Security
-                </span>
-                <h3 className="text-xl font-display font-bold text-[var(--lit-ink)] group-hover:text-[#7C3AED] transition-colors">
-                  VoiceShield
-                </h3>
-                <p className="text-xs text-[#7C3AED] font-mono font-bold uppercase tracking-wider">
-                  Real-Time Audio Defense &amp; Deepfake Intercept
-                </p>
-                <p className="text-xs sm:text-sm text-[var(--lit-text-muted)] leading-relaxed">
-                  Enterprise real-time audio security firewall and voice biometric verification engine engineered to defend contact centers, SIP trunking, and telephony workflows from synthetic voice clones.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#DFE7EF] flex items-center justify-between">
-                <Link href="/products/logic-voice#voice-shield" className="text-xs text-[var(--lit-blue)] font-bold hover:underline flex items-center gap-1">
-                  Product Overview <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link href="/products/logic-voice#voice-shield" className="text-[11px] text-slate-500 hover:text-[var(--lit-blue)] flex items-center gap-1 font-mono">
-                  Security Specs <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 

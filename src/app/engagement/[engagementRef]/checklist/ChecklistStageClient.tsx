@@ -16,23 +16,23 @@ interface ChecklistStageClientProps {
 const FAQ_ITEMS = [
   {
     q: 'What if I am unsure about certain technical checkpoints?',
-    a: 'You do not need to be an expert in every technical tier. Select what aligns with your project goals or leave them unmarked. During Stage 2 (Discovery Review), our Principal Engineering Architect will walk through every item with you and make tailored recommendations.'
+    a: 'You do not need to be an expert in every technical tier. Select what aligns with your project goals or leave them unmarked. During Step 1 (Discovery Review), our Principal Engineering Architect will walk through every item with you and make tailored recommendations.'
   },
   {
     q: 'Can I add or remove checkpoints after submitting this stage?',
-    a: 'Yes. Your submission forms the initial scope baseline. During Stage 2 Discovery and Stage 3 Proposal formulation, checkpoints can be adjusted, added, or deferred to future phases before the formal Statement of Work (Stage 5) is locked.'
+    a: 'Yes. Your submission forms the initial scope baseline. During Step 1 Discovery and Step 2 Proposal formulation, checkpoints can be adjusted, added, or deferred to future phases before the formal Statement of Work (Step 3) is locked.'
   },
   {
     q: 'Does selecting more checkpoints immediately increase the cost?',
-    a: 'Not automatically. Many foundational checkpoints (such as TLS encryption, PostgreSQL RLS, and clean Git workflows) are standard baseline practices included across all enterprise engagements. Custom specialized modules (e.g. bespoke FHIR middleware or specialized AI models) are priced transparently in Stage 3.'
+    a: 'Not automatically. Many foundational checkpoints (such as TLS encryption, PostgreSQL RLS, and clean Git workflows) are standard baseline practices included across all enterprise engagements. Custom specialized modules (e.g. bespoke FHIR middleware or specialized AI models) are priced transparently in Step 2.'
   },
   {
     q: 'How does LIT ensure compliance and architectural integrity?',
-    a: 'Every selected checkpoint maps directly to concrete engineering deliverables and acceptance criteria. In Stage 8 (Technical Spec) and Stage 10 (Delivery & Acceptance), each item is validated against automated test suites and cryptographic verification ledgers.'
+    a: 'Every selected checkpoint maps directly to concrete engineering deliverables and acceptance criteria. In Step 5 (Technical Spec) and Step 7 (Delivery & Acceptance), each item is validated against automated test suites and cryptographic verification ledgers.'
   },
   {
     q: 'What happens immediately after I submit this checklist?',
-    a: 'Your selections are cryptographically hashed (SHA-256) and recorded to the Supabase engagement ledger. Dual notification alerts are sent to your team and our engineering queue. Once a Principal Architect reviews the baseline, Stage 2 unlocks automatically.'
+    a: 'Your selections are cryptographically hashed (SHA-256) and recorded to the Supabase engagement ledger. Dual notification alerts are sent to your team and our engineering queue. Once a Principal Architect reviews the baseline, Step 1 unlocks automatically.'
   }
 ];
 
@@ -179,7 +179,7 @@ export default function ChecklistStageClient({
       <div className="bg-gradient-to-br from-[#0B2545] to-[#133E68] text-white rounded-2xl p-6 sm:p-8 shadow-sm">
         <div className="max-w-4xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-sky-200 border border-white/15">
-            <span>Stage 01 of 13</span>
+            <span>Step 1 of 9</span>
             <span>·</span>
             <span>Canonical Scoping Blueprint</span>
           </div>
@@ -190,7 +190,7 @@ export default function ChecklistStageClient({
             Welcome to the Logic Intelligence Technologies engagement onboarding system. This 50-point checklist encompasses all critical layers of modern production engineering: foundational architecture, multi-tenant databases, strict security and Row-Level Security (RLS), custom REST/GraphQL APIs, high-performance web frontends, deterministic AI pipelines, and continuous integration.
           </p>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Tell us which engineering, business, and operational capabilities your project requires. You do not need to know every technical term; expand any checkpoint to read what it means and why it matters. Select only the requirements relevant to your initiative. Submitted choices form the foundational basis for Stage 2 Discovery and Stage 3 Commercial Proposal.
+            Tell us which engineering, business, and operational capabilities your project requires. You do not need to know every technical term; expand any checkpoint to read what it means and why it matters. Select only the requirements relevant to your initiative. Submitted choices form the foundational basis for Step 1 Discovery and Step 2 Commercial Proposal.
           </p>
         </div>
 
@@ -209,12 +209,12 @@ export default function ChecklistStageClient({
           <div className="bg-white/10 rounded-xl p-3 border border-white/10">
             <span className="font-mono text-[10px] text-sky-300 font-bold block mb-1">STEP 03</span>
             <p className="font-semibold text-white">Discovery Clarifications</p>
-            <p className="text-[11px] text-slate-300 mt-0.5">Stage 2 resolves edge cases & roles.</p>
+            <p className="text-[11px] text-slate-300 mt-0.5">Step 1 resolves edge cases & roles.</p>
           </div>
           <div className="bg-white/10 rounded-xl p-3 border border-white/10">
             <span className="font-mono text-[10px] text-sky-300 font-bold block mb-1">STEP 04</span>
             <p className="font-semibold text-white">Locked SOW</p>
-            <p className="text-[11px] text-slate-300 mt-0.5">Contractual baseline ready in Stage 5.</p>
+            <p className="text-[11px] text-slate-300 mt-0.5">Contractual baseline ready in Step 3.</p>
           </div>
         </div>
       </div>
@@ -437,7 +437,7 @@ export default function ChecklistStageClient({
                   <div>
                     <span className="font-bold text-[#1FA9A2] text-[11px] block">What LIT will deliver:</span>
                     <p className="text-slate-600 text-[11px] leading-relaxed">
-                      Formal TypeScript contracts, PostgreSQL migration scripts, automated unit tests, and documented acceptance evidence linked to Stage 10.
+                      Formal TypeScript contracts, PostgreSQL migration scripts, automated unit tests, and documented acceptance evidence linked to Step 7.
                     </p>
                   </div>
                 </div>
@@ -490,7 +490,7 @@ export default function ChecklistStageClient({
                   Scope Baseline Formally Approved by LIT Engineering
                 </h4>
                 <p className="text-xs text-[#047857] mt-1">
-                  Your baseline of <strong>{selectedItems.length} checkpoints</strong> has been reviewed, ratified, and unlocked for Stage 2: Technical Discovery.
+                  Your baseline of <strong>{selectedItems.length} checkpoints</strong> has been reviewed, ratified, and unlocked for Step 1: Technical Discovery.
                 </p>
               </div>
               <div className="text-right shrink-0">
@@ -510,7 +510,7 @@ export default function ChecklistStageClient({
                 href={`/engagement/${engagementRef}/discovery`}
                 className={adminButton("secondary", "md")}
               >
-                <span>Proceed to Stage 2: Technical Discovery →</span>
+                <span>Proceed to Step 1: Technical Discovery →</span>
               </Link>
               <button
                 type="button"
@@ -545,7 +545,7 @@ export default function ChecklistStageClient({
             <div className="bg-white/80 border border-amber-200 rounded-lg p-3 text-[11px] text-slate-700 space-y-1">
               <p className="font-semibold text-amber-950">Gated Progression Policy:</p>
               <p className="text-slate-600">
-                Per Section 3 of the LIT Master Delivery Standard, Stage 2 (Technical Discovery) will unlock immediately once a Principal Architect approves your scope baseline. You will receive an automated approval notification email with your direct access link upon sign-off.
+                Per Section 3 of the LIT Master Delivery Standard, Step 1 (Technical Discovery) will unlock immediately once a Principal Architect approves your scope baseline. You will receive an automated approval notification email with your direct access link upon sign-off.
               </p>
             </div>
 
@@ -615,7 +615,7 @@ export default function ChecklistStageClient({
                 </button>
               </div>
               <p className="text-[11px] text-slate-500">
-                Selected points form the baseline for Stage 2 Technical Discovery.
+                Selected points form the baseline for Step 1 Technical Discovery.
               </p>
             </div>
           </form>

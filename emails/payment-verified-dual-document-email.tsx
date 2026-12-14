@@ -169,7 +169,7 @@ export default function PaymentVerifiedDualDocumentEmail({
               <span style={badgeActive}>STAGE 6 COMPLETED · ENGAGEMENT ACTIVE</span>
             </div>
             <Text style={unlockTitle}>
-              Your engagement is active! Proceed to Stage 7: Client Onboarding
+              Your engagement is active! Proceed to Step 5: Client Onboarding
             </Text>
             <Text style={unlockDesc}>
               Our engineering workspace and kickoff roadmap have been provisioned. Please complete
@@ -177,7 +177,7 @@ export default function PaymentVerifiedDualDocumentEmail({
             </Text>
             <div style={{ textAlign: "center", marginTop: "16px" }}>
               <EmailButton href={targetNextStageUrl}>
-                Proceed to Stage 7: Client Onboarding &rarr;
+                Proceed to Step 5: Client Onboarding &rarr;
               </EmailButton>
             </div>
           </Section>
@@ -187,15 +187,15 @@ export default function PaymentVerifiedDualDocumentEmail({
               <span style={badgeActive}>STAGE 11 COMPLETED · MILESTONE SETTLED</span>
             </div>
             <Text style={unlockTitle}>
-              Final milestone payment confirmed! Proceed to Stage 12: Production Handover
+              Final milestone payment confirmed! Proceed to Step 8: Production Handover
             </Text>
             <Text style={unlockDesc}>
               All contractual obligations and deliverable sign-offs have been confirmed. Proceed to
-              Stage 12 to finalize production release credentials, source repositories, and warranties.
+              Step 8 to finalize production release credentials, source repositories, and warranties.
             </Text>
             <div style={{ textAlign: "center", marginTop: "16px" }}>
               <EmailButton href={targetNextStageUrl}>
-                Proceed to Stage 12: Production Handover &rarr;
+                Proceed to Step 8: Production Handover &rarr;
               </EmailButton>
             </div>
           </Section>

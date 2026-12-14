@@ -269,7 +269,7 @@ export default function DiscoveryStageClient({
       <div className="bg-gradient-to-br from-[#0B2545] to-[#133E68] text-white rounded-2xl p-6 sm:p-8 shadow-sm">
         <div className="max-w-4xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-sky-200 border border-white/15">
-            <span>Stage 02 of 13</span>
+            <span>Step 1 of 9</span>
             <span>·</span>
             <span>Technical Discovery & Scope Formulation</span>
           </div>
@@ -277,12 +277,12 @@ export default function DiscoveryStageClient({
             Project Discovery — Tell Us What You Want to Build
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            In this stage, we translate business challenges and operational goals into rigorous system specifications. Pre-populated from your Stage 1 checklist, this comprehensive questionnaire captures decision-maker authority, digital architecture baselines, requested capability modules, user permissions, and constraints.
+            In this stage, we translate business challenges and operational goals into rigorous system specifications. Pre-populated from your Step 1 checklist, this comprehensive questionnaire captures decision-maker authority, digital architecture baselines, requested capability modules, user permissions, and constraints.
           </p>
           <div className="p-3 bg-white/10 rounded-xl border border-white/10 text-xs flex items-center gap-2.5">
             <span className="text-amber-300 font-bold">🔒 Security Rule:</span>
             <span className="text-slate-200">
-              Never enter passwords, database credentials, or private API keys. Provide links and provider names only; secure access delegation occurs in Stage 7 via provider invitations.
+              Never enter passwords, database credentials, or private API keys. Provide links and provider names only; secure access delegation occurs in Step 5 via provider invitations.
             </span>
           </div>
         </div>
@@ -377,7 +377,7 @@ export default function DiscoveryStageClient({
               className="w-4 h-4 text-[#1565C0] rounded border-slate-300"
             />
             <label htmlFor="isSignatory" className="text-slate-700 font-medium">
-              Primary contact is authorized to legally sign and execute the Stage 5 Statement of Work (SOW).
+              Primary contact is authorized to legally sign and execute the Step 3 Statement of Work (SOW).
             </label>
           </div>
         </div>
@@ -746,7 +746,7 @@ export default function DiscoveryStageClient({
                     Technical Discovery Baseline Approved by LIT Engineering
                   </h4>
                   <p className="text-xs text-[#047857] mt-1">
-                    Your architecture answers have been incorporated into the project baseline. Stage 3 (Project Proposal & Quotation) is now ready.
+                    Your architecture answers have been incorporated into the project baseline. Step 2 (Project Proposal & Quotation) is now ready.
                   </p>
                 </div>
               </div>
@@ -762,7 +762,7 @@ export default function DiscoveryStageClient({
                   href={`/engagement/${engagementRef}/proposal`}
                   className={adminButton("secondary", "md")}
                 >
-                  <span>Proceed to Stage 3: Commercial Proposal & Quotation →</span>
+                  <span>Proceed to Step 2: Commercial Proposal & Quotation →</span>
                 </Link>
               </div>
             </div>
@@ -776,7 +776,7 @@ export default function DiscoveryStageClient({
               </h4>
               <p className="text-xs text-amber-800 leading-relaxed">
                 Your answers have been securely persisted to engagement reference <strong className="font-mono">{engagementRef}</strong>.
-                Our team will review your requirements and formulate the itemized Stage 3 Proposal.
+                Our team will review your requirements and formulate the itemized Step 2 Proposal.
               </p>
               {auditHash && (
                 <p className="font-mono text-[11px] text-slate-600 bg-white/70 p-2.5 rounded border border-amber-200">
@@ -787,7 +787,7 @@ export default function DiscoveryStageClient({
           ) : (
             <div className="space-y-4">
               <p className="text-xs text-slate-600">
-                By submitting this discovery questionnaire, you confirm that the above requirements accurately reflect your technical and operational objectives. Submitted data will directly generate the Stage 3 Commercial Proposal (LIT-02).
+                By submitting this discovery questionnaire, you confirm that the above requirements accurately reflect your technical and operational objectives. Submitted data will directly generate the Step 2 Commercial Proposal (LIT-02).
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                 <span className="text-xs text-slate-500">

@@ -29,11 +29,66 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #fff;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.05);
+  color: #121826;
+  border: 1px solid #DFE7EF;
+  background: #FFFFFF;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
-.lit-btn-secondary:hover { background: rgba(255,255,255,0.1); }
+/* Every page that uses this button has a light background. */
+.lit-btn-secondary:hover { background: #F7F9FC; border-color: #6D4AFF; }
 @media (prefers-reduced-motion: reduce) {
   .lit-btn-primary, .lit-btn-secondary { transition: none; }
+}
+
+/* Pay buttons: the same purple pay button as the CSC Circle checkout. */
+.lit-btn-pay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #FFFFFF;
+  background: #6D4AFF;
+  border: none;
+  box-shadow: 0 1px 2px rgba(18, 24, 38, 0.08);
+  transition: background-color 0.2s ease;
+}
+.lit-btn-pay:hover { background: #5B3BE6; }
+.lit-btn-pay:focus-visible { outline: 2px solid #6D4AFF; outline-offset: 2px; }
+.lit-btn-pay:disabled { opacity: 0.8; cursor: progress; }
+@media (prefers-reduced-motion: reduce) {
+  .lit-btn-pay { transition: none; }
+}
+
+/* Partner of .lit-btn-pay: identical size and shape, white. Used for "Book Consultation — ₹49". */
+.lit-btn-consult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  color: #121826;
+  background: #FFFFFF;
+  border: 1px solid #DFE7EF;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.lit-btn-consult:hover { background: #F7F9FC; border-color: #6D4AFF; }
+.lit-btn-consult:focus-visible { outline: 2px solid #6D4AFF; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .lit-btn-consult { transition: none; }
 }

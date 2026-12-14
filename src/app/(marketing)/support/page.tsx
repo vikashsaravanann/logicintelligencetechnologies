@@ -163,7 +163,7 @@ export default function SupportHubPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
-              Direct access to senior full-stack architects and Site Reliability Engineers to ensure guaranteed uptime, rapid incident resolution, and architectural support.
+              Direct access to senior full-stack architects and Site Reliability Engineers for uptime monitoring, fast incident response and architecture support.
             </p>
 
             {/* CTA Buttons */}

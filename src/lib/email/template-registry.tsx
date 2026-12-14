@@ -350,7 +350,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     getElement: () => (
       <PaymentVerifiedDualDocumentEmail
         recipientName="Marcus Vance"
-        milestoneTitle="Stage 6: Initial Project Milestone (50%)"
+        milestoneTitle="Step 4: Initial Project Milestone (50%)"
         amountPaid="₹1,50,000.00"
         paymentDate="October 14, 2026"
         utrReference="YESB2628810294"
@@ -615,7 +615,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Notifies client when a submitted engagement stage is officially verified and approved.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Stage 4 Approved: Apex Logistics",
+    subject: "Step 2 Approved: Apex Logistics",
     getElement: () => (
       <StageApprovedClientEmail
         recipientName="Marcus Vance"
@@ -637,7 +637,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Alerts engineering administrators when a client submits stage artifacts requiring review.",
     defaultSender: "system@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Action Required: Stage 4 submitted by Apex Logistics",
+    subject: "Action Required: Step 2 submitted by Apex Logistics",
     getElement: () => (
       <StageSubmissionAdminAlertEmail
         companyName="Apex Logistics"
@@ -662,7 +662,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Acknowledges receipt of client stage submission with record verification.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Submission Confirmed · Stage 4 (SOW Verification)",
+    subject: "Submission Confirmed · Step 2 (SOW Verification)",
     getElement: () => (
       <StageSubmissionClientReceiptEmail
         recipientName="Marcus Vance"

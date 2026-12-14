@@ -131,7 +131,7 @@ export default function OnboardingStageClient({
       title: '08. Vercel Team & Edge Deployment',
       summary: 'Production edge deployments, automated preview branches, and domain routing.',
       content:
-        'Invite LIT as a "Member" in your Vercel team, or LIT can manage the deployment under our enterprise infrastructure and transfer ownership during Stage 12 Handover. Environment variables must be set via the Vercel dashboard.',
+        'Invite LIT as a "Member" in your Vercel team, or LIT can manage the deployment under our enterprise infrastructure and transfer ownership during Step 8 Handover. Environment variables must be set via the Vercel dashboard.',
     },
     {
       id: 9,
@@ -166,7 +166,7 @@ export default function OnboardingStageClient({
       title: '13. Support, Warranty & Defect Logging',
       summary: '90-day comprehensive warranty coverage and standard defect logging protocols.',
       content:
-        'The delivered solution includes 90 days of corrective maintenance starting from Stage 10 delivery acceptance. Defect tickets must include reproduction steps, environment details, and observed versus expected outcomes.',
+        'The delivered solution includes 90 days of corrective maintenance starting from Step 7 delivery acceptance. Defect tickets must include reproduction steps, environment details, and observed versus expected outcomes.',
     },
   ];
 
@@ -441,7 +441,7 @@ export default function OnboardingStageClient({
               href={`/engagement/${engagementRef}/technical-spec`}
               className={adminButton("primary", "md")}
             >
-              <span>Proceed to Stage 08: Technical Specification</span>
+              <span>Proceed to Step 5: Technical Specification</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
@@ -659,7 +659,7 @@ export default function OnboardingStageClient({
                     <option value="pending_invite">Pending Invite to @logicintelligence</option>
                     <option value="invite_sent">Invite Sent to @logicintelligence</option>
                     <option value="access_granted">Admin / Maintainer Access Active</option>
-                    <option value="lit_managed">LIT Managed (Transfer at Stage 12)</option>
+                    <option value="lit_managed">LIT Managed (Transfer at Step 8)</option>
                     <option value="guidance_requested">Not yet created — Guidance Requested</option>
                   </select>
                 </div>
@@ -736,7 +736,7 @@ export default function OnboardingStageClient({
                     onChange={(e) => setSupabaseStatus(e.target.value)}
                     className="w-full px-3 py-1.5 border border-[#DFE7EF] rounded-lg bg-white text-xs"
                   >
-                    <option value="lit_managed">LIT Managed Tenant (Transfer at Stage 12)</option>
+                    <option value="lit_managed">LIT Managed Tenant (Transfer at Step 8)</option>
                     <option value="invite_sent">Invited hello@logicintelligence... as Developer</option>
                     <option value="client_managed">Client Organization (Self-Hosted / Managed)</option>
                     <option value="guidance_requested">Not yet created — Guidance Requested</option>
@@ -769,7 +769,7 @@ export default function OnboardingStageClient({
                     onChange={(e) => setVercelStatus(e.target.value)}
                     className="w-full px-3 py-1.5 border border-[#DFE7EF] rounded-lg bg-white text-xs"
                   >
-                    <option value="lit_managed">LIT Managed Pipeline (Transfer at Stage 12)</option>
+                    <option value="lit_managed">LIT Managed Pipeline (Transfer at Step 8)</option>
                     <option value="team_invite_sent">Team Invite Sent to LIT</option>
                     <option value="client_managed">Client Vercel Team</option>
                     <option value="guidance_requested">Guidance Requested</option>

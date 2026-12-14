@@ -31,7 +31,7 @@ export default function RetryPaymentButton({ reference }: { reference: string })
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <button type="button" onClick={retry} disabled={busy} className="lit-btn lit-btn-primary justify-center">
+      <button type="button" onClick={retry} disabled={busy} className="lit-btn-pay">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
         <span>Try payment again</span>
       </button>

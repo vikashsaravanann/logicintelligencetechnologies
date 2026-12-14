@@ -84,14 +84,14 @@ export default function SowStageClient({
         total: fin.totalFormatted,
         milestones: [
           {
-            name: 'Milestone 1: Initial Deposit (Stage 6)',
+            name: 'Milestone 1: Initial Deposit (Step 4)',
             amount: `${fin.depositFormatted} (50%)`,
             timing: 'Due upon execution of this SOW, prior to project technical kickoff',
           },
           {
-            name: 'Milestone 2: Final Settlement (Stage 11)',
+            name: 'Milestone 2: Final Settlement (Step 8)',
             amount: `${fin.settlementFormatted} (50%)`,
-            timing: 'Due upon delivery acceptance sign-off (Stage 10), prior to asset handover',
+            timing: 'Due upon delivery acceptance sign-off (Step 7), prior to asset handover',
           },
         ],
       };
@@ -180,20 +180,20 @@ export default function SowStageClient({
     {
       num: 14,
       title: 'Payment Schedule (Strictly Two 50% Milestones)',
-      summary: 'Preserves the canonical two-installment structure: 50% post-SOW execution at Stage 6, and 50% post-Delivery Acceptance at Stage 11.',
+      summary: 'Preserves the canonical two-installment structure: 50% post-SOW execution at Step 4, and 50% post-Delivery Acceptance at Step 8.',
       content: `PAYMENT STRUCTURE (STRICTLY TWO 50% INSTALLMENTS):\n• Milestone 1: ${sowMeta.commercial.financials.depositFormatted} (50%) due upon execution of this SOW, payable online through Cashfree at the Advance Payment step.\n• Milestone 2: ${sowMeta.commercial.financials.settlementFormatted} (50%) due upon formal sign-off of Delivery Acceptance, payable online through Cashfree before production handover.`,
     },
     {
       num: 15,
       title: 'Change Control Management (LIT-06 Mini-Workflow)',
       summary: 'Governed process for scope modifications, technical impact assessments, and schedule adjustments.',
-      content: 'Any deviation, addition, or reduction in scope from Deliverables D-01..D-06 must be submitted through the Stage 9 Change Request (LIT-06) system. No change is binding unless mutually agreed in writing with explicit commercial and timeline revisions.',
+      content: 'Any deviation, addition, or reduction in scope from Deliverables D-01..D-06 must be submitted through the Step 6 Change Request (LIT-06) system. No change is binding unless mutually agreed in writing with explicit commercial and timeline revisions.',
     },
     {
       num: 16,
       title: 'Intellectual Property Assignment & Transfer',
-      summary: 'Full assignment of bespoke custom software and documentation to the Client upon verified Stage 11 final payment.',
-      content: `Upon verified receipt of the final milestone payment (Stage 11), all intellectual property rights, copyright, and title in the custom code, designs, and documentation developed under this SOW shall transfer exclusively to ${companyName}. LIT retains rights to its pre-existing foundational frameworks, CLI utilities, and open-source tooling.`,
+      summary: 'Full assignment of bespoke custom software and documentation to the Client upon verified Step 8 final payment.',
+      content: `Upon verified receipt of the final milestone payment (Step 8), all intellectual property rights, copyright, and title in the custom code, designs, and documentation developed under this SOW shall transfer exclusively to ${companyName}. LIT retains rights to its pre-existing foundational frameworks, CLI utilities, and open-source tooling.`,
     },
     {
       num: 17,
@@ -217,7 +217,7 @@ export default function SowStageClient({
       num: 20,
       title: 'Warranty & Post-Launch SLA (90-Day Coverage)',
       summary: 'Guarantees 90 days of priority defect remediation post-handover at zero additional cost.',
-      content: 'LIT warrants that the deliverables will operate in accordance with agreed specifications for a period of ninety (90) days from formal Production Handover (Stage 12). Critical defects reported within this window will be remediated without charge pursuant to LIT-07 Service Level Agreements.',
+      content: 'LIT warrants that the deliverables will operate in accordance with agreed specifications for a period of ninety (90) days from formal Production Handover (Step 8). Critical defects reported within this window will be remediated without charge pursuant to LIT-07 Service Level Agreements.',
     },
     {
       num: 21,
@@ -514,7 +514,7 @@ export default function SowStageClient({
 
             <div className="flex flex-col sm:flex-row items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl gap-4">
               <div className="text-xs text-slate-600">
-                SOW execution completes prerequisite for <strong>Stage 6: Initial Payment</strong>.
+                SOW execution completes prerequisite for <strong>Step 4: Initial Payment</strong>.
               </div>
               <Link
                 href={`/engagement/${engagementRef}/initial-invoice`}
@@ -592,7 +592,7 @@ export default function SowStageClient({
                   className="mt-0.5 w-4 h-4 text-[#1565C0] rounded border-slate-300 focus:ring-[#1565C0]"
                 />
                 <span className="leading-relaxed">
-                  I understand that intellectual property rights in the custom deliverables will transfer exclusively to {signerEntity} upon verified Stage 11 final payment settlement (Chapter 16).
+                  I understand that intellectual property rights in the custom deliverables will transfer exclusively to {signerEntity} upon verified Step 8 final payment settlement (Chapter 16).
                 </span>
               </label>
 
@@ -605,7 +605,7 @@ export default function SowStageClient({
                   className="mt-0.5 w-4 h-4 text-[#1565C0] rounded border-slate-300 focus:ring-[#1565C0]"
                 />
                 <span className="leading-relaxed">
-                  I agree to the exact two-milestone payment schedule: 50% ({sowMeta.commercial.financials.depositFormatted}) at Stage 6, and 50% ({sowMeta.commercial.financials.settlementFormatted}) at Stage 11 upon Delivery Acceptance (Chapter 14).
+                  I agree to the exact two-milestone payment schedule: 50% ({sowMeta.commercial.financials.depositFormatted}) at Step 4, and 50% ({sowMeta.commercial.financials.settlementFormatted}) at Step 8 upon Delivery Acceptance (Chapter 14).
                 </span>
               </label>
             </div>

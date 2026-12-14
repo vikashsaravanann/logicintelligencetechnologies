@@ -234,7 +234,7 @@ export default function SupportStageClient({
             </div>
           </div>
           <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-800 text-[11px]">
-            <strong>Truthful Status Contract:</strong> Standard 90-Day Production Warranty is currently active following Stage 10 delivery acceptance. Optional monthly maintenance care plans (Basic Care or Enterprise Care) remain uncontracted under the baseline SOW and are available upon formal renewal.
+            <strong>Truthful Status Contract:</strong> Standard 90-Day Production Warranty is currently active following Step 7 delivery acceptance. Optional monthly maintenance care plans (Basic Care or Enterprise Care) remain uncontracted under the baseline SOW and are available upon formal renewal.
           </div>
         </div>
       ),
@@ -384,7 +384,7 @@ export default function SupportStageClient({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-700">
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span className="font-bold text-[#0B2545] block">Client Portal (Recommended)</span>
-            <p className="text-[11px] text-slate-600 mt-1">Direct cryptographic ticket dispatch via Stage 13 portal. Generates immutable SHA-256 reference and triggers on-call SMS/Slack alerts.</p>
+            <p className="text-[11px] text-slate-600 mt-1">Direct cryptographic ticket dispatch via Step 9 portal. Generates immutable SHA-256 reference and triggers on-call SMS/Slack alerts.</p>
           </div>
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <span className="font-bold text-[#0B2545] block">Official Email</span>
@@ -762,7 +762,7 @@ export default function SupportStageClient({
       content: (
         <div className="space-y-2 text-xs text-slate-700">
           <p>
-            <strong>Standard Warranty:</strong> Commences immediately upon bilateral execution of Stage 10 (Delivery Acceptance) and remains active for <strong>90 consecutive calendar days</strong>.
+            <strong>Standard Warranty:</strong> Commences immediately upon bilateral execution of Step 7 (Delivery Acceptance) and remains active for <strong>90 consecutive calendar days</strong>.
           </p>
           <p>
             <strong>Extended Support Plan:</strong> Standard 12-month initial commitment term commencing upon the anniversary of warranty conclusion.

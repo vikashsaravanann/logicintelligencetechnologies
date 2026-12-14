@@ -205,8 +205,8 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
               Architectural Separation & Proposal Integration Model
             </p>
             <p className="text-[#52677C] leading-relaxed">
-              Scope of Work, legal deliverables, and SLA terms are unified in the <strong>Proposal & SOW (Stages 3 & 4)</strong>. 
-              Crucially, the <strong>50-Point Checklist (Stage 1)</strong>, <strong>Initial 50% Invoice (Stage 6)</strong>, <strong>Infrastructure Onboarding (Stage 7)</strong>, and <strong>Final Settlement (Stage 11)</strong> remain strictly separate operational gates requiring isolated security sign-offs.
+              Scope of Work, legal deliverables, and SLA terms are unified in the <strong>Proposal & SOW (Step 2)</strong>. 
+              Crucially, the <strong>50-Point Checklist (Step 1)</strong>, <strong>Initial 50% Invoice (Step 4)</strong>, <strong>Infrastructure Onboarding (Step 5)</strong>, and <strong>Final Settlement (Step 8)</strong> remain strictly separate operational gates requiring isolated security sign-offs.
             </p>
           </div>
         </div>

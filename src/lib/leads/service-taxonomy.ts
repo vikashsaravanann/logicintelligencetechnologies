@@ -2,7 +2,7 @@
  * Logic Intelligence Technologies (LIT) Service Taxonomy & Multi-Service Classification Engine
  *
  * Provides canonical service categories, opportunity classification across single and multi-service
- * requests, and commercial packaging details ranging from ₹8,999 to Enterprise tiers.
+ * requests, and commercial packaging details ranging from ₹11,999 to Enterprise tiers.
  */
 
 export const SERVICE_CATEGORIES = [
@@ -55,7 +55,7 @@ export interface ServiceOfferDetails {
   deliveryTimeline: string;
   technicalScopeHints: string[];
   deliverables: string[];
-  freeArchitectureDemoEligible: boolean;
+  consultationEligible: boolean;
 }
 
 export interface ClassifyOpportunityInput {
@@ -441,7 +441,7 @@ export function classifyOpportunity(
 }
 
 /**
- * Service offer catalog containing full commercial pricing, packages from ₹8,999 to Enterprise,
+ * Service offer catalog containing full commercial pricing, packages from ₹11,999 to Enterprise,
  * delivery timelines, and technical scope hints.
  */
 const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
@@ -450,34 +450,34 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
     displayName: "Full-Stack Web Development",
     tagline: "High-performance, Next.js web applications, portals, and conversion-optimized websites.",
     pricingGuidance: {
-      startingPrice: "₹8,999",
-      startingPriceInINR: 8999,
+      startingPrice: "₹11,999",
+      startingPriceInINR: 11999,
       pricingModel: "fixed",
-      rangeText: "₹8,999 (Digital Launch Pack) to ₹50,000+ (Custom Enterprise)",
+      rangeText: "₹11,999 (Digital Launch Pack) to ₹99,999+ (Enterprise Pack)",
       notes: "Transparent fixed pricing for standardized packs; custom quotes for bespoke workflows.",
     },
     packageMappings: [
       {
         packageId: "digital-launch-pack",
         name: "Digital Launch Pack",
-        startingPrice: "₹8,999",
-        startingPriceInINR: 8999,
-        description: "Up to 5 pages, mobile-responsive Next.js build, SEO setup, WhatsApp CTA, contact form, and 1 month warranty.",
+        startingPrice: "₹11,999",
+        startingPriceInINR: 11999,
+        description: "Up to 5 pages, mobile responsive, domain/hosting/SSL setup, SEO basics, WhatsApp, contact form, Google Maps and 1 month of support.",
         targetAudience: "Small businesses, local services, founders launching their first web presence.",
       },
       {
         packageId: "business-pro-pack",
         name: "Business Pro Pack",
-        startingPrice: "₹18,999",
-        startingPriceInINR: 18999,
-        description: "Up to 10 pages, Razorpay payment gateway integration, admin content portal, blog engine, and interactive quotation module.",
+        startingPrice: "₹34,999",
+        startingPriceInINR: 34999,
+        description: "Up to 10 pages, admin panel, booking or quotation system, Cashfree online payments, blog and 3 months of support.",
         targetAudience: "Growing SMBs, hospitality businesses, travel agencies, and boutique professional firms.",
       },
       {
         packageId: "enterprise-pack",
-        name: "Enterprise Web Platform",
-        startingPrice: "₹50,000+",
-        startingPriceInINR: 50000,
+        name: "Enterprise Pack",
+        startingPrice: "₹99,999+",
+        startingPriceInINR: 99999,
         description: "Unlimited scale, custom microservices, multi-region deployment on Vercel/AWS, Supabase database, and 6 months SLA.",
         targetAudience: "Scale-ups, established mid-market enterprises, and high-traffic commerce brands.",
       },
@@ -497,7 +497,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "SSL certificate, CDN, and custom domain configuration",
       "30-day post-launch warranty and bug fix guarantee",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   WEB_DESIGN: {
@@ -550,7 +550,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Icon set and high-resolution asset exports (SVG, WebP)",
       "Developer handoff documentation with spacing & animation tokens",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   APP_DEVELOPMENT: {
@@ -602,7 +602,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Automated automated testing suite and deployment pipelines",
       "Comprehensive admin user manual and technical guide",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   MOBILE_DEVELOPMENT: {
@@ -654,7 +654,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Cloud backend integration with REST/GraphQL endpoints",
       "Crashlytics and real-time performance monitoring dashboard",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   GAME_DEVELOPMENT: {
@@ -706,7 +706,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Admin portal for managing leaderboards, seasons, and user items",
       "Deployment documentation for cloud matchmaking servers",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   CUSTOM_SOFTWARE: {
@@ -758,7 +758,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Executive reporting dashboard and custom export engines",
       "Comprehensive staff training session and handover documentation",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   SAAS_DEVELOPMENT: {
@@ -810,7 +810,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Super-admin governance metrics (MRR, churn, active tenants)",
       "Developer API documentation with rate limiting and API keys",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   AI_AUTOMATION: {
@@ -862,7 +862,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Real-time failure alerting via Slack/WhatsApp/Email",
       "Operator training guide and runbook for error remediation",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   AI_AGENTS: {
@@ -914,7 +914,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Automated evaluation benchmark report proving 95%+ accuracy",
       "System prompt guardrails preventing prompt injection and hallucinations",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   DATABASE_ENGINEERING: {
@@ -966,7 +966,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Query execution benchmarking report showing latency reductions",
       "Automated backup and disaster recovery runbook",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   API_INTEGRATION: {
@@ -1018,7 +1018,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Test harness validating edge cases, timeouts, and network failures",
       "Monitoring dashboard showing real-time API uptime and error rates",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   ENTERPRISE_PLATFORM: {
@@ -1071,7 +1071,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Disaster recovery simulation report with RTO < 15 min and RPO < 1 min",
       "Architecture diagram and operational runbooks for internal SRE teams",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   HEALTHCARE_TECH: {
@@ -1123,7 +1123,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Cryptographically signed audit log trail for patient record access",
       "Healthcare staff onboarding documentation and video walkthroughs",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 
   CYBERSECURITY: {
@@ -1175,7 +1175,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Certificate of Security Assessment upon successful remediation",
       "30-minute debriefing call with our lead security engineer",
     ],
-    freeArchitectureDemoEligible: false,
+    consultationEligible: false,
   },
 
   TECHNICAL_CONSULTING: {
@@ -1227,7 +1227,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
       "Risk assessment matrix covering scalability, security, and lock-in",
       "Weekly strategic consultation and pull-request architectural reviews",
     ],
-    freeArchitectureDemoEligible: true,
+    consultationEligible: true,
   },
 };
 

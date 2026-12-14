@@ -401,7 +401,7 @@ export async function notifyStageApproved(input: NotifyStageApprovalInput): Prom
     : `${siteUrl}/engagement/${engagement.engagement_ref}`;
 
   const subject = isFinalStage
-    ? `LIT | Stage 13 Approved · Project Completed & Handed Over (${engagement.engagement_ref})`
+    ? `LIT | Step 9 Approved · Project Completed & Handed Over (${engagement.engagement_ref})`
     : nextDef
       ? `LIT | Stage ${approvedDef.ordinal} Approved! Unlock Stage ${nextDef.ordinal}: ${nextDef.shortTitle}`
       : `LIT | Stage ${approvedDef.ordinal} Approved (${engagement.engagement_ref})`;

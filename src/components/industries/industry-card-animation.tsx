@@ -1,5 +1,5 @@
 import React from "react";
-import { Building2, ShieldCheck, Cpu, Activity } from "lucide-react";
+import { Building2, ShieldCheck } from "lucide-react";
 
 interface IndustryCardAnimationProps {
   slug: string;
@@ -7,13 +7,14 @@ interface IndustryCardAnimationProps {
   subtitle: string;
 }
 
-const INDUSTRY_STANDARDS: Record<string, { std: string; metric: string; color: string }> = {
-  healthcare: { std: "HIPAA / ABDM / FHIR", metric: "14 Active Facilities", color: "text-emerald-400" },
-  finance: { std: "SOC-2 / ISO 27001", metric: "Sub-10ms Fraud Check", color: "text-sky-400" },
-  logistics: { std: "Real-Time Telemetry", metric: "Route Engine Mesh", color: "text-amber-400" },
-  legal: { std: "DPDP Act 2023", metric: "Immutable Audit Log", color: "text-purple-400" },
-  manufacturing: { std: "Industrial IoT", metric: "Edge Sensor Telemetry", color: "text-teal-400" },
-  retail: { std: "Omnichannel API", metric: "Sub-30ms Catalog Sync", color: "text-indigo-400" },
+// What we build for each industry. Plain capabilities only: no certifications or numbers we cannot prove.
+const INDUSTRY_FOCUS: Record<string, { std: string; metric: string; color: string }> = {
+  healthcare: { std: "Appointments & patient records", metric: "Role-based access", color: "text-emerald-400" },
+  finance: { std: "Billing, GST & online payments", metric: "Full audit trail", color: "text-sky-400" },
+  logistics: { std: "Fleet & delivery tracking", metric: "Live status updates", color: "text-amber-400" },
+  legal: { std: "Case & document management", metric: "Access logs", color: "text-purple-400" },
+  manufacturing: { std: "Inventory & production", metric: "Daily reports", color: "text-teal-400" },
+  retail: { std: "Online store & WhatsApp orders", metric: "Catalogue sync", color: "text-indigo-400" },
 };
 
 export default function IndustryCardAnimation({
@@ -21,9 +22,9 @@ export default function IndustryCardAnimation({
   title,
   subtitle,
 }: IndustryCardAnimationProps) {
-  const info = INDUSTRY_STANDARDS[slug] || {
-    std: "Enterprise ISO/IEC",
-    metric: "High-Reliability Mesh",
+  const info = INDUSTRY_FOCUS[slug] || {
+    std: "Custom software",
+    metric: "Built to your scope",
     color: "text-emerald-400",
   };
 
@@ -40,14 +41,14 @@ export default function IndustryCardAnimation({
         </span>
         <span className="flex items-center gap-1.5 text-[9px] font-mono font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded-full">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-          Production Ready
+          Built by LIT
         </span>
       </div>
 
       {/* Center Animated Metric */}
       <div className="relative z-10 my-1 flex flex-col items-center justify-center text-center">
         <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-0.5">
-          Compliance Standard
+          What we build
         </span>
         <span className={`text-xs font-mono font-bold ${info.color} bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-lg`}>
           {info.std}
@@ -58,7 +59,7 @@ export default function IndustryCardAnimation({
       <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800">
         <span className="flex items-center gap-1 text-slate-300">
           <ShieldCheck className="w-3 h-3 text-emerald-400" />
-          <span>India Local Data Residency</span>
+          <span>Secure by default</span>
         </span>
         <span className="text-sky-400 font-semibold">{info.metric}</span>
       </div>

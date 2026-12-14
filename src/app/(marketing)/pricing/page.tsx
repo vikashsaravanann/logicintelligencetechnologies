@@ -8,6 +8,7 @@ import JsonLd from '@/components/seo/json-ld';
 import { breadcrumb } from '@/lib/seo/schema';
 import PurchaseActions from '@/components/checkout/purchase-actions';
 import {
+  PACKAGE_PLANS,
   AGENT_PLANS,
   CHATBOT_CHANNELS,
   CONSULTATION_FEE_PAISE,
@@ -23,6 +24,7 @@ import {
 
 const SECTIONS = [
   { id: 'consultation', label: 'Consultation' },
+  { id: 'packages', label: 'Packages' },
   { id: 'ai-agents', label: 'AI Agents' },
   { id: 'voice-agents', label: 'AI Voice Agents' },
   { id: 'chatbots', label: 'Chatbot Channels' },
@@ -216,6 +218,69 @@ export default function PricingPage() {
               <CalendarCheck className="w-4 h-4" aria-hidden />
               <span>Book Consultation — ₹49</span>
             </Link>
+          </div>
+        </section>
+
+        {/* Packages */}
+        <section className="mb-24">
+          <SectionHeading
+            id="packages"
+            eyebrow="Packages"
+            title="Ready-made packages"
+            body="Bundles of our most-requested services, priced below buying each part separately."
+          />
+          <div className="grid gap-6 grid-cols-1 md:grid-cols-3">
+            {PACKAGE_PLANS.map((p) => {
+              const price = withGst(p.startingPricePaise);
+              const popular = p.slug === 'business-pro-pack';
+              return (
+                <article
+                  key={p.slug}
+                  className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-xs ${
+                    popular ? 'border-[#6D4AFF] ring-2 ring-[#6D4AFF]/15' : 'border-[var(--lit-border-light,#DFE7EF)]'
+                  }`}
+                >
+                  {popular ? (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#6D4AFF] px-3 py-1 text-[11px] font-semibold text-white">
+                      Most popular
+                    </span>
+                  ) : null}
+                  <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] text-center">
+                    <Link href={`/packages/${p.slug}`} className="hover:text-[#1565C0]">
+                      {p.name}
+                    </Link>
+                  </h3>
+                  <p className="mt-3 text-center">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">from</span>
+                    <span className="text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{formatPaise(p.startingPricePaise)}</span>
+                    <span className="block text-[11px] text-slate-500 mt-1">+ 18% GST</span>
+                  </p>
+                  <ul className="mt-5 space-y-2 flex-1">
+                    {p.baselineScope.map((b) => (
+                      <li key={b} className="flex items-start gap-2 text-sm text-slate-700">
+                        <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <PurchaseActions
+                    className="mt-6"
+                    payLabel={`Pay ${formatPaise(price.totalPaise)}`}
+                    consultTopic={p.name}
+                    item={{
+                      purpose: 'service_starter',
+                      slug: p.slug,
+                      title: `${p.name} — Starting Plan`,
+                      subtitle: p.baselineScope.join(' · '),
+                      ...price,
+                    }}
+                  />
+                  <Link href={`/packages/${p.slug}`} className="mt-3 text-center text-xs font-semibold text-[#1565C0] hover:underline">
+                    Full specifications
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         </section>
 

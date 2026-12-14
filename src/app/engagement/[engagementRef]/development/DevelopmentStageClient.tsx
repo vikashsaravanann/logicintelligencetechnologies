@@ -122,7 +122,7 @@ export default function DevelopmentStageClient({
       tasks: [
         'Vercel Edge Network cache header optimization and sub-50ms TTFB tuning',
         'LIT-05 Delivery Acceptance Report compilation and QA evidence lock',
-        'Stage 10 pre-flight readiness checks and final documentation packaging',
+        'Step 7 pre-flight readiness checks and final documentation packaging',
       ],
     },
   ];
@@ -274,7 +274,7 @@ export default function DevelopmentStageClient({
           </div>
           <div>
             <span className="text-[var(--lit-text-muted,#4A607A)] text-[10px] uppercase font-bold block">Target Acceptance</span>
-            <span className="font-semibold text-amber-700">Stage 10 Ready</span>
+            <span className="font-semibold text-amber-700">Step 7 Ready</span>
           </div>
         </div>
       </div>
@@ -418,7 +418,7 @@ export default function DevelopmentStageClient({
                 href={`/engagement/${engagementRef}/delivery-acceptance`}
                 className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
-                <span>Proceed to Stage 10: Delivery & Acceptance</span>
+                <span>Proceed to Step 7: Delivery & Acceptance</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>

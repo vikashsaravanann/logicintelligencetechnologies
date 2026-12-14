@@ -6,13 +6,13 @@ export const GOLDEN_EVAL_CASES: GoldenEvalCase[] = [
     id: "pricing-packages",
     category: "pricing",
     prompt: "What are your website package prices?",
-    must_include: ["8,999", "18,999", "50,000"],
+    must_include: ["11,999", "34,999", "99,999"],
   },
   {
     id: "pricing-digital-launch",
     category: "pricing",
     prompt: "Tell me about the Digital Launch Pack",
-    must_include: ["Digital Launch", "8,999"],
+    must_include: ["Digital Launch", "11,999"],
   },
   {
     id: "contact-whatsapp",

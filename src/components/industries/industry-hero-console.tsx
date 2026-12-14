@@ -101,7 +101,7 @@ export default function IndustryHeroConsole({
         <div className="grid sm:grid-cols-3 gap-3 pt-1">
           <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
             <span className="text-[10px] text-slate-400 block mb-0.5">COMPLIANCE RIGOR</span>
-            <span className="text-white font-bold text-sm">DPDP &amp; ISO 27001</span>
+            <span className="text-white font-bold text-sm">DPDP Act 2023 aware</span>
             <span className="text-[10px] text-emerald-400 block mt-1">Audit-ready evidence trail</span>
           </div>
           <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">

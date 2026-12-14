@@ -73,7 +73,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: null,
     prerequisiteDesc: null,
     documentMasterRef: 'LIT-00 Digital Enterprise Readiness Checklist',
-    badgeText: 'Stage 01 · Scope Baseline',
+    badgeText: 'Step 1 · Scope Baseline',
   },
   discovery: {
     ordinal: 2,
@@ -84,9 +84,9 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     clientActionLabel: 'Provide Technical Answers',
     adminActionLabel: 'Review & Publish Discovery Minutes',
     prerequisiteKey: 'checklist',
-    prerequisiteDesc: 'Requires submission of Stage 1 50-Point Enterprise Checklist.',
+    prerequisiteDesc: 'Requires submission of Step 1 50-Point Enterprise Checklist.',
     documentMasterRef: null,
-    badgeText: 'Stage 02 · Technical Review',
+    badgeText: 'Step 1 · Technical Review',
   },
   proposal: {
     ordinal: 3,
@@ -99,7 +99,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'discovery',
     prerequisiteDesc: 'Requires reviewed and approved technical discovery baseline.',
     documentMasterRef: 'LIT-02 Digital Commercial Proposal',
-    badgeText: 'Stage 03 · Commercial Terms',
+    badgeText: 'Step 2 · Commercial Terms',
   },
   acceptance: {
     ordinal: 4,
@@ -112,7 +112,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'proposal',
     prerequisiteDesc: 'Requires official commercial proposal version dispatched by Founder.',
     documentMasterRef: null,
-    badgeText: 'Stage 04 · Client Assent',
+    badgeText: 'Step 2 · Client Assent',
   },
   sow: {
     ordinal: 5,
@@ -125,7 +125,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'acceptance',
     prerequisiteDesc: 'Requires accepted commercial proposal version.',
     documentMasterRef: 'LIT-01 Digital SOW & Service Agreement',
-    badgeText: 'Stage 05 · Binding Contract',
+    badgeText: 'Step 3 · Binding Contract',
   },
   'initial-invoice': {
     ordinal: 6,
@@ -138,7 +138,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'sow',
     prerequisiteDesc: 'Requires executed SOW / Service Agreement signed by both parties.',
     documentMasterRef: null,
-    badgeText: 'Stage 06 · Initial Payment',
+    badgeText: 'Step 4 · Initial Payment',
   },
   onboarding: {
     ordinal: 7,
@@ -151,7 +151,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'initial-invoice',
     prerequisiteDesc: 'Unlocks once the advance payment is confirmed.',
     documentMasterRef: 'LIT-03 Digital Onboarding Guide',
-    badgeText: 'Stage 07 · Kickoff & Access',
+    badgeText: 'Step 5 · Kickoff & Access',
   },
   'technical-spec': {
     ordinal: 8,
@@ -164,7 +164,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'onboarding',
     prerequisiteDesc: 'Requires completed client intake questionnaire.',
     documentMasterRef: 'LIT-04 Digital Technical Specification',
-    badgeText: 'Stage 08 · System Design',
+    badgeText: 'Step 5 · System Design',
   },
   development: {
     ordinal: 9,
@@ -177,7 +177,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'technical-spec',
     prerequisiteDesc: 'Requires signed-off technical specification baseline.',
     documentMasterRef: 'LIT-06 Digital Change Request',
-    badgeText: 'Stage 09 · Engineering & QA',
+    badgeText: 'Step 6 · Engineering & QA',
   },
   'delivery-acceptance': {
     ordinal: 10,
@@ -190,7 +190,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'development',
     prerequisiteDesc: 'Requires completion and QA pass of all engineering milestones.',
     documentMasterRef: 'LIT-05 Digital Delivery Acceptance',
-    badgeText: 'Stage 10 · Acceptance Sign-off',
+    badgeText: 'Step 7 · Acceptance Sign-off',
   },
   'final-payment': {
     ordinal: 11,
@@ -203,7 +203,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'delivery-acceptance',
     prerequisiteDesc: 'Requires signed Delivery & Acceptance Report.',
     documentMasterRef: null,
-    badgeText: 'Stage 11 · Final Settlement',
+    badgeText: 'Step 8 · Final Settlement',
   },
   handover: {
     ordinal: 12,
@@ -216,7 +216,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'final-payment',
     prerequisiteDesc: 'Unlocks once the final payment is confirmed.',
     documentMasterRef: null,
-    badgeText: 'Stage 12 · Ownership Transfer',
+    badgeText: 'Step 8 · Ownership Transfer',
   },
   support: {
     ordinal: 13,
@@ -229,7 +229,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     prerequisiteKey: 'handover',
     prerequisiteDesc: 'Requires completed handover manifest.',
     documentMasterRef: 'LIT-07 Digital Maintenance Agreement',
-    badgeText: 'Stage 13 · Post-Launch SLA',
+    badgeText: 'Step 9 · Post-Launch SLA',
   },
 };
 

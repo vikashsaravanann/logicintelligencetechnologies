@@ -112,6 +112,43 @@ export function getServicePlan(slug: string): ServiceStarterPlan | undefined {
 }
 
 // ---------------------------------------------------------------------------
+// 3 packages (bundles of the services above, priced below buying them separately)
+// ---------------------------------------------------------------------------
+
+export const PACKAGE_PLANS: ServiceStarterPlan[] = [
+  {
+    slug: "digital-launch-pack",
+    name: "Digital Launch Pack",
+    startingPricePaise: rupees(11999),
+    baselineScope: ["Up to 5 pages", "Domain, hosting and SSL set up", "SEO basics and Google Maps", "WhatsApp button and contact form", "1 month of support"],
+    maintenance: m(999),
+  },
+  {
+    slug: "business-pro-pack",
+    name: "Business Pro Pack",
+    startingPricePaise: rupees(34999),
+    baselineScope: ["Up to 10 pages + admin panel", "Booking or quotation system", "Cashfree online payments", "Blog and SEO setup", "3 months of support"],
+    maintenance: m(1399),
+  },
+  {
+    slug: "enterprise-pack",
+    name: "Enterprise Pack",
+    startingPricePaise: rupees(99999),
+    baselineScope: ["Custom web platform or software", "Dedicated project manager", "Advanced backend and database", "Security review", "6 months of support"],
+    maintenance: m(2999),
+  },
+];
+
+export function getPackagePlan(slug: string): ServiceStarterPlan | undefined {
+  return PACKAGE_PLANS.find((p) => p.slug === slug);
+}
+
+/** A service or a package: anything with a starting plan that can be paid online. */
+export function getStarterPlan(slug: string): ServiceStarterPlan | undefined {
+  return getServicePlan(slug) ?? getPackagePlan(slug);
+}
+
+// ---------------------------------------------------------------------------
 // Products and plans with setup + monthly fees
 // ---------------------------------------------------------------------------
 
@@ -208,7 +245,7 @@ export const MAINTENANCE_TIERS: Record<MaintenanceTier, { name: string; response
 };
 
 export function maintenancePrice(serviceSlug: string, tier: MaintenanceTier, cycle: BillingCycle = "monthly"): PriceBreakdown | null {
-  const svc = getServicePlan(serviceSlug);
+  const svc = getStarterPlan(serviceSlug);
   if (!svc) return null;
   return withGst(svc.maintenance[tier] * (cycle === "annual" ? 12 : 1));
 }
@@ -242,7 +279,7 @@ export function resolveCatalogItem(
         ...fromGstInclusive(CONSULTATION_FEE_PAISE),
       };
     case "service_starter": {
-      const svc = getServicePlan(slug);
+      const svc = getStarterPlan(slug);
       if (!svc) return null;
       return {
         purpose, slug, name: `${svc.name} — Starting Plan`,
@@ -254,7 +291,7 @@ export function resolveCatalogItem(
       const tier = opts.tier;
       const cycle = opts.cycle ?? "monthly";
       if (!tier || !MAINTENANCE_TIERS[tier]) return null;
-      const svc = getServicePlan(slug);
+      const svc = getStarterPlan(slug);
       const price = maintenancePrice(slug, tier, cycle);
       if (!svc || !price) return null;
       return {

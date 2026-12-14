@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { PURPOSE_LABELS } from "@/lib/payments/fulfil";
+import { PURPOSE_LABELS, maintenanceAddonOf } from "@/lib/payments/fulfil";
 import type { PaymentOrderRow } from "@/lib/payments/checkout";
 import { formatPaise } from "@/config/catalog";
 import { formatIST } from "@/lib/format/datetime";
@@ -20,11 +20,31 @@ export const dynamic = "force-dynamic";
 const RECURRING = ["maintenance", "agent_plan", "voice_plan", "chatbot_channel", "healthcare_plan"] as const;
 const DAY = 86_400_000;
 
-function renewsOn(o: PaymentOrderRow): Date | null {
-  if (!o.paid_at) return null;
-  const cycle = (o.item_options as { cycle?: string } | null)?.cycle === "annual" ? 12 : 1;
-  const d = new Date(o.paid_at);
-  d.setMonth(d.getMonth() + cycle);
+/** One billable plan: either a plan order, or a maintenance plan added to a starting-plan order. */
+interface Sub {
+  o: PaymentOrderRow;
+  label: string;
+  name: string;
+  annual: boolean;
+  totalPaise: number;
+  addedAtCheckout: boolean;
+}
+
+function toSubs(o: PaymentOrderRow): Sub[] {
+  if (o.purpose === "service_starter") {
+    const a = maintenanceAddonOf(o);
+    return a
+      ? [{ o, label: "Maintenance & Care plan", name: a.name, annual: a.cycle === "annual", totalPaise: a.totalPaise, addedAtCheckout: true }]
+      : [];
+  }
+  const annual = (o.item_options as { cycle?: string } | null)?.cycle === "annual";
+  return [{ o, label: PURPOSE_LABELS[o.purpose] ?? o.purpose, name: o.item_name, annual, totalPaise: o.total_paise, addedAtCheckout: false }];
+}
+
+function renewsOn(sub: Sub): Date | null {
+  if (!sub.o.paid_at) return null;
+  const d = new Date(sub.o.paid_at);
+  d.setMonth(d.getMonth() + (sub.annual ? 12 : 1));
   return d;
 }
 
@@ -39,17 +59,17 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
   const { data, error } = await supabaseAdmin
     .from("payment_orders")
     .select("*")
-    .in("purpose", RECURRING as unknown as string[])
+    .in("purpose", [...RECURRING, "service_starter"])
     .eq("status", "paid")
     .order("paid_at", { ascending: false })
     .limit(300);
 
   const now = Date.now();
-  const rows = ((data ?? []) as PaymentOrderRow[]).map((o) => {
-    const renew = renewsOn(o);
+  const rows = ((data ?? []) as PaymentOrderRow[]).flatMap(toSubs).map((sub) => {
+    const renew = renewsOn(sub);
     const days = renew ? Math.ceil((renew.getTime() - now) / DAY) : null;
     const state = days === null ? "unknown" : days < 0 ? "lapsed" : days <= 7 ? "due" : "active";
-    return { o, renew, days, state };
+    return { sub, o: sub.o, renew, days, state };
   });
 
   const counts = {
@@ -59,7 +79,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
   };
   const monthlyValue = rows
     .filter((r) => r.state !== "lapsed")
-    .reduce((t, r) => t + ((r.o.item_options as { cycle?: string })?.cycle === "annual" ? r.o.total_paise / 12 : r.o.total_paise), 0);
+    .reduce((t, r) => t + (r.sub.annual ? r.sub.totalPaise / 12 : r.sub.totalPaise), 0);
 
   const shown = rows
     .filter((r) => !view || view === "all" || r.state === view)
@@ -98,17 +118,18 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
         <AdminEmpty title="No subscriptions here" body="Paid maintenance and monthly plans appear here automatically." />
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map(({ o, renew, days, state }) => {
+          {shown.map(({ sub, o, renew, days, state }) => {
             const req = (o.requirements ?? {}) as Record<string, string | undefined>;
-            const cycle = (o.item_options as { cycle?: string })?.cycle === "annual" ? "Yearly" : "Monthly";
+            const cycle = sub.annual ? "Yearly" : "Monthly";
             return (
-              <li key={o.id} className="flex flex-col rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4 sm:p-5">
+              <li key={`${o.id}-${sub.addedAtCheckout ? "addon" : "plan"}`} className="flex flex-col rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1565C0]">
-                      {PURPOSE_LABELS[o.purpose] ?? o.purpose}
-                    </p>
-                    <p className="mt-0.5 text-sm font-bold text-[var(--lit-navy,#0B2545)]">{o.item_name}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1565C0]">{sub.label}</p>
+                    <p className="mt-0.5 text-sm font-bold text-[var(--lit-navy,#0B2545)]">{sub.name}</p>
+                    {sub.addedAtCheckout ? (
+                      <p className="mt-0.5 text-[11px] text-slate-500">Added with {o.item_name.split(" + ")[0]}</p>
+                    ) : null}
                   </div>
                   <AdminPill tone={state === "active" ? "green" : state === "due" ? "amber" : state === "lapsed" ? "red" : "neutral"}>
                     {state === "due" ? `${days} day${days === 1 ? "" : "s"} left` : state}
@@ -119,7 +140,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
                   <dd className="truncate text-right font-medium">{o.company_name || o.customer_name}</dd>
                   <dt className="text-slate-500">Billing</dt>
                   <dd className="text-right">
-                    {cycle} · {formatPaise(o.total_paise)}
+                    {cycle} · {formatPaise(sub.totalPaise)}
                   </dd>
                   <dt className="text-slate-500">Last paid</dt>
                   <dd className="text-right">{formatIST(o.paid_at, "date")}</dd>

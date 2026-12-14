@@ -76,19 +76,20 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 5. PACKAGES & COMMERCIAL PRICING
 ================================================================================
-- Digital Launch Pack (₹8,999):
-  • Target: Startups, retail businesses, and local practices needing modern high-performance web infrastructure.
-  • Scope: Fast, responsive multi-page web platform, SEO optimization, mobile-first design, contact/lead capture automation, SSL, domain setup, 1 month complimentary engineering support.
-  • Delivery: 5–7 business days.
+- Digital Launch Pack (starting from ₹11,999 + GST):
+  • For: small local businesses, freelancers and shops going online for the first time.
+  • Scope: business website up to 5 pages, mobile responsive, domain/hosting/SSL set up, basic SEO, contact form, WhatsApp button, Google Maps, 1 revision round, 1 month of support.
+  • Delivery: 5–7 working days.
 
-- Business Pro Pack (₹18,999):
-  • Target: Growing companies, clinics, educational institutions, and multi-service agencies.
-  • Scope: Custom workflow engines, client portals, automated notifications, payment gateway integration, dynamic admin dashboard, 3 months dedicated engineering support.
-  • Delivery: 10–14 business days.
+- Business Pro Pack (starting from ₹34,999 + GST):
+  • For: hotels, travel agencies, restaurants and growing businesses.
+  • Scope: everything in Digital Launch plus up to 10 pages, admin panel, booking or quotation system, Cashfree online payments, blog, lead notifications, 2 revision rounds, 3 months of support.
+  • Delivery: 3–4 weeks.
 
-- Enterprise AI Architecture (Starting from ₹38,999 – Custom Quote):
-  • Target: Hospitals, financial institutions, enterprise supply chains, and high-volume operations.
-  • Scope: Custom private RAG, autonomous multi-agent pipelines, VoiceShield audio security, on-premise or hybrid cloud deployment, dedicated SLAs.
+- Enterprise Pack (starting from ₹99,999 + GST, custom quote):
+  • For: large businesses, startups and teams needing custom software.
+  • Scope: discovery workshop, dedicated project manager, custom platform, advanced backend, integrations, security review, staging, documentation, source code handover, 6 months of support.
+  • Delivery: planned milestones, typically 8–16 weeks.
 
 - Engagement & Payment Policy:
   • There are NO free demos, free trials or free tiers. Every engagement starts with either a paid ₹49 consultation or a direct online payment of the service's starting plan.
@@ -212,7 +213,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `No validated public benchmark accuracy figure is currently published for **VoiceShield**.\n` +
         `- The system is engineered as an inline acoustic biometrics and synthetic clone detection firewall for active telephone/SIP streams.\n` +
         `- It performs real-time frequency analysis without storing raw audio, designed for DPDP Act 2023 requirements.\n` +
-        `Explore the platform at [VoiceShield](${COMPANY.websiteUrl}/voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
+        `Explore the platform at [VoiceShield](${COMPANY.websiteUrl}/products/logic-voice#voice-shield) or contact our engineering desk at **${COMPANY.phone}**.`
       );
     }
 
@@ -227,7 +228,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `- **Privacy by design:** Built for India's DPDP Act 2023 requirements; raw audio is not stored.\n` +
         `- **Financial & Treasury Safeguards:** Prevents voice-authorized transaction fraud, executive spoofing, and unauthorized wire instructions.\n` +
         `- **Healthcare Prescription Protection:** Pairs with hospital systems to verify clinician voice authorization for sensitive medical orders.\n` +
-        `1. Review technical documentation and threat modeling at [VoiceShield](${COMPANY.websiteUrl}/voice-shield).\n` +
+        `1. Review technical documentation and threat modeling at [VoiceShield](${COMPANY.websiteUrl}/products/logic-voice#voice-shield).\n` +
         `2. Request an interactive security evaluation with our engineering team at [Book Consultation](${COMPANY.websiteUrl}/book-consultation).`
       );
     }
@@ -236,7 +237,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
       `**VoiceShield** is an acoustic biometric firewall protecting telephone and SIP streams against synthetic AI voice fraud.\n` +
       `- Real-time inline frequency analysis detects generative voice clones without conversational delay.\n` +
       `- Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements.\n` +
-      `Explore specifications at [VoiceShield](${COMPANY.websiteUrl}/voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
+      `Explore specifications at [VoiceShield](${COMPANY.websiteUrl}/products/logic-voice#voice-shield) or consult on WhatsApp at **${COMPANY.phone}**.`
     );
   }
 
@@ -323,9 +324,9 @@ export function generateAuthoritativeReply(userQuery: string): string {
       return (
         `### LIT Engineering Packages & Commercial Tiers\n` +
         `We provide transparent fixed-price engineering tiers and custom enterprise architecture:\n` +
-        `- **Digital Launch Pack (₹8,999):** High-performance responsive web infrastructure, SEO, contact automation, and 1 month support.\n` +
-        `- **Business Pro Pack (₹18,999):** Custom workflow engines, client portals, automated notifications, payment gateway, and 3 months support.\n` +
-        `- **Enterprise AI Architecture (From ₹38,999+):** Custom private RAG, multi-agent pipelines, VoiceShield audio security, and priority SLA.\n` +
+        `- **Digital Launch Pack (from ₹11,999 + GST):** Up to 5 pages, domain, hosting and SSL, SEO basics, WhatsApp and 1 month of support.\n` +
+        `- **Business Pro Pack (from ₹34,999 + GST):** Up to 10 pages, admin panel, booking or quotation system, Cashfree payments and 3 months of support.\n` +
+        `- **Enterprise Pack (from ₹99,999 + GST):** Custom software with a dedicated project manager, integrations, security review and 6 months of support.\n` +
         `- **Healthcare SaaS Subscriptions:** Clinic from ₹4,999/mo + ₹25,000 setup, Hospital from ₹14,999/mo + ₹75,000 setup, Multi-facility from ₹39,999/mo (all + GST).\n` +
         `- **Enterprise Custom Quotes:** Tailored quotes for multi-facility healthcare institutions and high-volume deployments.\n` +
         `1. View complete package specifications at [Packages](${COMPANY.websiteUrl}/packages).\n` +
@@ -335,8 +336,8 @@ export function generateAuthoritativeReply(userQuery: string): string {
     }
 
     return (
-      `**Logic Intelligence Technologies** offers transparent engineering packages starting from **₹8,999** for the Digital Launch Pack.\n` +
-      `- Business Pro Pack is available at **₹18,999**, alongside custom Enterprise AI Architecture and healthcare subscription tiers.\n` +
+      `**Logic Intelligence Technologies** offers packages starting from **₹11,999 + GST** for the Digital Launch Pack.\n` +
+      `- Business Pro Pack starts at **₹34,999 + GST** and the Enterprise Pack at **₹99,999 + GST**, alongside Health Care subscription plans.\n` +
       `- Every service lists a starting price; you can pay the starting plan online or book a ₹49 consultation for a custom quote.\n` +
       `Review commercial details at [Packages](${COMPANY.websiteUrl}/packages) or message us at **${COMPANY.phone}**.`
     );

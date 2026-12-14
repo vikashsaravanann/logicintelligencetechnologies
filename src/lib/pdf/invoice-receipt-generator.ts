@@ -75,7 +75,7 @@ export interface TaxInvoiceData {
 }
 
 export interface PaymentHistoryRecord {
-  paymentMethod: string; // e.g. "UPI Manual Transfer"
+  paymentMethod: string; // e.g. "Online (Cashfree · UPI)"
   paymentDate: string; // e.g. "October 14, 2026"
   utrReference: string; // e.g. "428910398471"
   receivingBankRef?: string; // e.g. "Cashfree Payments"
@@ -1444,7 +1444,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
     },
   );
   page.drawText(
-    `Registered Location: ${LIT_CREDENTIALS.registeredAddress} · Manually Reconciled & Confirmed via UPI.`,
+    `Registered Location: ${LIT_CREDENTIALS.registeredAddress} · Payment verified with Cashfree Payments.`,
     {
       x: leftMargin,
       y: footerLineY - 21,

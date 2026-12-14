@@ -13,6 +13,8 @@ import fs from "node:fs";
 const { verifyWebhookSignature, rupeesToPaise, paiseToRupees } = require("../../src/lib/payments/cashfree.ts");
 import {
   CONSULTATION_FEE_PAISE,
+  PACKAGE_PLANS,
+  maintenancePrice,
   SERVICE_COUNT,
   SERVICE_STARTER_PLANS,
   resolveCatalogItem,
@@ -111,4 +113,37 @@ test("CF10 webhook route verifies the signature on the raw body before acting", 
   const src = fs.readFileSync("src/app/api/webhooks/cashfree/route.ts", "utf8");
   assert.ok(src.includes("verifyWebhookSignature("));
   assert.match(src, /await \w+\.text\(\)/, "must verify the raw body, not re-serialised JSON");
+});
+
+test("CF11 server-side pricing: the 3 packages price at starting price + 18% GST", () => {
+  assert.deepEqual(
+    PACKAGE_PLANS.map((p: { slug: string; startingPricePaise: number }) => [p.slug, p.startingPricePaise]),
+    [["digital-launch-pack", 1199900], ["business-pro-pack", 3499900], ["enterprise-pack", 9999900]]
+  );
+  for (const pack of PACKAGE_PLANS) {
+    const item = resolveCatalogItem("service_starter", pack.slug);
+    assert.ok(item, pack.slug);
+    assert.equal(item.totalPaise, withGst(pack.startingPricePaise).totalPaise, pack.slug);
+  }
+});
+
+test("CF12 maintenance add-on: every service and package has 3 priced tiers, yearly = 12x monthly", () => {
+  const slugs = [...SERVICE_STARTER_PLANS, ...PACKAGE_PLANS].map((p: { slug: string }) => p.slug);
+  for (const slug of slugs) {
+    for (const tier of ["essential", "growth", "priority"] as const) {
+      const m = maintenancePrice(slug, tier, "monthly");
+      const y = maintenancePrice(slug, tier, "annual");
+      assert.ok(m && y, `${slug} ${tier}`);
+      assert.ok(m.totalPaise > 0, `${slug} ${tier} must not be free`);
+      assert.equal(y.basePaise, m.basePaise * 12, `${slug} ${tier} yearly`);
+    }
+  }
+});
+
+test("CF13 maintenance add-on is only accepted with a starting plan and is priced by the server", () => {
+  const start = fs.readFileSync("src/lib/payments/start-checkout.ts", "utf8");
+  assert.ok(/input\.purpose !== "service_starter"/.test(start), "add-on must be refused for other purposes");
+  assert.ok(/resolveCatalogItem\("maintenance", input\.slug/.test(start), "add-on price must come from the catalogue");
+  const route = fs.readFileSync("src/app/api/checkout/create/route.ts", "utf8");
+  assert.ok(route.includes("maintenanceAddonSchema"), "route must validate the add-on with Zod");
 });

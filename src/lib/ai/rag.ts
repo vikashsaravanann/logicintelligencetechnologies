@@ -96,7 +96,7 @@ export function buildSeedChunks(): KnowledgeChunk[] {
       source_id: "support-windows",
       title: "Support windows",
       content:
-        "Digital Launch Pack includes about 1 month free support. Business Pro Pack about 3 months. Enterprise about 6 months. After free support, paid maintenance is available.",
+        "Digital Launch Pack includes 1 month of support. Business Pro Pack includes 3 months. Enterprise Pack includes 6 months. After that, fixed monthly Maintenance & Care plans are available for every service.",
       is_price_constrained: true,
     },
     {

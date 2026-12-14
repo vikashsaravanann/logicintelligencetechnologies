@@ -74,14 +74,14 @@ export default function AcceptanceStageClient({
     totalPayable: financials.totalFormatted,
     milestones: [
       {
-        label: 'Milestone 1: Initial Deposit (Stage 6)',
+        label: 'Milestone 1: Initial Deposit (Step 4)',
         amount: `${financials.depositFormatted} (50%)`,
-        trigger: 'Execution of Statement of Work (Stage 5)',
+        trigger: 'Execution of Statement of Work (Step 3)',
       },
       {
-        label: 'Milestone 2: Final Settlement (Stage 11)',
+        label: 'Milestone 2: Final Settlement (Step 8)',
         amount: `${financials.settlementFormatted} (50%)`,
-        trigger: 'Delivery Acceptance Sign-off & QA Verification (Stage 10)',
+        trigger: 'Delivery Acceptance Sign-off & QA Verification (Step 7)',
       },
     ],
     deliverables: [
@@ -244,7 +244,7 @@ export default function AcceptanceStageClient({
           <span className="font-bold block">Important Procedural Context</span>
           <p className="text-slate-600 leading-relaxed text-[11px]">
             Accepting this proposal confirms commercial approval of the pricing, scope, and milestone terms outlined below. 
-            <strong> This is not a payment event, invoice, or SOW signature.</strong> Binding legal terms, intellectual property assignment, and warranties are governed by the Statement of Work (Stage 5), and payment occurs exclusively at Stage 6.
+            <strong> This is not a payment event, invoice, or SOW signature.</strong> Binding legal terms, intellectual property assignment, and warranties are governed by the Statement of Work (Step 3), and payment occurs exclusively at Step 4.
           </p>
         </div>
 
@@ -281,7 +281,7 @@ export default function AcceptanceStageClient({
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 space-y-0.5">
               <span className="font-bold block">Strict Non-Duplication Policy</span>
               <p className="text-amber-800 text-[10px]">
-                Stage 4 output is never labeled a "Payment Receipt". It represents commercial agreement on the baseline proposal before contract issuance.
+                Step 2 output is never labeled a "Payment Receipt". It represents commercial agreement on the baseline proposal before contract issuance.
               </p>
             </div>
           </div>
@@ -327,13 +327,13 @@ export default function AcceptanceStageClient({
 
             <div className="flex flex-col sm:flex-row items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl gap-4">
               <div className="text-xs text-slate-600">
-                Next required step: Review & Sign Stage 5 Statement of Work (SOW).
+                Next required step: Review & Sign Step 3 Statement of Work (SOW).
               </div>
               <Link
                 href={`/engagement/${engagementRef}/sow`}
                 className={adminButton("primary", "md", "w-full sm:w-auto")}
               >
-                <span>Proceed to Stage 5: Statement of Work (SOW)</span>
+                <span>Proceed to Step 3: Statement of Work (SOW)</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
@@ -418,7 +418,7 @@ export default function AcceptanceStageClient({
                   className="mt-0.5 w-4 h-4 text-[#1565C0] rounded border-slate-300 focus:ring-[#1565C0]"
                 />
                 <span className="leading-relaxed">
-                  I acknowledge the two-milestone payment structure (50% post-SOW execution at Stage 6, and 50% post-Delivery Acceptance at Stage 11).
+                  I acknowledge the two-milestone payment structure (50% post-SOW execution at Step 4, and 50% post-Delivery Acceptance at Step 8).
                 </span>
               </label>
             </div>

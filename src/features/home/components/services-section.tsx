@@ -31,7 +31,7 @@ const PRODUCTS = [
       "Integrated patient EHR with automated clinical telemetry",
       "Zero-data-leakage architecture aligned with healthcare standards",
     ],
-    technicalHighlights: "Next.js 16 · PostgreSQL RLS · HIPAA Aligned · Sub-50ms Sync",
+    technicalHighlights: "Next.js 16 · PostgreSQL RLS · Role-based access · Audit logs",
   },
   {
     id: "logic-voice",

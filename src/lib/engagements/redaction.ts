@@ -2,7 +2,7 @@
  * LIT 13-Stage Journey & Commercial Redaction Engine
  *
  * Implements strict server-side redaction for:
- * 1. Stage 6 ('initial-invoice') and Stage 11 ('final-payment')
+ * 1. Step 4 ('initial-invoice') and Step 8 ('final-payment')
  *    Restricted to Founder / Super Admin only.
  * 2. Commercial / Pricing fields in Change Requests, Quotations, and Documents.
  *

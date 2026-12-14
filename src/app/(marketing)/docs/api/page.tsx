@@ -85,7 +85,7 @@ export default function ApiDocsPage() {
                 Zero-Persistence Audio
               </h3>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                Raw audio buffers and incoming voice streams are processed strictly in volatile RAM and discarded upon inference completion. Zero disk caching guarantees full HIPAA &amp; DPDP compliance.
+                Raw audio buffers and incoming voice streams are processed strictly in volatile RAM and discarded upon inference completion. Nothing is written to disk, which supports DPDP Act 2023 and HIPAA-style privacy requirements.
               </p>
             </div>
 

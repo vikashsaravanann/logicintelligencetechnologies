@@ -38,6 +38,21 @@ export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
 
 const TN_STATE_CODE = "33";
 
+export interface OrderMaintenanceAddon {
+  tier: string;
+  cycle: string;
+  name: string;
+  basePaise: number;
+  gstPaise: number;
+  totalPaise: number;
+}
+
+/** The maintenance plan added at checkout, if any. */
+export function maintenanceAddonOf(order: Pick<PaymentOrderRow, "item_options">): OrderMaintenanceAddon | null {
+  const a = (order.item_options as { maintenanceAddon?: OrderMaintenanceAddon } | null)?.maintenanceAddon;
+  return a && typeof a.basePaise === "number" ? a : null;
+}
+
 export async function fulfilPaidOrder(order: PaymentOrderRow): Promise<void> {
   const docs = await issueOrderDocuments(order);
   const followUp = await runPurposeFollowUp(order, docs);
@@ -90,7 +105,20 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
   };
   if (client.billingAddress.length === 0) client.billingAddress = ["Address not provided"];
 
-  const items = [{ description: order.item_name, quantity: 1, unitPrice: subtotal, taxRatePercent: 18, amount: subtotal }];
+  // A maintenance plan bought with a starting plan is shown as its own invoice line.
+  const addon = maintenanceAddonOf(order);
+  const items = addon
+    ? [
+        {
+          description: order.item_name.replace(` + ${addon.name}`, ""),
+          quantity: 1,
+          unitPrice: (order.base_paise - addon.basePaise) / 100,
+          taxRatePercent: 18,
+          amount: (order.base_paise - addon.basePaise) / 100,
+        },
+        { description: `${addon.name} (first ${addon.cycle === "annual" ? "year" : "month"})`, quantity: 1, unitPrice: addon.basePaise / 100, taxRatePercent: 18, amount: addon.basePaise / 100 },
+      ]
+    : [{ description: order.item_name, quantity: 1, unitPrice: subtotal, taxRatePercent: 18, amount: subtotal }];
   const tax = interstate
     ? { taxType: "INTER_STATE" as const, cgstAmount: 0, sgstAmount: 0, igstAmount: gst }
     : { taxType: "INTRA_STATE" as const, cgstAmount: half, sgstAmount: gst - half, igstAmount: 0 };
@@ -254,9 +282,11 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
     default: {
       // Starting plans and product plans open a tracked engagement with a client portal.
       const engagementRef = await openEngagementForOrder(order);
+      const addon = maintenanceAddonOf(order);
       return {
         nextSteps:
-          "Your project is now open. Use the client portal to share your onboarding details; your project lead will then confirm the technical plan and timeline.",
+          "Your project is now open. Use the client portal to share your onboarding details; your project lead will then confirm the technical plan and timeline." +
+          (addon ? ` Your ${addon.name} plan starts on the day we hand over your project.` : ""),
         actionLabel: engagementRef ? "Open client portal" : undefined,
         actionUrl: engagementRef ? `${base}/engagement/${engagementRef}` : undefined,
       };

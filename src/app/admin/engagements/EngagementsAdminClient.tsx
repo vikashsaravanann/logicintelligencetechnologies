@@ -175,7 +175,7 @@ export default function EngagementsAdminClient({
         <div className="bg-white p-5 rounded-2xl border border-[#DFE7EF] shadow-xs">
           <span className="text-xs font-semibold text-[#52677C]">Cashfree payments</span>
           <div className="text-2xl font-bold text-emerald-600 mt-1">2 Milestones</div>
-          <span className="text-[11px] text-slate-500">Stages 06 &amp; 11 (50% / 50%)</span>
+          <span className="text-[11px] text-slate-500">Steps 4 &amp; 8 (50% / 50%)</span>
         </div>
       </div>
 
@@ -437,7 +437,7 @@ export default function EngagementsAdminClient({
                       Lifecycle Milestone Progress
                     </span>
                     <span className="text-[#1565C0] font-bold">
-                      Stage 06 of 13 (46% Completed)
+                      Step 4 of 9 (46% Completed)
                     </span>
                   </div>
 

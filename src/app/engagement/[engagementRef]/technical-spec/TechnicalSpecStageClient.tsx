@@ -554,7 +554,7 @@ export default function TechnicalSpecStageClient({
                 <span>Technical Specification Approved & Version-Locked (v3.1)</span>
               </div>
               <p className="text-xs text-emerald-700 max-w-lg mx-auto">
-                Authorized approval recorded for <strong>{companyName}</strong>. The engineering team has initiated sprint execution under Stage 09.
+                Authorized approval recorded for <strong>{companyName}</strong>. The engineering team has initiated sprint execution under Step 6.
               </p>
               {auditHash && (
                 <p className="font-mono text-[11px] text-emerald-800 bg-white/80 p-2 rounded border border-emerald-200 max-w-md mx-auto break-all">
@@ -566,7 +566,7 @@ export default function TechnicalSpecStageClient({
                   href={`/engagement/${engagementRef}/development`}
                   className={adminButton("primary", "md")}
                 >
-                  <span>Proceed to Stage 09: Development & Milestones</span>
+                  <span>Proceed to Step 6: Development & Milestones</span>
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>

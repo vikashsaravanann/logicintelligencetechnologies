@@ -548,7 +548,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                       INV-{primaryEngagement.engagement_ref.replace("ENG-", "")}-01
                     </p>
                     <p className="text-[10px] text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                      Stage 06 · 50% Kickoff Advance
+                      Step 4 · 50% Kickoff Advance
                     </p>
                   </div>
                   <div className="text-right">

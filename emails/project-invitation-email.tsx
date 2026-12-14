@@ -107,7 +107,7 @@ export default function ProjectInvitationEmail({
           <ul style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>
             <li>This invitation link is cryptographically bound to your official account and is valid for a single use.</li>
             <li>You must be logged in with <strong>{recipientEmail}</strong> to accept.</li>
-            <li>Commercial financials (Stage 6 and Stage 11) remain strictly restricted to the Super Admin.</li>
+            <li>Commercial financials (Step 4 and Step 8) remain strictly restricted to the Super Admin.</li>
           </ul>
         </div>
 

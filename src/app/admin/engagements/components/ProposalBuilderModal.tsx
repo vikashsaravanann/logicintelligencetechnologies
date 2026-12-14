@@ -72,13 +72,13 @@ const DEFAULT_PHASES = [
     phase: "Phase 1 · Weeks 1–2",
     title: "Architecture Audit, Wireframing & Scope Baselining",
     desc: "Formalize 50-point checklist scope, conduct technical discovery session, finalize schema models, and set up GitHub repository structure.",
-    gate: "Gate 1: Statement of Work (Stage 5) & Initial Payment (Stage 6) cleared.",
+    gate: "Gate 1: Statement of Work (Step 3) & Initial Payment (Step 4) cleared.",
   },
   {
     phase: "Phase 2 · Weeks 3–4",
     title: "Supabase PostgreSQL Migration & Core Domain Engine",
     desc: "Implement relational database tables, enforce 100% Row-Level Security, configure auth sessions, and scaffold Next.js App Router layout.",
-    gate: "Gate 2: Technical Specification (Stage 8) approved by client.",
+    gate: "Gate 2: Technical Specification (Step 5) approved by client.",
   },
   {
     phase: "Phase 3 · Weeks 5–6",
@@ -96,7 +96,7 @@ const DEFAULT_PHASES = [
     phase: "Phase 5 · Weeks 9–10",
     title: "End-to-End QA, Security Audit & Production Launch",
     desc: "Execute full automated test suite, mobile responsive verification, Lighthouse latency tuning, and formal handover to production.",
-    gate: "Gate 5: Delivery Acceptance (Stage 10) and Final Settlement (Stage 11).",
+    gate: "Gate 5: Delivery Acceptance (Step 7) and Final Settlement (Step 8).",
   },
 ];
 
@@ -125,7 +125,7 @@ function getInitialProposalValues(engagement: ClientEngagement) {
 
   const executiveSummary =
     savedProposal.executiveSummary ||
-    `Logic Intelligence Technologies (LIT) is pleased to submit this comprehensive Project Proposal and Commercial Quotation to ${engagement.company_name}. Following our review of your Stage 1 Enterprise Deployment Checklist and Stage 2 Discovery inputs, this document formalizes our architectural approach, work breakdown structure, technology stack, and commercial terms.`;
+    `Logic Intelligence Technologies (LIT) is pleased to submit this comprehensive Project Proposal and Commercial Quotation to ${engagement.company_name}. Following our review of your Step 1 Enterprise Deployment Checklist and Step 1 Discovery inputs, this document formalizes our architectural approach, work breakdown structure, technology stack, and commercial terms.`;
 
   const engagementVision =
     savedProposal.engagementVision ||
@@ -310,7 +310,7 @@ function ProposalBuilderModalDialog({
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs font-bold text-[#1565C0] bg-[#E7F3FF] px-2 py-0.5 rounded">
-                Stage 03 Builder
+                Step 2 Builder
               </span>
               <span className="text-xs text-slate-500 font-medium">
                 Client: <strong className="text-slate-800">{engagement.company_name}</strong> ({engagement.engagement_ref})
@@ -686,10 +686,10 @@ function ProposalBuilderModalDialog({
                 <div className="space-y-0.5">
                   <span className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                     <Send className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Release Proposal to Client (Stage 03)</span>
+                    <span>Release Proposal to Client (Step 2)</span>
                   </span>
                   <p className="text-[11px] text-slate-600">
-                    Releasing will unlock Stage 03 for {engagement.company_name}. The client will see the complete vertical proposal and can proceed to Stage 04 Formal Acceptance.
+                    Releasing will unlock Step 2 for {engagement.company_name}. The client will see the complete vertical proposal and can proceed to Step 2 Formal Acceptance.
                   </p>
                 </div>
               </div>
@@ -726,7 +726,7 @@ function ProposalBuilderModalDialog({
             className="w-full sm:w-auto px-5 py-2 bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-bold rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-            <span>Save &amp; Release Proposal to Client (Unlock Stage 3)</span>
+            <span>Save &amp; Release Proposal to Client (Unlock Step 2)</span>
           </button>
         </div>
       </div>

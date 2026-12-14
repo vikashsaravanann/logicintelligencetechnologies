@@ -56,7 +56,7 @@ export default function StagePaymentCard({ title, description, request }: Props)
           <CheckCircle2 className="w-5 h-5" /> Paid. Your invoice and receipt were emailed to you.
         </p>
       ) : (
-        <Link href={`/payment/${request.secure_token}`} className="lit-btn lit-btn-primary mt-5 inline-flex">
+        <Link href={`/payment/${request.secure_token}`} className="lit-btn-pay mt-5">
           <Lock className="w-4 h-4" aria-hidden />
           <span>Pay {inr(request.total_payable_paise)} securely</span>
         </Link>

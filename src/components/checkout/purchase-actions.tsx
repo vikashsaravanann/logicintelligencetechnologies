@@ -22,14 +22,14 @@ interface PurchaseActionsProps {
 export default function PurchaseActions({ item, payLabel, consultTopic, layout = "stack", className = "" }: PurchaseActionsProps) {
   const [open, setOpen] = useState<CheckoutItem | null>(null);
   return (
-    <div className={`flex ${layout === "row" ? "flex-col sm:flex-row" : "flex-col"} gap-2.5 ${className}`}>
-      <button type="button" onClick={() => setOpen(item)} className="lit-btn lit-btn-primary w-full justify-center">
+    <div className={`flex ${layout === "row" ? "flex-col sm:flex-row [&>*]:sm:flex-1" : "flex-col"} gap-3 ${className}`}>
+      <button type="button" onClick={() => setOpen(item)} className="lit-btn-pay w-full">
         <CreditCard className="w-4 h-4" aria-hidden />
         <span>{payLabel ?? "Pay starting plan"}</span>
       </button>
       <Link
         href={`/book-consultation?topic=${encodeURIComponent(consultTopic ?? item.title)}`}
-        className="lit-btn lit-btn-secondary w-full justify-center"
+        className="lit-btn-consult w-full"
       >
         <CalendarCheck className="w-4 h-4" aria-hidden />
         <span>Book Consultation — ₹49</span>

@@ -145,7 +145,7 @@ export default function FounderPage() {
           a: "Vikash Saravanan is an AI systems engineer, full-stack developer, and the Founder and Chief Executive Officer of Logic Intelligence Technologies in Coimbatore, Tamil Nadu, India.",
         },
         {
-          q: "What are Vikash Saravanan's official LinkedIn, Instagram, and GitHub profiles?",
+          q: "What are Vikash Saravanan's official LinkedIn and Instagram profiles?",
           a: "Vikash Saravanan's official profiles are LinkedIn (https://www.linkedin.com/in/vikash-saravanan-j7528/) and Instagram (https://www.instagram.com/vikash.saravanann/).",
         },
       ]),

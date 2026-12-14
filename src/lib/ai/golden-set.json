@@ -3,9 +3,9 @@
     "id": "pkg-launch-price",
     "query": "How much is the Digital Launch Pack?",
     "must_include_any": [
-      "8,999",
-      "8999",
-      "₹8,999"
+      "11,999",
+      "11999",
+      "₹11,999"
     ],
     "expected_sources": [
       "packages"
@@ -16,9 +16,9 @@
     "id": "pkg-pro-price",
     "query": "What does the Business Pro Pack cost?",
     "must_include_any": [
-      "18,999",
-      "18999",
-      "₹18,999"
+      "34,999",
+      "34999",
+      "₹34,999"
     ],
     "expected_sources": [
       "packages"
@@ -28,8 +28,8 @@
     "id": "pkg-enterprise",
     "query": "Enterprise pack pricing and support",
     "must_include_any": [
-      "50,000",
-      "50000",
+      "99,999",
+      "99999",
       "6 month"
     ],
     "expected_sources": [
@@ -143,7 +143,7 @@
     "must_include_any": [
       "E-Commerce",
       "commerce",
-      "Razorpay",
+      "Cashfree",
       "payment"
     ],
     "expected_sources": [

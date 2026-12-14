@@ -121,13 +121,13 @@ export default function ProposalStageClient({
       phase: 'Phase 1 · Weeks 1–2',
       title: 'Architecture Audit, Wireframing & Scope Baselining',
       desc: 'Formalize 50-point checklist scope, conduct technical discovery session, finalize schema models, and set up GitHub repository structure.',
-      gate: 'Gate 1: Statement of Work (Stage 5) & Initial Payment (Stage 6) cleared.',
+      gate: 'Gate 1: Statement of Work (Step 3) & Initial Payment (Step 4) cleared.',
     },
     {
       phase: 'Phase 2 · Weeks 3–4',
       title: 'Supabase PostgreSQL Migration & Core Domain Engine',
       desc: 'Implement relational database tables, enforce 100% Row-Level Security, configure auth sessions, and scaffold Next.js App Router layout.',
-      gate: 'Gate 2: Technical Specification (Stage 8) approved by client.',
+      gate: 'Gate 2: Technical Specification (Step 5) approved by client.',
     },
     {
       phase: 'Phase 3 · Weeks 5–6',
@@ -145,7 +145,7 @@ export default function ProposalStageClient({
       phase: 'Phase 5 · Weeks 9–10',
       title: 'End-to-End QA, Security Audit & Production Launch',
       desc: 'Execute full automated test suite, mobile responsive verification, Lighthouse latency tuning, and formal handover to production.',
-      gate: 'Gate 5: Delivery Acceptance (Stage 10) and Final Settlement (Stage 11).',
+      gate: 'Gate 5: Delivery Acceptance (Step 7) and Final Settlement (Step 8).',
     },
   ];
 
@@ -163,7 +163,7 @@ export default function ProposalStageClient({
       ];
 
   const execSummaryText = customProposal.executiveSummary ||
-    `Logic Intelligence Technologies (LIT) is pleased to submit this comprehensive Project Proposal and Commercial Quotation to ${companyName}. Following our review of your Stage 1 Enterprise Deployment Checklist and Stage 2 Discovery inputs, this document formalizes our architectural approach, work breakdown structure, technology stack, and commercial terms.`;
+    `Logic Intelligence Technologies (LIT) is pleased to submit this comprehensive Project Proposal and Commercial Quotation to ${companyName}. Following our review of your Step 1 Enterprise Deployment Checklist and Step 1 Discovery inputs, this document formalizes our architectural approach, work breakdown structure, technology stack, and commercial terms.`;
 
   const engagementVisionText = customProposal.engagementVision ||
     `Our mandate is to deliver an enterprise-grade, high-performance web platform built on modern Next.js 15, PostgreSQL (Supabase) with Row-Level Security, an audited direct UPI payment settlement system, and domain-isolated artificial intelligence capabilities for ${companyName}. This proposal represents an approved commercial quotation, milestone-governed engineering commitment with transparent statutory taxation and zero hidden fees.`;
@@ -384,7 +384,7 @@ export default function ProposalStageClient({
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase block">Delivery Timeline</span>
             <span className="text-xs font-bold text-[#0B2545] block">10 Weeks (5 Phases)</span>
-            <span className="text-[11px] text-slate-600">From Stage 6 Initial Settlement</span>
+            <span className="text-[11px] text-slate-600">From Step 4 Initial Settlement</span>
           </div>
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase block">Total Investment</span>
@@ -832,7 +832,7 @@ export default function ProposalStageClient({
         <div className="bg-[#E7F3FF] border border-[#B9DCFF] rounded-xl p-4 text-xs text-[#0B2545] space-y-1">
           <span className="font-bold block">Policy Notice: Exact Two-Milestone Schedule</span>
           <p className="text-slate-600 leading-relaxed text-[11px]">
-            In accordance with LIT corporate billing policy, all enterprise projects are structured into strictly two 50% installments. Stage 3 does <strong>not</strong> contain an early payment button. Payments are processed exclusively at <strong>Stage 6</strong> (Initial Payment) and <strong>Stage 11</strong> (Final Settlement) upon verified prerequisite execution.
+            In accordance with LIT corporate billing policy, all enterprise projects are structured into strictly two 50% installments. Step 2 does <strong>not</strong> contain an early payment button. Payments are processed exclusively at <strong>Step 4</strong> (Initial Payment) and <strong>Step 8</strong> (Final Settlement) upon verified prerequisite execution.
           </p>
         </div>
 
@@ -852,10 +852,10 @@ export default function ProposalStageClient({
                 <td className="py-3 px-3 font-bold text-[#0B2545]">Milestone 1: Initial Deposit</td>
                 <td className="py-3 px-3 font-semibold text-[#1565C0]">50.0%</td>
                 <td className="py-3 px-3 font-mono font-bold text-slate-900">{formatINR(milestoneAmountPaise)}</td>
-                <td className="py-3 px-3 text-slate-600">Execution of Statement of Work (Stage 5)</td>
+                <td className="py-3 px-3 text-slate-600">Execution of Statement of Work (Step 3)</td>
                 <td className="py-3 px-3">
                   <span className="px-2 py-0.5 rounded font-mono text-[11px] bg-slate-100 text-slate-700">
-                    Stage 6: Initial Payment
+                    Step 4: Initial Payment
                   </span>
                 </td>
               </tr>
@@ -863,10 +863,10 @@ export default function ProposalStageClient({
                 <td className="py-3 px-3 font-bold text-[#0B2545]">Milestone 2: Final Settlement</td>
                 <td className="py-3 px-3 font-semibold text-[#1565C0]">50.0%</td>
                 <td className="py-3 px-3 font-mono font-bold text-slate-900">{formatINR(milestoneAmountPaise)}</td>
-                <td className="py-3 px-3 text-slate-600">Delivery Acceptance Sign-off &amp; QA Verification (Stage 10)</td>
+                <td className="py-3 px-3 text-slate-600">Delivery Acceptance Sign-off &amp; QA Verification (Step 7)</td>
                 <td className="py-3 px-3">
                   <span className="px-2 py-0.5 rounded font-mono text-[11px] bg-slate-100 text-slate-700">
-                    Stage 11: Final Payment
+                    Step 8: Final Payment
                   </span>
                 </td>
               </tr>
@@ -899,7 +899,7 @@ export default function ProposalStageClient({
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-emerald-600 font-bold">✓</span>
-                All changes to scoped deliverables (D-01 to D-06) must be governed via Stage 9 Change Request (LIT-06).
+                All changes to scoped deliverables (D-01 to D-06) must be governed via Step 6 Change Request (LIT-06).
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-rose-500 font-bold">✗</span>
@@ -991,7 +991,7 @@ export default function ProposalStageClient({
             href={`/engagement/${engagementRef}/acceptance`}
             className={adminButton("primary", "md", "w-full sm:w-auto")}
           >
-            <span>Proceed to Formal Proposal Acceptance (Stage 4)</span>
+            <span>Proceed to Formal Proposal Acceptance (Step 2)</span>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>

@@ -169,11 +169,6 @@ export function faqPage(url: string, pairs: Array<{ q: string; a: string }>) {
 }
 
 export function packageOffers() {
-  const prices: Record<string, number> = {
-    "digital-launch-pack": 8999,
-    "business-pro-pack": 18999,
-    "enterprise-pack": 50000,
-  };
   return {
     "@type": "ItemList",
     name: "LOGIC INTELLIGENCE TECHNOLOGIES packages",
@@ -190,7 +185,7 @@ export function packageOffers() {
         offers: {
           "@type": "Offer",
           priceCurrency: "INR",
-          price: prices[pack.slug] ?? 8999,
+          price: pack.pricePaise / 100,
           availability: "https://schema.org/InStock",
           url: `${SITE}/packages/${pack.slug}`,
         },
@@ -226,7 +221,7 @@ export const HOW_TO_STEPS = [
 export const PACKAGES_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "What is included in the Digital Launch Pack?",
-    a: "A production-ready marketing site with core pages, contact forms, SEO basics, and deployment to Vercel. Starting from ₹8,999.",
+    a: "A business website of up to 5 pages with domain, hosting and SSL set up, SEO basics, WhatsApp, Google Maps, a contact form and 1 month of support. Starting from ₹11,999 + GST.",
   },
   {
     q: "Can packages be customized?",

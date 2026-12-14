@@ -277,7 +277,7 @@ export default function DeliveryAcceptanceStageClient({
           <span className="font-bold block text-sm">Chapter 13 · 90-Day Standard Warranty Included</span>
           <p className="text-slate-600 leading-relaxed">
             Formal delivery acceptance activates your 90-day comprehensive corrective warranty covering all bug fixes, security patches,
-            and operational assistance as set forth in the executed Service Agreement. Subsequent support is available under LIT-07 in Stage 13.
+            and operational assistance as set forth in the executed Service Agreement. Subsequent support is available under LIT-07 in Step 9.
           </p>
         </div>
       </div>
@@ -302,7 +302,7 @@ export default function DeliveryAcceptanceStageClient({
             </h3>
             <p className="text-xs text-emerald-700 max-w-lg mx-auto mt-1 leading-relaxed">
               Authorized acceptance for <strong>{companyName}</strong> has been sealed with an immutable cryptographic SHA-256 digest.
-              Stage 11 (Final Payment & Settlement) is now unlocked.
+              Step 8 (Final Payment & Settlement) is now unlocked.
             </p>
             {auditHash && (
               <p className="font-mono text-[11px] text-emerald-800 bg-white/80 p-2 rounded border border-emerald-200 max-w-md mx-auto mt-3 break-all">
@@ -315,7 +315,7 @@ export default function DeliveryAcceptanceStageClient({
               href={`/engagement/${engagementRef}/final-payment`}
               className={adminButton("primary", "md")}
             >
-              <span>Proceed to Stage 11: Final Payment (50% Milestone)</span>
+              <span>Proceed to Step 8: Final Payment (50% Milestone)</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>

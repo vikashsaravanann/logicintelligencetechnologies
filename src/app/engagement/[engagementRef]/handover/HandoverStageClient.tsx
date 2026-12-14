@@ -177,7 +177,7 @@ export default function HandoverStageClient({
         <div className="border-b border-[#DFE7EF] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-              Stage 12 · Ownership & Custody Transfer
+              Step 8 · Ownership & Custody Transfer
             </span>
             <h3 className="text-base font-bold text-[#0B2545]">
               Production Handover & Intellectual Property Assignment
@@ -284,7 +284,7 @@ export default function HandoverStageClient({
             </h3>
             <p className="text-xs text-emerald-700 max-w-lg mx-auto mt-1 leading-relaxed">
               Ownership of all source repositories, cloud resources, and documentation has been transferred to{' '}
-              <strong>{companyName}</strong>. Stage 13 (Support & Maintenance) is now active.
+              <strong>{companyName}</strong>. Step 9 (Support & Maintenance) is now active.
             </p>
             {auditHash && (
               <p className="font-mono text-[11px] text-emerald-800 bg-white/80 p-2 rounded border border-emerald-200 max-w-md mx-auto mt-3 break-all">
@@ -297,7 +297,7 @@ export default function HandoverStageClient({
               href={`/engagement/${engagementRef}/support`}
               className={adminButton("primary", "md")}
             >
-              <span>Proceed to Stage 13: Maintenance & Support</span>
+              <span>Proceed to Step 9: Maintenance & Support</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>

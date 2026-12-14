@@ -124,7 +124,7 @@ export default function ProductsPage() {
               : isHealthcare
               ? "/healthcare"
               : isVoiceShield
-              ? "/voice-shield"
+              ? "/products/logic-voice#voice-shield"
               : `/products/${prod.slug}`;
 
             const statusClass =

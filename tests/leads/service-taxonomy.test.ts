@@ -112,7 +112,7 @@ test("getServiceOfferDetails returns complete commercial offer details for each 
     assert.ok(details.pricingGuidance.startingPriceInINR > 0, "Price in INR must be positive");
     assert.ok(details.packageMappings.length > 0, "Must have package mappings");
     assert.ok(details.deliverables.length > 0, "Must have defined deliverables");
-    assert.ok(typeof details.freeArchitectureDemoEligible === "boolean");
+    assert.ok(typeof details.consultationEligible === "boolean");
   }
 });
 

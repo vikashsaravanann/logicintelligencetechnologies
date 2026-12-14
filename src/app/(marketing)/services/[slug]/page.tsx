@@ -3,25 +3,16 @@ import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb, faqPage, ORG_ID, SITE } from "@/lib/seo/schema";
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { servicesData, getServiceVisual } from "@/data/servicesData";
-import {
-  CheckCircle2,
-  Layers,
-  Cpu,
-  ShieldCheck,
-  Zap,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
-import ServiceHeroConsole from "@/components/services/service-hero-console";
+import { servicesData } from "@/data/servicesData";
+import { CheckCircle2, Cpu, Layers, ShieldCheck } from "lucide-react";
 import ProcessTimeline from "@/components/ui/process-timeline";
 import FAQAccordion from "@/components/ui/faq-accordion";
 import CTASection from "@/components/ui/cta-section";
-import PurchaseActions from "@/components/checkout/purchase-actions";
+import SpecSheetView from "@/components/specs/spec-sheet-view";
 import LitReelRail from "@/components/media/lit-reel-rail";
 import { SERVICE_REELS } from "@/config/videos";
-import { NO_UPPER_PRICE_NOTE, formatPaise, getServicePlan, withGst } from "@/config/catalog";
+import { getServicePlan } from "@/config/catalog";
+import { getSpecSheet } from "@/data/specSheets";
 
 // Alias resolution map to handle canonical routes from audit
 const SLUG_ALIASES: Record<string, string> = {
@@ -67,6 +58,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// What we use and what the client owns, for services without a detailed stack in servicesData.
+const FALLBACK_TECH: Record<string, string> = {
+  "logo-branding": "Figma and Adobe Illustrator. Files delivered as SVG, PNG and PDF.",
+  "web-designing": "Figma for page designs, handed over ready for development.",
+  "seo-optimization": "Google Search Console, Google Analytics and PageSpeed Insights.",
+  "web-deployment": "Vercel or your hosting provider, Cloudflare DNS and SSL certificates.",
+  "cloud-deployment": "Vercel, Render or AWS, with GitHub Actions for automatic deployments.",
+  "api-development": "Node.js or Python (FastAPI), PostgreSQL, and OpenAPI documentation.",
+  default: "Next.js, TypeScript, PostgreSQL and Supabase, chosen to fit your project.",
+};
+
+const OWNERSHIP: Record<string, string> = {
+  "logo-branding": "You own the final logo and all design files",
+  "web-designing": "You own all design files after final payment",
+  "ui-ux-design": "You own all design files after final payment",
+  "seo-optimization": "Reports, content and account access stay yours",
+  "web-deployment": "Domain, hosting and accounts are set up in your name",
+  "cloud-deployment": "Cloud accounts and settings are set up in your name",
+  default: "You own the full source code after final payment",
+};
+
 export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
   const canonicalSlug = SLUG_ALIASES[slug] || slug;
@@ -76,8 +88,9 @@ export default async function ServiceDetailPage({ params }: Props) {
     notFound();
   }
   const plan = getServicePlan(service.slug);
+  const sheet = getSpecSheet(service.slug);
+  if (!plan || !sheet) notFound();
 
-  const serviceVisualSrc = getServiceVisual(canonicalSlug);
   const serviceFaqs =
     service.faqs && service.faqs.length > 0
       ? service.faqs
@@ -110,92 +123,63 @@ export default async function ServiceDetailPage({ params }: Props) {
     faqPage(`${SITE}/services/${canonicalSlug}`, serviceFaqs),
   ];
 
+  const card = "rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm";
+
   return (
-    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 pb-20">
+    <div className="min-h-screen bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pt-28 pb-20 overflow-x-hidden">
       <JsonLd data={serviceJsonLd} />
       <BackToHome href="/services" label="Back to Services" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Hero Architecture Animation Console */}
-        <ServiceHeroConsole
-          title={service.title}
-          slug={canonicalSlug}
-          subtitle={service.subtitle}
-        />
-
-        {/* Hero Description & Strategic Overview */}
-        <div className="mb-14 sm:mb-16 border-b border-[#DFE7EF] pb-12 text-center flex flex-col items-center">
-          <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0] mb-4">
-            <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            {service.subtitle}
-          </span>
-
-          <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] tracking-tight mb-5 leading-[1.08]">
-            {service.title}
-          </h1>
-
-          <p className="text-sm sm:text-base text-[#52677C] max-w-3xl leading-relaxed whitespace-pre-line mb-8">
-            {service.description}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#starting-plan"
-              className="px-6 sm:px-8 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#133966] transition-all flex items-center gap-2 group shadow-xs"
-            >
-              <span>{plan ? `Starting from ${formatPaise(plan.startingPricePaise)}${plan.unit === "month" ? "/mo" : ""}` : "See pricing"}</span>
-              <ArrowRight className="w-4 h-4 text-[#45D9D2] transition-transform group-hover:translate-x-1" />
-            </a>
-            <Link
-              href={`/book-consultation?topic=${encodeURIComponent(service.title)}`}
-              className="px-6 sm:px-7 py-3.5 rounded-xl border border-[#DFE7EF] bg-white text-[var(--lit-navy,#0B2545)] font-semibold text-sm hover:bg-[#F7F9FC] transition-all shadow-2xs"
-            >
-              Book Consultation — ₹49
-            </Link>
-          </div>
-        </div>
-
-        {/* What We Build & Tech Stack Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-16">
-          {/* Deliverables / What We Build */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs">
-            <h2 className="text-lg sm:text-xl font-bold font-display text-[var(--lit-navy,#0B2545)] mb-6 uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[#1FA9A2]" />
-              <span>Scope &amp; Core Deliverables</span>
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {service.whatWeBuild?.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F7F9FC] border border-[#DFE7EF] text-xs sm:text-sm text-[var(--lit-ink,#121826)] font-medium"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" />
-                  <span className="leading-snug">{item}</span>
-                </div>
-              ))}
+        <SpecSheetView eyebrow="Service Specifications" title={service.title} subtitle={service.subtitle} plan={plan} sheet={sheet}>
+          {/* About this service */}
+          <section className="py-8 max-w-4xl mx-auto">
+            <div className={`${card} p-6 sm:p-10`}>
+              <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight text-center mb-6">
+                About This Service
+              </h2>
+              <div className="space-y-4">
+                {service.description.split("\n\n").map((paragraph, i) => (
+                  <p key={i} className="text-base text-slate-700 leading-relaxed">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </div>
-          </div>
+          </section>
 
-          {/* Tech Stack */}
-          <div className="lg:col-span-5 rounded-2xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs flex flex-col justify-between">
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold font-display text-[var(--lit-navy,#0B2545)] mb-6 uppercase tracking-wider flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-[#1FA9A2]" />
-                <span>Production Stack</span>
+          {/* What we can build + technology */}
+          <section className="py-6 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {service.whatWeBuild && service.whatWeBuild.length > 0 ? (
+              <div className={`${card} p-6 sm:p-8`}>
+                <h2 className="flex items-center gap-2 text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">
+                  <Layers className="w-5 h-5 text-[#1FA9A2]" aria-hidden />
+                  What We Can Build
+                </h2>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {service.whatWeBuild.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F7F9FC] border border-[#DFE7EF] text-sm text-[var(--lit-ink,#121826)]">
+                      <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" aria-hidden />
+                      <span className="leading-snug">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className={`${card} p-6 sm:p-8 flex flex-col`}>
+              <h2 className="flex items-center gap-2 text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">
+                <Cpu className="w-5 h-5 text-[#1FA9A2]" aria-hidden />
+                Technology We Use
               </h2>
               {service.techStack && Object.keys(service.techStack).length > 0 ? (
                 <div className="space-y-4">
                   {Object.entries(service.techStack).map(([category, techs]) => (
                     <div key={category}>
-                      <p className="text-[11px] font-mono font-bold text-[var(--lit-blue,#1565C0)] uppercase tracking-widest mb-2">
-                        {category}
-                      </p>
+                      <p className="text-[11px] font-mono font-bold text-[#1565C0] uppercase tracking-widest mb-2">{category}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {(techs as string[]).map((t) => (
-                          <span
-                            key={t}
-                            className="px-2.5 py-1 rounded-lg bg-[#F7F9FC] border border-[#DFE7EF] text-xs font-medium text-[var(--lit-ink,#121826)]"
-                          >
+                          <span key={t} className="px-2.5 py-1 rounded-lg bg-[#F7F9FC] border border-[#DFE7EF] text-xs font-medium text-[var(--lit-ink,#121826)]">
                             {t}
                           </span>
                         ))}
@@ -204,118 +188,56 @@ export default async function ServiceDetailPage({ params }: Props) {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                  Customized per enterprise requirement: Next.js App Router, TypeScript, Python FastAPI, PostgreSQL, Supabase, and AWS.
-                </p>
+                <p className="text-sm text-slate-600">{FALLBACK_TECH[canonicalSlug] ?? FALLBACK_TECH.default}</p>
               )}
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-[#DFE7EF] flex items-center gap-2 text-xs text-[var(--lit-text-muted,#52677C)] font-medium">
-              <ShieldCheck className="w-4 h-4 text-[#1FA9A2]" />
-              <span>Full source code ownership on project completion</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Engineering Process */}
-        {service.process && service.process.length > 0 && (
-          <div className="mb-16">
-            <ProcessTimeline
-              steps={service.process}
-              title="Structured Engineering Process"
-              subtitle="Deterministic milestones, code reviews, and measurable deliveries."
-            />
-          </div>
-        )}
-
-        {/* Pricing Tiers & Why Us */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 mb-16">
-          {plan ? (
-            <div id="starting-plan" className="scroll-mt-32 lg:col-span-6 rounded-2xl border border-[#1FA9A2] ring-2 ring-[#1FA9A2]/15 bg-white p-6 sm:p-8 shadow-sm lit-liquid-glass">
-              <h3 className="text-lg sm:text-xl font-bold font-display text-[var(--lit-navy,#0B2545)] mb-1 uppercase tracking-wider flex items-center gap-2">
-                <Zap className="w-5 h-5 text-[#1565C0]" />
-                <span>Starting Plan</span>
-              </h3>
-              <p className="text-xs text-[var(--lit-text-muted,#52677C)] mb-5">{NO_UPPER_PRICE_NOTE}</p>
-              <p className="flex items-baseline gap-1.5 mb-5">
-                <span className="text-xs uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">from</span>
-                <span className="text-4xl font-bold font-display text-[var(--lit-navy,#0B2545)]">{formatPaise(plan.startingPricePaise)}</span>
-                {plan.unit === "month" ? <span className="text-sm text-[var(--lit-text-muted,#52677C)]">/mo</span> : null}
-                <span className="text-xs text-[var(--lit-text-muted,#52677C)]">+ 18% GST</span>
-              </p>
-              <p className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#1565C0] mb-3">Included at this price</p>
-              <ul className="space-y-2 mb-6">
-                {plan.baselineScope.map((b) => (
-                  <li key={b} className="flex items-start gap-2 text-sm text-[var(--lit-ink,#121826)]">
-                    <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-              <PurchaseActions
-                payLabel={`Pay starting plan — ${formatPaise(withGst(plan.startingPricePaise).totalPaise)}`}
-                consultTopic={service.title}
-                item={{
-                  purpose: "service_starter",
-                  slug: plan.slug,
-                  title: `${plan.name} — Starting Plan`,
-                  subtitle: plan.baselineScope.join(" · "),
-                  ...withGst(plan.startingPricePaise),
-                }}
-              />
-              <p className="mt-4 text-xs text-[var(--lit-text-muted,#52677C)]">
-                Need it maintained after launch?{" "}
-                <Link href={`/maintenance/plans#${plan.slug}`} className="text-[#1565C0] font-semibold hover:underline">
-                  Care plans from {formatPaise(plan.maintenance.essential)}/mo
-                </Link>
+              <p className="mt-auto pt-5 border-t border-[#DFE7EF] flex items-center gap-2 text-xs text-slate-600 font-medium">
+                <ShieldCheck className="w-4 h-4 text-[#1FA9A2]" aria-hidden />
+                {OWNERSHIP[canonicalSlug] ?? OWNERSHIP.default}
               </p>
             </div>
+          </section>
+
+          {service.process && service.process.length > 0 ? (
+            <section className="py-8 max-w-5xl mx-auto">
+              <ProcessTimeline steps={service.process} title="How We Work" subtitle="Clear milestones, reviewed with you at every step." />
+            </section>
           ) : null}
 
-          {service.whyUs && service.whyUs.length > 0 && (
-            <div className="lg:col-span-6 rounded-2xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs">
-              <h3 className="text-lg sm:text-xl font-bold font-display text-[var(--lit-navy,#0B2545)] mb-6 uppercase tracking-wider flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#1FA9A2]" />
-                <span>The LIT Engineering Advantage</span>
-              </h3>
-              <div className="space-y-3">
-                {service.whyUs.map((w, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-[#F7F9FC] border border-[#DFE7EF]">
-                    <h4 className="text-sm font-bold font-display text-[var(--lit-navy,#0B2545)] mb-1">
-                      {w.title}
-                    </h4>
-                    <p className="text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                      {w.desc}
-                    </p>
+          {service.whyUs && service.whyUs.length > 0 ? (
+            <section className="py-8 max-w-5xl mx-auto">
+              <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight text-center mb-8">
+                Why Logic Intelligence Technologies
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {service.whyUs.map((w) => (
+                  <div key={w.title} className={`${card} p-6`}>
+                    <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-1.5">{w.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{w.desc}</p>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            </section>
+          ) : null}
+
+          {SERVICE_REELS[service.slug] ? (
+            <section className="py-8">
+              <LitReelRail title="Watch: how this works" ids={SERVICE_REELS[service.slug]} />
+            </section>
+          ) : null}
+
+          <section className="py-8 max-w-4xl mx-auto">
+            <FAQAccordion items={serviceFaqs} title="Frequently Asked Questions" subtitle={`Common questions about ${service.title}.`} />
+          </section>
+        </SpecSheetView>
+
+        <div className="mt-12">
+          <CTASection
+            title="Ready to Build With Us?"
+            subtitle="Pay the starting plan online if it fits, or book a ₹49 consultation and we will send an itemised quotation."
+            primaryCta={{ label: "Book Consultation — ₹49", href: `/book-consultation?topic=${encodeURIComponent(service.title)}` }}
+            secondaryCta={{ label: "See All Prices", href: "/pricing#services" }}
+          />
         </div>
-
-        {SERVICE_REELS[service.slug] ? (
-          <LitReelRail className="mb-16" title="Watch: how this works" ids={SERVICE_REELS[service.slug]} />
-        ) : null}
-
-        {/* FAQs */}
-        {service.faqs && service.faqs.length > 0 && (
-          <div className="mb-16">
-            <FAQAccordion
-              items={service.faqs}
-              title="Technical FAQs & Specifications"
-              subtitle="Frequently addressed questions about IP ownership, hosting architecture, and SLA guarantees."
-            />
-          </div>
-        )}
-
-        {/* Bottom Conversion CTA */}
-        <CTASection
-          title="Ready to Build Your System?"
-          subtitle="Pay the starting plan online if it fits, or book a ₹49 consultation and we will send an itemised quotation."
-          primaryCta={{ label: "View All Pricing", href: "/pricing#services" }}
-          secondaryCta={{ label: "Book Consultation — ₹49", href: `/book-consultation?topic=${encodeURIComponent(service.title)}` }}
-        />
       </div>
     </div>
   );

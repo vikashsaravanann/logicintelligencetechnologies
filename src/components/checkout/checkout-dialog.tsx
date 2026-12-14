@@ -3,8 +3,15 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Loader2, Lock, ShieldCheck, X } from "lucide-react";
-import { formatPaise, type PurchasePurpose } from "@/config/catalog";
+import { ArrowLeft, CheckCircle2, Loader2, Lock, ShieldCheck, Wrench } from "lucide-react";
+import {
+  MAINTENANCE_TIERS,
+  formatPaise,
+  maintenancePrice,
+  type BillingCycle,
+  type MaintenanceTier,
+  type PurchasePurpose,
+} from "@/config/catalog";
 import { isInAppBrowser, openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 
 export interface CheckoutItem {
@@ -32,7 +39,7 @@ interface CheckoutDialogProps {
 
 const inputClass =
   "w-full px-4 py-3 rounded-xl bg-white border border-[var(--lit-border-light,#DFE7EF)] text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15 transition-all";
-const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
+const labelClass = "block text-xs font-semibold text-slate-700";
 
 /**
  * One checkout form for every online payment. The browser sends what the
@@ -43,6 +50,9 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [inApp, setInApp] = useState(false);
+  // Optional Maintenance & Care plan, offered with service starting plans only.
+  const [addonTier, setAddonTier] = useState<MaintenanceTier | null>(null);
+  const [addonCycle, setAddonCycle] = useState<BillingCycle>("monthly");
   const titleId = useId();
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
@@ -56,6 +66,8 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
     void preloadCashfree();
     setError(null);
     setBusy(false);
+    setAddonTier(null);
+    setAddonCycle("monthly");
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => firstFieldRef.current?.focus(), 50);
@@ -72,6 +84,15 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
   }, [item]);
 
   if (!mounted || !item) return null;
+
+  const offersAddon = item.purpose === "service_starter";
+  const addonPrice = offersAddon && addonTier ? maintenancePrice(item.slug, addonTier, addonCycle) : null;
+  const totals = {
+    base: item.basePaise + (addonPrice?.basePaise ?? 0),
+    gst: item.gstPaise + (addonPrice?.gstPaise ?? 0),
+    total: item.totalPaise + (addonPrice?.totalPaise ?? 0),
+  };
+  const money = (paise: number) => formatPaise(paise, { decimals: true });
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -90,6 +111,7 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
           tier: item.tier,
           cycle: item.cycle,
           paymentToken: item.paymentToken,
+          maintenanceAddon: offersAddon && addonTier ? { tier: addonTier, cycle: addonCycle } : undefined,
           customer: {
             name: get("name"),
             email: get("email"),
@@ -131,184 +153,288 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
   }
 
   const isMaintenance = item.intake === "maintenance";
+  const field = "space-y-1.5";
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6">
-      <button
-        type="button"
-        aria-label="Close checkout"
-        className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm cursor-default"
-        onClick={() => !busy && onClose()}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="relative w-full sm:max-w-2xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-[var(--lit-border-light,#DFE7EF)]"
-      >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 pb-4 bg-white/95 backdrop-blur border-b border-[var(--lit-border-light,#DFE7EF)]">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#1565C0]">Secure checkout</p>
-            <h2 id={titleId} className="mt-1 text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-              {item.title}
-            </h2>
-            {item.subtitle ? <p className="mt-1 text-xs text-slate-500 leading-relaxed">{item.subtitle}</p> : null}
-          </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-[100] flex flex-col bg-[#F7F9FC] overscroll-contain"
+    >
+      {/* Header: back, brand, secure badge. Stays visible while the form scrolls. */}
+      <header className="shrink-0 border-b border-[var(--lit-border-light,#DFE7EF)] bg-white pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="p-2 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-            aria-label="Close"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-[var(--lit-navy,#0B2545)] hover:bg-slate-100 disabled:opacity-50"
           >
-            <X className="w-5 h-5" />
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Back
           </button>
+          <span className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">Logic Intelligence Technologies</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600">
+            <Lock className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden />
+            <span className="hidden min-[400px]:inline">Secure payment</span>
+          </span>
         </div>
+      </header>
 
-        <form onSubmit={handleSubmit} className="px-6 sm:px-8 py-6 space-y-6">
-          <section className="rounded-2xl bg-[#F5F9FD] border border-[var(--lit-border-light,#DFE7EF)] p-4 text-sm">
-            <div className="flex justify-between text-slate-600">
-              <span>Amount</span>
-              <span>{formatPaise(item.basePaise, { decimals: true })}</span>
-            </div>
-            <div className="flex justify-between text-slate-600 mt-1">
-              <span>GST (18%)</span>
-              <span>{formatPaise(item.gstPaise, { decimals: true })}</span>
-            </div>
-            <div className="flex justify-between mt-2 pt-2 border-t border-[var(--lit-border-light,#DFE7EF)] font-bold text-[var(--lit-navy,#0B2545)]">
-              <span>Total payable now</span>
-              <span>{formatPaise(item.totalPaise, { decimals: true })}</span>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
+          <div>
+            <p className="text-sm font-semibold text-[#6D4AFF]">Review and pay</p>
+            <h2 id={titleId} className="mt-1 text-2xl font-bold leading-tight text-[var(--lit-navy,#0B2545)]">
+              {item.title}
+            </h2>
+            {item.subtitle ? <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.subtitle}</p> : null}
+          </div>
+
+          <section aria-labelledby="co-you" className="rounded-2xl bg-white ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+            <h3 id="co-you" className="border-b border-[var(--lit-border-light,#DFE7EF)] px-4 py-3 text-sm font-bold text-[var(--lit-navy,#0B2545)] sm:px-5">
+              Your details
+            </h3>
+            <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
+              <div className={field}>
+                <label className={labelClass} htmlFor="co-name">Full name *</label>
+                <input ref={firstFieldRef} id="co-name" name="name" defaultValue={item.prefill?.name ?? ""} required minLength={2} maxLength={100} autoComplete="name" className={inputClass} />
+              </div>
+              <div className={field}>
+                <label className={labelClass} htmlFor="co-company">Company / organisation</label>
+                <input id="co-company" name="company" defaultValue={item.prefill?.company ?? ""} maxLength={160} autoComplete="organization" className={inputClass} />
+              </div>
+              <div className={field}>
+                <label className={labelClass} htmlFor="co-email">Email *</label>
+                <input id="co-email" name="email" defaultValue={item.prefill?.email ?? ""} type="email" required maxLength={254} autoComplete="email" className={inputClass} />
+              </div>
+              <div className={field}>
+                <label className={labelClass} htmlFor="co-phone">Phone (WhatsApp) *</label>
+                <input id="co-phone" name="phone" defaultValue={item.prefill?.phone ?? ""} type="tel" required minLength={10} maxLength={20} autoComplete="tel" inputMode="tel" className={inputClass} />
+              </div>
+              <div className={`${field} sm:col-span-2`}>
+                <label className={labelClass} htmlFor="co-gstin">GSTIN (optional, for a B2B invoice)</label>
+                <input id="co-gstin" name="gstin" defaultValue={item.prefill?.gstin ?? ""} maxLength={15} placeholder="33ABCDE1234F1Z5" className={`${inputClass} uppercase`} />
+              </div>
+              <div className={`${field} sm:col-span-2`}>
+                <label className={labelClass} htmlFor="co-address">Billing address</label>
+                <input id="co-address" name="address" defaultValue={item.prefill?.address ?? ""} maxLength={300} autoComplete="street-address" className={inputClass} />
+              </div>
+              <div className={field}>
+                <label className={labelClass} htmlFor="co-city">City</label>
+                <input id="co-city" name="city" defaultValue={item.prefill?.city ?? ""} maxLength={80} autoComplete="address-level2" className={inputClass} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className={field}>
+                  <label className={labelClass} htmlFor="co-state">State</label>
+                  <input id="co-state" name="state" defaultValue={item.prefill?.state ?? ""} maxLength={80} autoComplete="address-level1" className={inputClass} />
+                </div>
+                <div className={field}>
+                  <label className={labelClass} htmlFor="co-pin">PIN code</label>
+                  <input id="co-pin" name="postalCode" defaultValue={item.prefill?.postalCode ?? ""} maxLength={12} autoComplete="postal-code" inputMode="numeric" className={inputClass} />
+                </div>
+              </div>
             </div>
           </section>
 
-          <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <legend className="sr-only">Your details</legend>
-            <div>
-              <label className={labelClass} htmlFor="co-name">Full name *</label>
-              <input ref={firstFieldRef} id="co-name" name="name" defaultValue={item.prefill?.name ?? ""} required minLength={2} maxLength={100} autoComplete="name" className={inputClass} />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="co-company">Company / organisation</label>
-              <input id="co-company" name="company" defaultValue={item.prefill?.company ?? ""} maxLength={160} autoComplete="organization" className={inputClass} />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="co-email">Email *</label>
-              <input id="co-email" name="email" defaultValue={item.prefill?.email ?? ""} type="email" required maxLength={254} autoComplete="email" className={inputClass} />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="co-phone">Phone (WhatsApp) *</label>
-              <input id="co-phone" name="phone" defaultValue={item.prefill?.phone ?? ""} type="tel" required minLength={10} maxLength={20} autoComplete="tel" inputMode="tel" className={inputClass} />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={labelClass} htmlFor="co-gstin">GSTIN (optional, for a B2B invoice)</label>
-              <input id="co-gstin" name="gstin" defaultValue={item.prefill?.gstin ?? ""} maxLength={15} placeholder="33ABCDE1234F1Z5" className={`${inputClass} uppercase`} />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={labelClass} htmlFor="co-address">Billing address</label>
-              <input id="co-address" name="address" defaultValue={item.prefill?.address ?? ""} maxLength={300} autoComplete="street-address" className={inputClass} />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="co-city">City</label>
-              <input id="co-city" name="city" defaultValue={item.prefill?.city ?? ""} maxLength={80} autoComplete="address-level2" className={inputClass} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelClass} htmlFor="co-state">State</label>
-                <input id="co-state" name="state" defaultValue={item.prefill?.state ?? ""} maxLength={80} autoComplete="address-level1" className={inputClass} />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="co-pin">PIN code</label>
-                <input id="co-pin" name="postalCode" defaultValue={item.prefill?.postalCode ?? ""} maxLength={12} autoComplete="postal-code" inputMode="numeric" className={inputClass} />
-              </div>
-            </div>
-          </fieldset>
-
-          {item.intake === "none" ? null : isMaintenance ? (
-            <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <legend className="text-xs font-bold uppercase tracking-wider text-[#1565C0] mb-3">What we will maintain</legend>
-              <div className="sm:col-span-2">
-                <label className={labelClass} htmlFor="co-site">Website or app URL *</label>
-                <input id="co-site" name="siteUrl" required maxLength={300} placeholder="https://yourbusiness.in" className={inputClass} />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="co-stack">Built with (if known)</label>
-                <input id="co-stack" name="stack" maxLength={300} placeholder="e.g. Next.js + Supabase, WordPress" className={inputClass} />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="co-access">Technical contact</label>
-                <input id="co-access" name="accessContact" maxLength={300} placeholder="Name and phone of whoever has access" className={inputClass} />
-              </div>
-              <div className="sm:col-span-2">
-                <label className={labelClass} htmlFor="co-summary">Anything we should know?</label>
-                <textarea id="co-summary" name="summary" rows={3} maxLength={3000} className={inputClass} placeholder="Current issues, hosting provider, priorities…" />
-              </div>
-            </fieldset>
-          ) : (
-            <fieldset className="grid grid-cols-1 gap-4">
-              <legend className="text-xs font-bold uppercase tracking-wider text-[#1565C0] mb-3">About your project</legend>
-              <div>
-                <label className={labelClass} htmlFor="co-summary">What do you need? *</label>
-                <textarea
-                  id="co-summary"
-                  name="summary"
-                  required
-                  minLength={10}
-                  rows={4}
-                  maxLength={3000}
-                  className={inputClass}
-                  placeholder="Describe your business and what you want built. Mention pages, features or integrations you need."
-                />
-              </div>
-              <div>
-                <label className={labelClass} htmlFor="co-timeline">Preferred timeline</label>
-                <select id="co-timeline" name="timeline" className={inputClass} defaultValue="">
-                  <option value="">No fixed deadline</option>
-                  <option value="Within 2 weeks">Within 2 weeks</option>
-                  <option value="Within 1 month">Within 1 month</option>
-                  <option value="1–3 months">1–3 months</option>
-                </select>
-              </div>
-            </fieldset>
+          {item.intake === "none" ? null : (
+            <section aria-labelledby="co-project" className="rounded-2xl bg-white ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+              <h3 id="co-project" className="border-b border-[var(--lit-border-light,#DFE7EF)] px-4 py-3 text-sm font-bold text-[var(--lit-navy,#0B2545)] sm:px-5">
+                {isMaintenance ? "What we will maintain" : "About your project"}
+              </h3>
+              {isMaintenance ? (
+                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                  <div className={`${field} sm:col-span-2`}>
+                    <label className={labelClass} htmlFor="co-site">Website or app URL *</label>
+                    <input id="co-site" name="siteUrl" required maxLength={300} placeholder="https://yourbusiness.in" className={inputClass} />
+                  </div>
+                  <div className={field}>
+                    <label className={labelClass} htmlFor="co-stack">Built with (if known)</label>
+                    <input id="co-stack" name="stack" maxLength={300} placeholder="e.g. Next.js + Supabase, WordPress" className={inputClass} />
+                  </div>
+                  <div className={field}>
+                    <label className={labelClass} htmlFor="co-access">Technical contact</label>
+                    <input id="co-access" name="accessContact" maxLength={300} placeholder="Name and phone of whoever has access" className={inputClass} />
+                  </div>
+                  <div className={`${field} sm:col-span-2`}>
+                    <label className={labelClass} htmlFor="co-summary">Anything we should know?</label>
+                    <textarea id="co-summary" name="summary" rows={3} maxLength={3000} className={inputClass} placeholder="Current issues, hosting provider, priorities…" />
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 p-4 sm:p-5">
+                  <div className={field}>
+                    <label className={labelClass} htmlFor="co-summary">What do you need? *</label>
+                    <textarea
+                      id="co-summary"
+                      name="summary"
+                      required
+                      minLength={10}
+                      rows={4}
+                      maxLength={3000}
+                      className={inputClass}
+                      placeholder="Describe your business and what you want built. Mention pages, features or integrations you need."
+                    />
+                  </div>
+                  <div className={field}>
+                    <label className={labelClass} htmlFor="co-timeline">Preferred timeline</label>
+                    <select id="co-timeline" name="timeline" className={inputClass} defaultValue="">
+                      <option value="">No fixed deadline</option>
+                      <option value="Within 2 weeks">Within 2 weeks</option>
+                      <option value="Within 1 month">Within 1 month</option>
+                      <option value="1–3 months">1–3 months</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+            </section>
           )}
 
-          <label className="flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
-            <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 accent-[#1565C0]" />
+          {offersAddon ? (
+            <section aria-labelledby="co-care" className="rounded-2xl bg-white ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--lit-border-light,#DFE7EF)] px-4 py-3 sm:px-5">
+                <h3 id="co-care" className="flex items-center gap-2 text-sm font-bold text-[var(--lit-navy,#0B2545)]">
+                  <Wrench className="h-4 w-4 text-[#6D4AFF]" aria-hidden />
+                  Add a maintenance plan <span className="font-normal text-slate-500">(optional)</span>
+                </h3>
+                <div role="radiogroup" aria-label="Billing cycle" className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                  {(["monthly", "annual"] as const).map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={addonCycle === c}
+                      onClick={() => setAddonCycle(c)}
+                      className={`h-8 rounded-lg px-3 transition-colors ${addonCycle === c ? "bg-white text-[var(--lit-navy,#0B2545)] shadow-sm" : "text-slate-500"}`}
+                    >
+                      {c === "monthly" ? "Monthly" : "Yearly"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div role="radiogroup" aria-labelledby="co-care" className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={addonTier === null}
+                  onClick={() => setAddonTier(null)}
+                  className={`flex min-h-[5.5rem] flex-col items-start justify-center rounded-xl border-2 p-4 text-left transition-colors ${
+                    addonTier === null ? "border-[#6D4AFF] bg-[#F1ECFF]" : "border-[var(--lit-border-light,#DFE7EF)] bg-white hover:border-slate-300"
+                  }`}
+                >
+                  <span className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">No maintenance plan</span>
+                  <span className="mt-1 text-xs text-slate-500">You can add one any time after handover.</span>
+                </button>
+                {(Object.keys(MAINTENANCE_TIERS) as MaintenanceTier[]).map((tier) => {
+                  const price = maintenancePrice(item.slug, tier, addonCycle);
+                  if (!price) return null;
+                  const t = MAINTENANCE_TIERS[tier];
+                  const on = addonTier === tier;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setAddonTier(tier)}
+                      className={`flex min-h-[5.5rem] flex-col items-start justify-center rounded-xl border-2 p-4 text-left transition-colors ${
+                        on ? "border-[#6D4AFF] bg-[#F1ECFF]" : "border-[var(--lit-border-light,#DFE7EF)] bg-white hover:border-slate-300"
+                      }`}
+                    >
+                      <span className="flex w-full items-baseline justify-between gap-2">
+                        <span className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">{t.name}</span>
+                        <span className="text-sm font-bold text-[#6D4AFF]">
+                          {formatPaise(price.basePaise)}
+                          <span className="text-xs font-medium text-slate-500">/{addonCycle === "annual" ? "yr" : "mo"}</span>
+                        </span>
+                      </span>
+                      <span className="mt-1 text-xs text-slate-500">{t.response}</span>
+                      <span className="mt-0.5 text-xs text-slate-500">{t.features[1] ?? t.features[0]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="px-4 pb-4 text-xs text-slate-500 sm:px-5">
+                Prices exclude 18% GST. The first {addonCycle === "annual" ? "year" : "month"} is paid now; the plan starts on the day we hand over your project.{" "}
+                <Link href="/maintenance/plans" target="_blank" className="font-semibold text-[#6D4AFF] underline">
+                  Compare plans
+                </Link>
+              </p>
+            </section>
+          ) : null}
+
+          <section aria-label="Price breakdown" className="rounded-2xl bg-white ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+            <dl className="divide-y divide-[var(--lit-border-light,#DFE7EF)] text-sm">
+              <div className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
+                <dt className="text-slate-600">{item.title}</dt>
+                <dd className="shrink-0 font-medium text-[var(--lit-navy,#0B2545)]">{money(item.basePaise)}</dd>
+              </div>
+              {addonPrice && addonTier ? (
+                <div className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
+                  <dt className="text-slate-600">
+                    {MAINTENANCE_TIERS[addonTier].name} ({addonCycle === "annual" ? "first year" : "first month"})
+                  </dt>
+                  <dd className="shrink-0 font-medium text-[var(--lit-navy,#0B2545)]">{money(addonPrice.basePaise)}</dd>
+                </div>
+              ) : null}
+              <div className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
+                <dt className="text-slate-600">GST (18%)</dt>
+                <dd className="shrink-0 font-medium text-[var(--lit-navy,#0B2545)]">{money(totals.gst)}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div className="flex items-end justify-between gap-4 rounded-2xl bg-[#121826] px-5 py-4 text-white">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-white/70">Total payable</p>
+              <p className="mt-0.5 text-xs text-white/70">Including GST · invoice and receipt emailed</p>
+            </div>
+            <p className="text-2xl font-extrabold tracking-tight sm:text-3xl">{money(totals.total)}</p>
+          </div>
+
+          <label className="flex items-start gap-3 text-xs leading-relaxed text-slate-600">
+            <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 shrink-0 accent-[#6D4AFF]" />
             <span>
-              I agree to the <Link href="/terms" className="text-[#1565C0] underline" target="_blank">terms of service</Link> and{" "}
-              <Link href="/refund-policy" className="text-[#1565C0] underline" target="_blank">refund policy</Link>. I understand this is the
+              I agree to the <Link href="/terms" className="text-[#6D4AFF] underline" target="_blank">terms of service</Link> and{" "}
+              <Link href="/refund-policy" className="text-[#6D4AFF] underline" target="_blank">refund policy</Link>. I understand this is the
               starting scope; anything beyond it is quoted separately.
             </span>
           </label>
 
           {inApp ? (
-            <p className="rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs p-3">
+            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               You are inside an app browser. If UPI apps do not open, use the menu to open this page in Chrome or Safari.
             </p>
           ) : null}
 
           {error ? (
-            <p role="alert" className="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm p-3">
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
               {error}
             </p>
           ) : null}
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button type="submit" disabled={busy} className="lit-btn lit-btn-primary flex-1 justify-center">
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-              <span>{busy ? "Opening secure payment…" : `Pay ${formatPaise(item.totalPaise, { decimals: true })}`}</span>
+          <div className="flex flex-col gap-3">
+            <button
+              type="submit"
+              disabled={busy}
+              className="lit-btn-pay w-full"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
+              {busy ? "Opening secure payment…" : `Continue to pay ${money(totals.total)}`}
             </button>
             <Link
               href={`/book-consultation?topic=${encodeURIComponent(item.title)}`}
-              className="lit-btn lit-btn-secondary flex-1 justify-center"
+              className="lit-btn-consult w-full"
             >
               Need something custom? Book Consultation — ₹49
             </Link>
           </div>
 
-          <p className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-            Payments are processed by Cashfree Payments. UPI, cards, netbanking and wallets accepted.
-          </p>
+          <ul className="space-y-1.5 pb-[env(safe-area-inset-bottom)] text-xs text-slate-600">
+            <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />UPI, cards, netbanking and wallets, processed by Cashfree Payments</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />Your GST invoice and receipt are emailed as soon as payment is confirmed</li>
+          </ul>
         </form>
       </div>
     </div>,

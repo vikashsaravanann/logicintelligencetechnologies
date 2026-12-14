@@ -326,7 +326,7 @@ export default function ArchitecturePage() {
                   Complete RAM-Only Audio Stream Isolation
                 </h2>
                 <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-                  Voice streams and sensitive telemetry are processed entirely in volatile memory. No audio bytes or personally identifiable biometric signatures are ever stored to physical disk storage during live inference, ensuring natural compliance with SOC2, GDPR, and HIPAA data segregation standards.
+                  Voice streams and sensitive telemetry are processed entirely in volatile memory. No audio bytes or personally identifiable biometric signatures are ever stored to physical disk storage during live inference, which supports data-separation requirements found in DPDP, GDPR and HIPAA.
                 </p>
               </div>
 

@@ -28,7 +28,7 @@ export function estimateFaithfulness(
   const checks: boolean[] = [];
 
   if (pricingIntent) {
-    checks.push(/8,?999|18999|18,?999|50,?000/.test(a));
+    checks.push(/11,?999|34,?999|99,?999/.test(a));
     checks.push(/digital launch|business pro|enterprise/.test(a));
   }
   if (contactIntent) {

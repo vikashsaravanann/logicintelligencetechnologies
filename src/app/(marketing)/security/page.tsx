@@ -23,6 +23,7 @@ import { BackButton } from "@/components/navigation/back-button";
 import JsonLd from "@/components/seo/json-ld";
 import { breadcrumb } from "@/lib/seo/schema";
 import { COMPANY } from "@/config/company";
+import { LegalContactCard } from "@/components/legal/LegalContactCard";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {
@@ -352,6 +353,8 @@ export default function SecurityPage() {
               </Link>
             </div>
           </div>
+
+          <LegalContactCard />
 
           {/* Canonical CTA Section */}
           <CTASection

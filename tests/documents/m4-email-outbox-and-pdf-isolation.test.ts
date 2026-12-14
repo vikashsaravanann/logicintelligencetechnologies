@@ -125,8 +125,8 @@ test("MAIL03: Stage lifecycle notifications never output Stage 14 or premature u
     "notifyStageApproved must detect Stage 13 as final milestone"
   );
   assert.ok(
-    notificationsCode.includes("Stage 13 Approved · Project Completed & Handed Over"),
-    "notifyStageApproved must use final completion subject without non-existent next stage"
+    notificationsCode.includes("Step 9 Approved · Project Completed & Handed Over"),
+    "notifyStageApproved must use final completion subject (client-facing Step 9 of 9) without a non-existent next stage"
   );
 
   const receiptTemplate = source("emails/stage-submission-client-receipt-email.tsx");

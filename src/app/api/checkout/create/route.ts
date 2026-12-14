@@ -5,6 +5,7 @@ import { PaymentProviderUnavailableError, CashfreeApiError } from "@/lib/payment
 import {
   billingSchema,
   CheckoutError,
+  maintenanceAddonSchema,
   customerSchema,
   requirementsSchema,
   startCheckout,
@@ -27,6 +28,7 @@ const bodySchema = z.object({
   tier: z.enum(["essential", "growth", "priority"]).optional(),
   cycle: z.enum(["monthly", "annual"]).optional(),
   paymentToken: z.string().trim().max(200).optional(),
+  maintenanceAddon: maintenanceAddonSchema.optional(),
   customer: customerSchema,
   billing: billingSchema,
   requirements: requirementsSchema,

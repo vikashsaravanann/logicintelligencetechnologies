@@ -123,7 +123,7 @@ export function PaymentPortalClient({ paymentData }: Props) {
             </p>
           ) : (
             <>
-              <button type="button" onClick={openCheckout} className="lit-btn lit-btn-primary w-full justify-center mt-6">
+              <button type="button" onClick={openCheckout} className="lit-btn-pay w-full mt-6">
                 <Lock className="w-4 h-4" aria-hidden />
                 <span>Pay {inr(request.total_payable_paise)} securely</span>
               </button>

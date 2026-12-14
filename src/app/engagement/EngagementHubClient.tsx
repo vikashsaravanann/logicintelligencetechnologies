@@ -131,49 +131,49 @@ const MASTER_PDF_REGISTRY = [
   {
     id: 'LIT-00',
     title: '50-Point Enterprise Deployment Checklist',
-    stage: 'Stage 01 (Dedicated Intake)',
+    stage: 'Step 1 (Dedicated Intake)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-01',
     title: 'Statement of Work & Master Service Agreement',
-    stage: 'Stage 04 (Digital Execution)',
+    stage: 'Step 2 (Digital Execution)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-02',
     title: 'Proposal & Commercial Quotation',
-    stage: 'Stage 03 (Digital Proposal)',
+    stage: 'Step 2 (Digital Proposal)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-03',
     title: 'Client Technical Onboarding Guide',
-    stage: 'Stage 07 (Credentials Charter)',
+    stage: 'Step 5 (Credentials Charter)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-04',
     title: 'Technical & Architecture Specification',
-    stage: 'Stage 05 (Digital Blueprint)',
+    stage: 'Step 3 (Digital Blueprint)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-05',
     title: 'Project Delivery & Acceptance Certificate',
-    stage: 'Stage 10 (Digital Sign-off)',
+    stage: 'Step 7 (Digital Sign-off)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-06',
     title: 'Change Request & Additional Work Order',
-    stage: 'Stage 08 (Controlled Addendum)',
+    stage: 'Step 5 (Controlled Addendum)',
     format: 'Interactive Digital',
   },
   {
     id: 'LIT-07',
     title: 'Maintenance & Service Level Agreement',
-    stage: 'Stage 13 (SLA Support)',
+    stage: 'Step 9 (SLA Support)',
     format: 'Interactive Digital',
   },
 ];
@@ -477,10 +477,10 @@ export default function EngagementHubClient({
           In compliance with our enterprise governance framework, all architectural deliverables,
           technical scope, commercial quotations, and legal service agreements are seamlessly merged
           into a unified proposal review flow. Crucially, the{' '}
-          <strong>50-Point Checklist (Stage 1)</strong>,{' '}
-          <strong>Initial 50% Milestone Invoice (Stage 6)</strong>,{' '}
-          <strong>Client Infrastructure Onboarding (Stage 7)</strong>, and{' '}
-          <strong>Final 50% Settlement (Stage 11)</strong> remain strictly separate, standalone
+          <strong>50-Point Checklist (Step 1)</strong>,{' '}
+          <strong>Initial 50% Milestone Invoice (Step 4)</strong>,{' '}
+          <strong>Client Infrastructure Onboarding (Step 5)</strong>, and{' '}
+          <strong>Final 50% Settlement (Step 8)</strong> remain strictly separate, standalone
           high-security operational stages.
         </p>
 
@@ -490,7 +490,7 @@ export default function EngagementHubClient({
               1. Dedicated Requirements Intake
             </span>
             <p className="text-[11px] text-[#52677C] leading-normal">
-              Stage 1 50-Point Checklist operates independently to capture full technical
+              Step 1 50-Point Checklist operates independently to capture full technical
               specifications prior to commercial pricing.
             </p>
           </div>
@@ -499,7 +499,7 @@ export default function EngagementHubClient({
               2. Unified Proposal &amp; Agreement
             </span>
             <p className="text-[11px] text-[#52677C] leading-normal">
-              Stage 3 &amp; 4 merge technical scope, timeline, deliverables, quotation breakdown,
+              Step 2 merge technical scope, timeline, deliverables, quotation breakdown,
               and Master Service Agreement into one review.
             </p>
           </div>
@@ -868,7 +868,7 @@ export default function EngagementHubClient({
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
                   Phase 1 · Intake
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">Stages 01–05</span>
+                <span className="text-[10px] font-mono text-slate-500">Steps 1–3</span>
               </div>
               <h3 className="text-sm font-bold text-[#0B2545] mb-1">Intake, Architecture &amp; Commercials</h3>
               <p className="text-xs text-[#52677C] mb-4 leading-normal">
@@ -942,7 +942,7 @@ export default function EngagementHubClient({
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
                   Phase 2 · Execution
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">Stages 06–09</span>
+                <span className="text-[10px] font-mono text-slate-500">Steps 4–6</span>
               </div>
               <h3 className="text-sm font-bold text-[#0B2545] mb-1">
                 Invoicing, Onboarding &amp; Execution
@@ -1009,7 +1009,7 @@ export default function EngagementHubClient({
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Phase 3 · Handover
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">Stages 10–13</span>
+                <span className="text-[10px] font-mono text-slate-500">Steps 7–9</span>
               </div>
               <h3 className="text-sm font-bold text-[#0B2545] mb-1">
                 Delivery, Settlement &amp; SLA Support
