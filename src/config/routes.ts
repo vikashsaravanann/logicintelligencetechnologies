@@ -18,7 +18,6 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   home: { path: "/", label: "Home", isProtected: false, category: "marketing" },
   about: { path: "/about", label: "About", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   founder: { path: "/about/founder", label: "Founder Profile", isProtected: false, category: "marketing", backTarget: { label: "Back to About", href: "/about" } },
-  expertise: { path: "/expertise", label: "Technical Expertise", isProtected: false, category: "marketing", backTarget: { label: "Back to About", href: "/about" } },
   services: { path: "/services", label: "Services", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   industries: { path: "/industries", label: "Industries", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   products: { path: "/products", label: "Products", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
@@ -26,17 +25,15 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   work: { path: "/work", label: "Work", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   packages: { path: "/packages", label: "Packages", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   blog: { path: "/blog", label: "Blog", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
-  careers: { path: "/careers", label: "Careers", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
-  press: { path: "/press", label: "Press", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
+  careers: { path: "/jobs", label: "Careers", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   investors: { path: "/investors", label: "Investors", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   contact: { path: "/contact", label: "Contact", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   bookConsultation: { path: "/book-consultation", label: "Book Consultation — ₹49", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   freeDemo: { path: "/book-consultation", label: "Book Consultation — ₹49", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
-  discovery: { path: "/discovery", label: "Discovery", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
+  discovery: { path: "/checklist", label: "Project Planner", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   checklist: { path: "/checklist", label: "Website Checklist", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   support: { path: "/support", label: "Support Hub", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   search: { path: "/search", label: "Search", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
-  ai: { path: "/ai", label: "AI Assistant", isProtected: false, category: "tool", backTarget: { label: "Back to Home", href: "/" } },
 
   // Legal Routes
   privacy: { path: "/privacy", label: "Privacy Policy", isProtected: false, category: "legal", backTarget: { label: "Back to Home", href: "/" } },
@@ -69,10 +66,3 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   adminSupport: { path: "/admin/support", label: "Admin Support", isProtected: true, category: "admin", backTarget: { label: "Back to Command Center", href: "/admin/command-center" } },
 };
 
-export const ROUTE_MIGRATION_MAP: Record<string, string> = {
-  "/client/profile": "/profile",
-  "/client/login": "/login",
-  "/vikashs-portfolio": "/about",
-  "/vikash-portfolio": "/about",
-  "/omni": "/products/voice-shield",
-};

@@ -172,3 +172,19 @@ export async function requireCapabilityApi(_req: Request, cap: Capability): Prom
   }
   return { ok: true, session };
 }
+
+/**
+ * The signed-in, verified (non-anonymous) user's id for API routes, or null.
+ * Used to tie public purchases and bookings to the buyer's account so they
+ * show up on /profile even when a different email is typed at checkout.
+ */
+export async function getSignedInUserId(): Promise<string | null> {
+  try {
+    const supabase = await routeClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || user.is_anonymous || !user.email_confirmed_at) return null;
+    return user.id;
+  } catch {
+    return null;
+  }
+}

@@ -77,16 +77,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Products", path: "/products" },
     { name: "Logic Voice", path: "/products/logic-voice" },
   ],
-  "/products/ai-voice-agents": [
-    { name: "Home", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: "AI Voice Agents", path: "/products/ai-voice-agents" },
-  ],
-  "/products/ai-website-agents": [
-    { name: "Home", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: "AI Website Agents", path: "/products/ai-website-agents" },
-  ],
   "/products/facts": [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
@@ -95,16 +85,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   "/healthcare": [
     { name: "Home", path: "/" },
     { name: "Health Care", path: "/healthcare" },
-  ],
-  "/healthcare/plans": [
-    { name: "Home", path: "/" },
-    { name: "Health Care", path: "/healthcare" },
-    { name: "Healthcare Plans & Licensing", path: "/healthcare/plans" },
-  ],
-  "/voice-shield": [
-    { name: "Home", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: "VoiceShield", path: "/voice-shield" },
   ],
   "/pricing": [
     { name: "Home", path: "/" },
@@ -122,18 +102,10 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Home", path: "/" },
     { name: "Engineering Blog", path: "/blog" },
   ],
-  "/careers": [
-    { name: "Home", path: "/" },
-    { name: "Careers", path: "/careers" },
-  ],
   "/jobs": [
     { name: "Home", path: "/" },
     { name: "Careers", path: "/careers" },
     { name: "Open Positions", path: "/jobs" },
-  ],
-  "/press": [
-    { name: "Home", path: "/" },
-    { name: "Press & Media", path: "/press" },
   ],
   "/book-consultation": [
     { name: "Home", path: "/" },
@@ -143,26 +115,13 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Home", path: "/" },
     { name: "50-Point Enterprise Deployment Checklist", path: "/checklist" },
   ],
-  "/discovery": [
-    { name: "Home", path: "/" },
-    { name: "Project Discovery", path: "/discovery" },
-  ],
   "/contact": [
     { name: "Home", path: "/" },
     { name: "Contact LIT", path: "/contact" },
   ],
-  "/ai": [
-    { name: "Home", path: "/" },
-    { name: "Autonomous AI Intelligence", path: "/ai" },
-  ],
   "/investors": [
     { name: "Home", path: "/" },
     { name: "Investors & Partners", path: "/investors" },
-  ],
-  "/investor-brief": [
-    { name: "Home", path: "/" },
-    { name: "Investors", path: "/investors" },
-    { name: "Executive Brief", path: "/investor-brief" },
   ],
   "/architecture": [
     { name: "Home", path: "/" },
@@ -177,25 +136,9 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Home", path: "/" },
     { name: "Support Center", path: "/support" },
   ],
-  "/expertise": [
-    { name: "Home", path: "/" },
-    { name: "Technical Expertise & Capabilities", path: "/expertise" },
-  ],
-  "/community": [
-    { name: "Home", path: "/" },
-    { name: "Engineering Community", path: "/community" },
-  ],
-  "/sales": [
-    { name: "Home", path: "/" },
-    { name: "Enterprise Sales", path: "/sales" },
-  ],
   "/privacy": [
     { name: "Home", path: "/" },
     { name: "Privacy Policy", path: "/privacy" },
-  ],
-  "/privacy-policy": [
-    { name: "Home", path: "/" },
-    { name: "Privacy Policy", path: "/privacy-policy" },
   ],
   "/security": [
     { name: "Home", path: "/" },
@@ -204,10 +147,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   "/terms": [
     { name: "Home", path: "/" },
     { name: "Terms of Service", path: "/terms" },
-  ],
-  "/terms-of-service": [
-    { name: "Home", path: "/" },
-    { name: "Terms of Service", path: "/terms-of-service" },
   ],
   "/refund-policy": [
     { name: "Home", path: "/" },

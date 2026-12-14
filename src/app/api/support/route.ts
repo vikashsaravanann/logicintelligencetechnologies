@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       requester_email: email,
       priority,
       source: "web-form",
-      page_url: parsed.data.pageUrl || "/support/new",
+      page_url: parsed.data.pageUrl || "/support",
     });
 
     if (!stored.ok) {

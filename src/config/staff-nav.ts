@@ -182,24 +182,6 @@ export const STAFF_MODULE_NAV: StaffNavEntry[] = [
     iconKey: "upload",
     order: 41,
   },
-  {
-    id: "automations",
-    label: "Automations",
-    href: "/staff/automations",
-    description: "Workflow health monitoring",
-    capability: "automations.read",
-    iconKey: "workflow",
-    order: 70,
-  },
-  {
-    id: "seo",
-    label: "SEO & Analytics",
-    href: "/staff/seo",
-    description: "SEO and analytics",
-    capability: "seo.read",
-    iconKey: "line-chart",
-    order: 75,
-  },
 ];
 
 /**

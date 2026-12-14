@@ -662,6 +662,10 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/admin/outreach/queue",
   "/admin/outreach/studio",
   "/admin/outreach/suppression",
+  // Redirect-only pages deleted (staff must never be forwarded into /admin).
+  "/admin/profile",
+  "/staff/automations",
+  "/staff/seo",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

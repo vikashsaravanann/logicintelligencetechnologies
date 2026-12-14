@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSignedInUserId } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/email/send-email";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
 import LeadConfirmationEmail from "@/emails/lead-confirmation-email";
@@ -111,6 +112,7 @@ export async function POST(req: Request) {
         const checkout = await startCheckout({
           purpose: "project_enquiry",
           slug: "project-enquiry",
+          userId: await getSignedInUserId(),
           customer: { name: fullName, email, phone, company: companyName || undefined },
           requirements: { summary: description.slice(0, 1000) || undefined, timeline: timeline || undefined },
           leadId: stored.id,

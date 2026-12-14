@@ -81,6 +81,27 @@ export default async function OnboardingPage() {
     .limit(50);
 
   const rawSessions = (data ?? []) as SessionRow[];
+
+  // Onboarding forms clients submitted (from an invitation link or their profile).
+  const { data: subData } = await supabaseAdmin
+    .from("onboarding_submissions")
+    .select("id, user_id, client_id, session_id, status, answers_json, created_at")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  const submissions = (subData ?? []) as {
+    id: string;
+    user_id: string | null;
+    client_id: string | null;
+    session_id: string | null;
+    status: string | null;
+    answers_json: Record<string, unknown> | null;
+    created_at: string;
+  }[];
+  const submitterIds = [...new Set(submissions.map((x) => x.user_id).filter(Boolean))] as string[];
+  const { data: submitterProfiles } = submitterIds.length
+    ? await supabaseAdmin.from("profiles").select("id, full_name, email").in("id", submitterIds)
+    : { data: [] as { id: string; full_name: string | null; email: string | null }[] };
+  const submitterById = new Map((submitterProfiles ?? []).map((p) => [p.id, p]));
   const evaluatedSessions = rawSessions.map((s) => ({
     ...s,
     state: sessionState(s),
@@ -292,6 +313,47 @@ export default async function OnboardingPage() {
           </div>
         </div>
       )}
+
+      <section aria-labelledby="onboarding-submissions" className="space-y-3">
+        <h2 id="onboarding-submissions" className="text-base font-bold text-[var(--lit-navy,#0B2545)]">
+          Submitted onboarding forms ({submissions.length})
+        </h2>
+        {submissions.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
+            No onboarding forms submitted yet. Forms sent from an invitation link or from a client&apos;s Profile → Onboarding tab appear here.
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {submissions.map((sub) => {
+              const who = sub.user_id ? submitterById.get(sub.user_id) : undefined;
+              const answers = Object.entries(sub.answers_json ?? {}).filter(([, v]) => typeof v === "string" && v.trim());
+              return (
+                <article key={sub.id} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[var(--lit-navy,#0B2545)] truncate">{who?.full_name || who?.email || "Client"}</p>
+                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] truncate">
+                        {who?.email ? `${who.email} · ` : ""}{sub.session_id ? "Invitation link" : "Profile form"} · {formatIST(sub.created_at)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
+                      {sub.status || "Submitted"}
+                    </span>
+                  </div>
+                  <dl className="space-y-1.5">
+                    {answers.slice(0, 5).map(([k, v]) => (
+                      <div key={k}>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">{k.replace(/([A-Z])/g, " $1")}</dt>
+                        <dd className="text-xs text-[var(--lit-ink,#121826)] break-words line-clamp-3">{String(v)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

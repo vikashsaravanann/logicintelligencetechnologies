@@ -108,7 +108,7 @@ export async function GET(
   }
 
   // Authenticate session if available
-  let authenticatedUser: { id: string; email?: string } | null = null;
+  let authenticatedUser: { id: string; email?: string; emailVerified?: boolean } | null = null;
   let isStaff = false;
   try {
     const cookieStore = await cookies();
@@ -118,7 +118,7 @@ export async function GET(
     );
     const { data: { user } } = await supabase.auth.getUser();
     if (user && !user.is_anonymous) {
-      authenticatedUser = { id: user.id, email: user.email };
+      authenticatedUser = { id: user.id, email: user.email, emailVerified: Boolean(user.email_confirmed_at) };
       const { data: profile } = await supabaseAdmin
         .from("profiles")
         .select("role")
@@ -153,6 +153,35 @@ export async function GET(
         let authorized = isStaff;
         if (!authorized && authenticatedUser && doc.client_id === authenticatedUser.id) {
           authorized = true;
+        }
+        // The client whose record or verified email owns this receipt.
+        if (!authorized && authenticatedUser) {
+          if (doc.client_id) {
+            const { data: owner } = await supabaseAdmin
+              .from("clients")
+              .select("user_id, contact_email")
+              .eq("id", doc.client_id)
+              .maybeSingle();
+            if (
+              owner &&
+              (owner.user_id === authenticatedUser.id ||
+                (authenticatedUser.emailVerified &&
+                  authenticatedUser.email &&
+                  owner.contact_email?.toLowerCase() === authenticatedUser.email.toLowerCase()))
+            ) {
+              authorized = true;
+            }
+          }
+          if (!authorized && authenticatedUser.emailVerified && authenticatedUser.email) {
+            const { data: order } = await supabaseAdmin
+              .from("payment_orders")
+              .select("customer_email")
+              .eq("receipt_id", doc.id)
+              .maybeSingle();
+            if (order?.customer_email && order.customer_email.toLowerCase() === authenticatedUser.email.toLowerCase()) {
+              authorized = true;
+            }
+          }
         }
         if (!authorized && doc.payment_request_id) {
           const { data: pr } = await supabaseAdmin

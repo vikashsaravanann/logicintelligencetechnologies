@@ -64,7 +64,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
       {/* Navigation & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
-          <AdminBackLink href="/admin/leads" label="CRM Leads Ledger" />
+          <AdminBackLink href="/admin/intake" label="All Form Submissions" />
           <div className="mt-3 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono">
               <Sparkles className="w-3 h-3" />

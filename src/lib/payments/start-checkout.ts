@@ -76,6 +76,8 @@ export interface StartCheckoutInput {
   bookingId?: string;
   /** contact_leads row for a paid project enquiry. */
   leadId?: string;
+  /** Signed-in buyer, so the order shows on their profile. Set by the server, never by the client. */
+  userId?: string | null;
   ip?: string;
 }
 
@@ -141,7 +143,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartChe
     purpose: input.purpose,
     itemSlug: priced.slug,
     itemName: priced.name,
-    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}), ...(input.leadId ? { leadId: input.leadId } : {}) },
+    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}), ...(input.leadId ? { leadId: input.leadId } : {}), ...(input.userId ? { userId: input.userId } : {}) },
     basePaise: priced.basePaise,
     gstPaise: priced.gstPaise,
     totalPaise: priced.totalPaise,

@@ -71,7 +71,7 @@ export const COMPANY = {
       category: 'Healthcare Technology',
       legalLine: 'Health Care — a product of Logic Intelligence Technologies',
       path: '/healthcare',
-      plansPath: '/healthcare/plans',
+      plansPath: '/healthcare',
       description:
         'A comprehensive hospital and clinic management platform connecting clinical workflows, administrative operations, and facility management into a unified workspace with role-based access and subscription-based deployment.',
     },

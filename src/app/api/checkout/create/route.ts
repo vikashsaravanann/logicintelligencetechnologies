@@ -1,3 +1,4 @@
+import { getSignedInUserId } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
@@ -52,7 +53,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await startCheckout({ ...parsed.data, ip });
+    const userId = await getSignedInUserId();
+    const result = await startCheckout({ ...parsed.data, ip, userId });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     if (err instanceof CheckoutError) return NextResponse.json({ ok: false, error: err.message }, { status: err.status });

@@ -11,7 +11,12 @@ import { AvatarUploader } from "./components/avatar-uploader";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProfilePage() {
+const TABS = ["profile", "projects", "billing", "support", "onboarding"] as const;
+type TabId = (typeof TABS)[number];
+
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const requestedTab = (await searchParams).tab;
+  const initialTab: TabId = (TABS as readonly string[]).includes(requestedTab ?? "") ? (requestedTab as TabId) : "profile";
   const cookieStore = await cookies();
   const supabase = createServerComponentClient(
     { cookies: () => cookieStore as any },
@@ -35,12 +40,16 @@ export default async function ProfilePage() {
     .eq("id", session.user.id)
     .maybeSingle();
 
-  const portalData = (await getUserPortalData()) ?? {
-    projects: [],
-    invoices: [],
-    supportTickets: [],
-    onboarding: [],
-    user: session.user,
+  const loaded = await getUserPortalData();
+  const portalData = {
+    payments: loaded?.payments ?? [],
+    bookings: loaded?.bookings ?? [],
+    invoices: loaded?.invoices ?? [],
+    supportTickets: loaded?.supportTickets ?? [],
+    projects: loaded?.projects ?? [],
+    engagements: loaded?.engagements ?? [],
+    quotations: loaded?.quotations ?? [],
+    onboarding: loaded?.onboarding ?? [],
   };
 
   const user = session.user;
@@ -56,11 +65,12 @@ export default async function ProfilePage() {
 
   const initial = (fullName?.charAt(0) || user.email?.charAt(0) || "U").toUpperCase();
 
+  const openTickets = portalData.supportTickets.filter((t: { status?: string | null }) => !/(resolved|closed)/i.test(t.status ?? "")).length;
   const stats = [
-    { k: "Projects", v: String(portalData.projects.length) },
-    { k: "Invoices", v: String(portalData.invoices.length) },
-    { k: "Tickets", v: String(portalData.supportTickets.length) },
-    { k: "Onboarding", v: String(portalData.onboarding.length) },
+    { k: "Projects", v: String(portalData.engagements.length + portalData.projects.length), tab: "projects" },
+    { k: "Payments", v: String(portalData.payments.length + portalData.invoices.length), tab: "billing" },
+    { k: "Open tickets", v: String(openTickets), tab: "support" },
+    { k: "Onboarding", v: portalData.onboarding.length ? "Done" : "Pending", tab: "onboarding" },
   ];
 
   return (
@@ -84,58 +94,56 @@ export default async function ProfilePage() {
         </div>
 
 
-        <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 mb-6 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-7">
+        <section className="mb-6 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-xs sm:p-9">
+          <div className="flex flex-col items-center gap-4 text-center">
             <AvatarUploader
               customUrl={(profile?.avatar_url as string | null | undefined) ?? null}
               providerUrl={avatarUrl ?? null}
               initial={initial}
               name={fullName}
             />
-
-            <div className="flex-1 text-center sm:text-left min-w-0">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--lit-light-blue,#E7F3FF)] text-[var(--lit-blue,#1565C0)] text-[11px] font-bold uppercase tracking-wider mb-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
-                {COMPANY.displayName} · Client Portal
-              </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] break-words">
-                {fullName || "Client Workspace"}
-              </h1>
-              <div className="mt-3 flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-center justify-center sm:justify-start gap-2 sm:gap-4 text-sm text-[var(--lit-text-muted,#52677C)]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
-                  <Mail className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-                  {user.email}
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--lit-light-blue,#E7F3FF)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-blue,#1565C0)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
+              {COMPANY.displayName} · Client Account
+            </span>
+            <h1 className="break-words text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] sm:text-3xl lg:text-4xl">
+              {fullName || "Your account"}
+            </h1>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-[var(--lit-text-muted,#52677C)]">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-3 py-1">
+                <Mail className="h-4 w-4 shrink-0 text-[var(--lit-teal,#1FA9A2)]" />
+                <span className="truncate">{user.email}</span>
+              </span>
+              {profileDetails.companyName ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-3 py-1">
+                  <Building2 className="h-4 w-4 text-[var(--lit-teal,#1FA9A2)]" />
+                  {profileDetails.companyName}
                 </span>
-                {profileDetails.companyName ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
-                    <Building2 className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-                    {profileDetails.companyName}
-                  </span>
-                ) : null}
-                {profileDetails.phoneNumber ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">
-                    <Phone className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-                    {profileDetails.phoneNumber}
-                  </span>
-                ) : null}
-              </div>
+              ) : null}
+              {profileDetails.phoneNumber ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-3 py-1">
+                  <Phone className="h-4 w-4 text-[var(--lit-teal,#1FA9A2)]" />
+                  {profileDetails.phoneNumber}
+                </span>
+              ) : null}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
+          <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[var(--lit-border-light,#DFE7EF)] pt-6 sm:grid-cols-4 sm:gap-4">
             {stats.map((s) => (
-              <div
+              <a
                 key={s.k}
-                className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-4 py-3.5 text-center flex flex-col items-center justify-center"
+                href={`/profile?tab=${s.tab}`}
+                className="flex flex-col items-center justify-center rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-4 py-4 text-center transition-colors hover:border-[var(--lit-blue,#1565C0)]"
               >
-                <p className="text-2xl font-bold font-mono text-[var(--lit-navy,#0B2545)] tracking-tight">{s.v}</p>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] mt-1">{s.k}</p>
-              </div>
+                <p className="font-mono text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">{s.v}</p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">{s.k}</p>
+              </a>
             ))}
           </div>
-        </div>
+        </section>
 
-        <PortalTabs portalData={portalData} profileDetails={profileDetails} />
+        <PortalTabs key={initialTab} portalData={portalData} profileDetails={profileDetails} initialTab={initialTab} />
       </div>
     </div>
   );

@@ -12,9 +12,10 @@ import {
   ArrowRight,
   Mail,
   Award,
-  Sparkles,
   Calendar,
-  Layers,
+  Briefcase,
+  Building2,
+  Users,
 } from "lucide-react";
 import { BackButton } from "@/components/navigation/back-button";
 import { COMPANY } from "@/config/company";
@@ -73,6 +74,31 @@ const expertise = [
     body: "Strict schema validation with Zod, state-machine-driven flows, offline-first asynchronous queues, and modular service boundaries designed for long-term ownership.",
     accent: "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]",
   },
+];
+
+const atAGlance = [
+  { icon: Briefcase, label: "Role", value: `${FOUNDER.title}, ${FOUNDER.company}`, note: "Leads product, engineering and every client engagement.", accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BFDBFE]" },
+  { icon: MapPin, label: "Based in", value: FOUNDER.location, note: "Works with clients across India and abroad, remotely and on-site in Coimbatore.", accent: "bg-[#E6F7F5] text-[#0E7A74] border-[#99E2DA]" },
+  { icon: GraduationCap, label: "Education", value: FOUNDER.education.degree, note: `${FOUNDER.education.institution} · ${FOUNDER.education.timeline}`, accent: "bg-[#F1ECFF] text-[#7C3AED] border-[#DDD6FE]" },
+  { icon: Cpu, label: "Focus", value: "AI systems, full-stack software and automation", note: "Voice AI, AI agents and chatbots, healthcare software and business platforms.", accent: "bg-[#FFF4D9] text-[#B45309] border-[#FDE68A]" },
+  { icon: Building2, label: "Company", value: "MSME-registered technology company", note: "Udyam UDYAM-TN-03-0345274 · 20 services with published starting prices.", accent: "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]" },
+  { icon: Users, label: "Community", value: "Coimbatore Startup Community (CSC)", note: "LIT is the technology partner behind the CSC Circle platform.", accent: "bg-[#FFE4E6] text-[#BE123C] border-[#FECDD3]" },
+];
+
+const responsibilities = [
+  { title: "Scoping and architecture", body: "Runs discovery calls, turns requirements into a written scope, and designs the system before any code is written." },
+  { title: "Engineering and code review", body: "Builds core modules himself and reviews every release for correctness, security and performance." },
+  { title: "Security and data protection", body: "Sets the rules for access control, payments and personal data so client systems meet the DPDP Act 2023." },
+  { title: "Delivery and handover", body: "Owns timelines, keeps clients updated at every stage, and hands over code, documentation and access at the end." },
+];
+
+const toolkit = [
+  { title: "Languages", items: FOUNDER.expertise.programmingLanguages },
+  { title: "Frontend", items: FOUNDER.expertise.frontendEngineering },
+  { title: "Backend & data", items: FOUNDER.expertise.backendAndApiEngineering.slice(0, 6) },
+  { title: "AI & automation", items: FOUNDER.expertise.automationAndAi },
+  { title: "Cloud & tooling", items: FOUNDER.expertise.databaseAndCloudInfrastructure },
+  { title: "Networks & systems", items: FOUNDER.expertise.networkAndSystems },
 ];
 
 const gallery = [
@@ -265,70 +291,58 @@ export default function FounderPage() {
         </div>
       </section>
 
-      {/* Flagship Architectures Engineered by Founder */}
+      {/* At a Glance */}
       <section className="py-20 md:py-24 border-b border-[#DFE7EF] bg-[#F7F9FC]">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="mb-14 max-w-2xl">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="mb-12 text-center max-w-2xl mx-auto">
             <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#1565C0] bg-[#E7F3FF] border border-[#BFDBFE] mb-3">
-              Production Portfolios
+              At a Glance
             </span>
             <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[var(--lit-ink)] mb-4">
-              Flagship Platforms &amp; Architectures
+              Who {FOUNDER.name.split(" ")[0]} Is
             </h2>
-            <p className="text-[var(--lit-text-muted)] text-base">
-              Core systems and software platforms engineered, designed, and deployed under direct leadership.
+            <p className="text-[var(--lit-text-muted)] text-base leading-relaxed">
+              An engineer who founded a company and still writes, reviews and ships the code behind it.
             </p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {FOUNDER.projects.map((proj) => (
-              <div
-                key={proj.name}
-                className="rounded-2xl border border-[#DFE7EF] bg-white p-7 flex flex-col justify-between hover:border-[#1FA9A2]/40 hover:shadow-lg transition-all duration-300 shadow-xs"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="w-10 h-10 rounded-xl bg-[#E7F3FF] border border-[#BFDBFE] flex items-center justify-center text-[var(--lit-blue)]">
-                      <Layers className="w-5 h-5" />
-                    </span>
-                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#1565C0] bg-[#E7F3FF] px-2.5 py-1 rounded-full border border-[#BFDBFE]">
-                      Production System
-                    </span>
-                  </div>
-
-                  <h3 className="text-2xl font-display font-bold text-[var(--lit-ink)] mb-3 tracking-tight">
-                    {proj.name}
-                  </h3>
-                  <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed mb-6">
-                    {proj.description}
-                  </p>
-
-                  <div className="mb-6">
-                    <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--lit-blue)] mb-2 font-bold">
-                      Technical Stack
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {proj.technologies.map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-mono text-slate-700 bg-[#F7F9FC] border border-[#DFE7EF]"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {atAGlance.map((item) => (
+              <div key={item.label} className="flex flex-col items-center gap-3 rounded-2xl border border-[#DFE7EF] bg-white p-6 text-center shadow-xs">
+                <div className={`w-11 h-11 rounded-xl border flex items-center justify-center ${item.accent}`}>
+                  <item.icon className="w-5 h-5" aria-hidden />
                 </div>
+                <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--lit-text-muted)]">{item.label}</p>
+                <p className="text-base font-bold text-[var(--lit-ink)] leading-snug">{item.value}</p>
+                <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{item.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                <div className="pt-4 border-t border-[#DFE7EF]">
-                  <a
-                    href={proj.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--lit-blue)] hover:text-[#1FA9A2] hover:underline"
-                  >
-                    View System Specs <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+      {/* What he leads at LIT */}
+      <section className="py-20 md:py-24 border-b border-[#DFE7EF] bg-white">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="mb-12 text-center max-w-2xl mx-auto">
+            <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0E7A74] bg-[#E6F7F5] border border-[#99E2DA] mb-3">
+              Role at {FOUNDER.company}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[var(--lit-ink)] mb-4">
+              What He Leads
+            </h2>
+            <p className="text-[var(--lit-text-muted)] text-base leading-relaxed">
+              As Founder &amp; CEO, he stays close to every client project, from the first scoping call to the final handover.
+            </p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {responsibilities.map((r, i) => (
+              <div key={r.title} className="flex gap-4 rounded-2xl border border-[#DFE7EF] bg-[#F7F9FC] p-6">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--lit-navy,#0B2545)] font-mono text-sm font-bold text-white">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3 className="text-base font-bold text-[var(--lit-ink)] mb-1.5">{r.title}</h3>
+                  <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{r.body}</p>
                 </div>
               </div>
             ))}
@@ -336,6 +350,33 @@ export default function FounderPage() {
         </div>
       </section>
 
+      {/* Technical toolkit */}
+      <section className="py-20 md:py-24 border-b border-[#DFE7EF] bg-[#F7F9FC]">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="mb-12 text-center max-w-2xl mx-auto">
+            <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#7C3AED] bg-[#F1ECFF] border border-[#DDD6FE] mb-3">
+              Technical Toolkit
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[var(--lit-ink)] mb-4">
+              Tools He Works With Every Day
+            </h2>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {toolkit.map((group) => (
+              <div key={group.title} className="rounded-2xl border border-[#DFE7EF] bg-white p-6 text-center shadow-xs">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--lit-ink)] mb-4">{group.title}</h3>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {group.items.map((t) => (
+                    <span key={t} className="rounded-lg border border-[#DFE7EF] bg-[#F7F9FC] px-2.5 py-1 text-xs font-medium text-[var(--lit-ink)]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Portrait Gallery */}
       <section className="py-20 md:py-24 border-b border-[#DFE7EF] bg-[#F7F9FC]">

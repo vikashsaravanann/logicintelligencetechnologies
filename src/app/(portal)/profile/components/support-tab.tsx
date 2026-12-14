@@ -1,125 +1,78 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { MessageSquare, Send, Loader2 } from "lucide-react";
-import { createSupportTicket } from "../actions/portal";
+import { Loader2, LifeBuoy, MessageSquare, Send } from "lucide-react";
 import { toast } from "sonner";
+import { createSupportTicket } from "../actions/portal";
+import { EmptyNote, Section, StatusPill, fmtDate, primaryBtn } from "./shared";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 }
-  }
+type Ticket = {
+  id: string; ticket_ref: string | null; subject: string | null; message: string | null; status: string | null;
+  priority: string | null; source: string | null; created_at: string; resolved_at: string | null; resolution_notes: string | null;
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1, y: 0,
-    transition: { type: "spring", stiffness: 100, damping: 15 } as any
-  }
-};
+const input =
+  "w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-4 py-3 text-sm text-[var(--lit-ink,#121826)] outline-none transition focus:border-[var(--lit-teal,#1FA9A2)] focus:bg-white";
 
-export function SupportTab({ tickets }: { tickets: any[] }) {
-  const list = tickets ?? [];
-  const [isLoading, setIsLoading] = useState(false);
+export function SupportTab({ tickets }: { tickets: Ticket[] }) {
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (formData: FormData) => {
-    setIsLoading(true);
+  const submit = async (formData: FormData) => {
+    setBusy(true);
     const result = await createSupportTicket(formData);
-    setIsLoading(false);
-
+    setBusy(false);
     if (result.success) {
-      toast.success("Support ticket created.");
-      (document.getElementById("ticket-form") as HTMLFormElement)?.reset();
+      toast.success("Ticket raised. Our team will reply by email.");
+      (document.getElementById("ticket-form") as HTMLFormElement | null)?.reset();
     } else {
-      toast.error(result.error || "Failed to create ticket");
+      toast.error(result.error || "Could not raise the ticket. Please try again.");
     }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-      {/* Create Ticket Form */}
-      <motion.div 
-        initial={{ opacity: 0, x: -20 }} 
-        animate={{ opacity: 1, x: 0 }} 
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="h-full min-h-[360px] p-6 sm:p-8 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs"
-      >
-        <h3 className="text-xl sm:text-2xl font-bold text-[var(--lit-navy,#0B2545)] mb-6 tracking-tight">Create a Support Ticket</h3>
-        <form id="ticket-form" action={handleSubmit} className="space-y-5">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      <Section title="Raise a support ticket" icon={LifeBuoy}>
+        <form id="ticket-form" action={submit} className="space-y-4">
           <div>
-            <label className="block text-[11px] font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-2">Subject</label>
-            <input 
-              name="subject" 
-              required 
-              className="w-full px-4 py-3 bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] rounded-xl text-[var(--lit-ink,#121826)] placeholder-[var(--lit-text-muted,#52677C)] focus:outline-none focus:border-[var(--lit-teal,#1FA9A2)] focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 transition-all text-sm"
-              placeholder="E.g., Assistance required with domain configuration"
-            />
+            <label htmlFor="t-subject" className="mb-1.5 block text-xs font-semibold text-[var(--lit-navy,#0B2545)]">Subject</label>
+            <input id="t-subject" name="subject" required maxLength={200} className={input} placeholder="e.g. Contact form emails are not arriving" />
           </div>
           <div>
-            <label className="block text-[11px] font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-2">Message</label>
-            <textarea 
-              name="message" 
-              required 
-              rows={5}
-              className="w-full px-4 py-3 bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] rounded-xl text-[var(--lit-ink,#121826)] placeholder-[var(--lit-text-muted,#52677C)] focus:outline-none focus:border-[var(--lit-teal,#1FA9A2)] focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 transition-all text-sm resize-none"
-              placeholder="Describe your issue or technical request in detail..."
-            />
+            <label htmlFor="t-message" className="mb-1.5 block text-xs font-semibold text-[var(--lit-navy,#0B2545)]">What do you need help with?</label>
+            <textarea id="t-message" name="message" required rows={5} maxLength={10000} className={`${input} resize-none`} placeholder="Describe the issue, the page or feature, and what you expected." />
           </div>
-          <button 
-            type="submit" 
-            disabled={isLoading}
-            className="w-full sm:w-auto px-8 py-3.5 bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[var(--lit-blue,#1565C0)] rounded-xl font-bold text-sm tracking-wide transition-all flex items-center justify-center gap-2 shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            Submit Ticket
-          </button>
+          <div className="flex justify-center">
+            <button type="submit" disabled={busy} className={`${primaryBtn} w-full sm:w-auto sm:min-w-[220px]`}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
+              {busy ? "Sending…" : "Submit ticket"}
+            </button>
+          </div>
         </form>
-      </motion.div>
+      </Section>
 
-      {/* Ticket History */}
-      <motion.div 
-        initial={{ opacity: 0, x: 20 }} 
-        animate={{ opacity: 1, x: 0 }} 
-        transition={{ duration: 0.4, ease: "easeOut", delay: 0.1 }}
-        className="h-full min-h-[360px] p-6 sm:p-8 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs flex flex-col"
-      >
-        <h3 className="text-xl sm:text-2xl font-bold text-[var(--lit-navy,#0B2545)] mb-6 tracking-tight">Previous Tickets</h3>
-        {list.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] rounded-2xl text-center">
-            <MessageSquare className="w-10 h-10 text-[var(--lit-text-muted,#52677C)]/40 mx-auto mb-3" />
-            <p className="text-[var(--lit-text-muted,#52677C)] text-sm">No support tickets found.</p>
-          </div>
+      <Section title="Your tickets" icon={MessageSquare} count={tickets.length}>
+        {tickets.length === 0 ? (
+          <EmptyNote>Tickets you raise here or on the website support page appear here with their status.</EmptyNote>
         ) : (
-          <motion.div 
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1 flex-1"
-          >
-            {list.map((ticket) => (
-              <motion.div key={ticket.id} variants={itemVariants} className="p-4 sm:p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] hover:bg-white transition-colors">
-                <div className="flex justify-between items-start mb-2 gap-4">
-                  <h4 className="text-[var(--lit-navy,#0B2545)] font-bold tracking-tight text-base">{ticket.subject}</h4>
-                  <span className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md border ${
-                    ticket.status === 'Open' ? 'bg-amber-50 text-amber-700 border-amber-200' : 
-                    ticket.status === 'Resolved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'
-                  }`}>
-                    {ticket.status}
-                  </span>
+          <ul className="max-h-[560px] space-y-2.5 overflow-y-auto pr-1">
+            {tickets.map((t) => (
+              <li key={t.id} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 break-words text-sm font-bold text-[var(--lit-navy,#0B2545)]">{t.subject || "Support request"}</p>
+                  <StatusPill status={t.status} />
                 </div>
-                <p className="text-sm text-[var(--lit-text-muted,#52677C)] line-clamp-2 leading-relaxed">{ticket.message}</p>
-                <div className="flex justify-between items-center mt-3 pt-3 border-t border-[var(--lit-border-light,#DFE7EF)]">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] font-mono">{new Date(ticket.created_at).toLocaleDateString()}</p>
-                </div>
-              </motion.div>
+                {t.message ? <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{t.message.replace(/^From: .*\n\n/, "")}</p> : null}
+                {t.resolution_notes ? (
+                  <p className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{t.resolution_notes}</p>
+                ) : null}
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
+                  {t.ticket_ref ? `${t.ticket_ref} · ` : ""}{fmtDate(t.created_at)}{t.source === "web-form" ? " · Website" : t.source === "profile" ? " · Profile" : ""}
+                </p>
+              </li>
             ))}
-          </motion.div>
+          </ul>
         )}
-      </motion.div>
+      </Section>
     </div>
   );
 }

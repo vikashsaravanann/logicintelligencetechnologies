@@ -105,8 +105,6 @@ const SHORTCUT_CAPABILITY: Record<string, string> = {
   "/staff/leads": "leads.read",
   "/staff/quotations": "quotation.technical_draft.create",
   "/staff/invoices": "invoice.preparation.create",
-  "/staff/seo": "seo.read",
-  "/staff/automations": "automations.read",
 };
 
 function canOpen(href: string, ctx: { role: string; capabilities: string[]; isSuperAdmin: boolean }): boolean {

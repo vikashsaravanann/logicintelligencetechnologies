@@ -10,7 +10,6 @@ export interface ProfileSection {
 
 export const PROFILE_CONFIG = {
   canonicalPath: "/profile",
-  legacyPaths: ["/client/profile"],
   sections: [
     {
       id: "personal",

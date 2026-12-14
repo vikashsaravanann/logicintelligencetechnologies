@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSignedInUserId } from "@/lib/auth/session";
 import { z } from "zod";
 import { insertLead } from "@/lib/forms/persist";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
@@ -69,7 +70,9 @@ export async function POST(req: NextRequest) {
     const normalizedSlotTime = normalizeSlotTimeToIso(rawSlotTime, timezone);
 
     // The slot is held as "Awaiting Payment" until the ₹49 consultation fee is paid via Cashfree.
+    const userId = await getSignedInUserId();
     const stored = await insertLead("bookings", {
+      ...(userId ? { user_id: userId } : {}),
       name,
       email,
       phone: phone || null,
@@ -96,6 +99,7 @@ export async function POST(req: NextRequest) {
         requirements: { summary: notes || undefined, timeline: consultationType },
         bookingId: stored.id,
         ip: clientIp(req),
+        userId,
       });
     } catch (payErr) {
       const message =

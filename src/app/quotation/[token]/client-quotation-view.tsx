@@ -271,7 +271,7 @@ export function ClientQuotationView({
               </ol>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Link
-                  href={engagementRef ? `/engagement/${engagementRef}/sow` : "/client"}
+                  href={engagementRef ? `/engagement/${engagementRef}/sow` : "/client/dashboard"}
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg shadow-xs transition-colors"
                 >
                   <span>{engagementRef ? "Sign the Agreement" : "Go to Client Portal"}</span>
