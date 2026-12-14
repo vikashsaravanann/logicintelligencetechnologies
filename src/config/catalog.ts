@@ -18,6 +18,8 @@ import { GST_RATE_BPS } from "./tax";
 
 export { GST_RATE_BPS };
 export const CONSULTATION_FEE_PAISE = 4900;
+/** Paid written project enquiry. Credited against the first invoice if the client goes ahead. */
+export const PROJECT_ENQUIRY_FEE_PAISE = 19900;
 
 export type PurchasePurpose =
   | "consultation"
@@ -27,7 +29,8 @@ export type PurchasePurpose =
   | "voice_plan"
   | "chatbot_channel"
   | "healthcare_plan"
-  | "quotation_milestone";
+  | "quotation_milestone"
+  | "project_enquiry";
 
 export type BillingCycle = "monthly" | "annual";
 
@@ -280,6 +283,12 @@ export function resolveCatalogItem(
         purpose, slug: "consultation", name: "Paid Consultation (₹49)",
         description: "30-minute consultation with a LIT technical lead, followed by a written quotation.",
         ...fromGstInclusive(CONSULTATION_FEE_PAISE),
+      };
+    case "project_enquiry":
+      return {
+        purpose, slug: "project-enquiry", name: "Project Enquiry Review (₹199)",
+        description: "Written scope and estimate within 1 business day. Credited against your first invoice.",
+        ...fromGstInclusive(PROJECT_ENQUIRY_FEE_PAISE),
       };
     case "service_starter": {
       const svc = getStarterPlan(slug);

@@ -3,6 +3,7 @@
 import { Check, ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { packagesData } from "@/data/packagesData";
+import { CurrencyToggle, Price } from "@/components/pricing/currency";
 
 export default function PackagesSection() {
   return (
@@ -24,6 +25,7 @@ export default function PackagesSection() {
           <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
             Fixed scope, clear milestones, published starting prices and no hidden costs.
           </p>
+          <CurrencyToggle className="pt-2" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -54,7 +56,8 @@ export default function PackagesSection() {
                     </p>
                     <div className="mb-5">
                       <span className="text-3xl sm:text-4xl font-display font-bold text-[#121826]">
-                        {pkg.price}
+                        <span className="text-base font-semibold text-slate-500 mr-1">from</span>
+                        <Price paise={pkg.pricePaise} />
                       </span>
                     </div>
                     <div className="text-xs font-medium text-[#475569] bg-[#F8FAFC] p-3.5 rounded-xl border border-[#E2E8F0]">

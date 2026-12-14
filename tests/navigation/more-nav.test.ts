@@ -26,6 +26,7 @@ const NOT_IN_MENU = [
   /^\/onboard$/, // token-gated client onboarding flow, not a menu page
   /^\/auth(\/|$)/,
   /^\/engagement(\/|$)/, // private admin-issued client lifecycle portal, not in public menu
+  /^\/partners\/.+/, // individual partner pages are reached from the /partners hub
 ];
 
 const menuHrefs = new Set([...PRIMARY_NAV, ...MORE_NAV_GROUPS.flatMap((g) => g.items)].map((i) => i.href));

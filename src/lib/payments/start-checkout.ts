@@ -74,6 +74,8 @@ export interface StartCheckoutInput {
   billing?: z.infer<typeof billingSchema>;
   requirements?: z.infer<typeof requirementsSchema>;
   bookingId?: string;
+  /** contact_leads row for a paid project enquiry. */
+  leadId?: string;
   ip?: string;
 }
 
@@ -139,7 +141,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartChe
     purpose: input.purpose,
     itemSlug: priced.slug,
     itemName: priced.name,
-    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}) },
+    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}), ...(input.leadId ? { leadId: input.leadId } : {}) },
     basePaise: priced.basePaise,
     gstPaise: priced.gstPaise,
     totalPaise: priced.totalPaise,

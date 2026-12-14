@@ -35,6 +35,7 @@ export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
   chatbot_channel: "AI chatbot channel",
   healthcare_plan: "Health Care plan",
   quotation_milestone: "Quotation milestone payment",
+  project_enquiry: "Project enquiry review (₹199)",
 };
 
 const TN_STATE_CODE = "33";
@@ -235,6 +236,20 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
       return {
         nextSteps:
           "Your consultation fee is paid. We will confirm your slot and send the Google Meet invitation shortly. After the call we send a written quotation with a secure payment link.",
+      };
+    }
+
+    case "project_enquiry": {
+      const leadId = (order.item_options as { leadId?: string } | null)?.leadId;
+      if (leadId) {
+        await supabaseAdmin
+          .from("contact_leads")
+          .update({ payment_status: "paid", payment_order_id: order.id })
+          .eq("id", leadId);
+      }
+      return {
+        nextSteps:
+          "Your project enquiry is paid and with our engineering desk. Within 1 business day you receive a written scope and estimate. The ₹199 is credited against your first invoice if you go ahead.",
       };
     }
 

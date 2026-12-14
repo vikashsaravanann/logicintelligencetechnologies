@@ -1,4 +1,5 @@
 'use client';
+import { CurrencyToggle, Price } from "@/components/pricing/currency";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { useEffect, useState } from 'react';
@@ -122,6 +123,8 @@ export default function PublicMaintenancePlansPage() {
           </div>
         </div>
 
+        <CurrencyToggle className="mb-8" />
+
         {/* Tier cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {TIERS.map((tier) => {
@@ -146,7 +149,7 @@ export default function PublicMaintenancePlansPage() {
                 <p className="text-xs text-center text-[#1565C0] font-semibold mt-1">{t.response}</p>
                 <div className="text-center my-6 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
                   <p className="text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-                    {formatPaise(price.basePaise)}
+                    <Price paise={price.basePaise} />
                     <span className="text-sm font-medium text-slate-500">/{cycle === 'annual' ? 'yr' : 'mo'}</span>
                   </p>
                   <p className="text-xs text-slate-500 mt-1">
@@ -209,7 +212,7 @@ export default function PublicMaintenancePlansPage() {
                     </td>
                     {TIERS.map((t) => (
                       <td key={t} className="p-4 text-center">
-                        <span className="font-semibold text-slate-900">{formatPaise(s.maintenance[t])}</span>
+                        <span className="font-semibold text-slate-900"><Price paise={s.maintenance[t]} /></span>
                         <span className="block text-[11px] text-slate-500">
                           {GST_REGISTERED ? `${formatPaise(withGst(s.maintenance[t]).totalPaise, { decimals: true })} incl. GST` : "per month"}
                         </span>

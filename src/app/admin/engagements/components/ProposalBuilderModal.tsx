@@ -1,7 +1,7 @@
 "use client";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
-import { adminButton } from "@/components/portal/ui";
+import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -335,55 +335,35 @@ function ProposalBuilderModalDialog({
           <button
             type="button"
             onClick={() => setActiveTab("summary")}
-            className={`px-3 py-2 border-b-2 transition-all whitespace-nowrap ${
-              activeTab === "summary"
-                ? "border-[#1565C0] text-[#1565C0]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
+            className={tabButtonClass(activeTab === "summary")}
           >
             1. Executive Summary &amp; Vision
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("challenges")}
-            className={`px-3 py-2 border-b-2 transition-all whitespace-nowrap ${
-              activeTab === "challenges"
-                ? "border-[#1565C0] text-[#1565C0]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
+            className={tabButtonClass(activeTab === "challenges")}
           >
             2. Client Challenges
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("deliverables")}
-            className={`px-3 py-2 border-b-2 transition-all whitespace-nowrap ${
-              activeTab === "deliverables"
-                ? "border-[#1565C0] text-[#1565C0]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
+            className={tabButtonClass(activeTab === "deliverables")}
           >
             3. Deliverables (D-01 to D-06)
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("roadmap")}
-            className={`px-3 py-2 border-b-2 transition-all whitespace-nowrap ${
-              activeTab === "roadmap"
-                ? "border-[#1565C0] text-[#1565C0]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
+            className={tabButtonClass(activeTab === "roadmap")}
           >
             4. Delivery Plan &amp; Timeline
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("commercial")}
-            className={`px-3 py-2 border-b-2 transition-all whitespace-nowrap ${
-              activeTab === "commercial"
-                ? "border-[#1565C0] text-[#1565C0]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
+            className={tabButtonClass(activeTab === "commercial")}
           >
             5. Commercial Quotation &amp; Release
           </button>

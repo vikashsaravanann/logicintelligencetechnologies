@@ -56,6 +56,10 @@ const INDUSTRY_SERVICES: Record<string, string[]> = {
   manufacturing: ["software-development", "billing-software", "cloud-deployment"],
   finance: ["custom-saas-development", "api-development", "crm-software"],
   startups: ["full-stack-development", "custom-saas-development", "ai-agents-automation"],
+  "hospitality-travel": ["hotel-website", "travel-agency-website", "ai-agents-automation"],
+  "restaurants-food": ["ecommerce-website", "billing-software", "mobile-app-development"],
+  "real-estate": ["business-website", "crm-software", "ai-agents-automation"],
+  "professional-services": ["crm-software", "billing-software", "business-website"],
 };
 
 export default async function IndustryDetailPage({ params }: Props) {
@@ -215,7 +219,7 @@ export default async function IndustryDetailPage({ params }: Props) {
         {/* Services for this industry, with starting prices */}
         {(INDUSTRY_SERVICES[ind.slug] ?? []).length > 0 && (
           <section className="mt-16">
-            <h2 className="text-xl sm:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5">Services for {ind.title}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5 text-center">Services for {ind.title}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {(INDUSTRY_SERVICES[ind.slug] ?? []).map((slug) => {
                 const plan = getServicePlan(slug);
@@ -223,7 +227,7 @@ export default async function IndustryDetailPage({ params }: Props) {
                 return (
                   <Link
                     key={slug}
-                    href={`/services/${slug}#starting-plan`}
+                    href={`/services/${slug}#specs`}
                     className="group rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs hover:border-[#1565C0]/40 hover:shadow-md transition-all"
                   >
                     <p className="font-semibold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0]">{plan.name}</p>

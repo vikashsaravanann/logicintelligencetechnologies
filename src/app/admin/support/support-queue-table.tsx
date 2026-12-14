@@ -1,6 +1,6 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -390,11 +390,7 @@ export function SupportQueueTable({ tickets }: SupportQueueTableProps) {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-all ${
-                  isActive
-                    ? "bg-[var(--lit-navy,#0B2545)] text-white shadow-2xs"
-                    : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)]"
-                }`}
+                className={tabButtonClass(isActive)}
               >
                 <span>{tab.label}</span>
                 <span

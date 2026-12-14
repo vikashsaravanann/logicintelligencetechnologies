@@ -49,7 +49,7 @@ export default function IndustriesPage() {
           {industriesData.map((ind) => (
             <div
               key={ind.slug}
-              className="group rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:border-[#1565C0] transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:shadow-md"
+              className="group rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white hover:border-[#1565C0] transition-all duration-300 p-6 sm:p-7 flex flex-col justify-between shadow-xs hover:shadow-md text-center"
             >
               <div>
                 <IndustryCardAnimation
@@ -69,25 +69,25 @@ export default function IndustriesPage() {
 
                 <div className="space-y-2 mb-6 pt-4 border-t border-[var(--lit-border-light,#DFE7EF)]">
                   {ind.features.slice(0, 3).map((feat, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs text-[var(--lit-ink,#121826)]">
+                    <div key={idx} className="flex items-start gap-2 text-xs text-[var(--lit-ink,#121826)] text-left">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                      <span className="truncate">{feat}</span>
+                      <span>{feat}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between">
+              <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex flex-col items-center gap-3 text-center">
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#E7F3FF] text-[#1565C0] border border-[#1565C0]/20 font-semibold">
+                  {ind.compliance[0]}
+                </span>
                 <Link
                   href={`/industries/${ind.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0] transition-colors"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0] hover:text-[#1565C0] transition-colors"
                 >
                   <span>Explore Services</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#E7F3FF] text-[#1565C0] border border-[#1565C0]/20 font-semibold">
-                  {ind.compliance[0]}
-                </span>
               </div>
             </div>
           ))}

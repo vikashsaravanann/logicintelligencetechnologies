@@ -334,3 +334,12 @@ export function AdminSearch({
     </form>
   );
 }
+
+/** Same pill look as AdminTabs, for tab bars that switch in the browser (buttons, not links). */
+export function tabButtonClass(on: boolean): string {
+  return `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition-colors ${
+    on
+      ? "bg-[var(--lit-navy,#0B2545)] text-white"
+      : "border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0]"
+  }`;
+}

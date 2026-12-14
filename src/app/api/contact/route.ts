@@ -8,6 +8,9 @@ import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
 import { insertLead } from "@/lib/forms/persist";
+import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
+import { PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,6 +25,9 @@ const schema = z.object({
   timeline: z.string().max(80).optional(),
   description: z.string().max(5000).optional().default(""),
   pageUrl: z.string().max(500).optional(),
+  /** "paid_project" opens a ₹199 Cashfree checkout; "general" is the free form. */
+  enquiryType: z.enum(["paid_project", "general"]).optional().default("general"),
+  referenceLinks: z.string().max(1000).optional(),
 });
 
 export async function POST(req: Request) {
@@ -56,6 +62,17 @@ export async function POST(req: Request) {
       ? sanitizePersonName(parsed.data.timeline, 80)
       : "";
     const description = sanitizeMultilineText(parsed.data.description || "", 5000);
+    const enquiryType = parsed.data.enquiryType;
+    const isPaid = enquiryType === "paid_project";
+    const referenceLinks = parsed.data.referenceLinks
+      ? sanitizeMultilineText(parsed.data.referenceLinks, 1000)
+      : "";
+    if (isPaid && (!phone || phone.replace(/\D/g, "").length < 10)) {
+      return NextResponse.json(
+        { success: false, message: "Please enter a valid phone number for the payment." },
+        { status: 400 }
+      );
+    }
 
     const stored = await insertLead("contact_leads", {
       name: fullName,
@@ -65,14 +82,17 @@ export async function POST(req: Request) {
       project_type: projectType,
       budget: budgetRange || null,
       timeline: timeline || null,
-      source: "contact-form",
+      source: isPaid ? "contact-paid-enquiry" : "contact-general",
+      enquiry_type: enquiryType,
+      payment_status: isPaid ? "pending" : null,
       page_url: parsed.data.pageUrl || "/contact",
       message: [
         description || "",
         phone ? `Phone: ${phone}` : "",
         budgetRange ? `Budget: ${budgetRange}` : "",
         timeline ? `Timeline: ${timeline}` : "",
-        projectType ? `Type: ${projectType}` : "",
+        projectType ? `${isPaid ? "Type" : "Topic"}: ${projectType}` : "",
+        referenceLinks ? `Links: ${referenceLinks}` : "",
       ]
         .filter(Boolean)
         .join("\n"),
@@ -84,12 +104,43 @@ export async function POST(req: Request) {
 
     const idemBase = stored.id;
 
+    // Paid project enquiry: open the ₹199 Cashfree checkout. Emails and the
+    // "paid" flag are handled after the payment is verified on the server.
+    if (isPaid) {
+      try {
+        const checkout = await startCheckout({
+          purpose: "project_enquiry",
+          slug: "project-enquiry",
+          customer: { name: fullName, email, phone, company: companyName || undefined },
+          requirements: { summary: description.slice(0, 1000) || undefined, timeline: timeline || undefined },
+          leadId: stored.id,
+          ip: clientIp(req),
+        });
+        return NextResponse.json({
+          success: true,
+          leadId: stored.id,
+          orderReference: checkout.orderReference,
+          paymentSessionId: checkout.paymentSessionId,
+          cashfreeMode: checkout.mode,
+        });
+      } catch (payErr) {
+        // Do not leave an unpayable paid enquiry behind.
+        await supabaseAdmin.from("contact_leads").delete().eq("id", stored.id);
+        const message =
+          payErr instanceof CheckoutError || payErr instanceof PaymentProviderUnavailableError
+            ? payErr.message
+            : "The payment could not be started. Please try again.";
+        console.error("[contact] paid enquiry checkout failed:", payErr);
+        return NextResponse.json({ success: false, message }, { status: 503 });
+      }
+    }
+
     try {
       const emailResult = await sendEmail({
         to: getLeadNotificationRecipients(),
         from: "noReply",
         replyTo: email,
-        subject: `New lead: ${projectType} from ${fullName}`,
+        subject: `New contact message (${projectType}) from ${fullName}`,
         category: "transactional",
         eventType: "contact-internal",
         templateKey: "new-lead-notification-email",

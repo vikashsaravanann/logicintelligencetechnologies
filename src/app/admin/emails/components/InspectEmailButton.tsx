@@ -1,6 +1,6 @@
 "use client";
 
-import { actionButton, adminButton } from "@/components/portal/ui";
+import { actionButton, adminButton, tabButtonClass } from "@/components/portal/ui";
 
 import { useState } from "react";
 import { Eye, X, Mail, Clock, CheckCircle2, AlertCircle, Copy, Check, ExternalLink } from "lucide-react";
@@ -111,33 +111,21 @@ export function InspectEmailButton({ email }: { email: InspectEmailData }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("html")}
-                  className={`pb-2.5 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${
-                    activeTab === "html"
-                      ? "border-[var(--lit-blue,#1565C0)] text-[var(--lit-blue,#1565C0)]"
-                      : "border-transparent text-slate-500 hover:text-slate-800"
-                  }`}
+                  className={tabButtonClass(activeTab === "html")}
                 >
                   HTML Preview
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("text")}
-                  className={`pb-2.5 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${
-                    activeTab === "text"
-                      ? "border-[var(--lit-blue,#1565C0)] text-[var(--lit-blue,#1565C0)]"
-                      : "border-transparent text-slate-500 hover:text-slate-800"
-                  }`}
+                  className={tabButtonClass(activeTab === "text")}
                 >
                   Plain Text
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("json")}
-                  className={`pb-2.5 text-xs font-bold uppercase tracking-wider transition-colors border-b-2 ${
-                    activeTab === "json"
-                      ? "border-[var(--lit-blue,#1565C0)] text-[var(--lit-blue,#1565C0)]"
-                      : "border-transparent text-slate-500 hover:text-slate-800"
-                  }`}
+                  className={tabButtonClass(activeTab === "json")}
                 >
                   Raw Metadata
                 </button>

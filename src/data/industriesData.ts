@@ -154,17 +154,129 @@ export const industriesData: IndustryData[] = [
       "Investor-Ready Tech Architecture Diagrams"
     ],
     compliance: ["Scalable Microservices", "Modern CI/CD"]
+  },
+  {
+    "slug": "hospitality-travel",
+    "title": "Hospitality & Travel",
+    "subtitle": "Hotel, Resort & Travel Agency Websites with Online Enquiries and Quotes",
+    "iconName": "Plane",
+    "summary": "Websites and booking tools for hotels, homestays, resorts and travel agencies: room galleries, booking enquiries, live trip quotations and WhatsApp follow-up.",
+    "challenges": [
+      "Guests book through marketplaces that take a large commission",
+      "Enquiries arrive on WhatsApp, calls and email with no single record",
+      "Travel quotes take hours to prepare by hand"
+    ],
+    "solutions": [
+      "A fast direct-booking website with room and package pages",
+      "A live trip cost calculator that produces a quotation in minutes",
+      "Every enquiry captured in one inbox with WhatsApp follow-up"
+    ],
+    "features": [
+      "Room & package galleries",
+      "Booking enquiry with advance payment via Cashfree",
+      "Live travel quotation calculator",
+      "Google Maps, reviews and WhatsApp chat"
+    ],
+    "compliance": [
+      "DPDP Act 2023",
+      "Secure online payments (Cashfree)"
+    ]
+  },
+  {
+    "slug": "restaurants-food",
+    "title": "Restaurants & Food Businesses",
+    "subtitle": "Online Ordering, Kitchen Screens and Billing for Restaurants and Cloud Kitchens",
+    "iconName": "UtensilsCrossed",
+    "summary": "Ordering and operations software for restaurants, cafés and cloud kitchens: your own online ordering, a kitchen display, table QR menus and GST billing.",
+    "challenges": [
+      "Delivery apps charge high commissions on every order",
+      "Orders from several outlets and channels get missed in the kitchen",
+      "Billing and stock are tracked on paper or in separate tools"
+    ],
+    "solutions": [
+      "Your own ordering website and QR menu with UPI payments",
+      "One kitchen screen for orders from every outlet",
+      "Billing, GST invoices and daily sales reports in one place"
+    ],
+    "features": [
+      "Online ordering & QR table menus",
+      "Kitchen display system",
+      "GST billing & daily reports",
+      "WhatsApp order updates"
+    ],
+    "compliance": [
+      "DPDP Act 2023",
+      "GST-ready invoices"
+    ]
+  },
+  {
+    "slug": "real-estate",
+    "title": "Real Estate & Builders",
+    "subtitle": "Property Listings, Lead Capture and CRM for Builders and Agents",
+    "iconName": "Building2",
+    "summary": "Websites and CRM for builders, brokers and property agents: project and listing pages, site-visit booking and a lead pipeline your sales team actually uses.",
+    "challenges": [
+      "Leads from portals, ads and walk-ins are scattered and go cold",
+      "Sales teams follow up late or not at all",
+      "Project information is hard to keep current across channels"
+    ],
+    "solutions": [
+      "Listing and project pages with enquiry and site-visit booking",
+      "A CRM pipeline with follow-up reminders for every lead",
+      "AI chat on WhatsApp and the website to answer buyers 24/7"
+    ],
+    "features": [
+      "Property & project listings",
+      "Site-visit booking",
+      "Lead CRM with reminders",
+      "WhatsApp AI assistant"
+    ],
+    "compliance": [
+      "DPDP Act 2023",
+      "Consent-based lead capture"
+    ]
+  },
+  {
+    "slug": "professional-services",
+    "title": "Professional Services",
+    "subtitle": "CRM, Billing and Client Portals for Consultants, Agencies and Firms",
+    "iconName": "Briefcase",
+    "summary": "Software for consultants, agencies, CA and legal firms: client onboarding, CRM, quotations, GST billing and a secure client portal for documents.",
+    "challenges": [
+      "Client details, documents and invoices are spread across email and spreadsheets",
+      "Quotations and invoices take too long to prepare",
+      "Clients keep asking for status updates"
+    ],
+    "solutions": [
+      "One CRM for leads, clients and follow-ups",
+      "Quotations and GST invoices generated in minutes with online payment links",
+      "A client portal for documents, status and payments"
+    ],
+    "features": [
+      "Lead & client CRM",
+      "Quotations, GST invoices and payment links",
+      "Secure client document portal",
+      "Appointment booking"
+    ],
+    "compliance": [
+      "DPDP Act 2023",
+      "Role-based access control"
+    ]
   }
 ];
 
 /** Distinct card visuals, all self-hosted (no third-party hotlinks). */
 const INDUSTRY_VISUALS: Record<string, string> = {
-  healthcare: "/portfolio/mediconnect.jpg",
+  healthcare: "/images/work/mediconnect.jpg",
   education: "/images/industries/education.jpg",
   retail: "/images/industries/retail.jpg",
   manufacturing: "/assets/jobs/studio-hero.jpg",
   finance: "/images/services/billing-software.jpg",
   startups: "/images/company/company-story-02.jpg",
+  "hospitality-travel": "/images/work/work-luxe-interiors.webp",
+  "restaurants-food": "/images/work/work-freshbite.webp",
+  "real-estate": "/images/work/greenleaf.jpg",
+  "professional-services": "/assets/jobs/sales-room.jpg",
 };
 
 export function getIndustryVisual(slug: string): string {

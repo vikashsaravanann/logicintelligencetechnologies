@@ -1,6 +1,6 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -210,11 +210,7 @@ export default function StaffProjectDetailClient({
         <div className="border-t border-[var(--lit-border-light,#DFE7EF)] pt-4 flex items-center gap-2 overflow-x-auto">
           <button
             onClick={() => setActiveTab("stages")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs ${
-              activeTab === "stages"
-                ? "bg-[var(--lit-navy,#0B2545)] text-white"
-                : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] bg-white border border-[var(--lit-border-light,#DFE7EF)]"
-            }`}
+            className={tabButtonClass(activeTab === "stages")}
           >
             <Briefcase className="w-3.5 h-3.5" />
             <span>Client Journey</span>
@@ -222,11 +218,7 @@ export default function StaffProjectDetailClient({
 
           <button
             onClick={() => setActiveTab("team")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs ${
-              activeTab === "team"
-                ? "bg-[var(--lit-navy,#0B2545)] text-white"
-                : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] bg-white border border-[var(--lit-border-light,#DFE7EF)]"
-            }`}
+            className={tabButtonClass(activeTab === "team")}
           >
             <Users className="w-3.5 h-3.5" />
             <span>Delivery Team ({teamMembers.length})</span>
@@ -234,11 +226,7 @@ export default function StaffProjectDetailClient({
 
           <button
             onClick={() => setActiveTab("rfcs")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs ${
-              activeTab === "rfcs"
-                ? "bg-[var(--lit-navy,#0B2545)] text-white"
-                : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] bg-white border border-[var(--lit-border-light,#DFE7EF)]"
-            }`}
+            className={tabButtonClass(activeTab === "rfcs")}
           >
             <GitPullRequest className="w-3.5 h-3.5" />
             <span>Change Requests (RFCs)</span>
@@ -246,11 +234,7 @@ export default function StaffProjectDetailClient({
 
           <button
             onClick={() => setActiveTab("messages")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer shadow-2xs ${
-              activeTab === "messages"
-                ? "bg-[var(--lit-navy,#0B2545)] text-white"
-                : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)] bg-white border border-[var(--lit-border-light,#DFE7EF)]"
-            }`}
+            className={tabButtonClass(activeTab === "messages")}
           >
             <Mail className="w-3.5 h-3.5" />
             <span>Project Messages ({messages.length})</span>

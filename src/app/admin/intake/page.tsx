@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 0;
 
-type Kind = "enquiry" | "consultation" | "checklist" | "career" | "support" | "newsletter" | "product";
+type Kind = "paid_enquiry" | "general" | "enquiry" | "consultation" | "checklist" | "career" | "support" | "newsletter" | "product";
 
 interface Submission {
   key: string;
@@ -43,6 +43,8 @@ interface Submission {
 
 const TABS: { id: "all" | Kind; label: string }[] = [
   { id: "all", label: "All" },
+  { id: "paid_enquiry", label: "Paid project enquiries" },
+  { id: "general", label: "General" },
   { id: "enquiry", label: "Enquiries" },
   { id: "consultation", label: "Consultations" },
   { id: "checklist", label: "Checklists" },
@@ -82,16 +84,31 @@ async function loadSubmissions(): Promise<{ items: Submission[]; failed: string[
 
   for (const l of leads) {
     const career = l.source === "careers";
+    // Paid enquiries only appear once Cashfree has confirmed the ₹199 payment.
+    if (l.enquiry_type === "paid_project" && l.payment_status !== "paid") continue;
+    const kind: Kind = career
+      ? "career"
+      : l.enquiry_type === "paid_project"
+        ? "paid_enquiry"
+        : l.enquiry_type === "general"
+          ? "general"
+          : "enquiry";
     items.push({
       key: `lead-${l.id}`,
-      kind: career ? "career" : "enquiry",
-      source: career ? "Careers form" : `Website · ${l.source || "contact form"}`,
+      kind,
+      source: career
+        ? "Careers form"
+        : kind === "paid_enquiry"
+          ? "Paid project enquiry · ₹199 paid"
+          : kind === "general"
+            ? "General contact form · free"
+            : `Website · ${l.source || "contact form"}`,
       reference: `${career ? "LIT-APP" : "LIT-LEAD"}-${shortId(l.id)}`,
       name: l.name || "—",
       email: l.email || "—",
       phone: l.phone || null,
       company: l.company || null,
-      summary: l.project_type ? `${career ? "Role" : "Needs"}: ${l.project_type}` : l.message?.slice(0, 120) || "",
+      summary: l.project_type ? `${career ? "Role" : kind === "general" ? "Topic" : "Needs"}: ${l.project_type}` : l.message?.slice(0, 120) || "",
       status: l.status || "new",
       at: l.created_at,
       href: `/admin/leads/${l.id}`,
@@ -219,7 +236,7 @@ export default async function AdminIntakePage({
   const count = (k: Kind) => items.filter((i) => i.kind === k).length;
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const thisWeek = items.filter((i) => new Date(i.at).getTime() >= weekAgo).length;
-  const openEnquiries = items.filter((i) => i.kind === "enquiry" && /new|open|pending/i.test(i.status)).length;
+  const openEnquiries = items.filter((i) => ["enquiry", "paid_enquiry", "general"].includes(i.kind) && /new|open|pending/i.test(i.status)).length;
 
   const shown = items.filter((i) => {
     if (tab !== "all" && i.kind !== tab) return false;
@@ -240,7 +257,7 @@ export default async function AdminIntakePage({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <AdminStat label="Total (latest)" value={items.length} hint={`Up to ${LIMIT} per source`} />
         <AdminStat label="Last 7 days" value={thisWeek} />
-        <AdminStat label="Open enquiries" value={openEnquiries} tone={openEnquiries > 0 ? "warn" : "default"} href={tabHref("enquiry")} />
+        <AdminStat label="Open enquiries" value={openEnquiries} tone={openEnquiries > 0 ? "warn" : "default"} href={tabHref("paid_enquiry")} />
         <AdminStat label="Consultations" value={count("consultation")} href={tabHref("consultation")} />
       </div>
 

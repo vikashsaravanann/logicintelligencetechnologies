@@ -1,4 +1,5 @@
 'use client';
+import { CurrencyToggle, Price } from "@/components/pricing/currency";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { useMemo, useState } from 'react';
@@ -105,12 +106,12 @@ function PlanCard({ plan, group }: { plan: RecurringPlan; group: string }) {
           <div className="flex items-baseline gap-1">
             {plan.isFrom ? <span className="text-sm text-slate-500 font-medium">from</span> : null}
             <span className="text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight">
-              {formatPaise(plan.monthlyPaise)}
+              <Price paise={plan.monthlyPaise} />
             </span>
             <span className="text-slate-500 text-sm font-medium">/mo</span>
           </div>
           <span className="text-xs font-medium text-slate-500">
-            + {formatPaise(plan.setupPaise)} one-time setup{GST_REGISTERED ? " · + 18% GST" : ""}
+            + <Price paise={plan.setupPaise} /> one-time setup{GST_REGISTERED ? " · + 18% GST" : ""}
           </span>
           {plan.included ? <span className="text-xs font-semibold text-[#1565C0]">{plan.included}</span> : null}
         </div>
@@ -191,6 +192,8 @@ export default function PricingPage() {
           </p>
         </div>
 
+        <CurrencyToggle className="mb-6" />
+
         {/* Jump links */}
         <nav aria-label="Pricing sections" className="flex flex-wrap justify-center gap-2 mb-16">
           {SECTIONS.map((s) => (
@@ -255,7 +258,7 @@ export default function PricingPage() {
                   </h3>
                   <p className="mt-3 text-center">
                     <span className="block text-[10px] uppercase tracking-wider text-slate-500">from</span>
-                    <span className="text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{formatPaise(p.startingPricePaise)}</span>
+                    <span className="text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]"><Price paise={p.startingPricePaise} /></span>
                     <span className="block text-[11px] text-slate-500 mt-1">{GST_PRICE_NOTE}</span>
                   </p>
                   <ul className="mt-5 space-y-2 flex-1">
@@ -385,7 +388,7 @@ export default function PricingPage() {
                       <div className="flex items-baseline gap-1">
                         <span className="text-sm text-slate-500 font-medium">from</span>
                         <span className="text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight">
-                          {formatPaise(s.startingPricePaise)}
+                          <Price paise={s.startingPricePaise} />
                         </span>
                         {s.unit === 'month' ? <span className="text-slate-500 text-sm font-medium">/mo</span> : null}
                       </div>
@@ -467,7 +470,7 @@ export default function PricingPage() {
                     {(['essential', 'growth', 'priority'] as const).map((t) => (
                       <div key={t} className="rounded-xl bg-slate-50 px-2 py-2">
                         <dt className="text-[10px] uppercase tracking-wider text-slate-500">{t}</dt>
-                        <dd className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">{formatPaise(s.maintenance[t])}</dd>
+                        <dd className="text-sm font-bold text-[var(--lit-navy,#0B2545)]"><Price paise={s.maintenance[t]} /></dd>
                       </div>
                     ))}
                   </dl>
@@ -488,9 +491,9 @@ export default function PricingPage() {
                   {SERVICE_STARTER_PLANS.map((s) => (
                     <tr key={s.slug} className="hover:bg-slate-50/60">
                       <th scope="row" className="text-left font-semibold text-[var(--lit-navy,#0B2545)] px-5 py-3">{s.name}</th>
-                      <td className="text-right tabular-nums px-5 py-3">{formatPaise(s.maintenance.essential)}</td>
-                      <td className="text-right tabular-nums px-5 py-3">{formatPaise(s.maintenance.growth)}</td>
-                      <td className="text-right tabular-nums px-5 py-3">{formatPaise(s.maintenance.priority)}</td>
+                      <td className="text-right tabular-nums px-5 py-3"><Price paise={s.maintenance.essential} /></td>
+                      <td className="text-right tabular-nums px-5 py-3"><Price paise={s.maintenance.growth} /></td>
+                      <td className="text-right tabular-nums px-5 py-3"><Price paise={s.maintenance.priority} /></td>
                     </tr>
                   ))}
                 </tbody>

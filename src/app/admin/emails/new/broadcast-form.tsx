@@ -1,6 +1,6 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import {
@@ -455,11 +455,7 @@ export function BroadcastForm() {
             <button
               type="button"
               onClick={() => setActiveTab("compose")}
-              className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === "compose"
-                  ? "bg-[var(--lit-navy,#0B2545)] text-white shadow-2xs"
-                  : "bg-slate-100 text-[var(--lit-text-muted,#52677C)] hover:bg-slate-200"
-              }`}
+              className={tabButtonClass(activeTab === "compose")}
             >
               <Edit3 className="w-3.5 h-3.5" />
               Compose
@@ -467,11 +463,7 @@ export function BroadcastForm() {
             <button
               type="button"
               onClick={() => setActiveTab("preview")}
-              className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === "preview"
-                  ? "bg-[var(--lit-navy,#0B2545)] text-white shadow-2xs"
-                  : "bg-slate-100 text-[var(--lit-text-muted,#52677C)] hover:bg-slate-200"
-              }`}
+              className={tabButtonClass(activeTab === "preview")}
             >
               <Eye className="w-3.5 h-3.5" />
               Live Preview

@@ -1,6 +1,6 @@
 "use client";
 
-import { adminButton } from "@/components/portal/ui";
+import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -328,14 +328,10 @@ https://www.logicintelligencetechnologies.in`;
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200">
+      <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1">
         <button
           onClick={() => setActiveTab("items")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
-            activeTab === "items"
-              ? "border-[var(--lit-navy,#0B2545)] text-[var(--lit-navy,#0B2545)]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          className={tabButtonClass(activeTab === "items")}
         >
           <Layers className="w-3.5 h-3.5" />
           <span>Scope & Line Items ({lines.filter((l) => l.is_selected).length})</span>
@@ -343,11 +339,7 @@ https://www.logicintelligencetechnologies.in`;
 
         <button
           onClick={() => setActiveTab("versions")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
-            activeTab === "versions"
-              ? "border-[var(--lit-navy,#0B2545)] text-[var(--lit-navy,#0B2545)]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          className={tabButtonClass(activeTab === "versions")}
         >
           <History className="w-3.5 h-3.5" />
           <span>Version Snapshots ({versions.length})</span>
@@ -355,11 +347,7 @@ https://www.logicintelligencetechnologies.in`;
 
         <button
           onClick={() => setActiveTab("audit")}
-          className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
-            activeTab === "audit"
-              ? "border-[var(--lit-navy,#0B2545)] text-[var(--lit-navy,#0B2545)]"
-              : "border-transparent text-slate-500 hover:text-slate-800"
-          }`}
+          className={tabButtonClass(activeTab === "audit")}
         >
           <Activity className="w-3.5 h-3.5" />
           <span>Audit Log & Acceptance ({auditLogs.length})</span>

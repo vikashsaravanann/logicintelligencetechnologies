@@ -1,4 +1,5 @@
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { CurrencyToggle, Price } from "@/components/pricing/currency";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CheckCircle2, ClipboardList, CreditCard, Plug, ShieldCheck, TrendingUp, Wrench } from "lucide-react";
@@ -55,10 +56,11 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
         </h1>
         <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto mb-7 leading-relaxed text-pretty">{subtitle}</p>
 
+        <CurrencyToggle className="mb-5" />
         <div className="mb-2">
           <span className="block text-xs uppercase tracking-wider text-slate-500 font-mono mb-1">Starting from</span>
           <span className="text-4xl sm:text-5xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-            {formatPaise(plan.startingPricePaise)}
+            <Price paise={plan.startingPricePaise} />
             {perMonth ? <span className="text-xl font-semibold text-slate-500">/mo</span> : null}
           </span>
           <span className="block text-sm text-slate-600 mt-2">
@@ -215,7 +217,7 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
               <div key={tier} className={`${card} flex flex-col p-6 text-center`}>
                 <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{t.name}</h3>
                 <p className="mt-2 text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-                  {formatPaise(plan.maintenance[tier])}
+                  <Price paise={plan.maintenance[tier]} />
                   <span className="text-sm font-medium text-slate-500">/mo</span>
                 </p>
                 <p className="text-xs text-slate-500 mt-1">{GST_REGISTERED ? "+ GST · " : ""}{t.response}</p>
