@@ -4,7 +4,7 @@ import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
 import { LOGIC_MODEL_NAME, buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
-import { liveSearch, toolNeed } from "@/lib/logic/live-search";
+import { liveLookup, liveNeed, LIVE_STATUS } from "@/lib/logic/live-search";
 import { clip, companyDigest, fitTurns, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 
@@ -167,17 +167,13 @@ export async function POST(request: Request) {
       send(controller, { type: "meta", conversationId, userMessageId, projectId, sessionPercent: usesLit ? Math.min(100, Math.round(((quota.session.used + 1) / quota.session.limit) * 100)) : null, weekPercent: usesLit ? Math.min(100, Math.round(((quota.week.used + 1) / quota.week.limit) * 100)) : null });
       // Questions about things that change (news, scores, rates…) get a live web search first;
       // maths and "run this code" get an exact calculation.
-      const need = toolNeed(message);
+      const need = liveNeed(message);
       if (need) {
-        send(controller, { type: "status", text: need === "calc" ? "Running the calculation" : "Searching the web" });
-        const live = await liveSearch(message, 20_000, need);
+        send(controller, { type: "status", text: LIVE_STATUS[need] });
+        const live = await liveLookup(message, need);
         const liveBlock = live
-          ? need === "calc"
-            ? `CALCULATION RESULT (computed with code just now; use these exact numbers):\n${live}`
-            : `LIVE WEB RESULTS (searched just now; cite these sources):\n${live}`
-          : need === "calc"
-            ? "CALCULATION RESULT: the calculator was unavailable; work it out carefully step by step."
-            : "LIVE WEB RESULTS: the live search did not return anything just now.";
+          ? `LIVE WEB RESULTS (fetched just now from public sources; use these, mention the source names and when they were published):\n${clip(live, 3000)}`
+          : "LIVE WEB RESULTS: the live sources did not respond just now.";
         system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, account && clip(account, 1200), clip(digest, 3000), liveBlock].filter(Boolean).join("\n\n"));
         leanSystem = buildSystemPrompt(settings, displayName, [clip(digest, 1500), liveBlock].join("\n\n"));
         send(controller, { type: "status", text: "" });

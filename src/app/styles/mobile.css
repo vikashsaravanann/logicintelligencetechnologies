@@ -9,9 +9,12 @@ img, video, canvas, iframe, svg {
   height: auto;
 }
 
-/* Prevent fixed ambient from causing horizontal scroll on small phones */
-.fixed {
-  max-width: 100vw;
+/* Prevent fixed ambient from causing horizontal scroll on small phones.
+   In the base layer so a component's own max-w-* class still wins. */
+@layer base {
+  .fixed {
+    max-width: 100vw;
+  }
 }
 
 /* Comfortable reading scale on narrow screens */

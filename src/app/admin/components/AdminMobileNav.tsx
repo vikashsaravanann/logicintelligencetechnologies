@@ -62,7 +62,7 @@ export function AdminMobileNav({
             role="dialog"
             aria-modal="true"
             aria-label="Admin navigation"
-            className="fixed left-0 top-0 z-50 flex h-[100dvh] w-[max(50vw,220px)] max-w-[320px] flex-col overflow-y-auto overscroll-contain border-r border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xl shadow-slate-900/20 lg:hidden"
+            className="fixed left-0 top-0 z-50 flex h-[100dvh] w-[max(50vw,288px)] max-w-[340px] flex-col overflow-y-auto overflow-x-hidden overscroll-contain border-r border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xl shadow-slate-900/20 lg:hidden"
           >
             {/* Brand + account */}
             <div className="sticky top-0 z-10 border-b border-[var(--lit-border-light,#DFE7EF)] bg-white/95 px-4 pb-4 pt-4 backdrop-blur-sm">

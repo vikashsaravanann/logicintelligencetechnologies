@@ -248,7 +248,7 @@ export default function Navbar() {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 w-[max(50vw,200px)] max-w-[360px] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-[70] overflow-y-auto overscroll-contain"
+              className="fixed top-0 right-0 w-[max(50vw,288px)] max-w-[340px] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-[70] overflow-y-auto overflow-x-hidden overscroll-contain"
               role="dialog"
               aria-modal="true"
             >
@@ -270,7 +270,7 @@ export default function Navbar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      className="block py-3 text-[13px] font-bold tracking-[0.1em] uppercase text-[var(--lit-ink)] hover:text-[var(--lit-blue)] min-h-[44px] flex items-center transition-colors"
+                      className="flex min-h-[44px] items-center py-3 text-[13px] font-bold tracking-[0.08em] uppercase text-[var(--lit-ink)] hover:text-[var(--lit-blue)] transition-colors break-words"
                     >
                       {item.highlight && (
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--lit-blue)] mr-2 animate-pulse" />
@@ -292,7 +292,7 @@ export default function Navbar() {
                         }
                         aria-expanded={open}
                       >
-                        <span className={`text-xs font-bold uppercase tracking-[0.16em] ${open ? "text-[var(--lit-blue)]" : "text-[var(--lit-text-secondary)]"}`}>
+                        <span className={`min-w-0 break-words pr-2 text-xs font-bold uppercase tracking-[0.12em] ${open ? "text-[var(--lit-blue)]" : "text-[var(--lit-text-secondary)]"}`}>
                           {group.label}
                         </span>
                         <ChevronDown

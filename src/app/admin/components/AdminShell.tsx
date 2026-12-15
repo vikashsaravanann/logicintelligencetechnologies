@@ -65,7 +65,7 @@ export function AdminShell({
 
       <div className="mx-auto flex w-full max-w-[1600px]">
         {/* Desktop sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] bg-white lg:block shadow-2xs">
+        <aside className="hidden w-[288px] shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] bg-white lg:block shadow-2xs">
           <nav aria-label="Admin" className="sticky top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 py-6">
             <AdminNavLinks groups={groups} />
           </nav>

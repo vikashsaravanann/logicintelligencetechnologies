@@ -15,7 +15,7 @@ import {
   Pencil,
   RotateCcw,
   Sparkles,
-  Plug,
+ 
   Settings,
   Square,
   SquarePen,
@@ -469,10 +469,6 @@ export default function LogicApp({
         <button type="button" onClick={openProjects} aria-current={view !== "chat" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] hover:bg-white ${view !== "chat" ? "bg-white shadow-2xs" : ""}`}>
           <FolderOpen className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Projects
         </button>
-        <Link href="/settings/plugins" scroll={false} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] hover:bg-white">
-          <Plug className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Plugins
-          <span className="ml-auto rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700 ring-1 ring-amber-200">Coming soon</span>
-        </Link>
       </div>
       <nav aria-label="Recent chats" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {groups.length === 0 ? (
@@ -546,22 +542,36 @@ export default function LogicApp({
           ))
         )}
       </nav>
-      <div className="flex items-center gap-1 border-t border-[var(--lit-border-light)] p-2.5">
-        <div className="relative min-w-0 flex-1">
-          <AuthNavControl sidebar />
-        </div>
+      <div className="border-t border-[var(--lit-border-light)] p-2.5">
         {usage ? (
-          <Link
-            href="/logic/plans"
-            title={usage.tier === "plan" ? `${usage.planName} plan` : "Upgrade your plan"}
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${usage.tier === "plan" ? "bg-[var(--lit-navy,#0B2545)] text-white" : "border border-[var(--lit-border-light)] bg-white text-[var(--lit-blue,#1565C0)] hover:border-[var(--lit-blue)]/50"}`}
-          >
-            {usage.tier === "plan" ? usage.planName : "Upgrade"}
-          </Link>
+          usage.tier === "plan" ? (
+            <Link
+              href="/logic/plans"
+              className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-3 py-2 text-[12.5px] font-semibold text-white"
+              title={`${usage.planName} plan`}
+            >
+              <span className="truncate">{usage.planName} plan</span>
+              <span className="shrink-0 text-[11px] font-medium text-white/70">Manage</span>
+            </Link>
+          ) : (
+            <Link
+              href="/logic/plans"
+              className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-3 py-2 text-[12.5px] font-semibold text-[#4B2FD6] hover:border-[#6D4AFF]/50"
+              title="Upgrade your plan"
+            >
+              <span className="truncate">Upgrade to Plus, Pro or Max</span>
+              <span className="shrink-0 rounded-full bg-[#6D4AFF] px-2 py-0.5 text-[10.5px] font-bold text-white">Upgrade</span>
+            </Link>
+          )
         ) : null}
-        <Link href="/settings" scroll={false} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label="Settings" title="Settings">
-          <Settings className="h-[18px] w-[18px]" />
-        </Link>
+        <div className="flex items-center gap-1">
+          <div className="relative min-w-0 flex-1">
+            <AuthNavControl sidebar />
+          </div>
+          <Link href="/settings" scroll={false} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label="Settings" title="Settings">
+            <Settings className="h-[18px] w-[18px]" />
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -651,7 +661,7 @@ export default function LogicApp({
       {drawer ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Chats">
           <button type="button" className="absolute inset-0 bg-[#0B2545]/40" onClick={() => setDrawer(false)} aria-label="Close menu" />
-          <div className="absolute inset-y-0 left-0 w-[max(50vw,288px)] max-w-[340px] shadow-2xl">{sidebar}</div>
+          <div className="absolute inset-y-0 left-0 w-[max(50vw,288px)] max-w-[340px] overflow-x-hidden shadow-2xl">{sidebar}</div>
         </div>
       ) : null}
 
