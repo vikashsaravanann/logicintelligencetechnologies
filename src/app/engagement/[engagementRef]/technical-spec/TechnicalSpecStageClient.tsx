@@ -165,7 +165,7 @@ export default function TechnicalSpecStageClient({
         body: JSON.stringify({
           action: 'approve_spec',
           payload: {
-            specificationVersion: 'v3.1 (Approved Engineering Baseline)',
+            specificationVersion: 'Approved engineering baseline',
             approvedByCompany: companyName,
             approvedByContact: contactName,
             approvedAt: new Date().toISOString(),
@@ -198,7 +198,7 @@ export default function TechnicalSpecStageClient({
         title="LIT-04 Technical Specification Blueprint"
         description="Comprehensive 10-page engineering specification detailing system topology, RESTful APIs, PostgreSQL data models, security parameters, and deployment gates."
         documentMasterPath="/assets/docs/masters/LIT-04 Digital Technical Specification"
-        version="v3.1 (Approved Engineering Baseline)"
+        version="Approved engineering baseline"
         status="active"
       />
 
@@ -502,44 +502,6 @@ export default function TechnicalSpecStageClient({
               </div>
             </div>
 
-            {/* 4. Document Revision History */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold text-[#0B2545] uppercase tracking-wider">
-                Chapter 22 · Official Specification Revision Log
-              </h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-                  <thead className="bg-slate-100 text-slate-700 font-semibold">
-                    <tr>
-                      <th className="p-2.5 w-20">Version</th>
-                      <th className="p-2.5 w-28">Date</th>
-                      <th className="p-2.5">Description of Changes</th>
-                      <th className="p-2.5 w-32">Prepared By</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 text-[11px]">
-                    <tr>
-                      <td className="p-2.5 font-mono font-bold">v1.0</td>
-                      <td className="p-2.5 text-slate-600">2026-10-12</td>
-                      <td className="p-2.5 text-slate-700">Initial technical architecture draft from Discovery intake.</td>
-                      <td className="p-2.5 text-slate-600">LIT Engineering Lead</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-mono font-bold">v2.0</td>
-                      <td className="p-2.5 text-slate-600">2026-10-14</td>
-                      <td className="p-2.5 text-slate-700">Incorporated Cashfree online payments and RLS tenant model.</td>
-                      <td className="p-2.5 text-slate-600">Security Team</td>
-                    </tr>
-                    <tr className="bg-emerald-50/40">
-                      <td className="p-2.5 font-mono font-bold text-emerald-900">v3.1</td>
-                      <td className="p-2.5 text-emerald-800">2026-10-15</td>
-                      <td className="p-2.5 text-emerald-900 font-medium">Final production baseline approved for bilateral sign-off.</td>
-                      <td className="p-2.5 text-emerald-800 font-semibold">Principal Architect</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
           </div>
         )}
 
@@ -551,7 +513,7 @@ export default function TechnicalSpecStageClient({
                 <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
-                <span>Technical Specification Approved & Version-Locked (v3.1)</span>
+                <span>Technical Specification approved and locked</span>
               </div>
               <p className="text-xs text-emerald-700 max-w-lg mx-auto">
                 Authorized approval recorded for <strong>{companyName}</strong>. The engineering team has initiated sprint execution under Step 6.
@@ -605,7 +567,7 @@ export default function TechnicalSpecStageClient({
           isOpen={showConfirmModal}
           onClose={() => setShowConfirmModal(false)}
           onConfirm={handleApproveSpec}
-          title="Confirm Technical Specification v3.1 Approval"
+          title="Confirm Technical Specification Approval"
           stageName="Technical Specification"
           stageOrdinal={8}
           companyName={companyName}

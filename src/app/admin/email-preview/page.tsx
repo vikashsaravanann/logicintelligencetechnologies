@@ -55,7 +55,7 @@ export default async function EmailPreviewPage() {
           <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 mb-2">
-                LIT EMAIL v3 Design System ({initialTemplates.length} Templates)
+                Email design system · {initialTemplates.length} templates
               </div>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 Enterprise Email Template Gallery & QA Preview

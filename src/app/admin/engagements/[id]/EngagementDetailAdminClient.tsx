@@ -851,7 +851,7 @@ export default function EngagementDetailAdminClient({
                   Spec Version
                 </span>
                 <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block">
-                  {snap.specVersion || 'v1.4 (Enterprise Architecture)'}
+                  {snap.specVersion || 'Not recorded'}
                 </span>
                 <span className="text-[10px] text-slate-500 mt-0.5 block">Document LIT-04</span>
               </div>

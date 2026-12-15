@@ -59,32 +59,32 @@ export default function StaffPasswordChangedEmail({
           style={{
             margin: "20px 0",
             padding: "16px 18px",
-            backgroundColor: EMAIL.colors.surfaceMuted || "#F8FAFC",
+            backgroundColor: EMAIL.colors.surfaceMuted || "#FFFFFF",
             borderRadius: "8px",
-            border: `1px solid ${EMAIL.colors.border || "#E2E8F0"}`,
+            border: `1px solid ${EMAIL.colors.border || "#EFDDD0"}`,
           }}
         >
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px" }}>
+          <table role="presentation" style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", tableLayout: "fixed" }}>
             <tbody>
               <tr>
                 <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>
                   Account email
                 </td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary }}>{recipientEmail}</td>
+                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, wordBreak: "break-all", overflowWrap: "anywhere" }}>{recipientEmail}</td>
               </tr>
               {employeeCode ? (
                 <tr>
                   <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>
                     Employee code
                   </td>
-                  <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary }}>{employeeCode}</td>
+                  <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, wordBreak: "break-all", overflowWrap: "anywhere" }}>{employeeCode}</td>
                 </tr>
               ) : null}
               <tr>
                 <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>
                   Changed at
                 </td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary }}>{when} IST</td>
+                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, wordBreak: "break-all", overflowWrap: "anywhere" }}>{when} IST</td>
               </tr>
               <tr>
                 <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>
@@ -96,6 +96,7 @@ export default function StaffPasswordChangedEmail({
                     color: EMAIL.colors.inkPrimary,
                     fontFamily: "monospace",
                     fontSize: "12px",
+                    wordBreak: "break-all",
                   }}
                 >
                   {eventReference}

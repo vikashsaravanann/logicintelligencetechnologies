@@ -95,11 +95,11 @@ export default function ProjectInvitationEmail({
             overflowWrap: "anywhere",
             wordBreak: "break-word",
             padding: "14px 18px",
-            backgroundColor: "#EFF6FF",
-            borderLeft: "4px solid #3B82F6",
+            backgroundColor: "#EEEBFF",
+            borderLeft: "4px solid #3A2BDF",
             borderRadius: "4px",
             fontSize: "12.5px",
-            color: "#1E40AF",
+            color: "#3A2BDF",
             lineHeight: "1.5",
           }}
         >

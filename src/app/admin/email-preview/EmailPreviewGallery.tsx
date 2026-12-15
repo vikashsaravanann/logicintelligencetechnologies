@@ -194,7 +194,7 @@ export function EmailPreviewGallery({ initialTemplates, initialPreview }: Props)
           <div className="absolute inset-0 bg-white/70 backdrop-blur-xs flex items-center justify-center rounded-3xl z-10">
             <div className="flex items-center gap-2.5 px-4 py-2 bg-white rounded-full shadow-md text-xs font-semibold text-slate-700">
               <RefreshCw className="w-4 h-4 animate-spin text-[var(--lit-blue,#1565C0)]" />
-              Rendering LIT Email v2...
+              Rendering email…
             </div>
           </div>
         ) : null}
@@ -209,7 +209,7 @@ export function EmailPreviewGallery({ initialTemplates, initialPreview }: Props)
               <span className="font-mono">{deviceMode === "desktop" ? "Desktop Preview (620px)" : "Mobile Preview (375px)"}</span>
               <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                LIT EMAIL v2 Verified
+                Email design verified
               </span>
             </div>
             <iframe

@@ -221,7 +221,8 @@ test("CHALLENGE 1: 320px viewport zero horizontal overflow on email headers", as
         const doc = document.documentElement;
         const wordmark = document.querySelector(".ref-wordmark");
         const header = document.querySelector(".ref-header") || document.querySelector(".ref-brand");
-        const logo = header?.querySelector("img");
+        // The header centres the logo + company name as one group (a nested table).
+        const logo = header?.querySelector("table") ?? header?.querySelector("img");
         const logoRect = logo?.getBoundingClientRect();
         const wmRect = wordmark?.getBoundingClientRect();
         return {
@@ -240,7 +241,7 @@ test("CHALLENGE 1: 320px viewport zero horizontal overflow on email headers", as
       if (result.logoCenterX !== null) {
         assert.ok(
           Math.abs(result.logoCenterX - 160) <= 6,
-          `Registry template ${key}: logo not centered (centerX=${result.logoCenterX})`
+          `Registry template ${key}: header logo group not centered (centerX=${result.logoCenterX})`
         );
       }
       if (result.wmHeight !== undefined) {

@@ -47,7 +47,7 @@ export default function EnterpriseChecklistSubmissionReceiptEmail({
             padding: "16px 20px",
             backgroundColor: EMAIL.colors.surfaceMuted,
             borderRadius: "12px",
-            border: "1px solid #B9DCFF",
+            border: "1px solid #C9C2FA",
           }}
         >
           <div style={{ fontSize: "11px", fontWeight: "bold", color: EMAIL.colors.primary, textTransform: "uppercase", letterSpacing: "1px", marginBottom: "4px" }}>

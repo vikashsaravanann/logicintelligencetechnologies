@@ -1624,7 +1624,7 @@ export async function reconcileEngagementStagePayment(input: {
             ? 'Step 4 Advance Tax Invoice (GST Rule 46)'
             : 'Step 8 Final Tax Invoice (GST Rule 46)',
           master_id: isInitial ? 'LIT-02-INV' : 'LIT-05-INV',
-          version_label: 'v1.0 (Verified)',
+          version_label: 'Verified',
           file_url: `/api/documents/invoice/${invoiceDocNumber}/pdf`,
           file_size_bytes: invoicePdfResult.bytes.byteLength,
           sha256_hash: invoicePdfResult.sha256,
@@ -1669,7 +1669,7 @@ export async function reconcileEngagementStagePayment(input: {
             ? 'Step 4 Payment Receipt & Reconciliation Certificate'
             : 'Step 8 Settlement Receipt & Reconciliation Certificate',
           master_id: isInitial ? 'LIT-02-RCPT' : 'LIT-05-RCPT',
-          version_label: 'v1.0 (Verified)',
+          version_label: 'Verified',
           file_url: `/api/documents/receipt/${receiptDocNumber}/pdf`,
           file_size_bytes: receiptPdfResult.bytes.byteLength,
           sha256_hash: receiptPdfResult.sha256,

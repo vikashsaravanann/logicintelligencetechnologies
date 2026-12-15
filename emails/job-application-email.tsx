@@ -61,7 +61,7 @@ export default function JobApplicationEmail({
               value={
                 <code
                   style={{
-                    backgroundColor: "#EEF2F7",
+                    backgroundColor: "#F1E1D6",
                     padding: "2px 7px",
                     borderRadius: "4px",
                     fontFamily: EMAIL.fontMono,

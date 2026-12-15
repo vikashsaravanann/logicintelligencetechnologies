@@ -837,7 +837,7 @@ export default function SupportStageClient({
         title={document?.document_title || 'LIT-07 Maintenance & Support Agreement Master'}
         description="Official post-launch service level agreement establishing guaranteed response times, bug remediation protocols, and quarterly security audits."
         documentMasterPath={document?.file_url || '/assets/docs/masters/LIT-07 Digital Maintenance Agreement'}
-        version={document?.version_label || 'v2.1 (Active Support Standard)'}
+        version={document?.version_label || 'Current version'}
         status="active"
       />
 

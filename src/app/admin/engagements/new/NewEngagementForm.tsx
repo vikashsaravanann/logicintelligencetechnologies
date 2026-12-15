@@ -565,7 +565,7 @@ export default function NewEngagementForm() {
                   className="w-4 h-4 rounded text-[#1565C0] focus:ring-[#1565C0] border-slate-300"
                 />
                 <label htmlFor="sendEmailImmediately" className="text-xs text-[var(--lit-navy,#0B2545)] font-semibold cursor-pointer select-none">
-                  Automatically dispatch LIT Email v2 portal invitation to <span className="font-mono text-[#1565C0]">{contactEmail || "client"}</span> immediately upon creation.
+                  Automatically send the portal invitation email to <span className="font-mono text-[#1565C0]">{contactEmail || "client"}</span> immediately upon creation.
                 </label>
               </div>
             </div>
