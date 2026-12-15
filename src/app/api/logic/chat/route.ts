@@ -5,7 +5,6 @@ import { buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, 
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
 
 const Turn = z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(40_000) });
 const Body = z.object({

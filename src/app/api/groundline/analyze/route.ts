@@ -11,7 +11,6 @@ import {
 } from "@/lib/groundline/analyze";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
 
 const Body = z.object({
   objective: z.string().trim().min(1, "objective must not be empty").max(MAX_OBJECTIVE_CHARS),
