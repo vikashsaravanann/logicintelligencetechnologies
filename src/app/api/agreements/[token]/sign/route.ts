@@ -134,6 +134,7 @@ export async function POST(
     // Confirm to Signer
     await sendEmail({
       to: rec.recipient_email,
+      bcc: rec.bcc_emails && rec.bcc_emails.length ? rec.bcc_emails : undefined,
       from: "noReply",
       replyTo: COMPANY.email,
       subject: `Confirmation: Signed ${rec.title} (${rec.reference_code})`,

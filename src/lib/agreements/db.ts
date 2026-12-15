@@ -19,6 +19,10 @@ export interface DigitalAgreementRecord {
   compensation_or_fee: string;
   custom_terms: string;
   status: "draft" | "sent" | "viewed" | "signed";
+  bcc_emails?: string[] | null;
+  view_count?: number | null;
+  first_viewed_at?: string | null;
+  last_viewed_at?: string | null;
   signed_name: string | null;
   signed_role: string | null;
   signed_org: string | null;
@@ -47,6 +51,7 @@ export async function createDigitalAgreement(input: {
   customTerms?: string;
   sourceLeadId?: string;
   createdBy?: string;
+  bccEmails?: string[];
 }): Promise<{ ok: true; record: DigitalAgreementRecord } | { ok: false; error: string }> {
   const def = getExtendedAgreement(input.agreementType);
   if (!def) {
@@ -79,6 +84,9 @@ export async function createDigitalAgreement(input: {
     status: "sent" as const,
     source_lead_id: input.sourceLeadId || null,
     created_by: input.createdBy || "Admin",
+    ...(input.bccEmails && input.bccEmails.length
+      ? { bcc_emails: [...new Set(input.bccEmails.map((e) => e.trim().toLowerCase()).filter(Boolean))] }
+      : {}),
   };
 
   const { data, error } = await supabase
@@ -209,4 +217,43 @@ export async function markDigitalAgreementSigned(input: {
     return { ok: false, error: error?.message || "Failed to record digital signature." };
   }
   return { ok: true, record: data as DigitalAgreementRecord };
+}
+
+/** Link scanners (mail security, chat previews) open links without a person reading them. */
+const LINK_SCANNER_UA =
+  /bot|crawler|spider|preview|scanner|safelinks|proofpoint|mimecast|barracuda|headless|curl|wget|python|node-fetch|axios|facebookexternalhit|whatsapp|slack|telegram|google-?inspection/i;
+
+/**
+ * Records that a person opened the secure agreement link.
+ * A sent agreement becomes "viewed"; a signed one keeps its status.
+ */
+export async function recordDigitalAgreementView(
+  token: string,
+  userAgent: string | null
+): Promise<void> {
+  if (!token || !isAdminClientConfigured()) return;
+  const ua = (userAgent || "").slice(0, 300);
+  if (!ua || LINK_SCANNER_UA.test(ua)) return;
+  try {
+    const supabase = createAdminClient();
+    const { data } = await supabase
+      .from("digital_agreements")
+      .select("id, status, view_count, first_viewed_at")
+      .eq("secure_token", token)
+      .maybeSingle();
+    if (!data) return;
+    const now = new Date().toISOString();
+    await supabase
+      .from("digital_agreements")
+      .update({
+        view_count: (Number(data.view_count) || 0) + 1,
+        first_viewed_at: data.first_viewed_at || now,
+        last_viewed_at: now,
+        last_viewed_user_agent: ua,
+        ...(data.status === "sent" ? { status: "viewed" } : {}),
+      })
+      .eq("id", data.id);
+  } catch (err) {
+    console.error("[agreements] view tracking failed:", err);
+  }
 }

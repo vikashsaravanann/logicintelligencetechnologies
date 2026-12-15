@@ -37,6 +37,7 @@ export default function CreateAgreementClient({
   const [recipientName, setRecipientName] = useState(prefill.name || "");
   const [recipientEmail, setRecipientEmail] = useState(prefill.email || "");
   const [recipientPhone, setRecipientPhone] = useState(prefill.phone || "");
+  const [bccEmails, setBccEmails] = useState("");
   const [recipientOrg, setRecipientOrg] = useState(prefill.org || "Individual");
   const [recipientRole, setRecipientRole] = useState(prefill.role || defaultRoleLabel);
   const [effectiveDate, setEffectiveDate] = useState(new Date().toISOString().slice(0, 10));
@@ -69,6 +70,10 @@ export default function CreateAgreementClient({
           customTerms,
           sourceLeadId: prefill.leadId || undefined,
           sendEmailNotification,
+          bccEmails: bccEmails
+            .split(/[,;\s]+/)
+            .map((e) => e.trim())
+            .filter(Boolean),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -162,6 +167,20 @@ export default function CreateAgreementClient({
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] focus:border-[#1565C0] focus:bg-white outline-none"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#121826] mb-1.5">
+                    BCC (optional)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="email"
+                    placeholder="name@example.com, other@example.com"
+                    value={bccEmails}
+                    onChange={(e) => setBccEmails(e.target.value)}
+                    className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] focus:border-[#1565C0] focus:bg-white outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-[#52677C]">Gets a hidden copy of the invitation and the signed copy.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#121826] mb-1.5">

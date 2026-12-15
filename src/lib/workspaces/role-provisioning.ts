@@ -153,6 +153,7 @@ const NON_ONBOARDING_AGREEMENT_TYPES = new Set([
   "code-of-conduct-coi",
   "subcontractor-dpa",
   "exit-settlement-release",
+  "csc-technology-partner",
 ]);
 
 /**

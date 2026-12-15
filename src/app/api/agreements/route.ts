@@ -22,6 +22,7 @@ const createSchema = z.object({
   customTerms: z.string().max(8000).optional(),
   sourceLeadId: z.string().max(120).optional(),
   sendEmailNotification: z.boolean().optional(),
+  bccEmails: z.array(z.string().email().max(254)).max(5).optional(),
 });
 
 export async function GET() {
@@ -65,6 +66,7 @@ export async function POST(req: NextRequest) {
       customTerms: d.customTerms,
       sourceLeadId: d.sourceLeadId,
       createdBy: session.email ?? undefined,
+      bccEmails: d.bccEmails,
     });
 
     if (!created.ok) {
@@ -78,6 +80,7 @@ export async function POST(req: NextRequest) {
     if (d.sendEmailNotification !== false) {
       await sendEmail({
         to: rec.recipient_email,
+        bcc: rec.bcc_emails && rec.bcc_emails.length ? rec.bcc_emails : undefined,
         from: "noReply",
         replyTo: COMPANY.email,
         subject: `Digital Agreement Ready for Signature: ${rec.title} (${rec.reference_code})`,

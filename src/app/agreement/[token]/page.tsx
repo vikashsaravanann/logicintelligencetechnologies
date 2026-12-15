@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getDigitalAgreementByToken } from "@/lib/agreements/db";
+import { headers } from "next/headers";
+import { getDigitalAgreementByToken, recordDigitalAgreementView } from "@/lib/agreements/db";
 import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
 import ClientAgreementSignView from "./ClientAgreementSignView";
 
@@ -7,15 +8,24 @@ export const dynamic = "force-dynamic";
 
 export default async function DigitalAgreementTokenPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>;
+  searchParams: Promise<{ preview?: string }>;
 }) {
   const { token } = await params;
+  const { preview } = await searchParams;
   const record = await getDigitalAgreementByToken(token);
   if (!record) notFound();
 
   const def = getExtendedAgreement(record.agreement_type);
   if (!def) notFound();
+
+  // Shows "Opened" in Admin → Digital Agreements (link scanners are ignored).
+  // Admin opens the link with ?preview=1, which is not counted.
+  if (preview !== "1") {
+    await recordDigitalAgreementView(token, (await headers()).get("user-agent"));
+  }
 
   // A signed agreement always shows the exact text that was signed.
   const clauses =

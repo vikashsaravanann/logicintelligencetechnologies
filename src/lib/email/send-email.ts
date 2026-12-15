@@ -46,6 +46,8 @@ export type { EmailResponse, EmailAttachment, AttachmentRef };
 
 interface SendEmailOptions {
   to: string | string[];
+  /** Hidden copies. Kept on the outbox row so retries include them. */
+  bcc?: string | string[];
   subject: string;
   react: React.ReactElement;
   replyTo?: string;
@@ -133,6 +135,7 @@ function adminSafeEmailError(
  */
 export async function sendEmail({
   to,
+  bcc,
   subject,
   react,
   replyTo,
@@ -150,6 +153,7 @@ export async function sendEmail({
   campaignId,
 }: SendEmailOptions): Promise<EmailResponse> {
   const recipients = parseRecipientList(to);
+  const bccRecipients = bcc ? parseRecipientList(bcc).filter((b) => !recipients.includes(b)) : [];
   if (!recipients.length) {
     return {
       success: false,
@@ -282,6 +286,7 @@ export async function sendEmail({
       `send_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
     correlationId,
     attachmentRefs,
+    templateData: bccRecipients.length ? { bcc: bccRecipients } : undefined,
   });
 
   if (outbox?.duplicate && outbox.alreadySent) {
@@ -327,6 +332,7 @@ export async function sendEmail({
       transporter.sendMail({
         from: fromAddress,
         to: recipients,
+        bcc: bccRecipients.length ? bccRecipients : undefined,
         subject: safeSubject,
         html,
         text,

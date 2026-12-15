@@ -1,5 +1,6 @@
 import { COMPANY } from "@/config/company";
 import type { AgreementClauseSection } from "./agreement-catalog";
+import { CSC_TECHNOLOGY_PARTNER_AGREEMENT } from "./csc-partner-agreement";
 
 export type ExtendedAgreementCategory =
   | "client_commercial"
@@ -667,9 +668,10 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
     ["Checks are limited to identity, education, previous employment and, for finance roles, credit standing.", "Results are used only for this hiring decision and deleted within 6 months if the candidate does not join.", "The candidate may see and correct the information collected about them."],
     "No IP terms apply; this document covers consent for data processing only."
   ),
+  CSC_TECHNOLOGY_PARTNER_AGREEMENT,
 ];
 
-/** Every agreement template (39). Kept under the original export name for existing imports. */
+/** Every agreement template (40). Kept under the original export name for existing imports. */
 export const ALL_AGREEMENTS = ALL_30_AGREEMENTS;
 
 export const ALL_30_AGREEMENTS_MAP: Record<string, ExtendedAgreementDefinition> = Object.fromEntries(

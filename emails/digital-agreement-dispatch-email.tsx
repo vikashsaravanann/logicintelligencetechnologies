@@ -12,6 +12,7 @@ import {
   EmailNotice,
   EmailInfoGrid,
   EmailInfoRow,
+  EmailBulletList,
 } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 import { COMPANY } from "@/config/company";
@@ -25,6 +26,12 @@ export interface DigitalAgreementDispatchEmailProps {
   effectiveDate?: string;
   compensationOrFee?: string;
   signUrl?: string;
+  /** Optional personal note shown under the greeting. */
+  personalNote?: string;
+  /** Optional plain-English summary of the key terms. */
+  highlights?: string[];
+  /** Name and role of the person issuing the agreement for LIT. */
+  issuedBy?: string;
 }
 
 export default function DigitalAgreementDispatchEmail({
@@ -36,6 +43,9 @@ export default function DigitalAgreementDispatchEmail({
   effectiveDate = "Effective Upon Signature",
   compensationOrFee = "Per Executed Schedule",
   signUrl = `${EMAIL.siteUrl}/agreement`,
+  personalNote,
+  highlights,
+  issuedBy,
 }: DigitalAgreementDispatchEmailProps) {
   return (
     <EmailLayout
@@ -53,6 +63,15 @@ export default function DigitalAgreementDispatchEmail({
           electronic execution.
         </EmailBody>
 
+        {personalNote ? <EmailBody>{personalNote}</EmailBody> : null}
+        {highlights && highlights.length ? (
+          <>
+            <EmailBody>
+              <strong>Key terms at a glance</strong>
+            </EmailBody>
+            <EmailBulletList items={highlights} />
+          </>
+        ) : null}
         <EmailNotice variant="info">
           Execution seals your signature with a SHA-256 tamper-evident digest and
           verified UTC timestamp.
@@ -78,6 +97,7 @@ export default function DigitalAgreementDispatchEmail({
           <EmailInfoRow label="Agreement" value={agreementTitle} />
           <EmailInfoRow label="Role / Capacity" value={recipientRole} />
           {recipientOrg ? <EmailInfoRow label="Organization" value={recipientOrg} /> : null}
+          {issuedBy ? <EmailInfoRow label="Issued by" value={issuedBy} /> : null}
           <EmailInfoRow label="Effective Date" value={effectiveDate} />
           <EmailInfoRow label="Schedule / Fee" value={compensationOrFee} isLast />
         </EmailInfoGrid>

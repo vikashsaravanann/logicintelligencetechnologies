@@ -93,6 +93,9 @@ export function AgreementsStudioView({
                     <td className="py-3 pr-4">
                       <div>{a.recipient_name}</div>
                       <div className="text-[11px] text-[#52677C]">{a.recipient_email}</div>
+                      {a.bcc_emails && a.bcc_emails.length ? (
+                        <div className="text-[10px] text-[#52677C]">BCC: {a.bcc_emails.join(", ")}</div>
+                      ) : null}
                     </td>
                     <td className="py-3 pr-4 text-[#52677C]">
                       {a.recipient_role} · {a.recipient_org}
@@ -102,15 +105,33 @@ export function AgreementsStudioView({
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-700">
                           <ShieldCheck className="w-3 h-3" /> Signed
                         </span>
+                      ) : a.status === "viewed" ? (
+                        <span className="inline-flex items-center rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-sky-800">
+                          Opened
+                        </span>
                       ) : (
                         <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
-                          {a.status}
+                          {a.status === "sent" ? "Sent" : a.status}
                         </span>
                       )}
+                      {a.view_count ? (
+                        <div className="mt-1 text-[10px] text-[#52677C]">
+                          Opened {a.view_count}× · last{" "}
+                          {a.last_viewed_at
+                            ? new Date(a.last_viewed_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })
+                            : "—"}{" "}
+                          IST
+                        </div>
+                      ) : null}
+                      {a.status === "signed" && a.signed_at_utc ? (
+                        <div className="mt-1 text-[10px] text-[#52677C]">
+                          {new Date(a.signed_at_utc).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST
+                        </div>
+                      ) : null}
                     </td>
                     <td className="py-3">
                       <Link
-                        href={`/agreement/${a.secure_token}`}
+                        href={`/agreement/${a.secure_token}?preview=1`}
                         target="_blank"
                         className="inline-flex items-center gap-1 font-semibold text-[#1565C0] hover:underline"
                       >
@@ -125,7 +146,7 @@ export function AgreementsStudioView({
         )}
       </section>
 
-      {/* All 39 templates, by category */}
+      {/* Every template, by category */}
       <div className="space-y-8">
         {CATEGORY_ORDER.map((cat) => {
           const items = ALL_30_AGREEMENTS.filter((item) => item.category === cat.key);
