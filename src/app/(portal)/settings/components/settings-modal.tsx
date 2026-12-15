@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 
-/** Close button: in the pop-up it goes back to the page underneath; on the full page it goes to Logic AI. */
+/** Close button: in the pop-up it goes back to the page underneath; on the full page it goes to Logic Super Intelligence. */
 export function SettingsClose({ inModal }: { inModal: boolean }) {
   const router = useRouter();
   return (

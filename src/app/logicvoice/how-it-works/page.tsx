@@ -35,7 +35,7 @@ export default function LogicVoiceHowItWorksPage() {
           Read actions, such as checking a status, run immediately. Write actions, such as creating a calendar event, always ask first.
         </p>
       </section>
-      <LvCta title="Ready to try it?" body="Try Logic AI in your browser, or book a consultation to set up Logic Voice for your team." />
+      <LvCta title="Ready to try it?" body="Try Logic Super Intelligence in your browser, or book a consultation to set up Logic Voice for your team." />
     </LvPage>
   );
 }

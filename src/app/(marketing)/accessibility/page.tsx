@@ -95,7 +95,7 @@ export default function AccessibilityPage() {
             items={[
               { product: "Groundline", href: "/groundline", text: <>Image upload is available as an alternative to the camera. Results are shown as labelled text fields that work with screen readers.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>Every voice action has a keyboard equivalent, and a text input is always available for people who prefer not to speak.</> },
-              { product: "Logic AI", href: "/logic/new", text: <>Fully keyboard operable (Enter to send, Shift+Enter for a new line), replies are announced to screen readers as they finish, and Settings › Appearance lets you set text size, density and reduced motion.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>Fully keyboard operable (Enter to send, Shift+Enter for a new line), replies are announced to screen readers as they finish, and Settings › Appearance lets you set text size, density and reduced motion.</> },
             ]}
           />
           <LegalContactCard />

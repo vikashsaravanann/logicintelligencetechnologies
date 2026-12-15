@@ -118,7 +118,7 @@ export default async function ClientDetailPage({ params }: Props) {
   const documents = (documentsRes.data ?? []) as DocumentRow[];
   const paidTotal = orders.filter((o) => o.status === "paid").reduce((s, o) => s + Number(o.total_paise), 0);
 
-  // Logic AI activity for this client's sign-in account (counts only — chat text stays private).
+  // Logic Super Intelligence activity for this client's sign-in account (counts only — chat text stays private).
   let logicAi: { messages: number; byok: number; chats: number; thumbsDown: number; lastDay: string | null } | null = null;
   if (client.contact_email) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -304,7 +304,7 @@ export default async function ClientDetailPage({ params }: Props) {
       </AdminCard>
 
       {logicAi ? (
-        <AdminCard title="Logic AI (last 30 days)">
+        <AdminCard title="Logic Super Intelligence (last 30 days)">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <AdminStat label="Messages" value={logicAi.messages} />
             <AdminStat label="With own API key" value={logicAi.byok} />

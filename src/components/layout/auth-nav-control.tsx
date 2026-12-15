@@ -280,7 +280,7 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
           <button type="button" onClick={() => setLangView(false)} className={`${itemClass} font-semibold`}>
             <ChevronLeft className={iconClass} /> Language
           </button>
-          <p className="px-3 pb-2 text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic AI replies in this language. The website itself stays in English.</p>
+          <p className="px-3 pb-2 text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Super Intelligence replies in this language. The website itself stays in English.</p>
           {LANGS.map((l) => (
             <button key={l.id} type="button" role="menuitemradio" aria-checked={language === l.id} onClick={() => void chooseLanguage(l.id)} className={itemClass}>
               <span className="flex-1">
@@ -308,7 +308,7 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
           </Link>
           <div className="my-1 h-px bg-[var(--lit-border-light)]" />
           <Link role="menuitem" href="/logic/new" onClick={close} className={itemClass}>
-            <Sparkles className={iconClass} /> Logic AI
+            <Sparkles className={iconClass} /> Logic Super Intelligence
           </Link>
           {entitlement?.hasActiveWorkspace && entitlement?.workspaceId ? (
             <Link role="menuitem" href="/staff/dashboard" onClick={close} className={itemClass}>

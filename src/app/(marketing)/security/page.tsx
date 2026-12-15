@@ -384,11 +384,11 @@ export default function SecurityPage() {
           </div>
 
           <ProductLegalSection
-            title="Product security: Groundline, Logic Voice and Logic AI"
+            title="Product security: Groundline, Logic Voice and Logic Super Intelligence"
             items={[
               { product: "Groundline", href: "/groundline", text: <>Images are checked for type and size in the browser and again on the server, requests are rate-limited, and model-provider keys never reach the browser. Treat every result as information to verify.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>Row-level security on every account, human approval for actions that change data, an emergency stop and an action log. See <Link href="/logicvoice/security" className="font-semibold text-[#1565C0] hover:underline">Logic Voice security</Link>.</> },
-              { product: "Logic AI", href: "/logic/new", text: <>Conversations are protected by row-level security so only you can read them. Your own provider keys are encrypted with AES-256-GCM on the server, only the last four characters are ever shown, and keys are never sent back to the browser.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>Conversations are protected by row-level security so only you can read them. Your own provider keys are encrypted with AES-256-GCM on the server, only the last four characters are ever shown, and keys are never sent back to the browser.</> },
             ]}
           />
           <LegalContactCard />

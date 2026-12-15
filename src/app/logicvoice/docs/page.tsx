@@ -61,7 +61,7 @@ export default function LogicVoiceDocsPage() {
               <li><strong>Allow the microphone</strong> when your browser asks, and choose your input device and sensitivity in settings.</li>
               <li><strong>Hold <Kbd>Space</Kbd> and speak</strong>, for example: &ldquo;List the pull requests waiting for my review.&rdquo; Logic Voice transcribes it, prepares the action and shows an approval card before anything runs.</li>
             </ol>
-            <p>Want to try conversational AI right now? Use <Link href="/logic/new" className="font-semibold text-gl-blue-accent hover:underline">Logic AI</Link> in your browser.</p>
+            <p>Want to try conversational AI right now? Use <Link href="/logic/new" className="font-semibold text-gl-blue-accent hover:underline">Logic Super Intelligence</Link> in your browser.</p>
           </DocSection>
           <DocSection id="architecture" title="2. Speech architecture">
             <ul className="list-disc space-y-2 pl-5">

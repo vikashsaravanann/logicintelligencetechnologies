@@ -117,7 +117,7 @@ export default function CookiePolicyPage() {
             items={[
               { product: "Groundline", href: "/groundline", text: <>No cookies. The selected image and results are kept in the page&apos;s memory and are cleared when you leave or reload the page.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>No product cookies on these information pages beyond the site-wide items listed above.</> },
-              { product: "Logic AI", href: "/logic/new", text: <>Your sign-in session cookie (from Supabase Auth) and local storage for an unsent message draft and the sidebar open or closed state. Your settings are saved in your account, not in cookies.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>Your sign-in session cookie (from Supabase Auth) and local storage for an unsent message draft and the sidebar open or closed state. Your settings are saved in your account, not in cookies.</> },
             ]}
           />
           <LegalContactCard />

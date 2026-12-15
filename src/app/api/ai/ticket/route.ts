@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     // Authenticated handoffs must use the remotely verified account recipient.
     const email = String(user?.email || body.email || "").trim().toLowerCase();
     const summary = sanitizeMultilineText(
-      String(body.summary || body.transcript || "Asked to talk to a human from Logic AI."),
+      String(body.summary || body.transcript || "Asked to talk to a human from Logic Super Intelligence."),
       4000
     );
     if (!isValidEmail(email)) {
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       ? await supabaseAdmin.from("support_tickets").insert({
         user_id: user.id,
         requester_email: email,
-        subject: "Logic AI — talk to a human",
+        subject: "Logic Super Intelligence — talk to a human",
         message: summary,
         status: "Open",
       })
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         companyName: "",
         email,
         phone: "",
-        service: "Talk to a human (Logic AI)",
+        service: "Talk to a human (Logic Super Intelligence)",
         requirements: summary,
         submissionDate: new Date().toISOString(),
       }),

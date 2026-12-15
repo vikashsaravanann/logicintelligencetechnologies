@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 };
 
 const ROWS = [
-  { data: "Logic AI conversations", kept: "Until you delete them, turn off history, or close your account", control: "Settings › Privacy: export, delete all chats, history on/off" },
-  { data: "Logic AI settings and preferences", kept: "While your account is open", control: "Settings: every tab can be changed at any time" },
+  { data: "Logic Super Intelligence conversations", kept: "Until you delete them, turn off history, or close your account", control: "Settings › Privacy: export, delete all chats, history on/off" },
+  { data: "Logic Super Intelligence settings and preferences", kept: "While your account is open", control: "Settings: every tab can be changed at any time" },
   { data: "Your own AI provider keys", kept: "Until you remove the key or close your account", control: "Settings › API Keys: remove a key at any time" },
-  { data: "Logic AI daily usage counts", kept: "13 months", control: "Shown in Settings › Usage" },
+  { data: "Logic Super Intelligence daily usage counts", kept: "13 months", control: "Shown in Settings › Usage" },
   { data: "Groundline images", kept: "Not stored: processed for the request, then discarded", control: "Nothing to delete" },
   { data: "Logic Voice audio", kept: "Not stored as a recording", control: "Transcripts and action logs: per client agreement" },
   { data: "Website assistant chats", kept: "Not stored after the conversation ends", control: "Nothing to delete" },
@@ -64,7 +64,7 @@ export default function DataRetentionPage() {
             <h2 className="text-lg font-bold text-[#121826]">Export your data</h2>
             <p className="mt-3 text-sm leading-relaxed">
               Signed in? Go to <Link href="/settings/privacy" className="font-semibold text-[#1565C0] hover:underline">Settings › Privacy</Link> and choose
-              <strong> Export my data</strong>. You get a JSON file with your profile, settings, Logic AI conversations, support tickets, and payment and
+              <strong> Export my data</strong>. You get a JSON file with your profile, settings, Logic Super Intelligence conversations, support tickets, and payment and
               booking records straight away.
             </p>
           </section>
@@ -72,7 +72,7 @@ export default function DataRetentionPage() {
           <section className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
             <h2 className="text-lg font-bold text-[#121826]">Delete your data</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
-              <li><strong>Chats:</strong> delete one conversation from Logic AI, or all of them from Settings › Privacy. This happens immediately.</li>
+              <li><strong>Chats:</strong> delete one conversation from Logic Super Intelligence, or all of them from Settings › Privacy. This happens immediately.</li>
               <li>
                 <strong>Your account:</strong> choose <strong>Request account deletion</strong> in Settings › Privacy. We confirm by email and erase
                 your data within 30 days, except records we must keep by law (agreements, invoices and payments), which are kept only for the periods above.

@@ -25,7 +25,7 @@ export function ApiKeysTab({ initialKeys, configured }: { initialKeys: SavedKey[
     if (!res.ok) return setMessage({ tone: "err", text: json.error ?? "Could not save the key." });
     setValue("");
     setKeys((k) => [...k.filter((x) => x.provider !== provider), { provider, last4: json.last4 ?? "", status: "valid", models: json.models ?? [], last_used_at: null }]);
-    setMessage({ tone: "ok", text: `${meta.label} key saved. ${json.models?.length ?? 0} models are now in the Logic AI model menu.` });
+    setMessage({ tone: "ok", text: `${meta.label} key saved. ${json.models?.length ?? 0} models are now in the Logic Super Intelligence model menu.` });
   };
 
   const test = async (p: ByokProviderId) => {
@@ -48,7 +48,7 @@ export function ApiKeysTab({ initialKeys, configured }: { initialKeys: SavedKey[
     <div className="space-y-6">
       <Panel
         title="Use your own AI provider"
-        description="Paste a key from OpenAI, Anthropic (Claude), Google Gemini, NVIDIA or Groq to chat with their models in Logic AI. Messages sent with your key don't count towards your daily Logic AI messages; your provider bills you for them."
+        description="Paste a key from OpenAI, Anthropic (Claude), Google Gemini, NVIDIA or Groq to chat with their models in Logic Super Intelligence. Messages sent with your key don't count towards your daily Logic Super Intelligence messages; your provider bills you for them."
       >
         <form onSubmit={(e) => void add(e)} className="space-y-4 px-5 py-5 sm:px-6">
           <div className="grid gap-4 sm:grid-cols-[200px_1fr]">
@@ -76,7 +76,7 @@ export function ApiKeysTab({ initialKeys, configured }: { initialKeys: SavedKey[
           {!configured ? <p className="text-[12.5px] text-amber-700">Saving keys is temporarily unavailable.</p> : null}
           {message ? <p role="status" className={`rounded-xl px-3 py-2 text-[13px] ${message.tone === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{message.text}</p> : null}
           <p className="text-[12px] leading-relaxed text-[var(--lit-text-muted)]">
-            We check the key with the provider, then store it encrypted (AES-256). It is never shown again; only its last four characters are. Only you can use it, only for your own Logic AI chats. Remove it here at any time.
+            We check the key with the provider, then store it encrypted (AES-256). It is never shown again; only its last four characters are. Only you can use it, only for your own Logic Super Intelligence chats. Remove it here at any time.
           </p>
         </form>
       </Panel>

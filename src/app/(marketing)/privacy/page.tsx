@@ -40,9 +40,9 @@ const DATA_INVENTORY = [
     retention: "RAM-only volatile processing for audio streams; tenant-isolated retention per client SLA.",
   },
   {
-    category: "Logic AI Conversations & Settings",
-    elements: "Your chat messages and replies, conversation titles, Logic AI preferences (language, custom instructions, capabilities), daily message counts, and, if you add one, your own AI provider key stored encrypted (AES-256-GCM).",
-    purpose: "Providing Logic AI, showing your chat history, applying your preferences and daily limits. Never used to train AI models.",
+    category: "Logic Super Intelligence Conversations & Settings",
+    elements: "Your chat messages and replies, conversation titles, Logic Super Intelligence preferences (language, custom instructions, capabilities), daily message counts, and, if you add one, your own AI provider key stored encrypted (AES-256-GCM).",
+    purpose: "Providing Logic Super Intelligence, showing your chat history, applying your preferences and daily limits. Never used to train AI models.",
     retention: "Until you delete them in Settings or close your account; erased within 30 days of a deletion request. Usage counts: 13 months.",
   },
   {
@@ -232,12 +232,12 @@ export default function PrivacyPolicyPage() {
             </Link>
           </div>
           <ProductLegalSection
-            title="Our products: Groundline, Logic Voice and Logic AI"
+            title="Our products: Groundline, Logic Voice and Logic Super Intelligence"
             intro="These products are part of this website and are covered by this policy. The points below explain the extra data each one handles."
             items={[
               { product: "Groundline", href: "/groundline", text: <>The camera starts only when you press Start camera. An image you capture or upload is sent to our server only when you press Analyze, is passed to a vision AI model to answer your typed objective, and is not stored by Groundline after the response is returned. Do not include faces, documents or other personal information you do not want analysed.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>Speech is transcribed and the audio is not kept as a recording. Transcripts, approvals and action logs are stored in your own account, separated from every other account, and you can export or delete them. Credentials for connected tools are encrypted with AES-256-GCM.</> },
-              { product: "Logic AI", href: "/logic/new", text: <>When you are signed in, your conversations, your Logic AI settings and a daily message count are stored in your account. You can turn off chat history, export your data or delete all chats in Settings › Privacy. If you add your own AI provider key, it is stored encrypted and is used only to send your own messages to that provider. We do not use your chats to train AI models. See <Link href="/ai-transparency" className="font-semibold text-[#1565C0] hover:underline">AI Transparency</Link> and <Link href="/data-retention" className="font-semibold text-[#1565C0] hover:underline">Data Retention</Link>.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>When you are signed in, your conversations, your Logic Super Intelligence settings and a daily message count are stored in your account. You can turn off chat history, export your data or delete all chats in Settings › Privacy. If you add your own AI provider key, it is stored encrypted and is used only to send your own messages to that provider. We do not use your chats to train AI models. See <Link href="/ai-transparency" className="font-semibold text-[#1565C0] hover:underline">AI Transparency</Link> and <Link href="/data-retention" className="font-semibold text-[#1565C0] hover:underline">Data Retention</Link>.</> },
             ]}
           />
           <LegalContactCard />

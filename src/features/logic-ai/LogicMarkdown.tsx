@@ -42,7 +42,7 @@ const components: Components = {
   td: ({ children }) => <td className="border-b border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 align-top last:border-0">{children}</td>,
 };
 
-/** Light-theme markdown for Logic AI replies (raw HTML is never rendered). */
+/** Light-theme markdown for Logic Super Intelligence replies (raw HTML is never rendered). */
 export const LogicMarkdown = memo(function LogicMarkdown({ content }: { content: string }) {
   return (
     <div className="min-w-0 break-words text-[var(--lit-ink,#121826)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">

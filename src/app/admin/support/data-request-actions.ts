@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const db = supabaseAdmin as any;
 
 /**
- * Complete an account-deletion request: remove the person's Logic AI chats,
+ * Complete an account-deletion request: remove the person's Logic Super Intelligence chats,
  * usage, provider keys and settings, then delete the sign-in account.
  * Payment and invoice records are kept as the law requires.
  */
@@ -24,7 +24,7 @@ export async function completeDeletionRequest(formData: FormData): Promise<void>
   if (!req || req.type !== "delete_account" || req.status !== "open") throw new Error("This request is not open.");
 
   const uid = req.user_id as string | null;
-  let note = "Logic AI data, keys and settings deleted.";
+  let note = "Logic Super Intelligence data, keys and settings deleted.";
   if (uid) {
     await db.from("logic_conversations").delete().eq("user_id", uid);
     await db.from("logic_usage_daily").delete().eq("user_id", uid);

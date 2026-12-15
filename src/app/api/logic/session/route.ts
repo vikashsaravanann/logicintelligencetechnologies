@@ -10,7 +10,7 @@ function exactIlike(v: string): string {
 type BriefItem = { kind: "ticket" | "invoice" | "booking" | "quotation"; label: string; href: string };
 
 /**
- * Everything the Logic AI screen needs on load: name, usage, models from saved
+ * Everything the Logic Super Intelligence screen needs on load: name, usage, models from saved
  * keys, and a short "morning brief" built only from this user's own LIT records.
  */
 export async function GET() {

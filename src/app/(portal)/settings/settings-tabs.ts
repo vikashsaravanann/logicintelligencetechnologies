@@ -26,7 +26,7 @@ export const SETTINGS_GROUPS: SettingsTab[][] = [
   ],
   [
     { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "your-logic-ai", label: "Your Logic AI", icon: Sparkles },
+    { id: "your-logic-ai", label: "Your Logic Super Intelligence", icon: Sparkles },
     { id: "capabilities", label: "Capabilities", icon: ToggleRight },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "privacy", label: "Privacy", icon: Shield },

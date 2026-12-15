@@ -16,14 +16,14 @@ export function AppearanceTab({ settings }: Props) {
     void save({ appearance: { [k]: v } });
   };
   return (
-    <Panel title="Appearance" description="How Logic AI looks to you. The website's own fonts and colours stay the same." footer={<SaveStatus state={state} error={error} />}>
-      <Row label="Chat text size" hint="Size of messages in Logic AI.">
+    <Panel title="Appearance" description="How Logic Super Intelligence looks to you. The website's own fonts and colours stay the same." footer={<SaveStatus state={state} error={error} />}>
+      <Row label="Chat text size" hint="Size of messages in Logic Super Intelligence.">
         <Segmented label="Chat text size" value={a.textSize} onChange={(v) => set("textSize", v)} options={[{ value: "sm", label: "Small" }, { value: "md", label: "Default" }, { value: "lg", label: "Large" }]} />
       </Row>
       <Row label="Message spacing" hint="Compact fits more on screen.">
         <Segmented label="Message spacing" value={a.density} onChange={(v) => set("density", v)} options={[{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]} />
       </Row>
-      <Row label="Reduce motion" hint="Turns off animations in Logic AI.">
+      <Row label="Reduce motion" hint="Turns off animations in Logic Super Intelligence.">
         <Toggle label="Reduce motion" checked={a.reduceMotion} onChange={(v) => set("reduceMotion", v)} />
       </Row>
     </Panel>
@@ -42,8 +42,8 @@ export function LogicProfileTab({ settings }: Props) {
       }}
     >
       <Panel
-        title="Your Logic AI"
-        description="Tell Logic AI about you so its answers fit. This is used only for your own chats."
+        title="Your Logic Super Intelligence"
+        description="Tell Logic Super Intelligence about you so its answers fit. This is used only for your own chats."
         footer={
           <div className="flex flex-wrap items-center justify-end gap-3">
             <SaveStatus state={state} error={error} />
@@ -53,7 +53,7 @@ export function LogicProfileTab({ settings }: Props) {
       >
         <div className="space-y-5 px-5 py-5 sm:px-6">
           <div>
-            <label htmlFor="callMe" className="mb-1.5 block text-[14px] font-medium">What should Logic AI call you?</label>
+            <label htmlFor="callMe" className="mb-1.5 block text-[14px] font-medium">What should Logic Super Intelligence call you?</label>
             <input id="callMe" maxLength={60} value={p.callMe} onChange={(e) => setP({ ...p, callMe: e.target.value })} placeholder="e.g. Vikash" className={inputClass} />
           </div>
           <div>
@@ -61,7 +61,7 @@ export function LogicProfileTab({ settings }: Props) {
             <input id="role" maxLength={300} value={p.role} onChange={(e) => setP({ ...p, role: e.target.value })} placeholder="e.g. I run a small clinic in Coimbatore" className={inputClass} />
           </div>
           <div>
-            <label htmlFor="instructions" className="mb-1.5 block text-[14px] font-medium">How should Logic AI answer?</label>
+            <label htmlFor="instructions" className="mb-1.5 block text-[14px] font-medium">How should Logic Super Intelligence answer?</label>
             <textarea
               id="instructions"
               rows={5}
@@ -121,7 +121,7 @@ export function CapabilitiesTab({ settings }: Props) {
   return (
     <ToggleGroup
       title="Capabilities"
-      description="Choose what Logic AI can use when it answers you."
+      description="Choose what Logic Super Intelligence can use when it answers you."
       field="capabilities"
       initial={settings.capabilities}
       items={[
@@ -173,10 +173,10 @@ export function WellbeingTab({ settings, quota }: Props & { quota: number }) {
           </div>
         }
       >
-        <Row label="My daily message limit" hint={`Leave empty for no personal limit. Your account includes ${quota} Logic AI messages a day.`} htmlFor="dailyLimit">
+        <Row label="My daily message limit" hint={`Leave empty for no personal limit. Your account includes ${quota} Logic Super Intelligence messages a day.`} htmlFor="dailyLimit">
           <input id="dailyLimit" type="number" inputMode="numeric" min={1} max={500} value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="No limit" className={`${inputClass} w-32`} />
         </Row>
-        <Row label="Remind me to take a break" hint="Shows a gentle note in Logic AI after this long." htmlFor="reminder">
+        <Row label="Remind me to take a break" hint="Shows a gentle note in Logic Super Intelligence after this long." htmlFor="reminder">
           <select id="reminder" value={reminder} onChange={(e) => setReminder(e.target.value)} className={`${inputClass} w-40`}>
             <option value="">Off</option>
             <option value="20">After 20 minutes</option>
@@ -203,7 +203,7 @@ export function CodeTab({ settings }: Props) {
     >
       <Panel
         title="Code"
-        description="How Logic AI writes and explains code for you."
+        description="How Logic Super Intelligence writes and explains code for you."
         footer={
           <div className="flex flex-wrap items-center justify-end gap-3">
             <SaveStatus state={state} error={error} />
@@ -211,7 +211,7 @@ export function CodeTab({ settings }: Props) {
           </div>
         }
       >
-        <Row label="Languages you use" hint="Logic AI will prefer these in examples." htmlFor="langs">
+        <Row label="Languages you use" hint="Logic Super Intelligence will prefer these in examples." htmlFor="langs">
           <input id="langs" maxLength={120} value={c.languages} onChange={(e) => setC({ ...c, languages: e.target.value })} placeholder="e.g. TypeScript, Python" className={`${inputClass} w-full sm:w-64`} />
         </Row>
         <Row label="Explanations">

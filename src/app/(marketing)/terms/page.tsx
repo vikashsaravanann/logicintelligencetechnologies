@@ -169,11 +169,11 @@ export default function TermsOfServicePage() {
             </Link>
           </div>
           <ProductLegalSection
-            title="Product terms: Groundline, Logic Voice and Logic AI"
+            title="Product terms: Groundline, Logic Voice and Logic Super Intelligence"
             items={[
               { product: "Groundline", href: "/groundline", text: <>Groundline Studio is provided as a demonstration of human-guided visual AI. Results can be wrong or incomplete; check every field against the image before you rely on it. Groundline does not make purchases, submit forms or take actions on other websites. Use only images you have the right to share.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>Logic Voice is delivered as a configured product for your organisation under a separate project agreement. Actions that change data require your approval; you are responsible for the actions you approve.</> },
-              { product: "Logic AI", href: "/logic/new", text: <>Logic AI is included with your LIT account up to a daily message limit, which we may change. AI output may be inaccurate and is not professional, legal, medical or financial advice. If you use your own provider API key, you remain responsible for that provider&apos;s terms and charges. We may suspend access for misuse under our <Link href="/acceptable-use" className="font-semibold text-[#1565C0] hover:underline">Acceptable Use Policy</Link>.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>Logic Super Intelligence is included with your LIT account up to a daily message limit, which we may change. AI output may be inaccurate and is not professional, legal, medical or financial advice. If you use your own provider API key, you remain responsible for that provider&apos;s terms and charges. We may suspend access for misuse under our <Link href="/acceptable-use" className="font-semibold text-[#1565C0] hover:underline">Acceptable Use Policy</Link>.</> },
             ]}
           />
           <LegalContactCard />

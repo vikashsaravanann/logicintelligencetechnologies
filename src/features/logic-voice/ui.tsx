@@ -10,7 +10,7 @@ export function LvHero({
   eyebrow,
   title,
   intro,
-  primary = { href: "/logic/new", label: "Try Logic AI" },
+  primary = { href: "/logic/new", label: "Try Logic Super Intelligence" },
   secondary,
 }: {
   eyebrow: string;
@@ -129,7 +129,7 @@ export function LvCta({ title, body }: { title: string; body: string }) {
         <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-gl-ink-soft">{body}</p>
         <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <ButtonLink href="/logic/new" size="lg" className="w-full sm:w-auto">
-            <Sparkles className="h-4 w-4" aria-hidden /> Try Logic AI
+            <Sparkles className="h-4 w-4" aria-hidden /> Try Logic Super Intelligence
           </ButtonLink>
           <ButtonLink href="/book-consultation?topic=Logic%20Voice" variant="secondary" size="lg" className="w-full sm:w-auto">
             Book Consultation — ₹49

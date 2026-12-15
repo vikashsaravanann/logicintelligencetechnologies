@@ -4,7 +4,7 @@ import { db, getSignedInUser } from "@/lib/logic/server";
 
 const Body = z.object({ value: z.union([z.literal(1), z.literal(-1), z.null()]) });
 
-/** Thumbs up / down on one of the user's own Logic AI replies. */
+/** Thumbs up / down on one of the user's own Logic Super Intelligence replies. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });

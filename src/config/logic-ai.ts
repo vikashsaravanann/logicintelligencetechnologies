@@ -1,4 +1,4 @@
-/** Logic AI limits and provider catalogue. Shared by server and client code (no secrets here). */
+/** Logic Super Intelligence limits and provider catalogue. Shared by server and client code (no secrets here). */
 
 export const LOGIC_AI = {
   /** Daily messages included with a signed-in LIT account (LIT-hosted model). */

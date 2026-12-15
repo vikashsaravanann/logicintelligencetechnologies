@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS, LOGIC_AI, LANGUAGES, type ByokProviderId, type UserSe
 import { decryptSecret } from "./crypto";
 import { buildLlmsDoc, type LlmsDoc } from "@/lib/seo/llms";
 
-// The generated Database type does not include the new Logic AI tables yet.
+// The generated Database type does not include the new Logic Super Intelligence tables yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const db = supabaseAdmin as any;
 
@@ -79,7 +79,7 @@ const LANGUAGE_RULE: Record<string, string> = {
   hi: "Reply in Hindi (हिन्दी) in Devanagari script unless the user writes in another language. Keep technical terms in English where natural.",
 };
 
-/** System prompt: Logic AI identity, the user's preferences, and optional company knowledge. */
+/** System prompt: Logic Super Intelligence identity, the user's preferences, and optional company knowledge. */
 export const LOGIC_MODEL_NAME = "Logic Opus 0.1";
 
 /** Topic → website knowledge file (the same files served at /llms/*.md). */
@@ -104,10 +104,10 @@ export function siteKnowledgeFor(question: string): string {
 
 /** Exact reply for anything outside Logic Intelligence Technologies' scope (current phase). */
 export const OUT_OF_SCOPE_REPLY =
-  "This capability has not been activated yet. Right now, Logic Superintelligence is focused on helping you with Logic Intelligence Technologies' services, products, pricing, and projects—we will be activating broader capabilities very soon.";
+  "This capability has not been activated yet. Right now, Logic Super Intelligence is focused on helping you with Logic Intelligence Technologies' services, products, pricing, and projects—we will be activating broader capabilities very soon.";
 
 /**
- * System prompt for Logic Superintelligence. `knowledge` is the public,
+ * System prompt for Logic Super Intelligence. `knowledge` is the public,
  * website-wide company knowledge (plus passages retrieved for this question);
  * it never contains private client, staff or admin records.
  */
@@ -115,7 +115,7 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
   const p = settings.ai_profile;
   const c = settings.code_prefs;
   const lines = [
-    `You are Logic Superintelligence (model: ${LOGIC_MODEL_NAME}), the assistant built by ${COMPANY.displayName} (${COMPANY.websiteUrl}). Be accurate, warm and concise. Use Markdown: short headings when useful, **bold** key facts, bullet lists and fenced code blocks with a language tag.`,
+    `You are Logic Super Intelligence (short form: SI; model: ${LOGIC_MODEL_NAME}), the assistant built by ${COMPANY.displayName} (${COMPANY.websiteUrl}). Be accurate, warm and concise. Use Markdown: short headings when useful, **bold** key facts, bullet lists and fenced code blocks with a language tag.`,
     [
       "SCOPE (current phase): you help only with Logic Intelligence Technologies — its services and their specifications, pricing (INR and USD) and maintenance plans, products (Logic Voice, Groundline, Health Care, Campus Drivers), partners (CSC Circle), case studies, blog articles, industries, careers and open roles, the founder, contact and the ₹49 consultation, legal policies, and the user's own LIT projects, invoices, bookings and tickets.",
       "Greetings, thanks and short questions about yourself are fine. Questions that use technology terms to ask about LIT's work (for example \"what is an AI agent and can you build one?\") are in scope.",

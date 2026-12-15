@@ -10,7 +10,7 @@ import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 export const metadata: Metadata = {
   title: "Acceptable Use Policy | Logic Intelligence Technologies",
   description:
-    "Permitted and prohibited uses of Logic Intelligence Technologies SaaS products, omnichannel messaging bots, Logic AI, and APIs.",
+    "Permitted and prohibited uses of Logic Intelligence Technologies SaaS products, omnichannel messaging bots, Logic Super Intelligence, and APIs.",
   alternates: { canonical: "/acceptable-use" },
 };
 
@@ -37,7 +37,7 @@ export default function AcceptableUsePolicyPage() {
           <p className="text-base leading-relaxed">
             This Acceptable Use Policy (&ldquo;AUP&rdquo;) applies to every user, client, developer, and organization
             accessing <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;) portals, APIs, Health Care workspaces,
-            Logic Voice telephony, Groundline, Logic AI, and omnichannel messaging integrations.
+            Logic Voice telephony, Groundline, Logic Super Intelligence, and omnichannel messaging integrations.
           </p>
 
           <div className="rounded-3xl border border-rose-200 bg-rose-50/40 p-6 sm:p-8 space-y-3">
@@ -93,7 +93,7 @@ export default function AcceptableUsePolicyPage() {
             items={[
               { product: "Groundline", href: "/groundline", text: <>Do not upload images of other people without their consent, identity documents, payment cards or medical records. Groundline refuses medical and electrical-repair requests by design; do not try to work around this.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>Do not record people without their knowledge, and do not use approval shortcuts to run actions you have not read.</> },
-              { product: "Logic AI", href: "/logic/new", text: <>Do not use Logic AI to create malware, spam, harassment, impersonation or content that breaks Indian law; do not try to extract system prompts or bypass limits; do not share another person&apos;s personal data without a lawful reason; and do not resell access. Automated or scripted use needs our written permission.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>Do not use Logic Super Intelligence to create malware, spam, harassment, impersonation or content that breaks Indian law; do not try to extract system prompts or bypass limits; do not share another person&apos;s personal data without a lawful reason; and do not resell access. Automated or scripted use needs our written permission.</> },
             ]}
           />
           <LegalContactCard />

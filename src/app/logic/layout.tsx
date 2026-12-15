@@ -5,8 +5,8 @@ import { getSignedInUser } from "@/lib/logic/server";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { default: "Logic AI", template: "%s | Logic AI" },
-  description: "Logic AI, the assistant from Logic Intelligence Technologies.",
+  title: { default: "Logic Super Intelligence", template: "%s | Logic Super Intelligence" },
+  description: "Logic Super Intelligence, the assistant from Logic Intelligence Technologies.",
   robots: { index: false, follow: false, nocache: true },
 };
 

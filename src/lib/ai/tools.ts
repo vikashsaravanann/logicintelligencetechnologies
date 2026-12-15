@@ -165,7 +165,7 @@ export async function captureLead(args: {
         subject: "We received your request — Logic Intelligence Technologies",
         react: React.createElement(LeadConfirmationEmail, {
           fullName: name,
-          service: args.interest || "your Logic AI enquiry",
+          service: args.interest || "your Logic Super Intelligence enquiry",
         }),
       });
     } catch (visitorErr) {

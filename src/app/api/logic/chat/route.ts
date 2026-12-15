@@ -29,7 +29,7 @@ function titleFrom(text: string): string {
 
 export async function POST(request: Request) {
   const user = await getSignedInUser();
-  if (!user) return json(401, { error: "Please sign in to use Logic Superintelligence." });
+  if (!user) return json(401, { error: "Please sign in to use Logic Super Intelligence." });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(422, { error: parsed.error.issues[0]?.message ?? "Invalid request" });
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   const usesLit = provider === "lit";
   if (usesLit && usage.messages >= quota.limit) {
     return json(429, {
-      error: `You've used today's ${quota.limit} Logic AI messages. They reset at midnight IST.`,
+      error: `You've used today's ${quota.limit} Logic Super Intelligence messages. They reset at midnight IST.`,
       code: "quota",
     });
   }
@@ -153,7 +153,7 @@ export async function POST(request: Request) {
                 ? "The model provider is busy or your provider quota is used up. Please try again shortly."
                 : status === 404
                   ? "That model isn't available for your key. Pick another model."
-                  : "Logic AI couldn't finish this reply. Please try again.";
+                  : "Logic Super Intelligence couldn't finish this reply. Please try again.";
           console.warn("[logic-ai] reply failed", provider, error instanceof Error ? error.message : "unknown");
           send(controller, { type: "error", error: msg });
         }

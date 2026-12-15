@@ -8,7 +8,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 export const metadata: Metadata = {
   title: "AI Transparency & Disclaimer | Logic Intelligence Technologies",
   description:
-    "Which AI models power Logic AI, Logic Voice, Groundline and our website assistant, how we use your data with them, and the limits of AI output.",
+    "Which AI models power Logic Super Intelligence, Logic Voice, Groundline and our website assistant, how we use your data with them, and the limits of AI output.",
   alternates: { canonical: "/ai-transparency" },
 };
 
@@ -17,7 +17,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "1. Where we use AI",
     body: (
       <ul className="list-disc space-y-2 pl-5">
-        <li><strong>Logic AI</strong> (<Link href="/logic/new" className="text-[#1565C0] hover:underline">/logic/new</Link>): a chat assistant for signed-in users.</li>
+        <li><strong>Logic Super Intelligence</strong> (<Link href="/logic/new" className="text-[#1565C0] hover:underline">/logic/new</Link>): a chat assistant for signed-in users.</li>
         <li><strong>Website assistant</strong>: the chat button at the bottom right of this site.</li>
         <li><strong>Groundline</strong> (<Link href="/groundline" className="text-[#1565C0] hover:underline">/groundline</Link>): reads visible facts from an image for your typed goal.</li>
         <li><strong>Logic Voice</strong> (<Link href="/logicvoice" className="text-[#1565C0] hover:underline">/logicvoice</Link>): speech recognition and request understanding for client deployments.</li>
@@ -30,11 +30,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          By default, Logic AI and the website assistant use open-weight large language models (such as Meta Llama models) served by Groq. Groundline uses a
-          vision-capable model served by Groq. The exact model can change as better ones become available; Logic AI shows which model answered.
+          By default, Logic Super Intelligence and the website assistant use open-weight large language models (such as Meta Llama models) served by Groq. Groundline uses a
+          vision-capable model served by Groq. The exact model can change as better ones become available; Logic Super Intelligence shows which model answered.
         </p>
         <p>
-          In Logic AI you can instead add your own API key for OpenAI, Anthropic (Claude), Google Gemini, NVIDIA or Groq. When you choose one of those
+          In Logic Super Intelligence you can instead add your own API key for OpenAI, Anthropic (Claude), Google Gemini, NVIDIA or Groq. When you choose one of those
           models, your messages go directly from our server to that provider using your key, and that provider&apos;s terms and privacy policy apply.
         </p>
       </>
@@ -44,7 +44,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "3. How your data is used",
     body: (
       <ul className="list-disc space-y-2 pl-5">
-        <li>We send a provider only what is needed to answer your request: your message, recent conversation context, and your Logic AI preferences.</li>
+        <li>We send a provider only what is needed to answer your request: your message, recent conversation context, and your Logic Super Intelligence preferences.</li>
         <li>We do not use your conversations, images or voice to train AI models, and we do not sell them.</li>
         <li>Conversations are stored only if chat history is on (Settings › Privacy). You can export or delete them at any time.</li>
         <li>Groundline images are not stored after the result is returned.</li>
@@ -58,7 +58,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>AI can be wrong, out of date or incomplete, and can state wrong things confidently. Always check important information.</p>
         <p>
           AI output from our products is <strong>not</strong> legal, medical, financial, tax or other professional advice. Prices, timelines and scope from
-          Logic AI are estimates; only a written quotation or agreement from {COMPANY.legalName} is binding.
+          Logic Super Intelligence are estimates; only a written quotation or agreement from {COMPANY.legalName} is binding.
         </p>
       </>
     ),
@@ -68,7 +68,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Our products are designed so a person stays in charge: Logic Voice asks for approval before any action that changes data, Groundline only reads
-        and never acts on other websites, and Logic AI only replies in the chat. It does not send emails, make payments or change records for you.
+        and never acts on other websites, and Logic Super Intelligence only replies in the chat. It does not send emails, make payments or change records for you.
       </p>
     ),
   },
@@ -86,7 +86,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "7. Feedback and concerns",
     body: (
       <p>
-        Use the thumbs up and down buttons on Logic AI replies to tell us when an answer helped or went wrong. For anything else, including a reply you
+        Use the thumbs up and down buttons on Logic Super Intelligence replies to tell us when an answer helped or went wrong. For anything else, including a reply you
         believe is harmful, email <a href={`mailto:${COMPANY.email}`} className="text-[#1565C0] hover:underline">{COMPANY.email}</a>.
       </p>
     ),

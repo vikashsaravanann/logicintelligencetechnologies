@@ -5,8 +5,7 @@ import { PLUGINS } from "@/config/plugins";
 import { isByokConfigured } from "@/lib/logic/crypto";
 import { LOGIC_MODEL_NAME as MODEL_LABEL, dailyLimitFor, db, loadSettings, todayIST } from "@/lib/logic/server";
 import { getUserPortalData } from "./actions/portal";
-import ProfileForm from "./profile-form";
-import { AvatarUploader } from "./components/avatar-uploader";
+import { AccountTab } from "./components/account-tab";
 import { BillingTab } from "./components/billing-tab";
 import { ProjectsTab } from "./components/projects-tab";
 import { SupportTab } from "./components/support-tab";
@@ -39,7 +38,7 @@ export function SettingsView({ active, user, inModal }: { active: string; user: 
         <SettingsPills active={active} />
       </div>
       <div className="flex min-h-0 flex-1">
-        <aside className="hidden w-[232px] shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] p-3 md:block">
+        <aside className="hidden w-[272px] shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] p-3 md:block">
           <SettingsNav active={active} />
         </aside>
         <section aria-labelledby="settings-section-title" className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F7F9FC)]/60 px-4 py-5 sm:px-7 sm:py-6">
@@ -55,21 +54,26 @@ export function SettingsView({ active, user, inModal }: { active: string; user: 
 
 export async function TabContent({ tab, user }: { tab: string; user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } & Parameters<typeof dailyLimitFor>[0] }) {
   if (tab === "account") {
-    const { data: profile } = await db.from("profiles").select("full_name, company_name, phone_number, avatar_url").eq("id", user.id).maybeSingle();
+    const [{ data: profile }, settings] = await Promise.all([
+      db.from("profiles").select("full_name, company_name, phone_number, avatar_url").eq("id", user.id).maybeSingle(),
+      loadSettings(user.id),
+    ]);
     const fullName = profile?.full_name || (user.user_metadata?.full_name as string | undefined) || "";
-    const initial = (fullName.charAt(0) || user.email?.charAt(0) || "U").toUpperCase();
+    const createdAt = (user as { created_at?: string }).created_at;
+    const memberSince = createdAt ? new Date(createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : null;
     return (
-      <div className="space-y-6">
-        <Panel title="Profile picture" description="Shown in the menu and in Logic AI.">
-          <div className="flex justify-center px-5 py-6">
-            <AvatarUploader customUrl={profile?.avatar_url ?? null} providerUrl={(user.user_metadata?.avatar_url as string | undefined) ?? null} initial={initial} name={fullName} />
-          </div>
-        </Panel>
-        <ProfileForm initialFullName={fullName} email={user.email ?? ""} initialCompanyName={profile?.company_name ?? ""} initialPhoneNumber={profile?.phone_number ?? ""} />
-        <Panel title="Account ID" description="Share this with our team if they ask which account you mean.">
-          <div className="px-5 py-4 sm:px-6"><CopyField value={user.id} label="account ID" /></div>
-        </Panel>
-      </div>
+      <AccountTab
+        userId={user.id}
+        email={user.email ?? ""}
+        emailVerified={!!(user as { email_confirmed_at?: string | null }).email_confirmed_at}
+        memberSince={memberSince}
+        fullName={fullName}
+        callMe={settings.ai_profile.callMe}
+        companyName={profile?.company_name ?? ""}
+        phoneNumber={profile?.phone_number ?? ""}
+        customPhotoUrl={profile?.avatar_url ?? null}
+        providerPhotoUrl={(user.user_metadata?.avatar_url as string | undefined) ?? null}
+      />
     );
   }
 
@@ -85,7 +89,7 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lit-navy,#0B2545)] text-white"><Sparkles className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold text-[var(--lit-navy)]">{quota.tier === "client" ? "LIT client" : "LIT account"}</p>
-              <p className="text-[13px] text-[var(--lit-text-muted)]">Logic Superintelligence included · {quota.limit} messages a day</p>
+              <p className="text-[13px] text-[var(--lit-text-muted)]">Logic Super Intelligence included · {quota.limit} messages a day</p>
             </div>
             <Link href="/pricing" className="hidden shrink-0 rounded-lg border border-[var(--lit-border-light)] px-3 py-1.5 text-[13px] font-semibold text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)] sm:inline-block">View plans</Link>
           </div>

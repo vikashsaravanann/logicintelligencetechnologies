@@ -352,9 +352,9 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
   const sidebar = (
     <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)]">
       <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
-        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Superintelligence — Logic Intelligence Technologies home">
+        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Super Intelligence — Logic Intelligence Technologies home">
           <Image src="/images/logos/products/logic-voice.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
-          <span className="whitespace-nowrap text-[clamp(13px,1.05vw,15px)] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Superintelligence</span>
+          <span className="whitespace-nowrap text-[14px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Super Intelligence</span>
         </Link>
         <button type="button" onClick={() => (drawer ? setDrawer(false) : toggleSidebar())} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label={drawer ? "Close menu" : "Collapse sidebar"}>
           {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
@@ -481,7 +481,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
           }}
           rows={1}
           placeholder={limitReached ? "You've used today's messages. They reset at midnight IST." : "How can I help you today?"}
-          aria-label="Message Logic Superintelligence"
+          aria-label="Message Logic Super Intelligence"
           className="block max-h-60 min-h-[44px] w-full resize-none bg-transparent px-2.5 pt-2 pb-1 text-[15px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
         />
         <div className="flex items-center justify-between gap-2 px-1">
@@ -502,20 +502,20 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
           </div>
         </div>
       </form>
-      <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Superintelligence can make mistakes.</p>
+      <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Super Intelligence can make mistakes.</p>
     </div>
   );
 
   return (
     <div className={`flex h-dvh w-full overflow-hidden bg-white ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}>
       {/* Desktop sidebar */}
-      <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[272px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
+      <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[288px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
 
       {/* Mobile drawer */}
       {drawer ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Chats">
           <button type="button" className="absolute inset-0 bg-[#0B2545]/40" onClick={() => setDrawer(false)} aria-label="Close menu" />
-          <div className="absolute inset-y-0 left-0 w-[max(50vw,260px)] max-w-[340px] shadow-2xl">{sidebar}</div>
+          <div className="absolute inset-y-0 left-0 w-[max(50vw,288px)] max-w-[340px] shadow-2xl">{sidebar}</div>
         </div>
       ) : null}
 
@@ -605,7 +605,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
                   ) : (
                     <div key={i} className="group min-w-0">
                       {m.pending && !m.content ? (
-                        <div className="flex items-center gap-1.5 py-2" aria-label="Logic Superintelligence is writing">
+                        <div className="flex items-center gap-1.5 py-2" aria-label="Logic Super Intelligence is writing">
                           <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.2s]" />
                           <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.1s]" />
                           <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
@@ -631,7 +631,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
                               <RotateCcw className="h-4 w-4" />
                             </IconBtn>
                           ) : null}
-                          {m.model && m.model !== "Logic AI" && m.model !== MODEL_NAME ? <span className="ml-1.5 truncate font-mono text-[11px]">{m.model}</span> : null}
+                          {m.model && m.model !== "Logic AI" && m.model !== "Logic Super Intelligence" && m.model !== MODEL_NAME ? <span className="ml-1.5 truncate font-mono text-[11px]">{m.model}</span> : null}
                         </div>
                       ) : null}
                     </div>

@@ -52,7 +52,7 @@ export function PrivacyTab({ saveHistory, deletionOpen }: { saveHistory: boolean
 
   return (
     <div className="space-y-6">
-      <Panel title="Chat history" description="Logic AI conversations are private to you. Staff cannot read them." footer={<SaveStatus state={state} error={error} />}>
+      <Panel title="Chat history" description="Logic Super Intelligence conversations are private to you. Staff cannot read them." footer={<SaveStatus state={state} error={error} />}>
         <Row label="Save chat history" hint="When off, new chats are not stored. You can still chat; the conversation is lost when you leave the page.">
           <Toggle
             label="Save chat history"
@@ -63,7 +63,7 @@ export function PrivacyTab({ saveHistory, deletionOpen }: { saveHistory: boolean
             }}
           />
         </Row>
-        <Row label="Delete all chats" hint="Removes every Logic AI conversation from your account. This cannot be undone.">
+        <Row label="Delete all chats" hint="Removes every Logic Super Intelligence conversation from your account. This cannot be undone.">
           {clearState === "confirm" ? (
             <div className="flex gap-2">
               <button type="button" onClick={() => void clearChats()} className={`${buttonClass} !bg-red-600`}>Delete all</button>
@@ -85,7 +85,7 @@ export function PrivacyTab({ saveHistory, deletionOpen }: { saveHistory: boolean
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Export
           </button>
         </Row>
-        <div className="px-5 py-4 sm:px-6">
+        <div id="delete-account" className="scroll-mt-4 px-5 py-4 sm:px-6">
           <p className="text-[14px] font-medium text-[var(--lit-ink)]">Delete my account</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--lit-text-muted)]">
             We delete your account and personal data within 30 days and confirm by email. Invoices we must keep by law are kept only as long as the law requires.

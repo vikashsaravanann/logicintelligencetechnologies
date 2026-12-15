@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-type Item = { product: "Groundline" | "Logic Voice" | "Logic AI"; href: string; text: React.ReactNode };
+type Item = { product: "Groundline" | "Logic Voice" | "Logic Super Intelligence"; href: string; text: React.ReactNode };
 
-/** Product-specific terms for Groundline, Logic Voice and Logic AI inside a company legal page. */
+/** Product-specific terms for Groundline, Logic Voice and Logic Super Intelligence inside a company legal page. */
 export function ProductLegalSection({ title, intro, items }: { title: string; intro?: string; items: Item[] }) {
   return (
     <section id="products" className="scroll-mt-24 rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">

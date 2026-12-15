@@ -58,7 +58,7 @@ export default function LogicVoiceHeader() {
 
         <div className="hidden md:block">
           <ButtonLink href="/logic/new" size="sm">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden /> Try Logic AI
+            <Sparkles className="h-3.5 w-3.5" aria-hidden /> Try Logic Super Intelligence
           </ButtonLink>
         </div>
 
@@ -91,7 +91,7 @@ export default function LogicVoiceHeader() {
             </Link>
           ))}
           <ButtonLink href="/logic/new" size="md" className="mt-1 w-full" onClick={() => setOpen(false)}>
-            <Sparkles className="h-4 w-4" aria-hidden /> Try Logic AI
+            <Sparkles className="h-4 w-4" aria-hidden /> Try Logic Super Intelligence
           </ButtonLink>
         </div>
       )}
