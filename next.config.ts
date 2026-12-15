@@ -203,7 +203,31 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react', 'framer-motion', 'recharts'],
   },
   outputFileTracingIncludes: {
-    '/api/**/*': ['./public/fonts/**/*', './src/lib/pdf/fonts/**/*', './src/lib/pdf/assets/**/*'],
+    '/api/**/*': [
+      './public/fonts/**/*',
+      './src/lib/pdf/fonts/**/*',
+      './src/lib/pdf/assets/**/*',
+      './public/images/logos/circular/lit-company-pdf.png',
+    ],
+  },
+  // A few server files read from process.cwd(), so the tracer would otherwise copy
+  // the whole project (170 MB of videos included) into every function. That pushed
+  // each bundle to ~240 MB and split the app past the Hobby plan's 12-function cap.
+  // These folders are served by the CDN and never read by server code.
+  outputFileTracingExcludes: {
+    '*': [
+      './public/videos/**/*',
+      './public/assets/**/*',
+      './public/groundline/**/*',
+      './public/og-image.png',
+      './tsconfig.tsbuildinfo',
+      './package-lock.json',
+      './docs/audits/**/*',
+      './docs/verification/**/*',
+      './supabase/**/*',
+      './tests/**/*',
+      './scripts/**/*',
+    ],
   },
 };
 
