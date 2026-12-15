@@ -52,14 +52,6 @@ const SITE_TARGETS: SiteProbeTarget[] = [
     cdnProvider: "Vercel Edge Network",
     status: "Active",
   },
-  {
-    siteKey: "voice_shield",
-    name: "VoiceShield Voice Biometrics",
-    originUrl: "https://voiceshield.logicintelligencetechnologies.in",
-    expectedTls: "TLS 1.3 / Strict HTTPS",
-    cdnProvider: "Vercel Edge Network",
-    status: "Active",
-  },
 ];
 
 export default async function SiteHealthPage({

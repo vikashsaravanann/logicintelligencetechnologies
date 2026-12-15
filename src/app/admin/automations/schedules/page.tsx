@@ -141,18 +141,6 @@ const SCHEDULE_REGISTRY: ScheduleItem[] = [
     status: "Active",
   },
   {
-    id: "cron-seo-72h-vs",
-    name: "72-Hour VoiceShield Security Telemetry Audit",
-    cronExpr: "0 2 */3 * *",
-    frequency: "Every 72 hours (Slot-Locked)",
-    targetEndpoint: "/api/cron/seo-audit?site=voice_shield",
-    siteKey: "voice_shield",
-    siteName: "VoiceShield",
-    timezone: "UTC / IST Anchored",
-    lockStatus: "Idle",
-    status: "Active",
-  },
-  {
     id: "cron-weekly-digest",
     name: "Weekly Engineering Velocity Synthesis",
     cronExpr: "0 9 * * 1",

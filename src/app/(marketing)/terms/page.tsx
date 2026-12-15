@@ -5,6 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
+import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
@@ -38,7 +39,7 @@ export default function TermsOfServicePage() {
             (&ldquo;Client&rdquo;, &ldquo;User&rdquo;, or &ldquo;Organization&rdquo;) and{" "}
             <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, {COMPANY.address}), governing your access to{" "}
             <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff portals,
-            custom engineering engagements, AI SaaS products (Health Care, Logic Voice, VoiceShield), and omnichannel
+            custom engineering engagements, AI SaaS products (Health Care, Logic Voice, Groundline), and omnichannel
             messaging agents.
           </p>
 
@@ -72,8 +73,8 @@ export default function TermsOfServicePage() {
                 workflow bots across WhatsApp, Instagram, Facebook Messenger, Discord, and Telegram.
               </li>
               <li>
-                <strong>Flagship Platforms:</strong> Health Care hospital management OS, Logic Voice conversational
-                telephony, and VoiceShield real-time anti-deepfake audio firewall.
+                <strong>Flagship Platforms:</strong> Health Care hospital management OS, Logic Voice voice-first
+                assistant, and Groundline vision-to-action assistance.
               </li>
             </ul>
           </div>
@@ -91,7 +92,7 @@ export default function TermsOfServicePage() {
               <div className="rounded-2xl border border-[#DFE7EF] bg-white p-4">
                 <strong className="block text-[#121826] text-sm mb-1">LIT Pre-Existing Frameworks</strong>
                 LIT retains exclusive intellectual property in its reusable engineering accelerators, proprietary SaaS
-                engines (Health Care, Logic Voice, VoiceShield), internal deployment tooling, and visual marks.
+                engines (Health Care, Logic Voice, Groundline), internal deployment tooling, and visual marks.
               </div>
             </div>
           </div>
@@ -134,7 +135,7 @@ export default function TermsOfServicePage() {
             </h2>
             <p className="text-xs sm:text-sm leading-relaxed text-rose-900">
               Automated scraping, credential stuffing, unauthorized API stress testing, reverse engineering of proprietary
-              VoiceShield biometric models, or bypassing rate limits on any LIT portal is strictly prohibited under
+              LIT models or products, or bypassing rate limits on any LIT portal is strictly prohibited under
               Sections 43 and 66 of the Information Technology Act, 2000 and our{" "}
               <Link href="/acceptable-use" className="underline font-semibold">Acceptable Use Policy</Link>.
             </p>
@@ -167,6 +168,14 @@ export default function TermsOfServicePage() {
               Contact Legal &amp; Compliance
             </Link>
           </div>
+          <ProductLegalSection
+            title="Product terms: Groundline, Logic Voice and Logic AI"
+            items={[
+              { product: "Groundline", href: "/groundline", text: <>Groundline Studio is provided as a demonstration of human-guided visual AI. Results can be wrong or incomplete; check every field against the image before you rely on it. Groundline does not make purchases, submit forms or take actions on other websites. Use only images you have the right to share.</> },
+              { product: "Logic Voice", href: "/logicvoice", text: <>Logic Voice is delivered as a configured product for your organisation under a separate project agreement. Actions that change data require your approval; you are responsible for the actions you approve.</> },
+              { product: "Logic AI", href: "/logic/new", text: <>Logic AI is included with your LIT account up to a daily message limit, which we may change. AI output may be inaccurate and is not professional, legal, medical or financial advice. If you use your own provider API key, you remain responsible for that provider&apos;s terms and charges. We may suspend access for misuse under our <Link href="/acceptable-use" className="font-semibold text-[#1565C0] hover:underline">Acceptable Use Policy</Link>.</> },
+            ]}
+          />
           <LegalContactCard />
         </div>
       </section>

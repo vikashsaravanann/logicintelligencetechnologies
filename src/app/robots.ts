@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 
 /** Private areas: portals, client links, auth and APIs. Never crawled by anyone. */
 const PRIVATE_DISALLOW = [
-  '/admin', '/staff', '/client', '/profile', '/dashboard', '/api/',
+  '/admin', '/staff', '/client', '/profile', '/settings', '/logic/', '/logic$', '/dashboard', '/api/',
   '/engagement', '/quotation', '/payment', '/pay/', '/proposal', '/agreement',
   '/handover', '/onboard', '/onboarding', '/enterprise-checklist', '/login',
   '/reset-password', '/auth', '/booking/', '/support/',

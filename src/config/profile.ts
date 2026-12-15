@@ -9,7 +9,7 @@ export interface ProfileSection {
 }
 
 export const PROFILE_CONFIG = {
-  canonicalPath: "/profile",
+  canonicalPath: "/settings",
   sections: [
     {
       id: "personal",

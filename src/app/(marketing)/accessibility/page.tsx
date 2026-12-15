@@ -5,6 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
+import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 
 export const metadata: Metadata = {
   title: "Accessibility Statement | Logic Intelligence Technologies",
@@ -89,6 +90,14 @@ export default function AccessibilityPage() {
               Report Accessibility Issue
             </Link>
           </div>
+          <ProductLegalSection
+            title="Accessibility in our products"
+            items={[
+              { product: "Groundline", href: "/groundline", text: <>Image upload is available as an alternative to the camera. Results are shown as labelled text fields that work with screen readers.</> },
+              { product: "Logic Voice", href: "/logicvoice", text: <>Every voice action has a keyboard equivalent, and a text input is always available for people who prefer not to speak.</> },
+              { product: "Logic AI", href: "/logic/new", text: <>Fully keyboard operable (Enter to send, Shift+Enter for a new line), replies are announced to screen readers as they finish, and Settings › Appearance lets you set text size, density and reduced motion.</> },
+            ]}
+          />
           <LegalContactCard />
         </div>
       </section>

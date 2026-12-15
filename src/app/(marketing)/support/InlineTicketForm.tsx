@@ -59,7 +59,7 @@ export default function InlineTicketForm() {
           We have emailed a copy to <span className="font-mono">{email}</span> and will reply there. Signed-in clients can
           follow the status in their profile.
         </p>
-        <Link href="/profile" className="inline-flex text-xs font-semibold text-[#1565C0] hover:underline">
+        <Link href="/settings/support" className="inline-flex text-xs font-semibold text-[#1565C0] hover:underline">
           View my tickets
         </Link>
       </div>

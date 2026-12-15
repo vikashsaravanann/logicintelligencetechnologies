@@ -132,7 +132,7 @@ export default function ConsultationConfirmed({ order, booking }: { order: Payme
         </section>
 
         <div className="lit-confirm-up mt-8 flex flex-col sm:flex-row gap-3 justify-center" style={{ animationDelay: "1.5s" }}>
-          <Link href="/profile" className="lit-btn lit-btn-primary justify-center">View in my profile</Link>
+          <Link href="/settings/billing" className="lit-btn lit-btn-primary justify-center">View in Settings › Billing</Link>
           <a
             href={whatsappChatUrl(`Hi LIT, I booked a consultation. My order number is ${order.order_reference}.`)}
             target="_blank"

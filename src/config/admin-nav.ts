@@ -4,7 +4,6 @@
  *
  * Every href must resolve to a real page (enforced by tests/admin/admin-nav).
  * New destinations are added in the batch that ships their page.
- * Note: VoiceShield admin panel removed — VoiceShield has been retired.
  */
 import { hasCapability, type Capability, type StaffRole } from "@/config/roles";
 

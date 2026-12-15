@@ -5,6 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
+import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 
 export const metadata: Metadata = {
   title: "Cookie Policy | Logic Intelligence Technologies",
@@ -110,6 +111,15 @@ export default function CookiePolicyPage() {
               Contact Privacy Desk
             </Link>
           </div>
+          <ProductLegalSection
+            title="Storage used by our products"
+            intro="These items are stored in your browser only to make the products work. They are not used for advertising."
+            items={[
+              { product: "Groundline", href: "/groundline", text: <>No cookies. The selected image and results are kept in the page&apos;s memory and are cleared when you leave or reload the page.</> },
+              { product: "Logic Voice", href: "/logicvoice", text: <>No product cookies on these information pages beyond the site-wide items listed above.</> },
+              { product: "Logic AI", href: "/logic/new", text: <>Your sign-in session cookie (from Supabase Auth) and local storage for an unsent message draft and the sidebar open or closed state. Your settings are saved in your account, not in cookies.</> },
+            ]}
+          />
           <LegalContactCard />
         </div>
       </section>

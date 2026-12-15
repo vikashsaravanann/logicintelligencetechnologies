@@ -96,7 +96,7 @@ export const LIT_SERVICE_CATEGORIES = [
   "Custom Full-Stack Development",
   "Cloud & Kubernetes Infrastructure",
   "Healthcare Telemetry & ABDM Integration",
-  "VoiceShield Biometric Defense",
+  "Groundline Vision-to-Action AI",
   "Logic Voice Telephony Agents",
   "Data Platform & Real-Time Analytics",
   "Enterprise Security & Compliance",

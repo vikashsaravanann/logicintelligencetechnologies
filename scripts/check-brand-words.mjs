@@ -5,13 +5,14 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const ROOTS = ["src/app/(marketing)", "src/components", "src/config", "src/data", "src/lib/seo"];
+const ROOTS = ["src/app/(marketing)", "src/app/groundline", "src/app/logicvoice", "src/app/logic", "src/features/groundline", "src/features/logic-voice", "src/components", "src/config", "src/data", "src/lib/seo", "src/lib/ai"];
 const RULES = [
   { re: /\bPvt\.?\s*Ltd\b|Private Limited/i, why: "company is never 'Pvt Ltd' / 'Private Limited'" },
-  { re: /\bVoice Shield\b/, why: "product is 'VoiceShield' (one word)" },
+  { re: /voice ?shield|voice-shield/i, why: "VoiceShield is not on the company website" },
+  { re: /hackathon|cerebral valley|indie developer|meta global ai/i, why: "Groundline is a LIT product, not a hackathon entry" },
   { re: /LIT Smart Hospital|Smart Hospital Systems/i, why: "product is 'Health Care'" },
   { re: /github\.com\//i, why: "no GitHub links on the public site" },
-  { re: /\bfree (trial|demo)s?\b/i, why: "no free trials or demos", skipIf: /\b(no|not|never|without)\b/i, skipFiles: /jobsRolesData/ },
+  { re: /\bfree (trial|demo)s?\b/i, why: "no free trials or demos", skipIf: /\b(no|not|never|without)\b/i, skipFiles: /jobsRolesData|golden-set/ },
   { re: /Leadership Jobs/, why: "page is called 'Careers'" },
 ];
 const ALLOW_LINE = /Solutions Architect|check-brand-words/;

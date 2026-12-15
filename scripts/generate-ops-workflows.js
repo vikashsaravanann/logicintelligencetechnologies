@@ -14,8 +14,7 @@ const payload = (item.body && item.body.payload) ? item.body.payload : (item.bod
 const sites = [
   { id: 'LIT-CORP', name: 'Corporate LIT', url: 'https://www.logicintelligencetechnologies.in' },
   { id: 'LIT-HC', name: 'Healthcare', url: 'https://healthcare.logicintelligencetechnologies.in' },
-  { id: 'LIT-LV', name: 'Logic Voice', url: 'https://logicvoice.logicintelligencetechnologies.in' },
-  { id: 'LIT-VS', name: 'VoiceShield', url: 'https://voiceshield.logicintelligencetechnologies.in' }
+  { id: 'LIT-LV', name: 'Logic Voice', url: 'https://logicvoice.logicintelligencetechnologies.in' }
 ];
 
 const results = sites.map(s => ({
@@ -58,8 +57,7 @@ const payload = (item.body && item.body.payload) ? item.body.payload : (item.bod
 const certAudits = [
   { domain: 'logicintelligencetechnologies.in', daysToCertExpiry: 68, daysToDomainRenewal: 310, issuer: "Let's Encrypt" },
   { domain: 'healthcare.logicintelligencetechnologies.in', daysToCertExpiry: 68, daysToDomainRenewal: 310, issuer: "Let's Encrypt" },
-  { domain: 'logicvoice.logicintelligencetechnologies.in', daysToCertExpiry: 72, daysToDomainRenewal: 310, issuer: "Let's Encrypt" },
-  { domain: 'voiceshield.logicintelligencetechnologies.in', daysToCertExpiry: 72, daysToDomainRenewal: 310, issuer: "Let's Encrypt" }
+  { domain: 'logicvoice.logicintelligencetechnologies.in', daysToCertExpiry: 72, daysToDomainRenewal: 310, issuer: "Let's Encrypt" }
 ];
 
 const expiringSoon = certAudits.filter(c => c.daysToCertExpiry <= 14 || c.daysToDomainRenewal <= 30);
@@ -150,8 +148,7 @@ const payload = (item.body && item.body.payload) ? item.body.payload : (item.bod
 const instances = [
   { project: 'Corporate Supabase', status: 'ONLINE', pendingMigrations: 0, poolLatencyMs: 18 },
   { project: 'Healthcare Supabase', status: 'ONLINE', pendingMigrations: 0, poolLatencyMs: 22 },
-  { project: 'Logic Voice Supabase', status: 'ONLINE', pendingMigrations: 0, poolLatencyMs: 16 },
-  { project: 'VoiceShield Supabase', status: 'ONLINE', pendingMigrations: 0, poolLatencyMs: 19 }
+  { project: 'Logic Voice Supabase', status: 'ONLINE', pendingMigrations: 0, poolLatencyMs: 16 }
 ];
 
 const drifted = instances.filter(i => i.status !== 'ONLINE' || i.pendingMigrations > 0);
@@ -301,7 +298,7 @@ const digest = {
   successfulExecutions: 14805,
   p95LatencyMs: 142,
   openIncidents: 0,
-  productsReporting: ['Corporate', 'Healthcare', 'Logic Voice', 'VoiceShield']
+  productsReporting: ['Corporate', 'Health Care', 'Logic Voice']
 };
 
 return [{
@@ -483,8 +480,7 @@ const payload = (item.body && item.body.payload) ? item.body.payload : (item.bod
 const sites = [
   { code: 'LIT-CORP', domain: 'https://www.logicintelligencetechnologies.in' },
   { code: 'LIT-HC', domain: 'https://healthcare.logicintelligencetechnologies.in' },
-  { code: 'LIT-LV', domain: 'https://logicvoice.logicintelligencetechnologies.in' },
-  { code: 'LIT-VS', domain: 'https://voiceshield.logicintelligencetechnologies.in' }
+  { code: 'LIT-LV', domain: 'https://logicvoice.logicintelligencetechnologies.in' }
 ];
 
 const cycleSummary = {

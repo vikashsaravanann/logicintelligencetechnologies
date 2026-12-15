@@ -1,7 +1,7 @@
 import "server-only";
 import { google } from "googleapis";
 
-export type SiteCode = "LIT-CORP" | "LIT-HC" | "LIT-LV" | "LIT-VS";
+export type SiteCode = "LIT-CORP" | "LIT-HC" | "LIT-LV";
 
 export interface GscSiteProperty {
   siteCode: SiteCode;
@@ -41,16 +41,6 @@ export const CANONICAL_GSC_SITES: Record<SiteCode, GscSiteProperty> = {
     siteUrl: "https://logicvoice.logicintelligencetechnologies.in/",
     sitemapUrl: "https://logicvoice.logicintelligencetechnologies.in/sitemap.xml",
     repo: "logic-voice",
-    propertyType: "URL_PREFIX",
-    status: "UNCONFIGURED",
-    lastVerifiedAt: null,
-  },
-  "LIT-VS": {
-    siteCode: "LIT-VS",
-    name: "VoiceShield",
-    siteUrl: "https://voiceshield.logicintelligencetechnologies.in/",
-    sitemapUrl: "https://voiceshield.logicintelligencetechnologies.in/sitemap.xml",
-    repo: "voice-shield",
     propertyType: "URL_PREFIX",
     status: "UNCONFIGURED",
     lastVerifiedAt: null,
@@ -218,6 +208,8 @@ const DISALLOWED_PREFIXES = [
   "/proposal",
   "/dashboard",
   "/profile",
+  "/settings",
+  "/logic/",
 ];
 
 export function isPathRobotsAllowed(urlStr: string): boolean {

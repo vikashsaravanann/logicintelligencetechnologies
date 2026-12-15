@@ -19,18 +19,18 @@ const FLAGSHIP_HIGHLIGHTS = [
     title: "Logic Voice — Autonomous Call Workflows",
     summary:
       "Low-latency conversational voice agents that qualify leads, book consultations, and update CRM pipelines around the clock.",
-    href: "/products/logic-voice",
+    href: "/logicvoice",
     logo: "/images/logos/circular/lit-logic-voice-256.png",
     metric: "Sub-Second Turnaround · Multilingual",
   },
   {
-    category: "AI Security",
-    title: "VoiceShield — Deepfake & Fraud Guard",
+    category: "Vision AI",
+    title: "Groundline — Vision to Action",
     summary:
-      "Real-time synthetic voice detection and verification guardrails protecting support desks, financial approvals, and executive lines.",
-    href: "/products/voice-shield",
-    logo: "/images/logos/circular/lit-voice-shield-256.png",
-    metric: "Live Audio Telemetry · Audit Trail",
+      "Point a camera at a label or document, say what you need, and Groundline drafts the next step for you to review and approve.",
+    href: "/groundline",
+    logo: "/images/logos/products/groundline.webp",
+    metric: "Human-Approved · Reviewable Output",
   },
 ];
 

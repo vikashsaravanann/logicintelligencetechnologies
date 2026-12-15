@@ -17,5 +17,5 @@ test("an unconfirmed signed-in account is not bounced between /login and /admin"
 test("a signed-in account without the super admin role gets a plain 404 (route never revealed)", () => {
   assert.ok(!middleware.includes("admin-required"), "middleware must not hint that /admin exists");
   assert.ok(fs.readFileSync("src/lib/auth/require-admin.ts", "utf8").includes("notFound()"));
-  assert.ok(!fs.readFileSync("src/app/(portal)/profile/page.tsx", "utf8").includes("admin-required"));
+  assert.ok(!fs.readFileSync("src/app/(portal)/settings/[[...tab]]/page.tsx", "utf8").includes("admin-required"));
 });

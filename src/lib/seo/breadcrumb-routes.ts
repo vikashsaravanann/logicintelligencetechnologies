@@ -1,11 +1,12 @@
 import { COMPANY } from "@/config/company";
 import { servicesData } from "@/data/servicesData";
 import { industriesData } from "@/data/industriesData";
-import { productsData } from "@/data/productsData";
+import { productsData, PRODUCT_HOME_ROUTES } from "@/data/productsData";
 import { packagesData } from "@/data/packagesData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { blogPosts } from "@/data/blogData";
 import { OPEN_ROLES } from "@/data/jobsRolesData";
+import { features as groundlineFeatures } from "@/features/groundline/content/features";
 
 export interface BreadcrumbSegment {
   name: string;
@@ -72,11 +73,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   "/products": [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
-  ],
-  "/products/logic-voice": [
-    { name: "Home", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: "Logic Voice", path: "/products/logic-voice" },
   ],
   "/products/facts": [
     { name: "Home", path: "/" },
@@ -249,6 +245,8 @@ const SIMPLE_PAGES: Array<[string, string]> = [
   ["/acceptable-use", "Acceptable Use Policy"],
   ["/delivery-policy", "Service Delivery Policy"],
   ["/verify", "Verify Agreement"],
+  ["/ai-transparency", "AI Transparency"],
+  ["/data-retention", "Data Retention"],
 ];
 for (const [path, name] of SIMPLE_PAGES) {
   STATIC_REGISTRY[path] ??= [{ name: "Home", path: "/" }, { name, path }];
@@ -258,6 +256,49 @@ STATIC_REGISTRY["/partners/csc-circle"] = [
   { name: "Partners", path: "/partners" },
   { name: "CSC Circle", path: "/partners/csc-circle" },
 ];
+// Product sections inside the company site.
+const PRODUCT_SECTIONS: Array<{ root: string; name: string; pages: Array<[string, string]> }> = [
+  {
+    root: "/groundline",
+    name: "Groundline",
+    pages: [
+      ["/groundline/features", "Features"],
+      ["/groundline/how-it-works", "How It Works"],
+      ["/groundline/workflow", "Workflow"],
+      ["/groundline/about", "About Groundline"],
+      ["/groundline/studio", "Studio"],
+    ],
+  },
+  {
+    root: "/logicvoice",
+    name: "Logic Voice",
+    pages: [
+      ["/logicvoice/features", "Features"],
+      ["/logicvoice/how-it-works", "How It Works"],
+      ["/logicvoice/benefits", "Benefits"],
+      ["/logicvoice/use-cases", "Use Cases"],
+      ["/logicvoice/integrations", "Integrations"],
+      ["/logicvoice/security", "Security"],
+      ["/logicvoice/docs", "Docs"],
+    ],
+  },
+];
+for (const sec of PRODUCT_SECTIONS) {
+  const base = [
+    { name: "Home", path: "/" },
+    { name: "Products", path: "/products" },
+    { name: sec.name, path: sec.root },
+  ];
+  STATIC_REGISTRY[sec.root] = base;
+  for (const [path, name] of sec.pages) STATIC_REGISTRY[path] = [...base, { name, path }];
+}
+for (const f of groundlineFeatures) {
+  STATIC_REGISTRY[`/groundline/features/${f.slug}`] = [
+    ...STATIC_REGISTRY["/groundline/features"],
+    { name: f.title, path: `/groundline/features/${f.slug}` },
+  ];
+}
+
 for (const role of OPEN_ROLES) {
   STATIC_REGISTRY[`/jobs/apply/${role.id}`] = [
     { name: "Home", path: "/" },
@@ -267,6 +308,7 @@ for (const role of OPEN_ROLES) {
 }
 
 for (const prod of productsData) {
+  if (PRODUCT_HOME_ROUTES[prod.slug]) continue;
   STATIC_REGISTRY[`/products/${prod.slug}`] = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" },
@@ -358,7 +400,7 @@ export function getBreadcrumbsForPath(rawPathname: string): BreadcrumbSegment[] 
  */
 /** Private areas never get breadcrumb data: they are not for search engines. */
 const PRIVATE_PREFIXES = [
-  "/admin", "/staff", "/client", "/profile", "/engagement", "/quotation", "/payment", "/pay",
+  "/admin", "/staff", "/client", "/profile", "/settings", "/logic", "/engagement", "/quotation", "/payment", "/pay",
   "/proposal", "/agreement", "/handover", "/onboard", "/enterprise-checklist", "/login",
   "/reset-password", "/auth", "/booking",
 ];

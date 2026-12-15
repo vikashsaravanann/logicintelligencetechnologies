@@ -118,6 +118,30 @@ export default async function ClientDetailPage({ params }: Props) {
   const documents = (documentsRes.data ?? []) as DocumentRow[];
   const paidTotal = orders.filter((o) => o.status === "paid").reduce((s, o) => s + Number(o.total_paise), 0);
 
+  // Logic AI activity for this client's sign-in account (counts only — chat text stays private).
+  let logicAi: { messages: number; byok: number; chats: number; thumbsDown: number; lastDay: string | null } | null = null;
+  if (client.contact_email) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabaseAdmin as any;
+    const { data: prof } = await db.from("profiles").select("id").ilike("email", client.contact_email.replace(/[\\%_]/g, (c: string) => `\\${c}`)).maybeSingle();
+    if (prof?.id) {
+      const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+      const [{ data: usage }, { count: chats }, { count: down }] = await Promise.all([
+        db.from("logic_usage_daily").select("day, messages, byok_messages").eq("user_id", prof.id).gte("day", since).order("day", { ascending: false }),
+        db.from("logic_conversations").select("id", { count: "exact", head: true }).eq("user_id", prof.id),
+        db.from("logic_messages").select("id", { count: "exact", head: true }).eq("user_id", prof.id).eq("feedback", -1),
+      ]);
+      const rows = (usage ?? []) as { day: string; messages: number; byok_messages: number }[];
+      logicAi = {
+        messages: rows.reduce((n, r) => n + r.messages, 0),
+        byok: rows.reduce((n, r) => n + r.byok_messages, 0),
+        chats: chats ?? 0,
+        thumbsDown: down ?? 0,
+        lastDay: rows[0]?.day ?? null,
+      };
+    }
+  }
+
   const projectCols: AdminColumn<EngagementRow>[] = [
     {
       label: "Project",
@@ -278,6 +302,17 @@ export default async function ClientDetailPage({ params }: Props) {
       <AdminCard title="Payments">
         <AdminTable rows={orders} columns={orderCols} rowKey={(o) => o.id} empty={<AdminEmpty title="No payments yet" />} />
       </AdminCard>
+
+      {logicAi ? (
+        <AdminCard title="Logic AI (last 30 days)">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <AdminStat label="Messages" value={logicAi.messages} />
+            <AdminStat label="With own API key" value={logicAi.byok} />
+            <AdminStat label="Saved chats" value={logicAi.chats} />
+            <AdminStat label="Thumbs down" value={logicAi.thumbsDown} tone={logicAi.thumbsDown ? "warn" : "default"} hint={logicAi.lastDay ? `Last used ${formatIST(logicAi.lastDay, "date")}` : "Not used yet"} />
+          </div>
+        </AdminCard>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <AdminCard title="Contracts">

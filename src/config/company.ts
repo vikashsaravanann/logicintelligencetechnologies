@@ -80,7 +80,7 @@ export const COMPANY = {
       tagline: 'Voice-First Personal AI Assistant',
       category: 'AI Voice Assistant',
       legalLine: 'Logic Voice — an AI product by Logic Intelligence Technologies',
-      path: '/products/logic-voice',
+      path: '/logicvoice',
       description:
         'A voice-first personal AI assistant designed to let users interact naturally through speech, understanding, reasoning, planning, and executing approved tools.',
     },

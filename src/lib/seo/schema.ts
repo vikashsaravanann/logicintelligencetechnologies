@@ -20,7 +20,7 @@ export function productId(slug: string) {
 }
 
 const COMPANY_SUMMARY =
-  "Logic Intelligence Technologies (LIT) is an MSME-registered AI and software engineering company in Coimbatore, Tamil Nadu, India, founded by Vikash Saravanan. It offers 20 services with published starting prices, from websites and custom software to AI agents, and builds its own products: Logic Voice, VoiceShield, Health Care, Groundline and Campus Drivers.";
+  "Logic Intelligence Technologies (LIT) is an MSME-registered AI and software engineering company in Coimbatore, Tamil Nadu, India, founded by Vikash Saravanan. It offers 20 services with published starting prices, from websites and custom software to AI agents, and builds its own products: Logic Voice, Health Care, Groundline and Campus Drivers.";
 
 export function breadcrumb(items: Array<{ name: string; path: string }>) {
   return {
@@ -331,24 +331,34 @@ export const AI_FAQ: Array<{ q: string; a: string }> = [
 
 export function logicVoiceProductNode() {
   return {
-    "@type": "Product",
-    "@id": `${SITE}/products/logic-voice/#product`,
+    "@type": "SoftwareApplication",
+    "@id": `${SITE}/logicvoice#product`,
     name: "Logic Voice",
-    brand: {
-      "@type": "Brand",
-      name: "Logic Intelligence Technologies",
-    },
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    brand: { "@type": "Brand", name: "Logic Intelligence Technologies" },
     description:
-      "Logic Voice is a voice-first personal AI assistant product developed by Logic Intelligence Technologies, designed for speech interaction, reasoning, planning, tool authorization, and intelligent automation toward a personal AI operating system.",
-    url: `${SITE}/products/logic-voice`,
+      "Logic Voice is a voice-first AI assistant by Logic Intelligence Technologies. It turns natural speech into structured actions and requires human approval before any action that changes data.",
+    url: `${SITE}/logicvoice`,
+    publisher: { "@id": ORG_ID },
     manufacturer: { "@id": ORG_ID },
   };
 }
 
-/** VoiceShield has been retired. This function is preserved only as a
- *  historical record and must NOT be used in active pages or structured data. */
-export function voiceShieldProductNode_RETIRED() {
-  return null;
+export function groundlineProductNode() {
+  return {
+    "@type": "SoftwareApplication",
+    "@id": `${SITE}/groundline#product`,
+    name: "Groundline",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    brand: { "@type": "Brand", name: "Logic Intelligence Technologies" },
+    description:
+      "Groundline is a human-guided vision-to-action AI by Logic Intelligence Technologies. It reads visible facts from a product photo for a typed goal and keeps the person in control of every step.",
+    url: `${SITE}/groundline`,
+    publisher: { "@id": ORG_ID },
+    manufacturer: { "@id": ORG_ID },
+  };
 }
 
 export function healthcarePlatformNode() {

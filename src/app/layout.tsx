@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     template: '%s',
   },
   description:
-    'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, VoiceShield and Health Care.',
+    'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, Groundline and Health Care.',
   keywords: [
     'Logic Intelligence Technologies',
     'AI technology company',
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
     siteName: COMPANY.legalName,
     title: 'Logic Intelligence Technologies | AI & Software Engineering, Coimbatore',
     description:
-      'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, VoiceShield and Health Care.',
+      'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, Groundline and Health Care.',
     images: [
       {
         url: 'https://www.logicintelligencetechnologies.in/assets/og-banner.jpg',
@@ -111,7 +111,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Logic Intelligence Technologies | AI & Software Engineering, Coimbatore',
     description:
-      'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, VoiceShield and Health Care.',
+      'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, Groundline and Health Care.',
     images: ['https://www.logicintelligencetechnologies.in/assets/og-banner.jpg'],
   },
   icons: {

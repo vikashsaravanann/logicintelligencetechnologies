@@ -151,11 +151,11 @@ test("QA-08: VoiceShield robots.txt disallows /dashboard, /app and /auth", () =>
 // -----------------------------------------------------------------------------
 // SUITE 3: QA-09..12 — Search Console Property Authorization & Truthful Status
 // -----------------------------------------------------------------------------
-test("QA-09..12: Four GSC site properties defined with unconfigured safe state", () => {
+test("QA-09..12: Three GSC site properties defined with unconfigured safe state", () => {
   const sites = Object.values(CANONICAL_GSC_SITES);
-  assert.equal(sites.length, 4, "exact 4 sites in registry");
+  assert.equal(sites.length, 3, "exact 3 sites in registry");
   const codes = sites.map((s) => s.siteCode);
-  assert.deepEqual(codes.sort(), ["LIT-CORP", "LIT-HC", "LIT-LV", "LIT-VS"].sort());
+  assert.deepEqual(codes.sort(), ["LIT-CORP", "LIT-HC", "LIT-LV"].sort());
 
   // By default without live credentials, status must NOT turn green Active
   const creds = resolveGscCredentials();
@@ -208,9 +208,9 @@ test("QA-21..24: 72h scheduler calculates deterministic UTC slot and IST timesta
 // -----------------------------------------------------------------------------
 // SUITE 7: QA-25..28 — CDN Edge Cache Freshness & No Private Cache
 // -----------------------------------------------------------------------------
-test("QA-25..28: CDN site configs define four canonical origins on Vercel", () => {
+test("QA-25..28: CDN site configs define three canonical origins on Vercel", () => {
   const cdnSites = Object.values(CANONICAL_CDN_SITES);
-  assert.equal(cdnSites.length, 4, "exact 4 CDN sites configured");
+  assert.equal(cdnSites.length, 3, "exact 3 CDN sites configured");
   for (const site of cdnSites) {
     assert.equal(site.expectedProvider, "Vercel", "provider is Vercel");
     assert.ok(site.originUrl.startsWith("https://"), "originUrl is HTTPS");
@@ -219,7 +219,6 @@ test("QA-25..28: CDN site configs define four canonical origins on Vercel", () =
   assert.equal(resolveCdnSiteId("LIT-CORP"), "corporate");
   assert.equal(resolveCdnSiteId("healthcare"), "healthcare");
   assert.equal(resolveCdnSiteId("logic_voice"), "logic_voice");
-  assert.equal(resolveCdnSiteId("voice_shield"), "voice_shield");
 });
 
 // -----------------------------------------------------------------------------
@@ -387,7 +386,7 @@ test("QA-47: Duplicate event retry idempotency key schema validated", () => {
   assert.ok(content.includes("event_id") || content.includes("idempotency"), "schema defines deduplication key");
 });
 
-test("QA-48: Single site failure isolation keeps other 3 properties intact", () => {
+test("QA-48: Single site failure isolation keeps the other properties intact", () => {
   const sites = Object.values(CANONICAL_GSC_SITES);
   // Simulating failure on site 1
   const results = sites.map((s, idx) => ({
@@ -397,7 +396,7 @@ test("QA-48: Single site failure isolation keeps other 3 properties intact", () 
   }));
 
   const passed = results.filter((r) => r.ok);
-  assert.equal(passed.length, 3, "3 out of 4 sites succeed independently");
+  assert.equal(passed.length, sites.length - 1, "every other site succeeds independently");
   assert.equal(results[0].ok, false);
 });
 

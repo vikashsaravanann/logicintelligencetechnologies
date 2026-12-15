@@ -1,0 +1,54 @@
+"use client";
+
+import { memo } from "react";
+import dynamic from "next/dynamic";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+
+const CodeBlock = dynamic(() => import("@/components/ai/code-block"), { ssr: false });
+
+const components: Components = {
+  pre: ({ children }) => <>{children}</>,
+  code({ className, children }) {
+    const match = /language-(\w+)/.exec(className ?? "");
+    const text = String(children ?? "").replace(/\n$/, "");
+    if (match || text.includes("\n")) return <CodeBlock language={match?.[1] ?? "text"} code={text} />;
+    return <code className="rounded-md bg-[var(--lit-cloud,#F1F5F9)] px-1.5 py-0.5 font-mono text-[0.88em] text-[var(--lit-navy,#0B2545)]">{children}</code>;
+  },
+  a: ({ href, children }) => {
+    const external = !!href && /^https?:\/\//.test(href) && !href.includes("logicintelligencetechnologies.in");
+    return (
+      <a href={href} className="font-medium text-[var(--lit-blue,#1565C0)] underline underline-offset-2 hover:no-underline" {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}>
+        {children}
+      </a>
+    );
+  },
+  p: ({ children }) => <p className="my-2.5 leading-[1.7]">{children}</p>,
+  h1: ({ children }) => <h3 className="mt-5 mb-2 text-[1.15em] font-bold text-[var(--lit-navy,#0B2545)]">{children}</h3>,
+  h2: ({ children }) => <h3 className="mt-5 mb-2 text-[1.1em] font-bold text-[var(--lit-navy,#0B2545)]">{children}</h3>,
+  h3: ({ children }) => <h4 className="mt-4 mb-1.5 text-[1.02em] font-bold text-[var(--lit-navy,#0B2545)]">{children}</h4>,
+  ul: ({ children }) => <ul className="my-2.5 list-disc space-y-1 pl-5 marker:text-[var(--lit-teal,#1FA9A2)]">{children}</ul>,
+  ol: ({ children }) => <ol className="my-2.5 list-decimal space-y-1 pl-5 marker:font-semibold marker:text-[var(--lit-text-muted,#52677C)]">{children}</ol>,
+  li: ({ children }) => <li className="pl-1 leading-[1.65]">{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold text-[var(--lit-navy,#0B2545)]">{children}</strong>,
+  blockquote: ({ children }) => <blockquote className="my-3 border-l-[3px] border-[var(--lit-teal,#1FA9A2)] pl-3.5 text-[var(--lit-text-muted,#52677C)]">{children}</blockquote>,
+  hr: () => <hr className="my-5 border-[var(--lit-border-light,#DFE7EF)]" />,
+  table: ({ children }) => (
+    <div className="my-3 max-w-full overflow-x-auto rounded-xl border border-[var(--lit-border-light,#DFE7EF)]">
+      <table className="w-full border-collapse text-left text-[0.92em]">{children}</table>
+    </div>
+  ),
+  th: ({ children }) => <th className="border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-3 py-2 font-semibold text-[var(--lit-navy,#0B2545)]">{children}</th>,
+  td: ({ children }) => <td className="border-b border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 align-top last:border-0">{children}</td>,
+};
+
+/** Light-theme markdown for Logic AI replies (raw HTML is never rendered). */
+export const LogicMarkdown = memo(function LogicMarkdown({ content }: { content: string }) {
+  return (
+    <div className="min-w-0 break-words text-[var(--lit-ink,#121826)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} skipHtml>
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
+});

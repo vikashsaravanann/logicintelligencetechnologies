@@ -3,7 +3,7 @@ import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 import { Metadata } from "next";
 import BackToHome from "@/components/ui/back-to-home";
 import Link from "next/link";
-import { productsData } from "@/data/productsData";
+import { productsData, productHref } from "@/data/productsData";
 import {
   ArrowRight,
   Box,
@@ -19,7 +19,7 @@ import CTASection from "@/components/ui/cta-section";
 export const metadata: Metadata = {
   title: "Products & Platforms | Logic Intelligence Technologies",
   description:
-    "Explore proprietary AI products and enterprise platforms developed by Logic Intelligence Technologies, including Logic Voice, Health Care, and VoiceShield.",
+    "Explore proprietary AI products and enterprise platforms developed by Logic Intelligence Technologies, including Logic Voice, Groundline, Health Care and Campus Drivers.",
   alternates: {
     canonical: "/products",
   },
@@ -76,9 +76,9 @@ export default function ProductsPage() {
       <section className="py-8 px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           {[
-            { label: "Flagship Platforms", value: "3 Systems", note: "Voice, Health, Defense" },
+            { label: "Own Products", value: "4 Products", note: "Voice, Vision, Health, Mobility" },
             { label: "Execution Standard", value: "100% Deterministic", note: "Type-Safe Boundaries" },
-            { label: "Voice Defense", value: "<15ms Latency", note: "Zero-Retention Biometrics" },
+            { label: "Groundline", value: "Human-Approved", note: "Vision-to-Action Assistance" },
             { label: "Health Care", value: "Multi-Tenant", note: "FHIR-Ready Architecture" },
           ].map((metric) => (
             <div
@@ -114,11 +114,7 @@ export default function ProductsPage() {
             const isHealthcare = prod.slug === "lit-healthcare";
 
 
-            const internalPage = isLogicVoice
-              ? "/products/logic-voice"
-              : isHealthcare
-              ? "/healthcare"
-              : `/products/${prod.slug}`;
+            const internalPage = productHref(prod.slug);
 
             const statusClass =
               STATUS_BADGES[prod.status] ??
@@ -273,7 +269,7 @@ export default function ProductsPage() {
 
                   <div className="flex items-center justify-between pt-6 border-t border-[#DFE7EF] text-xs">
                     <Link
-                      href={`/products/${item.slug}`}
+                      href={productHref(item.slug)}
                       className="text-[var(--lit-navy,#0B2545)] hover:text-[var(--lit-blue,#1565C0)] font-bold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>Platform Specs</span>

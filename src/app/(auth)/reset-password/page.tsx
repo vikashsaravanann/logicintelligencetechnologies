@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
         return;
       }
       // Staff with workspace → staff portal; otherwise general profile
-      let dest = "/profile";
+      let dest = "/settings";
       try {
         const res = await fetch("/api/me/staff-workspace");
         if (res.ok) {
@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
           else if (data?.isSuperAdmin) dest = "/admin/command-center";
         }
       } catch {
-        /* keep /profile */
+        /* keep /settings */
       }
       router.push(dest);
       router.refresh();

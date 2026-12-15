@@ -48,7 +48,9 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/products", label: "PRODUCTS", description: "SAAS, WEBSITES & AI AGENTS" },
       { href: "/healthcare", label: "HEALTH CARE", description: "HOSPITAL & CLINIC PLATFORM", highlight: true },
-      { href: "/products/logic-voice", label: "LOGIC VOICE & AI AGENTS", description: "VOICE, VOICESHIELD, WHATSAPP, IG, DISCORD & TELEGRAM BOTS" },
+      { href: "/logicvoice", label: "LOGIC VOICE", description: "VOICE-FIRST AI ASSISTANT" },
+      { href: "/groundline", label: "GROUNDLINE", description: "VISION-TO-ACTION AI" },
+      { href: "/logic/new", label: "LOGIC AI", description: "CHAT WITH OUR AI ASSISTANT" },
       { href: "/products/facts", label: "PRODUCT OVERVIEW", description: "PUBLIC FACT SHEET" },
       { href: "/partners", label: "PARTNERS", description: "CSC CIRCLE · OFFICIAL TECHNOLOGY PARTNER" },
     ],
@@ -75,6 +77,8 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/docs/api", label: "API DOCS", description: "REST & WEBSOCKET SPECIFICATIONS" },
       { href: "/security", label: "SECURITY", description: "ZERO-TRUST & DPDP CONTROLS" },
       { href: "/verify", label: "VERIFY AGREEMENT", description: "SHA-256 CONTRACT VERIFIER" },
+      { href: "/ai-transparency", label: "AI TRANSPARENCY", description: "HOW WE USE AI" },
+      { href: "/data-retention", label: "DATA RETENTION", description: "WHAT WE KEEP AND FOR HOW LONG" },
     ],
   },
   {

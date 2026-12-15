@@ -34,6 +34,7 @@
     "emails:auth": "tsx scripts/render-auth-email-templates.tsx"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@gradio/client": "^2.5.1",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^5.2.2",
@@ -68,6 +69,7 @@
     "react-markdown": "^10.1.0",
     "react-syntax-highlighter": "^16.1.1",
     "recharts": "^3.10.1",
+    "remark-gfm": "^4.0.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.5.0",

@@ -668,6 +668,12 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/staff/seo",
   // Replaced by the verified /pay/[reference] confirmation (never trusted URL params).
   "/booking/success",
+  // Round 5: products moved into their own sections (/logicvoice, /groundline),
+  // VoiceShield removed, and /profile became /settings (one 301 in next.config.ts).
+  "/products/logic-voice",
+  "/products/groundline",
+  "/products/voice-shield",
+  "/profile",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

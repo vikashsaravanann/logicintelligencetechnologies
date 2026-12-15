@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export type SiteKey = "corporate" | "healthcare" | "logic_voice" | "voice_shield";
+export type SiteKey = "corporate" | "healthcare" | "logic_voice";
 export type SiteFilter = "all" | SiteKey;
 
 export interface FourSiteMeta {
@@ -51,24 +51,12 @@ export const FOUR_SITES: Record<SiteKey, FourSiteMeta> = {
     sitemapUrl: "https://logicvoice.logicintelligencetechnologies.in/sitemap.xml",
     robotsUrl: "https://logicvoice.logicintelligencetechnologies.in/robots.txt",
   },
-  voice_shield: {
-    key: "voice_shield",
-    code: "LIT-VS",
-    name: "VoiceShield",
-    domain: "https://voiceshield.logicintelligencetechnologies.in",
-    repo: "voice-shield",
-    description: "Biometric deepfake defense, audio provenance authentication & fraud sentinel operations.",
-    gscPropertyId: "https://voiceshield.logicintelligencetechnologies.in/",
-    sitemapUrl: "https://voiceshield.logicintelligencetechnologies.in/sitemap.xml",
-    robotsUrl: "https://voiceshield.logicintelligencetechnologies.in/robots.txt",
-  },
 };
 
 export const SITES_ARRAY: FourSiteMeta[] = [
   FOUR_SITES.corporate,
   FOUR_SITES.healthcare,
   FOUR_SITES.logic_voice,
-  FOUR_SITES.voice_shield,
 ];
 
 export interface CanonicalWorkflow {
@@ -114,7 +102,6 @@ function parseCsvLine(line: string): string[] {
 function mapSiteToKey(rawSite: string): SiteKey {
   const norm = rawSite.trim().toUpperCase();
   if (norm.includes("HEALTHCARE")) return "healthcare";
-  if (norm.includes("VOICE_SHIELD") || norm.includes("VOICESHIELD")) return "voice_shield";
   if (norm.includes("LOGIC_VOICE") || norm.includes("VOICE")) return "logic_voice";
   return "corporate";
 }
@@ -226,7 +213,6 @@ export function getWorkflowCountsBySite(workflows: CanonicalWorkflow[]): Record<
     corporate: 0,
     healthcare: 0,
     logic_voice: 0,
-    voice_shield: 0,
   };
   for (const w of workflows) {
     if (counts[w.siteKey] !== undefined) {

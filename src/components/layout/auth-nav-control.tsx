@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LogIn, LogOut, User, Briefcase, Shield } from "lucide-react";
+import { LogIn, LogOut, Briefcase, Shield, Settings, Languages, LifeBuoy, LayoutGrid, Download, KeyRound, Sparkles, Check, ChevronLeft } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 
 type AuthUser = {
@@ -56,12 +56,15 @@ function initialsFrom(name: string): string {
  * a menu with Profile and Sign Out (plus workspace links when entitled).
  * Avoids LOGIN ↔ name flicker with a stable loading skeleton.
  */
-export default function AuthNavControl({ mobile = false }: { mobile?: boolean }) {
+export default function AuthNavControl({ mobile = false, sidebar = false }: { mobile?: boolean; sidebar?: boolean }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [entitlement, setEntitlement] = useState<StaffEntitlement | null>(null);
   const [open, setOpen] = useState(false);
+  const [langView, setLangView] = useState(false);
+  const [appsNote, setAppsNote] = useState(false);
+  const [language, setLanguage] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const loadUser = useCallback(async () => {
@@ -150,11 +153,11 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false);
+        setOpen(false); setLangView(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") { setOpen(false); setLangView(false); }
     };
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
@@ -210,7 +213,6 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
     );
   }
 
-  const fullUpper = user.displayName.toUpperCase();
   const initials = initialsFrom(user.displayName);
 
   /** Circular profile picture: uploaded avatar → Google picture → initials. */
@@ -235,42 +237,141 @@ export default function AuthNavControl({ mobile = false }: { mobile?: boolean })
     );
 
   const itemClass =
-    "flex items-center gap-2 w-full px-3 py-2.5 min-h-[44px] text-[11px] font-bold uppercase tracking-[0.12em] hover:bg-[var(--lit-cloud)] text-left";
+    "flex items-center gap-2.5 w-full px-3 py-2 min-h-[40px] rounded-lg text-[13px] font-medium text-[var(--lit-ink)] hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-blue)] text-left transition-colors";
+  const iconClass = "w-4 h-4 shrink-0 text-[var(--lit-text-muted)]";
+  const close = () => {
+    setOpen(false);
+    setLangView(false);
+    setAppsNote(false);
+  };
+
+  const openLanguages = async () => {
+    setLangView(true);
+    if (language) return;
+    try {
+      const res = await fetch("/api/settings", { cache: "no-store" });
+      const json = (await res.json()) as { settings?: { language?: string } };
+      setLanguage(json.settings?.language ?? "en");
+    } catch {
+      setLanguage("en");
+    }
+  };
+  const chooseLanguage = async (id: string) => {
+    setLanguage(id);
+    await fetch("/api/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ language: id }) }).catch(() => null);
+  };
+  const LANGS = [
+    { id: "en", label: "English", native: "English" },
+    { id: "ta", label: "Tamil", native: "தமிழ்" },
+    { id: "hi", label: "Hindi", native: "हिन्दी" },
+  ];
 
   const menu = (
     <div
       role="menu"
-      className={`absolute z-50 w-52 rounded-xl border border-[var(--lit-border-light)] bg-white shadow-xl py-1.5 ${
-        mobile ? "left-1/2 -translate-x-1/2 bottom-[calc(100%+8px)] max-w-[80vw]" : "right-0 top-[calc(100%+8px)]"
+      className={`absolute z-50 w-64 rounded-2xl border border-[var(--lit-border-light)] bg-white p-1.5 shadow-xl ${
+        sidebar
+          ? "left-0 bottom-[calc(100%+8px)] max-w-[calc(100vw-24px)]"
+          : mobile
+            ? "left-1/2 -translate-x-1/2 bottom-[calc(100%+8px)] max-w-[86vw]"
+            : "right-0 top-[calc(100%+8px)]"
       }`}
     >
-      <div className="px-3 py-2 border-b border-[var(--lit-border-light)] hidden lg:block">
-        <p className="text-xs font-semibold text-[var(--lit-navy)] uppercase tracking-wide truncate">{fullUpper}</p>
-      </div>
-      <Link role="menuitem" href="/profile" onClick={() => setOpen(false)} className={`${itemClass} text-[var(--lit-ink)] hover:text-[var(--lit-blue)]`}>
-        <User className="w-3.5 h-3.5 text-[var(--lit-blue)]" /> Profile
-      </Link>
-      {entitlement?.hasActiveWorkspace && entitlement?.workspaceId && (
-        <Link role="menuitem" href="/staff/dashboard" onClick={() => setOpen(false)} className={`${itemClass} text-[var(--lit-blue)]`}>
-          <Briefcase className="w-3.5 h-3.5 text-[var(--lit-blue)]" /> My Staff Workspace
-        </Link>
+      {langView ? (
+        <div>
+          <button type="button" onClick={() => setLangView(false)} className={`${itemClass} font-semibold`}>
+            <ChevronLeft className={iconClass} /> Language
+          </button>
+          <p className="px-3 pb-2 text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic AI replies in this language. The website itself stays in English.</p>
+          {LANGS.map((l) => (
+            <button key={l.id} type="button" role="menuitemradio" aria-checked={language === l.id} onClick={() => void chooseLanguage(l.id)} className={itemClass}>
+              <span className="flex-1">
+                {l.native}
+                {l.native !== l.label ? <span className="ml-1.5 text-[var(--lit-text-muted)]">{l.label}</span> : null}
+              </span>
+              {language === l.id ? <Check className="w-4 h-4 text-[var(--lit-blue)]" /> : null}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <p className="truncate px-3 pt-1.5 pb-2 text-[12.5px] text-[var(--lit-text-muted)]" title={user.email ?? undefined}>
+            {user.email ?? user.displayName}
+          </p>
+          <div className="mb-1 h-px bg-[var(--lit-border-light)]" />
+          <Link role="menuitem" href="/settings" onClick={close} className={itemClass}>
+            <Settings className={iconClass} /> Settings
+          </Link>
+          <button type="button" role="menuitem" onClick={() => void openLanguages()} className={itemClass}>
+            <Languages className={iconClass} /> Language
+          </button>
+          <Link role="menuitem" href="/support" onClick={close} className={itemClass}>
+            <LifeBuoy className={iconClass} /> Get help
+          </Link>
+          <div className="my-1 h-px bg-[var(--lit-border-light)]" />
+          <Link role="menuitem" href="/logic/new" onClick={close} className={itemClass}>
+            <Sparkles className={iconClass} /> Logic AI
+          </Link>
+          <Link role="menuitem" href="/pricing" onClick={close} className={itemClass}>
+            <LayoutGrid className={iconClass} /> View all plans
+          </Link>
+          <button type="button" role="menuitem" aria-expanded={appsNote} onClick={() => setAppsNote((v) => !v)} className={itemClass}>
+            <Download className={iconClass} /> Get apps and extensions
+          </button>
+          {appsNote ? (
+            <p className="mx-3 mb-1 rounded-lg bg-[var(--lit-cloud)] px-2.5 py-2 text-[11.5px] leading-snug text-[var(--lit-text-muted)]">
+              Desktop and mobile apps are coming soon. Logic AI works in any browser today.
+            </p>
+          ) : null}
+          <Link role="menuitem" href="/settings/api-keys" onClick={close} className={itemClass}>
+            <KeyRound className={iconClass} /> Get API key
+          </Link>
+          {entitlement?.hasActiveWorkspace && entitlement?.workspaceId ? (
+            <Link role="menuitem" href="/staff/dashboard" onClick={close} className={itemClass}>
+              <Briefcase className={iconClass} /> My Staff Workspace
+            </Link>
+          ) : null}
+          {entitlement?.isSuperAdmin ? (
+            <Link role="menuitem" href="/admin/command-center" onClick={close} className={itemClass}>
+              <Shield className={iconClass} /> Command Center
+            </Link>
+          ) : null}
+          <div className="my-1 h-px bg-[var(--lit-border-light)]" />
+          <button type="button" role="menuitem" onClick={() => void signOut()} className={`${itemClass} hover:!bg-red-50 hover:!text-red-600`}>
+            <LogOut className={iconClass} /> Log out
+          </button>
+        </>
       )}
-      {entitlement?.isSuperAdmin && (
-        <Link role="menuitem" href="/admin/command-center" onClick={() => setOpen(false)} className={`${itemClass} text-[var(--lit-navy)]`}>
-          <Shield className="w-3.5 h-3.5 text-[var(--lit-blue)]" /> Command Center
-        </Link>
-      )}
-      <button type="button" role="menuitem" onClick={() => void signOut()} className={`${itemClass} text-red-600 hover:bg-red-50`}>
-        <LogOut className="w-3.5 h-3.5" /> Sign Out
-      </button>
     </div>
   );
+
+  if (sidebar) {
+    return (
+      <div className="relative w-full" ref={menuRef}>
+        <button
+          type="button"
+          onClick={() => (open ? close() : setOpen(true))}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label="Account menu"
+          className="flex w-full min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-[var(--lit-cloud)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lit-blue)]"
+        >
+          {avatar(32)}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold text-[var(--lit-navy)]">{user.displayName}</span>
+            <span className="block truncate text-[11.5px] text-[var(--lit-text-muted)]">{user.email}</span>
+          </span>
+        </button>
+        {open ? menu : null}
+      </div>
+    );
+  }
 
   return (
     <div className={mobile ? "relative" : "relative hidden lg:block shrink-0"} ref={menuRef}>
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Account menu"

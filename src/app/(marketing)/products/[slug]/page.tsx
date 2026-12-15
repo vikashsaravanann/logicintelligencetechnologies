@@ -5,7 +5,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/navigation/back-button";
-import { productsData } from "@/data/productsData";
+import { productsData, PRODUCT_HOME_ROUTES } from "@/data/productsData";
 import {
   CheckCircle2,
   Cpu,
@@ -20,7 +20,9 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-const STATIC_DEDUPED_SLUGS = new Set(["logic-voice", "lit-healthcare"]);
+export const dynamicParams = false;
+
+const STATIC_DEDUPED_SLUGS = new Set(Object.keys(PRODUCT_HOME_ROUTES));
 
 export async function generateStaticParams() {
   return productsData
@@ -73,7 +75,8 @@ export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
   const prod = productsData.find((p) => p.slug === slug);
 
-  if (!prod) {
+  // Products with their own section (/logicvoice, /groundline, /healthcare) have no /products/[slug] page.
+  if (!prod || STATIC_DEDUPED_SLUGS.has(slug)) {
     notFound();
   }
 

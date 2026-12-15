@@ -5,6 +5,11 @@
 export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   // (marketing) route group
   "/acceptable-use",
+  "/ai-transparency",
+  "/data-retention",
+  // product sections at the site root
+  "/groundline",
+  "/logicvoice",
   "/delivery-policy",
   "/about",
   "/accessibility",
@@ -90,6 +95,8 @@ export const PROTECTED_PREFIXES: readonly string[] = [
   "/dashboard",
   "/engagement",
   "/profile",
+  "/settings",
+  "/logic",
 ];
 
 /** Decoded, slash-collapsed, lower-cased path; null when the encoding is malformed. */

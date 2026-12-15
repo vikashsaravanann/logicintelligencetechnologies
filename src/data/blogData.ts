@@ -180,51 +180,6 @@ export const blogPosts: BlogPost[] = [
     ],
   },
   {
-    slug: "how-voice-deepfake-detection-works",
-    title: "How Voice Deepfake Detection Works, in Plain English",
-    excerpt:
-      "Cloned voices are now cheap to make. Here is how software like VoiceShield checks whether a caller's voice is real, without the jargon.",
-    category: "AI & Security",
-    publishedAt: "2026-12-15",
-    readingTime: "6 min read",
-    image: "/images/blog/website-pricing-breakdown.jpg",
-    author: { name: "Vikash Saravanan", role: "Founder & CEO" },
-    body: [
-      {
-        type: "paragraph",
-        text: "A few seconds of someone's voice from a video or voicemail is now enough to make a convincing clone. Scammers use cloned voices to pose as a boss asking for an urgent transfer, or a relative in trouble. Voice deepfake detection is the software that listens to a call and estimates whether the voice is a real person speaking live. Here is how it works, and what it can and cannot do.",
-      },
-      { type: "heading", text: "Layer 1: fast signal checks" },
-      {
-        type: "paragraph",
-        text: "Real voices come from a throat and a mouth in a room. Synthetic voices are produced by a model and often carry small tell-tale patterns in the sound itself, for example unnatural smoothness in certain frequencies, missing breath sounds, or odd transitions between words. Simple acoustic and spectral checks can spot many of these in milliseconds, before any heavier AI model is called. In VoiceShield these fast checks run first.",
-      },
-      { type: "heading", text: "Layer 2: AI classification" },
-      {
-        type: "paragraph",
-        text: "When the quick checks are unsure, a trained model looks at the audio in more detail and gives a score for how likely it is to be synthetic. A score, not a yes or no, matters: it lets a business choose its own threshold, such as flagging a call for review at one level and blocking a payment request at a higher one.",
-      },
-      { type: "heading", text: "Layer 3: liveness challenges" },
-      {
-        type: "paragraph",
-        text: "A recording or a pre-generated clip cannot answer a question it has not heard. Liveness checks ask the caller to say something unpredictable, such as a short random phrase, and confirm the reply was spoken live and in time. This is the same idea as a bank asking for a one-time code.",
-      },
-      { type: "heading", text: "What detection cannot promise" },
-      {
-        type: "list",
-        items: [
-          "No detector catches every clone. New voice models appear often, so detectors must be updated too.",
-          "Poor phone lines and background noise make every check harder.",
-          "Detection works best as one layer, together with call-back checks and clear rules for approving payments.",
-        ],
-      },
-      {
-        type: "paragraph",
-        text: "VoiceShield is built by Logic Intelligence Technologies for businesses that take payment or identity decisions over voice calls. See the VoiceShield product page for its specifications, or book a ₹49 consultation to discuss your setup.",
-      },
-    ],
-  },
-  {
     slug: "what-a-business-website-includes-8999-to-25000",
     title: "What You Get in a ₹8,999 to ₹25,000 Website",
     excerpt:

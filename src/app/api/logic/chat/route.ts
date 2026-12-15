@@ -1,0 +1,171 @@
+import { z } from "zod";
+import { rateLimit } from "@/lib/ai/rate-limit";
+import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
+import { buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
+
+export const runtime = "nodejs";
+export const maxDuration = 120;
+
+const Turn = z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(40_000) });
+const Body = z.object({
+  conversationId: z.string().uuid().nullable().optional(),
+  message: z.string().trim().min(1).max(LOGIC_AI.maxMessageChars),
+  provider: z.enum(["lit", "openai", "anthropic", "gemini", "nvidia", "groq"]).default("lit"),
+  model: z.string().trim().max(120).default("auto"),
+  /** Retry: replace the last assistant reply instead of adding a new user message. */
+  regenerate: z.boolean().optional(),
+  /** Only used when chat history is off (nothing is stored server-side). */
+  history: z.array(Turn).max(LOGIC_AI.historyTurns * 2).optional(),
+});
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+function titleFrom(text: string): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  return t.length > 60 ? `${t.slice(0, 57).trimEnd()}…` : t || "New chat";
+}
+
+export async function POST(request: Request) {
+  const user = await getSignedInUser();
+  if (!user) return json(401, { error: "Please sign in to use Logic AI." });
+
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return json(422, { error: parsed.error.issues[0]?.message ?? "Invalid request" });
+  const { message, provider, regenerate } = parsed.data;
+  let { conversationId } = parsed.data;
+  const model = parsed.data.model;
+
+  if (!(await rateLimit(`logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000))) {
+    return json(429, { error: "You're sending messages quickly. Please wait a moment." });
+  }
+
+  const settings = await loadSettings(user.id);
+  const [usage, quota] = await Promise.all([usageToday(user.id), dailyLimitFor(user)]);
+  const usedToday = usage.messages + usage.byok;
+  if (settings.wellbeing.dailyLimit && usedToday >= settings.wellbeing.dailyLimit) {
+    return json(429, { error: `You've reached the daily limit you set in Well-being (${settings.wellbeing.dailyLimit} messages). You can change it in Settings.`, code: "wellbeing" });
+  }
+  const usesLit = provider === "lit";
+  if (usesLit && usage.messages >= quota.limit) {
+    return json(429, {
+      error: `You've used today's ${quota.limit} Logic AI messages. They reset at midnight IST. You can also add your own AI provider key in Settings › API Keys.`,
+      code: "quota",
+    });
+  }
+
+  let apiKey: string | undefined;
+  if (!usesLit) {
+    try {
+      apiKey = (await getProviderKey(user.id, provider)) ?? undefined;
+    } catch {
+      return json(500, { error: "We couldn't read your saved key. Please add it again in Settings › API Keys." });
+    }
+    if (!apiKey) return json(400, { error: "Add your key for this provider in Settings › API Keys first." });
+  }
+
+  // Build the conversation context.
+  let turns: ChatTurn[] = [];
+  const saving = settings.save_history;
+  if (saving && conversationId) {
+    const { data: convo } = await db.from("logic_conversations").select("id").eq("id", conversationId).eq("user_id", user.id).maybeSingle();
+    if (!convo) return json(404, { error: "Conversation not found." });
+    if (regenerate) {
+      const { data: last } = await db
+        .from("logic_messages").select("id, role").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (last?.role === "assistant") await db.from("logic_messages").delete().eq("id", last.id).eq("user_id", user.id);
+    }
+    const { data: rows } = await db
+      .from("logic_messages").select("role, content").eq("conversation_id", conversationId)
+      .order("created_at", { ascending: false }).limit(LOGIC_AI.historyTurns * 2);
+    turns = ((rows ?? []) as ChatTurn[]).reverse();
+  } else if (!saving) {
+    turns = (parsed.data.history ?? []).slice(-LOGIC_AI.historyTurns * 2);
+    conversationId = null;
+  }
+
+  if (saving && !conversationId) {
+    const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: titleFrom(message) }).select("id").single();
+    if (error || !created) return json(500, { error: "Could not start a conversation." });
+    conversationId = created.id as string;
+  }
+  if (saving && !regenerate) {
+    await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message });
+  }
+  if (!regenerate || !saving) {
+    const last = turns[turns.length - 1];
+    if (!(regenerate && last?.role === "user" && last.content === message)) turns.push({ role: "user", content: message });
+  }
+
+  const displayName = (user.user_metadata?.full_name as string | undefined) ?? "";
+  const system = buildSystemPrompt(settings, displayName);
+  const encoder = new TextEncoder();
+  const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      send(controller, { type: "meta", conversationId, limit: usesLit ? quota.limit : null, used: usesLit ? usage.messages + 1 : null });
+      let full = "";
+      let tokens = 0;
+      let servedBy = usesLit ? "Logic AI" : model;
+      try {
+        for await (const ev of streamReply({ provider: provider as ProviderId, model, apiKey, system, turns, signal: request.signal })) {
+          if (ev.type === "text") {
+            full += ev.text;
+            send(controller, { type: "delta", text: ev.text });
+          } else {
+            tokens = ev.tokens;
+            if (!usesLit) servedBy = ev.model;
+          }
+        }
+        if (!full.trim()) throw new ProviderError(502, "empty reply");
+
+        let messageId: string | null = null;
+        if (saving && conversationId) {
+          const { data: saved } = await db
+            .from("logic_messages")
+            .insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full.slice(0, 40_000), model: servedBy, tokens })
+            .select("id").single();
+          messageId = saved?.id ?? null;
+          await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+        }
+        await db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens });
+        if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
+        send(controller, { type: "done", messageId, model: servedBy });
+      } catch (error) {
+        const aborted = request.signal.aborted;
+        if (!aborted) {
+          const status = error instanceof ProviderError ? error.status : 0;
+          const msg =
+            status === 401 || status === 403
+              ? "Your provider rejected the API key. Check it in Settings › API Keys."
+              : status === 429
+                ? "The model provider is busy or your provider quota is used up. Please try again shortly."
+                : status === 404
+                  ? "That model isn't available for your key. Pick another model."
+                  : "Logic AI couldn't finish this reply. Please try again.";
+          console.warn("[logic-ai] reply failed", provider, error instanceof Error ? error.message : "unknown");
+          send(controller, { type: "error", error: msg });
+        }
+        // Keep what was streamed so far if the user pressed Stop.
+        if (aborted && full.trim()) {
+          if (saving && conversationId) {
+            await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full, model: servedBy, tokens });
+          }
+          await db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens });
+        }
+      } finally {
+        try {
+          controller.close();
+        } catch {
+          /* already closed */
+        }
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" },
+  });
+}

@@ -73,29 +73,6 @@ export const PRODUCTS_CONFIG: ProductItem[] = [
     techStack: ['Python 3.11', 'Playwright', 'FastAPI', 'Pydantic', 'AsyncIO'],
     status: 'Active Development',
   },
-  {
-    slug: 'voice-shield',
-    name: 'VoiceShield',
-    tagline: 'Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall',
-    category: 'AI Security & Voice Biometrics',
-    description:
-      'Enterprise-grade real-time voice security firewall and biometric verification engine engineered by Logic Intelligence Technologies. It secures telephony, SIP trunks, WebRTC call centers, and voice-assisted interfaces with sub-15ms acoustic liveness detection, synthetic voice artifact analysis, and DPDP Act 2023 zero-retention compliance.',
-    features: [
-      'Fast acoustic and spectral checks designed to run in real time, before any AI model is called',
-      'Real-time synthetic voice cloning & deepfake anomaly detection',
-      'Dynamic acoustic challenge-response liveness validation',
-      'SIP trunking and WebRTC gateway middleware integration',
-      'Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements',
-      'Instant forensic audio chain-of-custody and biometric confidence scoring',
-    ],
-    techStack: ['Rust', 'Python', 'FastAPI', 'WebRTC', 'SIP Trunking', 'PyTorch'],
-    status: 'Enterprise Ready',
-    metrics: [
-      { label: 'Latency', value: '<15ms' },
-      { label: 'Detection', value: 'Deepfake & Clone' },
-      { label: 'Retention', value: 'Zero-Storage' },
-    ],
-  },
 ];
 
 export function getProductBySlug(slug: string): ProductItem | undefined {

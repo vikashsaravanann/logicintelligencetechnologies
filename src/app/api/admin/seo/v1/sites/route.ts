@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     const dbMap = new Map(dbProperties.map((p) => [p.site_id, p]));
 
-    const siteCodes: SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV", "LIT-VS"];
+    const siteCodes: SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV"];
     const sites = siteCodes.map((sc) => {
       const dbId: DbSiteId = SITE_CODE_TO_DB_ID[sc];
       const gsc = CANONICAL_GSC_SITES[sc];

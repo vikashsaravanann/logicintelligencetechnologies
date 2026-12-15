@@ -494,7 +494,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
     brief: {
       "mission": "Make sure LIT builds the right things, in the right order, for clients and our own products.",
       "responsibilities": [
-        "Own product roadmaps for Logic Voice, VoiceShield, Health Care and other products",
+        "Own product roadmaps for Logic Voice, Groundline, Health Care and other products",
         "Turn client needs into clear specifications",
         "Lead design and product management"
       ],

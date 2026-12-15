@@ -30,11 +30,11 @@ test("chatbot authoritative reply: greeting messages return single professional 
 });
 
 test("chatbot authoritative reply: substantive queries with greeting bypass pure greeting", () => {
-  const vsQuery = "Hello, tell me about voice shield";
-  assert.equal(isGreetingOnly(vsQuery), false, "Should not treat question as pure greeting");
-  const vsReply = generateAuthoritativeReply(vsQuery);
-  assert.ok(vsReply.includes("VoiceShield"), "Should return VoiceShield details");
-  assert.ok(vsReply.includes("biometric firewall"), "Should return firewall scope");
+  const glQuery = "Hello, tell me about Groundline";
+  assert.equal(isGreetingOnly(glQuery), false, "Should not treat question as pure greeting");
+  const glReply = generateAuthoritativeReply(glQuery);
+  assert.ok(glReply.includes("Groundline"), "Should return Groundline details");
+  assert.ok(glReply.includes("Logic Intelligence Technologies product"), "Should present Groundline as an LIT product");
 
   const healthQuery = "Hi, what is LIT healthcare?";
   assert.equal(isGreetingOnly(healthQuery), false, "Should not treat question as pure greeting");

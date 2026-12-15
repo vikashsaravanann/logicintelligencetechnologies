@@ -146,7 +146,6 @@ export function InvalidationConsole({ initialSite }: InvalidationConsoleProps) {
               <option value="corporate">Corporate LIT (www.logicintelligencetechnologies.in)</option>
               <option value="healthcare">Healthcare Platform (healthcare.logicintelligencetechnologies.in)</option>
               <option value="logic_voice">Logic Voice (logicvoice.logicintelligencetechnologies.in)</option>
-              <option value="voice_shield">VoiceShield (voiceshield.logicintelligencetechnologies.in)</option>
             </select>
           </div>
 

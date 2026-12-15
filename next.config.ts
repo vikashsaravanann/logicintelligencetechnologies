@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/maintenance', destination: '/maintenance/plans', permanent: true },
+      // Profile became Settings; kept only so links in already-sent emails keep working.
+      { source: '/profile', destination: '/settings', permanent: true },
       // The old /dashboard portal was a non-functional mock; the real admin
       // tools live under /admin. Route the closest equivalents, then catch-all.
       // Engagement lifecycle stage route aliases

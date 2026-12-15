@@ -37,6 +37,30 @@
   --font-lora:    var(--font-lora-var, 'Lora', Georgia, serif);
   --font-mono:    var(--font-jetbrains-var, 'JetBrains Mono', monospace);
 
+  /* ─────────────── Groundline (used only under /groundline) ─────────────── */
+  --color-gl-cloud: #f7f9fc;
+  --color-gl-ink: #121826;
+  --color-gl-ink-soft: #334155;
+  --color-gl-navy: #0b2545;
+  --color-gl-blue-light: #e7f3ff;
+  --color-gl-blue-accent: #4d9de0;
+  --color-gl-purple-light: #f1ecff;
+  --color-gl-purple-secondary: #ede7f6;
+  --color-gl-purple-accent: #8b72cf;
+  --color-gl-mock: #5b4b92;
+  --color-gl-pink-light: #fceaf3;
+  --color-gl-pink-accent: #d977a5;
+  --color-gl-gold-light: #fff4d9;
+  --color-gl-gold-accent: #c49535;
+  --color-gl-accent: #6d4aff;
+  --color-gl-line: #dfe7ef;
+  --color-gl-muted: #64748b;
+  --color-gl-success: #16794b;
+  --color-gl-warning: #9a620f;
+  --color-gl-danger: #b4233c;
+  --shadow-gl-soft: 0 12px 36px rgba(22, 34, 59, 0.06);
+  --shadow-gl-lift: 0 20px 50px rgba(22, 34, 59, 0.1);
+
   /* ─────────────── Breakpoints ─────────────── */
   --breakpoint-xs:  24.375rem; /* 390px */
   --breakpoint-sm:  40rem;     /* 640px */

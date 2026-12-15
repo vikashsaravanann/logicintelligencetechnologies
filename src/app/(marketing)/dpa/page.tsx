@@ -37,7 +37,7 @@ export default function DataProcessingAddendumPage() {
             This Data Processing Addendum (&ldquo;DPA&rdquo;) forms part of the Master Services Agreement or executed
             Statement of Work between the Client (&ldquo;Data Fiduciary&rdquo;) and{" "}
             <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, &ldquo;Data Processor&rdquo;). It governs the
-            processing of personal, clinical, voice, and operational data across Health Care, Logic Voice, VoiceShield,
+            processing of personal, clinical, voice, and operational data across Health Care, Logic Voice, Groundline,
             and custom omnichannel AI agents.
           </p>
 
@@ -60,7 +60,7 @@ export default function DataProcessingAddendumPage() {
               </li>
               <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
                 <strong className="block text-[#121826] text-sm mb-1">RAM-Only Voice &amp; Bot Processing</strong>
-                VoiceShield biometric analysis runs in volatile memory with zero raw audio disk persistence.
+                Voice audio sent to Logic Voice is processed for the request and is not stored as raw audio by default.
               </li>
               <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
                 <strong className="block text-[#121826] text-sm mb-1">Incident &amp; Breach Notification</strong>

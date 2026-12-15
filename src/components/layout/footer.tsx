@@ -18,6 +18,8 @@ const helpLinks = [
   { href: "/delivery-policy", label: "Service Delivery Policy" },
   { href: "/cookie-policy", label: "Cookie Policy" },
   { href: "/accessibility", label: "Accessibility" },
+  { href: "/ai-transparency", label: "AI Transparency" },
+  { href: "/data-retention", label: "Data Retention" },
 ];
 
 const footerlessRouteRoots = [
@@ -36,6 +38,7 @@ const footerlessRouteRoots = [
   "/login",
   "/reset-password",
   "/auth",
+  "/logic",
 ];
 
 const socialButtons = [

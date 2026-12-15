@@ -1,0 +1,725 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Copy,
+  Menu,
+  MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pencil,
+  RotateCcw,
+  Sparkles,
+  Search,
+  Square,
+  SquarePen,
+  ThumbsDown,
+  ThumbsUp,
+  Trash2,
+  X,
+} from "lucide-react";
+import AuthNavControl from "@/components/layout/auth-nav-control";
+import { BYOK_PROVIDERS, LOGIC_AI } from "@/config/logic-ai";
+import { LogicMarkdown } from "./LogicMarkdown";
+
+type Msg = { id?: string | null; role: "user" | "assistant"; content: string; model?: string | null; feedback?: number | null; error?: string; pending?: boolean };
+type Convo = { id: string; title: string; updated_at: string };
+type Session = {
+  name: string;
+  usage: { used: number; byok: number; limit: number; tier: "account" | "client" };
+  wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
+  appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
+  saveHistory: boolean;
+  providers: { provider: string; models: string[] }[];
+  brief: { kind: string; label: string; href: string }[];
+};
+type Choice = { provider: string; model: string };
+
+const LIT_CHOICE: Choice = { provider: "lit", model: "auto" };
+const CHIPS = [
+  { label: "Plan a website", prompt: "Help me plan a website for my business. Ask me what you need to know first." },
+  { label: "Estimate a project", prompt: "What would it cost to build an AI chatbot for my business with Logic Intelligence Technologies? Give me the options." },
+  { label: "Explain AI agents", prompt: "Explain AI agents in simple words, with two examples for a small business." },
+  { label: "Draft a message", prompt: "Help me write a short, polite message to a client about a project delay." },
+];
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
+function providerLabel(id: string): string {
+  return BYOK_PROVIDERS.find((p) => p.id === id)?.label ?? id;
+}
+
+async function* readEvents(res: Response): AsyncGenerator<Record<string, unknown>> {
+  const reader = res.body!.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let idx: number;
+    while ((idx = buf.indexOf("\n\n")) >= 0) {
+      const chunk = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 2);
+      if (chunk.startsWith("data:")) {
+        try {
+          yield JSON.parse(chunk.slice(5).trim());
+        } catch {
+          /* ignore partial */
+        }
+      }
+    }
+  }
+}
+
+export default function LogicApp({ initialConversationId = null }: { initialConversationId?: string | null }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [convos, setConvos] = useState<Convo[]>([]);
+  const [query, setQuery] = useState("");
+  const [activeId, setActiveId] = useState<string | null>(initialConversationId);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [loadingChat, setLoadingChat] = useState(!!initialConversationId);
+  const [draft, setDraft] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const [banner, setBanner] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [drawer, setDrawer] = useState(false);
+  const [choice, setChoice] = useState<Choice>(LIT_CHOICE);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [breakNote, setBreakNote] = useState(false);
+  const [handoff, setHandoff] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const stickRef = useRef(true);
+
+  // ── Load session, saved UI state and the conversation list ──
+  const loadConvos = useCallback(async (q = "") => {
+    const res = await fetch(`/api/logic/conversations${q ? `?q=${encodeURIComponent(q)}` : ""}`, { cache: "no-store" });
+    if (res.ok) setConvos(((await res.json()) as { conversations: Convo[] }).conversations);
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      const res = await fetch("/api/logic/session", { cache: "no-store" });
+      if (res.ok) setSession((await res.json()) as Session);
+    })();
+    void loadConvos();
+    try {
+      const sb = localStorage.getItem("logic:sidebar");
+      if (sb === "closed") setSidebarOpen(false);
+      const saved = localStorage.getItem("logic:model");
+      if (saved) setChoice(JSON.parse(saved) as Choice);
+      if (!initialConversationId) {
+        const handed = sessionStorage.getItem("logic:handoff");
+        if (handed) {
+          sessionStorage.removeItem("logic:handoff");
+          setDraft(handed.slice(0, LOGIC_AI.maxMessageChars));
+          setHandoff(true);
+        } else {
+          setDraft(localStorage.getItem("logic:draft") ?? "");
+        }
+      }
+    } catch {
+      /* storage blocked */
+    }
+  }, [initialConversationId, loadConvos]);
+
+  // Saved model must still exist among the user's keys.
+  useEffect(() => {
+    if (!session || choice.provider === "lit") return;
+    const p = session.providers.find((x) => x.provider === choice.provider);
+    if (!p || !p.models.includes(choice.model)) setChoice(LIT_CHOICE);
+  }, [session, choice]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("logic:model", JSON.stringify(choice));
+    } catch {
+      /* ignore */
+    }
+  }, [choice]);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        if (draft) localStorage.setItem("logic:draft", draft);
+        else localStorage.removeItem("logic:draft");
+      } catch {
+        /* ignore */
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [draft]);
+
+  useEffect(() => {
+    const t = setTimeout(() => void loadConvos(query.trim()), 250);
+    return () => clearTimeout(t);
+  }, [query, loadConvos]);
+
+  // Load an existing conversation.
+  useEffect(() => {
+    if (!initialConversationId) return;
+    void (async () => {
+      const res = await fetch(`/api/logic/conversations/${initialConversationId}`, { cache: "no-store" });
+      if (!res.ok) {
+        setBanner("This conversation could not be found.");
+        setActiveId(null);
+        window.history.replaceState(null, "", "/logic/new");
+      } else {
+        setMessages(((await res.json()) as { messages: Msg[] }).messages);
+      }
+      setLoadingChat(false);
+    })();
+  }, [initialConversationId]);
+
+  // Well-being break reminder.
+  useEffect(() => {
+    const mins = session?.wellbeing.breakReminderMinutes;
+    if (!mins) return;
+    const t = setTimeout(() => setBreakNote(true), mins * 60_000);
+    return () => clearTimeout(t);
+  }, [session?.wellbeing.breakReminderMinutes]);
+
+  // Keep the newest text in view unless the reader scrolled up.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el && stickRef.current) el.scrollTop = el.scrollHeight;
+  }, [messages]);
+
+  // Auto-size the composer.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 240)}px`;
+  }, [draft]);
+
+  const toggleSidebar = () => {
+    setSidebarOpen((v) => {
+      try {
+        localStorage.setItem("logic:sidebar", v ? "closed" : "open");
+      } catch {
+        /* ignore */
+      }
+      return !v;
+    });
+  };
+
+  const newChat = () => {
+    abortRef.current?.abort();
+    setActiveId(null);
+    setMessages([]);
+    setBanner(null);
+    setDrawer(false);
+    window.history.pushState(null, "", "/logic/new");
+    setTimeout(() => inputRef.current?.focus(), 30);
+  };
+
+  const openChat = async (id: string) => {
+    if (id === activeId) return setDrawer(false);
+    setDrawer(false);
+    setActiveId(id);
+    setLoadingChat(true);
+    setBanner(null);
+    window.history.pushState(null, "", `/logic/chat/${id}`);
+    const res = await fetch(`/api/logic/conversations/${id}`, { cache: "no-store" });
+    setMessages(res.ok ? ((await res.json()) as { messages: Msg[] }).messages : []);
+    setLoadingChat(false);
+  };
+
+  // Browser back/forward between chats.
+  useEffect(() => {
+    const onPop = () => {
+      const m = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(window.location.pathname);
+      if (m) {
+        abortRef.current?.abort();
+        void openChat(m[1]);
+      }
+      else {
+        setActiveId(null);
+        setMessages([]);
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
+
+  const send = async (text: string, opts: { regenerate?: boolean } = {}) => {
+    const message = text.trim();
+    if (!message || streaming) return;
+    setBanner(null);
+    setHandoff(false);
+    stickRef.current = true;
+    const history = messages.filter((m) => !m.error && !m.pending).map((m) => ({ role: m.role, content: m.content }));
+    setMessages((prev) => {
+      const base = opts.regenerate ? prev.slice(0, prev.length - (prev[prev.length - 1]?.role === "assistant" ? 1 : 0)) : [...prev, { role: "user" as const, content: message }];
+      return [...base, { role: "assistant", content: "", pending: true }];
+    });
+    if (!opts.regenerate) setDraft("");
+    setStreaming(true);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+
+    const patchLast = (fn: (m: Msg) => Msg) => setMessages((prev) => (prev.length ? [...prev.slice(0, -1), fn(prev[prev.length - 1])] : prev));
+    try {
+      const res = await fetch("/api/logic/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          conversationId: activeId,
+          message,
+          provider: choice.provider,
+          model: choice.model,
+          regenerate: !!opts.regenerate,
+          history: session?.saveHistory === false ? (opts.regenerate ? history.slice(0, -1) : history) : undefined,
+        }),
+      });
+      if (!res.ok || !res.body) {
+        const err = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Something went wrong. Please try again.";
+        patchLast((m) => ({ ...m, pending: false, error: err }));
+        return;
+      }
+      for await (const ev of readEvents(res)) {
+        if (ev.type === "meta") {
+          const cid = ev.conversationId as string | null;
+          if (cid && cid !== activeId) {
+            setActiveId(cid);
+            window.history.replaceState(null, "", `/logic/chat/${cid}`);
+          }
+          if (typeof ev.used === "number") setSession((s) => (s ? { ...s, usage: { ...s.usage, used: ev.used as number } } : s));
+        } else if (ev.type === "delta") {
+          patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
+        } else if (ev.type === "done") {
+          patchLast((m) => ({ ...m, pending: false, id: (ev.messageId as string | null) ?? null, model: (ev.model as string) ?? null }));
+        } else if (ev.type === "error") {
+          patchLast((m) => ({ ...m, pending: false, error: String(ev.error) }));
+        }
+      }
+    } catch {
+      if (ctrl.signal.aborted) patchLast((m) => ({ ...m, pending: false, error: m.content ? undefined : "Stopped." }));
+      else patchLast((m) => ({ ...m, pending: false, error: "Connection lost. Please try again." }));
+    } finally {
+      setStreaming(false);
+      abortRef.current = null;
+      void loadConvos(query.trim());
+    }
+  };
+
+  const retry = () => {
+    const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    if (lastUser) void send(lastUser.content, { regenerate: true });
+  };
+
+  const rate = async (index: number, value: 1 | -1) => {
+    const msg = messages[index];
+    if (!msg?.id) return;
+    const next = msg.feedback === value ? null : value;
+    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, feedback: next } : m)));
+    await fetch(`/api/logic/messages/${msg.id}/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value: next }) });
+  };
+
+  const rename = async () => {
+    if (!renaming) return;
+    const title = renaming.title.trim().slice(0, 120);
+    setRenaming(null);
+    if (!title) return;
+    setConvos((c) => c.map((x) => (x.id === renaming.id ? { ...x, title } : x)));
+    await fetch(`/api/logic/conversations/${renaming.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) });
+  };
+
+  const remove = async (id: string) => {
+    setConfirmDelete(null);
+    setMenuFor(null);
+    setConvos((c) => c.filter((x) => x.id !== id));
+    await fetch(`/api/logic/conversations/${id}`, { method: "DELETE" });
+    if (id === activeId) newChat();
+  };
+
+  const usage = session?.usage;
+  const usingLit = choice.provider === "lit";
+  const limitReached = !!usage && usingLit && usage.used >= usage.limit;
+  const textSize = session?.appearance.textSize === "sm" ? "text-[14.5px]" : session?.appearance.textSize === "lg" ? "text-[17.5px]" : "text-[15.5px]";
+  const gap = session?.appearance.density === "compact" ? "gap-5" : "gap-8";
+  const empty = !activeId && messages.length === 0;
+  const lastAssistant = messages.length - 1;
+  const choiceLabel = usingLit ? "Logic AI" : `${choice.model}`;
+
+  const groups = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const out: { label: string; items: Convo[] }[] = [];
+    const push = (label: string, c: Convo) => {
+      const g = out.find((x) => x.label === label);
+      if (g) g.items.push(c);
+      else out.push({ label, items: [c] });
+    };
+    for (const c of convos) {
+      const d = new Date(c.updated_at);
+      const days = Math.floor((today.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86_400_000);
+      push(days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 days" : days <= 30 ? "Previous 30 days" : "Older", c);
+    }
+    return out;
+  }, [convos]);
+
+  // ── Sidebar ──
+  const sidebar = (
+    <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)]">
+      <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Intelligence Technologies home">
+          <Image src="/apple-icon.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
+          <span className="truncate text-[15px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic AI</span>
+        </Link>
+        <button type="button" onClick={() => (drawer ? setDrawer(false) : toggleSidebar())} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label={drawer ? "Close menu" : "Collapse sidebar"}>
+          {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
+        </button>
+      </div>
+      <div className="space-y-1.5 px-3">
+        <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-white">
+          <SquarePen className="h-[18px] w-[18px] text-[var(--lit-blue)]" /> New chat
+        </button>
+        <label className="flex items-center gap-2 rounded-xl border border-[var(--lit-border-light)] bg-white px-2.5 py-1.5 focus-within:border-[var(--lit-blue)]">
+          <Search className="h-4 w-4 shrink-0 text-[var(--lit-text-muted)]" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search chats" className="w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-[var(--lit-text-muted)]" aria-label="Search chats" />
+        </label>
+      </div>
+      <nav aria-label="Recent chats" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        {groups.length === 0 ? (
+          <p className="px-2.5 py-2 text-[12.5px] text-[var(--lit-text-muted)]">{query ? "No chats match." : session?.saveHistory === false ? "Chat history is off in Settings › Privacy." : "Your chats will appear here."}</p>
+        ) : (
+          groups.map((g) => (
+            <div key={g.label} className="mb-3">
+              <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted)]">{g.label}</p>
+              {g.items.map((c) => (
+                <div key={c.id} className={`group relative flex items-center rounded-lg ${c.id === activeId ? "bg-white shadow-2xs" : "hover:bg-white/70"}`}>
+                  {renaming?.id === c.id ? (
+                    <input
+                      autoFocus
+                      value={renaming.title}
+                      onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
+                      onBlur={() => void rename()}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") void rename();
+                        if (e.key === "Escape") setRenaming(null);
+                      }}
+                      maxLength={120}
+                      className="m-1 w-full rounded-md border border-[var(--lit-blue)] bg-white px-2 py-1 text-[13px] outline-none"
+                      aria-label="Chat title"
+                    />
+                  ) : (
+                    <button type="button" onClick={() => {
+                      abortRef.current?.abort();
+                      void openChat(c.id);
+                    }} className="min-w-0 flex-1 truncate px-2.5 py-2 text-left text-[13px] text-[var(--lit-ink)]" title={c.title}>
+                      {c.title}
+                    </button>
+                  )}
+                  {renaming?.id !== c.id ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuFor(menuFor === c.id ? null : c.id);
+                        setConfirmDelete(null);
+                      }}
+                      className={`mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)] ${menuFor === c.id || c.id === activeId ? "opacity-100" : "opacity-100 lg:opacity-0 lg:group-hover:opacity-100"}`}
+                      aria-label={`Options for ${c.title}`}
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </button>
+                  ) : null}
+                  {menuFor === c.id ? (
+                    <div className="absolute right-1 top-[calc(100%+2px)] z-20 w-44 rounded-xl border border-[var(--lit-border-light)] bg-white p-1 shadow-lg">
+                      {confirmDelete === c.id ? (
+                        <div className="p-1.5">
+                          <p className="px-1 pb-2 text-[12px] text-[var(--lit-ink)]">Delete this chat?</p>
+                          <div className="flex gap-1.5">
+                            <button type="button" onClick={() => void remove(c.id)} className="flex-1 rounded-md bg-red-600 px-2 py-1.5 text-[12px] font-semibold text-white hover:bg-red-700">Delete</button>
+                            <button type="button" onClick={() => setConfirmDelete(null)} className="flex-1 rounded-md border border-[var(--lit-border-light)] px-2 py-1.5 text-[12px] font-semibold">Cancel</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <button type="button" onClick={() => { setRenaming({ id: c.id, title: c.title }); setMenuFor(null); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] hover:bg-[var(--lit-cloud)]">
+                            <Pencil className="h-3.5 w-3.5" /> Rename
+                          </button>
+                          <button type="button" onClick={() => setConfirmDelete(c.id)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-red-600 hover:bg-red-50">
+                            <Trash2 className="h-3.5 w-3.5" /> Delete
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          ))
+        )}
+      </nav>
+      <div className="border-t border-[var(--lit-border-light)] p-2.5">
+        <AuthNavControl sidebar />
+      </div>
+    </div>
+  );
+
+  // ── Model picker ──
+  const picker = (
+    <div className="relative">
+      <button type="button" onClick={() => setPickerOpen((v) => !v)} aria-expanded={pickerOpen} className="flex max-w-[52vw] items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-semibold text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)] sm:max-w-[260px]">
+        <span className="truncate">{choiceLabel}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+      </button>
+      {pickerOpen ? (
+        <div className="absolute bottom-[calc(100%+6px)] right-0 z-30 max-h-[50vh] w-[min(300px,86vw)] overflow-y-auto rounded-2xl border border-[var(--lit-border-light)] bg-white p-1.5 shadow-xl">
+          <button type="button" onClick={() => { setChoice(LIT_CHOICE); setPickerOpen(false); }} className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--lit-cloud)]">
+            <span className="flex-1">
+              <span className="block text-[13px] font-semibold text-[var(--lit-navy)]">Logic AI</span>
+              <span className="block text-[11.5px] text-[var(--lit-text-muted)]">Included with your LIT account · {usage ? `${usage.limit} messages a day` : "daily limit"}</span>
+            </span>
+            {usingLit ? <Check className="mt-0.5 h-4 w-4 text-[var(--lit-blue)]" /> : null}
+          </button>
+          {session?.providers.map((p) => (
+            <div key={p.provider} className="mt-1 border-t border-[var(--lit-border-light)] pt-1">
+              <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted)]">Your {providerLabel(p.provider)} key</p>
+              {p.models.map((m) => (
+                <button key={m} type="button" onClick={() => { setChoice({ provider: p.provider, model: m }); setPickerOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[var(--lit-cloud)]">
+                  <span className="min-w-0 flex-1 truncate font-mono">{m}</span>
+                  {choice.provider === p.provider && choice.model === m ? <Check className="h-4 w-4 shrink-0 text-[var(--lit-blue)]" /> : null}
+                </button>
+              ))}
+            </div>
+          ))}
+          <Link href="/settings/api-keys" className="mt-1 block border-t border-[var(--lit-border-light)] px-2.5 pt-2 pb-1 text-[12px] font-semibold text-[var(--lit-blue)] hover:underline">
+            Add your own API key
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+
+  // ── Composer ──
+  const composer = (
+    <div className="w-full">
+      {handoff ? <p className="mb-2 text-center text-[12px] text-[var(--lit-text-muted)]">Your question from the website chat is ready to send.</p> : null}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(draft);
+        }}
+        className="rounded-[22px] border border-[var(--lit-border-light,#DFE7EF)] bg-white p-2 shadow-[0_6px_24px_-12px_rgba(11,37,69,0.25)] focus-within:border-[var(--lit-blue,#1565C0)]/60"
+      >
+        <textarea
+          ref={inputRef}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value.slice(0, LOGIC_AI.maxMessageChars))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void send(draft);
+            }
+          }}
+          rows={1}
+          placeholder={limitReached ? "You've used today's messages. Add your own key or come back tomorrow." : "How can I help you today?"}
+          aria-label="Message Logic AI"
+          className="block max-h-60 min-h-[44px] w-full resize-none bg-transparent px-2.5 pt-2 pb-1 text-[15px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
+        />
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="text-[11.5px] text-[var(--lit-text-muted)]">
+            {draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : ""}
+          </span>
+          <div className="flex items-center gap-1">
+            {picker}
+            {streaming ? (
+              <button type="button" onClick={() => abortRef.current?.abort()} className="grid h-9 w-9 place-items-center rounded-full bg-[var(--lit-navy,#0B2545)] text-white hover:opacity-90" aria-label="Stop">
+                <Square className="h-3.5 w-3.5 fill-current" />
+              </button>
+            ) : (
+              <button type="submit" disabled={!draft.trim() || limitReached} className="grid h-9 w-9 place-items-center rounded-full bg-[var(--lit-blue,#1565C0)] text-white transition-opacity hover:opacity-90 disabled:opacity-35" aria-label="Send">
+                <ArrowUp className="h-[18px] w-[18px]" />
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+      <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">
+        {usingLit && usage ? `${Math.min(usage.used, usage.limit)} of ${usage.limit} messages today · ` : !usingLit ? `Using your ${providerLabel(choice.provider)} key · ` : ""}
+        Logic AI can make mistakes. Check important information. <Link href="/ai-transparency" className="underline underline-offset-2 hover:text-[var(--lit-navy)]">How it works</Link>
+      </p>
+    </div>
+  );
+
+  return (
+    <div className={`flex h-dvh w-full overflow-hidden bg-white ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}>
+      {/* Desktop sidebar */}
+      <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[272px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
+
+      {/* Mobile drawer */}
+      {drawer ? (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Chats">
+          <button type="button" className="absolute inset-0 bg-[#0B2545]/40" onClick={() => setDrawer(false)} aria-label="Close menu" />
+          <div className="absolute inset-y-0 left-0 w-[max(50vw,260px)] max-w-[340px] shadow-2xl">{sidebar}</div>
+        </div>
+      ) : null}
+
+      <main className="flex min-w-0 flex-1 flex-col">
+        {/* Top bar */}
+        <header className="flex h-14 shrink-0 items-center gap-1 px-2 sm:px-3">
+          <button type="button" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="Open chats">
+            <Menu className="h-5 w-5" />
+          </button>
+          {!sidebarOpen ? (
+            <button type="button" onClick={toggleSidebar} className="hidden h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:grid" aria-label="Open sidebar">
+              <PanelLeftOpen className="h-5 w-5" />
+            </button>
+          ) : null}
+          <p className="min-w-0 flex-1 truncate px-1 text-[14px] font-semibold text-[var(--lit-navy)]">
+            {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : ""}
+          </p>
+          <button type="button" onClick={newChat} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="New chat">
+            <SquarePen className="h-5 w-5" />
+          </button>
+        </header>
+
+        {banner || breakNote ? (
+          <div className="mx-auto mb-2 flex w-full max-w-3xl items-start gap-2 px-4">
+            <p role="status" className="flex-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+              {banner ?? `You've been chatting for ${session?.wellbeing.breakReminderMinutes} minutes. A short break might help.`}
+            </p>
+            <button type="button" onClick={() => { setBanner(null); setBreakNote(false); }} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)]" aria-label="Dismiss">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
+
+        {empty ? (
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-6 pt-[8vh] sm:pt-[14vh]">
+            <div className="w-full max-w-3xl 2xl:max-w-[52rem]">
+              <h1 className="mb-7 text-center text-[clamp(1.6rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
+                <Sparkles className="mr-2 inline-block h-[0.9em] w-[0.9em] -translate-y-[0.08em] text-[var(--lit-teal,#1FA9A2)]" aria-hidden />
+                {greeting()}
+                {session?.name ? `, ${session.name}` : ""}
+              </h1>
+              {composer}
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {CHIPS.map((c) => (
+                  <button key={c.label} type="button" onClick={() => { setDraft(c.prompt); inputRef.current?.focus(); }} className="rounded-full border border-[var(--lit-border-light)] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[var(--lit-ink)] hover:border-[var(--lit-blue)]/50 hover:bg-[var(--lit-cloud)]">
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+              {session?.brief.length ? (
+                <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
+                  <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
+                  <ul className="space-y-1.5">
+                    {session.brief.map((b, i) => (
+                      <li key={i}>
+                        <Link href={b.href} className="flex items-start gap-2 rounded-lg px-1 py-1 text-[13.5px] text-[var(--lit-ink)] hover:text-[var(--lit-blue)]">
+                          <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
+                          <span>{b.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div
+              ref={scrollRef}
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+              }}
+              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+            >
+              <div className={`mx-auto flex w-full max-w-3xl flex-col px-4 py-6 2xl:max-w-[52rem] ${gap} ${textSize}`}>
+                {loadingChat ? <p className="text-center text-[13px] text-[var(--lit-text-muted)]">Loading…</p> : null}
+                {messages.map((m, i) =>
+                  m.role === "user" ? (
+                    <div key={i} className="flex justify-end">
+                      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-[var(--lit-cloud,#EEF3F8)] px-4 py-2.5 leading-relaxed text-[var(--lit-ink)]">{m.content}</div>
+                    </div>
+                  ) : (
+                    <div key={i} className="group min-w-0">
+                      {m.pending && !m.content ? (
+                        <div className="flex items-center gap-1.5 py-2" aria-label="Logic AI is writing">
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.2s]" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.1s]" />
+                          <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
+                        </div>
+                      ) : null}
+                      {m.content ? <LogicMarkdown content={m.content} /> : null}
+                      {m.error ? <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">{m.error}</p> : null}
+                      {!m.pending && !(streaming && i === lastAssistant) ? (
+                        <div className="mt-1.5 flex items-center gap-0.5 text-[var(--lit-text-muted)]">
+                          {m.content ? <CopyButton text={m.content} /> : null}
+                          {m.id ? (
+                            <>
+                              <IconBtn label="Good reply" active={m.feedback === 1} onClick={() => void rate(i, 1)}>
+                                <ThumbsUp className="h-4 w-4" />
+                              </IconBtn>
+                              <IconBtn label="Bad reply" active={m.feedback === -1} onClick={() => void rate(i, -1)}>
+                                <ThumbsDown className="h-4 w-4" />
+                              </IconBtn>
+                            </>
+                          ) : null}
+                          {i === lastAssistant ? (
+                            <IconBtn label="Retry" onClick={retry}>
+                              <RotateCcw className="h-4 w-4" />
+                            </IconBtn>
+                          ) : null}
+                          {m.model && m.model !== "Logic AI" ? <span className="ml-1.5 truncate font-mono text-[11px]">{m.model}</span> : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+            <div className="shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1 sm:px-4">
+              <div className="mx-auto w-full max-w-3xl 2xl:max-w-[52rem]">{composer}</div>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function IconBtn({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active} className={`grid h-8 w-8 place-items-center rounded-lg hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)] ${active ? "text-[var(--lit-blue)]" : ""}`}>
+      {children}
+    </button>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <IconBtn
+      label={done ? "Copied" : "Copy"}
+      onClick={() => {
+        void navigator.clipboard.writeText(text).then(() => {
+          setDone(true);
+          setTimeout(() => setDone(false), 1500);
+        });
+      }}
+    >
+      {done ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+    </IconBtn>
+  );
+}

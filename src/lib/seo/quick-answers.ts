@@ -10,7 +10,7 @@ const LOCATION = `${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY
 export const QUICK_ANSWERS: Array<{ q: string; a: string }> = [
   {
     q: "What is Logic Intelligence Technologies?",
-    a: `Logic Intelligence Technologies (LIT) is an MSME-registered AI and software engineering company in ${LOCATION} (Udyam ${COMPANY.registration.msmeUdyamNumber}). It offers ${SERVICE_COUNT} services with published starting prices, from websites and custom software to AI agents, and builds its own products: Logic Voice, VoiceShield, Health Care, Groundline and Campus Drivers.`,
+    a: `Logic Intelligence Technologies (LIT) is an MSME-registered AI and software engineering company in ${LOCATION} (Udyam ${COMPANY.registration.msmeUdyamNumber}). It offers ${SERVICE_COUNT} services with published starting prices, from websites and custom software to AI agents, and builds its own products: Logic Voice, Health Care, Groundline and Campus Drivers.`,
   },
   {
     q: "Who is Vikash Saravanan?",
@@ -26,7 +26,7 @@ export const QUICK_ANSWERS: Array<{ q: string; a: string }> = [
   },
   {
     q: "What products has Logic Intelligence Technologies built?",
-    a: "LIT builds five of its own products: Logic Voice (a voice-first AI assistant), VoiceShield (AI voice-clone and deepfake audio detection), Health Care (hospital and clinic management), Groundline and Campus Drivers. Clients can also commission custom versions built on these products.",
+    a: "LIT builds four of its own products: Logic Voice (a voice-first AI assistant), Health Care (hospital and clinic management), Groundline and Campus Drivers. Clients can also commission custom versions built on these products.",
   },
   {
     q: "Is LIT a partner of the Coimbatore Startup Community?",

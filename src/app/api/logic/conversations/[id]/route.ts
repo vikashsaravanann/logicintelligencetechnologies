@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { db, getSignedInUser } from "@/lib/logic/server";
+
+export const dynamic = "force-dynamic";
+type Ctx = { params: Promise<{ id: string }> };
+const Id = z.string().uuid();
+
+async function owned(userId: string, id: string) {
+  const { data } = await db.from("logic_conversations").select("id, title, updated_at").eq("id", id).eq("user_id", userId).maybeSingle();
+  return data;
+}
+
+export async function GET(_req: Request, { params }: Ctx) {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const { id } = await params;
+  if (!Id.safeParse(id).success) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const convo = await owned(user.id, id);
+  if (!convo) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const { data } = await db.from("logic_messages").select("id, role, content, model, feedback, created_at").eq("conversation_id", id).order("created_at", { ascending: true }).limit(400);
+  return NextResponse.json({ conversation: convo, messages: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
+const Patch = z.object({ title: z.string().trim().min(1).max(120).optional(), archived: z.boolean().optional() });
+
+export async function PATCH(request: Request, { params }: Ctx) {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const { id } = await params;
+  const body = Patch.safeParse(await request.json().catch(() => null));
+  if (!Id.safeParse(id).success || !body.success) return NextResponse.json({ error: "Invalid request" }, { status: 422 });
+  if (!(await owned(user.id, id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await db.from("logic_conversations").update(body.data).eq("id", id).eq("user_id", user.id);
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(_req: Request, { params }: Ctx) {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const { id } = await params;
+  if (!Id.safeParse(id).success) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await db.from("logic_conversations").delete().eq("id", id).eq("user_id", user.id);
+  return NextResponse.json({ ok: true });
+}

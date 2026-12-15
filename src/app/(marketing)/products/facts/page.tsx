@@ -122,7 +122,7 @@ export default function ProductFactsPage() {
 
           <div className="pt-2">
             <Link
-              href="/products/logic-voice"
+              href="/logicvoice"
               className="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#1565C0] hover:text-[#0E7A74] transition-colors"
             >
               <span>Explore Logic Voice Architecture &amp; Technical Specs</span>

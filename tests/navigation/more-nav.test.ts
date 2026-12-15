@@ -20,7 +20,8 @@ function staticPageUrls(dir = APP_DIR, segments: string[] = []): string[] {
 
 /** Signed-in areas, one-off flow pages and duplicate URLs that are not menu destinations. */
 const NOT_IN_MENU = [
-  /^\/(admin|client|staff|dashboard|profile)(\/|$)/,
+  /^\/(admin|client|staff|dashboard|settings|logic)(\/|$)/, // signed-in areas (Logic AI is linked as /logic/new)
+  /^\/(groundline|logicvoice)\/.+/, // product sub-pages are reached from each product's own header
   /^\/(login|reset-password|unsubscribe|offline)$/,
   /^\/booking\//,
   /^\/onboard$/, // token-gated client onboarding flow, not a menu page

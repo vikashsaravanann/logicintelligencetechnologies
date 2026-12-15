@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          message: `Invalid siteId '${siteId}'. Expected: corporate, healthcare, logic_voice, voice_shield.`,
+          message: `Invalid siteId '${siteId}'. Expected: corporate, healthcare, logic_voice.`,
         },
         { status: 400 }
       );

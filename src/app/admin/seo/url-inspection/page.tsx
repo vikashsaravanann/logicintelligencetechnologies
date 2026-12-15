@@ -57,12 +57,6 @@ const ALLOWLISTED_SAMPLES: Record<SiteCode, string[]> = {
     "https://logicvoice.logicintelligencetechnologies.in/agents",
     "https://logicvoice.logicintelligencetechnologies.in/demo",
   ],
-  "LIT-VS": [
-    "https://voiceshield.logicintelligencetechnologies.in/",
-    "https://voiceshield.logicintelligencetechnologies.in/technology",
-    "https://voiceshield.logicintelligencetechnologies.in/security",
-    "https://voiceshield.logicintelligencetechnologies.in/faq",
-  ],
 };
 
 export default async function UrlInspectionPage({

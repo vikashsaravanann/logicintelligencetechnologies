@@ -5,8 +5,10 @@ import { portfolioProjects } from '@/data/portfolioData';
 import { blogPosts } from '@/data/blogData';
 import { servicesData } from '@/data/servicesData';
 import { industriesData } from '@/data/industriesData';
-import { productsData } from '@/data/productsData';
+import { productsData, PRODUCT_HOME_ROUTES } from '@/data/productsData';
 import { OPEN_ROLES, JOB_CATEGORIES } from '@/data/jobsRolesData';
+import { features as groundlineFeatures } from '@/features/groundline/content/features';
+import { LOGIC_VOICE_NAV } from '@/features/logic-voice/content';
 
 export const dynamic = 'force-static';
 
@@ -26,7 +28,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/products`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/products/facts`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/healthcare`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.95 },
-    { url: `${baseUrl}/products/logic-voice`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.95 },
     { url: `${baseUrl}/partners/csc-circle`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/partners`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/maintenance/plans`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
@@ -80,7 +81,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const DEDUPED_STATIC_PRODUCT_SLUGS = new Set(['logic-voice', 'lit-healthcare']);
+  const DEDUPED_STATIC_PRODUCT_SLUGS = new Set(Object.keys(PRODUCT_HOME_ROUTES));
   const productRoutes: MetadataRoute.Sitemap = productsData
     .filter((prod) => !DEDUPED_STATIC_PRODUCT_SLUGS.has(prod.slug))
     .map((prod) => ({
@@ -112,8 +113,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  // Product sections that live inside the company site.
+  const productSectionRoutes: MetadataRoute.Sitemap = [
+    ...['/groundline', '/groundline/features', '/groundline/how-it-works', '/groundline/workflow', '/groundline/about', '/groundline/studio'],
+    ...groundlineFeatures.map((f) => `/groundline/features/${f.slug}`),
+    ...LOGIC_VOICE_NAV.map((n) => n.href),
+    '/ai-transparency',
+    '/data-retention',
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: LAST_RELEASE_DATE,
+    changeFrequency: 'monthly' as const,
+    priority: path === '/groundline' || path === '/logicvoice' ? 0.85 : path.startsWith('/ai-') || path.startsWith('/data-') ? 0.4 : 0.65,
+  }));
+
   const allRoutes = [
     ...staticRoutes,
+    ...productSectionRoutes,
     ...serviceRoutes,
     ...industryRoutes,
     ...productRoutes,

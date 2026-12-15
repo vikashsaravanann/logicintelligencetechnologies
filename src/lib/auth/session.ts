@@ -98,7 +98,7 @@ export async function requireStaffPage(currentPath: string): Promise<StaffSessio
     const { data } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }) as never);
     if (data?.user && !data.user.is_anonymous) {
       // Signed in but not staff (unconfirmed handled upstream): show why.
-      redirect("/profile");
+      redirect("/settings");
     }
     redirect(`/login?next=${encodeURIComponent(currentPath)}`);
   }
@@ -176,7 +176,7 @@ export async function requireCapabilityApi(_req: Request, cap: Capability): Prom
 /**
  * The signed-in, verified (non-anonymous) user's id for API routes, or null.
  * Used to tie public purchases and bookings to the buyer's account so they
- * show up on /profile even when a different email is typed at checkout.
+ * show up in /settings even when a different email is typed at checkout.
  */
 export async function getSignedInUserId(): Promise<string | null> {
   try {

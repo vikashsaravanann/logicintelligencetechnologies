@@ -77,7 +77,7 @@ export default async function AutomationCatalogPage({
             Canonical Automation Catalog
           </h1>
           <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Complete registry of all 178 canonical workflow definitions across Corporate LIT, Healthcare, Logic Voice, and VoiceShield.
+            Complete registry of all 178 canonical workflow definitions across Corporate LIT, Health Care and Logic Voice.
           </p>
         </div>
       </div>

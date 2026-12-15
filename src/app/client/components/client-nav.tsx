@@ -32,7 +32,7 @@ export const NAV_ITEMS = [
   { label: "Invoices & Billing", href: "/client/invoices", icon: Receipt },
   { label: "Messages", href: "/client/messages", icon: MessageSquare },
   { label: "Support Tickets", href: "/client/support", icon: HelpCircle },
-  { label: "Account Profile", href: "/profile", icon: User },
+  { label: "Settings", href: "/settings", icon: User },
 ];
 
 export function ClientNav() {

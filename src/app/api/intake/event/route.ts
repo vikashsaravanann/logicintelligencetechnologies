@@ -17,7 +17,7 @@ const intakeEventSchema = z.object({
   event_id: z.string().uuid().optional(),
   correlation_id: z.string().optional(),
   idempotency_key: z.string().min(4).max(255),
-  entity: z.enum(["corporate", "healthcare", "logicvoice", "voiceshield"]),
+  entity: z.enum(["corporate", "healthcare", "logicvoice", "groundline"]),
   environment: z.string().default("production"),
   source_site: z.string().max(255),
   form_id: z.string().max(100),

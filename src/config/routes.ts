@@ -21,7 +21,6 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   services: { path: "/services", label: "Services", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   industries: { path: "/industries", label: "Industries", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   products: { path: "/products", label: "Products", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
-  voiceShield: { path: "/products/voice-shield", label: "VoiceShield", isProtected: false, category: "marketing", backTarget: { label: "Back to Products", href: "/products" } },
   work: { path: "/work", label: "Work", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   packages: { path: "/packages", label: "Packages", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
   blog: { path: "/blog", label: "Blog", isProtected: false, category: "marketing", backTarget: { label: "Back to Home", href: "/" } },
@@ -47,7 +46,7 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   resetPassword: { path: "/reset-password", label: "Reset Password", isProtected: false, category: "auth", backTarget: { label: "Back to Sign In", href: "/login" } },
 
   // Unified Authenticated Portal
-  profile: { path: "/profile", label: "Account Profile", isProtected: true, category: "portal", backTarget: { label: "Back to Home", href: "/" } },
+  profile: { path: "/settings", label: "Settings", isProtected: true, category: "portal", backTarget: { label: "Back to Home", href: "/" } },
   clientDashboard: { path: "/client/dashboard", label: "Client Dashboard", isProtected: true, category: "portal" },
   clientProjects: { path: "/client/projects", label: "Client Projects", isProtected: true, category: "portal", backTarget: { label: "Back to Dashboard", href: "/client/dashboard" } },
   clientDocuments: { path: "/client/documents", label: "Documents Vault", isProtected: true, category: "portal", backTarget: { label: "Back to Dashboard", href: "/client/dashboard" } },

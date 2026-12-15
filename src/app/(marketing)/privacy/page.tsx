@@ -5,6 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
+import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — DPDP Act 2023 Compliance | Logic Intelligence Technologies",
@@ -34,9 +35,15 @@ const DATA_INVENTORY = [
   },
   {
     category: "Omnichannel AI & Voice Workloads",
-    elements: "WhatsApp, Instagram, Messenger, Discord, Telegram, and WebRTC/SIP voice payloads processed for contracted bots and VoiceShield.",
-    purpose: "Real-time intent routing, deepfake biometric defense, and automated support execution. Never used to train shared external models.",
+    elements: "WhatsApp, Instagram, Messenger, Discord, Telegram, and WebRTC/SIP voice payloads processed for contracted bots and voice agents.",
+    purpose: "Real-time intent routing, spam and abuse protection, and automated support execution. Never used to train shared external models.",
     retention: "RAM-only volatile processing for audio streams; tenant-isolated retention per client SLA.",
+  },
+  {
+    category: "Logic AI Conversations & Settings",
+    elements: "Your chat messages and replies, conversation titles, Logic AI preferences (language, custom instructions, capabilities), daily message counts, and, if you add one, your own AI provider key stored encrypted (AES-256-GCM).",
+    purpose: "Providing Logic AI, showing your chat history, applying your preferences and daily limits. Never used to train AI models.",
+    retention: "Until you delete them in Settings or close your account; erased within 30 days of a deletion request. Usage counts: 13 months.",
   },
   {
     category: "Billing, Invoices & Online Payments",
@@ -75,7 +82,7 @@ export default function PrivacyPolicyPage() {
           <p className="text-base leading-relaxed">
             <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, headquartered at {COMPANY.address}) operates{" "}
             <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff/admin
-            delivery portals, Health Care clinical software, Logic Voice conversational telephony, VoiceShield acoustic
+            delivery portals, Health Care clinical software, Logic Voice conversational telephony, Groundline visual
             biometrics, and omnichannel AI agents. We process personal and enterprise data strictly in compliance with
             the <strong>Digital Personal Data Protection Act, 2023 (&ldquo;DPDP Act&rdquo;)</strong>, the{" "}
             <strong>Information Technology Act, 2000</strong>, and applicable Indian data security rules.
@@ -99,7 +106,7 @@ export default function PrivacyPolicyPage() {
                 <span className="font-bold text-[#121826] block text-sm">Data Processor (Client Deployments)</span>
                 <p className="mt-1 font-semibold text-[#1565C0]">Enterprise &amp; SaaS Workspaces</p>
                 <p className="mt-1 text-[#475569]">
-                  When deploying Health Care, Logic Voice, VoiceShield, or custom omnichannel AI agents for a Client,
+                  When deploying Health Care, Logic Voice, Groundline, or custom omnichannel AI agents for a Client,
                   the Client remains the Data Fiduciary and LIT processes payload data strictly under the{" "}
                   <Link href="/dpa" className="text-[#1565C0] underline font-medium">Data Processing Addendum (DPA)</Link>.
                 </p>
@@ -224,6 +231,15 @@ export default function PrivacyPolicyPage() {
               Contact Privacy Desk
             </Link>
           </div>
+          <ProductLegalSection
+            title="Our products: Groundline, Logic Voice and Logic AI"
+            intro="These products are part of this website and are covered by this policy. The points below explain the extra data each one handles."
+            items={[
+              { product: "Groundline", href: "/groundline", text: <>The camera starts only when you press Start camera. An image you capture or upload is sent to our server only when you press Analyze, is passed to a vision AI model to answer your typed objective, and is not stored by Groundline after the response is returned. Do not include faces, documents or other personal information you do not want analysed.</> },
+              { product: "Logic Voice", href: "/logicvoice", text: <>Speech is transcribed and the audio is not kept as a recording. Transcripts, approvals and action logs are stored in your own account, separated from every other account, and you can export or delete them. Credentials for connected tools are encrypted with AES-256-GCM.</> },
+              { product: "Logic AI", href: "/logic/new", text: <>When you are signed in, your conversations, your Logic AI settings and a daily message count are stored in your account. You can turn off chat history, export your data or delete all chats in Settings › Privacy. If you add your own AI provider key, it is stored encrypted and is used only to send your own messages to that provider. We do not use your chats to train AI models. See <Link href="/ai-transparency" className="font-semibold text-[#1565C0] hover:underline">AI Transparency</Link> and <Link href="/data-retention" className="font-semibold text-[#1565C0] hover:underline">Data Retention</Link>.</> },
+            ]}
+          />
           <LegalContactCard />
         </div>
       </section>

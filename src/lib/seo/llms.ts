@@ -25,7 +25,7 @@ import { servicesData } from "@/data/servicesData";
 import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 
 export { QUICK_ANSWERS };
-import { productsData } from "@/data/productsData";
+import { productsData, productHref } from "@/data/productsData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { industriesData } from "@/data/industriesData";
 import { OPEN_ROLES, JOB_CATEGORIES, ROLE_LOCATION_NOTE, ROLE_WORK_MODE } from "@/data/jobsRolesData";
@@ -33,7 +33,7 @@ import { OPEN_ROLES, JOB_CATEGORIES, ROLE_LOCATION_NOTE, ROLE_WORK_MODE } from "
 const SITE = COMPANY.websiteUrl.replace(/\/$/, "");
 const u = (path: string) => `${SITE}${path}`;
 const firstParagraph = (text: string) => text.split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim();
-const productUrl = (slug: string) => (slug === "lit-healthcare" ? u("/healthcare") : u(`/products/${slug}`));
+const productUrl = (slug: string) => u(productHref(slug));
 
 export const LLMS_DOCS = ["company", "founder", "services", "products", "pricing", "partners", "careers", "faq"] as const;
 export type LlmsDoc = (typeof LLMS_DOCS)[number];
@@ -59,7 +59,7 @@ function companyDoc(): string {
     `- Website: ${SITE}`,
     `- Email: ${COMPANY.email}`,
     `- Phone / WhatsApp: ${COMPANY.phone}`,
-    `- What it does: ${SERVICE_COUNT} software, AI and design services with published starting prices, plus its own products (Logic Voice, VoiceShield, Health Care, Groundline, Campus Drivers).`,
+    `- What it does: ${SERVICE_COUNT} software, AI and design services with published starting prices, plus its own products (Logic Voice, Health Care, Groundline, Campus Drivers).`,
     `- Payments: online through Cashfree. No free demos, trials or free tiers.`,
     `- Agreements: digital agreements with a SHA-256 fingerprint; anyone can verify one at ${u("/verify")}.`,
     `- Data protection: follows India's Digital Personal Data Protection Act 2023 (${u("/privacy")}).`,
@@ -234,7 +234,7 @@ export function buildLlmsIndex(): string {
     `- [Founder — ${FOUNDER.name}](${u("/about/founder")})`,
     `- [Services](${u("/services")})`,
     `- [Pricing](${u("/pricing")})`,
-    `- [Products](${u("/products")})`,
+    `- [Products](${u("/products")}) · [Groundline](${u("/groundline")}) · [Logic Voice](${u("/logicvoice")}) · [Health Care](${u("/healthcare")})`,
     `- [Partners — CSC Circle](${u("/partners/csc-circle")})`,
     `- [Work / case studies](${u("/work")})`,
     `- [Careers](${u("/jobs")})`,
@@ -246,6 +246,7 @@ export function buildLlmsIndex(): string {
     "",
     "## Optional",
     `- [Privacy Policy](${u("/privacy")}) · [Terms](${u("/terms")}) · [Refund Policy](${u("/refund-policy")}) · [Service Delivery Policy](${u("/delivery-policy")})`,
+    `- [AI Transparency](${u("/ai-transparency")}) · [Data Retention](${u("/data-retention")})`,
   ].join("\n") + "\n";
 }
 

@@ -94,7 +94,7 @@ export default function DeliveryPolicyPage() {
             <div className="rounded-2xl border border-[#DFE7EF] bg-white p-5">
               <h2 className="text-sm font-bold text-[#121826] mb-1.5">7. Ownership</h2>
               Copyright in the custom work passes to you at final handover, once the final invoice is paid. LIT keeps its
-              own reusable tools and products (Health Care, Logic Voice, VoiceShield, Groundline, Campus Drivers).
+              own reusable tools and products (Health Care, Logic Voice, Groundline, Campus Drivers).
             </div>
           </div>
 

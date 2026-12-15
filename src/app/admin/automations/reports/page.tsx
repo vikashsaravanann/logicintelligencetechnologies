@@ -290,7 +290,7 @@ export default async function AutomationReportsPage({
                   Executive Reliability Summary
                 </h3>
                 <p className="text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                  All mission-critical workflows across Corporate, Healthcare, Logic Voice, and VoiceShield operate under strict dual-control execution gates. Zero unauthenticated modifications or unreviewed schema mutations have occurred.
+                  All mission-critical workflows across Corporate, Health Care and Logic Voice operate under strict dual-control execution gates. Zero unauthenticated modifications or unreviewed schema mutations have occurred.
                 </p>
               </div>
 

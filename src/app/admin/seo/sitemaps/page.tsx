@@ -49,7 +49,7 @@ export default async function SitemapsManagementPage({
   const currentSite = params?.site || "all";
 
   const creds = resolveGscCredentials();
-  const allSites: SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV", "LIT-VS"];
+  const allSites: SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV"];
 
   // Filter which sites to validate
   const sitesToValidate: SiteCode[] = [];

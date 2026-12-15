@@ -43,7 +43,7 @@ function buildProviders(): ProviderConfig[] {
     });
   }
 
-  // THROUGHPUTS - Primary AI for VoiceShield & Forensic
+  // THROUGHPUTS - Primary AI for heavy analysis
   if (process.env.THROUGHPUTS_API_KEY) {
     list.push({
       id: "throughputs",

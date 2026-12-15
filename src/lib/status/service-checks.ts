@@ -44,13 +44,6 @@ export const PUBLIC_SERVICES: readonly ServiceDefinition[] = [
     url: "https://healthcare.logicintelligencetechnologies.in/",
     kind: "page",
   },
-  {
-    id: "voice-shield-web",
-    name: "VoiceShield platform",
-    description: "voiceshield.logicintelligencetechnologies.in",
-    url: "https://voiceshield.logicintelligencetechnologies.in/",
-    kind: "page",
-  },
 ];
 
 /** Responses slower than this are reported as DEGRADED (5000ms accommodates serverless cold-start buffers). */

@@ -42,15 +42,7 @@ const FACT_PRODUCTS = [
     status: "Custom deployment",
     tagline: "Voice-first AI assistant",
     summary: "Understands speech, plans the steps and runs only the tools you approve, with a person in control of every action.",
-    href: "/products/logic-voice",
-  },
-  {
-    name: "VoiceShield",
-    category: "AI Security",
-    status: "Custom deployment",
-    tagline: "Voice deepfake defence",
-    summary: "Checks live calls for cloned or synthetic voices before money or data moves. Audio is processed in memory and not stored.",
-    href: "/products/voice-shield",
+    href: "/logicvoice",
   },
   {
     name: "Groundline",
@@ -58,7 +50,7 @@ const FACT_PRODUCTS = [
     status: "Prototype",
     tagline: "Human-guided vision-to-action AI",
     summary: "Turns a product photo and a typed goal into results you review and approve. The camera is used only with consent.",
-    href: "/products/groundline",
+    href: "/groundline",
   },
   {
     name: "Campus Drivers",

@@ -77,16 +77,6 @@ const SERVICE_OWNERS: ServiceOwner[] = [
     tier: "R3",
   },
   {
-    serviceName: "VoiceShield Deepfake Sentinel",
-    domain: "voiceshield.logicintelligencetechnologies.in",
-    siteCode: "LIT-VS",
-    leadOwner: "security@logicintelligencetechnologies.in",
-    leadRole: "Biometric Defense & Threat Intel Lead",
-    escalationContact: "ciso@logicintelligencetechnologies.in",
-    repo: "voice-shield",
-    tier: "R4",
-  },
-  {
     serviceName: "Platform Infrastructure & Edge CDN",
     domain: "Global Anycast / Vercel Edge",
     siteCode: "LIT-EDGE",
@@ -232,7 +222,6 @@ export default async function GovernancePage({
           if (currentSite === "corporate") return o.siteCode === "LIT-CORP";
           if (currentSite === "healthcare") return o.siteCode === "LIT-HC";
           if (currentSite === "logic_voice") return o.siteCode === "LIT-LV";
-          if (currentSite === "voice_shield") return o.siteCode === "LIT-VS";
           return true;
         });
 

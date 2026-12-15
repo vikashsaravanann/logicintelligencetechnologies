@@ -459,13 +459,6 @@ export default async function AutomationsPage({
               <TruthfulStatusBadge status="Active" size="sm" />
             </div>
           </div>
-          <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">VoiceShield (Active)</span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-extrabold font-mono text-[var(--lit-navy,#0B2545)]">{siteCounts.voice_shield}</span>
-              <TruthfulStatusBadge status="Active" size="sm" />
-            </div>
-          </div>
         </div>
 
         <div className="mt-4 pt-3 border-t border-[var(--lit-border-light,#DFE7EF)] flex flex-wrap items-center justify-between text-xs gap-3">

@@ -12,20 +12,18 @@ import {
 } from "./gsc-client";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export type DbSiteId = "corporate" | "healthcare" | "logic_voice" | "voice_shield";
+export type DbSiteId = "corporate" | "healthcare" | "logic_voice";
 
 export const SITE_CODE_TO_DB_ID: Record<SiteCode, DbSiteId> = {
   "LIT-CORP": "corporate",
   "LIT-HC": "healthcare",
   "LIT-LV": "logic_voice",
-  "LIT-VS": "voice_shield",
 };
 
 export const DB_ID_TO_SITE_CODE: Record<DbSiteId, SiteCode> = {
   corporate: "LIT-CORP",
   healthcare: "LIT-HC",
   logic_voice: "LIT-LV",
-  voice_shield: "LIT-VS",
 };
 
 // 72-Hour Anchor: deterministic anchor point in UTC (Epoch anchor: Jan 1, 2026 00:00:00 UTC)
@@ -194,9 +192,6 @@ export function resolveSiteCodes(raw: string): { siteCode: SiteCode; dbSiteId: D
   }
   if (normalized === "LIT-LV" || normalized === "LOGIC_VOICE" || normalized === "LOGICVOICE") {
     return { siteCode: "LIT-LV", dbSiteId: "logic_voice" };
-  }
-  if (normalized === "LIT-VS" || normalized === "VOICE_SHIELD" || normalized === "VOICESHIELD") {
-    return { siteCode: "LIT-VS", dbSiteId: "voice_shield" };
   }
   return null;
 }
@@ -460,7 +455,7 @@ export async function previewCycle(targetSite?: string): Promise<CyclePreviewRes
 
   const siteList: SiteCode[] = targetSite
     ? [resolveSiteCodes(targetSite)?.siteCode].filter((s): s is SiteCode => Boolean(s))
-    : (["LIT-CORP", "LIT-HC", "LIT-LV", "LIT-VS"] as SiteCode[]);
+    : (["LIT-CORP", "LIT-HC", "LIT-LV"] as SiteCode[]);
 
   // Fetch db properties if available
   const dbProps: Record<string, { last_crawl_at: string | null; next_crawl_at: string | null }> = {};
@@ -544,7 +539,7 @@ export async function executeCycle(options?: {
 
   const targetCodes: SiteCode[] = options?.site
     ? [resolveSiteCodes(options.site)?.siteCode].filter((s): s is SiteCode => Boolean(s))
-    : (["LIT-CORP", "LIT-HC", "LIT-LV", "LIT-VS"] as SiteCode[]);
+    : (["LIT-CORP", "LIT-HC", "LIT-LV"] as SiteCode[]);
 
   if (targetCodes.length === 0) {
     throw new Error(`Invalid site code provided: ${options?.site}`);

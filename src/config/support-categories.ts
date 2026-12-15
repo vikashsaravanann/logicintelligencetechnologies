@@ -37,7 +37,7 @@ export const SUPPORT_CATEGORIES = [
   },
   {
     key: "product",
-    label: "A LIT product (Logic Voice, VoiceShield, Health Care, Groundline, Campus Drivers)",
+    label: "A LIT product (Logic Voice, Health Care, Groundline, Campus Drivers)",
     tips: [
       "Note which product, which screen, and the time the problem happened.",
       "If several users are affected, choose High or Critical severity below.",

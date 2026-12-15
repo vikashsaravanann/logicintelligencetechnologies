@@ -68,16 +68,6 @@ const DEPLOYMENTS: SiteDeployment[] = [
     schemaVersion: "20260408_000000",
     status: "Active",
   },
-  {
-    siteKey: "voice_shield",
-    name: "VoiceShield Voice Biometrics & Security",
-    repo: "voice-shield",
-    environment: "Production",
-    branch: "main",
-    lastReleaseBaseline: "2026-03-31T00:00:00.000Z",
-    schemaVersion: "20260405_000000",
-    status: "Active",
-  },
 ];
 
 export default async function DeploymentsPage({

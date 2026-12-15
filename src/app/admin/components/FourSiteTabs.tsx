@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, HeartPulse, Mic, ShieldCheck, Globe } from "lucide-react";
+import { Building2, HeartPulse, Mic, Globe } from "lucide-react";
 import { SiteFilter } from "@/lib/automations/unified-four-site";
 
 interface Props {
@@ -10,7 +10,6 @@ interface Props {
     corporate?: number;
     healthcare?: number;
     logic_voice?: number;
-    voice_shield?: number;
   } | Record<string, number>;
   basePath?: string;
   baseUrl?: string;
@@ -43,12 +42,6 @@ export function FourSiteTabs({ currentSite, activeSite, counts, basePath, baseUr
       label: "Logic Voice",
       icon: Mic,
       count: counts?.logic_voice,
-    },
-    {
-      key: "voice_shield",
-      label: "VoiceShield",
-      icon: ShieldCheck,
-      count: counts?.voice_shield,
     },
   ];
 

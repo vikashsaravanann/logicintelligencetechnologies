@@ -138,8 +138,7 @@ export async function getAutomationSummary(siteFilter?: string) {
   const byProduct = {
     CORPORATE: filtered.filter((w) => w.site.toUpperCase().includes("CORP")).length,
     HEALTHCARE: filtered.filter((w) => w.site.toUpperCase().includes("HC") || w.site.toUpperCase().includes("HEALTH")).length,
-    LOGIC_VOICE: filtered.filter((w) => w.site.toUpperCase().includes("VOICE") && !w.site.toUpperCase().includes("SHIELD")).length,
-    VOICESHIELD: filtered.filter((w) => w.site.toUpperCase().includes("SHIELD") || w.site.toUpperCase().includes("VS")).length,
+    LOGIC_VOICE: filtered.filter((w) => w.site.toUpperCase().includes("VOICE")).length,
     CROSS_SITE: filtered.filter((w) => w.site.toUpperCase().includes("CROSS") || w.site.toUpperCase().includes("OPS")).length,
   };
 

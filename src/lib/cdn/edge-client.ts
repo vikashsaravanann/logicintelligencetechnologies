@@ -2,7 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
 
-export type CdnSiteId = "corporate" | "healthcare" | "logic_voice" | "voice_shield";
+export type CdnSiteId = "corporate" | "healthcare" | "logic_voice";
 
 export interface CdnSiteConfig {
   id: CdnSiteId;
@@ -33,13 +33,6 @@ export const CANONICAL_CDN_SITES: Record<CdnSiteId, CdnSiteConfig> = {
     originUrl: "https://logicvoice.logicintelligencetechnologies.in",
     expectedProvider: "Vercel",
     repo: "logic-voice",
-  },
-  voice_shield: {
-    id: "voice_shield",
-    name: "VoiceShield",
-    originUrl: "https://voiceshield.logicintelligencetechnologies.in",
-    expectedProvider: "Vercel",
-    repo: "voice-shield",
   },
 };
 
@@ -97,7 +90,6 @@ export function resolveCdnSiteId(raw: string): CdnSiteId | null {
   if (norm === "corporate" || norm === "lit-corp") return "corporate";
   if (norm === "healthcare" || norm === "lit-hc") return "healthcare";
   if (norm === "logic_voice" || norm === "logicvoice" || norm === "lit-lv") return "logic_voice";
-  if (norm === "voice_shield" || norm === "voiceshield" || norm === "lit-vs") return "voice_shield";
   return null;
 }
 
@@ -219,7 +211,7 @@ export async function probeEdgeHeaders(siteId: CdnSiteId, path = "/"): Promise<E
  * Probe all 4 canonical sites at root and sitemap paths.
  */
 export async function probeAllSites(): Promise<EdgeObservation[]> {
-  const sites: CdnSiteId[] = ["corporate", "healthcare", "logic_voice", "voice_shield"];
+  const sites: CdnSiteId[] = ["corporate", "healthcare", "logic_voice"];
   const results = await Promise.all(sites.map((s) => probeEdgeHeaders(s, "/")));
   return results;
 }

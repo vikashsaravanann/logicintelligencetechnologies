@@ -17,7 +17,7 @@ export default function BlogCardAnimation({
   // Deterministic technical snippet based on slug
   const specCode =
     slug.includes("voice")
-      ? "const wave = await voiceShield.verify({ pcm: stream, maxLatencyMs: 25 });"
+      ? "const reply = await logicVoice.respond({ transcript, confirmActions: true });"
       : slug.includes("hospital") || slug.includes("health")
       ? "const clinic = await fhirMesh.route({ facilityId: 14, abdmAuth: token });"
       : slug.includes("ai")

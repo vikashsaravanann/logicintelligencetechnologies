@@ -412,7 +412,7 @@ export function sanitizeLogTelemetry(
 // -----------------------------------------------------------------------------
 // 10. Multi-Tenant Isolation (QA-68)
 // -----------------------------------------------------------------------------
-export type TenantSite = "corporate" | "healthcare" | "logic_voice" | "voice_shield";
+export type TenantSite = "corporate" | "healthcare" | "logic_voice";
 
 export function enforceTenantIsolation(
   actorTenant: TenantSite,

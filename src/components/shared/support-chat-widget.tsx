@@ -20,6 +20,7 @@ import {
   Calendar,
   Layers,
   ArrowRight,
+  ArrowUpRight,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { COMPANY } from "@/config/company";
@@ -40,7 +41,7 @@ const STARTER_PROMPTS = [
   },
   {
     label: "🎙️ Logic Voice & Telephony Architecture",
-    prompt: "Explain Logic Voice latency and how VoiceShield defends against synthetic voice fraud.",
+    prompt: "What is Logic Voice and how does it keep me in control?",
     icon: ShieldCheck,
   },
   {
@@ -283,11 +284,11 @@ export default function SupportChatWidget() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 32 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-0 z-[90] h-[100dvh] w-full max-w-[100vw] bg-[#070F1E] flex flex-col overflow-hidden overscroll-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+              className="fixed inset-0 z-[90] h-[100dvh] w-full max-w-[100vw] bg-[#071630] bg-[radial-gradient(ellipse_80%_45%_at_50%_0%,rgba(31,169,162,0.20),transparent_70%),radial-gradient(ellipse_60%_40%_at_100%_100%,rgba(21,101,192,0.22),transparent_70%),linear-gradient(180deg,#0B2545_0%,#081A33_50%,#050E1F_100%)] flex flex-col overflow-hidden overscroll-none font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
             >
-            <div className="mx-auto flex h-full w-full max-w-3xl flex-col overflow-hidden sm:border-x sm:border-cyan-500/15">
+            <div className="mx-auto flex h-full w-full flex-col overflow-hidden sm:max-w-[720px] sm:px-4 2xl:max-w-[880px] 2xl:px-6">
             {/* Professional Executive Header */}
-            <div className="relative px-3.5 sm:px-4 py-3 bg-gradient-to-r from-[#08162E] via-[#0B1F42] to-[#0A1835] border-b border-cyan-500/20 flex items-center justify-between gap-2">
+            <div className="relative px-3.5 sm:px-4 py-3 bg-white/[0.05] backdrop-blur-xl border-b border-white/10 sm:mt-3 sm:rounded-2xl sm:border sm:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.5)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <button
                   type="button"
@@ -364,8 +365,8 @@ export default function SupportChatWidget() {
                     <div
                       className={`relative min-w-0 max-w-full rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-[13px] sm:text-sm leading-relaxed shadow-md break-words [overflow-wrap:anywhere] ${
                         m.role === "user"
-                          ? "bg-gradient-to-r from-cyan-600 to-blue-600 border border-cyan-400/40 text-white font-medium rounded-br-sm shadow-cyan-500/20"
-                          : "bg-[#0B1A36]/95 border border-cyan-500/30 text-white rounded-bl-sm backdrop-blur-md shadow-md [&_p]:text-white [&_strong]:text-white [&_li]:text-white [&_span]:text-white [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white [&_h4]:text-white [&_a]:text-cyan-300 [&_code]:text-cyan-200"
+                          ? "bg-gradient-to-r from-[#1565C0] to-[#1FA9A2] border border-white/15 text-white font-medium rounded-br-sm shadow-[#1FA9A2]/20"
+                          : "bg-white/[0.07] border border-white/[0.12] text-white rounded-bl-sm backdrop-blur-md shadow-md [&_p]:text-white [&_strong]:text-white [&_li]:text-white [&_span]:text-white [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white [&_h4]:text-white [&_a]:text-cyan-300 [&_code]:text-cyan-200"
                       }`}
                     >
                       {m.role === "assistant" ? (
@@ -425,7 +426,7 @@ export default function SupportChatWidget() {
                   <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0">
                     <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-spin" />
                   </div>
-                  <div className="bg-[#0B1A36]/95 border border-cyan-500/30 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2 text-xs text-white">
+                  <div className="bg-white/[0.07] border border-white/[0.12] rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2 text-xs text-white">
                     <div className="flex gap-1 items-center">
                       <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:-0.3s]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-bounce [animation-delay:-0.15s]" />
@@ -451,7 +452,7 @@ export default function SupportChatWidget() {
                           key={i}
                           type="button"
                           onClick={() => handleSend(item.prompt)}
-                          className="w-full text-left p-2.5 rounded-xl bg-[#0C1B38] border border-cyan-500/30 hover:border-cyan-400/70 hover:bg-[#0E2248] text-white transition-all flex items-center justify-between group shadow-sm"
+                          className="w-full text-left p-2.5 rounded-xl bg-white/[0.05] border border-white/[0.12] hover:border-cyan-400/70 hover:bg-white/[0.10] text-white transition-all flex items-center justify-between group shadow-sm"
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <Icon className="w-4 h-4 text-cyan-400 shrink-0 group-hover:scale-110 transition-transform" />
@@ -473,7 +474,7 @@ export default function SupportChatWidget() {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 15 }}
-                  className="mx-3 mb-2 p-3.5 rounded-2xl bg-[#091733] border border-cyan-500/40 shadow-lg text-xs"
+                  className="mx-3 mb-2 p-3.5 rounded-2xl bg-[#0B2545]/95 border border-white/15 backdrop-blur-xl shadow-lg text-xs"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-bold text-white flex items-center gap-1.5">
@@ -569,8 +570,8 @@ export default function SupportChatWidget() {
             </AnimatePresence>
 
             {/* Input & Professional Footer Controls */}
-            <div className="p-3 bg-gradient-to-t from-[#050C1A] to-[#08152E] border-t border-cyan-500/20">
-              <div className="relative flex items-end gap-2 bg-[#061022] border border-cyan-500/30 rounded-2xl p-1.5 focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-500/20 transition-all">
+            <div className="p-3 bg-white/[0.05] backdrop-blur-xl border-t border-white/10 sm:mb-3 sm:rounded-2xl sm:border sm:shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.5)]">
+              <div className="relative flex items-end gap-2 bg-[#06122A]/90 border border-white/15 rounded-2xl p-1.5 focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-500/20 transition-all">
                 <textarea
                   ref={textareaRef}
                   value={input}
@@ -593,11 +594,11 @@ export default function SupportChatWidget() {
               </div>
 
               {/* Quick actions: equal-width grid, wraps text instead of clipping */}
-              <div className="mt-2.5 grid grid-cols-3 gap-2">
+              <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => setShowHandoffModal((prev) => !prev)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-white/[0.10] transition-colors"
                 >
                   <Headphones className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Talk to Engineer</span>
@@ -605,7 +606,7 @@ export default function SupportChatWidget() {
                 <Link
                   href="/book-consultation"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-white/[0.10] transition-colors"
                 >
                   <Calendar className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Book Consultation — ₹49</span>
@@ -613,10 +614,27 @@ export default function SupportChatWidget() {
                 <Link
                   href="/contact"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-cyan-500/30 bg-[#0C1B38] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-[#0E2248] transition-colors"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-cyan-400/70 hover:bg-white/[0.10] transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   <span>Project Intake</span>
+                </Link>
+                <Link
+                  href="/logic/new"
+                  onClick={() => {
+                    // Carry the visitor's last question over to Logic AI (same tab, cleared once read).
+                    const last = [...messages].reverse().find((m) => m.role === "user");
+                    try {
+                      if (last?.content) sessionStorage.setItem("logic:handoff", last.content);
+                    } catch {
+                      /* storage blocked */
+                    }
+                    setOpen(false);
+                  }}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-teal-400/40 bg-teal-500/10 min-w-0 px-1.5 py-2 text-center text-[10.5px] sm:text-xs font-semibold leading-tight text-white hover:border-teal-300/70 hover:bg-teal-500/20 transition-colors"
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                  <span>Open in Logic AI</span>
                 </Link>
               </div>
             </div>

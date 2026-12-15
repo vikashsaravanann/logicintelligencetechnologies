@@ -70,33 +70,6 @@ export const productsData: ProductItem[] = [
     ],
   },
   {
-    slug: "voice-shield",
-    name: "VoiceShield",
-    logo: "/images/logos/products/voiceshield-round.webp",
-    howItWorks: [
-      "A call or voice message arrives.",
-      "VoiceShield checks the audio for signs of cloning or synthesis.",
-      "Suspicious voices get a live challenge only a real person can pass.",
-      "Your team sees a clear pass, hold or block decision.",
-    ],
-    tagline: "Real-Time AI Voice Biometrics, Deepfake Defense & Acoustic Threat Firewall",
-    category: "AI Security & Voice Biometrics",
-    description: "An enterprise-grade real-time audio security firewall and voice biometric verification engine engineered by Logic Intelligence Technologies, defending telephony, SIP trunking, WebRTC, and voice interfaces against synthetic voice cloning and deepfake fraud.",
-    features: [
-      "Fast acoustic and spectral checks designed to run in real time, before any AI model is called",
-      "Real-time synthetic voice cloning & deepfake anomaly detection",
-      "Dynamic acoustic challenge-response liveness validation",
-      "Raw audio is processed in memory and not stored, designed for DPDP Act 2023 requirements"
-    ],
-    techStack: ["Rust", "Python", "FastAPI", "WebRTC", "SIP Trunking", "PyTorch"],
-    status: "Enterprise Ready",
-    metrics: [
-      { label: "Latency (design target)", value: "<15ms" },
-      { label: "Detection", value: "Deepfake & Clone" },
-      { label: "Raw Audio", value: "Not Stored" }
-    ],
-  },
-  {
     slug: "groundline",
     name: "Groundline",
     logo: "/images/logos/products/groundline.webp",
@@ -167,4 +140,16 @@ export function getProductVisual(slug: string): string {
 
 export function getProductBySlug(slug: string) {
   return productsData.find((p) => p.slug === slug);
+}
+
+/** Products that live on their own route instead of /products/[slug]. */
+export const PRODUCT_HOME_ROUTES: Record<string, string> = {
+  "logic-voice": "/logicvoice",
+  groundline: "/groundline",
+  "lit-healthcare": "/healthcare",
+};
+
+/** Public page for a product: its own section when it has one, else /products/[slug]. */
+export function productHref(slug: string): string {
+  return PRODUCT_HOME_ROUTES[slug] ?? `/products/${slug}`;
 }

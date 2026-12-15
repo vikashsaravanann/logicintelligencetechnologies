@@ -402,11 +402,11 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Notifies team and client sponsors of project initiation and sprint schedules.",
     defaultSender: "delivery@logicintelligencetechnologies.in",
     replyTo: "delivery@logicintelligencetechnologies.in",
-    subject: "Project kickoff: VoiceShield Real-Time Verification Module",
+    subject: "Project kickoff: Clinic Booking Website",
     getElement: () => (
       <ProjectKickoffEmail
         fullName="Marcus Vance"
-        projectName="VoiceShield Real-Time Verification Module"
+        projectName="Clinic Booking Website"
       />
     ),
   },
@@ -417,11 +417,11 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Announces completion and verification of an engineering milestone.",
     defaultSender: "delivery@logicintelligencetechnologies.in",
     replyTo: "delivery@logicintelligencetechnologies.in",
-    subject: "Project delivery milestone: VoiceShield Real-Time Verification Module",
+    subject: "Project delivery milestone: Clinic Booking Website",
     getElement: () => (
       <ProjectDeliveredEmail
         fullName="Marcus Vance"
-        projectName="VoiceShield Real-Time Verification Module"
+        projectName="Clinic Booking Website"
       />
     ),
   },

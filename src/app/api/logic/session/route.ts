@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import { dailyLimitFor, db, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+
+export const dynamic = "force-dynamic";
+
+function exactIlike(v: string): string {
+  return v.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+type BriefItem = { kind: "ticket" | "invoice" | "booking" | "quotation"; label: string; href: string };
+
+/**
+ * Everything the Logic AI screen needs on load: name, usage, models from saved
+ * keys, and a short "morning brief" built only from this user's own LIT records.
+ */
+export async function GET() {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const [settings, usage, quota, keysRes] = await Promise.all([
+    loadSettings(user.id),
+    usageToday(user.id),
+    dailyLimitFor(user),
+    db.from("user_provider_keys").select("provider, models, status").eq("user_id", user.id),
+  ]);
+
+  const brief: BriefItem[] = [];
+  if (settings.capabilities.morningBrief && user.email) {
+    const email = exactIlike(user.email.trim().toLowerCase());
+    const nowIso = new Date().toISOString();
+    const [tickets, invoices, bookings, quotes] = await Promise.all([
+      db.from("support_tickets").select("ticket_ref, subject, status").or(`user_id.eq.${user.id},requester_email.ilike.${email}`).not("status", "in", "(Resolved,Closed,resolved,closed)").order("created_at", { ascending: false }).limit(3),
+      db.from("invoices").select("invoice_code, amount, currency, status, due_date").or(`user_id.eq.${user.id},client_email.ilike.${email}`).not("status", "in", "(paid,Paid,cancelled,void)").order("due_date", { ascending: true }).limit(2),
+      db.from("bookings").select("consultation_type, slot_time, status").or(`user_id.eq.${user.id},email.ilike.${email}`).gte("slot_time", nowIso).order("slot_time", { ascending: true }).limit(1),
+      db.from("quotations").select("quotation_ref, project_title, status, valid_until").ilike("contact_email", email).in("status", ["sent", "viewed"]).limit(2),
+    ]);
+    for (const t of tickets.data ?? []) brief.push({ kind: "ticket", label: `Support ticket ${t.ticket_ref ?? ""} is ${String(t.status).toLowerCase()}: ${t.subject}`.replace(/\s+/g, " "), href: "/settings/support" });
+    for (const i of invoices.data ?? []) {
+      const due = i.due_date ? ` (due ${new Date(i.due_date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })})` : "";
+      brief.push({ kind: "invoice", label: `Invoice ${i.invoice_code ?? ""} is unpaid${due}`, href: "/settings/billing" });
+    }
+    for (const b of bookings.data ?? []) {
+      const when = new Date(b.slot_time).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      brief.push({ kind: "booking", label: `Your consultation is on ${when} IST`, href: "/settings/billing" });
+    }
+    for (const q of quotes.data ?? []) brief.push({ kind: "quotation", label: `Quotation ${q.quotation_ref} for ${q.project_title} is waiting for you`, href: "/settings/projects" });
+  }
+
+  const meta = user.user_metadata ?? {};
+  const name = settings.ai_profile.callMe || String(meta.full_name ?? meta.name ?? "").split(" ")[0] || "";
+  return NextResponse.json(
+    {
+      name,
+      email: user.email,
+      avatarUrl: (meta.avatar_url as string | undefined) ?? null,
+      usage: { used: usage.messages, byok: usage.byok, limit: quota.limit, tier: quota.tier },
+      wellbeing: settings.wellbeing,
+      appearance: settings.appearance,
+      saveHistory: settings.save_history,
+      providers: ((keysRes.data ?? []) as { provider: string; models: string[]; status: string }[]).filter((k) => k.status !== "invalid"),
+      brief: brief.slice(0, 5),
+    },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}

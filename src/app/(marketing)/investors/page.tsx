@@ -46,7 +46,7 @@ const OPERATING_POINTS = [
   },
   {
     title: "Live Production Platforms",
-    desc: "Health Care modular clinical platform, Logic Voice AI OS, VoiceShield acoustic defense firewall, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
+    desc: "Health Care modular clinical platform, Logic Voice AI OS, Groundline vision-to-action platform, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
     icon: Cpu,
     color: "bg-[#E0F2F1] text-[#00796B] border-[#80CBC4]",
     tag: "Proprietary IP",
@@ -90,7 +90,7 @@ const METRICS = [
   {
     metric: "3 Flagships",
     label: "Proprietary Software Assets",
-    sub: "Healthcare, Logic Voice, VoiceShield",
+    sub: "Health Care, Logic Voice, Groundline",
   },
   {
     metric: "₹11,999 - ₹99,999+",
@@ -294,7 +294,7 @@ export default function InvestorsPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
-                  href="/products/logic-voice"
+                  href="/logicvoice"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#121826] font-semibold text-xs uppercase tracking-wider transition-all"
                 >
                   <span>Logic Voice OS</span>
