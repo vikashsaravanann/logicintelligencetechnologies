@@ -32,7 +32,20 @@ export default async function EmailPreviewPage() {
     replyTo: t.replyTo,
   }));
 
-  const initialPreview = await renderTemplatePreview("enterprise-checklist-invitation");
+  // Send only plain data to the client gallery (the registry entry also holds a render function).
+  const rendered = await renderTemplatePreview("enterprise-checklist-invitation");
+  const initialPreview = {
+    key: rendered.key,
+    name: rendered.name,
+    category: rendered.category,
+    description: rendered.description,
+    subject: rendered.subject,
+    defaultSender: rendered.defaultSender,
+    replyTo: rendered.replyTo,
+    html: rendered.html,
+    plainText: rendered.plainText,
+    links: rendered.links,
+  };
 
   return (
     <div className="min-h-screen bg-slate-50/50 py-10 px-4 sm:px-6 lg:px-8">
