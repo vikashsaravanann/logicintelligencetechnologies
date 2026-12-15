@@ -134,8 +134,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  modal: React.ReactNode;
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${lora.variable} ${jetbrainsMono.variable} overflow-x-hidden w-full max-w-[100vw]`}>
@@ -166,6 +168,7 @@ export default function RootLayout({
           <Toaster position="top-right" richColors />
           <PondRipple />
           {children}
+          {modal}
           <Footer />
           <SpeedInsights />
           <LitAnalytics />

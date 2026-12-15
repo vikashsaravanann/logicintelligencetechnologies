@@ -9,7 +9,7 @@ import {
   CANONICAL_SERVICES_CATALOG,
   QUOTATION_CATEGORIES,
 } from "@/lib/quotations/catalog-seed-data";
-import { QuotationCoupon } from "@/types/quotations";
+import type { QuotationCoupon, ServiceCatalogItem } from "@/types/quotations";
 import { formatPaiseToINR, DEFAULT_LIT_ISSUER, STANDARD_QUOTATION_TERMS } from "@/lib/quotations/pricing";
 import {
   FileText,
@@ -37,6 +37,8 @@ import {
 
 interface QuotationWizardClientProps {
   availableCoupons: QuotationCoupon[];
+  /** Live catalog (database defaults merged over the built-in list). */
+  catalog?: ServiceCatalogItem[];
 }
 
 interface LineConfig {
@@ -47,7 +49,7 @@ interface LineConfig {
   chargeWaiverReason: string;
 }
 
-export function QuotationWizardClient({ availableCoupons }: QuotationWizardClientProps) {
+export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SERVICES_CATALOG }: QuotationWizardClientProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -77,27 +79,18 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
   });
   const [serviceSearch, setServiceSearch] = useState<string>("");
 
-  // 77 Service line states (FE-01 pre-selected at ₹50,000)
+  // Service line states. FE-01 starts selected; every price is prefilled from the
+  // catalog default (if any) and stays editable.
   const [linesState, setLinesState] = useState<Record<string, LineConfig>>(() => {
     const init: Record<string, LineConfig> = {};
-    for (const item of CANONICAL_SERVICES_CATALOG) {
-      if (item.service_code === "FE-01") {
-        init[item.service_code] = {
-          isSelected: true,
-          quantity: 1,
-          unitPriceRupees: "50000",
-          isIncludedNoCharge: false,
-          chargeWaiverReason: "",
-        };
-      } else {
-        init[item.service_code] = {
-          isSelected: false,
-          quantity: 1,
-          unitPriceRupees: "",
-          isIncludedNoCharge: false,
-          chargeWaiverReason: "",
-        };
-      }
+    for (const item of catalog) {
+      init[item.service_code] = {
+        isSelected: item.service_code === "FE-01",
+        quantity: 1,
+        unitPriceRupees: item.default_unit_price_paise ? String(item.default_unit_price_paise / 100) : "",
+        isIncludedNoCharge: false,
+        chargeWaiverReason: "",
+      };
     }
     return init;
   });
@@ -134,7 +127,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
 
     const validationErrors: string[] = [];
 
-    for (const catItem of CANONICAL_SERVICES_CATALOG) {
+    for (const catItem of catalog) {
       const cfg = linesState[catItem.service_code];
       if (!cfg || !cfg.isSelected) continue;
 
@@ -249,7 +242,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
 
     try {
       const payloadLines = Object.entries(linesState).map(([code, cfg]) => {
-        const cat = CANONICAL_SERVICES_CATALOG.find((c) => c.service_code === code);
+        const cat = catalog.find((c) => c.service_code === code);
         return {
           serviceCode: code,
           title: cat?.title,
@@ -457,7 +450,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
         </div>
       </div>
 
-      {/* Step 3: 77-Service Accordion Catalog Selector */}
+      {/* Step 3: Service catalog selector */}
       <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -466,20 +459,20 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
             </div>
             <div>
               <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">
-                Authoritative 77-Service Catalog Selector
+                Service Catalog Selector
               </h2>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                FE-01 is pre-priced at ₹50,000. All other 76 services require approved pricing or zero-charge waiver.
+                Starting prices come from the catalog. Every price can be changed for this quotation.
               </p>
             </div>
           </div>
 
-          {/* Quick Search across 77 items */}
+          {/* Quick search across the catalog */}
           <div className="relative min-w-[220px]">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search 77 services (e.g. FE-01, DB, AI)..."
+              placeholder={`Search ${catalog.length} services (e.g. FE-01, DB, AI)...`}
               value={serviceSearch}
               onChange={(e) => setServiceSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-slate-50 focus:ring-2 focus:ring-blue-500"
@@ -490,7 +483,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
         {/* Selected Services Counter Badge */}
         <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
           <span className="font-medium text-slate-700">
-            Selected Services: <span className="font-bold text-blue-700">{calculations.selectedLinesCount}</span> / 77
+            Selected Services: <span className="font-bold text-blue-700">{calculations.selectedLinesCount}</span> / {catalog.length}
           </span>
           <span className="text-slate-500 font-mono">
             Subtotal: <strong className="text-slate-900">{formatPaiseToINR(calculations.subtotalPaise)}</strong>
@@ -500,7 +493,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
         {/* Categories Accordion */}
         <div className="space-y-3">
           {QUOTATION_CATEGORIES.map((cat) => {
-            const catItems = CANONICAL_SERVICES_CATALOG.filter((s) => s.category_code === cat.code).filter(
+            const catItems = catalog.filter((s) => s.category_code === cat.code).filter(
               (s) =>
                 !serviceSearch.trim() ||
                 s.service_code.toLowerCase().includes(serviceSearch.toLowerCase()) ||
@@ -560,7 +553,7 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
                         chargeWaiverReason: "",
                       };
 
-                      const isDefaultPriced = item.service_code === "FE-01";
+                      const isDefaultPriced = !!item.default_unit_price_paise;
 
                       return (
                         <div
@@ -590,11 +583,11 @@ export function QuotationWizardClient({ availableCoupons }: QuotationWizardClien
                                   <span className="font-semibold text-sm text-slate-900">{item.title}</span>
                                   {isDefaultPriced ? (
                                     <span className="text-[10px] font-semibold px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
-                                      Default ₹50,000 Starting Quoted Value
+                                      Starting price ₹{((item.default_unit_price_paise ?? 0) / 100).toLocaleString("en-IN")} · editable
                                     </span>
                                   ) : (
                                     <span className="text-[10px] font-medium px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-full">
-                                      Requires Pricing / Zero-Charge Toggle
+                                      Enter a price or mark no-charge
                                     </span>
                                   )}
                                 </div>

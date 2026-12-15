@@ -4,142 +4,97 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Sparkles, X } from "lucide-react";
+import { ButtonLink } from "@/features/groundline/components/design/Button";
+import { cn } from "@/features/groundline/lib/utils";
 import { LOGIC_VOICE_NAV } from "./content";
 
-/** Logic Voice section header: product brand only, LIT design. */
+/** Logic Voice header, built the same way as Groundline's: a floating glass bar with the logo and name. */
 export default function LogicVoiceHeader() {
   const pathname = usePathname() ?? "/logicvoice";
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // Close the drawer on navigation and lock page scroll while it is open.
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isActive = (href: string) => (href === "/logicvoice" ? pathname === href : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--lit-border-light,#DFE7EF)] bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/logicvoice" className="flex min-w-0 items-center gap-3" aria-label="Logic Voice home">
-          <Image
-            src="/images/logos/products/logic-voice.webp"
-            alt=""
-            width={40}
-            height={40}
-            className="h-9 w-9 shrink-0 rounded-xl object-cover sm:h-10 sm:w-10"
-            priority
-          />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-sm font-extrabold tracking-tight text-[#121826] sm:text-base">Logic Voice</span>
-            <span className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1565C0] sm:text-[11px]">
-              Voice Intelligence
-            </span>
+    <header className="sticky top-0 z-40 px-4 pt-4">
+      <nav
+        aria-label="Logic Voice"
+        className={cn(
+          "glass-nav mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-3 py-2.5 transition-shadow sm:px-5",
+          scrolled && "shadow-[0_12px_34px_rgba(22,34,59,0.12)]",
+        )}
+      >
+        <Link href="/logicvoice" className="rounded-full" aria-label="Logic Voice home">
+          <span className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <Image src="/images/logos/circular/lit-logic-voice-256.png" alt="" width={40} height={40} priority className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10" />
+            <span className="font-sans text-[1.0625rem] font-bold leading-none tracking-tight text-gl-ink sm:text-xl">Logic Voice</span>
           </span>
         </Link>
 
-        <nav aria-label="Logic Voice" className="hidden items-center gap-1 xl:flex">
+        <div className="hidden items-center gap-0.5 xl:flex">
           {LOGIC_VOICE_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`rounded-lg px-3 py-2 text-[12px] font-bold uppercase tracking-[0.08em] transition-colors ${
-                isActive(item.href) ? "bg-[#E7F3FF] text-[#1565C0]" : "text-[#52677C] hover:bg-slate-100 hover:text-[#121826]"
-              }`}
+              className={cn(
+                "rounded-full px-2.5 py-2 text-sm font-medium transition hover:bg-white/70 hover:text-gl-ink",
+                isActive(item.href) ? "bg-white/75 text-gl-ink" : "text-gl-ink-soft",
+              )}
             >
               {item.label}
             </Link>
           ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/logic/new"
-            className="hidden items-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#1565C0] sm:inline-flex"
-          >
-            <Sparkles className="h-4 w-4 text-[#45D9D2]" aria-hidden />
-            Try Logic AI
-          </Link>
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--lit-navy,#0B2545)] transition-colors hover:bg-slate-100 xl:hidden"
-            onClick={() => setOpen(true)}
-            aria-label="Open Logic Voice menu"
-            aria-expanded={open}
-            aria-controls="logicvoice-menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
         </div>
-      </div>
 
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.button
-              type="button"
-              aria-label="Close menu"
-              className="fixed inset-0 z-[60] bg-slate-900/30 xl:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+        <div className="hidden md:block">
+          <ButtonLink href="/logic/new" size="sm">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden /> Try Logic AI
+          </ButtonLink>
+        </div>
+
+        <button
+          type="button"
+          className="rounded-full p-2 text-gl-ink-soft hover:bg-white/70 xl:hidden"
+          aria-expanded={open}
+          aria-controls="lv-mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </nav>
+
+      {open && (
+        <div id="lv-mobile-menu" className="glass-nav mx-auto mt-2 flex max-w-6xl flex-col gap-1 rounded-3xl p-3 xl:hidden">
+          {LOGIC_VOICE_NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
               onClick={() => setOpen(false)}
-            />
-            <motion.div
-              id="logicvoice-menu"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Logic Voice navigation"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="fixed right-0 top-0 z-[70] h-[100dvh] w-[max(50vw,220px)] max-w-[360px] overflow-y-auto overscroll-contain border-l border-[#DFE7EF] bg-white shadow-2xl shadow-slate-900/20 xl:hidden"
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className={cn(
+                "rounded-2xl px-4 py-3 text-sm font-medium transition hover:bg-white/70 hover:text-gl-ink",
+                isActive(item.href) ? "bg-white/75 text-gl-ink" : "text-gl-ink-soft",
+              )}
             >
-              <div className="sticky top-0 flex h-14 items-center justify-between border-b border-[#DFE7EF] bg-white/95 px-4 backdrop-blur-sm">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#52677C]">Logic Voice</span>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close menu"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DFE7EF] text-[var(--lit-navy,#0B2545)] hover:bg-slate-100"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <nav className="flex flex-col px-4 pb-10 pt-3" aria-label="Logic Voice pages">
-                {LOGIC_VOICE_NAV.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`flex min-h-[44px] items-center py-3 text-[13px] font-bold uppercase tracking-[0.1em] ${
-                      isActive(item.href) ? "text-[#1565C0]" : "text-[#121826] hover:text-[#1565C0]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <div className="mt-4 flex flex-col gap-2 border-t border-[#DFE7EF] pt-4">
-                  <Link href="/logic/new" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 text-[12px] font-bold uppercase tracking-[0.08em] text-white">
-                    <Sparkles className="h-4 w-4 text-[#45D9D2]" aria-hidden /> Try Logic AI
-                  </Link>
-                  <Link href="/" className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#CBD5E1] px-4 text-[12px] font-bold uppercase tracking-[0.08em] text-[#121826]">
-                    Company website
-                  </Link>
-                </div>
-              </nav>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              {item.label}
+            </Link>
+          ))}
+          <ButtonLink href="/logic/new" size="md" className="mt-1 w-full" onClick={() => setOpen(false)}>
+            <Sparkles className="h-4 w-4" aria-hidden /> Try Logic AI
+          </ButtonLink>
+        </div>
+      )}
     </header>
   );
 }

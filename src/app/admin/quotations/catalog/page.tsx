@@ -1,12 +1,14 @@
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
+import { hasCapability } from "@/config/roles";
+import { getServiceCatalog } from "@/lib/quotations/db";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { CatalogViewerClient } from "./catalog-viewer-client";
 import { BookOpen, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "77 Canonical Services Catalog | Admin | Logic Intelligence Technologies",
-  description: "Browse the authoritative 77 professional IT services catalog across Categories A through H.",
+  title: "Service Catalog | Admin | Logic Intelligence Technologies",
+  description: "Quotation service catalog across categories A to H, with editable starting prices.",
   robots: {
     index: false,
     follow: false,
@@ -16,7 +18,9 @@ export const metadata: Metadata = {
 export const revalidate = 0;
 
 export default async function CatalogPage() {
-  await requireCapabilityPage("proposals.read", "/admin/quotations/catalog");
+  const session = await requireCapabilityPage("proposals.read", "/admin/quotations/catalog");
+  const catalog = await getServiceCatalog({ activeOnly: false });
+  const canEdit = hasCapability(session.role, "proposals.write");
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -31,19 +35,19 @@ export default async function CatalogPage() {
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-mono font-medium">
               <ShieldCheck className="w-3 h-3" />
-              Strict Single Default Pricing
+              Editable starting prices
             </span>
           </div>
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            77 Canonical Technical Services
+            {catalog.length} Technical Services
           </h1>
           <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Authoritative service catalog across 8 categories (A through H). Only FE-01 holds a default baseline; all other 76 remain unpriced until quoted.
+            Services across 8 categories (A to H). Set a starting price for any service; every amount stays editable on each quotation.
           </p>
         </div>
       </div>
 
-      <CatalogViewerClient />
+      <CatalogViewerClient catalog={catalog} canEdit={canEdit} />
     </div>
   );
 }

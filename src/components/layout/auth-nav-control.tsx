@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LogIn, LogOut, Briefcase, Shield, Settings, Languages, LifeBuoy, LayoutGrid, Download, KeyRound, Sparkles, Check, ChevronLeft } from "lucide-react";
+import { LogIn, LogOut, Briefcase, Shield, Settings, Languages, LifeBuoy, Sparkles, Check, ChevronLeft } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 
 type AuthUser = {
@@ -63,7 +63,6 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
   const [entitlement, setEntitlement] = useState<StaffEntitlement | null>(null);
   const [open, setOpen] = useState(false);
   const [langView, setLangView] = useState(false);
-  const [appsNote, setAppsNote] = useState(false);
   const [language, setLanguage] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -242,7 +241,6 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
   const close = () => {
     setOpen(false);
     setLangView(false);
-    setAppsNote(false);
   };
 
   const openLanguages = async () => {
@@ -299,7 +297,7 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
             {user.email ?? user.displayName}
           </p>
           <div className="mb-1 h-px bg-[var(--lit-border-light)]" />
-          <Link role="menuitem" href="/settings" onClick={close} className={itemClass}>
+          <Link role="menuitem" href="/settings" scroll={false} onClick={close} className={itemClass}>
             <Settings className={iconClass} /> Settings
           </Link>
           <button type="button" role="menuitem" onClick={() => void openLanguages()} className={itemClass}>
@@ -311,20 +309,6 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
           <div className="my-1 h-px bg-[var(--lit-border-light)]" />
           <Link role="menuitem" href="/logic/new" onClick={close} className={itemClass}>
             <Sparkles className={iconClass} /> Logic AI
-          </Link>
-          <Link role="menuitem" href="/pricing" onClick={close} className={itemClass}>
-            <LayoutGrid className={iconClass} /> View all plans
-          </Link>
-          <button type="button" role="menuitem" aria-expanded={appsNote} onClick={() => setAppsNote((v) => !v)} className={itemClass}>
-            <Download className={iconClass} /> Get apps and extensions
-          </button>
-          {appsNote ? (
-            <p className="mx-3 mb-1 rounded-lg bg-[var(--lit-cloud)] px-2.5 py-2 text-[11.5px] leading-snug text-[var(--lit-text-muted)]">
-              Desktop and mobile apps are coming soon. Logic AI works in any browser today.
-            </p>
-          ) : null}
-          <Link role="menuitem" href="/settings/api-keys" onClick={close} className={itemClass}>
-            <KeyRound className={iconClass} /> Get API key
           </Link>
           {entitlement?.hasActiveWorkspace && entitlement?.workspaceId ? (
             <Link role="menuitem" href="/staff/dashboard" onClick={close} className={itemClass}>

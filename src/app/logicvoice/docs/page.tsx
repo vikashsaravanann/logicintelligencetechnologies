@@ -19,14 +19,14 @@ const SECTIONS = [
 ];
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[12px] text-[#121826]">{children}</kbd>;
+  return <kbd className="rounded-md border border-gl-line bg-gl-cloud px-1.5 py-0.5 font-mono text-[12px] text-gl-ink">{children}</kbd>;
 }
 
 function DocSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-24 rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-sm sm:p-8">
-      <h2 className="text-xl font-bold text-[#121826] sm:text-2xl">{title}</h2>
-      <div className="mt-4 space-y-3 text-sm leading-relaxed text-[#334155] sm:text-[15px]">{children}</div>
+    <section id={id} className="scroll-mt-24 surface rounded-[24px] p-6 sm:p-8">
+      <h2 className="text-xl font-bold text-gl-ink sm:text-2xl">{title}</h2>
+      <div className="mt-4 space-y-3 text-sm leading-relaxed text-gl-ink-soft sm:text-[15px]">{children}</div>
     </section>
   );
 }
@@ -46,7 +46,7 @@ export default function LogicVoiceDocsPage() {
           <ul className="flex flex-wrap justify-center gap-2 lg:flex-col lg:gap-1">
             {SECTIONS.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-[#52677C] hover:bg-[#E7F3FF] hover:text-[#1565C0]">
+                <a href={`#${s.id}`} className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-gl-ink-soft hover:bg-gl-blue-light hover:text-gl-blue-accent">
                   {s.title}
                 </a>
               </li>
@@ -61,7 +61,7 @@ export default function LogicVoiceDocsPage() {
               <li><strong>Allow the microphone</strong> when your browser asks, and choose your input device and sensitivity in settings.</li>
               <li><strong>Hold <Kbd>Space</Kbd> and speak</strong>, for example: &ldquo;List the pull requests waiting for my review.&rdquo; Logic Voice transcribes it, prepares the action and shows an approval card before anything runs.</li>
             </ol>
-            <p>Want to try conversational AI right now? Use <Link href="/logic/new" className="font-semibold text-[#1565C0] hover:underline">Logic AI</Link> in your browser.</p>
+            <p>Want to try conversational AI right now? Use <Link href="/logic/new" className="font-semibold text-gl-blue-accent hover:underline">Logic AI</Link> in your browser.</p>
           </DocSection>
           <DocSection id="architecture" title="2. Speech architecture">
             <ul className="list-disc space-y-2 pl-5">
@@ -80,7 +80,7 @@ export default function LogicVoiceDocsPage() {
           </DocSection>
           <DocSection id="policies" title="4. Action policies">
             <p>Every action Logic Voice can take declares a policy. Actions that change data or touch sensitive information must require approval:</p>
-            <pre className="overflow-x-auto rounded-xl bg-[#0B2545] p-4 font-mono text-[12px] leading-relaxed text-[#E2E8F0]">
+            <pre className="overflow-x-auto rounded-xl bg-gl-navy p-4 font-mono text-[12px] leading-relaxed text-[#E2E8F0]">
 {`{
   "name": "calendar.create_event",
   "kind": "write",
@@ -97,12 +97,12 @@ export default function LogicVoiceDocsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[320px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#DFE7EF] text-[12px] uppercase tracking-[0.08em] text-[#52677C]">
+                  <tr className="border-b border-gl-line text-[12px] uppercase tracking-[0.08em] text-gl-ink-soft">
                     <th className="py-2 pr-4">Keys</th>
                     <th className="py-2">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF2F6]">
+                <tbody className="divide-y divide-gl-line">
                   <tr><td className="py-2 pr-4"><Kbd>Space</Kbd> (hold)</td><td className="py-2">Push-to-talk</td></tr>
                   <tr><td className="py-2 pr-4"><Kbd>Esc</Kbd></td><td className="py-2">Emergency stop</td></tr>
                   <tr><td className="py-2 pr-4"><Kbd>Enter</Kbd></td><td className="py-2">Approve the open approval card</td></tr>

@@ -50,7 +50,7 @@ export default function GroundlineLayout({ children }: { children: React.ReactNo
       <div
         id="main-content"
         tabIndex={-1}
-        className={`gl-root ${poppins.variable} ${jetbrainsMono.variable} w-full max-w-[100vw] overflow-x-hidden focus:outline-none`}
+        className={`gl-root ${poppins.variable} ${jetbrainsMono.variable} w-full max-w-[100vw] overflow-x-clip focus:outline-none`}
       >
         <div aria-hidden className="app-canvas" />
         {children}

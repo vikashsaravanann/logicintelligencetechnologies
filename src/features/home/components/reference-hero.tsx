@@ -26,9 +26,10 @@ export default function ReferenceHero() {
         <h1 id="reference-home-title">Where logic meets<br /><em>human ingenuity.</em></h1>
         <p className={styles.lede}>We connect ideas, intelligence, and engineering to make the important work feel clearer.</p>
         <div className={styles.actions}>
-          <Link className={styles.primary} href="/products">Explore our products <ArrowRight size={16} /></Link>
-          <Link className={styles.secondary} href="/contact"><span><Play size={10} fill="currentColor" /></span> Talk to our team</Link>
+          <Link className={styles.primary} href="/book-consultation">Book Consultation <small>₹49</small> <ArrowRight size={16} aria-hidden /></Link>
+          <Link className={styles.secondary} href="/work"><span><Play size={10} fill="currentColor" aria-hidden /></span> Explore Our Work</Link>
         </div>
+        <p className={styles.reassure}>30-minute call with our team · Paid securely with Cashfree</p>
       </div>
 
       <div className={styles.stage}>

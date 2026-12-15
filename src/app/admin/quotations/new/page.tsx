@@ -2,12 +2,13 @@ import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { listCoupons } from "@/lib/quotations/service";
+import { getServiceCatalog } from "@/lib/quotations/db";
 import { QuotationWizardClient } from "./quotation-wizard-client";
 import { FilePlus, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Create Quotation | Admin | Logic Intelligence Technologies",
-  description: "7-step authoring wizard for professional web services, 77-service pricing, and milestone contracts.",
+  description: "7-step authoring wizard for professional web services, service pricing, and milestone contracts.",
   robots: {
     index: false,
     follow: false,
@@ -19,7 +20,7 @@ export const revalidate = 0;
 export default async function AdminNewQuotationPage() {
   await requireCapabilityPage("proposals.write", "/admin/quotations/new");
 
-  const coupons = await listCoupons();
+  const [coupons, catalog] = await Promise.all([listCoupons(), getServiceCatalog()]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -47,7 +48,7 @@ export default async function AdminNewQuotationPage() {
       </div>
 
       {/* Creation Wizard */}
-      <QuotationWizardClient availableCoupons={coupons} />
+      <QuotationWizardClient availableCoupons={coupons} catalog={catalog} />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
-import { buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
+import { LOGIC_MODEL_NAME, siteKnowledgeFor, buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 
 export const runtime = "nodejs";
@@ -28,13 +29,16 @@ function titleFrom(text: string): string {
 
 export async function POST(request: Request) {
   const user = await getSignedInUser();
-  if (!user) return json(401, { error: "Please sign in to use Logic AI." });
+  if (!user) return json(401, { error: "Please sign in to use Logic Superintelligence." });
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(422, { error: parsed.error.issues[0]?.message ?? "Invalid request" });
-  const { message, provider, regenerate } = parsed.data;
+  const { message, regenerate } = parsed.data;
   let { conversationId } = parsed.data;
-  const model = parsed.data.model;
+  // One model for now: Logic Opus 0.1 (LIT's own). Saved provider keys stay in
+  // Settings › API Keys but are not used for chat until more models are switched on.
+  const provider = "lit" as const;
+  const model = "auto";
 
   if (!(await rateLimit(`logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000))) {
     return json(429, { error: "You're sending messages quickly. Please wait a moment." });
@@ -49,7 +53,7 @@ export async function POST(request: Request) {
   const usesLit = provider === "lit";
   if (usesLit && usage.messages >= quota.limit) {
     return json(429, {
-      error: `You've used today's ${quota.limit} Logic AI messages. They reset at midnight IST. You can also add your own AI provider key in Settings › API Keys.`,
+      error: `You've used today's ${quota.limit} Logic AI messages. They reset at midnight IST.`,
       code: "quota",
     });
   }
@@ -98,7 +102,13 @@ export async function POST(request: Request) {
   }
 
   const displayName = (user.user_metadata?.full_name as string | undefined) ?? "";
-  const system = buildSystemPrompt(settings, displayName);
+  // Website files for the topic, plus the passages most relevant to this exact question.
+  const retrieved = await embedQuery(message)
+    .then((embedding) => retrieveKnowledge(message, { limit: 6, embedding }))
+    .then(formatRetrievedContext)
+    .catch(() => "");
+  const knowledge = `${siteKnowledgeFor(message)}\n\n${retrieved}`;
+  const system = buildSystemPrompt(settings, displayName, knowledge);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
 
@@ -107,7 +117,7 @@ export async function POST(request: Request) {
       send(controller, { type: "meta", conversationId, limit: usesLit ? quota.limit : null, used: usesLit ? usage.messages + 1 : null });
       let full = "";
       let tokens = 0;
-      let servedBy = usesLit ? "Logic AI" : model;
+      let servedBy = usesLit ? LOGIC_MODEL_NAME : model;
       try {
         for await (const ev of streamReply({ provider: provider as ProviderId, model, apiKey, system, turns, signal: request.signal })) {
           if (ev.type === "text") {

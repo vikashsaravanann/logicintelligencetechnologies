@@ -3,17 +3,14 @@
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import {
-  CANONICAL_SERVICES_CATALOG,
-  QUOTATION_CATEGORIES,
-} from "@/lib/quotations/catalog-seed-data";
-import { formatPaiseToINR } from "@/lib/quotations/pricing";
+import { QUOTATION_CATEGORIES } from "@/lib/quotations/catalog-seed-data";
+import type { ServiceCatalogItem } from "@/types/quotations";
+import { CatalogPriceEditor } from "./catalog-price-editor";
 import {
   Search,
   BookOpen,
   ShieldCheck,
   CheckCircle2,
-  Lock,
   Plus,
   ArrowRight,
   Filter,
@@ -21,12 +18,12 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export function CatalogViewerClient() {
+export function CatalogViewerClient({ catalog, canEdit }: { catalog: ServiceCatalogItem[]; canEdit: boolean }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const filteredServices = useMemo(() => {
-    return CANONICAL_SERVICES_CATALOG.filter((item) => {
+    return catalog.filter((item) => {
       if (selectedCategory !== "ALL" && item.category_code !== selectedCategory) {
         return false;
       }
@@ -39,7 +36,7 @@ export function CatalogViewerClient() {
         (item.deliverables && item.deliverables.some((d) => d.toLowerCase().includes(q)))
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [catalog, selectedCategory, searchQuery]);
 
   return (
     <div className="space-y-6">
@@ -49,14 +46,12 @@ export function CatalogViewerClient() {
           <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h3 className="font-bold text-blue-950">
-              Deterministic 77-Service Canonical Catalog & Pricing Policy
+              Service catalog and starting prices
             </h3>
             <p className="text-xs text-blue-800 leading-relaxed">
-              In accordance with LIT Enterprise Pricing Policy, exactly one service (
-              <span className="font-mono font-bold">FE-01: Enterprise Frontend Engineering</span>
-              ) holds an authoritative starting default of ₹50,000 (5,000,000 paise). The remaining 76 services
-              remain strictly bespoke and unpriced (<span className="font-mono font-semibold">NULL</span>) until
-              authorized staff explicitly enter a manual valuation during quotation authoring.
+              Each service can carry a starting price. New quotations copy it as the default, and every line amount
+              can still be changed while writing the quotation. Leave a price empty for services that are always
+              priced to scope. Changes are saved straight away and recorded in the audit log.
             </p>
           </div>
         </div>
@@ -96,10 +91,10 @@ export function CatalogViewerClient() {
               : "bg-white border border-[var(--lit-border-light,#DFE7EF)] text-slate-600 hover:bg-slate-50"
           }`}
         >
-          All 77 Services ({CANONICAL_SERVICES_CATALOG.length})
+          All services ({catalog.length})
         </button>
         {QUOTATION_CATEGORIES.map((cat) => {
-          const count = CANONICAL_SERVICES_CATALOG.filter((s) => s.category_code === cat.code).length;
+          const count = catalog.filter((s) => s.category_code === cat.code).length;
           return (
             <button
               key={cat.code}
@@ -119,7 +114,7 @@ export function CatalogViewerClient() {
       {/* Services Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredServices.map((service) => {
-          const isPricedDefault = service.service_code === "FE-01";
+          const isPricedDefault = !!service.default_unit_price_paise;
 
           return (
             <div
@@ -138,12 +133,11 @@ export function CatalogViewerClient() {
                   {isPricedDefault ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                       <Sparkles className="w-3 h-3 text-emerald-600" />
-                      ₹50,000 Starting Quoted Value
+                      Has starting price
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200">
-                      <Lock className="w-3 h-3 text-slate-400" />
-                      Bespoke (Unpriced)
+                      Priced to scope
                     </span>
                   )}
                 </div>
@@ -178,7 +172,10 @@ export function CatalogViewerClient() {
                 )}
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <div className="mt-4 pt-3 border-t border-slate-100">
+                <CatalogPriceEditor key={`${service.service_code}-${service.default_unit_price_paise ?? "x"}`} code={service.service_code} initialPaise={service.default_unit_price_paise} canEdit={canEdit} />
+              </div>
+              <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
                 <span className="font-mono text-[11px]">Unit: {service.unit}</span>
                 <span className="text-[11px] text-slate-400">Category {service.category_code}</span>
               </div>

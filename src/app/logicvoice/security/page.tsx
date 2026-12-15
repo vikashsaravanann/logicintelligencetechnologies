@@ -32,15 +32,15 @@ export default function LogicVoiceSecurityPage() {
           ]}
         />
       </section>
-      <section className="mx-auto max-w-3xl rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 text-center sm:p-8">
-        <h2 className="text-xl font-bold text-[#121826] sm:text-2xl">Report a vulnerability</h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#52677C]">
+      <section className="mx-auto max-w-3xl glass-panel rounded-[28px] p-6 text-center sm:p-8">
+        <h2 className="text-xl font-bold text-gl-ink sm:text-2xl">Report a vulnerability</h2>
+        <p className="mt-3 text-sm leading-relaxed text-gl-ink-soft">
           Found a possible security issue in Logic Voice? Email{" "}
-          <a href={`mailto:${COMPANY.email}?subject=Logic%20Voice%20security%20report`} className="font-semibold text-[#1565C0] underline-offset-2 hover:underline">
+          <a href={`mailto:${COMPANY.email}?subject=Logic%20Voice%20security%20report`} className="font-semibold text-gl-blue-accent underline-offset-2 hover:underline">
             {COMPANY.email}
           </a>{" "}
           with steps to reproduce. We acknowledge reports within 2 working days and will not take action against researchers acting in good faith.
-          See our <Link href="/security" className="font-semibold text-[#1565C0] underline-offset-2 hover:underline">company security page</Link> for more.
+          See our <Link href="/security" className="font-semibold text-gl-blue-accent underline-offset-2 hover:underline">company security page</Link> for more.
         </p>
       </section>
       <LvCta title="Security questions before you start?" body="Book a consultation and we will walk your team through how Logic Voice handles your data." />

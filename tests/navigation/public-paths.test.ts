@@ -12,7 +12,9 @@ function pageUrls(dir = APP_DIR, segments: string[] = []): string[] {
   const urls: string[] = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isFile() && e.name === "page.tsx") urls.push("/" + segments.join("/"));
-    if (!e.isDirectory() || e.name.startsWith("_") || e.name === "api") continue;
+    // Skip private folders, API routes and parallel-route slots (@modal): slots
+    // render alongside real pages and have no URL of their own.
+    if (!e.isDirectory() || e.name.startsWith("_") || e.name.startsWith("@") || e.name === "api") continue;
     const seg = /^\(.*\)$/.test(e.name) ? [] : [e.name.replace(/^\[+\.*|\]+$/g, "x")];
     urls.push(...pageUrls(path.join(dir, e.name), [...segments, ...seg]));
   }

@@ -29,11 +29,11 @@ import {
 
 describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
   describe("1. Canonical Service Catalog Seed Data Invariants", () => {
-    it("contains exactly 77 technical services across 8 categories (A through H)", () => {
+    it("contains exactly 83 technical services across 8 categories (A through H)", () => {
       assert.equal(
         SERVICE_CATALOG_ITEMS.length,
-        77,
-        "Catalog must contain exactly 77 canonical services"
+        83,
+        "Catalog must contain exactly 83 canonical services"
       );
       assert.equal(
         QUOTATION_CATEGORIES.length,
@@ -55,13 +55,13 @@ describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
         counts[item.category_code] = (counts[item.category_code] || 0) + 1;
       }
 
-      assert.equal(counts["A"], 8, "Category A must have 8 services (DS-01..08)");
-      assert.equal(counts["B"], 12, "Category B must have 12 services (FE-01..12)");
+      assert.equal(counts["A"], 9, "Category A must have 9 services (DS-01..09)");
+      assert.equal(counts["B"], 14, "Category B must have 14 services (FE-01..14)");
       assert.equal(counts["C"], 12, "Category C must have 12 services (BE-01..12)");
       assert.equal(counts["D"], 8, "Category D must have 8 services (DB-01..08)");
-      assert.equal(counts["E"], 8, "Category E must have 8 services (AI-01..08)");
+      assert.equal(counts["E"], 10, "Category E must have 10 services (AI-01..10)");
       assert.equal(counts["F"], 10, "Category F must have 10 services (CL-01..10)");
-      assert.equal(counts["G"], 11, "Category G must have 11 services (IN-01..11)");
+      assert.equal(counts["G"], 12, "Category G must have 12 services (IN-01..12)");
       assert.equal(counts["H"], 8, "Category H must have 8 services (QA-01..08)");
     });
 
@@ -70,29 +70,18 @@ describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
       const uniqueCodes = new Set(codes);
       assert.equal(
         uniqueCodes.size,
-        77,
-        "All 77 service codes must be strictly unique"
+        83,
+        "All 83 service codes must be strictly unique"
       );
     });
 
-    it("enforces pricing invariant: only FE-01 has default price ₹50,000 (5,000,000 paise), 76 remaining are unpriced (null)", () => {
+    it("keeps FE-01 at ₹50,000 and every other default either unset or a positive whole-paise amount", () => {
       const fe01 = SERVICE_CATALOG_ITEMS.find((item) => item.service_code === "FE-01");
       assert.ok(fe01, "FE-01 must exist in the catalog");
-      assert.equal(
-        fe01.default_unit_price_paise,
-        5000000,
-        "FE-01 must have default_unit_price_paise = 5000000 (₹50,000.00)"
-      );
-
-      const nonFe01Items = SERVICE_CATALOG_ITEMS.filter((item) => item.service_code !== "FE-01");
-      assert.equal(nonFe01Items.length, 76, "There must be exactly 76 other services");
-
-      for (const item of nonFe01Items) {
-        assert.equal(
-          item.default_unit_price_paise,
-          null,
-          `Service ${item.service_code} (${item.title}) must have default_unit_price_paise === null`
-        );
+      assert.equal(fe01.default_unit_price_paise, 5000000, "FE-01 must have default_unit_price_paise = 5000000 (₹50,000.00)");
+      for (const item of SERVICE_CATALOG_ITEMS) {
+        const p = item.default_unit_price_paise;
+        assert.ok(p === null || (Number.isInteger(p) && p > 0), `Service ${item.service_code} has an invalid default price: ${p}`);
       }
     });
   });

@@ -6,7 +6,6 @@ import Image from "next/image";
 import {
   ArrowUp,
   Check,
-  ChevronDown,
   Copy,
   Menu,
   MoreHorizontal,
@@ -15,7 +14,8 @@ import {
   Pencil,
   RotateCcw,
   Sparkles,
-  Search,
+  Plug,
+  Settings,
   Square,
   SquarePen,
   ThumbsDown,
@@ -24,7 +24,8 @@ import {
   X,
 } from "lucide-react";
 import AuthNavControl from "@/components/layout/auth-nav-control";
-import { BYOK_PROVIDERS, LOGIC_AI } from "@/config/logic-ai";
+import LitFilm from "@/components/media/lit-film";
+import { LOGIC_AI } from "@/config/logic-ai";
 import { LogicMarkdown } from "./LogicMarkdown";
 
 type Msg = { id?: string | null; role: "user" | "assistant"; content: string; model?: string | null; feedback?: number | null; error?: string; pending?: boolean };
@@ -41,6 +42,7 @@ type Session = {
 type Choice = { provider: string; model: string };
 
 const LIT_CHOICE: Choice = { provider: "lit", model: "auto" };
+const MODEL_NAME = "Logic Opus 0.1";
 const CHIPS = [
   { label: "Plan a website", prompt: "Help me plan a website for my business. Ask me what you need to know first." },
   { label: "Estimate a project", prompt: "What would it cost to build an AI chatbot for my business with Logic Intelligence Technologies? Give me the options." },
@@ -51,10 +53,6 @@ const CHIPS = [
 function greeting(): string {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
-
-function providerLabel(id: string): string {
-  return BYOK_PROVIDERS.find((p) => p.id === id)?.label ?? id;
 }
 
 async function* readEvents(res: Response): AsyncGenerator<Record<string, unknown>> {
@@ -83,7 +81,6 @@ async function* readEvents(res: Response): AsyncGenerator<Record<string, unknown
 export default function LogicApp({ initialConversationId = null }: { initialConversationId?: string | null }) {
   const [session, setSession] = useState<Session | null>(null);
   const [convos, setConvos] = useState<Convo[]>([]);
-  const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string | null>(initialConversationId);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loadingChat, setLoadingChat] = useState(!!initialConversationId);
@@ -92,8 +89,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
   const [banner, setBanner] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [drawer, setDrawer] = useState(false);
-  const [choice, setChoice] = useState<Choice>(LIT_CHOICE);
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const choice = LIT_CHOICE;
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -119,8 +115,6 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
     try {
       const sb = localStorage.getItem("logic:sidebar");
       if (sb === "closed") setSidebarOpen(false);
-      const saved = localStorage.getItem("logic:model");
-      if (saved) setChoice(JSON.parse(saved) as Choice);
       if (!initialConversationId) {
         const handed = sessionStorage.getItem("logic:handoff");
         if (handed) {
@@ -136,20 +130,6 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
     }
   }, [initialConversationId, loadConvos]);
 
-  // Saved model must still exist among the user's keys.
-  useEffect(() => {
-    if (!session || choice.provider === "lit") return;
-    const p = session.providers.find((x) => x.provider === choice.provider);
-    if (!p || !p.models.includes(choice.model)) setChoice(LIT_CHOICE);
-  }, [session, choice]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("logic:model", JSON.stringify(choice));
-    } catch {
-      /* ignore */
-    }
-  }, [choice]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -162,11 +142,6 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
     }, 300);
     return () => clearTimeout(t);
   }, [draft]);
-
-  useEffect(() => {
-    const t = setTimeout(() => void loadConvos(query.trim()), 250);
-    return () => clearTimeout(t);
-  }, [query, loadConvos]);
 
   // Load an existing conversation.
   useEffect(() => {
@@ -314,7 +289,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
     } finally {
       setStreaming(false);
       abortRef.current = null;
-      void loadConvos(query.trim());
+      void loadConvos();
     }
   };
 
@@ -355,7 +330,6 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
   const gap = session?.appearance.density === "compact" ? "gap-5" : "gap-8";
   const empty = !activeId && messages.length === 0;
   const lastAssistant = messages.length - 1;
-  const choiceLabel = usingLit ? "Logic AI" : `${choice.model}`;
 
   const groups = useMemo(() => {
     const today = new Date();
@@ -378,9 +352,9 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
   const sidebar = (
     <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)]">
       <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
-        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Intelligence Technologies home">
-          <Image src="/apple-icon.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
-          <span className="truncate text-[15px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic AI</span>
+        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Superintelligence — Logic Intelligence Technologies home">
+          <Image src="/images/logos/products/logic-voice.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
+          <span className="whitespace-nowrap text-[clamp(13px,1.05vw,15px)] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Superintelligence</span>
         </Link>
         <button type="button" onClick={() => (drawer ? setDrawer(false) : toggleSidebar())} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label={drawer ? "Close menu" : "Collapse sidebar"}>
           {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
@@ -390,14 +364,13 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
         <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-white">
           <SquarePen className="h-[18px] w-[18px] text-[var(--lit-blue)]" /> New chat
         </button>
-        <label className="flex items-center gap-2 rounded-xl border border-[var(--lit-border-light)] bg-white px-2.5 py-1.5 focus-within:border-[var(--lit-blue)]">
-          <Search className="h-4 w-4 shrink-0 text-[var(--lit-text-muted)]" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search chats" className="w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-[var(--lit-text-muted)]" aria-label="Search chats" />
-        </label>
+        <Link href="/settings/plugins" scroll={false} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] hover:bg-white">
+          <Plug className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Plugins
+        </Link>
       </div>
       <nav aria-label="Recent chats" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {groups.length === 0 ? (
-          <p className="px-2.5 py-2 text-[12.5px] text-[var(--lit-text-muted)]">{query ? "No chats match." : session?.saveHistory === false ? "Chat history is off in Settings › Privacy." : "Your chats will appear here."}</p>
+          <p className="px-2.5 py-2 text-[12.5px] text-[var(--lit-text-muted)]">{session?.saveHistory === false ? "Chat history is off in Settings › Privacy." : "Your chats will appear here."}</p>
         ) : (
           groups.map((g) => (
             <div key={g.label} className="mb-3">
@@ -467,45 +440,22 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
           ))
         )}
       </nav>
-      <div className="border-t border-[var(--lit-border-light)] p-2.5">
-        <AuthNavControl sidebar />
+      <div className="flex items-center gap-1 border-t border-[var(--lit-border-light)] p-2.5">
+        <div className="min-w-0 flex-1">
+          <AuthNavControl sidebar />
+        </div>
+        <Link href="/settings" scroll={false} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label="Settings" title="Settings">
+          <Settings className="h-[18px] w-[18px]" />
+        </Link>
       </div>
     </div>
   );
 
-  // ── Model picker ──
+  // ── Model ── (one model for now; bring-your-own keys stay saved in Settings › API Keys)
   const picker = (
-    <div className="relative">
-      <button type="button" onClick={() => setPickerOpen((v) => !v)} aria-expanded={pickerOpen} className="flex max-w-[52vw] items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-semibold text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)] sm:max-w-[260px]">
-        <span className="truncate">{choiceLabel}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-      </button>
-      {pickerOpen ? (
-        <div className="absolute bottom-[calc(100%+6px)] right-0 z-30 max-h-[50vh] w-[min(300px,86vw)] overflow-y-auto rounded-2xl border border-[var(--lit-border-light)] bg-white p-1.5 shadow-xl">
-          <button type="button" onClick={() => { setChoice(LIT_CHOICE); setPickerOpen(false); }} className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-[var(--lit-cloud)]">
-            <span className="flex-1">
-              <span className="block text-[13px] font-semibold text-[var(--lit-navy)]">Logic AI</span>
-              <span className="block text-[11.5px] text-[var(--lit-text-muted)]">Included with your LIT account · {usage ? `${usage.limit} messages a day` : "daily limit"}</span>
-            </span>
-            {usingLit ? <Check className="mt-0.5 h-4 w-4 text-[var(--lit-blue)]" /> : null}
-          </button>
-          {session?.providers.map((p) => (
-            <div key={p.provider} className="mt-1 border-t border-[var(--lit-border-light)] pt-1">
-              <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted)]">Your {providerLabel(p.provider)} key</p>
-              {p.models.map((m) => (
-                <button key={m} type="button" onClick={() => { setChoice({ provider: p.provider, model: m }); setPickerOpen(false); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[var(--lit-cloud)]">
-                  <span className="min-w-0 flex-1 truncate font-mono">{m}</span>
-                  {choice.provider === p.provider && choice.model === m ? <Check className="h-4 w-4 shrink-0 text-[var(--lit-blue)]" /> : null}
-                </button>
-              ))}
-            </div>
-          ))}
-          <Link href="/settings/api-keys" className="mt-1 block border-t border-[var(--lit-border-light)] px-2.5 pt-2 pb-1 text-[12px] font-semibold text-[var(--lit-blue)] hover:underline">
-            Add your own API key
-          </Link>
-        </div>
-      ) : null}
-    </div>
+    <span className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-semibold text-[var(--lit-text-muted)]" title="Logic Opus 0.1">
+      {MODEL_NAME}
+    </span>
   );
 
   // ── Composer ──
@@ -530,8 +480,8 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
             }
           }}
           rows={1}
-          placeholder={limitReached ? "You've used today's messages. Add your own key or come back tomorrow." : "How can I help you today?"}
-          aria-label="Message Logic AI"
+          placeholder={limitReached ? "You've used today's messages. They reset at midnight IST." : "How can I help you today?"}
+          aria-label="Message Logic Superintelligence"
           className="block max-h-60 min-h-[44px] w-full resize-none bg-transparent px-2.5 pt-2 pb-1 text-[15px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
         />
         <div className="flex items-center justify-between gap-2 px-1">
@@ -552,10 +502,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
           </div>
         </div>
       </form>
-      <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">
-        {usingLit && usage ? `${Math.min(usage.used, usage.limit)} of ${usage.limit} messages today · ` : !usingLit ? `Using your ${providerLabel(choice.provider)} key · ` : ""}
-        Logic AI can make mistakes. Check important information. <Link href="/ai-transparency" className="underline underline-offset-2 hover:text-[var(--lit-navy)]">How it works</Link>
-      </p>
+      <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Superintelligence can make mistakes.</p>
     </div>
   );
 
@@ -618,6 +565,9 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
                   </button>
                 ))}
               </div>
+              <div className="mx-auto mt-8 w-full max-w-2xl overflow-hidden rounded-2xl">
+                <LitFilm id="lit-rebrand" />
+              </div>
               {session?.brief.length ? (
                 <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
                   <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
@@ -655,7 +605,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
                   ) : (
                     <div key={i} className="group min-w-0">
                       {m.pending && !m.content ? (
-                        <div className="flex items-center gap-1.5 py-2" aria-label="Logic AI is writing">
+                        <div className="flex items-center gap-1.5 py-2" aria-label="Logic Superintelligence is writing">
                           <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.2s]" />
                           <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.1s]" />
                           <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
@@ -681,7 +631,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
                               <RotateCcw className="h-4 w-4" />
                             </IconBtn>
                           ) : null}
-                          {m.model && m.model !== "Logic AI" ? <span className="ml-1.5 truncate font-mono text-[11px]">{m.model}</span> : null}
+                          {m.model && m.model !== "Logic AI" && m.model !== MODEL_NAME ? <span className="ml-1.5 truncate font-mono text-[11px]">{m.model}</span> : null}
                         </div>
                       ) : null}
                     </div>

@@ -42,7 +42,7 @@ export async function GET() {
       const when = new Date(b.slot_time).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
       brief.push({ kind: "booking", label: `Your consultation is on ${when} IST`, href: "/settings/billing" });
     }
-    for (const q of quotes.data ?? []) brief.push({ kind: "quotation", label: `Quotation ${q.quotation_ref} for ${q.project_title} is waiting for you`, href: "/settings/projects" });
+    for (const q of quotes.data ?? []) brief.push({ kind: "quotation", label: `Quotation ${q.quotation_ref} for ${q.project_title} is waiting for you`, href: "/settings/billing" });
   }
 
   const meta = user.user_metadata ?? {};

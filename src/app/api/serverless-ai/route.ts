@@ -113,7 +113,7 @@ export async function GET() {
     service: "serverless-ai",
     endpoints: {
       post: "/api/serverless-ai",
-      chat: "/api/chat",
+      chat: "/api/logic/chat",
       ai: "/api/ai",
     },
     providers: ["throughputs", "xai"],

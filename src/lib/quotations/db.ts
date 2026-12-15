@@ -209,7 +209,7 @@ export async function getServiceCatalog(options?: {
 
       const { data, error } = await query;
       if (!error && data && data.length > 0) {
-        return data.map((item) => ({
+        const fromDb: ServiceCatalogItem[] = data.map((item) => ({
           id: item.id,
           service_code: item.code,
           category_code: item.category_code as QuotationCategoryCode,
@@ -230,6 +230,14 @@ export async function getServiceCatalog(options?: {
           created_at: item.created_at,
           updated_at: item.updated_at,
         }));
+        // Services added to the built-in list after the table was seeded still appear.
+        const known = new Set(fromDb.map((x) => x.service_code));
+        const extra = filterCatalog(
+          CANONICAL_SERVICES_CATALOG.filter((x) => !known.has(x.service_code)),
+          options,
+          activeOnly
+        );
+        return [...fromDb, ...extra].sort((x, y) => x.sort_order - y.sort_order || x.service_code.localeCompare(y.service_code));
       }
     } catch (e) {
       console.warn("[quotations-db] Error fetching service catalog from database, using canonical fallback:", e);
@@ -237,7 +245,15 @@ export async function getServiceCatalog(options?: {
   }
 
   // Resilient fallback from CANONICAL_SERVICES_CATALOG
-  let filtered = [...CANONICAL_SERVICES_CATALOG];
+  return filterCatalog([...CANONICAL_SERVICES_CATALOG], options, activeOnly);
+}
+
+function filterCatalog(
+  items: ServiceCatalogItem[],
+  options: { categoryCode?: string; search?: string } | undefined,
+  activeOnly: boolean
+): ServiceCatalogItem[] {
+  let filtered = items;
   if (activeOnly) {
     filtered = filtered.filter((s) => s.is_active);
   }

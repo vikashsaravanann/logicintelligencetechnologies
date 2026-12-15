@@ -95,14 +95,13 @@ test("buildComprehensiveSystemPrompt adheres to intent modes and formatting poli
   assert.ok(!prompt.includes("14 active hospital sites"), "Must not include unverified hospital counts");
 });
 
-test("chatbot launcher button matches exact dimensions of whatsapp button", async () => {
+test("Logic launcher is a borderless round Logic Voice logo that opens /logic", async () => {
   const fs = await import("node:fs");
   const path = await import("node:path");
-
-  const waContent = fs.readFileSync(path.join(process.cwd(), "src/components/shared/floating-whatsapp.tsx"), "utf-8");
-  const chatContent = fs.readFileSync(path.join(process.cwd(), "src/components/shared/support-chat-widget.tsx"), "utf-8");
-
-  assert.ok(waContent.includes("w-11 h-11 sm:w-14 sm:h-14 rounded-full"), "WhatsApp button must use standard size");
-  assert.ok(chatContent.includes("w-11 h-11 sm:w-14 sm:h-14 rounded-full"), "Chatbot button must match exact size of WhatsApp button");
-  assert.ok(chatContent.includes("/assets/logo-icon-256.webp"), "Chatbot button must use circle company logo icon");
+  const launcher = fs.readFileSync(path.join(process.cwd(), "src/components/shared/logic-launcher.tsx"), "utf-8");
+  assert.ok(launcher.includes('href="/logic/new"'), "launcher must open Logic Superintelligence");
+  assert.ok(launcher.includes("rounded-full") && launcher.includes("object-cover"), "logo must fill a circle edge to edge");
+  assert.ok(!/\bborder\b(?!-)/.test(launcher) && !launcher.includes("ring-1"), "launcher must have no outline");
+  assert.ok(launcher.includes("lit-logic-voice"), "launcher must use the Logic Voice logo");
+  assert.ok(!fs.existsSync(path.join(process.cwd(), "src/components/shared/support-chat-widget.tsx")), "old chat widget must be removed");
 });

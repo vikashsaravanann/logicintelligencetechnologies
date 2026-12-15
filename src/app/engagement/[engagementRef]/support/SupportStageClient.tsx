@@ -737,7 +737,7 @@ export default function SupportStageClient({
           </div>
           <p className="text-[11px] text-slate-600">
             Each service has its own fixed monthly price for every level (shown with GST). See the full price list on the{' '}
-            <a href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance &amp; Care plans page</a>.
+            <Link href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance &amp; Care plans page</Link>.
           </p>
           <p className="text-[11px] text-slate-500 italic">Note: Care plans can be activated at any time during or after the 90-day warranty period included in your contract. Plans are billed in advance, monthly or annually.</p>
         </div>
@@ -952,9 +952,9 @@ export default function SupportStageClient({
             Choose your service and a care level (Essential, Growth or Priority). Prices are fixed per service and shown with GST.
             You pay securely online and receive an invoice and receipt by email.
           </p>
-          <a href="/maintenance/plans" className="lit-btn lit-btn-primary mt-5 inline-flex">
+          <Link href="/maintenance/plans" className="lit-btn lit-btn-primary mt-5 inline-flex">
             View plans &amp; choose
-          </a>
+          </Link>
           <p className="text-xs text-slate-500 mt-3">Questions? Reply to any LIT email or contact {contactEmail || 'support'}.</p>
         </div>
       )}

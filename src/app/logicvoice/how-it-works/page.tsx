@@ -28,9 +28,9 @@ export default function LogicVoiceHowItWorksPage() {
           ]}
         />
       </section>
-      <section className="mx-auto max-w-3xl rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 text-center sm:p-8">
-        <h2 className="text-xl font-bold text-[#121826] sm:text-2xl">How the rules are applied</h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#52677C]">
+      <section className="mx-auto max-w-3xl glass-panel rounded-[28px] p-6 text-center sm:p-8">
+        <h2 className="text-xl font-bold text-gl-ink sm:text-2xl">How the rules are applied</h2>
+        <p className="mt-3 text-sm leading-relaxed text-gl-ink-soft">
           Every action has a policy. Actions marked as needing approval pause before any network call is made, and only continue once you confirm.
           Read actions, such as checking a status, run immediately. Write actions, such as creating a calendar event, always ask first.
         </p>

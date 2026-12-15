@@ -2,9 +2,10 @@
  * Canonical Service Catalog Seed Data for V6 Quotation System
  * 
  * Invariants:
- * - Exactly 77 canonical technical services across 8 categories (A through H).
- * - FE-01 (Enterprise Frontend Engineering) has default_unit_price_paise = 5000000 (₹50,000.00).
- * - All other 76 services have default_unit_price_paise = null (unpriced until approved).
+ * - 83 technical services across 8 categories (A through H).
+ * - Defaults are starting values only. Admins can change any default in
+ *   Admin › Quotations › Catalog, and every line price stays editable while
+ *   authoring a quotation.
  * - Pure data definition without side effects.
  */
 
@@ -38,7 +39,7 @@ export const QUOTATION_CATEGORIES: QuotationCategory[] = [
   {
     code: 'E',
     label: 'AI Solutions, RAG & Intelligent Automation',
-    description: 'AI website chatbots, RAG knowledge retrieval, LLM API orchestration, AI tool-calling agents, and voice AI interfaces.',
+    description: 'AI website chatbots, RAG knowledge retrieval, LLM API orchestration, AI tool-calling agents, Logic Voice voice agents and Groundline vision workflows.',
     sort_order: 5,
   },
   {
@@ -50,7 +51,7 @@ export const QUOTATION_CATEGORIES: QuotationCategory[] = [
   {
     code: 'G',
     label: 'Integrations, Growth & Business Automations',
-    description: 'Transactional email, WhatsApp messaging, CRM sales pipelines, UPI payment integration, and n8n workflow automations.',
+    description: 'Transactional email, WhatsApp messaging, CRM sales pipelines, Cashfree payment integration, omnichannel chatbots and n8n workflow automations.',
     sort_order: 7,
   },
   {
@@ -185,6 +186,21 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     sort_order: 8,
     version: 1,
   },
+  {
+    id: 'seed-ds-09',
+    service_code: 'DS-09',
+    category_code: 'A',
+    category_name: 'Discovery, Website Strategy & Experience Design',
+    title: 'Logo Design & Brand Identity',
+    scope_description: 'Logo in three concepts with two revision rounds and a basic brand kit for web and print',
+    deliverables: ['Logo in 3 concepts', '2 revision rounds', 'PNG, SVG and PDF files'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: 299900, // ₹2,999 starting price (public pricing page)
+    is_active: true,
+    sort_order: 9,
+    version: 1,
+  },
 
   // ==========================================
   // Category B: Frontend & Interactive Web Application Engineering (FE-01 to FE-12)
@@ -201,7 +217,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: 5000000, // ₹50,000.00 - CANONICAL EXPLICIT DEFAULT
     is_active: true,
-    sort_order: 9,
+    sort_order: 10,
     version: 1,
   },
   {
@@ -216,7 +232,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 10,
+    sort_order: 11,
     version: 1,
   },
   {
@@ -231,7 +247,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 11,
+    sort_order: 12,
     version: 1,
   },
   {
@@ -246,7 +262,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 12,
+    sort_order: 13,
     version: 1,
   },
   {
@@ -261,7 +277,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 13,
+    sort_order: 14,
     version: 1,
   },
   {
@@ -276,7 +292,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 14,
+    sort_order: 15,
     version: 1,
   },
   {
@@ -291,7 +307,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 15,
+    sort_order: 16,
     version: 1,
   },
   {
@@ -306,7 +322,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 16,
+    sort_order: 17,
     version: 1,
   },
   {
@@ -321,7 +337,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 17,
+    sort_order: 18,
     version: 1,
   },
   {
@@ -336,7 +352,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 18,
+    sort_order: 19,
     version: 1,
   },
   {
@@ -351,7 +367,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 19,
+    sort_order: 20,
     version: 1,
   },
   {
@@ -366,7 +382,37 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 20,
+    sort_order: 21,
+    version: 1,
+  },
+  {
+    id: 'seed-fe-13',
+    service_code: 'FE-13',
+    category_code: 'B',
+    category_name: 'Frontend & Interactive Web Application Engineering',
+    title: 'Mobile App Development — Android & iOS',
+    scope_description: 'Native-feel Android and iOS app connected to an API backend, prepared for store submission',
+    deliverables: ['Android app (iOS on request)', 'Up to 6 screens', 'API backend', 'Play Store submission'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: 4000000, // ₹40,000 starting price (public pricing page)
+    is_active: true,
+    sort_order: 22,
+    version: 1,
+  },
+  {
+    id: 'seed-fe-14',
+    service_code: 'FE-14',
+    category_code: 'B',
+    category_name: 'Frontend & Interactive Web Application Engineering',
+    title: 'Game Development — 2D Web & Mobile',
+    scope_description: 'Simple 2D web or mobile game with score and progress saving, delivered as a store-ready build',
+    deliverables: ['Simple 2D game', '1 level pack', 'Score and progress saving', 'Store-ready build'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: 4000000, // ₹40,000 starting price (public pricing page)
+    is_active: true,
+    sort_order: 23,
     version: 1,
   },
 
@@ -385,7 +431,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 21,
+    sort_order: 24,
     version: 1,
   },
   {
@@ -400,7 +446,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 22,
+    sort_order: 25,
     version: 1,
   },
   {
@@ -415,7 +461,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 23,
+    sort_order: 26,
     version: 1,
   },
   {
@@ -430,7 +476,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 24,
+    sort_order: 27,
     version: 1,
   },
   {
@@ -445,7 +491,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 25,
+    sort_order: 28,
     version: 1,
   },
   {
@@ -460,7 +506,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 26,
+    sort_order: 29,
     version: 1,
   },
   {
@@ -475,7 +521,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 27,
+    sort_order: 30,
     version: 1,
   },
   {
@@ -490,7 +536,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 28,
+    sort_order: 31,
     version: 1,
   },
   {
@@ -505,7 +551,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 29,
+    sort_order: 32,
     version: 1,
   },
   {
@@ -520,7 +566,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'unit_based',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 30,
+    sort_order: 33,
     version: 1,
   },
   {
@@ -535,7 +581,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 31,
+    sort_order: 34,
     version: 1,
   },
   {
@@ -550,7 +596,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 32,
+    sort_order: 35,
     version: 1,
   },
 
@@ -569,7 +615,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 33,
+    sort_order: 36,
     version: 1,
   },
   {
@@ -584,7 +630,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 34,
+    sort_order: 37,
     version: 1,
   },
   {
@@ -599,7 +645,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 35,
+    sort_order: 38,
     version: 1,
   },
   {
@@ -614,7 +660,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 36,
+    sort_order: 39,
     version: 1,
   },
   {
@@ -629,7 +675,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 37,
+    sort_order: 40,
     version: 1,
   },
   {
@@ -644,7 +690,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 38,
+    sort_order: 41,
     version: 1,
   },
   {
@@ -659,7 +705,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 39,
+    sort_order: 42,
     version: 1,
   },
   {
@@ -674,7 +720,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 40,
+    sort_order: 43,
     version: 1,
   },
 
@@ -693,7 +739,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 41,
+    sort_order: 44,
     version: 1,
   },
   {
@@ -708,7 +754,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 42,
+    sort_order: 45,
     version: 1,
   },
   {
@@ -723,7 +769,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 43,
+    sort_order: 46,
     version: 1,
   },
   {
@@ -738,7 +784,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 44,
+    sort_order: 47,
     version: 1,
   },
   {
@@ -753,7 +799,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 45,
+    sort_order: 48,
     version: 1,
   },
   {
@@ -768,7 +814,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 46,
+    sort_order: 49,
     version: 1,
   },
   {
@@ -783,7 +829,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 47,
+    sort_order: 50,
     version: 1,
   },
   {
@@ -798,7 +844,37 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 48,
+    sort_order: 51,
+    version: 1,
+  },
+  {
+    id: 'seed-ai-09',
+    service_code: 'AI-09',
+    category_code: 'E',
+    category_name: 'AI Solutions, RAG & Intelligent Automation',
+    title: 'Logic Voice — AI Voice Agent Deployment',
+    scope_description: 'Inbound AI voice agent built on Logic Voice for calls, lead qualification, appointment requests and human escalation',
+    deliverables: ['Inbound call handling', 'Call transcription & summaries', 'Calendar / CRM hand-off', 'Human escalation'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: 5000000, // ₹50,000 starting price (public pricing page)
+    is_active: true,
+    sort_order: 52,
+    version: 1,
+  },
+  {
+    id: 'seed-ai-10',
+    service_code: 'AI-10',
+    category_code: 'E',
+    category_name: 'AI Solutions, RAG & Intelligent Automation',
+    title: 'Groundline — Vision-to-Action Workflow Deployment',
+    scope_description: 'Groundline set up for a client workflow: photo or camera capture, structured field extraction and human-approved next steps',
+    deliverables: ['Capture & upload flow', 'Structured field extraction', 'Human approval step', 'Admin review screen'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: null,
+    is_active: true,
+    sort_order: 53,
     version: 1,
   },
 
@@ -817,7 +893,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 49,
+    sort_order: 54,
     version: 1,
   },
   {
@@ -832,7 +908,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 50,
+    sort_order: 55,
     version: 1,
   },
   {
@@ -847,7 +923,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 51,
+    sort_order: 56,
     version: 1,
   },
   {
@@ -862,7 +938,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 52,
+    sort_order: 57,
     version: 1,
   },
   {
@@ -877,7 +953,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 53,
+    sort_order: 58,
     version: 1,
   },
   {
@@ -892,7 +968,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 54,
+    sort_order: 59,
     version: 1,
   },
   {
@@ -907,7 +983,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 55,
+    sort_order: 60,
     version: 1,
   },
   {
@@ -922,7 +998,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 56,
+    sort_order: 61,
     version: 1,
   },
   {
@@ -937,7 +1013,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 57,
+    sort_order: 62,
     version: 1,
   },
   {
@@ -952,7 +1028,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 58,
+    sort_order: 63,
     version: 1,
   },
 
@@ -971,7 +1047,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 59,
+    sort_order: 64,
     version: 1,
   },
   {
@@ -986,7 +1062,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 60,
+    sort_order: 65,
     version: 1,
   },
   {
@@ -1001,7 +1077,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 61,
+    sort_order: 66,
     version: 1,
   },
   {
@@ -1016,7 +1092,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 62,
+    sort_order: 67,
     version: 1,
   },
   {
@@ -1024,14 +1100,14 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     service_code: 'IN-05',
     category_code: 'G',
     category_name: 'Integrations, Growth & Business Automations',
-    title: 'UPI Payment Experience & Manual Reconciliation Integration',
-    scope_description: 'Contract-backed payment requests paid online through a payment gateway, with automatic invoices',
+    title: 'Cashfree Payment Gateway & UPI Checkout Integration',
+    scope_description: 'Online payments through Cashfree (UPI, cards, net banking) with server-priced checkout, signed webhooks and automatic invoices',
     deliverables: ['Server-Priced Checkout', 'Signed Webhook Handler', 'Admin Payments Dashboard'],
     unit: 'project',
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 63,
+    sort_order: 68,
     version: 1,
   },
   {
@@ -1046,7 +1122,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 64,
+    sort_order: 69,
     version: 1,
   },
   {
@@ -1061,7 +1137,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 65,
+    sort_order: 70,
     version: 1,
   },
   {
@@ -1076,7 +1152,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 66,
+    sort_order: 71,
     version: 1,
   },
   {
@@ -1091,7 +1167,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 67,
+    sort_order: 72,
     version: 1,
   },
   {
@@ -1106,7 +1182,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 68,
+    sort_order: 73,
     version: 1,
   },
   {
@@ -1121,7 +1197,22 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'unit_based',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 69,
+    sort_order: 74,
+    version: 1,
+  },
+  {
+    id: 'seed-in-12',
+    service_code: 'IN-12',
+    category_code: 'G',
+    category_name: 'Integrations, Growth & Business Automations',
+    title: 'Omnichannel AI Chatbot — WhatsApp, Instagram, Messenger, Telegram & Discord',
+    scope_description: 'One AI assistant answering on all five messaging channels from a shared knowledge base, with one inbox for human hand-off',
+    deliverables: ['5 messaging channels', 'Shared knowledge base', 'Human hand-off inbox', 'Meta fees billed at cost'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: 3999900, // ₹39,999 starting price (public pricing page)
+    is_active: true,
+    sort_order: 75,
     version: 1,
   },
 
@@ -1140,7 +1231,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 70,
+    sort_order: 76,
     version: 1,
   },
   {
@@ -1155,7 +1246,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 71,
+    sort_order: 77,
     version: 1,
   },
   {
@@ -1170,7 +1261,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 72,
+    sort_order: 78,
     version: 1,
   },
   {
@@ -1185,7 +1276,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 73,
+    sort_order: 79,
     version: 1,
   },
   {
@@ -1200,7 +1291,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 74,
+    sort_order: 80,
     version: 1,
   },
   {
@@ -1215,7 +1306,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'fixed',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 75,
+    sort_order: 81,
     version: 1,
   },
   {
@@ -1230,7 +1321,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'recurring',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 76,
+    sort_order: 82,
     version: 1,
   },
   {
@@ -1245,7 +1336,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     pricing_type: 'recurring',
     default_unit_price_paise: null,
     is_active: true,
-    sort_order: 77,
+    sort_order: 83,
     version: 1,
   },
 ];

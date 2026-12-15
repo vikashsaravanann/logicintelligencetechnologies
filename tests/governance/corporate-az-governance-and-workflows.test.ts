@@ -551,15 +551,15 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
       expect(redacted).not.toHaveProperty('secure_token');
     });
 
-    it('Case 18: Canonical service catalog seeds FE-01 at ₹50,000 (5000000 paise) and keeps all other 76 services unpriced until Super Admin approval', () => {
-      expect(CANONICAL_SERVICES_CATALOG.length).toBe(77);
+    it('Case 18: Canonical service catalog keeps FE-01 at ₹50,000 and every other starting price unset or positive (all editable by Super Admin)', () => {
+      expect(CANONICAL_SERVICES_CATALOG.length).toBe(83);
       const fe01 = CANONICAL_SERVICES_CATALOG.find((c) => c.service_code === 'FE-01');
       expect(fe01).toBeDefined();
       expect(fe01?.default_unit_price_paise).toBe(5000000);
-      const otherPriced = CANONICAL_SERVICES_CATALOG.filter(
-        (c) => c.service_code !== 'FE-01' && c.default_unit_price_paise !== null
+      const invalid = CANONICAL_SERVICES_CATALOG.filter(
+        (c) => c.default_unit_price_paise !== null && !(Number.isInteger(c.default_unit_price_paise) && c.default_unit_price_paise > 0)
       );
-      expect(otherPriced).toHaveLength(0);
+      expect(invalid).toHaveLength(0);
     });
   });
 

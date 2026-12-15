@@ -11,6 +11,7 @@ import {
   QuotationStatus,
 } from "@/types/quotations";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
+import { LinePriceEditor } from "./line-price-editor";
 import {
   FileText,
   Copy,
@@ -360,8 +361,15 @@ https://www.logicintelligencetechnologies.in`;
           {/* Itemized Table */}
           <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white overflow-hidden shadow-xs">
             <div className="p-4 bg-slate-50 border-b border-slate-200">
-              <h3 className="text-sm font-bold text-slate-900">Itemized Scope & Technical Deliverables</h3>
-              <p className="text-xs text-slate-500">Contractual lines included in this quotation.</p>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Itemized Scope & Technical Deliverables</h3>
+                  <p className="text-xs text-slate-500">Contractual lines included in this quotation.</p>
+                </div>
+                {quotation.status === "draft" || quotation.status === "changes_requested" ? (
+                  <LinePriceEditor quotationId={quotation.id} lines={lines} discountPaise={quotation.discount_paise ?? 0} taxPaise={quotation.tax_paise ?? 0} />
+                ) : null}
+              </div>
             </div>
 
             <div className="overflow-x-auto">

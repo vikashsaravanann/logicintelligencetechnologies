@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
@@ -131,12 +132,12 @@ export default async function WorkflowsPage({
                 : "The connected orchestrator has no active workflow blueprints registered."}
             </p>
             <div className="pt-2">
-              <a
+              <Link
                 href="/admin/automations/catalog"
                 className="text-xs font-semibold text-[var(--lit-blue,#1565C0)] hover:underline"
               >
                 View Canonical Workflow Definitions (178 items) →
-              </a>
+              </Link>
             </div>
           </div>
         )}

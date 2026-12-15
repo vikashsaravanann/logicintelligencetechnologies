@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from 'next';
 import { COMPANY } from '@/config/company';
 import { SITE, healthcarePlatformNode } from '@/lib/seo/schema';
@@ -80,12 +81,12 @@ export default function HealthcarePage() {
                 <h3 className="text-lg font-bold text-[#121826]">{tier.name}</h3>
                 <p className="mt-2 text-sm text-[#52677C]">{tier.scope}</p>
               </div>
-              <a
+              <Link
                 href="/book-consultation"
                 className="inline-flex items-center justify-center rounded-xl bg-[#121826] px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
               >
                 {tier.cta}
-              </a>
+              </Link>
             </div>
           ))}
         </div>

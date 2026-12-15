@@ -468,13 +468,13 @@ export default async function AutomationsPage({
             <span>Paused: <strong className="text-amber-700">{statusCounts.Paused}</strong></span>
             <span>Deprecated: <strong className="text-slate-500">{statusCounts.Deprecated}</strong></span>
           </div>
-          <a
+          <Link
             href="/admin/automations/catalog"
             className="inline-flex items-center gap-1 font-semibold text-[var(--lit-blue,#1565C0)] hover:underline"
           >
             <span>Explore Full 178-Workflow Catalog</span>
             <ChevronRight className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -833,13 +833,13 @@ export default async function AutomationsPage({
               High-consequence automations requiring explicit dual-control authorization before deployment or invocation.
             </p>
           </div>
-          <a
+          <Link
             href="/admin/automations/approvals"
             className="text-xs font-semibold text-[var(--lit-blue,#1565C0)] hover:underline flex items-center gap-1 self-start sm:self-auto"
           >
             <span>Open Approvals Console</span>
             <ChevronRight className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
 
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs overflow-hidden">

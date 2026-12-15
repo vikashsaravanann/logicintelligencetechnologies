@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { CalendarCheck, CreditCard, Download, FileText, Receipt } from "lucide-react";
 import { EmptyNote, Row, Section, StatusPill, fmtDate, fmtRupees, linkBtn } from "./shared";
 
@@ -73,7 +74,7 @@ export function BillingTab({ payments, bookings, invoices }: { payments: Payment
 
       <Section title="Consultation bookings" icon={CalendarCheck} count={bookings.length}>
         {bookings.length === 0 ? (
-          <EmptyNote action={<a href="/book-consultation" className={linkBtn}>Book a consultation — ₹49</a>}>
+          <EmptyNote action={<Link href="/book-consultation" className={linkBtn}>Book a consultation — ₹49</Link>}>
             You have not booked a consultation yet.
           </EmptyNote>
         ) : (

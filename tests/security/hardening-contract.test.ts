@@ -6,7 +6,7 @@ import { escapeHtml } from "../../src/lib/email/validation.ts";
 const source = (path: string) => fs.readFileSync(path, "utf8");
 
 test("all paid AI endpoints require verified users before reading bodies", () => {
-  for (const route of ["ai", "chat", "serverless-ai"]) {
+  for (const route of ["ai", "serverless-ai"]) {
     const code = source(`src/app/api/${route}/route.ts`);
     assert.ok(code.includes("await guardAiRequest()"));
     assert.ok(code.indexOf("await guardAiRequest()") < code.indexOf("await readBoundedAiJson("));

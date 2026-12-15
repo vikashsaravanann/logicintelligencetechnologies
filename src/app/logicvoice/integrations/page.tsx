@@ -30,10 +30,10 @@ export default function LogicVoiceIntegrationsPage() {
           ]}
         />
       </section>
-      <section className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 text-center sm:p-8">
-        <Blocks className="h-7 w-7 text-[#1565C0]" aria-hidden />
-        <h2 className="text-xl font-bold text-[#121826] sm:text-2xl">Your own internal systems</h2>
-        <p className="text-sm leading-relaxed text-[#52677C]">
+      <section className="mx-auto flex max-w-3xl flex-col items-center gap-3 glass-panel rounded-[28px] p-6 text-center sm:p-8">
+        <Blocks className="h-7 w-7 text-gl-blue-accent" aria-hidden />
+        <h2 className="text-xl font-bold text-gl-ink sm:text-2xl">Your own internal systems</h2>
+        <p className="text-sm leading-relaxed text-gl-ink-soft">
           Logic Voice supports the Model Context Protocol (MCP), so we can connect private company services securely as part of a custom project.
         </p>
       </section>
