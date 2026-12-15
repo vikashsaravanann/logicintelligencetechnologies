@@ -4,7 +4,7 @@ import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
 import { LOGIC_MODEL_NAME, buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
-import { liveLookup, liveNeed, LIVE_STATUS } from "@/lib/logic/live-search";
+import { liveLookup, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
 import { clip, companyDigest, fitTurns, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 
@@ -172,10 +172,11 @@ export async function POST(request: Request) {
         send(controller, { type: "status", text: LIVE_STATUS[need] });
         const live = await liveLookup(message, need);
         const liveBlock = live
-          ? `LIVE WEB RESULTS (fetched just now from public sources; use these, mention the source names and when they were published):\n${clip(live, 3000)}`
+          ? `LIVE WEB RESULTS (fetched just now from public sources; explain them in your own words, name the source in plain text, never add links):\n${clip(live, 3200)}`
           : "LIVE WEB RESULTS: the live sources did not respond just now.";
-        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, account && clip(account, 1200), clip(digest, 3000), liveBlock].filter(Boolean).join("\n\n"));
-        leanSystem = buildSystemPrompt(settings, displayName, [clip(digest, 1500), liveBlock].join("\n\n"));
+        const liveRules = need === "places" || need === "distance" || need === "locate" ? `\n${PLACE_RULES}` : "";
+        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, account && clip(account, 1200), clip(digest, 3000), liveBlock + liveRules].filter(Boolean).join("\n\n"));
+        leanSystem = buildSystemPrompt(settings, displayName, [clip(digest, 1500), liveBlock + liveRules].join("\n\n"));
         send(controller, { type: "status", text: "" });
       }
       let full = "";

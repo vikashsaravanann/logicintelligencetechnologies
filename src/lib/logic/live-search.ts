@@ -10,6 +10,8 @@ import "server-only";
  *   pincode ...... India Post (api.postalpincode.in)      ifsc ...... Razorpay IFSC directory
  *   define ....... dictionaryapi.dev                      quake ..... USGS earthquakes
  *   wiki ......... Wikipedia summaries                    clock ..... world time (built in)
+ *   places ....... OpenStreetMap Nominatim (names, address, phone, hours)
+ *   distance ..... OSRM road routing on OpenStreetMap    locate .... Nominatim + Wikipedia
  * Results go to the main model as "LIVE RESULTS", so replies keep the normal
  * style and streaming. Every fetch has a short timeout; on failure the reply
  * says live data could not be fetched rather than guessing.
@@ -17,7 +19,8 @@ import "server-only";
 
 export type LiveNeed =
   | "news" | "weather" | "aqi" | "fx" | "crypto" | "markets" | "metals"
-  | "pincode" | "ifsc" | "define" | "quake" | "tech" | "wiki" | "clock";
+  | "pincode" | "ifsc" | "define" | "quake" | "tech" | "wiki" | "clock"
+  | "places" | "distance" | "locate";
 
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; LogicSuperIntelligence/1.0; +https://www.logicintelligencetechnologies.in)" };
 const IST = "Asia/Kolkata";
@@ -36,12 +39,34 @@ const QUAKE = /\b(earthquake|quake|tremor|seismic)\b/i;
 const TECH = /\b(tech news|hacker news|technology news|ai news|startup news)\b/i;
 const CLOCK = /\b(what time is it in|time (now )?in|current time in|time zone of)\b/i;
 const NEWS = /\b(news|latest|headline|breaking|current(ly)?|right now|today|this (week|month)|live|score|match|election|result|released?|launch(ed)?|trending|who won|happening|update[sd]?|announce[sd]?|guidelines?|new rules?|petrol|diesel)\b/i;
+// Local places: "best biryani in Karur", "salons near Gandhipuram", "pubs in Bangalore", "early morning food in Coimbatore".
+const PLACE_KINDS: [RegExp, string[], string][] = [
+  [/\b(beauty ?parlou?rs?|salons?|spa|hair ?(cut|dresser|salon)|barber|makeup)\b/i, ["beauty shop", "hairdresser"], "beauty parlours and salons"],
+  [/\b(bars?|pubs?|night ?(life|clubs?|outs?|outings?)|brewer(y|ies)|lounges?|wine shop|tasmac)\b/i, ["pub", "bar", "nightclub"], "bars, pubs and nightlife"],
+  [/\b(theat(er|re)s?|cinemas?|movie halls?|multiplex(es)?)\b/i, ["cinema"], "cinemas and theatres"],
+  [/\b(shirts?|cloth(es|ing)|dress(es|ing)?|fashion|garments?|textiles?|sarees?|boutiques?|apparel)\b/i, ["clothes shop", "boutique"], "clothes and fashion shops"],
+  [/\b(lodges?|stay|resorts?|hotels? to stay|rooms?|guest ?house|homestay|accommodation)\b/i, ["hotel", "guest house"], "places to stay"],
+  [/\b(caf(e|é)s?|coffee|tea shops?|bakery|bakeries|sweets?|desserts?|ice ?cream)\b/i, ["cafe", "bakery"], "cafés and bakeries"],
+  [/\b(hotels?|restaurants?|food|eat|biryani|mess|meals|tiffin|breakfast|dinner|lunch|parotta|non[- ]?veg|veg)\b/i, ["restaurant", "fast food"], "restaurants and food"],
+  [/\b(hospitals?|clinics?|doctors?)\b/i, ["hospital", "clinic"], "hospitals and clinics"],
+  [/\b(pharmac(y|ies)|medical shops?|chemists?)\b/i, ["pharmacy"], "pharmacies"],
+  [/\b(malls?|shopping)\b/i, ["mall"], "malls"],
+  [/\b(temples?|churches|church|mosques?|dargah)\b/i, ["place of worship"], "places of worship"],
+  [/\b(parks?|tourist (places?|spots?|attractions?)|places to visit|sightseeing|picnic)\b/i, ["tourist attraction", "park"], "places to visit"],
+  [/\b(gyms?|fitness)\b/i, ["gym"], "gyms"],
+  [/\b(petrol (bunks?|pumps?)|fuel stations?)\b/i, ["fuel"], "fuel stations"],
+  [/\b(atms?|banks?)\b/i, ["atm", "bank"], "banks and ATMs"],
+];
+const PLACES_ASK = /\b(best|top|good|famous|popular|nice|list|recommend|suggest|where (can|do|should) i|where to|near|nearby|around|in|at)\b/i;
+const DISTANCE = /\b(distance|how (many|much) (km|kms|kilomet(er|re)s?|miles|hours?|time)|how far|km from|travel time|drive from|route from)\b/i;
+const LOCATE = /\b(where is|where's|location of|how to reach|which area is|famous for|known for|special about)\b/i;
 const WIKI = /\b(who (is|was)|tell me about|history of|biography of|wikipedia|what is the capital of|founded|population of)\b/i;
 
 /** Which live source a question needs, or null. Questions about the company use company knowledge instead. */
 export function liveNeed(question: string): LiveNeed | null {
   const q = question.trim();
   if (q.length < 4 || COMPANY_TOPIC.test(q)) return null;
+  if (DISTANCE.test(q) && /\bfrom\b|\bto\b|\band\b/i.test(q)) return "distance";
   if (PINCODE.test(q)) return "pincode";
   if (IFSC.test(q) && /\bifsc|bank|branch\b/i.test(q)) return "ifsc";
   if (DEFINE.test(q)) return "define";
@@ -54,6 +79,8 @@ export function liveNeed(question: string): LiveNeed | null {
   if (QUAKE.test(q)) return "quake";
   if (TECH.test(q)) return "tech";
   if (CLOCK.test(q)) return "clock";
+  if (LOCATE.test(q)) return "locate";
+  if (PLACES_ASK.test(q) && PLACE_KINDS.some(([re]) => re.test(q)) && /\b(in|at|near|around)\s+[A-Za-z]/i.test(q)) return "places";
   if (NEWS.test(q)) return "news";
   if (WIKI.test(q)) return "wiki";
   return null;
@@ -91,37 +118,56 @@ function searchTerms(question: string): string {
     .slice(0, 120);
 }
 
-async function news(question: string): Promise<string | null> {
-  const terms = searchTerms(question) || question.slice(0, 120);
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(`${terms} when:3d`)}&hl=en-IN&gl=IN&ceid=IN:en`;
-  const res = await get(url);
-  if (!res) return null;
-  const xml = await res.text();
-  const items: { title: string; source: string; when: Date; link: string }[] = [];
+type NewsItem = { title: string; summary: string; source: string; when: Date };
+
+function rssItems(xml: string, sourceTag: string): NewsItem[] {
+  const out: NewsItem[] = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const block = m[1];
     const pick = (tag: string) => decode(block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? "");
     let title = pick("title");
-    const source = pick("source");
+    const source = pick(sourceTag).replace(/ on MSN$/, "");
     if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3));
     const when = new Date(pick("pubDate"));
+    // Strip any HTML and links from the summary; we only pass plain text to the model.
+    const summary = pick("description").replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
     if (!title || Number.isNaN(when.getTime())) continue;
-    items.push({ title, source, when, link: pick("link") });
+    out.push({ title, summary: summary && !summary.startsWith(title.slice(0, 40)) ? summary : "", source, when });
   }
+  return out;
+}
+
+const newsKey = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 7).join(" ");
+
+/** Latest news as plain text (no links): Bing News for story summaries, Google News for extra headlines. */
+async function news(question: string): Promise<string | null> {
+  const terms = searchTerms(question) || question.slice(0, 120);
+  const [bing, google] = await Promise.all([
+    get(`https://www.bing.com/news/search?q=${encodeURIComponent(terms)}&format=rss&mkt=en-IN`),
+    get(`https://news.google.com/rss/search?q=${encodeURIComponent(`${terms} when:3d`)}&hl=en-IN&gl=IN&ceid=IN:en`),
+  ]);
+  const items = [
+    ...(bing ? rssItems(await bing.text(), "News:Source") : []),
+    ...(google ? rssItems(await google.text(), "source") : []),
+  ];
   if (!items.length) return null;
+  const cutoff = Date.now() - 4 * 86_400_000;
   const seen = new Set<string>();
   const top = items
-    .sort((a, b) => b.when.getTime() - a.when.getTime())
+    .filter((h) => h.when.getTime() >= cutoff)
+    .sort((a, b) => Number(Boolean(b.summary)) - Number(Boolean(a.summary)) || b.when.getTime() - a.when.getTime())
     .filter((h) => {
-      const k = h.title.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").slice(0, 8).join(" ");
+      const k = newsKey(h.title);
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
     })
-    .slice(0, 6);
+    .slice(0, 8)
+    .sort((a, b) => b.when.getTime() - a.when.getTime());
+  if (!top.length) return null;
   return [
-    `Google News search for "${terms}" (last 3 days, newest first; times in IST):`,
-    ...top.map((h) => `- ${h.title} — ${h.source || "news"}, ${istTime(h.when)} (${h.link})`),
+    `Latest news for "${terms}" (newest first; times in IST; plain text, no links):`,
+    ...top.map((h) => `- ${h.title}${h.summary ? ` — ${h.summary}` : ""} [${h.source || "news report"}, ${istTime(h.when)}]`),
   ].join("\n");
 }
 
@@ -139,8 +185,13 @@ function placeIn(question: string, fallback = "Coimbatore"): string {
   );
 }
 
+/** Find a city or town; Indian places first (so "Bangalore" is Bengaluru, not a namesake abroad). */
 async function geocode(place: string): Promise<Place | undefined> {
-  const geo = await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(place)}&count=1&language=en&format=json`);
+  const name = place.replace(/\bbangalore\b/i, "Bengaluru").replace(/\bbombay\b/i, "Mumbai").replace(/\bmadras\b/i, "Chennai").replace(/\bcalcutta\b/i, "Kolkata").replace(/\bkovai\b/i, "Coimbatore");
+  const india = await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en&format=json&countryCode=IN`);
+  const hit = india ? ((await india.json()) as { results?: Place[] }).results?.[0] : undefined;
+  if (hit) return hit;
+  const geo = await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en&format=json`);
   return geo ? ((await geo.json()) as { results?: Place[] }).results?.[0] : undefined;
 }
 
@@ -160,7 +211,7 @@ async function weather(question: string): Promise<string | null> {
   if (!w.current || !w.daily) return null;
   const c = w.current;
   return [
-    `Weather for ${placeName(g)} (Open-Meteo, https://open-meteo.com):`,
+    `Weather for ${placeName(g)} (Open-Meteo):`,
     `- Now (${c.time.replace("T", " ")} IST): ${Math.round(c.temperature_2m)}°C, feels like ${Math.round(c.apparent_temperature)}°C, ${WMO[c.weather_code] ?? "mixed"}, humidity ${c.relative_humidity_2m}%, wind ${Math.round(c.wind_speed_10m)} km/h`,
     ...w.daily.time.map(
       (d, i) =>
@@ -295,7 +346,7 @@ async function quake(): Promise<string | null> {
   const near = feats.filter((f) => /india|nepal|pakistan|bangladesh|myanmar|sri lanka|andaman|nicobar|bhutan|tibet/i.test(f.properties.place)).slice(0, 4);
   const fmt = (f: (typeof feats)[number]) => `- M${f.properties.mag.toFixed(1)} ${f.properties.place}, ${istTime(new Date(f.properties.time))} IST${f.properties.tsunami ? " (tsunami flag)" : ""}`;
   return [
-    "Earthquakes of magnitude 4.5+ in the past 7 days (USGS, https://earthquake.usgs.gov):",
+    "Earthquakes of magnitude 4.5+ in the past 7 days (USGS):",
     ...top.map(fmt),
     ...(near.length ? ["Near India:", ...near.map(fmt)] : ["None of magnitude 4.5+ near India this week."]),
   ].join("\n");
@@ -304,9 +355,10 @@ async function quake(): Promise<string | null> {
 async function tech(): Promise<string | null> {
   const res = await get("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=8");
   if (!res) return null;
-  const hits = ((await res.json()) as { hits?: { title: string; url?: string; points: number; objectID: string }[] }).hits ?? [];
+  const hits = ((await res.json()) as { hits?: { title: string; url?: string; points: number }[] }).hits ?? [];
   if (!hits.length) return null;
-  return ["Top technology stories now (Hacker News front page):", ...hits.map((h) => `- ${h.title} (${h.points} points) ${h.url ?? `https://news.ycombinator.com/item?id=${h.objectID}`}`)].join("\n");
+  const site = (u?: string) => (u ? new URL(u).hostname.replace(/^www\./, "") : "news.ycombinator.com");
+  return ["Top technology stories now (Hacker News front page; plain text, no links):", ...hits.map((h) => `- ${h.title} [${site(h.url)}, ${h.points} points]`)].join("\n");
 }
 
 async function wiki(question: string): Promise<string | null> {
@@ -323,7 +375,7 @@ async function wiki(question: string): Promise<string | null> {
   if (!res) return null;
   const p = (await res.json()) as { title: string; description?: string; extract?: string; content_urls?: { desktop?: { page?: string } } };
   if (!p.extract) return null;
-  return `Wikipedia: ${p.title}${p.description ? ` (${p.description})` : ""}\n${p.extract.slice(0, 1400)}\nSource: ${p.content_urls?.desktop?.page ?? `https://en.wikipedia.org/wiki/${encodeURIComponent(title)}`}`;
+  return `Wikipedia: ${p.title}${p.description ? ` (${p.description})` : ""}\n${p.extract.slice(0, 1400)}`;
 }
 
 async function clock(question: string): Promise<string | null> {
@@ -333,6 +385,137 @@ async function clock(question: string): Promise<string | null> {
   const there = now.toLocaleString("en-IN", { timeZone: g.timezone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
   const ist = now.toLocaleString("en-IN", { timeZone: IST, hour: "numeric", minute: "2-digit" });
   return `Local time in ${placeName(g)} (${g.timezone}): ${there}. In India (IST) it is ${ist}.`;
+}
+
+// OpenStreetMap (Nominatim) asks for at most one request per second and a clear User-Agent.
+let lastNominatim = 0;
+async function nominatim(params: string): Promise<NominatimHit[]> {
+  const wait = lastNominatim + 1100 - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastNominatim = Date.now();
+  const res = await get(`https://nominatim.openstreetmap.org/search?${params}&format=jsonv2&addressdetails=1&extratags=1&countrycodes=in&accept-language=en`, 9000);
+  return res ? ((await res.json()) as NominatimHit[]) : [];
+}
+
+type NominatimHit = {
+  name?: string; display_name: string; lat: string; lon: string; category?: string; type?: string; addresstype?: string;
+  address?: Record<string, string>; extratags?: Record<string, string>;
+};
+
+const cleanPlace = (s: string) => s.replace(/\b(district|city|town|tamil ?nadu|india)\b/gi, " ").replace(/\s+/g, " ").trim();
+
+function addressOf(h: NominatimHit): string {
+  const a = h.address ?? {};
+  const parts = [a.house_number && a.road ? `${a.house_number}, ${a.road}` : a.road, a.neighbourhood ?? a.suburb ?? a.quarter, a.city ?? a.town ?? a.village ?? a.county, a.postcode];
+  const out = parts.filter(Boolean).join(", ");
+  return out || h.display_name.split(",").slice(1, 4).join(",").trim();
+}
+
+function placeLine(h: NominatimHit): string {
+  const t = h.extratags ?? {};
+  const phone = t.phone ?? t["contact:phone"] ?? t["contact:mobile"];
+  const bits = [
+    t.cuisine ? `cuisine: ${t.cuisine.replace(/;/g, ", ").replace(/_/g, " ")}` : "",
+    t.opening_hours ? `hours: ${t.opening_hours}` : "",
+    phone ? `phone: ${phone.split(";")[0].trim()}` : "",
+    t.stars ? `${t.stars}-star` : "",
+    t.diet_vegetarian === "only" ? "pure veg" : "",
+  ].filter(Boolean);
+  return `- ${h.name} (${(h.type ?? "").replace(/_/g, " ")}) — ${addressOf(h)}${bits.length ? `; ${bits.join("; ")}` : ""}`;
+}
+
+async function places(question: string): Promise<string | null> {
+  const kind = PLACE_KINDS.find(([re]) => re.test(question));
+  if (!kind) return null;
+  const where = cleanPlace(question.match(/\b(?:in|at|near|around)\s+([A-Za-z][A-Za-z .'-]{1,40}?)(?:\s+(?:today|tonight|now|early|morning|night|area|city|district|for|with|that|which)\b|[?.!,]|$)/i)?.[1] ?? "");
+  if (!where) return null;
+  const [, phrases, label] = kind;
+  const seen = new Set<string>();
+  const hits: NominatimHit[] = [];
+  for (const phrase of phrases.slice(0, 2)) {
+    for (const h of await nominatim(`q=${encodeURIComponent(`${phrase} in ${where}`)}&limit=15`)) {
+      const k = (h.name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      if (!h.name || seen.has(k)) continue;
+      seen.add(k);
+      hits.push(h);
+    }
+    if (hits.length >= 12) break;
+  }
+  if (!hits.length) return `OpenStreetMap has no listed ${label} for "${where}".`;
+  // Places with more details first (phone, hours, cuisine), then early openers if asked.
+  const early = /early|morning|breakfast|tiffin|5 ?am|6 ?am/i.test(question);
+  const score = (h: NominatimHit) => {
+    const t = h.extratags ?? {};
+    return (t.phone || t["contact:phone"] ? 2 : 0) + (t.opening_hours ? 1 : 0) + (t.cuisine ? 1 : 0) + (early && /0[4-6]:/.test(t.opening_hours ?? "") ? 3 : 0);
+  };
+  const top = hits.sort((a, b) => score(b) - score(a)).slice(0, 12);
+  return [
+    `${label[0].toUpperCase()}${label.slice(1)} listed in and around ${where} (OpenStreetMap community data; it has names and addresses but no ratings, and phone numbers or hours only where volunteers added them):`,
+    ...top.map(placeLine),
+  ].join("\n");
+}
+
+async function point(name: string): Promise<{ lat: number; lon: number; label: string } | null> {
+  const g = await geocode(name);
+  if (g) return { lat: g.latitude, lon: g.longitude, label: placeName(g) };
+  const h = (await nominatim(`q=${encodeURIComponent(name)}&limit=1`))[0];
+  return h ? { lat: Number(h.lat), lon: Number(h.lon), label: h.display_name.split(",").slice(0, 3).join(",") } : null;
+}
+
+async function distance(question: string): Promise<string | null> {
+  const q = question.replace(/[?!.]/g, " ");
+  const far = q.match(/\bhow far is\s+(.+?)\s+from\s+(.+?)(?:\s+(?:by|via|in|road)\b|$)/i);
+  const m =
+    (far ? ([far[0], far[2], far[1]] as unknown as RegExpMatchArray) : null) ??
+    q.match(/\bfrom\s+(.+?)\s+to\s+(.+?)(?:\s+(?:by|via|in|distance|km|kms|kilomet\w*|road|car|bike|bus)\b|$)/i) ??
+    q.match(/\bbetween\s+(.+?)\s+and\s+(.+?)(?:\s+(?:by|via|in|distance|km|kms|kilomet\w*|road)\b|$)/i) ??
+    q.match(/^\s*(?:how far is\s+)?(.+?)\s+to\s+(.+?)(?:\s+(?:distance|km|kms|kilomet\w*|how far|how many)\b|$)/i);
+  if (!m) return null;
+  const [aName, bName] = [cleanPlace(m[1].replace(/\b(how many|km|kms|what is the|distance|the)\b/gi, " ")), cleanPlace(m[2])];
+  if (!aName || !bName) return null;
+  const [a, b] = [await point(aName), await point(bName)];
+  if (!a || !b) return null;
+  const straight = haversineKm(a.lat, a.lon, b.lat, b.lon);
+  const res = await get(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`, 9000);
+  const r = res ? ((await res.json()) as { routes?: { distance: number; duration: number }[] }).routes?.[0] : undefined;
+  const lines = [`Distance from ${a.label} to ${b.label}:`];
+  if (r) {
+    const h = Math.floor(r.duration / 3600), mins = Math.round((r.duration % 3600) / 60);
+    lines.push(`- By road (fastest driving route, OSRM / OpenStreetMap): ${Math.round(r.distance / 1000)} km, about ${h ? `${h} h ` : ""}${mins} min without traffic or stops`);
+  }
+  lines.push(`- Straight-line distance: ${Math.round(straight)} km`);
+  lines.push("Real travel time is usually 15–30% longer with traffic, tolls and breaks.");
+  return lines.join("\n");
+}
+
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(x));
+}
+
+async function locate(question: string): Promise<string | null> {
+  const name = question
+    .replace(/[?!.]/g, " ")
+    .replace(/\b(where is|where's|location of|how to reach|which area is|what is|is|famous for|known for|special about|the|please|tell me|located)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (name.length < 2) return null;
+  const [hit, w] = await Promise.all([nominatim(`q=${encodeURIComponent(name)}&limit=1`).then((r) => r[0]), wiki(`tell me about ${name}`)]);
+  const out: string[] = [];
+  if (hit) {
+    const a = hit.address ?? {};
+    out.push(
+      `${hit.name || name} (OpenStreetMap): ${(hit.type ?? hit.addresstype ?? "place").replace(/_/g, " ")} in ${[a.suburb ?? a.neighbourhood, a.city ?? a.town ?? a.county, a.state_district, a.state].filter(Boolean).join(", ")}${a.postcode ? `, PIN ${a.postcode}` : ""}. Coordinates ${Number(hit.lat).toFixed(4)}, ${Number(hit.lon).toFixed(4)}.`,
+    );
+  }
+  if (w) out.push(w);
+  if (/famous|known|special|visit/i.test(question)) {
+    const p = await places(`places to visit in ${name}`);
+    if (p) out.push(p);
+  }
+  return out.length ? out.join("\n\n") : null;
 }
 
 /** Fetch live information for a question. Returns text for the model, or null if the source failed. */
@@ -355,6 +538,9 @@ export async function liveLookup(question: string, need: LiveNeed): Promise<stri
       case "tech": return await tech();
       case "wiki": return await wiki(question);
       case "clock": return await clock(question);
+      case "places": return await places(question);
+      case "distance": return await distance(question);
+      case "locate": return await locate(question);
       default: return await news(question);
     }
   } catch (err) {
@@ -379,4 +565,11 @@ export const LIVE_STATUS: Record<LiveNeed, string> = {
   tech: "Fetching top tech stories",
   wiki: "Reading Wikipedia",
   clock: "Checking the local time",
+  places: "Finding places on the map",
+  distance: "Calculating the road distance",
+  locate: "Looking up the location",
 };
+
+/** Extra answer rules sent only with place, distance and location results. */
+export const PLACE_RULES =
+  "LOCAL PLACES: when LIVE WEB RESULTS list places, give a clean numbered list: bold name, then area/address, phone and hours exactly as listed (omit what is missing; never invent a phone number, address or hours). For 'best' or 'famous' questions, also add well-known, long-established names you are confident about from general knowledge (marked 'well known locally', without phone numbers unless listed), then one line of practical tips (peak hours, what to try, booking). For early-morning food, put places that open before 7 am first. For bars and pubs, mention they serve only adults (21+ in Tamil Nadu and Karnataka) and to never drink and drive. For distances, give the road distance and driving time from the results, plus a practical note on routes, tolls or trains/buses when useful.";

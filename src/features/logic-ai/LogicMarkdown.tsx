@@ -16,9 +16,22 @@ const components: Components = {
     return <code className="rounded-md bg-[var(--lit-cloud,#F1F5F9)] px-1.5 py-0.5 font-mono text-[0.88em] text-[var(--lit-navy,#0B2545)]">{children}</code>;
   },
   a: ({ href, children }) => {
-    const external = !!href && /^https?:\/\//.test(href) && !href.includes("logicintelligencetechnologies.in");
+    // Only our own pages are clickable. Outside links (news sites, social media…) show as
+    // plain text: a bare URL becomes just the site name.
+    const ours = !!href && (/^\/(?!\/)/.test(href) || /^https?:\/\/([a-z0-9-]+\.)*logicintelligencetechnologies\.in(\/|$)/i.test(href) || href.startsWith("mailto:") || href.startsWith("#"));
+    if (!ours) {
+      const text = typeof children === "string" ? children : Array.isArray(children) && children.length === 1 && typeof children[0] === "string" ? children[0] : null;
+      if (text && /^(https?:\/\/|www\.)/i.test(text)) {
+        let site = text;
+        try {
+          site = new URL(text.startsWith("www.") ? `https://${text}` : text).hostname.replace(/^www\./, "");
+        } catch {}
+        return <span>{site}</span>;
+      }
+      return <span>{children}</span>;
+    }
     return (
-      <a href={href} className="font-medium text-[var(--lit-blue,#1565C0)] underline underline-offset-2 hover:no-underline" {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow" } : {})}>
+      <a href={href} className="font-medium text-[var(--lit-blue,#1565C0)] underline underline-offset-2 hover:no-underline">
         {children}
       </a>
     );
