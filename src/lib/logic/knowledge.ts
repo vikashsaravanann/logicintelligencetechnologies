@@ -99,7 +99,8 @@ export function companyDigest(): string {
     "## Policies",
     "/privacy, /terms, /refund-policy, /delivery-policy, /cookie-policy, /acceptable-use, /dpa, /security, /ai-transparency, /data-retention, /accessibility",
     "## Logic Super Intelligence plans (/logic/plans)",
-    ...LOGIC_PLANS.map((x) => `- ${x.name}: ${x.priceLabel}${x.period ? ` ${x.period}` : ""} — ${x.messagesPerDay ? `${x.messagesPerDay} messages a day` : "custom limits"}`),
+    "Limits work like Claude's: a usage session starts with the first message and resets after the hours shown; a weekly limit resets every Monday 12:00 am IST. Paid plans cost INR for 30 days via Cashfree, no auto-debit, activate instantly, receipt and invoice by email.",
+    ...LOGIC_PLANS.map((x) => `- ${x.name}: ${x.priceLabel}${x.period ? ` ${x.period}` : ""} — ${x.usageLine}. ${x.features.slice(0, 3).join("; ")}`),
   ];
   digestCache = lines.join("\n");
   return digestCache;

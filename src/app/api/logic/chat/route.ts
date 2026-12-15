@@ -2,8 +2,9 @@ import { z } from "zod";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
-import { LOGIC_MODEL_NAME, buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { LOGIC_MODEL_NAME, buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
+import { liveSearch, toolNeed } from "@/lib/logic/live-search";
 import { clip, companyDigest, fitTurns, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 
@@ -52,16 +53,22 @@ export async function POST(request: Request) {
   }
 
   const settings = await loadSettings(user.id);
-  const [usage, quota] = await Promise.all([usageToday(user.id), dailyLimitFor(user)]);
+  const [usage, quota] = await Promise.all([usageToday(user.id), usageLimitsFor(user)]);
   const usedToday = usage.messages + usage.byok;
   if (settings.wellbeing.dailyLimit && usedToday >= settings.wellbeing.dailyLimit) {
     return json(429, { error: `You've reached the daily limit you set in Well-being (${settings.wellbeing.dailyLimit} messages). You can change it in Settings.`, code: "wellbeing" });
   }
   const usesLit = provider === "lit";
-  if (usesLit && usage.messages >= quota.limit) {
+  if (usesLit && quota.blocked) {
+    const when = resetLabel(quota.blocked.resetsAt);
+    const upgrade = quota.planId === "max" ? "" : " You can upgrade for more usage at /logic/plans.";
     return json(429, {
-      error: `You've used today's ${quota.limit} Logic Super Intelligence messages. They reset at midnight IST.`,
+      error:
+        quota.blocked.kind === "week"
+          ? `You've reached your weekly limit. It resets ${when}.${upgrade}`
+          : `You've reached your usage limit for this session. It resets ${when}.${upgrade}`,
       code: "quota",
+      resetsAt: quota.blocked.resetsAt,
     });
   }
 
@@ -138,19 +145,43 @@ export async function POST(request: Request) {
       projectNote = [`THIS CHAT IS IN THE USER'S PROJECT "${project.name}".`, project.description ? `About the project: ${project.description}` : "", project.instructions ? `Project instructions from the user (follow them unless they conflict with the rules above):\n${project.instructions}` : ""].filter(Boolean).join("\n");
     }
   }
+  // Near the limit: the reply ends with one friendly line about upgrading (like Claude).
+  const usedPct = Math.max(Math.round(((quota.session.used + 1) / quota.session.limit) * 100), Math.round(((quota.week.used + 1) / quota.week.limit) * 100));
+  const nextPlan = quota.planId === "pro" ? "Max (5× more usage than Pro)" : quota.planId === "max" ? null : "Pro (10× the usage of the included account)";
+  const usageNote =
+    usesLit && nextPlan && usedPct >= 80
+      ? `USAGE NOTE: the user has used about ${Math.min(usedPct, 100)}% of their current limit. After your answer, add one short friendly line (in italics) saying they are close to their limit and can upgrade to ${nextPlan} at https://www.logicintelligencetechnologies.in/logic/plans to keep chatting.`
+      : "";
   const digest = companyDigest();
-  const detail = topicDetail(message, account ? 1800 : 2600);
-  const knowledge = [projectNote, account, digest, detail, clip(retrieved, 1500)].filter(Boolean).join("\n\n");
-  const system = buildSystemPrompt(settings, displayName, knowledge);
+  const detail = topicDetail(message, account ? 1200 : 1800);
+  const knowledge = [usageNote, projectNote, account, digest, detail, clip(retrieved, 1000)].filter(Boolean).join("\n\n");
+  let system = buildSystemPrompt(settings, displayName, knowledge);
   // Smaller fallback if the model still reports the request as too large.
-  const leanSystem = buildSystemPrompt(settings, displayName, [projectNote, account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"));
+  let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"));
   turns = fitTurns(turns, 3000);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
 
   const stream = new ReadableStream({
     async start(controller) {
-      send(controller, { type: "meta", conversationId, userMessageId, projectId, limit: usesLit ? quota.limit : null, used: usesLit ? usage.messages + 1 : null });
+      send(controller, { type: "meta", conversationId, userMessageId, projectId, sessionPercent: usesLit ? Math.min(100, Math.round(((quota.session.used + 1) / quota.session.limit) * 100)) : null, weekPercent: usesLit ? Math.min(100, Math.round(((quota.week.used + 1) / quota.week.limit) * 100)) : null });
+      // Questions about things that change (news, scores, rates…) get a live web search first;
+      // maths and "run this code" get an exact calculation.
+      const need = toolNeed(message);
+      if (need) {
+        send(controller, { type: "status", text: need === "calc" ? "Running the calculation" : "Searching the web" });
+        const live = await liveSearch(message, 20_000, need);
+        const liveBlock = live
+          ? need === "calc"
+            ? `CALCULATION RESULT (computed with code just now; use these exact numbers):\n${live}`
+            : `LIVE WEB RESULTS (searched just now; cite these sources):\n${live}`
+          : need === "calc"
+            ? "CALCULATION RESULT: the calculator was unavailable; work it out carefully step by step."
+            : "LIVE WEB RESULTS: the live search did not return anything just now.";
+        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, account && clip(account, 1200), clip(digest, 3000), liveBlock].filter(Boolean).join("\n\n"));
+        leanSystem = buildSystemPrompt(settings, displayName, [clip(digest, 1500), liveBlock].join("\n\n"));
+        send(controller, { type: "status", text: "" });
+      }
       let full = "";
       let tokens = 0;
       let servedBy = usesLit ? LOGIC_MODEL_NAME : model;
@@ -175,7 +206,10 @@ export async function POST(request: Request) {
           messageId = saved?.id ?? null;
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
         }
-        await db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens });
+        await Promise.all([
+          db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens }),
+          usesLit ? recordSessionUse(user.id, quota.limits.sessionHours) : Promise.resolve(),
+        ]);
         if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
         send(controller, { type: "done", messageId, model: servedBy });
       } catch (error) {
@@ -198,7 +232,10 @@ export async function POST(request: Request) {
           if (saving && conversationId) {
             await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full, model: servedBy, tokens });
           }
-          await db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens });
+          await Promise.all([
+          db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens }),
+          usesLit ? recordSessionUse(user.id, quota.limits.sessionHours) : Promise.resolve(),
+        ]);
         }
       } finally {
         try {

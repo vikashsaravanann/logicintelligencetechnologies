@@ -125,7 +125,7 @@ export function CapabilitiesTab({ settings }: Props) {
       field="capabilities"
       initial={settings.capabilities}
       items={[
-        { key: "companyKnowledge", label: "LIT company knowledge", hint: "Answer questions about our services, prices and products from verified company information." },
+        { key: "companyKnowledge", label: "Logic Intelligence Technologies knowledge", hint: "Answer questions about our services, prices and products from verified company information." },
         { key: "morningBrief", label: "Your brief", hint: "Show your open tickets, unpaid invoices and upcoming consultation when you start a new chat." },
         { key: "tables", label: "Tables in answers", hint: "Allow comparison tables. Turn off to get lists instead." },
         { key: "codeBlocks", label: "Code blocks", hint: "Show code in its own box with a copy button." },
@@ -143,7 +143,7 @@ export function NotificationsTab({ settings, subscribed }: Props & { subscribed:
       initial={{ ...settings.notifications, productUpdates: subscribed, receipts: true }}
       items={[
         { key: "supportUpdates", label: "Support ticket updates", hint: "Email me when a ticket I opened is answered or closed." },
-        { key: "productUpdates", label: "Product news", hint: "Occasional news about LIT services and products. This is our newsletter." },
+        { key: "productUpdates", label: "Product news", hint: "Occasional news about Logic Intelligence Technologies services and products. This is our newsletter." },
         { key: "receipts", label: "Receipts and security", hint: "Payment receipts, sign-in alerts and account changes.", locked: true },
       ]}
     />
@@ -173,7 +173,7 @@ export function WellbeingTab({ settings, quota }: Props & { quota: number }) {
           </div>
         }
       >
-        <Row label="My daily message limit" hint={`Leave empty for no personal limit. Your account includes ${quota} Logic Super Intelligence messages a day.`} htmlFor="dailyLimit">
+        <Row label="My daily message limit" hint="Leave empty for no personal limit. This is your own cap, on top of your plan's session and weekly limits; it resets at midnight IST." htmlFor="dailyLimit">
           <input id="dailyLimit" type="number" inputMode="numeric" min={1} max={500} value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="No limit" className={`${inputClass} w-32`} />
         </Row>
         <Row label="Remind me to take a break" hint="Shows a gentle note in Logic Super Intelligence after this long." htmlFor="reminder">

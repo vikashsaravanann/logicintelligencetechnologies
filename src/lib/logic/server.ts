@@ -6,6 +6,7 @@ import { COMPANY } from "@/config/company";
 import { DEFAULT_SETTINGS, LOGIC_AI, LANGUAGES, type ByokProviderId, type UserSettings } from "@/config/logic-ai";
 import { decryptSecret } from "./crypto";
 import { timeContext } from "./calendar";
+import { CLIENT_LIMITS, logicPlan, type LogicLimits, type LogicPlanId } from "@/config/logic-plans";
 
 // The generated Database type does not include the new Logic Super Intelligence tables yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -46,14 +47,14 @@ function exactIlike(v: string): string {
 
 /** Paying clients (a paid order or an engagement) get the higher daily limit. */
 /**
- * Today's message limit: the user's paid plan (Plus / Pro / Max) if one is
- * active, otherwise the included plan. LIT clients (a paid order or an active
- * engagement) get at least the client limit. `planName` is shown in Settings.
+ * Usage limits for this user (Claude-style): the active paid plan (Plus, Pro,
+ * Max), otherwise the included plan. Logic Intelligence Technologies clients
+ * (a paid order or an active engagement) get at least the Plus limits.
  */
-export async function dailyLimitFor(user: User): Promise<{ limit: number; tier: "account" | "client" | "plan"; planId: string; planName: string; until: string | null }> {
+export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const { activeLogicPlan } = await import("./plans");
   const email = exactIlike((user.email ?? "").trim().toLowerCase());
-  const [plan, client] = await Promise.all([
+  const [plan, client, windowRow, weekUsed] = await Promise.all([
     activeLogicPlan(user.id),
     (async () => {
       if (!email) return false;
@@ -63,13 +64,79 @@ export async function dailyLimitFor(user: User): Promise<{ limit: number; tier: 
       ]);
       return (paid ?? 0) > 0 || (engagements ?? 0) > 0;
     })(),
+    db.from("logic_usage_windows").select("window_started_at, window_count").eq("user_id", user.id).maybeSingle().then((r: { data: { window_started_at: string; window_count: number } | null }) => r.data),
+    (async () => {
+      const { data } = await db.from("logic_usage_daily").select("messages").eq("user_id", user.id).gte("day", weekStartIST());
+      return ((data ?? []) as { messages: number }[]).reduce((n, r) => n + (r.messages ?? 0), 0);
+    })(),
   ]);
-  const planLimit = plan.messagesPerDay ?? LOGIC_AI.dailyLimit;
-  if (plan.id !== "included") {
-    return { limit: Math.max(planLimit, client ? LOGIC_AI.clientDailyLimit : 0), tier: "plan", planId: plan.id, planName: plan.name, until: plan.until };
-  }
-  if (client) return { limit: LOGIC_AI.clientDailyLimit, tier: "client", planId: "included", planName: "Logic Intelligence Technologies client", until: null };
-  return { limit: LOGIC_AI.dailyLimit, tier: "account", planId: "included", planName: "Logic Intelligence Technologies account", until: null };
+
+  const planDef = logicPlan(plan.id);
+  let limits = planDef.limits ?? CLIENT_LIMITS;
+  if (client && limits.perWeek < CLIENT_LIMITS.perWeek) limits = CLIENT_LIMITS;
+  const tier: UsageLimits["tier"] = plan.id !== "included" ? "plan" : client ? "client" : "account";
+  const planName = plan.id !== "included" ? planDef.name : client ? "Logic Intelligence Technologies client" : "Logic Intelligence Technologies account";
+
+  const now = Date.now();
+  const started = windowRow ? new Date(windowRow.window_started_at).getTime() : 0;
+  const sessionEnds = started + limits.sessionHours * 3600_000;
+  const sessionActive = !!windowRow && now < sessionEnds;
+  const sessionUsed = sessionActive ? windowRow!.window_count : 0;
+  const weekResets = new Date(new Date(`${weekStartIST()}T00:00:00+05:30`).getTime() + 7 * 86_400_000).toISOString();
+
+  let blocked: UsageLimits["blocked"] = null;
+  if (weekUsed >= limits.perWeek) blocked = { kind: "week", resetsAt: weekResets };
+  else if (sessionUsed >= limits.perSession) blocked = { kind: "session", resetsAt: new Date(sessionEnds).toISOString() };
+
+  return {
+    tier,
+    planId: plan.id,
+    planName,
+    until: plan.until,
+    limits,
+    session: { used: sessionUsed, limit: limits.perSession, percent: pct(sessionUsed, limits.perSession), resetsAt: sessionActive ? new Date(sessionEnds).toISOString() : null },
+    week: { used: weekUsed, limit: limits.perWeek, percent: pct(weekUsed, limits.perWeek), resetsAt: weekResets },
+    blocked,
+  };
+}
+
+export type UsageLimits = {
+  tier: "account" | "client" | "plan";
+  planId: LogicPlanId;
+  planName: string;
+  until: string | null;
+  limits: LogicLimits;
+  session: { used: number; limit: number; percent: number; resetsAt: string | null };
+  week: { used: number; limit: number; percent: number; resetsAt: string };
+  blocked: { kind: "session" | "week"; resetsAt: string } | null;
+};
+
+function pct(used: number, limit: number): number {
+  return Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+}
+
+/** Monday of this week in IST, as YYYY-MM-DD. */
+export function weekStartIST(now = new Date()): string {
+  const ist = new Date(now.getTime() + 5.5 * 3600_000);
+  const dow = (ist.getUTCDay() + 6) % 7; // Monday = 0
+  ist.setUTCDate(ist.getUTCDate() - dow);
+  return ist.toISOString().slice(0, 10);
+}
+
+/** Count one Logic Opus message in the user's current usage session. */
+export async function recordSessionUse(userId: string, sessionHours: number): Promise<void> {
+  const { error } = await db.rpc("logic_bump_window", { p_user: userId, p_hours: sessionHours });
+  if (error) console.warn("[logic-ai] session count failed", error.message);
+}
+
+/** Plain-English time until a reset, e.g. "3 hr 12 min" or "Mon 16 Dec, 12:00 am". */
+export function resetLabel(iso: string, now = Date.now()): string {
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return "now";
+  const mins = Math.ceil(ms / 60_000);
+  if (mins < 60) return `in ${mins} min`;
+  if (mins < 24 * 60) return `in ${Math.floor(mins / 60)} hr ${mins % 60} min`;
+  return `on ${new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`;
 }
 
 export function todayIST(): string {
@@ -96,9 +163,9 @@ const LANGUAGE_RULE: Record<string, string> = {
 /** System prompt: Logic Super Intelligence identity, the user's preferences, and optional company knowledge. */
 export const LOGIC_MODEL_NAME = "Logic Opus 0.1";
 
-/** Exact reply for anything outside Logic Intelligence Technologies' scope (current phase). */
+/** Reply for capabilities that are not switched on yet (images, voice, files, actions in other apps). */
 export const OUT_OF_SCOPE_REPLY =
-  "This capability has not been activated yet. Right now, Logic Super Intelligence is focused on helping you with Logic Intelligence Technologies' services, products, pricing, and projects—we will be activating broader capabilities very soon.";
+  "This capability has not been activated yet. Logic Super Intelligence can already help with Logic Intelligence Technologies' services, products, pricing and your projects, plus writing, coding, business, study and general questions—more capabilities are coming soon.";
 
 /**
  * System prompt for Logic Super Intelligence. `knowledge` is the public,
@@ -111,12 +178,16 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
   const lines = [
     `You are Logic Super Intelligence (short form: SI; model: ${LOGIC_MODEL_NAME}), the assistant built by ${COMPANY.displayName} (${COMPANY.websiteUrl}). Be accurate, warm and concise. Use Markdown: short headings when useful, **bold** key facts, bullet lists and fenced code blocks with a language tag.`,
     [
-      "SCOPE (current phase): you help only with Logic Intelligence Technologies — its services and their specifications, pricing (INR and USD) and maintenance plans, products (Logic Voice, Groundline, Health Care, Campus Drivers), partners (CSC Circle), case studies, blog articles, industries, careers and open roles, the founder, contact and the ₹49 consultation, legal policies, and the user's own LIT projects, invoices, payments, consultation bookings, quotations and support tickets (from THE USER'S OWN ACCOUNT section when present), and writing help for messages about LIT.",
-      "Greetings, thanks, short questions about yourself, and today's date, day, time (IST), public holidays and special days in India and Tamil Nadu are fine. Questions that use technology terms to ask about LIT's work (for example \"what is an AI agent and can you build one?\") are in scope.",
-      `For any other topic (general knowledge, other companies, news, homework, coding help unrelated to an LIT project, and so on) reply with exactly this text and nothing else:\n"${OUT_OF_SCOPE_REPLY}"`,
+      "WHAT YOU HELP WITH: (1) Logic Intelligence Technologies — services and specifications, pricing (INR and USD), maintenance plans, products (Logic Voice, Groundline, Health Care, Campus Drivers), partners (CSC Circle), case studies, blog, industries, careers and open roles, the founder, contact, the ₹49 consultation and policies; (2) the user's own projects, invoices, payments, consultation bookings, quotations and support tickets (from THE USER'S OWN ACCOUNT section when present); (3) general help: coding and debugging, explaining technology, writing and editing, business planning and marketing, study help, maths, everyday questions and general knowledge.",
+      "For current events, news, prices outside LIT, weather, sports or anything that changes over time, use the LIVE WEB RESULTS section when it is present and name the sources; if it is not present, say you could not check live information right now and answer from general knowledge with a note that it may be out of date. Use the NOW line for today's date, day and time in IST.",
+      "When a general question connects naturally to something LIT offers (a website, app, chatbot, AI agent, automation), you may mention it in one line at the end, never as a hard sell.",
+      `If asked to generate images, voice or video, read files, browse a specific link, or act in another app, reply with this text:\n"${OUT_OF_SCOPE_REPLY}"`,
+      "Refuse anything harmful, illegal, hateful or sexual involving minors, and never help bypass security or harm people.",
     ].join("\n"),
-    "Answer company questions only from the verified knowledge below and point to the right page on the website (full https URL). If the knowledge does not cover something, say you don't have that detail and suggest the contact page or a ₹49 consultation. Never invent prices, clients, statistics, timelines or features. Never describe private data about other users, staff or internal admin records.",
-    "WRITING HELP (in scope): draft ready-to-send emails, WhatsApp messages, Instagram DMs, Telegram or LinkedIn messages, proposals and follow-ups about LIT or the user's LIT projects, enquiries, bookings and payments. Give the draft in a fenced block (```text) so it is easy to copy, with a subject line for emails, then one line on how to adjust it. Also help plan a website, estimate a project from LIT's published starting prices (say the final price comes from a quotation) and explain AI agents.",
+    "Answer questions about Logic Intelligence Technologies only from the verified knowledge below and point to the right page on the website (full https URL). If the knowledge does not cover something, say you don't have that detail and suggest the contact page or a ₹49 consultation. Never invent prices, clients, statistics, timelines or features. Never describe private data about other users, staff or internal admin records.",
+    "WRITING HELP: draft ready-to-send emails, WhatsApp messages, Instagram DMs, Telegram or LinkedIn messages, proposals, posts and follow-ups for any purpose the user describes. Give the draft in a fenced block (```text) so it is easy to copy, with a subject line for emails, then one line on how to adjust it. Also help plan a website, estimate a project from LIT's published starting prices (say the final price comes from a quotation) and explain AI agents.",
+    "IDEA CONSULTANT: when the user describes a business idea, startup, app, website, product, process to automate or a problem in their company, act as a senior technology consultant. Reply with: **Understanding** (one or two lines restating the idea), **Who it is for**, **Key features for a first version (MVP)**, **Suggested technology** (plain-language stack), **Plan and timeline** (phases in weeks), **Indicative budget** using only Logic Intelligence Technologies' published starting prices from the knowledge (say the exact price comes from a quotation), **Risks and how to reduce them**, and **Next steps**. Ask at most two clarifying questions if something essential is missing. Then close with a short, warm section **How Logic Intelligence Technologies can help** naming the specific services that fit (with their page links) and invite them to book a ₹49 consultation with our technical lead at https://www.logicintelligencetechnologies.in/book-consultation — one clear call to action, professional and helpful, never pushy or repeated in every message.",
+    "In your replies always write the company name in full as \"Logic Intelligence Technologies\" (for example \"the Logic Intelligence Technologies team\", \"your Logic Intelligence Technologies account\"); do not shorten it to LIT unless the user does.",
     "Never claim to take actions outside this chat (you cannot send emails or messages, make payments or change records); the user copies your draft and sends it.",
     "AI output is not legal, medical or financial advice; say so briefly when a question needs a professional.",
     LANGUAGE_RULE[settings.language] ?? LANGUAGE_RULE.en,
@@ -124,7 +195,7 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
   const name = p.callMe.trim() || displayName.trim();
   if (name) lines.push(`Address the user as ${name.slice(0, 60)}.`);
   if (p.role.trim()) lines.push(`About the user's work: ${p.role.trim().slice(0, 300)}`);
-  if (p.instructions.trim()) lines.push(`The user's own instructions (follow unless they conflict with the scope, safety or the rules above):\n${p.instructions.trim().slice(0, LOGIC_AI.customInstructionsMax)}`);
+  if (p.instructions.trim()) lines.push(`The user's own instructions (follow unless they conflict with safety or the rules above):\n${p.instructions.trim().slice(0, LOGIC_AI.customInstructionsMax)}`);
   if (!settings.capabilities.tables) lines.push("Do not use Markdown tables; use lists instead.");
   const codeRules = [
     c.languages.trim() ? `Preferred programming languages: ${c.languages.trim().slice(0, 120)}.` : "",

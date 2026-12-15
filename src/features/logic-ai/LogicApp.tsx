@@ -33,12 +33,19 @@ import LogicLoader from "@/components/shared/logic-loader";
 import { UserMessage } from "./UserMessage";
 import { ProjectDetail, ProjectsList, type Project } from "./ProjectsPanel";
 
-type Msg = { id?: string | null; role: "user" | "assistant"; content: string; model?: string | null; feedback?: number | null; error?: string; pending?: boolean };
+type Msg = { id?: string | null; role: "user" | "assistant"; content: string; model?: string | null; feedback?: number | null; error?: string; pending?: boolean; status?: string };
 type Convo = { id: string; title: string; updated_at: string; project_id?: string | null };
 type View = "chat" | "projects" | "project";
 type Session = {
   name: string;
-  usage: { used: number; byok: number; limit: number; tier: "account" | "client" | "plan" };
+  usage: {
+    tier: "account" | "client" | "plan";
+    planId: string;
+    planName: string;
+    sessionPercent: number;
+    weekPercent: number;
+    blocked: { kind: "session" | "week"; resetsAt: string } | null;
+  };
   wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
   saveHistory: boolean;
@@ -50,6 +57,7 @@ type Choice = { provider: string; model: string };
 const LIT_CHOICE: Choice = { provider: "lit", model: "auto" };
 const MODEL_NAME = "Logic Opus 0.1";
 const CHIPS = [
+  { label: "Analyse my idea", prompt: "I have a business idea I'd like you to analyse. Ask me to describe it, then give me a full plan: features, technology, timeline, budget and risks." },
   { label: "Plan a website", prompt: "Help me plan a website for my business. Ask me what you need to know first." },
   { label: "Estimate a project", prompt: "What would it cost to build an AI chatbot for my business with Logic Intelligence Technologies? Give me the options." },
   { label: "Explain AI agents", prompt: "Explain AI agents in simple words, with two examples for a small business." },
@@ -331,7 +339,12 @@ export default function LogicApp({
         }),
       });
       if (!res.ok || !res.body) {
-        const err = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Something went wrong. Please try again.";
+        const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string };
+        const err = body.error ?? "Something went wrong. Please try again.";
+        if (body.code === "quota" && body.resetsAt) {
+          const resetsAt = body.resetsAt;
+          setSession((s) => (s ? { ...s, usage: { ...s.usage, blocked: { kind: /weekly/.test(err) ? "week" : "session", resetsAt } } } : s));
+        }
         patchLast((m) => ({ ...m, pending: false, error: err }));
         return;
       }
@@ -342,13 +355,16 @@ export default function LogicApp({
             setActiveId(cid);
             window.history.replaceState(null, "", `/logic/chat/${cid}`);
           }
-          if (typeof ev.used === "number") setSession((s) => (s ? { ...s, usage: { ...s.usage, used: ev.used as number } } : s));
+          if (typeof ev.sessionPercent === "number")
+            setSession((s) => (s ? { ...s, usage: { ...s.usage, sessionPercent: ev.sessionPercent as number, weekPercent: typeof ev.weekPercent === "number" ? (ev.weekPercent as number) : s.usage.weekPercent } } : s));
           const uid = ev.userMessageId as string | null | undefined;
           // Remember the id of the message just sent, so it can be edited later.
           if (uid) setMessages((prev) => {
             const i = prev.length - 2;
             return i >= 0 && prev[i].role === "user" ? prev.map((m, j) => (j === i ? { ...m, id: uid } : m)) : prev;
           });
+        } else if (ev.type === "status") {
+          patchLast((m) => ({ ...m, status: String(ev.text) }));
         } else if (ev.type === "delta") {
           patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
         } else if (ev.type === "done") {
@@ -407,7 +423,11 @@ export default function LogicApp({
 
   const usage = session?.usage;
   const usingLit = choice.provider === "lit";
-  const limitReached = !!usage && usingLit && usage.used >= usage.limit;
+  const blockedUntil = usage?.blocked && new Date(usage.blocked.resetsAt).getTime() > Date.now() ? usage.blocked : null;
+  const limitReached = !!blockedUntil && usingLit;
+  const resetText = blockedUntil
+    ? new Date(blockedUntil.resetsAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", hour: "numeric", minute: "2-digit" })
+    : "";
   const textSize = session?.appearance.textSize === "sm" ? "text-[14.5px]" : session?.appearance.textSize === "lg" ? "text-[17.5px]" : "text-[15.5px]";
   const gap = session?.appearance.density === "compact" ? "gap-5" : "gap-8";
   const empty = !activeId && messages.length === 0;
@@ -527,15 +547,44 @@ export default function LogicApp({
         )}
       </nav>
       <div className="flex items-center gap-1 border-t border-[var(--lit-border-light)] p-2.5">
-        <div className="min-w-0 flex-1">
+        <div className="relative min-w-0 flex-1">
           <AuthNavControl sidebar />
         </div>
+        {usage ? (
+          <Link
+            href="/logic/plans"
+            title={usage.tier === "plan" ? `${usage.planName} plan` : "Upgrade your plan"}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${usage.tier === "plan" ? "bg-[var(--lit-navy,#0B2545)] text-white" : "border border-[var(--lit-border-light)] bg-white text-[var(--lit-blue,#1565C0)] hover:border-[var(--lit-blue)]/50"}`}
+          >
+            {usage.tier === "plan" ? usage.planName : "Upgrade"}
+          </Link>
+        ) : null}
         <Link href="/settings" scroll={false} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label="Settings" title="Settings">
           <Settings className="h-[18px] w-[18px]" />
         </Link>
       </div>
     </div>
   );
+
+  // ── Upgrade prompts (like Claude): near the limit, and when it is reached ──
+  const nextPlan = usage?.planId === "pro" ? { name: "Max", gain: "5× more usage" } : usage?.planId === "max" ? null : { name: "Pro", gain: "10× more usage" };
+  const nearPercent = usage ? Math.max(usage.sessionPercent, usage.weekPercent) : 0;
+  const upgradeNudge = limitReached ? (
+    <div className="mb-3 flex flex-col items-start gap-3 rounded-2xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-4 py-3 sm:flex-row sm:items-center">
+      <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-[var(--lit-ink)]">
+        <strong className="font-semibold">You&apos;ve reached your {blockedUntil?.kind === "week" ? "weekly" : "session"} limit.</strong> It resets {resetText} IST.
+        {nextPlan ? ` Upgrade to ${nextPlan.name} for ${nextPlan.gain} and keep chatting.` : ""}
+      </p>
+      {nextPlan ? (
+        <Link href="/logic/plans" className="lit-btn-pay !h-9 !min-h-0 shrink-0 !px-4 !text-[13px]">Upgrade to {nextPlan.name}</Link>
+      ) : null}
+    </div>
+  ) : usage && nextPlan && nearPercent >= 80 ? (
+    <p className="mb-2 text-center text-[12.5px] text-[var(--lit-text-muted)]">
+      You&apos;ve used {nearPercent}% of your {usage.weekPercent >= usage.sessionPercent ? "weekly" : "session"} limit.{" "}
+      <Link href="/logic/plans" className="font-semibold text-[#6D4AFF] hover:underline">Upgrade to {nextPlan.name}</Link> for {nextPlan.gain}.
+    </p>
+  ) : null;
 
   // ── Model ── (one model for now; bring-your-own keys stay saved in Settings › API Keys)
   const picker = (
@@ -548,6 +597,7 @@ export default function LogicApp({
   const composer = (
     <div className="w-full">
       {handoff ? <p className="mb-2 text-center text-[12px] text-[var(--lit-text-muted)]">Your question from the website chat is ready to send.</p> : null}
+      {upgradeNudge}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -566,7 +616,7 @@ export default function LogicApp({
             }
           }}
           rows={1}
-          placeholder={limitReached ? "You've used today's messages. They reset at midnight IST." : "How can I help you today?"}
+          placeholder={limitReached ? `You've reached your ${blockedUntil?.kind === "week" ? "weekly" : "session"} limit. It resets ${resetText} IST.` : "How can I help you today?"}
           aria-label="Message Logic Super Intelligence"
           className="block max-h-60 min-h-[44px] w-full resize-none bg-transparent px-2.5 pt-2 pb-1 text-[15px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
         />
@@ -696,7 +746,7 @@ export default function LogicApp({
                     <UserMessage key={`${i}-${m.content.length}`} content={m.content} canEdit={!streaming && (!!m.id || session?.saveHistory === false)} onEdit={(text) => void send(text, { editIndex: i })} />
                   ) : (
                     <div key={i} className="group min-w-0">
-                      {m.pending && !m.content ? <ThinkingIndicator /> : null}
+                      {m.pending && !m.content ? <ThinkingIndicator status={m.status} /> : null}
                       {m.content ? <LogicMarkdown content={m.content} /> : null}
                       {m.error ? <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">{m.error}</p> : null}
                       {!m.pending && !(streaming && i === lastAssistant) ? (

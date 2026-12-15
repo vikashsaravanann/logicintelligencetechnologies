@@ -5,17 +5,17 @@ import { logicPlan, type LogicPlanId } from "@/config/logic-plans";
 const db = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const PERIOD_MS = 30 * 24 * 3600_000;
 
-export type ActiveLogicPlan = { id: LogicPlanId; name: string; messagesPerDay: number | null; until: string | null };
+export type ActiveLogicPlan = { id: LogicPlanId; name: string; until: string | null };
 
 /** The plan in force for this user today (a paid plan until its end date, otherwise the included plan). */
 export async function activeLogicPlan(userId: string): Promise<ActiveLogicPlan> {
   const { data } = await db.from("logic_plan_subscriptions").select("plan_id, current_period_end").eq("user_id", userId).maybeSingle();
   if (data && new Date(data.current_period_end).getTime() > Date.now()) {
     const p = logicPlan(data.plan_id);
-    return { id: p.id, name: p.name, messagesPerDay: p.messagesPerDay, until: data.current_period_end };
+    return { id: p.id, name: p.name, until: data.current_period_end };
   }
   const p = logicPlan("included");
-  return { id: p.id, name: p.name, messagesPerDay: p.messagesPerDay, until: null };
+  return { id: p.id, name: p.name, until: null };
 }
 
 /**

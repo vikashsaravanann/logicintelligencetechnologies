@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 
 const STEPS = [
   { at: 0, text: "Thinking" },
-  { at: 4, text: "Reading Logic Intelligence Technologies' knowledge" },
-  { at: 9, text: "Checking the details" },
-  { at: 15, text: "Writing a careful answer" },
-  { at: 24, text: "Almost there" },
+  { at: 3, text: "Initialising" },
+  { at: 7, text: "Deep analysing" },
+  { at: 13, text: "Deep researching" },
+  { at: 20, text: "Composing the answer" },
+  { at: 28, text: "Almost there" },
 ];
 
 /**
@@ -15,7 +16,7 @@ const STEPS = [
  * takes longer than a few seconds, a ring fills gradually (about 30 seconds
  * for a full circle) with a short note on what is happening.
  */
-export function ThinkingIndicator() {
+export function ThinkingIndicator({ status }: { status?: string }) {
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     const started = Date.now();
@@ -23,8 +24,11 @@ export function ThinkingIndicator() {
     return () => clearInterval(t);
   }, []);
 
-  const step = [...STEPS].reverse().find((s) => seconds >= s.at) ?? STEPS[0];
-  const long = seconds >= 3;
+  const timed = [...STEPS].reverse().find((s) => seconds >= s.at) ?? STEPS[0];
+  // A server status (for example "Searching the web") takes over while it is current.
+  const step = status ? { at: 0, text: status } : timed;
+  // The ring appears once the wait is noticeable; the label shows from the start.
+  const long = seconds >= 3 || !!status;
   // Eases towards a full ring but never claims to be finished.
   const progress = Math.min(0.97, 1 - Math.exp(-seconds / 14));
   const r = 9;
@@ -54,11 +58,9 @@ export function ThinkingIndicator() {
         <span className="h-2 w-2 animate-[lit-dot_1.1s_ease-in-out_0.15s_infinite] rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
         <span className="h-2 w-2 animate-[lit-dot_1.1s_ease-in-out_0.3s_infinite] rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
       </span>
-      {long ? (
-        <span className="text-[13px] text-[var(--lit-text-muted,#52677C)]">
+      <span className="text-[13px] text-[var(--lit-text-muted,#52677C)]">
           {step.text}… <span className="tabular-nums">{Math.floor(seconds)}s</span>
         </span>
-      ) : null}
       <style>{`@keyframes lit-dot{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-6px);opacity:1}}`}</style>
     </div>
   );

@@ -82,7 +82,7 @@ export function AccountTab(props: AccountTabProps) {
       <form onSubmit={save} noValidate>
         <Panel
           title="Profile"
-          description="How you appear across LIT and in Logic Super Intelligence."
+          description="How you appear across Logic Intelligence Technologies and in Logic Super Intelligence."
           footer={
             <div className="flex flex-wrap items-center justify-end gap-3">
               <SaveStatus state={state} error={error} />

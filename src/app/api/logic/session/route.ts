@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { dailyLimitFor, db, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { db, getSignedInUser, loadSettings, usageLimitsFor } from "@/lib/logic/server";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +16,9 @@ type BriefItem = { kind: "ticket" | "invoice" | "booking" | "quotation"; label: 
 export async function GET() {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const [settings, usage, quota, keysRes] = await Promise.all([
+  const [settings, quota, keysRes] = await Promise.all([
     loadSettings(user.id),
-    usageToday(user.id),
-    dailyLimitFor(user),
+    usageLimitsFor(user),
     db.from("user_provider_keys").select("provider, models, status").eq("user_id", user.id),
   ]);
 
@@ -52,7 +51,14 @@ export async function GET() {
       name,
       email: user.email,
       avatarUrl: (meta.avatar_url as string | undefined) ?? null,
-      usage: { used: usage.messages, byok: usage.byok, limit: quota.limit, tier: quota.tier },
+      usage: {
+        tier: quota.tier,
+        planId: quota.planId,
+        planName: quota.planName,
+        sessionPercent: quota.session.percent,
+        weekPercent: quota.week.percent,
+        blocked: quota.blocked,
+      },
       wellbeing: settings.wellbeing,
       appearance: settings.appearance,
       saveHistory: settings.save_history,

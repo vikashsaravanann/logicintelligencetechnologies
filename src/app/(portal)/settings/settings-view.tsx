@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { isByokConfigured } from "@/lib/logic/crypto";
-import { LOGIC_MODEL_NAME as MODEL_LABEL, dailyLimitFor, db, loadSettings, todayIST } from "@/lib/logic/server";
+import { LOGIC_MODEL_NAME as MODEL_LABEL, db, loadSettings, resetLabel, todayIST, usageLimitsFor } from "@/lib/logic/server";
 import { getUserPortalData } from "./actions/portal";
 import { AccountTab } from "./components/account-tab";
 import { BillingTab } from "./components/billing-tab";
@@ -22,7 +22,7 @@ function exactIlike(v: string): string {
   return v.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-export type SettingsUser = { id: string; email?: string | null; user_metadata?: Record<string, unknown> } & Parameters<typeof dailyLimitFor>[0];
+export type SettingsUser = { id: string; email?: string | null; user_metadata?: Record<string, unknown> } & Parameters<typeof usageLimitsFor>[0];
 
 /** The Settings window: title bar, section nav and the open section. Used by the pop-up and the full page. */
 export function SettingsView({ active, user, inModal }: { active: string; user: SettingsUser; inModal: boolean }) {
@@ -51,7 +51,7 @@ export function SettingsView({ active, user, inModal }: { active: string; user: 
   );
 }
 
-export async function TabContent({ tab, user }: { tab: string; user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } & Parameters<typeof dailyLimitFor>[0] }) {
+export async function TabContent({ tab, user }: { tab: string; user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } & Parameters<typeof usageLimitsFor>[0] }) {
   if (tab === "account") {
     const [{ data: profile }, settings] = await Promise.all([
       db.from("profiles").select("full_name, company_name, phone_number, avatar_url").eq("id", user.id).maybeSingle(),
@@ -80,7 +80,7 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
     const d = await getUserPortalData();
     if (!d) return <p className="text-[14px] text-[var(--lit-text-muted)]">Please confirm your email address to see this section.</p>;
     if (tab === "support") return <SupportTab tickets={d.supportTickets} />;
-    const quota = await dailyLimitFor(user);
+    const quota = await usageLimitsFor(user);
     return (
       <div className="space-y-6">
         <Panel title="Plan">
@@ -89,8 +89,10 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold text-[var(--lit-navy)]">{quota.tier === "plan" ? `Logic Super Intelligence ${quota.planName}` : quota.planName}</p>
               <p className="text-[13px] text-[var(--lit-text-muted)]">
-                {quota.limit} messages a day
-                {quota.until ? ` · renews by payment, active until ${new Date(quota.until).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}` : " · included with your account"}
+                {quota.until
+                  ? `Active until ${new Date(quota.until).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })} · renew any time from Plans`
+                  : "Included with your Logic Intelligence Technologies account"}
+                {` · usage resets every ${quota.limits.sessionHours} hours`}
               </p>
             </div>
             <Link href="/logic/plans" className="shrink-0 rounded-lg bg-[var(--lit-navy,#0B2545)] px-3.5 py-2 text-[13px] font-semibold text-white hover:opacity-90">{quota.tier === "plan" ? "Manage plan" : "Upgrade"}</Link>
@@ -116,7 +118,7 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
   if (tab === "your-logic-ai") return <LogicProfileTab settings={settings} />;
   if (tab === "capabilities") return <CapabilitiesTab settings={settings} />;
   if (tab === "code") return <CodeTab settings={settings} />;
-  if (tab === "wellbeing") return <WellbeingTab settings={settings} quota={(await dailyLimitFor(user)).limit} />;
+  if (tab === "wellbeing") return <WellbeingTab settings={settings} quota={(await usageLimitsFor(user)).limits.perWeek} />;
   if (tab === "notifications") {
     const email = exactIlike((user.email ?? "").toLowerCase());
     const { data: sub } = email ? await db.from("newsletter_subscribers").select("unsubscribed_at").ilike("email", email).maybeSingle() : { data: null };
@@ -129,11 +131,11 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
   notFound();
 }
 
-async function UsageTab({ user }: { user: { id: string } & Parameters<typeof dailyLimitFor>[0] }) {
+async function UsageTab({ user }: { user: { id: string } & Parameters<typeof usageLimitsFor>[0] }) {
   const since = new Date(Date.now() - 29 * 86_400_000 + 5.5 * 3600_000).toISOString().slice(0, 10);
   const [{ data: rows }, quota, { count: chats }, settings] = await Promise.all([
     db.from("logic_usage_daily").select("day, messages, byok_messages, tokens").eq("user_id", user.id).gte("day", since).order("day"),
-    dailyLimitFor(user),
+    usageLimitsFor(user),
     db.from("logic_conversations").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     loadSettings(user.id),
   ]);
@@ -149,8 +151,15 @@ async function UsageTab({ user }: { user: { id: string } & Parameters<typeof dai
   }
   const max = Math.max(1, ...days.map((d) => d.n));
   const limits = [
-    { label: "Daily messages", detail: "Resets at midnight India time", used: today?.messages ?? 0, limit: quota.limit },
-    ...(settings.wellbeing.dailyLimit ? [{ label: "Your own daily limit", detail: "Set in Well-being", used, limit: settings.wellbeing.dailyLimit }] : []),
+    {
+      label: "Current session",
+      detail: quota.session.resetsAt ? `Resets ${resetLabel(quota.session.resetsAt)}` : `Starts when you send a message · lasts ${quota.limits.sessionHours} hours`,
+      pct: quota.session.percent,
+    },
+    { label: "Weekly limit", detail: `Resets ${resetLabel(quota.week.resetsAt)} (every Monday, 12:00 am IST)`, pct: quota.week.percent },
+    ...(settings.wellbeing.dailyLimit
+      ? [{ label: "Your own daily limit", detail: "Set in Well-being · resets at midnight IST", pct: Math.min(100, Math.round((used / settings.wellbeing.dailyLimit) * 100)) }]
+      : []),
   ];
 
   return (
@@ -158,17 +167,17 @@ async function UsageTab({ user }: { user: { id: string } & Parameters<typeof dai
       <Panel title="Plan usage limits" description={`${MODEL_LABEL} · ${quota.tier === "plan" ? `${quota.planName} plan` : quota.planName}`}>
         <div className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
           {limits.map((l) => {
-            const pct = Math.min(100, Math.round((l.used / l.limit) * 100));
+            const pct = l.pct;
             return (
               <div key={l.label} className="grid grid-cols-1 items-center gap-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:gap-5 sm:px-6">
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-[var(--lit-navy)]">{l.label}</p>
                   <p className="text-[12.5px] text-[var(--lit-text-muted)]">{l.detail}</p>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[var(--lit-cloud,#EEF3F8)]" role="progressbar" aria-valuenow={l.used} aria-valuemin={0} aria-valuemax={l.limit} aria-label={l.label}>
+                <div className="h-2 overflow-hidden rounded-full bg-[var(--lit-cloud,#EEF3F8)]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={l.label}>
                   <div className={`h-full rounded-full ${pct >= 90 ? "bg-amber-500" : "bg-[var(--lit-blue,#1565C0)]"}`} style={{ width: `${pct}%` }} />
                 </div>
-                <p className="text-[13px] tabular-nums text-[var(--lit-text-muted)] sm:text-right">{Math.min(l.used, l.limit)} of {l.limit} · {pct}% used</p>
+                <p className="text-[13px] tabular-nums text-[var(--lit-text-muted)] sm:text-right">{pct}% used</p>
               </div>
             );
           })}
