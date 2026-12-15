@@ -17,6 +17,10 @@ const Body = z.object({
   model: z.string().trim().max(120).default("auto"),
   /** Retry: replace the last assistant reply instead of adding a new user message. */
   regenerate: z.boolean().optional(),
+  /** New chats only: start the chat inside this project. */
+  projectId: z.string().uuid().nullable().optional(),
+  /** Edit: the id of the user's message being edited. It and everything after it are replaced. */
+  editFrom: z.string().uuid().nullable().optional(),
   /** Only used when chat history is off (nothing is stored server-side). */
   history: z.array(Turn).max(LOGIC_AI.historyTurns * 2).optional(),
 });
@@ -35,8 +39,9 @@ export async function POST(request: Request) {
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(422, { error: parsed.error.issues[0]?.message ?? "Invalid request" });
-  const { message, regenerate } = parsed.data;
+  const { message, regenerate, editFrom } = parsed.data;
   let { conversationId } = parsed.data;
+  let projectId: string | null = null;
   // One model for now: Logic Opus 0.1 (LIT's own). Saved provider keys stay in
   // Settings › API Keys but are not used for chat until more models are switched on.
   const provider = "lit" as const;
@@ -74,8 +79,14 @@ export async function POST(request: Request) {
   let turns: ChatTurn[] = [];
   const saving = settings.save_history;
   if (saving && conversationId) {
-    const { data: convo } = await db.from("logic_conversations").select("id").eq("id", conversationId).eq("user_id", user.id).maybeSingle();
+    const { data: convo } = await db.from("logic_conversations").select("id, project_id").eq("id", conversationId).eq("user_id", user.id).maybeSingle();
     if (!convo) return json(404, { error: "Conversation not found." });
+    projectId = (convo.project_id as string | null) ?? null;
+    if (editFrom && !regenerate) {
+      // Editing a sent message: remove it and every message after it, then continue as a new message.
+      const { data: from } = await db.from("logic_messages").select("created_at").eq("id", editFrom).eq("conversation_id", conversationId).eq("user_id", user.id).eq("role", "user").maybeSingle();
+      if (from) await db.from("logic_messages").delete().eq("conversation_id", conversationId).eq("user_id", user.id).gte("created_at", from.created_at);
+    }
     if (regenerate) {
       const { data: last } = await db
         .from("logic_messages").select("id, role").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -90,13 +101,19 @@ export async function POST(request: Request) {
     conversationId = null;
   }
 
+  if (!conversationId && parsed.data.projectId) {
+    const { data: project } = await db.from("logic_projects").select("id").eq("id", parsed.data.projectId).eq("user_id", user.id).maybeSingle();
+    projectId = (project?.id as string | undefined) ?? null;
+  }
   if (saving && !conversationId) {
-    const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: titleFrom(message) }).select("id").single();
+    const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: titleFrom(message), project_id: projectId }).select("id").single();
     if (error || !created) return json(500, { error: "Could not start a conversation." });
     conversationId = created.id as string;
   }
+  let userMessageId: string | null = null;
   if (saving && !regenerate) {
-    await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message });
+    const { data: inserted } = await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message }).select("id").single();
+    userMessageId = (inserted?.id as string | undefined) ?? null;
   }
   if (!regenerate || !saving) {
     const last = turns[turns.length - 1];
@@ -114,19 +131,26 @@ export async function POST(request: Request) {
       .catch(() => ""),
     asksAboutAccount(message) ? accountContext() : Promise.resolve(""),
   ]);
+  let projectNote = "";
+  if (projectId) {
+    const { data: project } = await db.from("logic_projects").select("name, description, instructions").eq("id", projectId).eq("user_id", user.id).maybeSingle();
+    if (project) {
+      projectNote = [`THIS CHAT IS IN THE USER'S PROJECT "${project.name}".`, project.description ? `About the project: ${project.description}` : "", project.instructions ? `Project instructions from the user (follow them unless they conflict with the rules above):\n${project.instructions}` : ""].filter(Boolean).join("\n");
+    }
+  }
   const digest = companyDigest();
   const detail = topicDetail(message, account ? 1800 : 2600);
-  const knowledge = [account, digest, detail, clip(retrieved, 1500)].filter(Boolean).join("\n\n");
+  const knowledge = [projectNote, account, digest, detail, clip(retrieved, 1500)].filter(Boolean).join("\n\n");
   const system = buildSystemPrompt(settings, displayName, knowledge);
   // Smaller fallback if the model still reports the request as too large.
-  const leanSystem = buildSystemPrompt(settings, displayName, [account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"));
+  const leanSystem = buildSystemPrompt(settings, displayName, [projectNote, account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"));
   turns = fitTurns(turns, 3000);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
 
   const stream = new ReadableStream({
     async start(controller) {
-      send(controller, { type: "meta", conversationId, limit: usesLit ? quota.limit : null, used: usesLit ? usage.messages + 1 : null });
+      send(controller, { type: "meta", conversationId, userMessageId, projectId, limit: usesLit ? quota.limit : null, used: usesLit ? usage.messages + 1 : null });
       let full = "";
       let tokens = 0;
       let servedBy = usesLit ? LOGIC_MODEL_NAME : model;

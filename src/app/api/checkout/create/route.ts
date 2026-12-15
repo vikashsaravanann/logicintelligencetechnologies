@@ -24,6 +24,7 @@ const bodySchema = z.object({
     "chatbot_channel",
     "healthcare_plan",
     "quotation_milestone",
+    "logic_plan",
   ]),
   slug: z.string().trim().min(1).max(80),
   tier: z.enum(["essential", "growth", "priority"]).optional(),

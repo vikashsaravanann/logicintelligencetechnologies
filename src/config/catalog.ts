@@ -15,6 +15,7 @@
  */
 
 import { GST_RATE_BPS } from "./tax";
+import { PAID_LOGIC_PLANS } from "./logic-plans";
 
 export { GST_RATE_BPS };
 export const CONSULTATION_FEE_PAISE = 4900;
@@ -30,7 +31,8 @@ export type PurchasePurpose =
   | "chatbot_channel"
   | "healthcare_plan"
   | "quotation_milestone"
-  | "project_enquiry";
+  | "project_enquiry"
+  | "logic_plan";
 
 export type BillingCycle = "monthly" | "annual";
 
@@ -322,6 +324,15 @@ export function resolveCatalogItem(
         purpose, slug, name: `${plan.name} — setup + first month`,
         description: plan.features.join(" · "),
         ...withGst(plan.setupPaise + plan.monthlyPaise),
+      };
+    }
+    case "logic_plan": {
+      const plan = PAID_LOGIC_PLANS.find((p) => p.id === slug);
+      if (!plan) return null;
+      return {
+        purpose, slug, name: `Logic Super Intelligence ${plan.name} — 30 days`,
+        description: plan.features.join(" · "),
+        ...withGst(plan.pricePaise),
       };
     }
     default:

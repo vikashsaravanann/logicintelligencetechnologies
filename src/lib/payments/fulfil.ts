@@ -36,6 +36,7 @@ export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
   healthcare_plan: "Health Care plan",
   quotation_milestone: "Quotation milestone payment",
   project_enquiry: "Project enquiry review (₹199)",
+  logic_plan: "Logic Super Intelligence plan",
 };
 
 const TN_STATE_CODE = "33";
@@ -286,6 +287,18 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
         }
       }
       return { nextSteps: "Your milestone payment is recorded. Your project lead will confirm the next step shortly." };
+    }
+
+    case "logic_plan": {
+      const { activateLogicPlan } = await import("@/lib/logic/plans");
+      const until = await activateLogicPlan(order);
+      return {
+        nextSteps: until
+          ? `Your Logic Super Intelligence plan is active until ${until}. Your higher daily message limit applies straight away.`
+          : "Your Logic Super Intelligence plan payment is recorded. We will activate it shortly; reply to this email if it is not active within an hour.",
+        actionLabel: "Open Logic Super Intelligence",
+        actionUrl: `${base}/logic/new`,
+      };
     }
 
     case "maintenance": {

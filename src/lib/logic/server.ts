@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { COMPANY } from "@/config/company";
 import { DEFAULT_SETTINGS, LOGIC_AI, LANGUAGES, type ByokProviderId, type UserSettings } from "@/config/logic-ai";
 import { decryptSecret } from "./crypto";
+import { timeContext } from "./calendar";
 
 // The generated Database type does not include the new Logic Super Intelligence tables yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,16 +45,31 @@ function exactIlike(v: string): string {
 }
 
 /** Paying clients (a paid order or an engagement) get the higher daily limit. */
-export async function dailyLimitFor(user: User): Promise<{ limit: number; tier: "account" | "client" }> {
+/**
+ * Today's message limit: the user's paid plan (Plus / Pro / Max) if one is
+ * active, otherwise the included plan. LIT clients (a paid order or an active
+ * engagement) get at least the client limit. `planName` is shown in Settings.
+ */
+export async function dailyLimitFor(user: User): Promise<{ limit: number; tier: "account" | "client" | "plan"; planId: string; planName: string; until: string | null }> {
+  const { activeLogicPlan } = await import("./plans");
   const email = exactIlike((user.email ?? "").trim().toLowerCase());
-  if (email) {
-    const [{ count: paid }, { count: engagements }] = await Promise.all([
-      db.from("payment_orders").select("id", { count: "exact", head: true }).ilike("customer_email", email).in("status", ["paid", "fulfilled"]),
-      db.from("client_engagements").select("id", { count: "exact", head: true }).ilike("contact_email", email),
-    ]);
-    if ((paid ?? 0) > 0 || (engagements ?? 0) > 0) return { limit: LOGIC_AI.clientDailyLimit, tier: "client" };
+  const [plan, client] = await Promise.all([
+    activeLogicPlan(user.id),
+    (async () => {
+      if (!email) return false;
+      const [{ count: paid }, { count: engagements }] = await Promise.all([
+        db.from("payment_orders").select("id", { count: "exact", head: true }).ilike("customer_email", email).in("status", ["paid", "fulfilled"]).neq("purpose", "logic_plan"),
+        db.from("client_engagements").select("id", { count: "exact", head: true }).ilike("contact_email", email),
+      ]);
+      return (paid ?? 0) > 0 || (engagements ?? 0) > 0;
+    })(),
+  ]);
+  const planLimit = plan.messagesPerDay ?? LOGIC_AI.dailyLimit;
+  if (plan.id !== "included") {
+    return { limit: Math.max(planLimit, client ? LOGIC_AI.clientDailyLimit : 0), tier: "plan", planId: plan.id, planName: plan.name, until: plan.until };
   }
-  return { limit: LOGIC_AI.dailyLimit, tier: "account" };
+  if (client) return { limit: LOGIC_AI.clientDailyLimit, tier: "client", planId: "included", planName: "Logic Intelligence Technologies client", until: null };
+  return { limit: LOGIC_AI.dailyLimit, tier: "account", planId: "included", planName: "Logic Intelligence Technologies account", until: null };
 }
 
 export function todayIST(): string {
@@ -96,7 +112,7 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
     `You are Logic Super Intelligence (short form: SI; model: ${LOGIC_MODEL_NAME}), the assistant built by ${COMPANY.displayName} (${COMPANY.websiteUrl}). Be accurate, warm and concise. Use Markdown: short headings when useful, **bold** key facts, bullet lists and fenced code blocks with a language tag.`,
     [
       "SCOPE (current phase): you help only with Logic Intelligence Technologies — its services and their specifications, pricing (INR and USD) and maintenance plans, products (Logic Voice, Groundline, Health Care, Campus Drivers), partners (CSC Circle), case studies, blog articles, industries, careers and open roles, the founder, contact and the ₹49 consultation, legal policies, and the user's own LIT projects, invoices, payments, consultation bookings, quotations and support tickets (from THE USER'S OWN ACCOUNT section when present), and writing help for messages about LIT.",
-      "Greetings, thanks and short questions about yourself are fine. Questions that use technology terms to ask about LIT's work (for example \"what is an AI agent and can you build one?\") are in scope.",
+      "Greetings, thanks, short questions about yourself, and today's date, day, time (IST), public holidays and special days in India and Tamil Nadu are fine. Questions that use technology terms to ask about LIT's work (for example \"what is an AI agent and can you build one?\") are in scope.",
       `For any other topic (general knowledge, other companies, news, homework, coding help unrelated to an LIT project, and so on) reply with exactly this text and nothing else:\n"${OUT_OF_SCOPE_REPLY}"`,
     ].join("\n"),
     "Answer company questions only from the verified knowledge below and point to the right page on the website (full https URL). If the knowledge does not cover something, say you don't have that detail and suggest the contact page or a ₹49 consultation. Never invent prices, clients, statistics, timelines or features. Never describe private data about other users, staff or internal admin records.",
@@ -116,6 +132,7 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
     c.comments ? "Include helpful comments in code." : "Keep code free of comments unless asked.",
   ].filter(Boolean);
   lines.push(codeRules.join(" "));
+  lines.push(timeContext());
   if (knowledge) lines.push(`VERIFIED KNOWLEDGE:\n${knowledge}`);
   return lines.join("\n\n");
 }

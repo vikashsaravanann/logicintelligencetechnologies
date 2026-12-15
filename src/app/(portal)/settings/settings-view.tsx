@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Sparkles } from "lucide-react";
-import { PLUGINS } from "@/config/plugins";
 import { isByokConfigured } from "@/lib/logic/crypto";
 import { LOGIC_MODEL_NAME as MODEL_LABEL, dailyLimitFor, db, loadSettings, todayIST } from "@/lib/logic/server";
 import { getUserPortalData } from "./actions/portal";
@@ -88,10 +87,13 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
           <div className="flex items-center gap-4 px-5 py-5 sm:px-6">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lit-navy,#0B2545)] text-white"><Sparkles className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold text-[var(--lit-navy)]">{quota.tier === "client" ? "LIT client" : "LIT account"}</p>
-              <p className="text-[13px] text-[var(--lit-text-muted)]">Logic Super Intelligence included · {quota.limit} messages a day</p>
+              <p className="text-[15px] font-semibold text-[var(--lit-navy)]">{quota.tier === "plan" ? `Logic Super Intelligence ${quota.planName}` : quota.planName}</p>
+              <p className="text-[13px] text-[var(--lit-text-muted)]">
+                {quota.limit} messages a day
+                {quota.until ? ` · renews by payment, active until ${new Date(quota.until).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}` : " · included with your account"}
+              </p>
             </div>
-            <Link href="/pricing" className="hidden shrink-0 rounded-lg border border-[var(--lit-border-light)] px-3 py-1.5 text-[13px] font-semibold text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)] sm:inline-block">View plans</Link>
+            <Link href="/logic/plans" className="shrink-0 rounded-lg bg-[var(--lit-navy,#0B2545)] px-3.5 py-2 text-[13px] font-semibold text-white hover:opacity-90">{quota.tier === "plan" ? "Manage plan" : "Upgrade"}</Link>
           </div>
         </Panel>
         <BillingTab payments={d.payments} bookings={d.bookings} invoices={d.invoices} />
@@ -105,11 +107,7 @@ export async function TabContent({ tab, user }: { tab: string; user: { id: strin
     return <ApiKeysTab initialKeys={data ?? []} configured={isByokConfigured()} />;
   }
 
-  if (tab === "plugins") {
-    const { data } = await db.from("support_tickets").select("subject").eq("user_id", user.id).eq("source", "plugin_request").not("status", "in", "(Resolved,Closed)");
-    const subjects = ((data ?? []) as { subject: string }[]).map((r) => r.subject);
-    return <PluginsTab requested={PLUGINS.filter((p) => subjects.some((s) => s.includes(p.name))).map((p) => p.id)} />;
-  }
+  if (tab === "plugins") return <PluginsTab />;
 
   if (tab === "usage") return <UsageTab user={user} />;
 
@@ -157,7 +155,7 @@ async function UsageTab({ user }: { user: { id: string } & Parameters<typeof dai
 
   return (
     <div className="space-y-6">
-      <Panel title="Plan usage limits" description={`${MODEL_LABEL} · ${quota.tier === "client" ? "LIT client" : "LIT account"}`}>
+      <Panel title="Plan usage limits" description={`${MODEL_LABEL} · ${quota.tier === "plan" ? `${quota.planName} plan` : quota.planName}`}>
         <div className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
           {limits.map((l) => {
             const pct = Math.min(100, Math.round((l.used / l.limit) * 100));

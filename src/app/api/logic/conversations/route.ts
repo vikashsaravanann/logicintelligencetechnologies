@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const q = new URL(request.url).searchParams.get("q")?.trim().slice(0, 80) ?? "";
-  let query = db.from("logic_conversations").select("id, title, updated_at").eq("user_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(100);
+  let query = db.from("logic_conversations").select("id, title, updated_at, project_id").eq("user_id", user.id).eq("archived", false).order("updated_at", { ascending: false }).limit(100);
   if (q) query = query.ilike("title", `%${q.replace(/[\\%_]/g, (c: string) => `\\${c}`)}%`);
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: "Could not load chats" }, { status: 500 });

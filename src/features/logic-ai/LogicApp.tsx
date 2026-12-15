@@ -7,6 +7,7 @@ import {
   ArrowUp,
   Check,
   Copy,
+  FolderOpen,
   Menu,
   MoreHorizontal,
   PanelLeftClose,
@@ -27,12 +28,17 @@ import AuthNavControl from "@/components/layout/auth-nav-control";
 import LitFilm from "@/components/media/lit-film";
 import { LOGIC_AI } from "@/config/logic-ai";
 import { LogicMarkdown } from "./LogicMarkdown";
+import { ThinkingIndicator } from "./ThinkingIndicator";
+import LogicLoader from "@/components/shared/logic-loader";
+import { UserMessage } from "./UserMessage";
+import { ProjectDetail, ProjectsList, type Project } from "./ProjectsPanel";
 
 type Msg = { id?: string | null; role: "user" | "assistant"; content: string; model?: string | null; feedback?: number | null; error?: string; pending?: boolean };
-type Convo = { id: string; title: string; updated_at: string };
+type Convo = { id: string; title: string; updated_at: string; project_id?: string | null };
+type View = "chat" | "projects" | "project";
 type Session = {
   name: string;
-  usage: { used: number; byok: number; limit: number; tier: "account" | "client" };
+  usage: { used: number; byok: number; limit: number; tier: "account" | "client" | "plan" };
   wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
   saveHistory: boolean;
@@ -47,7 +53,10 @@ const CHIPS = [
   { label: "Plan a website", prompt: "Help me plan a website for my business. Ask me what you need to know first." },
   { label: "Estimate a project", prompt: "What would it cost to build an AI chatbot for my business with Logic Intelligence Technologies? Give me the options." },
   { label: "Explain AI agents", prompt: "Explain AI agents in simple words, with two examples for a small business." },
-  { label: "Draft a message", prompt: "Help me write a short, polite message to a client about a project delay." },
+  { label: "Draft an email", prompt: "Draft a professional email for me. Ask me who it is for and what it should say, then write it with a subject line." },
+  { label: "WhatsApp message", prompt: "Write a short, friendly WhatsApp message for my business. Ask me who it is for and what it is about first." },
+  { label: "Instagram DM", prompt: "Write an Instagram DM to reach out to a potential customer for my business. Ask me what I sell and who I'm writing to first." },
+  { label: "Telegram message", prompt: "Write a clear Telegram message for my customers or group. Ask me the topic first." },
 ];
 
 function greeting(): string {
@@ -78,7 +87,18 @@ async function* readEvents(res: Response): AsyncGenerator<Record<string, unknown
   }
 }
 
-export default function LogicApp({ initialConversationId = null }: { initialConversationId?: string | null }) {
+export default function LogicApp({
+  initialConversationId = null,
+  initialView = "chat",
+  initialProjectId = null,
+}: {
+  initialConversationId?: string | null;
+  initialView?: View;
+  initialProjectId?: string | null;
+}) {
+  const [view, setView] = useState<View>(initialView);
+  const [projectId, setProjectId] = useState<string | null>(initialProjectId);
+  const [project, setProject] = useState<Project | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [convos, setConvos] = useState<Convo[]>([]);
   const [activeId, setActiveId] = useState<string | null>(initialConversationId);
@@ -198,13 +218,39 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
     setMessages([]);
     setBanner(null);
     setDrawer(false);
+    setView("chat");
+    setProjectId(null);
+    setProject(null);
     window.history.pushState(null, "", "/logic/new");
     setTimeout(() => inputRef.current?.focus(), 30);
   };
 
-  const openChat = async (id: string) => {
-    if (id === activeId) return setDrawer(false);
+  const openProjects = () => {
+    abortRef.current?.abort();
     setDrawer(false);
+    setActiveId(null);
+    setMessages([]);
+    setView("projects");
+    setProjectId(null);
+    setProject(null);
+    window.history.pushState(null, "", "/logic/projects");
+  };
+
+  const openProject = (id: string) => {
+    abortRef.current?.abort();
+    setDrawer(false);
+    setActiveId(null);
+    setMessages([]);
+    setView("project");
+    setProjectId(id);
+    window.history.pushState(null, "", `/logic/project/${id}`);
+    setTimeout(() => inputRef.current?.focus(), 50);
+  };
+
+  const openChat = async (id: string) => {
+    if (id === activeId && view === "chat") return setDrawer(false);
+    setDrawer(false);
+    setView("chat");
     setActiveId(id);
     setLoadingChat(true);
     setBanner(null);
@@ -217,29 +263,49 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
   // Browser back/forward between chats.
   useEffect(() => {
     const onPop = () => {
-      const m = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(window.location.pathname);
-      if (m) {
-        abortRef.current?.abort();
-        void openChat(m[1]);
-      }
-      else {
+      const path = window.location.pathname;
+      const m = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(path);
+      const p = /^\/logic\/project\/([0-9a-f-]{36})/.exec(path);
+      abortRef.current?.abort();
+      if (m) void openChat(m[1]);
+      else if (p) {
         setActiveId(null);
         setMessages([]);
+        setView("project");
+        setProjectId(p[1]);
+      } else if (path.startsWith("/logic/projects")) {
+        setActiveId(null);
+        setMessages([]);
+        setView("projects");
+      } else {
+        setActiveId(null);
+        setMessages([]);
+        setView("chat");
+        setProjectId(null);
       }
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   });
 
-  const send = async (text: string, opts: { regenerate?: boolean } = {}) => {
+  const send = async (text: string, opts: { regenerate?: boolean; editIndex?: number } = {}) => {
     const message = text.trim();
     if (!message || streaming) return;
     setBanner(null);
     setHandoff(false);
     stickRef.current = true;
-    const history = messages.filter((m) => !m.error && !m.pending).map((m) => ({ role: m.role, content: m.content }));
+    // Editing a sent message: keep everything before it and send the new text in its place.
+    const editing = typeof opts.editIndex === "number" ? messages[opts.editIndex] : undefined;
+    const before = editing ? messages.slice(0, opts.editIndex) : messages;
+    const history = before.filter((m) => !m.error && !m.pending).map((m) => ({ role: m.role, content: m.content }));
+    const startInProject = !activeId && view === "project" ? projectId : null;
+    if (startInProject) setView("chat");
     setMessages((prev) => {
-      const base = opts.regenerate ? prev.slice(0, prev.length - (prev[prev.length - 1]?.role === "assistant" ? 1 : 0)) : [...prev, { role: "user" as const, content: message }];
+      const base = editing
+        ? [...prev.slice(0, opts.editIndex), { role: "user" as const, content: message }]
+        : opts.regenerate
+          ? prev.slice(0, prev.length - (prev[prev.length - 1]?.role === "assistant" ? 1 : 0))
+          : [...prev, { role: "user" as const, content: message }];
       return [...base, { role: "assistant", content: "", pending: true }];
     });
     if (!opts.regenerate) setDraft("");
@@ -259,6 +325,8 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
           provider: choice.provider,
           model: choice.model,
           regenerate: !!opts.regenerate,
+          projectId: startInProject,
+          editFrom: editing?.id ?? null,
           history: session?.saveHistory === false ? (opts.regenerate ? history.slice(0, -1) : history) : undefined,
         }),
       });
@@ -275,6 +343,12 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
             window.history.replaceState(null, "", `/logic/chat/${cid}`);
           }
           if (typeof ev.used === "number") setSession((s) => (s ? { ...s, usage: { ...s.usage, used: ev.used as number } } : s));
+          const uid = ev.userMessageId as string | null | undefined;
+          // Remember the id of the message just sent, so it can be edited later.
+          if (uid) setMessages((prev) => {
+            const i = prev.length - 2;
+            return i >= 0 && prev[i].role === "user" ? prev.map((m, j) => (j === i ? { ...m, id: uid } : m)) : prev;
+          });
         } else if (ev.type === "delta") {
           patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
         } else if (ev.type === "done") {
@@ -372,8 +446,12 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
         <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-white">
           <SquarePen className="h-[18px] w-[18px] text-[var(--lit-blue)]" /> New chat
         </button>
+        <button type="button" onClick={openProjects} aria-current={view !== "chat" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] hover:bg-white ${view !== "chat" ? "bg-white shadow-2xs" : ""}`}>
+          <FolderOpen className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Projects
+        </button>
         <Link href="/settings/plugins" scroll={false} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] hover:bg-white">
           <Plug className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Plugins
+          <span className="ml-auto rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-700 ring-1 ring-amber-200">Coming soon</span>
         </Link>
       </div>
       <nav aria-label="Recent chats" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
@@ -539,7 +617,7 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
             </button>
           ) : null}
           <p className="min-w-0 flex-1 truncate px-1 text-[14px] font-semibold text-[var(--lit-navy)]">
-            {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : ""}
+            {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : view === "project" ? project?.name ?? "" : ""}
           </p>
           <button type="button" onClick={newChat} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="New chat">
             <SquarePen className="h-5 w-5" />
@@ -557,7 +635,15 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
           </div>
         ) : null}
 
-        {empty ? (
+        {view === "projects" ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ProjectsList onOpen={openProject} />
+          </div>
+        ) : view === "project" && projectId ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ProjectDetail key={projectId} id={projectId} composer={composer} onBack={openProjects} onOpenChat={(id) => void openChat(id)} onDeleted={() => { openProjects(); void loadConvos(); }} onLoaded={setProject} />
+          </div>
+        ) : empty ? (
           <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-6 pt-[8vh] sm:pt-[14vh]">
             <div className="w-full max-w-3xl 2xl:max-w-[52rem]">
               <h1 className="mb-7 text-center text-[clamp(1.6rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
@@ -604,21 +690,13 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
               className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
             >
               <div className={`mx-auto flex w-full max-w-3xl flex-col px-4 py-6 2xl:max-w-[52rem] ${gap} ${textSize}`}>
-                {loadingChat ? <p className="text-center text-[13px] text-[var(--lit-text-muted)]">Loading…</p> : null}
+                {loadingChat ? <LogicLoader compact label="Loading your chat" /> : null}
                 {messages.map((m, i) =>
                   m.role === "user" ? (
-                    <div key={i} className="flex justify-end">
-                      <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] rounded-br-md bg-[var(--lit-cloud,#EEF3F8)] px-4 py-2.5 leading-relaxed text-[var(--lit-ink)]">{m.content}</div>
-                    </div>
+                    <UserMessage key={`${i}-${m.content.length}`} content={m.content} canEdit={!streaming && (!!m.id || session?.saveHistory === false)} onEdit={(text) => void send(text, { editIndex: i })} />
                   ) : (
                     <div key={i} className="group min-w-0">
-                      {m.pending && !m.content ? (
-                        <div className="flex items-center gap-1.5 py-2" aria-label="Logic Super Intelligence is writing">
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.2s]" />
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)] [animation-delay:-0.1s]" />
-                          <span className="h-2 w-2 animate-bounce rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
-                        </div>
-                      ) : null}
+                      {m.pending && !m.content ? <ThinkingIndicator /> : null}
                       {m.content ? <LogicMarkdown content={m.content} /> : null}
                       {m.error ? <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">{m.error}</p> : null}
                       {!m.pending && !(streaming && i === lastAssistant) ? (

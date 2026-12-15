@@ -1,4 +1,4 @@
-/** Integrations LIT can set up for a client. "Request setup" opens a support ticket; nothing here claims to be connected. */
+/** Plugins planned for Logic Super Intelligence. Shown as "Coming soon" until each one is switched on; nothing here claims to be connected. */
 export const PLUGINS = [
   { id: "whatsapp", name: "WhatsApp Business", description: "Answer customer messages on WhatsApp with an AI assistant trained on your business." },
   { id: "instagram", name: "Instagram DMs", description: "Reply to Instagram direct messages and story replies automatically." },
