@@ -2,8 +2,10 @@ import { z } from "zod";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
-import { LOGIC_MODEL_NAME, siteKnowledgeFor, buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { LOGIC_MODEL_NAME, buildSystemPrompt, dailyLimitFor, db, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
+import { clip, companyDigest, fitTurns, topicDetail } from "@/lib/logic/knowledge";
+import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 
 export const runtime = "nodejs";
 
@@ -102,13 +104,23 @@ export async function POST(request: Request) {
   }
 
   const displayName = (user.user_metadata?.full_name as string | undefined) ?? "";
-  // Website files for the topic, plus the passages most relevant to this exact question.
-  const retrieved = await embedQuery(message)
-    .then((embedding) => retrieveKnowledge(message, { limit: 6, embedding }))
-    .then(formatRetrievedContext)
-    .catch(() => "");
-  const knowledge = `${siteKnowledgeFor(message)}\n\n${retrieved}`;
+  // Knowledge sized for the model's input limit (see lib/logic/knowledge.ts):
+  // the A–Z website digest, full detail for this question's topic, the most
+  // relevant retrieved passages and, when asked, the user's own records.
+  const [retrieved, account] = await Promise.all([
+    embedQuery(message)
+      .then((embedding) => retrieveKnowledge(message, { limit: 3, embedding }))
+      .then(formatRetrievedContext)
+      .catch(() => ""),
+    asksAboutAccount(message) ? accountContext() : Promise.resolve(""),
+  ]);
+  const digest = companyDigest();
+  const detail = topicDetail(message, account ? 1800 : 2600);
+  const knowledge = [account, digest, detail, clip(retrieved, 1500)].filter(Boolean).join("\n\n");
   const system = buildSystemPrompt(settings, displayName, knowledge);
+  // Smaller fallback if the model still reports the request as too large.
+  const leanSystem = buildSystemPrompt(settings, displayName, [account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"));
+  turns = fitTurns(turns, 3000);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
 
@@ -119,7 +131,7 @@ export async function POST(request: Request) {
       let tokens = 0;
       let servedBy = usesLit ? LOGIC_MODEL_NAME : model;
       try {
-        for await (const ev of streamReply({ provider: provider as ProviderId, model, apiKey, system, turns, signal: request.signal })) {
+        for await (const ev of streamReply({ provider: provider as ProviderId, model, apiKey, system, leanSystem, turns, signal: request.signal })) {
           if (ev.type === "text") {
             full += ev.text;
             send(controller, { type: "delta", text: ev.text });
@@ -147,12 +159,12 @@ export async function POST(request: Request) {
         if (!aborted) {
           const status = error instanceof ProviderError ? error.status : 0;
           const msg =
-            status === 401 || status === 403
-              ? "Your provider rejected the API key. Check it in Settings › API Keys."
-              : status === 429
-                ? "The model provider is busy or your provider quota is used up. Please try again shortly."
-                : status === 404
-                  ? "That model isn't available for your key. Pick another model."
+            status === 429 || status === 413
+              ? "Logic Super Intelligence is very busy right now. Please wait a minute and try again."
+              : status === 503
+                ? "Logic Super Intelligence is temporarily unavailable. Please try again in a few minutes."
+                : full.trim()
+                  ? "The reply was cut short. Press Retry to get the full answer."
                   : "Logic Super Intelligence couldn't finish this reply. Please try again.";
           console.warn("[logic-ai] reply failed", provider, error instanceof Error ? error.message : "unknown");
           send(controller, { type: "error", error: msg });

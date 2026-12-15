@@ -73,6 +73,8 @@ async function* openAiCompatible(
         stream: true,
         stream_options: { include_usage: true },
         ...(provider === "nvidia" ? { max_tokens: MAX_OUTPUT } : { max_completion_tokens: MAX_OUTPUT }),
+        ...(provider === "groq" && /qwen|deepseek/i.test(model) ? { reasoning_format: "hidden" } : {}),
+        ...(provider === "groq" && /gpt-oss/i.test(model) ? { include_reasoning: false } : {}),
         messages: [{ role: "system", content: system }, ...turns],
       }),
       signal: s.signal,
@@ -172,12 +174,24 @@ export class ProviderError extends Error {
   }
 }
 
-/** Stream a reply from the chosen provider. `lit` uses LIT's own Groq key. */
+/** Groq models that are not chat models, or that print their reasoning. */
+const NOT_CHAT = /whisper|guard|tts|orpheus|playai|compound|distil|safeguard|allam/i;
+
+/** Rough token count (Groq's limits are in tokens; about 3.6 characters each for this content). */
+const approxTokens = (system: string, turns: ChatTurn[]) => Math.ceil((system.length + turns.reduce((n, t) => n + t.content.length, 0)) / 3.6);
+
+/**
+ * Stream a reply from the chosen provider. `lit` uses LIT's own Groq key and
+ * tries up to four models. If a model says the request is too large (413) or
+ * its per-minute budget is used (429), it retries with the smaller
+ * `leanSystem` and recent history, then moves to the next model.
+ */
 export async function* streamReply(opts: {
   provider: ProviderId;
   model: string;
   apiKey?: string;
   system: string;
+  leanSystem?: string;
   turns: ChatTurn[];
   signal?: AbortSignal;
 }): AsyncGenerator<StreamEvent> {
@@ -185,19 +199,30 @@ export async function* streamReply(opts: {
   if (provider === "lit") {
     const key = process.env.GROQ_API_KEY?.trim();
     if (!key) throw new ProviderError(503, "lit model not configured");
-    const models = await getAvailableChatModels(key);
+    const models = (await getAvailableChatModels(key)).filter((m) => !NOT_CHAT.test(m));
+    const attempts = [
+      { system, turns },
+      { system: opts.leanSystem ?? system, turns: turns.slice(-3) },
+    ];
     let lastError: unknown = null;
-    for (const model of models.slice(0, 3)) {
-      try {
+    for (const model of models.slice(0, 4)) {
+      for (const attempt of attempts) {
         let started = false;
-        for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, system, turns, "groq", signal)) {
-          started = true;
-          yield ev;
+        try {
+          for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal)) {
+            started = true;
+            yield ev;
+          }
+          if (started) return;
+        } catch (error) {
+          lastError = error;
+          // Never restart a reply that has already started streaming (it would repeat text).
+          if (signal?.aborted || started) throw error;
+          const status = error instanceof ProviderError ? error.status : 0;
+          console.warn("[logic-ai] attempt failed", model, status, `~${approxTokens(attempt.system, attempt.turns)} tokens`);
+          // Too large → try the smaller prompt on the same model; anything else → next model.
+          if (status !== 413) break;
         }
-        if (started) return;
-      } catch (error) {
-        lastError = error;
-        if (signal?.aborted) throw error;
       }
     }
     throw lastError ?? new ProviderError(503, "no lit model available");

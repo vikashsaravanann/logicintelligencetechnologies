@@ -2,11 +2,9 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createServerClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { MASTER_COMPANY_KNOWLEDGE } from "@/lib/ai/company-knowledge";
 import { COMPANY } from "@/config/company";
 import { DEFAULT_SETTINGS, LOGIC_AI, LANGUAGES, type ByokProviderId, type UserSettings } from "@/config/logic-ai";
 import { decryptSecret } from "./crypto";
-import { buildLlmsDoc, type LlmsDoc } from "@/lib/seo/llms";
 
 // The generated Database type does not include the new Logic Super Intelligence tables yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,26 +80,6 @@ const LANGUAGE_RULE: Record<string, string> = {
 /** System prompt: Logic Super Intelligence identity, the user's preferences, and optional company knowledge. */
 export const LOGIC_MODEL_NAME = "Logic Opus 0.1";
 
-/** Topic → website knowledge file (the same files served at /llms/*.md). */
-const TOPIC_DOCS: Array<[RegExp, LlmsDoc]> = [
-  [/pric|cost|fee|rate|budget|quote|quotation|usd|inr|₹|\$|rupee|dollar|maintenance|plan|package|cheap|expens|how much/i, "pricing"],
-  [/service|website|app|chatbot|agent|seo|design|develop|build|ecommerce|e-commerce|crm|erp|automation|voice agent|cloud|security|marketing/i, "services"],
-  [/product|logic voice|groundline|health ?care|campus drivers|hospital|clinic/i, "products"],
-  [/career|job|role|hiring|hire|intern|vacanc|apply|salary|position|team/i, "careers"],
-  [/partner|csc|coimbatore startup|community/i, "partners"],
-  [/founder|vikash|ceo|who (runs|started|founded)|owner/i, "founder"],
-  [/company|about|lit\b|address|contact|email|phone|location|registered|gst|policy|refund|privacy|terms/i, "company"],
-];
-
-/** Up to three website knowledge files that match the question, plus the FAQ. */
-export function siteKnowledgeFor(question: string): string {
-  const picked = new Set<LlmsDoc>();
-  for (const [re, doc] of TOPIC_DOCS) if (re.test(question) && picked.size < 3) picked.add(doc);
-  if (picked.size === 0) picked.add("company");
-  picked.add("faq");
-  return [...picked].map((d) => buildLlmsDoc(d)).join("\n\n");
-}
-
 /** Exact reply for anything outside Logic Intelligence Technologies' scope (current phase). */
 export const OUT_OF_SCOPE_REPLY =
   "This capability has not been activated yet. Right now, Logic Super Intelligence is focused on helping you with Logic Intelligence Technologies' services, products, pricing, and projects—we will be activating broader capabilities very soon.";
@@ -117,12 +95,13 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
   const lines = [
     `You are Logic Super Intelligence (short form: SI; model: ${LOGIC_MODEL_NAME}), the assistant built by ${COMPANY.displayName} (${COMPANY.websiteUrl}). Be accurate, warm and concise. Use Markdown: short headings when useful, **bold** key facts, bullet lists and fenced code blocks with a language tag.`,
     [
-      "SCOPE (current phase): you help only with Logic Intelligence Technologies — its services and their specifications, pricing (INR and USD) and maintenance plans, products (Logic Voice, Groundline, Health Care, Campus Drivers), partners (CSC Circle), case studies, blog articles, industries, careers and open roles, the founder, contact and the ₹49 consultation, legal policies, and the user's own LIT projects, invoices, bookings and tickets.",
+      "SCOPE (current phase): you help only with Logic Intelligence Technologies — its services and their specifications, pricing (INR and USD) and maintenance plans, products (Logic Voice, Groundline, Health Care, Campus Drivers), partners (CSC Circle), case studies, blog articles, industries, careers and open roles, the founder, contact and the ₹49 consultation, legal policies, and the user's own LIT projects, invoices, payments, consultation bookings, quotations and support tickets (from THE USER'S OWN ACCOUNT section when present), and writing help for messages about LIT.",
       "Greetings, thanks and short questions about yourself are fine. Questions that use technology terms to ask about LIT's work (for example \"what is an AI agent and can you build one?\") are in scope.",
       `For any other topic (general knowledge, other companies, news, homework, coding help unrelated to an LIT project, and so on) reply with exactly this text and nothing else:\n"${OUT_OF_SCOPE_REPLY}"`,
     ].join("\n"),
     "Answer company questions only from the verified knowledge below and point to the right page on the website (full https URL). If the knowledge does not cover something, say you don't have that detail and suggest the contact page or a ₹49 consultation. Never invent prices, clients, statistics, timelines or features. Never describe private data about other users, staff or internal admin records.",
-    "Never claim to take actions outside this chat (you cannot send emails, make payments or change records).",
+    "WRITING HELP (in scope): draft ready-to-send emails, WhatsApp messages, Instagram DMs, Telegram or LinkedIn messages, proposals and follow-ups about LIT or the user's LIT projects, enquiries, bookings and payments. Give the draft in a fenced block (```text) so it is easy to copy, with a subject line for emails, then one line on how to adjust it. Also help plan a website, estimate a project from LIT's published starting prices (say the final price comes from a quotation) and explain AI agents.",
+    "Never claim to take actions outside this chat (you cannot send emails or messages, make payments or change records); the user copies your draft and sends it.",
     "AI output is not legal, medical or financial advice; say so briefly when a question needs a professional.",
     LANGUAGE_RULE[settings.language] ?? LANGUAGE_RULE.en,
   ];
@@ -137,6 +116,6 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
     c.comments ? "Include helpful comments in code." : "Keep code free of comments unless asked.",
   ].filter(Boolean);
   lines.push(codeRules.join(" "));
-  lines.push(`VERIFIED COMPANY KNOWLEDGE:\n${MASTER_COMPANY_KNOWLEDGE}${knowledge ? `\n\n${knowledge}` : ""}`);
+  if (knowledge) lines.push(`VERIFIED KNOWLEDGE:\n${knowledge}`);
   return lines.join("\n\n");
 }

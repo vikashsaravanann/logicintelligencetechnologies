@@ -285,7 +285,15 @@ export default function LogicApp({ initialConversationId = null }: { initialConv
       }
     } catch {
       if (ctrl.signal.aborted) patchLast((m) => ({ ...m, pending: false, error: m.content ? undefined : "Stopped." }));
-      else patchLast((m) => ({ ...m, pending: false, error: "Connection lost. Please try again." }));
+      else
+        patchLast((m) => ({
+          ...m,
+          pending: false,
+          error:
+            typeof navigator !== "undefined" && !navigator.onLine
+              ? "You're offline. Check your internet connection, then press Retry."
+              : "Network problem: the connection dropped. Check your internet and press Retry.",
+        }));
     } finally {
       setStreaming(false);
       abortRef.current = null;
