@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, Home, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { ButtonLink } from "@/features/groundline/components/design/Button";
 import { cn } from "@/features/groundline/lib/utils";
 
@@ -21,8 +21,8 @@ export const DOCS_HEADER_NAV = [
 
 /**
  * Dedicated Developer Docs top header styled identically to /logicvoice and /groundline:
- * crisp LIT circle emblem + Developer Docs on left, single-row navigation in center,
- * and LIT Home + Open Developer Console CTA on right.
+ * crisp LIT emblem + Developer Docs on left, single-row navigation in center,
+ * and Open Developer Console CTA neatly contained inside the right edge.
  */
 export default function DocsHeader() {
   const pathname = usePathname() ?? "/docs";
@@ -48,7 +48,7 @@ export default function DocsHeader() {
       <nav
         aria-label="Developer Documentation"
         className={cn(
-          "glass-nav mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full px-3 py-2 transition-shadow sm:px-5 sm:py-2.5",
+          "glass-nav mx-auto flex max-w-7xl items-center justify-between gap-2 overflow-hidden rounded-full px-3 py-2 transition-shadow sm:px-5 sm:py-2.5",
           scrolled && "shadow-[0_12px_34px_rgba(22,34,59,0.12)]",
         )}
       >
@@ -68,14 +68,14 @@ export default function DocsHeader() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-0.5 xl:flex">
+        <div className="hidden min-w-0 items-center justify-center gap-0.5 xl:flex">
           {DOCS_HEADER_NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap rounded-full px-2 py-1.5 text-[12.5px] font-medium transition hover:bg-white/70 hover:text-gl-ink",
+                "whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition hover:bg-white/70 hover:text-gl-ink",
                 isActive(item.href) ? "bg-white/85 font-semibold text-gl-ink shadow-xs" : "text-gl-ink-soft",
               )}
             >
@@ -85,19 +85,10 @@ export default function DocsHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gl-line bg-white/80 px-3 py-1.5 text-[12px] font-semibold text-gl-ink shadow-2xs transition hover:bg-white dark:bg-white/10 dark:hover:bg-white/15"
-            aria-label="Go to Logic Intelligence Technologies Home"
-          >
-            <Home className="h-3.5 w-3.5 shrink-0 text-gl-blue-accent" aria-hidden />
-            <span>LIT Home</span>
-          </Link>
-
           <div className="hidden md:block">
             <ButtonLink href="/console" size="sm" className="whitespace-nowrap">
               <span>Open Developer Console</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
             </ButtonLink>
           </div>
 
@@ -133,14 +124,6 @@ export default function DocsHeader() {
               {item.label}
             </Link>
           ))}
-          <Link
-            href="/"
-            onClick={() => setOpen(false)}
-            className="flex min-h-[44px] items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-gl-ink-soft hover:bg-white/70 hover:text-gl-ink"
-          >
-            <Home className="h-4 w-4 text-gl-blue-accent" aria-hidden />
-            <span>LIT Home — Main Website</span>
-          </Link>
           <ButtonLink href="/console" size="md" className="mt-1 w-full" onClick={() => setOpen(false)}>
             <span>Open Developer Console</span>
             <ArrowRight className="h-4 w-4" aria-hidden />
