@@ -108,8 +108,7 @@
   animation: gl-shimmer 1.4s ease-in-out infinite;
 }
 
-/* Exact-opposite Dark Mode tokens when .dark or data-logic-theme="dark" is active */
-.dark .gl-root,
+/* Exact-opposite Dark Mode tokens ONLY when explicit [data-logic-theme="dark"] is active */
 [data-logic-theme="dark"] .gl-root {
   color-scheme: dark;
   background-color: #090b10;
@@ -123,7 +122,6 @@
   --shadow-gl-soft: 0 18px 46px rgba(0, 0, 0, 0.45);
 }
 
-.dark .gl-root .app-canvas,
 [data-logic-theme="dark"] .gl-root .app-canvas {
   background:
     radial-gradient(circle at 12% 18%, rgba(30, 58, 138, 0.22), transparent 38%),
@@ -132,7 +130,6 @@
     #090b10;
 }
 
-.dark .gl-root .glass-panel,
 [data-logic-theme="dark"] .gl-root .glass-panel {
   background: rgba(18, 21, 29, 0.84);
   border-color: rgba(255, 255, 255, 0.1);
@@ -141,27 +138,17 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.dark .gl-root .glass-nav,
 [data-logic-theme="dark"] .gl-root .glass-nav {
   background: rgba(18, 21, 29, 0.82);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
 }
 
-.dark .gl-root .surface,
 [data-logic-theme="dark"] .gl-root .surface {
   background: #12151d;
   border-color: #232836;
 }
 
-.dark .gl-root .hover\:bg-white\/70:hover,
-.dark .gl-root .hover\:bg-white\/80:hover,
 [data-logic-theme="dark"] .gl-root .hover\:bg-white\/70:hover {
   background-color: rgba(255, 255, 255, 0.08);
-}
-
-.dark .gl-root .bg-white\/80,
-.dark .gl-root .bg-white\/75,
-.dark .gl-root .bg-white\/50 {
-  background-color: rgba(255, 255, 255, 0.1);
 }
