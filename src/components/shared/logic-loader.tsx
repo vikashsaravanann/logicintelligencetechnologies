@@ -33,7 +33,7 @@ export default function LogicLoader({
           <Image src="/images/logos/circular/lit-logic-voice-256.png" alt="" fill sizes="80px" className="object-cover" priority />
         </span>
       </div>
-      <p className="text-[14px] sm:text-[15px] font-semibold tracking-tight text-[#0B2545]">
+      <p className="text-[14px] sm:text-[15px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
         {label}
         <span className="inline-block w-5 text-left after:animate-[lit-ellipsis_1.2s_steps(4,end)_infinite] after:content-['']" />
       </p>

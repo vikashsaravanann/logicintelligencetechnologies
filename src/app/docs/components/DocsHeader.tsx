@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Home, Menu, X } from "lucide-react";
 import { ButtonLink } from "@/features/groundline/components/design/Button";
 import { cn } from "@/features/groundline/lib/utils";
 
@@ -21,7 +21,8 @@ export const DOCS_HEADER_NAV = [
 
 /**
  * Dedicated Developer Docs top header styled identically to /logicvoice and /groundline:
- * a single-row frosted glass pill bar with centered links and Open Developer Console CTA.
+ * crisp LIT circle emblem + Developer Docs on left, single-row navigation in center,
+ * and LIT Home + Open Developer Console CTA on right.
  */
 export default function DocsHeader() {
   const pathname = usePathname() ?? "/docs";
@@ -47,33 +48,25 @@ export default function DocsHeader() {
       <nav
         aria-label="Developer Documentation"
         className={cn(
-          "glass-nav mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-full px-3 py-2.5 transition-shadow sm:px-5",
+          "glass-nav mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full px-3 py-2 transition-shadow sm:px-5 sm:py-2.5",
           scrolled && "shadow-[0_12px_34px_rgba(22,34,59,0.12)]",
         )}
       >
-        <div className="flex shrink-0 items-center gap-2.5">
-          <Link href="/docs" className="rounded-full" aria-label="Developer Docs home">
-            <span className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-              <Image
-                src="/images/logos/circular/lit-company-uploaded.png"
-                alt="Logic Intelligence Technologies"
-                width={38}
-                height={38}
-                priority
-                className="h-9 w-9 shrink-0 rounded-full object-cover"
-              />
-              <span className="font-sans text-[1rem] font-bold leading-none tracking-tight text-gl-ink sm:text-[1.0625rem]">
-                Developer Docs
-              </span>
+        <Link href="/docs" className="shrink-0 rounded-full" aria-label="Developer Docs home">
+          <span className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+            <Image
+              src="/images/logos/circular/lit-company-uploaded.png"
+              alt="Logic Intelligence Technologies"
+              width={36}
+              height={36}
+              priority
+              className="h-9 w-9 shrink-0 rounded-full object-cover"
+            />
+            <span className="font-sans text-[1rem] font-bold leading-none tracking-tight text-gl-ink sm:text-[1.0625rem]">
+              Developer Docs
             </span>
-          </Link>
-          <Link
-            href="/"
-            className="hidden rounded-full border border-gl-line/80 bg-white/50 px-2.5 py-1 text-[11px] font-semibold text-gl-ink-soft transition hover:text-gl-ink sm:inline-flex"
-          >
-            LIT Home
-          </Link>
-        </div>
+          </span>
+        </Link>
 
         <div className="hidden items-center gap-0.5 xl:flex">
           {DOCS_HEADER_NAV.map((item) => (
@@ -82,8 +75,8 @@ export default function DocsHeader() {
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition hover:bg-white/70 hover:text-gl-ink",
-                isActive(item.href) ? "bg-white/80 font-semibold text-gl-ink shadow-xs" : "text-gl-ink-soft",
+                "whitespace-nowrap rounded-full px-2 py-1.5 text-[12.5px] font-medium transition hover:bg-white/70 hover:text-gl-ink",
+                isActive(item.href) ? "bg-white/85 font-semibold text-gl-ink shadow-xs" : "text-gl-ink-soft",
               )}
             >
               {item.label}
@@ -91,23 +84,34 @@ export default function DocsHeader() {
           ))}
         </div>
 
-        <div className="hidden shrink-0 md:block">
-          <ButtonLink href="/console" size="sm">
-            <span>Open Developer Console</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </ButtonLink>
-        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-gl-line bg-white/80 px-3 py-1.5 text-[12px] font-semibold text-gl-ink shadow-2xs transition hover:bg-white dark:bg-white/10 dark:hover:bg-white/15"
+            aria-label="Go to Logic Intelligence Technologies Home"
+          >
+            <Home className="h-3.5 w-3.5 shrink-0 text-gl-blue-accent" aria-hidden />
+            <span>LIT Home</span>
+          </Link>
 
-        <button
-          type="button"
-          className="rounded-full p-2 text-gl-ink-soft hover:bg-white/70 xl:hidden"
-          aria-expanded={open}
-          aria-controls="docs-mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          <div className="hidden md:block">
+            <ButtonLink href="/console" size="sm" className="whitespace-nowrap">
+              <span>Open Developer Console</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </ButtonLink>
+          </div>
+
+          <button
+            type="button"
+            className="rounded-full p-2 text-gl-ink-soft hover:bg-white/70 xl:hidden"
+            aria-expanded={open}
+            aria-controls="docs-mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </nav>
 
       {open && (
@@ -132,9 +136,10 @@ export default function DocsHeader() {
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="flex min-h-[44px] items-center rounded-2xl px-4 py-2.5 text-sm font-medium text-gl-ink-soft hover:bg-white/70 hover:text-gl-ink sm:hidden"
+            className="flex min-h-[44px] items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-gl-ink-soft hover:bg-white/70 hover:text-gl-ink"
           >
-            Back to Logic Intelligence Technologies
+            <Home className="h-4 w-4 text-gl-blue-accent" aria-hidden />
+            <span>LIT Home — Main Website</span>
           </Link>
           <ButtonLink href="/console" size="md" className="mt-1 w-full" onClick={() => setOpen(false)}>
             <span>Open Developer Console</span>

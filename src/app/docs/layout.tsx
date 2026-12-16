@@ -1,5 +1,6 @@
 import { Poppins, JetBrains_Mono } from "next/font/google";
 import DocsHeader from "./components/DocsHeader";
+import { DocsTransitionLayer } from "./components/DocsTransitionLayer";
 import ClientWidgets from "@/components/shared/client-widgets";
 import "@/features/groundline/groundline.css";
 
@@ -19,7 +20,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 /**
  * Standalone Developer Docs layout styled identically to Logic Voice and Groundline:
- * dedicated floating top header, centered full-width frosted glass panels, and unified company footer.
+ * dedicated floating top header, centered Logic Super Intelligence route transition loader,
+ * and unified company footer.
  */
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,7 +30,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
         <div aria-hidden className="app-canvas" />
         <DocsHeader />
         <main id="main-content" tabIndex={-1} className="focus:outline-none">
-          {children}
+          <DocsTransitionLayer>{children}</DocsTransitionLayer>
         </main>
       </div>
       <ClientWidgets />
