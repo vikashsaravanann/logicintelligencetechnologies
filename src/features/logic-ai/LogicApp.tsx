@@ -45,7 +45,6 @@ import { VoiceInputBar, voiceInputSupported } from "./Waveform";
 import { loadVoices } from "./speech";
 import { PlanUnlockedCelebration } from "./PlanUnlockedCelebration";
 import AuthNavControl from "@/components/layout/auth-nav-control";
-import LitFilm from "@/components/media/lit-film";
 import { LOGIC_AI } from "@/config/logic-ai";
 import { LogicMarkdown } from "./LogicMarkdown";
 import { ThinkingIndicator } from "./ThinkingIndicator";
@@ -95,16 +94,6 @@ type Choice = { provider: string; model: string };
 
 const LIT_CHOICE: Choice = { provider: "lit", model: "auto" };
 const LEGACY_NAMES = new Set(["Logic AI", "Logic Super Intelligence"]);
-const CHIPS = [
-  { label: "Analyse my idea", prompt: "I have a business idea I'd like you to analyse. Ask me to describe it, then give me a full plan: features, technology, timeline, budget and risks." },
-  { label: "Plan a website", prompt: "Help me plan a website for my business. Ask me what you need to know first." },
-  { label: "Estimate a project", prompt: "What would it cost to build an AI chatbot for my business with Logic Intelligence Technologies? Give me the options." },
-  { label: "Explain AI agents", prompt: "Explain AI agents in simple words, with two examples for a small business." },
-  { label: "Draft an email", prompt: "Draft a professional email for me. Ask me who it is for and what it should say, then write it with a subject line." },
-  { label: "WhatsApp message", prompt: "Write a short, friendly WhatsApp message for my business. Ask me who it is for and what it is about first." },
-  { label: "Instagram DM", prompt: "Write an Instagram DM to reach out to a potential customer for my business. Ask me what I sell and who I'm writing to first." },
-  { label: "Telegram message", prompt: "Write a clear Telegram message for my customers or group. Ask me the topic first." },
-];
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -219,10 +208,10 @@ export default function LogicApp({
   const [showDown, setShowDown] = useState(false);
   const [memoryOn, setMemoryOn] = useState(true);
   const [askImprove, setAskImprove] = useState(false);
-  const [contextWindow, setContextWindow] = useState<ContextWindowMode>(() => readStoredContextWindow() ?? "400k");
+  const [contextWindow, setContextWindow] = useState<ContextWindowMode>("400k");
   const { resolved: resolvedTheme, setMode: setThemeMode } = useLogicTheme((session?.prefs?.theme as LogicThemeMode | undefined) ?? "system");
   const [vvHeight, setVvHeight] = useState<number | null>(null);
-  const plusRef = useRef<HTMLDivElement>(null);
+  const [plusAnchor, setPlusAnchor] = useState<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -289,63 +278,88 @@ export default function LogicApp({
     setLoadingChat(true);
     setBanner(null);
     window.history.pushState(null, "", `/logic/chat/${id}`);
-    const res = await fetch(`/api/logic/conversations/${id}`, { cache: "no-store" });
-    setMessages(res.ok ? ((await res.json()) as { messages: Msg[] }).messages : []);
-    setLoadingChat(false);
+    try {
+      const res = await fetch(`/api/logic/conversations/${id}`, { cache: "no-store" });
+      if (!res.ok) {
+        setMessages([]);
+        setBanner("Could not load this chat. Please try again.");
+      } else {
+        setMessages(((await res.json()) as { messages: Msg[] }).messages ?? []);
+      }
+    } catch {
+      setMessages([]);
+      setBanner("Could not load this chat right now. Check your connection and try again.");
+    } finally {
+      setLoadingChat(false);
+    }
   }, []);
 
   // ── Load session, saved UI state and the conversation list ──
   const loadConvos = useCallback(async (q = "") => {
-    const res = await fetch(`/api/logic/conversations${q ? `?q=${encodeURIComponent(q)}` : ""}`, { cache: "no-store" });
-    if (res.ok) setConvos(((await res.json()) as { conversations: Convo[] }).conversations);
+    try {
+      const res = await fetch(`/api/logic/conversations${q ? `?q=${encodeURIComponent(q)}` : ""}`, { cache: "no-store" });
+      if (res.ok) setConvos(((await res.json()) as { conversations: Convo[] }).conversations ?? []);
+    } catch {
+      /* ignore transient background refresh error */
+    }
   }, []);
 
   useEffect(() => {
     void loadVoices();
+    const storedWindow = readStoredContextWindow();
+    if (storedWindow) setContextWindow(storedWindow);
     void (async () => {
-      const res = await fetch("/api/logic/session", { cache: "no-store" });
-      if (res.ok) {
-        const s = (await res.json()) as Session;
-        const storedApp = readStoredAppearance();
-        if (storedApp) s.appearance = { ...s.appearance, ...storedApp };
-        setSession(s);
-        const plan = s.usage.planId as LogicPlanId;
-        setMemoryOn(s.prefs?.memoryEnabled !== false);
-        setAskImprove(!!s.prefs && !s.prefs.improveAsked);
-        const serverTheme = s.prefs?.theme as LogicThemeMode | undefined;
-        if (serverTheme === "system" || serverTheme === "light" || serverTheme === "dark") {
-          setThemeMode(serverTheme);
-          broadcastLogicPrefs({ theme: serverTheme });
+      try {
+        const res = await fetch("/api/logic/session", { cache: "no-store" });
+        if (res.ok) {
+          const s = (await res.json()) as Session;
+          const storedApp = readStoredAppearance();
+          if (storedApp) s.appearance = { ...s.appearance, ...storedApp };
+          setSession(s);
+          const plan = s.usage.planId as LogicPlanId;
+          setMemoryOn(s.prefs?.memoryEnabled !== false);
+          setAskImprove(!!s.prefs && !s.prefs.improveAsked);
+          const serverTheme = s.prefs?.theme as LogicThemeMode | undefined;
+          if (serverTheme === "system" || serverTheme === "light" || serverTheme === "dark") {
+            setThemeMode(serverTheme);
+            broadcastLogicPrefs({ theme: serverTheme });
+          }
+          const cw = s.prefs?.contextWindow;
+          if (cw === "400k" || cw === "1m") {
+            setContextWindow(cw);
+            broadcastLogicPrefs({ contextWindow: cw });
+          }
+          try {
+            const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
+            if (saved && canUseModel(plan, saved)) setModelId(saved);
+            else if (canUseModel(plan, "symphony") && !saved) setModelId("cadence");
+          } catch {
+            /* ignore */
+          }
+          // Celebrate a newly active paid plan once per plan + period.
+          if (s.usage.tier === "plan" && plan !== "included") {
+            const key = `${plan}:${(s.usage.until ?? "").slice(0, 10)}`;
+            if (s.prefs?.planCelebrated !== key) setCelebrate(plan);
+          }
         }
-        const cw = s.prefs?.contextWindow;
-        if (cw === "400k" || cw === "1m") {
-          setContextWindow(cw);
-          broadcastLogicPrefs({ contextWindow: cw });
-        }
-        try {
-          const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
-          if (saved && canUseModel(plan, saved)) setModelId(saved);
-          else if (canUseModel(plan, "symphony") && !saved) setModelId("cadence");
-        } catch {
-          /* ignore */
-        }
-        // Celebrate a newly active paid plan once per plan + period.
-        if (s.usage.tier === "plan" && plan !== "included") {
-          const key = `${plan}:${(s.usage.until ?? "").slice(0, 10)}`;
-          if (s.prefs?.planCelebrated !== key) setCelebrate(plan);
-        }
+      } catch {
+        setBanner("Could not reach Logic Super Intelligence. Please refresh and try again.");
       }
     })();
     void loadConvos();
     const cont = new URLSearchParams(window.location.search).get("continue");
     if (cont) {
       void (async () => {
-        const res = await fetch("/api/logic/continue-share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: cont }) });
-        if (res.ok) {
-          const { conversationId } = (await res.json()) as { conversationId: string };
-          await loadConvos();
-          void openChat(conversationId);
-        } else setBanner("This shared chat is no longer available.");
+        try {
+          const res = await fetch("/api/logic/continue-share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: cont }) });
+          if (res.ok) {
+            const { conversationId } = (await res.json()) as { conversationId: string };
+            await loadConvos();
+            void openChat(conversationId);
+          } else setBanner("This shared chat is no longer available.");
+        } catch {
+          setBanner("Could not open this shared chat.");
+        }
       })();
     }
     try {
@@ -380,17 +394,27 @@ export default function LogicApp({
   // Load an existing conversation.
   useEffect(() => {
     if (!initialConversationId) return;
+    let active = true;
     void (async () => {
-      const res = await fetch(`/api/logic/conversations/${initialConversationId}`, { cache: "no-store" });
-      if (!res.ok) {
-        setBanner("This conversation could not be found.");
-        setActiveId(null);
-        window.history.replaceState(null, "", "/logic/new");
-      } else {
-        setMessages(((await res.json()) as { messages: Msg[] }).messages);
+      try {
+        const res = await fetch(`/api/logic/conversations/${initialConversationId}`, { cache: "no-store" });
+        if (!active) return;
+        if (!res.ok) {
+          setBanner("This conversation could not be found.");
+          setActiveId(null);
+          window.history.replaceState(null, "", "/logic/new");
+        } else {
+          setMessages(((await res.json()) as { messages: Msg[] }).messages ?? []);
+        }
+      } catch {
+        if (active) setBanner("Could not load this conversation right now.");
+      } finally {
+        if (active) setLoadingChat(false);
       }
-      setLoadingChat(false);
     })();
+    return () => {
+      active = false;
+    };
   }, [initialConversationId]);
 
   // Well-being break reminder.
@@ -713,17 +737,7 @@ export default function LogicApp({
     void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memoryEnabled: on }) });
   };
 
-  useEffect(() => {
-    if (!plusOpen) return;
-    const onDoc = (e: MouseEvent) => plusRef.current && !plusRef.current.contains(e.target as Node) && setPlusOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPlusOpen(false);
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [plusOpen]);
+  // PlusSheet manages its own portaled outside-click and Escape listeners cleanly.
 
   const rename = async () => {
     if (!renaming) return;
@@ -868,11 +882,14 @@ export default function LogicApp({
           usage.tier === "plan" ? (
             <Link
               href="/logic/plans"
-              className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-3 py-2 text-[12.5px] font-semibold text-white"
+              className="lit-plan-card mb-2 flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
               title={`${usage.planName} plan`}
             >
-              <span className="truncate">{usage.planName} plan</span>
-              <span className="shrink-0 text-[11px] font-medium text-white/70">Manage</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <Sparkles className="h-4 w-4 shrink-0 text-sky-300" />
+                <span className="truncate">{usage.planName} plan</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-xs">Manage</span>
             </Link>
           ) : (
             <Link
@@ -984,12 +1001,12 @@ export default function LogicApp({
             </div>
           ) : null}
           <div className="flex items-end gap-0.5 sm:gap-1">
-            <div className="relative shrink-0" ref={plusRef}>
+            <div className="relative shrink-0" ref={setPlusAnchor}>
               <button type="button" onClick={() => setPlusOpen((v) => !v)} aria-expanded={plusOpen} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Add files and tools">
                 <Plus className={`h-5 w-5 sm:h-6 sm:w-6 transition-transform ${plusOpen ? "rotate-45" : ""}`} />
               </button>
               {plusOpen ? (
-                <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} />
+                <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} anchorEl={plusAnchor} theme={resolvedTheme} />
               ) : null}
             </div>
             <textarea
@@ -1016,7 +1033,7 @@ export default function LogicApp({
             />
             <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
               <span className="hidden sm:block">
-                <ModelPicker value={modelId} onChange={chooseModel} planId={planId} />
+                <ModelPicker value={modelId} onChange={chooseModel} planId={planId} theme={resolvedTheme} />
               </span>
               {voiceReady && !streaming ? (
                 <button type="button" onClick={() => setListening(true)} className="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Speak your message">
@@ -1038,7 +1055,7 @@ export default function LogicApp({
             <span className="min-w-0 truncate text-[11px] text-[var(--lit-text-muted)]">
               {draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : contextWindow === "1m" ? "1M compact" : ""}
             </span>
-            <ModelPicker value={modelId} onChange={chooseModel} planId={planId} />
+            <ModelPicker value={modelId} onChange={chooseModel} planId={planId} theme={resolvedTheme} />
           </div>
         </form>
       )}
@@ -1105,24 +1122,14 @@ export default function LogicApp({
             <ProjectDetail key={projectId} id={projectId} composer={composer} onBack={openProjects} onOpenChat={(id) => void openChat(id)} onDeleted={() => { openProjects(); void loadConvos(); }} onLoaded={setProject} />
           </div>
         ) : empty ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 pb-6 pt-[8vh] sm:pt-[14vh]">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:pb-16">
             <div className="w-full max-w-3xl 2xl:max-w-[52rem]">
-              <h1 className="mb-7 text-center text-[clamp(1.6rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
+              <h1 suppressHydrationWarning className="mb-7 text-center text-[clamp(1.65rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
                 <Sparkles className="mr-2 inline-block h-[0.9em] w-[0.9em] -translate-y-[0.08em] text-[var(--lit-teal,#1FA9A2)]" aria-hidden />
                 {greeting()}
                 {session?.name ? `, ${session.name}` : ""}
               </h1>
               {composer}
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {CHIPS.map((c) => (
-                  <button key={c.label} type="button" onClick={() => { setDraft(c.prompt); inputRef.current?.focus(); }} className="rounded-full border border-[var(--lit-border-light)] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[var(--lit-ink)] hover:border-[var(--lit-blue)]/50 hover:bg-[var(--lit-cloud)]">
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-              <div className="mx-auto mt-8 w-full max-w-2xl overflow-hidden rounded-2xl">
-                <LitFilm id="lit-rebrand" />
-              </div>
               {session?.brief.length ? (
                 <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
                   <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
@@ -1183,6 +1190,7 @@ export default function LogicApp({
                           isLast={i === lastAssistant}
                           voiceName={session?.prefs?.voiceName ?? undefined}
                           neuralTts={!!session?.neuralTts}
+                          theme={resolvedTheme}
                           onRetry={retry}
                           onFeedback={(v) => setFeedback(i, v)}
                           onBranched={(id) => {

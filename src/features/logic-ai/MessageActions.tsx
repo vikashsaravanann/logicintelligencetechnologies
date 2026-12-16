@@ -75,6 +75,7 @@ export function MessageActions({
   onBranched,
   voiceName,
   neuralTts = false,
+  theme = "light",
 }: {
   msg: ActionMsg;
   conversationId: string | null;
@@ -84,6 +85,7 @@ export function MessageActions({
   onBranched: (conversationId: string) => void;
   voiceName?: string;
   neuralTts?: boolean;
+  theme?: "light" | "dark";
 }) {
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -263,11 +265,11 @@ export function MessageActions({
         </div>
       </div>
 
-      {rating && msg.id ? <RatingSheet messageId={msg.id} value={rating} onClose={() => setRating(null)} onSaved={() => onFeedback(rating)} /> : null}
-      {sheet === "share" ? <ShareSheet conversationId={conversationId} preview={msg.content} onClose={() => setSheet(null)} /> : null}
-      {sheet === "canvas" ? <CanvasSheet content={msg.content} onExportDoc={exportDoc} onClose={() => setSheet(null)} /> : null}
+      {rating && msg.id ? <RatingSheet messageId={msg.id} value={rating} theme={theme} onClose={() => setRating(null)} onSaved={() => onFeedback(rating)} /> : null}
+      {sheet === "share" ? <ShareSheet conversationId={conversationId} preview={msg.content} theme={theme} onClose={() => setSheet(null)} /> : null}
+      {sheet === "canvas" ? <CanvasSheet content={msg.content} theme={theme} onExportDoc={exportDoc} onClose={() => setSheet(null)} /> : null}
       {sheet === "sources" ? (
-        <GlassSheet title="Sources" onClose={() => setSheet(null)}>
+        <GlassSheet title="Sources" theme={theme} onClose={() => setSheet(null)}>
           {msg.sources?.length ? (
             <ul className="space-y-3">
               {msg.sources.map((s, i) => (
@@ -283,7 +285,7 @@ export function MessageActions({
         </GlassSheet>
       ) : null}
       {sheet === "thinking" ? (
-        <GlassSheet title="Thinking steps" onClose={() => setSheet(null)}>
+        <GlassSheet title="Thinking steps" theme={theme} onClose={() => setSheet(null)}>
           <ol className="relative ml-2 border-l-2 border-sky-200 pl-5">
             {(msg.trace?.length ? msg.trace : ["Read your message", "Checked Logic Intelligence Technologies knowledge", `Wrote the answer with ${msg.model ?? "Logic Opus 0.1"}`]).map((t, i) => (
               <li key={i} className="relative pb-4 text-[14.5px] text-[var(--lit-ink,#0F172A)]">
@@ -295,12 +297,12 @@ export function MessageActions({
           <p className="text-[12.5px] text-[var(--lit-text-muted,#52677C)]">A summary of the steps taken for this reply.</p>
         </GlassSheet>
       ) : null}
-      {sheet === "legal" ? <LegalSheet messageId={msg.id ?? undefined} onClose={() => setSheet(null)} /> : null}
+      {sheet === "legal" ? <LegalSheet messageId={msg.id ?? undefined} theme={theme} onClose={() => setSheet(null)} /> : null}
     </>
   );
 }
 
-function ShareSheet({ conversationId, preview, onClose }: { conversationId: string | null; preview: string; onClose: () => void }) {
+function ShareSheet({ conversationId, preview, theme, onClose }: { conversationId: string | null; preview: string; theme?: "light" | "dark"; onClose: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "busy" | "copied" | "text_copied" | "error">("idle");
 
@@ -333,7 +335,7 @@ function ShareSheet({ conversationId, preview, onClose }: { conversationId: stri
   };
 
   return (
-    <GlassSheet title="Share this chat" onClose={onClose}>
+    <GlassSheet title="Share this chat" theme={theme} onClose={onClose}>
       <button
         type="button"
         onClick={() => void make()}
@@ -398,7 +400,7 @@ function ShareSheet({ conversationId, preview, onClose }: { conversationId: stri
   );
 }
 
-function CanvasSheet({ content, onExportDoc, onClose }: { content: string; onExportDoc: () => void; onClose: () => void }) {
+function CanvasSheet({ content, theme, onExportDoc, onClose }: { content: string; theme?: "light" | "dark"; onExportDoc: () => void; onClose: () => void }) {
   const [tab, setTab] = useState<"preview" | "raw">("preview");
   const [copied, setCopied] = useState(false);
 
@@ -413,7 +415,7 @@ function CanvasSheet({ content, onExportDoc, onClose }: { content: string; onExp
   };
 
   return (
-    <GlassSheet title="Canvas Deliverable" onClose={onClose} wide>
+    <GlassSheet title="Canvas Deliverable" theme={theme} onClose={onClose} wide>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-full bg-black/[0.05] p-1 text-[13px] font-medium">
           <button
@@ -476,7 +478,7 @@ function CanvasSheet({ content, onExportDoc, onClose }: { content: string; onExp
   );
 }
 
-function LegalSheet({ messageId, onClose }: { messageId?: string; onClose: () => void }) {
+function LegalSheet({ messageId, theme, onClose }: { messageId?: string; theme?: "light" | "dark"; onClose: () => void }) {
   const [reason, setReason] = useState("Copyright or trademark");
   const [details, setDetails] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
@@ -486,7 +488,7 @@ function LegalSheet({ messageId, onClose }: { messageId?: string; onClose: () =>
     setState(res.ok ? "sent" : "error");
   };
   return (
-    <GlassSheet title="Report legal issue" onClose={onClose}>
+    <GlassSheet title="Report legal issue" theme={theme} onClose={onClose}>
       {state === "sent" ? (
         <p className="rounded-2xl bg-emerald-50 p-4 text-[14.5px] text-emerald-900">Thank you. Our team will review this report and reply by email.</p>
       ) : (

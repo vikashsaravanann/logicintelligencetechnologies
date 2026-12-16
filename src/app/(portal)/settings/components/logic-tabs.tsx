@@ -93,7 +93,13 @@ const Saved = ({ msg }: { msg: string | null }) =>
 
 /* ───────────────────────── Personal Intelligence ───────────────────────── */
 
-type Memory = { id: string; content: string; source: string; created_at: string };
+type Memory = { id: string; content: string; source: string; memory_type?: "semantic" | "episodic" | "procedural"; created_at: string };
+
+const MEMORY_BADGE: Record<string, string> = {
+  procedural: "bg-violet-50 text-violet-700 border-violet-200",
+  episodic: "bg-sky-50 text-sky-700 border-sky-200",
+  semantic: "bg-emerald-50 text-emerald-700 border-emerald-200",
+};
 
 export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro: boolean; prefs: LogicPrefs; children: React.ReactNode }) {
   const { prefs, update, msg } = usePrefs(initial);
@@ -127,7 +133,12 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
               <>
                 {memories.map((m) => (
                   <div key={m.id} className="flex items-start gap-2 rounded-2xl bg-white p-3 text-[13.5px] text-[var(--lit-ink,#121826)]">
-                    <p className="min-w-0 flex-1 whitespace-pre-wrap break-words">{m.content}</p>
+                    <div className="min-w-0 flex-1">
+                      <span className={`mb-1 inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-semibold capitalize ${MEMORY_BADGE[m.memory_type ?? "semantic"] ?? MEMORY_BADGE.semantic}`}>
+                        {m.memory_type ?? "semantic"}
+                      </span>
+                      <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                    </div>
                     <button type="button" onClick={() => { setMemories((x) => (x ?? []).filter((y) => y.id !== m.id)); void fetch(`/api/logic/memories/${m.id}`, { method: "DELETE" }); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label="Delete memory">
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -139,9 +150,9 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
           </div>
         ) : null}
       </Card>
-      <Link href="/settings/plugins" replace scroll={false} className="block">
-        <Card icon={<Puzzle className="h-8 w-8" />} title="Connected apps" action={<ChevronRight className="h-6 w-6 text-[var(--lit-ink,#121826)]" />}>
-          Choose which apps Logic Super Intelligence can use to personalise your experience and help you get more done.
+      <Link href="/settings/connectors" replace scroll={false} className="block">
+        <Card icon={<Puzzle className="h-8 w-8" />} title="Connectors &amp; Plugins" action={<ChevronRight className="h-6 w-6 text-[var(--lit-ink,#121826)]" />}>
+          Choose which apps Logic Super Intelligence can connect with across your workflow. Connectors &amp; Plugins are coming soon.
         </Card>
       </Link>
       <div className="rounded-[26px] bg-[var(--lit-cloud,#F1F4F8)] p-2 sm:p-3">

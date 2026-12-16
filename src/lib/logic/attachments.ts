@@ -4,10 +4,18 @@ import { pathToFileURL } from "node:url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ATTACH, attachmentType, checkAttachment, extOf, type AttachmentRef } from "@/config/logic-attachments";
 import { verifyMagicBytes } from "@/lib/storage/magic-bytes";
+import { extractGroundedFacts, formatGroundedSummary, type GroundedExtraction } from "@/lib/lang/extract";
 
 const storage = supabaseAdmin.storage.from(ATTACH.bucket);
 
-export type ReadAttachment = { name: string; kind: string; text?: string; image?: string; error?: string };
+export type ReadAttachment = {
+  name: string;
+  kind: string;
+  text?: string;
+  image?: string;
+  error?: string;
+  grounded?: GroundedExtraction[];
+};
 
 function stripHtml(html: string): string {
   return html
@@ -78,7 +86,8 @@ export async function readFileBuffer(name: string, buf: Buffer, budget: number =
     text = text.replace(/\u0000/g, "").trim();
     if (!text) return { name, kind: type.kind, error: "has no readable text (it may be a scanned image)" };
     const clipped = text.slice(0, Math.max(0, budget));
-    return { name, kind: type.kind, text: clipped + (clipped.length < text.length ? "\n[Text shortened to fit.]" : "") + note };
+    const finalText = clipped + (clipped.length < text.length ? "\n[Text shortened to fit.]" : "") + note;
+    return { name, kind: type.kind, text: finalText, grounded: extractGroundedFacts(name, finalText) };
   } catch {
     return { name, kind: type.kind, error: "could not be read" };
   }
@@ -136,7 +145,8 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
         } else {
           const clipped = text.slice(0, Math.max(0, budget));
           budget -= clipped.length;
-          out.push({ name: ref.name, kind: type.kind, text: clipped + (clipped.length < text.length ? "\n[Text shortened to fit.]" : "") + note });
+          const finalText = clipped + (clipped.length < text.length ? "\n[Text shortened to fit.]" : "") + note;
+          out.push({ name: ref.name, kind: type.kind, text: finalText, grounded: extractGroundedFacts(ref.name, finalText) });
         }
       }
     } catch (e) {
@@ -153,6 +163,10 @@ export function attachmentsBlock(files: ReadAttachment[]): string {
   if (!docs.length) return "";
   return [
     "ATTACHED FILES (uploaded by the user with this message):",
-    ...docs.map((f) => (f.text ? `--- ${f.name} ---\n${f.text}` : `--- ${f.name} --- (${f.error})`)),
+    ...docs.map((f) => {
+      if (!f.text) return `--- ${f.name} --- (${f.error})`;
+      const groundedBlock = f.grounded?.length ? `\n\n${formatGroundedSummary(f.name, f.grounded)}` : "";
+      return `--- ${f.name} ---\n${f.text}${groundedBlock}`;
+    }),
   ].join("\n\n");
 }

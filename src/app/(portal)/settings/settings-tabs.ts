@@ -53,7 +53,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
       { id: "browser", label: "Browser", icon: Globe, locked: true },
       { id: "capabilities", label: "Capabilities", icon: ToggleRight },
       { id: "wellbeing", label: "Well-being", icon: HeartPulse },
-      { id: "plugins", label: "Plugins", icon: Plug },
+      { id: "connectors", label: "Connectors & Plugins", icon: Plug },
       { id: "code", label: "Code", icon: Code2 },
       { id: "api-keys", label: "API keys", icon: KeyRound },
     ],
@@ -80,7 +80,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
 ];
 
 /** Older links keep working (for example /settings/your-logic-ai in sent emails). */
-export const TAB_ALIASES: Record<string, string> = { "your-logic-ai": "personal-intelligence" };
+export const TAB_ALIASES: Record<string, string> = { "your-logic-ai": "personal-intelligence", plugins: "connectors" };
 
 export const SETTINGS_TABS: SettingsTab[] = SETTINGS_SECTIONS.flatMap((s) => s.tabs);
 

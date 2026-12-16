@@ -59,6 +59,10 @@ jobs:
         run: npm run test:integration
         continue-on-error: false
 
+      - name: Multi-turn agent simulations
+        run: npm run test:simulations
+        continue-on-error: false
+
       - name: Verify PDFs (informational until assets uploaded)
         run: npm run verify:pdfs
         continue-on-error: true

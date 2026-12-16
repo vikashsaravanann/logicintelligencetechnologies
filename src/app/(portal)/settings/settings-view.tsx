@@ -224,7 +224,7 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
     );
   }
 
-  if (tab === "plugins") return <PluginsTab />;
+  if (tab === "connectors" || tab === "plugins") return <PluginsTab />;
 
   if (tab === "usage") return <UsageTab user={user} />;
 

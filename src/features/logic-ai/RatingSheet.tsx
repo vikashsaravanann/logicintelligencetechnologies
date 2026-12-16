@@ -5,34 +5,59 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { GlassSheet } from "./GlassSheet";
 
-const GOOD = [["Factually correct", "Easy to understand"], ["Informative", "Creative/interesting", "Other"]];
-const BAD = [["Not factually correct", "Hard to understand"], ["Not helpful", "Unsafe or harmful", "Other"]];
+const GOOD = ["Factually correct", "Easy to understand", "Informative", "Creative/interesting", "Other"];
+const BAD = ["Not factually correct", "Hard to understand", "Not helpful", "Unsafe or harmful", "Other"];
 
-/** "Why did you choose this rating?" — chips, a note and a consent box, saved with the rating. */
-export function RatingSheet({ messageId, value, onClose, onSaved }: { messageId: string; value: 1 | -1; onClose: () => void; onSaved: () => void }) {
+/** "Why did you choose this rating?" — chips, feedback input and DPDP consent saved with the rating. */
+export function RatingSheet({
+  messageId,
+  value,
+  onClose,
+  onSaved,
+  theme = "light",
+}: {
+  messageId: string;
+  value: 1 | -1;
+  onClose: () => void;
+  onSaved: () => void;
+  theme?: "light" | "dark";
+}) {
   const [reasons, setReasons] = useState<string[]>([]);
   const [comment, setComment] = useState("");
   const [consent, setConsent] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const rows = value === 1 ? GOOD : BAD;
+  const items = value === 1 ? GOOD : BAD;
 
   const toggle = (r: string) => setReasons((x) => (x.includes(r) ? x.filter((y) => y !== r) : [...x, r]));
 
   const submit = async () => {
     setBusy(true);
     setError(null);
-    const res = await fetch("/api/logic/ratings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messageId, value, reasons, comment, consent }) });
-    setBusy(false);
-    if (!res.ok) return setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Could not send. Please try again.");
-    onSaved();
-    onClose();
+    try {
+      const res = await fetch("/api/logic/ratings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messageId, value, reasons, comment: comment.trim(), consent }),
+      });
+      if (!res.ok) {
+        const payload = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(payload.error ?? "Could not send feedback. Please try again.");
+        return;
+      }
+      onSaved();
+      onClose();
+    } catch {
+      setError("Network error while saving feedback. Please check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <GlassSheet title="Why did you choose this rating?" onClose={onClose}>
+    <GlassSheet title="Why did you choose this rating?" onClose={onClose} theme={theme}>
       <div className="flex flex-wrap gap-2">
-        {rows.flat().map((r) => {
+        {items.map((r) => {
           const on = reasons.includes(r);
           return (
             <button
@@ -40,7 +65,7 @@ export function RatingSheet({ messageId, value, onClose, onSaved }: { messageId:
               type="button"
               onClick={() => toggle(r)}
               aria-pressed={on}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] sm:text-[14px] font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13.5px] sm:text-[14px] font-medium [-webkit-tap-highlight-color:transparent] transition-colors ${
                 on ? "bg-sky-100 text-sky-900 ring-1 ring-sky-400" : "bg-black/[0.06] text-[var(--lit-ink,#0F172A)] hover:bg-black/[0.09]"
               }`}
             >
@@ -53,10 +78,10 @@ export function RatingSheet({ messageId, value, onClose, onSaved }: { messageId:
       <textarea
         value={comment}
         onChange={(e) => setComment(e.target.value.slice(0, 2000))}
-        onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ block: "nearest", behavior: "smooth" }), 120)}
         rows={4}
         placeholder="Provide additional feedback"
-        className="lit-field mt-4 block w-full resize-none rounded-[20px] px-4 py-3 text-[15px] leading-relaxed outline-none transition-colors focus:ring-2 focus:ring-sky-500/30"
+        enterKeyHint="done"
+        className="lit-field mt-4 block w-full resize-none rounded-[20px] px-4 py-3 text-[16px] sm:text-[15px] leading-relaxed outline-none transition-colors focus:ring-2 focus:ring-sky-500/30"
         aria-label="Additional feedback"
       />
       <label className="mt-4 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-[var(--lit-text-muted,#52677C)]">
@@ -65,7 +90,7 @@ export function RatingSheet({ messageId, value, onClose, onSaved }: { messageId:
           I allow Logic Intelligence Technologies to review this reply and the conversation it came from to improve Logic Super Intelligence. Reviews are done by our team only.
         </span>
       </label>
-      {error ? <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p> : null}
       <div className="mt-4 flex justify-end gap-2">
         <button type="button" onClick={onClose} className="rounded-full px-5 py-2.5 text-[14px] font-semibold text-[var(--lit-text-muted,#52677C)] hover:bg-black/[0.05]">
           Cancel

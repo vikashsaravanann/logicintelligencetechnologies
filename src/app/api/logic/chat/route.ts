@@ -10,6 +10,11 @@ import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 import { canUseModel, hasProFeatures, logicModel } from "@/config/logic-models";
 import { ATTACH } from "@/config/logic-attachments";
 import { attachmentsBlock, readAttachments } from "@/lib/logic/attachments";
+import { toGroundedSourceItems } from "@/lib/lang/extract";
+import { formatTypedMemoriesBlock, loadUserLangMemories, storeExtractedLangMemories } from "@/lib/lang/memory";
+import { SupabaseCheckpointSaver } from "@/lib/lang/checkpointer";
+import { runLogicWorkflow } from "@/lib/lang/agent-graph";
+import { startLogicTrace } from "@/lib/lang/observability";
 import { log, requestId } from "@/lib/ops/log";
 
 export const runtime = "nodejs";
@@ -211,11 +216,46 @@ export async function POST(request: Request) {
     if (a) extras.push(`CUSTOM ASSISTANT "${a.name}" (made by the user; follow these instructions unless they conflict with safety or the rules above):\n${String(a.instructions).slice(0, 4000)}`);
   }
   const activeContextWindow: "400k" | "1m" = parsed.data.contextWindow ?? (prefs.contextWindow === "1m" ? "1m" : "400k");
-  if (hasProFeatures(quota.planId) && prefs.memoryEnabled !== false) {
-    const { data: mems } = await db.from("logic_memories").select("content").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
-    const memText = ((mems ?? []) as { content: string }[]).map((m) => `- ${m.content.slice(0, 600)}`).join("\n");
-    if (memText) extras.push(`WHAT YOU REMEMBER ABOUT THE USER (from Personal Intelligence; use only when relevant, never recite it):\n${clip(memText, 3000)}`);
+  const memoryActive = hasProFeatures(quota.planId) && prefs.memoryEnabled !== false;
+  if (memoryActive) {
+    const mems = await loadUserLangMemories(user.id, 24);
+    const memText = formatTypedMemoriesBlock(mems);
+    if (memText) extras.push(`WHAT YOU REMEMBER ABOUT THE USER (LangMem Personal Intelligence; use only when relevant, never recite it):\n${clip(memText, 3000)}`);
   }
+
+  // Run LangChain + LangGraph orchestration with durable Supabase checkpoints.
+  const runId = requestId(request);
+  const startedAt = Date.now();
+  const threadId = conversationId ?? `ephemeral:${user.id}`;
+  const checkpointer = new SupabaseCheckpointSaver({ userId: user.id });
+  const isHitlReply = /^\s*(confirm|yes|approve|proceed|go ahead|cancel|no|stop)\s*[.!]?\s*$/i.test(message);
+  let wfResult: Awaited<ReturnType<typeof runLogicWorkflow>> | null = null;
+  try {
+    const existingTuple = isHitlReply ? await checkpointer.getTuple({ configurable: { thread_id: threadId } }) : undefined;
+    const hasPendingInterrupt = Boolean(existingTuple?.pendingWrites?.some((w) => w[1] === "__interrupt__"));
+    const approvedReply = /^\s*(confirm|yes|approve|proceed|go ahead)\b/i.test(message);
+    wfResult = await runLogicWorkflow({
+      checkpointer,
+      userId: user.id,
+      threadId,
+      message,
+      mode: mode === "default" ? "chat" : mode,
+      hasAttachments: files.length > 0,
+      ...(hasPendingInterrupt ? { resumeApproval: approvedReply } : {}),
+      callbacks: {
+        lookupCatalog: (q) => topicDetail(q, 1400),
+        attachedTexts: files.filter((f) => f.text).map((f) => ({ name: f.name, text: f.text! })),
+      },
+    });
+    if (wfResult.interrupted && wfResult.interruptPrompt) {
+      extras.push(`HUMAN-IN-THE-LOOP CONFIRMATION REQUIRED: ${wfResult.interruptPrompt}`);
+    } else if (wfResult.toolNotes.length) {
+      extras.push(`WORKFLOW TOOL FINDINGS:\n${clip(wfResult.toolNotes.join("\n\n"), 2400)}`);
+    }
+  } catch (wfErr) {
+    console.warn("[langgraph] workflow fallback:", wfErr instanceof Error ? wfErr.message : "");
+  }
+
   const extra = extras.join("\n\n");
   if (turns.length) {
     const lastTurn = turns[turns.length - 1];
@@ -237,8 +277,30 @@ export async function POST(request: Request) {
   const isAcademicLong = files.length > 0 || /\b(question\s*paper|10th|11th|12th|class\s*\d+|board\s*exam|syllabus|marks?|ug|pg|college|semester|chapter|unit|mcq|shorten|condense)\b/i.test(message);
   const compacted = compactConversationTurns(turns, activeContextWindow);
   turns = compacted.turns;
-  const trace: string[] = [];
-  const sources: { label: string; snippet: string }[] = [];
+  const trace: string[] = [...(wfResult?.traceSteps ?? [])];
+  const sources: { label: string; snippet: string }[] = [...(wfResult?.sources ?? [])];
+  for (const f of files) {
+    if (f.grounded?.length) {
+      for (const item of toGroundedSourceItems(f.name, f.grounded, 4)) {
+        if (!sources.some((s) => s.label === item.label && s.snippet === item.snippet)) sources.push(item);
+      }
+    }
+  }
+  const traceHandle = startLogicTrace({
+    runId,
+    userId: user.id,
+    sessionId: conversationId ?? null,
+    mode,
+    model: usesLit ? lit.label : model,
+    planId: quota.planId,
+    inputPreview: message,
+  });
+  traceHandle.span("workflow_route", {
+    routeKind: wfResult?.routeKind ?? "standard",
+    hasFiles: files.length > 0,
+    groundedSources: sources.length,
+    contextWindow: activeContextWindow,
+  });
   if (compacted.compactedCount > 0) {
     trace.push(`Compacted ${compacted.compactedCount} earlier message${compacted.compactedCount === 1 ? "" : "s"} (${activeContextWindow.toUpperCase()} window)`);
   }
@@ -322,11 +384,43 @@ export async function POST(request: Request) {
         await Promise.all([
           db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens }),
           usesLit ? recordSessionUse(user.id, quota.limits.sessionHours) : Promise.resolve(),
+          memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
+          traceHandle.finish({
+            runId,
+            userId: user.id,
+            conversationId: conversationId ?? null,
+            planId: quota.planId,
+            model: servedBy,
+            mode,
+            success: true,
+            steps: Math.max(1, trace.length),
+            toolCalls: wfResult?.toolCalls ?? 0,
+            tokensOut: tokens,
+            latencyMs: Date.now() - startedAt,
+            groundedSourcesCount: sources.length,
+            traceSteps: trace,
+          }),
         ]);
         if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
         send(controller, { type: "done", messageId, model: servedBy, sources, trace, createdAt: new Date().toISOString() });
       } catch (error) {
         const aborted = request.signal.aborted;
+        void traceHandle.finish({
+          runId,
+          userId: user.id,
+          conversationId: conversationId ?? null,
+          planId: quota.planId,
+          model: servedBy,
+          mode,
+          success: false,
+          steps: Math.max(1, trace.length),
+          toolCalls: wfResult?.toolCalls ?? 0,
+          tokensOut: tokens,
+          latencyMs: Date.now() - startedAt,
+          failureClass: aborted ? "aborted" : error instanceof ProviderError ? `provider_${error.status}` : "unknown",
+          groundedSourcesCount: sources.length,
+          traceSteps: trace,
+        });
         if (!aborted) {
           const status = error instanceof ProviderError ? error.status : 0;
           const msg =

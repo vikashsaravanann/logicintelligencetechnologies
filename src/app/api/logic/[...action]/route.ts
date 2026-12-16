@@ -10,6 +10,7 @@ import type { User } from "@supabase/supabase-js";
 import { apiKeyLimit, generateApiKey } from "@/lib/logic/api-keys";
 import { isRouteCallerSuperAdmin } from "@/lib/auth/is-super-admin";
 import { buildTrainingExport } from "@/lib/logic/training";
+import { classifyMemoryType, loadUserLangMemories } from "@/lib/lang/memory";
 
 /**
  * One route for the smaller Logic Super Intelligence actions (keeps the
@@ -47,8 +48,8 @@ export async function GET(_request: Request, { params }: Ctx) {
     return ok({ shares: data ?? [] });
   }
   if (action === "memories") {
-    const { data } = await db.from("logic_memories").select("id, content, source, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200);
-    return ok({ memories: data ?? [] });
+    const memories = await loadUserLangMemories(user.id, 200);
+    return ok({ memories });
   }
   if (action === "assistants") {
     const { data } = await db.from("logic_assistants").select("id, name, instructions, starter, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
@@ -211,10 +212,20 @@ export async function POST(request: Request, { params }: Ctx) {
       if (!b) return fail(422, "Please paste some text first.");
       // Long imports are split into readable chunks.
       const parts = b.content.length > 1500 ? b.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [b.content];
-      const rows = parts.slice(0, 60).map((content) => ({ user_id: user.id, content: content.slice(0, 8000), source: b.source }));
-      const { error } = await db.from("logic_memories").insert(rows);
+      const sliced = parts.slice(0, 60).map((content) => content.slice(0, 8000));
+      const typedRows = sliced.map((content) => ({
+        user_id: user.id,
+        content,
+        source: b.source,
+        memory_type: classifyMemoryType(content),
+      }));
+      let { error } = await db.from("logic_memories").insert(typedRows);
+      if (error && (error.code === "42703" || error.code === "PGRST204" || /memory_type/i.test(error.message))) {
+        const legacyRows = sliced.map((content) => ({ user_id: user.id, content, source: b.source }));
+        error = (await db.from("logic_memories").insert(legacyRows)).error;
+      }
       if (error) return fail(500, "Could not save the memory");
-      return ok({ added: rows.length });
+      return ok({ added: sliced.length });
     }
 
     case "assistants": {
