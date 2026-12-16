@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { Menu, X, ChevronDown, ChevronRight, Search } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,14 @@ import { COMPANY } from "@/config/company";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PRIMARY_NAV, MORE_NAV_GROUPS, PRIMARY_CTA } from "@/config/navigation";
 import AuthNavControl from "@/components/layout/auth-nav-control";
+
+function toReadableLabel(label: string): string {
+  return label
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\b(Ai|Mcp|Cli|Api|Dpa|Dpdp|Sha-256|Saas|Lit)\b/g, (m) => m.toUpperCase())
+    .replace("Csc Circle", "CSC Circle");
+}
 
 const NavLink = ({
   href,
@@ -55,11 +63,49 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [mobileGroupOpen, setMobileGroupOpen] = useState<string | null>(null);
+  const [drawerQuery, setDrawerQuery] = useState("");
+  const [moreQuery, setMoreQuery] = useState("");
   const moreRef = useRef<HTMLDivElement>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const openTriggerRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const { scrollYProgress } = useScroll();
   const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  const filteredPrimary = useMemo(() => {
+    const q = drawerQuery.trim().toLowerCase();
+    if (!q) return PRIMARY_NAV;
+    return PRIMARY_NAV.filter((i) => i.label.toLowerCase().includes(q));
+  }, [drawerQuery]);
+
+  const filteredDrawerGroups = useMemo(() => {
+    const q = drawerQuery.trim().toLowerCase();
+    if (!q) return MORE_NAV_GROUPS;
+    return MORE_NAV_GROUPS.map((g) => ({
+      ...g,
+      items: g.items.filter(
+        (i) =>
+          i.label.toLowerCase().includes(q) ||
+          (i.description ?? "").toLowerCase().includes(q) ||
+          g.label.toLowerCase().includes(q),
+      ),
+    })).filter((g) => g.items.length > 0);
+  }, [drawerQuery]);
+
+  const filteredMoreGroups = useMemo(() => {
+    const q = moreQuery.trim().toLowerCase();
+    if (!q) return MORE_NAV_GROUPS;
+    return MORE_NAV_GROUPS.map((g) => ({
+      ...g,
+      items: g.items.filter(
+        (i) =>
+          i.label.toLowerCase().includes(q) ||
+          (i.description ?? "").toLowerCase().includes(q) ||
+          g.label.toLowerCase().includes(q),
+      ),
+    })).filter((g) => g.items.length > 0);
+  }, [moreQuery]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -71,17 +117,43 @@ export default function Navbar() {
     const handle = requestAnimationFrame(() => {
       setIsOpen(false);
       setMoreOpen(false);
-      setMobileGroupOpen(null);
+      setDrawerQuery("");
+      setMoreQuery("");
     });
     return () => cancelAnimationFrame(handle);
   }, [pathname]);
 
   useEffect(() => {
+    if (isOpen) {
+      const id = requestAnimationFrame(() => mobileCloseBtnRef.current?.focus());
+      return () => cancelAnimationFrame(id);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setIsOpen(false);
+        if (isOpen) {
+          setIsOpen(false);
+          openTriggerRef.current?.focus();
+        }
         setMoreOpen(false);
-        setMobileGroupOpen(null);
+        return;
+      }
+      if (e.key === "Tab" && isOpen && mobileDrawerRef.current) {
+        const focusables = mobileDrawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -164,51 +236,84 @@ export default function Navbar() {
                 </button>
                 <AnimatePresence>
                   {moreOpen && (
-                    <div className="fixed inset-x-0 top-[56px] flex justify-center px-4 lg:px-6 pt-2">
+                    <div className="fixed inset-x-0 top-[56px] z-50 flex justify-center px-4 pt-2 lg:px-6">
                       <motion.div
                         id="more-menu"
                         aria-label="All pages"
-                        initial={{ opacity: 0, y: 8, scale: 0.99 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.99 }}
-                        transition={{ duration: 0.16 }}
-                        className="w-full max-w-[1360px] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--lit-border-light)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(15,23,42,0.12)] p-6 grid grid-cols-6 gap-x-5 gap-y-6"
+                        initial={{ opacity: 0, y: -12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="flex max-h-[calc(100dvh-76px)] w-full max-w-[1360px] flex-col overflow-hidden rounded-[28px] border border-[#DFE7EF] bg-[#F1F4F8]/98 text-[#121826] shadow-[0_26px_64px_rgba(11,37,69,0.16)] backdrop-blur-2xl"
                       >
-                        {MORE_NAV_GROUPS.map((group) => (
-                          <div key={group.id} className="min-w-0">
-                            <p className="px-2 mb-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--lit-blue)] flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--lit-blue)]" />
-                              {group.label}
-                            </p>
-                            <ul className="space-y-0.5">
-                              {group.items.map((item) => {
-                                const active = pathname === item.href;
-                                return (
-                                  <li key={item.href}>
-                                    <Link
-                                      href={item.href}
-                                      onClick={() => setMoreOpen(false)}
-                                      title={item.description}
-                                      aria-current={active ? "page" : undefined}
-                                      className={`flex flex-col rounded-lg px-2.5 py-1.5 text-[11px] font-semibold tracking-wide uppercase transition-all ${
-                                        active
-                                          ? "bg-[var(--lit-light-blue)] text-[var(--lit-blue)] font-bold border border-[var(--lit-blue)]/20"
-                                          : "text-[var(--lit-text-secondary)] hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)]"
-                                      }`}
-                                    >
-                                      <span>{item.label}</span>
-                                      {item.description && (
-                                        <span className="text-[9px] text-[var(--lit-text-muted)] tracking-wider lowercase font-normal line-clamp-1 mt-0.5">
-                                          {item.description}
-                                        </span>
-                                      )}
-                                    </Link>
-                                  </li>
-                                );
-                              })}
-                            </ul>
+                        {/* Top Bar inside Desktop More Sheet */}
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#DFE7EF] bg-white/95 px-6 py-3.5">
+                          <label className="relative flex-1 max-w-md">
+                            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                            <input
+                              type="search"
+                              value={moreQuery}
+                              onChange={(e) => setMoreQuery(e.target.value)}
+                              placeholder="Search pages, products, docs, and security..."
+                              className="w-full rounded-xl border border-[#DFE7EF] bg-[#F7F9FC] py-2 pl-10 pr-4 text-[13.5px] text-[#121826] placeholder:text-[#64748B] focus:border-[#1565C0] focus:bg-white focus:outline-none"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setMoreOpen(false)}
+                            aria-label="Close all pages menu"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DFE7EF] bg-white px-3.5 text-xs font-semibold text-[#0B2545] transition hover:bg-[#F7F9FC]"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            <span>Close</span>
+                          </button>
+                        </div>
+
+                        {/* Settings-style Grouped Card Grid */}
+                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">
+                          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                            {filteredMoreGroups.map((group) => (
+                              <div key={group.id} className="min-w-0">
+                                <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                                  {group.label}
+                                </p>
+                                <div className="overflow-hidden rounded-[24px] border border-[#DFE7EF] bg-white shadow-2xs">
+                                  {group.items.map((item, idx) => {
+                                    const active = pathname === item.href;
+                                    return (
+                                      <div key={item.href}>
+                                        {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                                        <Link
+                                          href={item.href}
+                                          onClick={() => setMoreOpen(false)}
+                                          title={item.description}
+                                          aria-current={active ? "page" : undefined}
+                                          className={`flex items-center justify-between gap-3 px-4 py-3 transition ${
+                                            active
+                                              ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                                              : "text-[#121826] hover:bg-[#F7F9FC]"
+                                          }`}
+                                        >
+                                          <div className="min-w-0">
+                                            <span className="block truncate text-[14px] font-medium leading-snug">
+                                              {toReadableLabel(item.label)}
+                                            </span>
+                                            {item.description && (
+                                              <span className="mt-0.5 block truncate text-[11.5px] font-normal text-[#64748B]">
+                                                {item.description.toLowerCase()}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <ChevronRight className="h-4 w-4 shrink-0 text-[#64748B] opacity-70" aria-hidden />
+                                        </Link>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
                           </div>
-                        ))}
+                        </div>
                       </motion.div>
                     </div>
                   )}
@@ -226,6 +331,7 @@ export default function Navbar() {
               </Link>
               <ThemeToggle className="hidden xl:grid shrink-0" />
               <button
+                ref={openTriggerRef}
                 type="button"
                 className="xl:hidden text-[var(--lit-navy)] p-1.5 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors"
                 onClick={() => setIsOpen(!isOpen)}
@@ -242,107 +348,142 @@ export default function Navbar() {
         <AnimatePresence>
           {isOpen && (
             <motion.div
+              ref={mobileDrawerRef}
               id="mobile-menu"
               aria-label="Site navigation"
               initial={{ opacity: 0, x: "100%" }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 w-[max(50vw,288px)] max-w-[340px] h-[100dvh] bg-white border-l border-[var(--lit-border-light)] shadow-2xl shadow-slate-900/20 xl:hidden z-[70] overflow-y-auto overflow-x-hidden overscroll-contain"
+              className="fixed top-0 right-0 z-[70] flex h-[100dvh] w-[min(92vw,390px)] flex-col overflow-hidden border-l border-[#DFE7EF] bg-[#F1F4F8] text-[#121826] shadow-2xl shadow-slate-900/20 xl:hidden"
               role="dialog"
               aria-modal="true"
             >
-              <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 backdrop-blur-sm border-b border-[var(--lit-border-light)] px-4 h-14">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--lit-text-secondary)]">Menu</span>
+              {/* Settings-style Sticky Drawer Header */}
+              <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DFE7EF] bg-white px-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-7 w-7 overflow-hidden rounded-full border border-[#DFE7EF] bg-white p-0.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={COMPANY.logoIconPath}
+                      alt={COMPANY.displayName}
+                      className="h-full w-full rounded-full object-cover"
+                    />
+                  </div>
+                  <span className="text-[15px] font-semibold tracking-tight text-[#0B2545]">Menu</span>
+                </div>
                 <button
+                  ref={mobileCloseBtnRef}
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => {
+                    setIsOpen(false);
+                    openTriggerRef.current?.focus();
+                  }}
                   aria-label="Close menu"
-                  className="h-10 w-10 inline-flex items-center justify-center rounded-full border border-[var(--lit-border-light)] text-[var(--lit-navy)] hover:bg-slate-100 transition-colors"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DFE7EF] bg-white text-[#0B2545] transition hover:bg-[#F7F9FC]"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
-              <div className="flex flex-col px-4 pt-3 pb-10">
-                <div className="space-y-1 mb-6">
-                  {PRIMARY_NAV.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setIsOpen(false)}
-                      className="flex min-h-[44px] items-center py-3 text-[13px] font-bold tracking-[0.08em] uppercase text-[var(--lit-ink)] hover:text-[var(--lit-blue)] transition-colors break-words"
-                    >
-                      {item.highlight && (
-                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--lit-blue)] mr-2 animate-pulse" />
-                      )}
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
 
-                {MORE_NAV_GROUPS.map((group) => {
-                  const open = mobileGroupOpen === group.id;
-                  return (
-                    <div key={group.id} className="border-t border-[var(--lit-border-light)]">
-                      <button
-                        type="button"
-                        className="w-full flex items-center justify-between py-3.5 text-left min-h-[44px]"
-                        onClick={() =>
-                          setMobileGroupOpen(open ? null : group.id)
-                        }
-                        aria-expanded={open}
-                      >
-                        <span className={`min-w-0 break-words pr-2 text-xs font-bold uppercase tracking-[0.12em] ${open ? "text-[var(--lit-blue)]" : "text-[var(--lit-text-secondary)]"}`}>
-                          {group.label}
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform ${open ? "rotate-180 text-[var(--lit-blue)]" : "text-[var(--lit-text-muted)]"}`}
-                        />
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {open && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="overflow-hidden"
-                          >
-                            <ul className="pb-3 space-y-0.5">
-                              {group.items.map((item) => (
-                                <li key={item.href}>
-                                  <Link
-                                    href={item.href}
-                                    onClick={() => setIsOpen(false)}
-                                    className="block rounded-lg px-2.5 py-2.5 hover:bg-[var(--lit-cloud)] min-h-[44px] transition-colors"
-                                  >
-                                    <span className="block text-[13px] font-semibold text-[var(--lit-ink)] uppercase leading-snug break-words">
-                                      {item.label}
-                                    </span>
-                                    {item.description && (
-                                      <span className="block text-[11px] text-[var(--lit-text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                        {item.description}
-                                      </span>
-                                    )}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+              {/* Scrollable SettingsList Cards matching Admin / Staff / Client Drawer */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 py-4 space-y-5">
+                <label className="relative block">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                  <input
+                    type="search"
+                    value={drawerQuery}
+                    onChange={(e) => setDrawerQuery(e.target.value)}
+                    placeholder="Search pages..."
+                    className="w-full rounded-2xl border border-[#DFE7EF] bg-white py-2.5 pl-10 pr-4 text-sm text-[#121826] placeholder:text-[#64748B] focus:border-[#1565C0] focus:outline-none"
+                  />
+                </label>
+
+                {filteredPrimary.length > 0 && (
+                  <div>
+                    <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                      Navigation
+                    </p>
+                    <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                      {filteredPrimary.map((item, idx) => {
+                        const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+                        return (
+                          <div key={item.href}>
+                            {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                            <Link
+                              href={item.href}
+                              onClick={() => setIsOpen(false)}
+                              aria-current={active ? "page" : undefined}
+                              className={`flex min-h-[46px] items-center justify-between gap-3 px-4 py-3 transition ${
+                                active
+                                  ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                                  : "text-[#121826] hover:bg-[#F7F9FC]"
+                              }`}
+                            >
+                              <span className="truncate text-[15px] font-medium">
+                                {toReadableLabel(item.label)}
+                              </span>
+                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
+                            </Link>
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })}
+                  </div>
+                )}
 
-                <div className="mb-3 pt-4 flex justify-center"><AuthNavControl mobile /></div>
-                <Link
-                  href={PRIMARY_CTA.href}
-                  onClick={() => setIsOpen(false)}
-                  className="mt-3 px-3 py-3 text-center rounded-xl text-[12px] font-bold leading-tight text-white bg-[#121826] hover:bg-slate-800 shadow-sm min-h-[48px] flex flex-col items-center justify-center transition-colors"
-                >
-                  <span>Book Consultation</span>
-                  <span className="text-[11px] font-semibold text-white/75">₹49</span>
-                </Link>
+                {filteredDrawerGroups.map((group) => (
+                  <div key={group.id}>
+                    <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                      {group.label}
+                    </p>
+                    <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                      {group.items.map((item, idx) => {
+                        const active = pathname === item.href;
+                        return (
+                          <div key={item.href}>
+                            {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                            <Link
+                              href={item.href}
+                              onClick={() => setIsOpen(false)}
+                              aria-current={active ? "page" : undefined}
+                              className={`flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 transition ${
+                                active
+                                  ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                                  : "text-[#121826] hover:bg-[#F7F9FC]"
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <span className="block truncate text-[14.5px] font-medium leading-snug">
+                                  {toReadableLabel(item.label)}
+                                </span>
+                                {item.description && (
+                                  <span className="mt-0.5 block truncate text-[11.5px] font-normal text-[#64748B]">
+                                    {item.description.toLowerCase()}
+                                  </span>
+                                )}
+                              </div>
+                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
+                            </Link>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                <div className="space-y-3 pt-1 pb-6">
+                  <div className="flex justify-center">
+                    <AuthNavControl mobile />
+                  </div>
+                  <Link
+                    href={PRIMARY_CTA.href}
+                    onClick={() => setIsOpen(false)}
+                    className="flex min-h-[50px] w-full flex-col items-center justify-center rounded-2xl bg-[#0B2545] px-4 py-3 text-center text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#13365f]"
+                  >
+                    <span>Book Consultation — ₹49</span>
+                  </Link>
+                </div>
               </div>
             </motion.div>
           )}
