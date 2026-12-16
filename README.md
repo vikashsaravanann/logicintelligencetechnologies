@@ -40,6 +40,14 @@
 
 ---
 
+## AI Evaluation & Governance Summary
+
+- **Golden + Held-Out Eval Suite:** 66 versioned JSONL scenarios (`evals/golden-v1.jsonl` + `evals/holdout-v1.jsonl`) across Normal, Boundary, Exception, Missing Context, Unknown Policy, Adversarial / Injection, Multi-Passage, Conflicting Docs, and EN/Tamil/Tanglish slices covering `answer`, `ask`, `hand_off`, and `decline`.
+- **Release Gate Metrics:** `Recall@1/5/10/50`, Precision / Recall / F1 / F-beta vs. Majority Do-Nothing Baseline, 3-run flip stability, `p50`/`p95` TTFT & total latency, and strict critical-case blockers (`node scripts/eval-rag-golden.mjs --recall-k --confusion-matrix --compare-models`).
+- **Governance & Safety:** Policy-as-code (`governance/ai-inventory.yaml`, `governance/policies/logic-superintelligence.yaml`), Admin Emergency Kill Switch (`/admin/status`), session-bound pre-retrieval permissions, and Markdown external-`<img>` exfiltration blocking.
+
+---
+
 ## Local Installation
 
 ```bash

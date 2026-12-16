@@ -212,6 +212,14 @@ export default function LogicApp({
   const { resolved: resolvedTheme, setMode: setThemeMode } = useLogicTheme((session?.prefs?.theme as LogicThemeMode | undefined) ?? "system");
   const [vvHeight, setVvHeight] = useState<number | null>(null);
   const [plusAnchor, setPlusAnchor] = useState<HTMLDivElement | null>(null);
+  const [hitlPending, setHitlPending] = useState<{
+    action: string;
+    question: string;
+    parametersSummary: string;
+    expiresAt: string;
+  } | null>(null);
+  const [killSwitchMsg, setKillSwitchMsg] = useState<string | null>(null);
+  const lastEscRef = useRef<number>(0);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -532,6 +540,8 @@ export default function LogicApp({
     setPlusOpen(false);
     setBanner(null);
     setHandoff(false);
+    setHitlPending(null);
+    setKillSwitchMsg(null);
     stickRef.current = true;
     const activeMode = mode;
     // Editing a sent message: keep everything before it and send the new text in its place.
@@ -575,9 +585,10 @@ export default function LogicApp({
         }),
       });
       if (!res.ok || !res.body) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string };
+        const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
         if (body.code === "upgrade") setModelId("opus");
         const err = body.error ?? "Something went wrong. Please try again.";
+        if (body.killSwitch) setKillSwitchMsg(err);
         if (body.code === "quota" && body.resetsAt) {
           const resetsAt = body.resetsAt;
           setSession((s) => (s ? { ...s, usage: { ...s.usage, blocked: { kind: /weekly/.test(err) ? "week" : "session", resetsAt } } } : s));
@@ -591,6 +602,17 @@ export default function LogicApp({
           if (cid && cid !== activeId) {
             setActiveId(cid);
             window.history.replaceState(null, "", `/logic/chat/${cid}`);
+          }
+          if (ev.hitl && typeof ev.hitl === "object") {
+            const h = ev.hitl as { action?: string; question?: string; parametersSummary?: string; expiresAt?: string };
+            if (h.action && h.question) {
+              setHitlPending({
+                action: h.action,
+                question: h.question,
+                parametersSummary: h.parametersSummary ?? "",
+                expiresAt: h.expiresAt ?? "",
+              });
+            }
           }
           if (typeof ev.sessionPercent === "number")
             setSession((s) => (s ? { ...s, usage: { ...s.usage, sessionPercent: ev.sessionPercent as number, weekPercent: typeof ev.weekPercent === "number" ? (ev.weekPercent as number) : s.usage.weekPercent } } : s));
@@ -738,6 +760,23 @@ export default function LogicApp({
   };
 
   // PlusSheet manages its own portaled outside-click and Escape listeners cleanly.
+  // Pressing Escape twice quickly aborts active streaming for instant steering.
+  useEffect(() => {
+    if (!streaming) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const now = Date.now();
+      if (now - lastEscRef.current < 480) {
+        lastEscRef.current = 0;
+        abortRef.current?.abort();
+        requestAnimationFrame(() => inputRef.current?.focus());
+      } else {
+        lastEscRef.current = now;
+      }
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, [streaming]);
 
   const rename = async () => {
     if (!renaming) return;
@@ -932,6 +971,10 @@ export default function LogicApp({
       You&apos;ve used {nearPercent}% of your {usage.weekPercent >= usage.sessionPercent ? "weekly" : "session"} limit.{" "}
       <Link href="/logic/plans" className="font-semibold text-[#6D4AFF] hover:underline">Upgrade to {nextPlan.name}</Link> for {nextPlan.gain}.
     </p>
+  ) : usage && nearPercent >= 50 ? (
+    <p className="mb-2 text-center text-[12px] text-[var(--lit-text-muted)]">
+      Checkpoint: {nearPercent}% of your {usage.weekPercent >= usage.sessionPercent ? "weekly" : "session"} quota used.
+    </p>
   ) : null;
 
   const planId = (usage?.planId ?? "included") as LogicPlanId;
@@ -944,6 +987,30 @@ export default function LogicApp({
   // ── Composer: floating frosted pill ──
   const composer = (
     <div className="w-full">
+      {killSwitchMsg ? (
+        <div role="alert" className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-950">
+          <p className="font-semibold">AI Service Paused — Human Support Active</p>
+          <p className="mt-0.5 text-[12.5px]">{killSwitchMsg}</p>
+          <div className="mt-2 flex flex-wrap gap-3 text-[12.5px] font-semibold">
+            <Link href="/support" className="text-[#1565C0] underline">Open Support Ticket</Link>
+            <Link href="/contact" className="text-[#1565C0] underline">Contact Us</Link>
+          </div>
+        </div>
+      ) : null}
+      {hitlPending && !streaming ? (
+        <div role="region" aria-label="Confirm action" className="mb-3 rounded-2xl border border-[#1565C0]/30 bg-sky-50/90 px-4 py-3 text-[13px] text-[var(--lit-ink)]">
+          <p className="font-semibold text-[#0B2545]">Read-Back Approval Required ({hitlPending.action})</p>
+          <p className="mt-1 text-[12.5px] text-[var(--lit-text-muted)]">{hitlPending.parametersSummary || hitlPending.question}</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => { setHitlPending(null); void send("Confirm"); }} className="rounded-full bg-[#1565C0] px-4 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#0D47A1]">
+              Approve &amp; Go
+            </button>
+            <button type="button" onClick={() => { setHitlPending(null); void send("Cancel"); }} className="rounded-full bg-white px-4 py-1.5 text-[12.5px] font-semibold text-[var(--lit-ink)] ring-1 ring-black/15 hover:bg-black/[0.04]">
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
       {handoff ? <p className="mb-2 text-center text-[12px] text-[var(--lit-text-muted)]">Your question from the website chat is ready to send.</p> : null}
       {upgradeNudge}
       {askImprove && !messages.length ? (

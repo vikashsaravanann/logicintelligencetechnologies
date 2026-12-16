@@ -7,6 +7,9 @@ import remarkGfm from "remark-gfm";
 
 const CodeBlock = dynamic(() => import("@/components/ai/code-block"), { ssr: false });
 
+const SAFE_IMAGE_SRC =
+  /^(?:\/images\/[a-z0-9/._-]+|https:\/\/([a-z0-9-]+\.)*logicintelligencetechnologies\.in\/[^\s"'<>]+|data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/i;
+
 const components: Components = {
   pre: ({ children }) => <>{children}</>,
   code({ className, children }) {
@@ -14,6 +17,23 @@ const components: Components = {
     const text = String(children ?? "").replace(/\n$/, "");
     if (match || text.includes("\n")) return <CodeBlock language={match?.[1] ?? "text"} code={text} />;
     return <code className="rounded-md bg-[var(--lit-cloud,#F1F5F9)] px-1.5 py-0.5 font-mono text-[0.88em] text-[var(--lit-navy,#0B2545)]">{children}</code>;
+  },
+  // Lethal-Trifecta defense: never auto-fetch arbitrary external Markdown images (prevents silent URL data exfiltration).
+  img: ({ src, alt }) => {
+    const raw = typeof src === "string" ? src.trim() : "";
+    if (raw && SAFE_IMAGE_SRC.test(raw)) {
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={raw} alt={alt ?? ""} loading="lazy" className="my-2 max-h-80 rounded-xl border border-black/10 object-contain" />
+      );
+    }
+    let host = "external";
+    try {
+      if (raw) host = new URL(raw).hostname || host;
+    } catch {
+      /* keep fallback label */
+    }
+    return <span className="inline-block rounded-md bg-black/[0.05] px-2 py-0.5 font-mono text-[0.82em] text-[var(--lit-text-muted,#52677C)]">[External image blocked: {host}]</span>;
   },
   a: ({ href, children }) => {
     // Only our own pages are clickable. Outside links (news sites, social media…) show as
@@ -55,7 +75,7 @@ const components: Components = {
   td: ({ children }) => <td className="border-b border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 align-top last:border-0">{children}</td>,
 };
 
-/** Light-theme markdown for Logic Super Intelligence replies (raw HTML is never rendered). */
+/** Light-theme markdown for Logic Super Intelligence replies (raw HTML & untrusted external imgs blocked). */
 export const LogicMarkdown = memo(function LogicMarkdown({ content }: { content: string }) {
   return (
     <div className="min-w-0 break-words text-[1em] text-[var(--lit-ink,#121826)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">

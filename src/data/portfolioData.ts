@@ -9,6 +9,8 @@ export type PortfolioProject = {
   image: string;
   accentLabel?: string;
   results?: string;
+  /** Operational caveat or scope boundary to keep showcase claims honest and grounded. */
+  limitations?: string;
   /** Who this kind of system is for. */
   client?: string;
   problem?: string;
@@ -53,6 +55,8 @@ export const portfolioProjects: PortfolioProject[] = [
     ],
     results:
       "Every message, from every app, is answered in one place — day and night — and nothing gets lost when a person steps in.",
+    limitations:
+      "Requires approved business knowledge base entries; edge billing disputes and unverified account requests escalate to a human agent.",
   },
   {
     slug: "online-store",
@@ -81,6 +85,7 @@ export const portfolioProjects: PortfolioProject[] = [
       { label: "Overselling", value: "Prevented" },
     ],
     results: "The brand keeps its margin, owns its customer list, and can run launches without the store falling over.",
+    limitations: "Checkout availability depends on gateway uptime (Cashfree/payment webhook verification) and live merchant KYC approval.",
   },
   {
     slug: "clinic-booking-system",
@@ -109,6 +114,7 @@ export const portfolioProjects: PortfolioProject[] = [
       { label: "Double-bookings", value: "Blocked" },
     ],
     results: "The front desk stops juggling calls, the same slot can't be booked twice, and patients turn up more reliably.",
+    limitations: "Emergency walk-ins still require front-desk triage; WhatsApp/SMS reminder timing depends on carrier delivery.",
   },
   {
     slug: "gst-billing-software",
@@ -137,6 +143,7 @@ export const portfolioProjects: PortfolioProject[] = [
       { label: "History", value: "Every change logged" },
     ],
     results: "One source of truth for quotes, approvals and revenue — no more reconciling spreadsheets at month end.",
+    limitations: "Commercial GST rates (e.g., CGST/SGST vs IGST) depend on supplier registration state and verified buyer GSTIN input.",
   },
   {
     slug: "ai-phone-receptionist",
@@ -165,6 +172,7 @@ export const portfolioProjects: PortfolioProject[] = [
       { label: "Notes", value: "Sent to your CRM" },
     ],
     results: "No more missed calls: every enquiry is answered, qualified and waiting in the pipeline the next morning.",
+    limitations: "Proper names, phone digits, and booking slots in heavy ambient noise or mixed Tamil/Tanglish speech are verified back explicitly.",
   },
   {
     slug: "restaurant-ordering-system",
@@ -193,6 +201,7 @@ export const portfolioProjects: PortfolioProject[] = [
       { label: "Reports", value: "Per branch" },
     ],
     results: "Faster service at peak hours, no lost tickets, and one view of every branch's sales.",
+    limitations: "Requires stable branch Wi-Fi or 4G connectivity for live KDS ticket push notifications.",
   },
 ];
 

@@ -89,6 +89,7 @@ export function MessageActions({
 }) {
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [remainingSec, setRemainingSec] = useState(0);
   const [rating, setRating] = useState<1 | -1 | null>(null);
   const [menu, setMenu] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
@@ -104,8 +105,8 @@ export function MessageActions({
   };
 
   useEffect(() => () => {
-    if (speaking) stopSpeaking();
-  }, [speaking]);
+    stopSpeaking();
+  }, []);
 
   useEffect(() => {
     if (!menu) return;
@@ -132,10 +133,19 @@ export function MessageActions({
     if (speaking) {
       stopSpeaking();
       setSpeaking(false);
+      setRemainingSec(0);
       return;
     }
     setSpeaking(true);
-    void speak(msg.content, { voiceName, neuralTts, onEnd: () => setSpeaking(false) });
+    void speak(msg.content, {
+      voiceName,
+      neuralTts,
+      onProgress: (p) => setRemainingSec(p.remainingSec),
+      onEnd: () => {
+        setSpeaking(false);
+        setRemainingSec(0);
+      },
+    });
   };
 
   const thumbs = (v: 1 | -1) => {
@@ -194,7 +204,7 @@ export function MessageActions({
     <>
       {speaking ? (
         <div className="mt-2">
-          <SpeakingBar onStop={() => { stopSpeaking(); setSpeaking(false); }} />
+          <SpeakingBar remainingSec={remainingSec} onStop={() => { stopSpeaking(); setSpeaking(false); setRemainingSec(0); }} />
         </div>
       ) : null}
       <div className="mt-1 flex flex-wrap items-center gap-0.5 text-[var(--lit-text-muted,#52677C)]">

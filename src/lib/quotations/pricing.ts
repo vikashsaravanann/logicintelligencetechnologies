@@ -19,6 +19,7 @@ import {
   PublicQuotationLineItem,
   QuotationCalculationResult,
 } from '@/types/quotations';
+import type { MoneyResult } from '@/lib/pure/csc-split';
 
 export const DEFAULT_LIT_ISSUER = {
   legal_name: 'LOGIC INTELLIGENCE TECHNOLOGIES',
@@ -76,20 +77,37 @@ export function formatPaiseToINR(paise: number | null | undefined, includeDecima
  * Calculates extended line total in integer paise.
  * Returns 0 if included at no charge or if price is null/quantity <= 0.
  */
+export function calculateLineTotalStrict(
+  unitPricePaise: number | null,
+  quantity: number,
+  isIncludedNoCharge: boolean
+): MoneyResult<number> {
+  if (isIncludedNoCharge) return { ok: true, value: 0 };
+  if (unitPricePaise === null || unitPricePaise === undefined) {
+    return { ok: false, error: 'Missing unit price for chargeable line item' };
+  }
+  if (!Number.isFinite(unitPricePaise) || unitPricePaise < 0) {
+    return { ok: false, error: 'Invalid unit price' };
+  }
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    return { ok: false, error: 'Quantity must be positive' };
+  }
+  return { ok: true, value: Math.round(unitPricePaise * quantity) };
+}
+
 export function calculateLineTotal(
   unitPricePaise: number | null,
   quantity: number,
   isIncludedNoCharge: boolean
 ): number {
-  if (isIncludedNoCharge) return 0;
-  if (unitPricePaise === null || unitPricePaise === undefined || quantity <= 0) return 0;
-  return Math.round(unitPricePaise * quantity);
+  const res = calculateLineTotalStrict(unitPricePaise, quantity, isIncludedNoCharge);
+  return res.ok ? res.value : 0;
 }
 
 /**
  * Calculates subtotal for all selected lines in integer paise.
  */
-export function calculateSubtotal(lines: QuotationLineItem[]): number {
+export function calculateSubtotal(lines: ReadonlyArray<QuotationLineItem>): number {
   return lines.reduce((acc, line) => {
     if (!line.is_selected) return acc;
     return (

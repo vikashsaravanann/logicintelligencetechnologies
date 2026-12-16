@@ -353,13 +353,18 @@ export default function LoginPage() {
   const fieldLabel = "block text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1";
 
   return (
-    <main className="relative h-[100svh] w-full overflow-hidden bg-[radial-gradient(ellipse_at_top_left,#EEF2FF_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#E0F2FE_0%,transparent_55%)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex items-center justify-center px-4 py-3 sm:px-6">
-      <div className="w-full max-w-[440px] lg:max-w-[920px] max-h-full flex flex-col">
+    <main className="relative min-h-[100dvh] w-full overflow-x-auto overflow-y-auto lg:h-[100svh] lg:overflow-hidden bg-[radial-gradient(ellipse_at_top_left,#EEF2FF_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#E0F2FE_0%,transparent_55%)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex items-start sm:items-center justify-center px-4 py-6 sm:px-6 lg:py-3">
+      {/* Subtle animated gradient ambient backdrop — Mobile & Tablet only (< lg) */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden lg:hidden" aria-hidden>
+        <div className="absolute -left-16 -top-12 h-64 w-64 rounded-full bg-sky-300/30 blur-3xl motion-safe:animate-[lit-login-orb_7s_ease-in-out_infinite]" />
+        <div className="absolute -right-12 bottom-6 h-64 w-64 rounded-full bg-violet-300/25 blur-3xl motion-safe:animate-[lit-login-orb_9s_ease-in-out_infinite_reverse]" />
+      </div>
+      <div className="relative w-full max-w-[440px] lg:max-w-[920px] lg:max-h-full flex flex-col">
         <div className="mb-2 sm:mb-3 shrink-0">
           <BackButton fallbackHref="/" label="Home" inline />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-[0_20px_60px_-25px_rgba(11,37,69,0.25)] overflow-hidden min-h-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-[0_20px_60px_-25px_rgba(11,37,69,0.25)] overflow-visible lg:overflow-hidden min-h-0 motion-safe:animate-[lit-login-card-in_0.48s_cubic-bezier(0.16,1,0.3,1)_both] lg:animate-none">
           {/* Brand panel: laptop and larger only, keeps phones scroll-free */}
           <aside className="hidden lg:flex flex-col justify-between bg-[var(--lit-navy,#0B2545)] text-white p-10 relative overflow-hidden">
             <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-[#6D4AFF]/25 blur-3xl pointer-events-none" aria-hidden />
@@ -398,10 +403,13 @@ export default function LoginPage() {
           {/* Form panel */}
           <section className="p-5 sm:p-8 lg:p-10 flex flex-col justify-center min-h-0">
             <div className="flex items-center gap-2.5 mb-4 lg:hidden">
-              <span className="relative block w-9 h-9 rounded-xl overflow-hidden border border-[var(--lit-border-light,#DFE7EF)] bg-white shrink-0">
-                <Image src={COMPANY.logoIconPath} alt="" width={36} height={36} className="w-full h-full object-cover" />
+              <span className="relative block w-10 h-10 rounded-xl overflow-hidden border border-sky-200 bg-white shrink-0 shadow-sm ring-2 ring-sky-400/20">
+                <Image src={COMPANY.logoIconPath} alt="" width={40} height={40} className="w-full h-full object-cover" />
               </span>
-              <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)] leading-tight">{COMPANY.displayName}</p>
+              <div>
+                <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)] leading-tight">{COMPANY.displayName}</p>
+                <p className="text-[11px] font-medium text-[var(--lit-teal,#1FA9A2)]">Client &amp; Workspace Portal</p>
+              </div>
             </div>
 
             {(mode === "signin" || mode === "signup") && (

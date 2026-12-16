@@ -1,0 +1,14 @@
+.git
+.github
+.next
+.vercel
+node_modules
+coverage
+out
+tests
+.env
+.env.*
+*.pem
+*.key
+*.log
+.DS_Store

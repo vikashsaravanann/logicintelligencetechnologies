@@ -63,6 +63,31 @@ jobs:
         run: npm run test:simulations
         continue-on-error: false
 
+      - name: Security & governance tests
+        run: npm run test:security
+        continue-on-error: false
+
+      - name: Test integrity & calibrated judge calibration
+        run: node scripts/check-test-integrity.mjs && npx tsx scripts/eval-llm-judge.ts --calibration
+        continue-on-error: false
+
+      - name: RAG & eval release gate
+        run: node scripts/eval-rag-golden.mjs --recall-k --confusion-matrix --compare-models
+        continue-on-error: false
+
+      - name: Staging chaos circuit-breaker simulation
+        run: npx tsx scripts/chaos-staging-test.ts
+        continue-on-error: false
+
+      - name: Python services Ruff lint
+        run: |
+          if command -v ruff >/dev/null 2>&1; then
+            ruff check services/
+          else
+            pip install --quiet ruff && ruff check services/
+          fi
+        continue-on-error: false
+
       - name: Verify PDFs (informational until assets uploaded)
         run: npm run verify:pdfs
         continue-on-error: true

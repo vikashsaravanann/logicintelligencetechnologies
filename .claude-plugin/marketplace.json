@@ -1,0 +1,14 @@
+{
+  "name": "logic-intelligence-technologies-marketplace",
+  "owner": {
+    "name": "Logic Intelligence Technologies",
+    "url": "https://www.logicintelligencetechnologies.in"
+  },
+  "plugins": [
+    {
+      "name": "lit-ops",
+      "source": "./plugins/lit-ops",
+      "description": "Production QA, deterministic pricing/CSC calculators, and zero-knowledge file structure diagnostics."
+    }
+  ]
+}

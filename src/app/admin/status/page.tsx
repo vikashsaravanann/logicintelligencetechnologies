@@ -20,6 +20,9 @@ import { runConfigChecks, type CheckStatus } from "@/lib/status/config-checks";
 import { checkDatabase, type LiveState } from "@/lib/status/live-checks";
 import { getHourlyOpsSnapshot } from "@/lib/ops/metrics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getAiKillSwitchStatus } from "@/lib/governance/kill-switch";
+import { getOutboxQueueMetrics } from "@/lib/email/outbox";
+import { AiKillSwitchCard } from "./AiKillSwitchCard";
 
 export const metadata: Metadata = {
   title: "System Status & Infrastructure Health | Admin",
@@ -63,12 +66,14 @@ function StatusIcon({ state }: { state: string }) {
 
 export default async function StatusPage() {
   await requireCapabilityPage("status.read", "/admin/status");
-  const [results, db, ops, deadOutboxRes, deadAutoRes] = await Promise.all([
+  const [results, db, ops, deadOutboxRes, deadAutoRes, killSwitch, outboxQueue] = await Promise.all([
     checkAllServices(),
     checkDatabase(),
     getHourlyOpsSnapshot(),
     supabaseAdmin.from("email_outbox").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
     supabaseAdmin.from("automation_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
+    getAiKillSwitchStatus(),
+    getOutboxQueueMetrics(),
   ]);
   const deadCount = (deadOutboxRes.count ?? 0) + (deadAutoRes.count ?? 0);
   const overall = overallState(results);
@@ -84,6 +89,25 @@ export default async function StatusPage() {
           <AdminPill tone={overall.state === "OPERATIONAL" ? "green" : "amber"}>{overall.label}</AdminPill>
         }
       />
+
+      {/* Emergency AI Kill Switch & Outbox Queue Health */}
+      <div className="space-y-3">
+        <AiKillSwitchCard
+          initialEnabled={killSwitch.enabled}
+          initialUpdatedAt={killSwitch.updatedAt}
+          maintenanceMessage={killSwitch.maintenanceMessage}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-5 py-3 text-xs">
+          <div className="flex items-center gap-2 font-medium text-[var(--lit-navy,#0B2545)]">
+            <Activity className="h-4 w-4 text-blue-600" />
+            <span>Email Outbox Queue &amp; Oldest Pending Age:</span>
+            <span className="font-mono font-bold">{outboxQueue.pendingCount} pending</span>
+          </div>
+          <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold ${outboxQueue.oldestPendingAgeSec > 300 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700"}`}>
+            Oldest pending: {outboxQueue.oldestPendingAgeSec}s
+          </span>
+        </div>
+      </div>
 
       {/* 4 Health Overview Cards (DB, Cache, Workers, Uptime 99.99%) */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

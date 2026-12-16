@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 
-const TOTAL_DOTS = 22;
-const ACTIVE_HEAD = 15; // Active speech wave zone sits around index 15; 16..21 are trailing cue dots.
+const TOTAL_DOTS = 24;
 const BAR_MAX_PX = 38;
 const BAR_MIN_PX = 8;
 
@@ -13,62 +12,40 @@ function clamp01(v: number): number {
 }
 
 /**
- * Color & opacity along the 22-dot ChatGPT/Gemini-style voice strip:
- * soft translucent lavender-blue on the far left -> vibrant royal blue at the active head ->
- * small soft blue cue dots on the right.
+ * Full 100% edge-to-edge gradient strip across ALL bars (0 left -> TOTAL_DOTS-1 right):
+ * smooth lavender-sky entry on far left gliding seamlessly into vibrant luminous cobalt/blue at right.
  */
 function dotVisual(i: number, level: number): { background: string; opacity: number; glow: boolean } {
-  if (i <= ACTIVE_HEAD) {
-    const t = i / ACTIVE_HEAD; // 0 (left) -> 1 (active head)
-    const r = Math.round(186 + (29 - 186) * t);
-    const g = Math.round(196 + (78 - 196) * t);
-    const b = Math.round(252 + (242 - 252) * t);
-    const baseOpacity = 0.22 + 0.78 * Math.pow(t, 0.85);
-    const boost = level > 0.15 ? Math.min(1, baseOpacity + level * 0.25) : baseOpacity;
-    return {
-      background: `rgb(${r},${g},${b})`,
-      opacity: boost,
-      glow: i >= ACTIVE_HEAD - 3 && level > 0.35,
-    };
-  }
-  // Trailing right cue dots (16..21)
-  const k = (i - ACTIVE_HEAD) / (TOTAL_DOTS - 1 - ACTIVE_HEAD);
+  const t = i / Math.max(1, TOTAL_DOTS - 1); // 0..1 across full 100% width
+  const r = Math.round(147 + (29 - 147) * t);
+  const g = Math.round(197 + (78 - 197) * t);
+  const b = Math.round(253 + (235 - 253) * t);
+  const baseOpacity = 0.34 + 0.66 * Math.pow(t, 0.72);
+  const boost = level > 0.1 ? Math.min(1, baseOpacity + level * 0.35) : baseOpacity;
   return {
-    background: i === ACTIVE_HEAD + 1 ? "#2563EB" : "#93C5FD",
-    opacity: Math.max(0.28, 0.9 - k * 0.6),
-    glow: false,
+    background: `rgb(${r},${g},${b})`,
+    opacity: boost,
+    glow: level > 0.32,
   };
 }
 
-/** Bars + trailing cue dots. When `levels` is omitted, animates gently (for read-aloud playback). */
-function Bars({ levels }: { levels?: number[] }) {
+/** 100% edge-to-edge right-to-left scrolling wave bars (zero dead static right dots). */
+function Bars({ levels }: { levels: number[] }) {
   return (
-    <div className="flex h-11 min-w-0 flex-1 items-center justify-between gap-1 px-0.5 sm:gap-1.5" aria-hidden>
+    <div className="flex h-11 min-w-0 flex-1 items-center justify-between gap-[3px] px-0.5 sm:gap-1.5" aria-hidden>
       {Array.from({ length: TOTAL_DOTS }, (_, i) => {
-        const raw = levels ? (levels[i] ?? 0) : i <= ACTIVE_HEAD ? 0.45 : 0;
-        const lvl = i <= ACTIVE_HEAD ? clamp01(raw) : 0;
-        const heightPx = levels
-          ? Math.round(BAR_MIN_PX + lvl * (BAR_MAX_PX - BAR_MIN_PX))
-          : i <= ACTIVE_HEAD
-            ? Math.round(BAR_MIN_PX + 18)
-            : BAR_MIN_PX;
+        const lvl = clamp01(levels[i] ?? 0);
+        const heightPx = Math.round(BAR_MIN_PX + lvl * (BAR_MAX_PX - BAR_MIN_PX));
         const vis = dotVisual(i, lvl);
         return (
           <span
             key={i}
-            className={`w-[7px] sm:w-[8.5px] shrink-0 rounded-full ${
-              levels
-                ? "transition-[height,opacity] duration-75 ease-out"
-                : i <= ACTIVE_HEAD
-                  ? "motion-safe:animate-[lit-ws-bar_1.1s_ease-in-out_infinite]"
-                  : ""
-            }`}
+            className="w-[6.5px] sm:w-[8px] shrink-0 rounded-full transition-[height,opacity] duration-75 ease-out"
             style={{
               height: `${heightPx}px`,
               background: vis.background,
               opacity: vis.opacity,
               boxShadow: vis.glow ? "0 0 10px rgba(37, 99, 235, 0.35)" : undefined,
-              animationDelay: !levels && i <= ACTIVE_HEAD ? `${(i % 5) * 0.12}s` : undefined,
             }}
           />
         );
@@ -77,19 +54,53 @@ function Bars({ levels }: { levels?: number[] }) {
   );
 }
 
-/** Shown under a reply while it is being read aloud. */
-export function SpeakingBar({ onStop }: { onStop: () => void }) {
+function formatClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Shown under a reply while it is being read aloud: 100% R-to-L running wave + live M:SS countdown timer. */
+export function SpeakingBar({
+  onStop,
+  remainingSec = 0,
+}: {
+  onStop: () => void;
+  remainingSec?: number;
+}) {
+  const [levels, setLevels] = useState<number[]>(() => Array(TOTAL_DOTS).fill(0.28));
+
+  useEffect(() => {
+    let phase = 0;
+    const id = setInterval(() => {
+      phase += 0.38;
+      // Moving wave traveling smoothly from far-right index 23 -> far-left index 0
+      const frame = Array.from({ length: TOTAL_DOTS }, (_, i) => {
+        const waveA = 0.5 + 0.5 * Math.sin(i * 0.55 + phase);
+        const waveB = 0.5 + 0.5 * Math.cos(i * 0.92 + phase * 1.45);
+        return clamp01(0.16 + waveA * 0.52 + waveB * 0.32);
+      });
+      setLevels(frame);
+    }, 55);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <div
-      className="lit-popover flex max-w-md items-center gap-3 rounded-[28px] px-5 py-2.5"
+      className="lit-popover flex w-full max-w-md items-center gap-2.5 rounded-[28px] px-4 py-2 sm:px-5 sm:py-2.5"
       role="status"
       aria-label="Reading the reply aloud"
     >
-      <Bars />
+      <Bars levels={levels} />
+      <span
+        className="shrink-0 rounded-full bg-slate-100/90 px-2.5 py-1 font-mono text-[12px] font-semibold tabular-nums text-slate-700"
+        aria-live="off"
+      >
+        {formatClock(remainingSec)}
+      </span>
       <button
         type="button"
         onClick={onStop}
-        className="grid h-11 w-14 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-900 hover:bg-slate-200"
+        className="grid h-10 w-12 sm:h-11 sm:w-14 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-900 hover:bg-slate-200"
         aria-label="Stop reading"
       >
         <Square className="h-4 w-4 fill-current" />
@@ -259,8 +270,8 @@ export function VoiceInputBar({
       setMicError("Voice input is not supported in this browser.");
     }
 
-    // Live audio waveform envelope with adaptive laptop + mobile mic sensitivity.
-    const history = Array(ACTIVE_HEAD + 1).fill(0);
+    // Live 100% edge-to-edge scrolling waveform feeding right edge (TOTAL_DOTS - 1) -> left (0).
+    const history = Array(TOTAL_DOTS).fill(0);
     let smoothEnv = 0;
     let noiseFloor = 0.004;
     let peakTrack = 0.055;
@@ -285,7 +296,6 @@ export function VoiceInputBar({
           sumSq += norm * norm;
         }
         const rms = Math.sqrt(sumSq / timeData.length);
-        // Voice frequency energy across ~200Hz..3500Hz bins boosts desktop/laptop built-in mics.
         let bandSum = 0;
         const binEnd = Math.min(freqData.length, 44);
         for (let i = 2; i < binEnd; i++) bandSum += freqData[i];
@@ -303,26 +313,21 @@ export function VoiceInputBar({
         speechPulse *= 0.88;
         sample = Math.max(raw, speechPulse * 0.65);
       } else {
-        // Fallback pulse driven by SpeechRecognition sound/speech/result events.
         speechPulse *= 0.9;
         sample = speechPulse > 0.04 ? Math.min(1, speechPulse * (0.72 + 0.28 * Math.sin(now / 65))) : 0;
       }
 
       smoothEnv = sample > smoothEnv ? smoothEnv * 0.3 + sample * 0.7 : smoothEnv * 0.74 + sample * 0.26;
 
-      if (now - lastShift >= 54) {
+      if (now - lastShift >= 46) {
         lastShift = now;
         history.shift();
         history.push(smoothEnv);
       } else {
-        history[ACTIVE_HEAD] = Math.max(history[ACTIVE_HEAD], smoothEnv);
+        history[TOTAL_DOTS - 1] = Math.max(history[TOTAL_DOTS - 1], smoothEnv);
       }
 
-      const frame = Array(TOTAL_DOTS).fill(0);
-      for (let i = 0; i <= ACTIVE_HEAD; i++) {
-        frame[i] = i === ACTIVE_HEAD ? smoothEnv : history[i];
-      }
-      setLevels(frame);
+      setLevels([...history]);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

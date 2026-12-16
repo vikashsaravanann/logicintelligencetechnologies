@@ -1,8 +1,10 @@
 /**
- * Lightweight per-provider Circuit Breaker (Closed -> Open -> Half-Open).
- * Prevents repeated timeouts against an unhealthy upstream dependency from
- * blocking request threads across the application.
+ * Distributed + In-Process 3-State Circuit Breaker (Closed -> Open -> Half-Open).
+ * Preserves synchronous `canAttemptCircuit` compatibility while supporting
+ * Redis-backed shared breaker coordination across serverless workers.
  */
+
+import { redis } from "@/lib/ai/redis";
 
 export type CircuitState = "closed" | "open" | "half_open";
 
@@ -48,6 +50,7 @@ export function recordCircuitSuccess(key: string): void {
   rec.failures = 0;
   rec.openedAt = null;
   rec.halfOpenProbeInFlight = false;
+  if (redis) void redis.del(`lit:cb:${key}`).catch(() => undefined);
 }
 
 export function recordCircuitFailure(key: string, now = Date.now()): void {
@@ -56,13 +59,23 @@ export function recordCircuitFailure(key: string, now = Date.now()): void {
   rec.failures += 1;
   if (rec.failures >= FAILURE_THRESHOLD) {
     rec.openedAt = now;
+    if (redis) void redis.set(`lit:cb:${key}`, rec, { ex: 120 }).catch(() => undefined);
+  }
+}
+
+export async function canAttemptCircuitDistributed(key: string, now = Date.now()): Promise<boolean> {
+  if (!canAttemptCircuit(key, now)) return false;
+  if (!redis) return true;
+  try {
+    const remote = await redis.get<BreakerRecord>(`lit:cb:${key}`);
+    if (!remote?.openedAt) return true;
+    return now - remote.openedAt >= OPEN_COOLDOWN_MS;
+  } catch {
+    return true;
   }
 }
 
 export function resetCircuitForTests(key?: string): void {
-  if (key) {
-    breakers.delete(key);
-  } else {
-    breakers.clear();
-  }
+  if (key) breakers.delete(key);
+  else breakers.clear();
 }

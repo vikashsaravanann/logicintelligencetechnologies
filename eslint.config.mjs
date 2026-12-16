@@ -33,6 +33,22 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: ["src/modules/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/modules/*/*", "../*/*"],
+              message: "Cross-module imports must go through each module's public index.ts entrypoint.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["tests/**"],
     rules: {
       "@typescript-eslint/no-require-imports": "off",

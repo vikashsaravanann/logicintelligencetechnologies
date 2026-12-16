@@ -123,12 +123,13 @@ export async function getDigitalAgreementByToken(
 
 export async function listDigitalAgreements(limit = 100): Promise<DigitalAgreementRecord[]> {
   if (!isAdminClientConfigured()) return [];
+  const safeLimit = Math.max(1, Math.min(limit, 200));
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("digital_agreements")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .limit(safeLimit);
 
   if (error || !data) return [];
   return data as DigitalAgreementRecord[];

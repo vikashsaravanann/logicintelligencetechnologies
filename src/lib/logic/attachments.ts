@@ -47,13 +47,55 @@ function configurePdfWorker(PDFParse: { setWorker?: (src?: string) => string }) 
   }
 }
 
+/** Reconstruct multi-column PDF tables (2+ space/tab gaps across consecutive rows) into Markdown tables. */
+export function reconstructMarkdownTables(raw: string): string {
+  const lines = raw.split(/\r?\n/);
+  const out: string[] = [];
+  let pending: string[][] = [];
+
+  const flushTable = () => {
+    if (pending.length >= 2) {
+      const cols = Math.max(...pending.map((r) => r.length));
+      const pad = (r: string[]) => Array.from({ length: cols }, (_, i) => (r[i] ?? "").replace(/\|/g, "\\|")).join(" | ");
+      out.push(`| ${pad(pending[0])} |`);
+      out.push(`| ${Array.from({ length: cols }, () => "---").join(" | ")} |`);
+      for (let i = 1; i < pending.length; i++) out.push(`| ${pad(pending[i])} |`);
+    } else if (pending.length === 1) {
+      out.push(pending[0].join("  "));
+    }
+    pending = [];
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const cells = trimmed ? trimmed.split(/\t+|\s{3,}/).map((c) => c.trim()).filter(Boolean) : [];
+    if (cells.length >= 2 && cells.length <= 10) {
+      pending.push(cells);
+    } else {
+      flushTable();
+      out.push(line);
+    }
+  }
+  flushTable();
+  return out.join("\n");
+}
+
 async function pdfText(buf: Buffer): Promise<{ text: string; pages: number }> {
   const { PDFParse } = await import("pdf-parse");
   configurePdfWorker(PDFParse);
   const parser = new PDFParse({ data: new Uint8Array(buf) });
   try {
-    const info = await parser.getText({ first: ATTACH.maxPdfPages });
-    return { text: info.text ?? "", pages: info.total ?? 0 };
+    const info = (await parser.getText({ first: ATTACH.maxPdfPages })) as {
+      text?: string;
+      total?: number;
+      pages?: Array<{ num?: number; text?: string }>;
+    };
+    const body = Array.isArray(info.pages) && info.pages.length > 0
+      ? info.pages
+          .map((p, idx) => `--- Page ${p.num ?? idx + 1} ---\n${reconstructMarkdownTables(p.text ?? "")}`)
+          .join("\n\n")
+      : reconstructMarkdownTables(info.text ?? "");
+    return { text: body, pages: info.total ?? 0 };
   } finally {
     await parser.destroy().catch(() => undefined);
   }

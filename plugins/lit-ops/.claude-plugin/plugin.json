@@ -1,0 +1,14 @@
+{
+  "name": "lit-ops",
+  "version": "1.0.0",
+  "description": "Logic Intelligence Technologies engineering QA, pure quotation math, and zero-knowledge file structure diagnostic suite.",
+  "author": {
+    "name": "Vikash Saravanan",
+    "email": "hello@logicintelligencetechnologies.in"
+  },
+  "skills": [
+    "../../.claude/skills/lit-qa-50point",
+    "../../.claude/skills/lit-quote-math",
+    "../../.claude/skills/lit-zero-knowledge-file-check"
+  ]
+}

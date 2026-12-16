@@ -2,7 +2,12 @@ import { z } from "zod";
 import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
-import { buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { buildPromptParts, buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { getAiKillSwitchStatus } from "@/lib/governance/kill-switch";
+import { gradeCragRelevance, rerankChunks, resolvePreRetrievalScope, transformSearchQuery } from "@/lib/ai/crag-and-rerank";
+import { getPublicFaqCache, isCacheablePublicFaq, setPublicFaqCache } from "@/lib/ai/faq-cache";
+import { checkFeatureBudget, recordFeatureCost, type CostFeature } from "@/lib/ai/cost-guard";
+import { validateAnswerOutput } from "@/lib/ai/answer-validator";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { liveLookup, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
 import { clip, compactConversationTurns, companyDigest, topicDetail } from "@/lib/logic/knowledge";
@@ -62,6 +67,11 @@ export async function POST(request: Request) {
   const user = await getSignedInUser();
   if (!user) return json(401, { error: "Please sign in to use Logic Super Intelligence." });
 
+  const ks = await getAiKillSwitchStatus();
+  if (!ks.enabled) {
+    return json(503, { error: ks.maintenanceMessage, killSwitch: true, handoffUrl: "/support" });
+  }
+
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(422, { error: parsed.error.issues[0]?.message ?? "Invalid request" });
   const { message, regenerate, editFrom } = parsed.data;
@@ -100,6 +110,17 @@ export async function POST(request: Request) {
       code: "quota",
       resetsAt: quota.blocked.resetsAt,
     });
+  }
+
+  const featureKind: CostFeature = parsed.data.attachments.length ? "parse" : mode === "deep" ? "deep" : mode === "canvas" ? "canvas" : "chat";
+  const featureBudget = await checkFeatureBudget({
+    userId: user.id,
+    planId: quota.planId,
+    feature: featureKind,
+    isComplimentary: quota.planId === "max" || quota.planId === "enterprise",
+  });
+  if (!featureBudget.allowed) {
+    return json(429, { error: `Daily ${featureKind} token budget reached cleanly for your plan tier. Resets tomorrow IST.`, code: "quota" });
   }
 
   let apiKey: string | undefined;
@@ -161,14 +182,35 @@ export async function POST(request: Request) {
     conversationId = created.id as string;
   }
   const displayName = (user.user_metadata?.full_name as string | undefined) ?? "";
-  // Read attachments, retrieve semantic context, and check account intent in parallel.
+  // Pre-Retrieval Permission Filter strictly BEFORE querying knowledge, accounts or files.
+  const preScope = resolvePreRetrievalScope({
+    userId: user.id,
+    emailConfirmed: Boolean(user.email_confirmed_at),
+    proFeatures: hasProFeatures(quota.planId),
+    memoryEnabled: settings.save_history !== false,
+    allowLiveWeb: true,
+  });
+  let cragFallbackNeeded = false;
+  let cragVerdictTag = "SKIP";
+
   const [files, retrieved, account] = await Promise.all([
     parsed.data.attachments.length ? readAttachments(user.id, parsed.data.attachments) : Promise.resolve([]),
-    embedQuery(message)
-      .then((embedding) => retrieveKnowledge(message, { limit: 3, embedding }))
-      .then(formatRetrievedContext)
-      .catch(() => ""),
-    asksAboutAccount(message) ? accountContext() : Promise.resolve(""),
+    preScope.allowPublicKnowledge
+      ? (() => {
+          const searchQ = transformSearchQuery(message);
+          return embedQuery(searchQ)
+            .then((embedding) => retrieveKnowledge(searchQ, { limit: 12, embedding }))
+            .then((rawChunks) => {
+              const reranked = rerankChunks(message, rawChunks, 5);
+              const crag = gradeCragRelevance(message, reranked);
+              cragVerdictTag = crag.verdict;
+              cragFallbackNeeded = crag.shouldFallbackWeb;
+              return formatRetrievedContext(crag.kept);
+            })
+            .catch(() => "");
+        })()
+      : Promise.resolve(""),
+    preScope.allowPersonalAccount && asksAboutAccount(message) ? accountContext() : Promise.resolve(""),
   ]);
   const filesText = attachmentsBlock(files);
   const images = files.filter((f) => f.image).map((f) => f.image!);
@@ -309,23 +351,62 @@ export async function POST(request: Request) {
   const asksAboutCompany = /\b(logic intelligence|lit|service|services|pricing|plan|plans|consultation|groundline|campus|voiceshield|health care)\b/i.test(message);
   const digest = files.length && !asksAboutCompany ? clip(rawDigest, 1800) : rawDigest;
   const detail = topicDetail(message, account ? 1200 : 1800);
-  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 30_000), account, digest, detail, clip(retrieved, 1000)].filter(Boolean).join("\n\n");
+  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 30_000), account, digest, detail, clip(retrieved, 1400)].filter(Boolean).join("\n\n");
   const sysOpts = { modelLabel: lit.label, extra };
-  let system = buildSystemPrompt(settings, displayName, knowledge, sysOpts);
-  // Smaller fallback if the model still reports the request as too large.
+  // Static prefix stays identical inside `system` for KV prompt-cache efficiency; dynamic context follows in the user prompt.
+  const promptParts = buildPromptParts(settings, displayName, knowledge, sysOpts);
+  let system = promptParts.staticSystem;
   let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 18_000), account && clip(account, 1200), clip(digest, 1800)].filter(Boolean).join("\n\n"), sysOpts);
-  if (retrieved) sources.push({ label: "Logic Intelligence Technologies website", snippet: clip(retrieved, 280) });
-  trace.push("Checked Logic Intelligence Technologies knowledge");
+  if (promptParts.dynamicBlock && turns.length) {
+    const tail = turns[turns.length - 1];
+    turns[turns.length - 1] = {
+      ...tail,
+      content: `${tail.content}\n\n[VERIFIED RUNTIME CONTEXT]\n${promptParts.dynamicBlock}`,
+    };
+  }
+  if (retrieved) sources.push({ label: `Logic Intelligence Technologies knowledge (${cragVerdictTag})`, snippet: clip(retrieved, 280) });
+  trace.push(`Hybrid RRF + CRAG (${cragVerdictTag}) checked Logic Intelligence Technologies knowledge`);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
 
+  const faqCacheEligible = isCacheablePublicFaq({
+    message,
+    modelId: lit.id,
+    mode,
+    hasAttachments: files.length > 0,
+    asksAccount: Boolean(account),
+    needsLiveWeb: Boolean(liveNeed(message)),
+    hasProject: Boolean(projectId),
+    hasAssistant: Boolean(parsed.data.assistantId),
+    historyLen: Math.max(0, turns.length - 1),
+  });
+
   const stream = new ReadableStream({
     async start(controller) {
-      send(controller, { type: "meta", conversationId, userMessageId, projectId, sessionPercent: usesLit ? Math.min(100, Math.round(((quota.session.used + 1) / quota.session.limit) * 100)) : null, weekPercent: usesLit ? Math.min(100, Math.round(((quota.week.used + 1) / quota.week.limit) * 100)) : null });
-      // Questions about things that change (news, scores, rates…) get a live web search first;
-      // maths and "run this code" get an exact calculation.
+      send(controller, {
+        type: "meta",
+        conversationId,
+        userMessageId,
+        projectId,
+        hitl: wfResult?.interrupted ? wfResult.interruptPayload : null,
+        sessionPercent: usesLit ? Math.min(100, Math.round(((quota.session.used + 1) / quota.session.limit) * 100)) : null,
+        weekPercent: usesLit ? Math.min(100, Math.round(((quota.week.used + 1) / quota.week.limit) * 100)) : null,
+      });
+
+      if (faqCacheEligible) {
+        const hit = await getPublicFaqCache(lit.id, message);
+        if (hit) {
+          trace.push("Served instant verified response from non-personal public FAQ cache");
+          send(controller, { type: "delta", text: hit.text });
+          send(controller, { type: "done", messageId: null, model: hit.model, sources: [...sources, ...hit.sources], trace, createdAt: new Date().toISOString() });
+          controller.close();
+          return;
+        }
+      }
+
+      // Questions about things that change (news, scores, rates…) or CRAG INCORRECT/AMBIGUOUS get a live web search first.
       send(controller, { type: "status", text: compacted.compactedCount > 0 ? `Compacting context (${activeContextWindow.toUpperCase()})` : "Thinking" });
-      const need = files.length && !asksAboutCompany ? null : (liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) ? "wiki" : null));
+      const need = files.length && !asksAboutCompany ? null : (liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) || cragFallbackNeeded ? "wiki" : null));
       if (files.length) send(controller, { type: "status", text: "Analyzing" });
       if (need) {
         send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
@@ -343,6 +424,9 @@ export async function POST(request: Request) {
       trace.push(`Wrote the answer with ${lit.label}${images.length ? " (with image understanding)" : ""}`);
       let full = "";
       let tokens = 0;
+      let tokensIn = 0;
+      let cachedTokens = 0;
+      let ttftMs = 0;
       let servedBy = usesLit ? lit.label : model;
       try {
         let firstText = true;
@@ -361,22 +445,30 @@ export async function POST(request: Request) {
           if (ev.type === "text") {
             if (firstText) {
               firstText = false;
+              ttftMs = Date.now() - startedAt;
               send(controller, { type: "status", text: "" });
             }
             full += ev.text;
             send(controller, { type: "delta", text: ev.text });
           } else {
             tokens = ev.tokens;
+            tokensIn = ev.tokensIn ?? 0;
+            cachedTokens = ev.cachedTokens ?? 0;
             if (!usesLit) servedBy = ev.model;
           }
         }
         if (!full.trim()) throw new ProviderError(502, "empty reply");
+        const validation = validateAnswerOutput(full, { sourceCount: sources.length });
+        const finalText = validation.sanitizedText || full;
+        if (!validation.ok) {
+          trace.push(`Answer validation flagged ${validation.issues.length} policy check(s)`);
+        }
 
         let messageId: string | null = null;
         if (saving && conversationId) {
           const { data: saved } = await db
             .from("logic_messages")
-            .insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full.slice(0, 40_000), model: servedBy, tokens, sources: sources.length ? sources : null, trace })
+            .insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: finalText.slice(0, 40_000), model: servedBy, tokens, sources: sources.length ? sources : null, trace })
             .select("id").single();
           messageId = saved?.id ?? null;
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
@@ -384,6 +476,8 @@ export async function POST(request: Request) {
         await Promise.all([
           db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens }),
           usesLit ? recordSessionUse(user.id, quota.limits.sessionHours) : Promise.resolve(),
+          recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn, tokensOut: tokens }),
+          faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
           memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
           traceHandle.finish({
             runId,
@@ -395,10 +489,11 @@ export async function POST(request: Request) {
             success: true,
             steps: Math.max(1, trace.length),
             toolCalls: wfResult?.toolCalls ?? 0,
+            tokensIn,
             tokensOut: tokens,
             latencyMs: Date.now() - startedAt,
             groundedSourcesCount: sources.length,
-            traceSteps: trace,
+            traceSteps: [...trace, ...(ttftMs ? [`TTFT ${ttftMs}ms, cached ${cachedTokens} tok`] : [])],
           }),
         ]);
         if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
@@ -455,6 +550,6 @@ export async function POST(request: Request) {
   });
 
   return new Response(stream, {
-    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" },
+    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-store, no-transform", "X-Accel-Buffering": "no" },
   });
 }

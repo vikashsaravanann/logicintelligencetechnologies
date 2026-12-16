@@ -1,0 +1,22 @@
+[project]
+name = "lit-pdf-renderer"
+version = "0.1.0"
+description = "LIT ReportLab PDF renderer microservice (FastAPI + Pydantic v2, stateless)."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.0,<1.0",
+  "uvicorn[standard]>=0.30.0,<1.0",
+  "pydantic>=2.7.0,<3.0",
+  "reportlab>=4.2.0,<5.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["E501"]

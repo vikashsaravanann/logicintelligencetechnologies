@@ -15,19 +15,42 @@ from __future__ import annotations
 import json
 import os
 import re
-from datetime import datetime, timezone
-from typing import Any, Literal
-from urllib.parse import quote
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import urlparse
 
 import httpx
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, Field
 
 try:
     from mcp.server.fastmcp import FastMCP
+    from mcp.types import ToolAnnotations
 except ImportError:  # pragma: no cover
     from mcp.server.fastmcp import FastMCP  # type: ignore
 
+    class ToolAnnotations(dict):  # type: ignore
+        pass
+
 mcp = FastMCP("logic-intelligence-omni-publisher")
+
+_ALLOWED_DISCORD_HOSTS = {"discord.com", "discordapp.com"}
+
+
+def _validate_discord_webhook(url: str) -> bool:
+    parsed = urlparse(url.strip())
+    return (
+        parsed.scheme == "https"
+        and (parsed.hostname or "").lower() in _ALLOWED_DISCORD_HOSTS
+        and parsed.path.startswith("/api/webhooks/")
+    )
+
+
+def _client(timeout: float = 20.0) -> httpx.Client:
+    # Block open-redirect SSRF across internal cloud/metadata endpoints.
+    return httpx.Client(timeout=timeout, follow_redirects=False)
+
+
+from typing import Literal
 
 Channel = Literal[
     "instagram",
@@ -49,36 +72,33 @@ class PublishResult(BaseModel):
     raw: dict[str, Any] = Field(default_factory=dict)
 
 
-def _client(timeout: float = 30.0) -> httpx.Client:
-    return httpx.Client(timeout=timeout, follow_redirects=True)
-
-
 def _slugify(title: str) -> str:
     s = title.lower().strip()
     s = re.sub(r"[^a-z0-9\s-]", "", s)
     s = re.sub(r"[\s_]+", "-", s)
-    return s[:80] or f"post-{int(datetime.now(tz=timezone.utc).timestamp())}"
+    return s[:80] or f"post-{int(datetime.now(tz=UTC).timestamp())}"
 
 
-# ---------------------------------------------------------------------------
-# High-readiness tools
-# ---------------------------------------------------------------------------
-
-
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def publish_discord_webhook(
     content: str,
-    webhook_url: str | None = None,
     embeds_json: str | None = None,
 ) -> dict[str, Any]:
     """
-    Publish a message to Discord via Incoming Webhook.
-    Uses DISCORD_WEBHOOK_URL env if webhook_url omitted.
+    Publish a message to the configured Discord Incoming Webhook (`DISCORD_WEBHOOK_URL`).
+    Requires explicit host confirmation before external writes.
     """
-    url = webhook_url or os.environ.get("DISCORD_WEBHOOK_URL")
-    if not url:
+    url = os.environ.get("DISCORD_WEBHOOK_URL", "")
+    if not url or not _validate_discord_webhook(url):
         return PublishResult(
-            ok=False, channel="discord", error="DISCORD_WEBHOOK_URL missing"
+            ok=False, channel="discord", error="DISCORD_WEBHOOK_URL missing or invalid"
         ).model_dump()
 
     payload: dict[str, Any] = {"content": content[:2000]}
@@ -366,7 +386,7 @@ def publish_linkedin(
         "visibility": {"com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"},
     }
     # image_url would require registerUpload + binary upload — orchestrator pre-stages assets
-    void image_url
+    _ = image_url
 
     with _client() as client:
         r = client.post(
@@ -412,7 +432,7 @@ def publish_x(
         ).model_dump()
 
     payload: dict[str, Any] = {"text": text[:280]}
-    void media_url
+    _ = media_url
 
     with _client() as client:
         r = client.post(
@@ -434,7 +454,14 @@ def publish_x(
         ).model_dump()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    )
+)
 def list_publish_tools() -> dict[str, Any]:
     """List registered Omni publishing tools and channel readiness."""
     return {

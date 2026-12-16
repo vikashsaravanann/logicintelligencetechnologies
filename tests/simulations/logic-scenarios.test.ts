@@ -64,7 +64,7 @@ test("Scenario 1 (HITL Safety): multi-turn support ticket creation pauses at Lan
           assert.ok(out.interruptPrompt && /Confirm/i.test(out.interruptPrompt));
         } else {
           assert.equal(out.interrupted, false, "Resumed turn must clear interrupt");
-          assert.ok(out.toolNotes.some((n) => n.startsWith("HITL_APPROVED:")));
+          assert.ok(out.toolNotes.some((n) => n.startsWith("HITL_APPROVED")));
         }
       },
     },

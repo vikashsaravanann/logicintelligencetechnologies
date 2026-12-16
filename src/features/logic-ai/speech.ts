@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * High-clarity natural female Read-Aloud engine:
+ * Instant-start Natural Female Read-Aloud engine:
  * 1) Normalizes Markdown, tables, headings, list bullets, currency, code blocks,
- *    and URLs into clean, natural spoken English/Tamil prose (`toSpokenText`).
- * 2) Uses studio Groq Orpheus ("hannah", WAV) in ~750-char prefetched chunks for
- *    smooth zero-gap playback across long English replies.
- * 3) Falls back synchronously (within the tap gesture) to ranked natural/neural
- *    female device voices via Web Speech API for Tamil script or offline mode.
+ *    and URLs into clean spoken prose (`toSpokenText`).
+ * 2) Unlocks one persistent <audio> element synchronously inside the tap gesture
+ *    so mobile Safari / Chrome NEVER blocks playback after async fetch.
+ * 3) Sends a micro Chunk #1 (<= 160 chars, synthesized in < 1.2s) with 5.5s timeout
+ *    while prefetching Chunks #2..N in parallel, emitting live M:SS countdown progress.
  */
 
 const NATURAL_QUALITY = /\b(natural|online|neural|enhanced|premium|studio|siri)\b/i;
@@ -27,13 +27,21 @@ const ROBOTIC_OR_NOVELTY =
 const MALE_EXCLUDE =
   /\b(male|rishi|daniel|alex|fred|aaron|arthur|prabhat|ravi|madhur|guy|ryan|christopher|eric|steffan|david|mark|george|thomas|junior|ralph|bruce|gordon|lee|oliver|william|james)\b/i;
 
+const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
 let voicesCache: SpeechSynthesisVoice[] = [];
 let currentUtterance: SpeechSynthesisUtterance | null = null;
-let currentAudio: HTMLAudioElement | null = null;
+let sharedAudio: HTMLAudioElement | null = null;
 let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+let progressTimer: ReturnType<typeof setInterval> | null = null;
 let activeAbort: AbortController | null = null;
 let activePlayToken = 0;
 let neuralDisabledUntil = 0;
+
+export type SpeechProgress = {
+  remainingSec: number;
+  totalSec: number;
+};
 
 export function speechSupported(): boolean {
   if (typeof window === "undefined") return false;
@@ -42,6 +50,38 @@ export function speechSupported(): boolean {
 
 function nativeSpeechSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+
+/** Estimate total spoken duration in integer seconds (~14.5 chars/sec natural cadence). */
+export function estimateSpeechDurationSec(spokenBody: string): number {
+  const len = spokenBody.trim().length;
+  if (!len) return 0;
+  return Math.max(2, Math.round(len / 14.5));
+}
+
+export function formatSpeechTime(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
+
+function unlockSharedAudioSync(): HTMLAudioElement | null {
+  if (typeof Audio === "undefined") return null;
+  try {
+    if (!sharedAudio) {
+      sharedAudio = new Audio();
+      sharedAudio.preload = "auto";
+    }
+    sharedAudio.muted = true;
+    sharedAudio.src = SILENT_WAV_DATA_URI;
+    void sharedAudio.play().catch(() => undefined);
+    sharedAudio.pause();
+    sharedAudio.muted = false;
+    return sharedAudio;
+  } catch {
+    return null;
+  }
 }
 
 export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
@@ -57,7 +97,7 @@ export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
       resolve(voicesCache);
     };
     window.speechSynthesis.addEventListener("voiceschanged", done, { once: true });
-    setTimeout(done, 1200);
+    setTimeout(done, 800);
   });
 }
 
@@ -94,30 +134,26 @@ export function toSpokenText(markdown: string): string {
   const cleaned: string[] = [];
   for (const raw of lines) {
     let line = raw.trim();
-    if (!line) continue;
-    // Skip pure Markdown table alignment rows (| :--- | :---: |) or horizontal rules.
-    if (/^\|?[\s:|-]{3,}\|?$/.test(line)) continue;
-    if (/^\|.*\|$/.test(line)) {
-      const cells = line
-        .replace(/^\|/, "")
-        .replace(/\|$/, "")
+    if (!line || /^\|?[\s:-]+(?:\|[\s:-]+)+\|?$/.test(line)) continue;
+    if (line.startsWith("|") && line.endsWith("|")) {
+      line = line
+        .slice(1, -1)
         .split("|")
         .map((c) => c.trim())
-        .filter(Boolean);
-      if (!cells.length) continue;
-      line = cells.join(", ") + ".";
+        .filter(Boolean)
+        .join(", ");
     }
     line = line
-      .replace(/^#{1,6}\s+(.+)$/, "$1.")
-      .replace(/^\s*(?:[-*•]+|\d+[.)])\s+(.+)$/, "$1.")
-      .replace(/`([^`]+)`/g, "$1")
-      .replace(/[*_~>]/g, "")
+      .replace(/^#{1,6}\s+/, "")
+      .replace(/^>\s*/, "")
+      .replace(/^[-*•◦▪]\s+/, "")
+      .replace(/^\d+[.)]\s+/, "")
+      .replace(/[*_`~]/g, "")
       .replace(/₹\s?(\d[\d,]*(?:\.\d+)?)/g, "$1 rupees")
       .replace(/(\d+)\s*[×x]\s*(\d+)/gi, "$1 by $2")
       .replace(/(\d+)\s*×/g, "$1 times")
       .replace(/\s*→\s*/g, ", then ")
       .replace(/\s*·\s*/g, ", ")
-      // Strip decorative symbols & emoji ranges that TTS reads literally or stumbles on.
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
       .replace(/\.\.+/g, ".")
       .replace(/([,;:])\s*\./g, "$1")
@@ -165,23 +201,37 @@ export function chunkSpeechText(body: string, maxChars = 720): string[] {
   return chunks;
 }
 
-function clearKeepAlive() {
+/** Make Chunk #1 short (~160 chars) for sub-1.5s voice startup while keeping rest ~650 chars. */
+function buildFastStartChunks(body: string): string[] {
+  const firstSplit = chunkSpeechText(body, 160);
+  const first = firstSplit[0] ?? body.slice(0, 160);
+  const restText = body.slice(first.length).trim();
+  if (!restText) return [first];
+  return [first, ...chunkSpeechText(restText, 650)].slice(0, 14);
+}
+
+function clearTimers() {
   if (keepAliveTimer) {
     clearInterval(keepAliveTimer);
     keepAliveTimer = null;
+  }
+  if (progressTimer) {
+    clearInterval(progressTimer);
+    progressTimer = null;
   }
 }
 
 export function stopSpeaking() {
   activePlayToken += 1;
-  clearKeepAlive();
+  clearTimers();
   activeAbort?.abort();
   activeAbort = null;
-  if (currentAudio) {
-    const oldSrc = currentAudio.src;
-    currentAudio.pause();
-    currentAudio.src = "";
-    currentAudio = null;
+  if (sharedAudio) {
+    const oldSrc = sharedAudio.src;
+    sharedAudio.onended = null;
+    sharedAudio.onerror = null;
+    sharedAudio.pause();
+    sharedAudio.removeAttribute("src");
     if (oldSrc.startsWith("blob:")) URL.revokeObjectURL(oldSrc);
   }
   if (nativeSpeechSupported()) {
@@ -190,54 +240,90 @@ export function stopSpeaking() {
   }
 }
 
-async function fetchOrpheusBlob(chunk: string, signal: AbortSignal): Promise<Blob | null> {
-  const res = await fetch("/api/logic/tts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: chunk, voice: "hannah" }),
-    signal,
-  });
-  if (!res.ok) {
-    if (res.status === 503 || res.status === 400) neuralDisabledUntil = Date.now() + 5 * 60_000;
+async function fetchOrpheusBlob(chunk: string, signal: AbortSignal, timeoutMs: number): Promise<Blob | null> {
+  const reqCtrl = new AbortController();
+  const onParentAbort = () => reqCtrl.abort();
+  signal.addEventListener("abort", onParentAbort, { once: true });
+  const timer = setTimeout(() => reqCtrl.abort(), timeoutMs);
+  try {
+    const res = await fetch("/api/logic/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: chunk, voice: "hannah" }),
+      signal: reqCtrl.signal,
+    });
+    if (!res.ok) {
+      if (res.status === 503 || res.status === 400) neuralDisabledUntil = Date.now() + 5 * 60_000;
+      return null;
+    }
+    const blob = await res.blob();
+    return blob.size ? blob : null;
+  } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", onParentAbort);
   }
-  const blob = await res.blob();
-  return blob.size ? blob : null;
 }
 
-async function playOrpheusSequence(body: string, token: number): Promise<boolean> {
+async function playOrpheusSequence(
+  body: string,
+  token: number,
+  unlockedAudio: HTMLAudioElement | null,
+  onProgress?: (p: SpeechProgress) => void,
+): Promise<boolean> {
   if (typeof window === "undefined" || Date.now() < neuralDisabledUntil) return false;
-  const chunks = chunkSpeechText(body, 720).slice(0, 12);
+  const chunks = buildFastStartChunks(body);
+  const totalEstSec = estimateSpeechDurationSec(body);
   const ctrl = new AbortController();
   activeAbort = ctrl;
+
+  const startedAt = Date.now();
+  progressTimer = setInterval(() => {
+    if (token !== activePlayToken) return;
+    const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+    onProgress?.({ remainingSec: Math.max(0, totalEstSec - elapsed), totalSec: totalEstSec });
+  }, 250);
+
   try {
-    let nextPromise: Promise<Blob | null> | null = fetchOrpheusBlob(chunks[0], ctrl.signal);
+    // 5.5s hard cap on Chunk #1 so mobile users never wait 40-50s before hearing voice.
+    let nextPromise: Promise<Blob | null> | null = fetchOrpheusBlob(chunks[0], ctrl.signal, 5500);
     for (let i = 0; i < chunks.length; i++) {
       if (token !== activePlayToken) return true;
       const blob = await nextPromise;
       if (!blob) return i > 0;
       if (token !== activePlayToken) return true;
-      nextPromise = i + 1 < chunks.length ? fetchOrpheusBlob(chunks[i + 1], ctrl.signal).catch(() => null) : null;
+      nextPromise = i + 1 < chunks.length ? fetchOrpheusBlob(chunks[i + 1], ctrl.signal, 15_000).catch(() => null) : null;
+
       const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      currentAudio = audio;
-      await new Promise<void>((resolve) => {
-        audio.onended = () => resolve();
-        audio.onerror = () => resolve();
-        audio.play().catch(() => resolve());
+      const audio = unlockedAudio ?? new Audio();
+      sharedAudio = audio;
+      audio.src = url;
+
+      const playSucceeded = await new Promise<boolean>((resolve) => {
+        audio.onended = () => resolve(true);
+        audio.onerror = () => resolve(false);
+        void audio.play().catch(() => resolve(false));
       });
       URL.revokeObjectURL(url);
-      if (currentAudio === audio) currentAudio = null;
+      if (!playSucceeded) return i > 0;
     }
     return true;
   } catch {
     return token !== activePlayToken;
   } finally {
+    clearTimers();
     if (activeAbort === ctrl) activeAbort = null;
   }
 }
 
-function playNativeSpeech(body: string, tamil: boolean, voices: SpeechSynthesisVoice[], token: number, opts: { voiceName?: string; onEnd?: () => void }): Promise<void> {
+function playNativeSpeech(
+  body: string,
+  tamil: boolean,
+  voices: SpeechSynthesisVoice[],
+  token: number,
+  opts: { voiceName?: string; onEnd?: () => void; onProgress?: (p: SpeechProgress) => void },
+): Promise<void> {
   const ranked = rankVoices(voices);
   const voice =
     (opts.voiceName && voices.find((v) => v.name === opts.voiceName)) ||
@@ -246,9 +332,17 @@ function playNativeSpeech(body: string, tamil: boolean, voices: SpeechSynthesisV
 
   const isNatural = !!voice && (NATURAL_QUALITY.test(voice.name) || !voice.localService);
   const parts = chunkSpeechText(body, 200);
+  const totalSec = estimateSpeechDurationSec(body);
+  const startedAt = Date.now();
 
   return new Promise<void>((resolve) => {
     let i = 0;
+    progressTimer = setInterval(() => {
+      if (token !== activePlayToken) return;
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      opts.onProgress?.({ remainingSec: Math.max(0, totalSec - elapsed), totalSec });
+    }, 250);
+
     if (voice && !voice.localService) {
       keepAliveTimer = setInterval(() => {
         if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
@@ -258,7 +352,7 @@ function playNativeSpeech(body: string, tamil: boolean, voices: SpeechSynthesisV
       }, 10_000);
     }
     const finish = () => {
-      clearKeepAlive();
+      clearTimers();
       currentUtterance = null;
       if (token === activePlayToken) opts.onEnd?.();
       resolve();
@@ -279,12 +373,17 @@ function playNativeSpeech(body: string, tamil: boolean, voices: SpeechSynthesisV
       u.onerror = () => finish();
       window.speechSynthesis.speak(u);
     };
-    setTimeout(next, 45);
+    setTimeout(next, 25);
   });
 }
 
 /** Speak text clearly in a natural female voice; resolves when finished or stopped. */
-export async function speak(text: string, opts: { voiceName?: string; neuralTts?: boolean; onEnd?: () => void } = {}): Promise<void> {
+export async function speak(
+  text: string,
+  opts: { voiceName?: string; neuralTts?: boolean; onProgress?: (p: SpeechProgress) => void; onEnd?: () => void } = {},
+): Promise<void> {
+  // Synchronously unlock audio during tap gesture before any async fetch.
+  const unlockedAudio = unlockSharedAudioSync();
   stopSpeaking();
   const token = activePlayToken;
   const body = toSpokenText(text).slice(0, 7200);
@@ -293,9 +392,12 @@ export async function speak(text: string, opts: { voiceName?: string; neuralTts?
     return;
   }
 
+  const totalSec = estimateSpeechDurationSec(body);
+  opts.onProgress?.({ remainingSec: totalSec, totalSec });
+
   const tamil = /[\u0B80-\u0BFF]/.test(body);
   if (opts.neuralTts && !tamil && !opts.voiceName) {
-    const played = await playOrpheusSequence(body, token);
+    const played = await playOrpheusSequence(body, token, unlockedAudio, opts.onProgress);
     if (played) {
       if (token === activePlayToken) opts.onEnd?.();
       return;

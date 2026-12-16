@@ -4,6 +4,11 @@ import { createServerClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { COMPANY } from "@/config/company";
 import { DEFAULT_SETTINGS, LOGIC_AI, LANGUAGES, type ByokProviderId, type UserSettings } from "@/config/logic-ai";
+import {
+  DOCUMENT_AUDIT_BUCKETS_RULE,
+  ML_AND_ENTERPRISE_2026_ADVISORY,
+  TAMIL_VOICE_CONFIRM_RULE,
+} from "@/lib/ai/prompt-contracts";
 import { decryptSecret } from "./crypto";
 import { timeContext } from "./calendar";
 import { CLIENT_LIMITS, logicPlan, type LogicLimits, type LogicPlanId } from "@/config/logic-plans";
@@ -172,7 +177,7 @@ export const OUT_OF_SCOPE_REPLY =
  * website-wide company knowledge (plus passages retrieved for this question);
  * it never contains private client, staff or admin records.
  */
-export function buildSystemPrompt(settings: UserSettings, displayName: string, knowledge = "", opts: { modelLabel?: string; extra?: string } = {}): string {
+export function buildSystemPrompt(settings: UserSettings, displayName: string, knowledge = "", opts: { modelLabel?: string; extra?: string; omitDynamic?: boolean } = {}): string {
   const p = settings.ai_profile;
   const c = settings.code_prefs;
   const lines = [
@@ -207,8 +212,29 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
     c.comments ? "Include helpful comments in code." : "Keep code free of comments unless asked.",
   ].filter(Boolean);
   lines.push(codeRules.join(" "));
-  if (opts.extra) lines.push(opts.extra);
-  lines.push(timeContext());
-  if (knowledge) lines.push(`VERIFIED KNOWLEDGE:\n${knowledge}`);
+    if (opts.extra) lines.push(opts.extra);
+  lines.push(DOCUMENT_AUDIT_BUCKETS_RULE);
+  lines.push(TAMIL_VOICE_CONFIRM_RULE);
+  lines.push(ML_AND_ENTERPRISE_2026_ADVISORY);
+  if (!opts.omitDynamic) {
+    lines.push(timeContext());
+    if (knowledge) lines.push(`VERIFIED KNOWLEDGE:\n${knowledge}`);
+  }
   return lines.join("\n\n");
+}
+
+/**
+ * Split system prompt for maximum provider KV / prompt-cache hits:
+ * 100% static instructions stay in `staticSystem` FIRST; per-turn dynamic time,
+ * RAG knowledge, and LangMem context go LAST into `dynamicBlock`.
+ */
+export function buildPromptParts(
+  settings: UserSettings,
+  displayName: string,
+  knowledge = "",
+  opts: { modelLabel?: string; extra?: string } = {},
+): { staticSystem: string; dynamicBlock: string } {
+  const staticSystem = buildSystemPrompt(settings, displayName, "", { ...opts, omitDynamic: true });
+  const dynamicBlock = [timeContext(), knowledge ? `VERIFIED KNOWLEDGE:\n${knowledge}` : ""].filter(Boolean).join("\n\n");
+  return { staticSystem, dynamicBlock };
 }

@@ -1,0 +1,29 @@
+[project]
+name = "lit-omni-mcp"
+version = "0.1.0"
+description = "LIT Omni MCP server using Rust-accelerated Pydantic v2 and tiktoken."
+requires-python = ">=3.12"
+dependencies = [
+  "mcp>=1.2.0,<2.0",
+  "httpx>=0.27.0,<1.0",
+  "pydantic>=2.7.0,<3.0",
+  "tiktoken>=0.8.0,<1.0",
+  "safetensors>=0.4.5,<1.0",
+  "fastapi>=0.115.0,<1.0",
+  "uvicorn>=0.30.0,<1.0",
+  "python-dotenv>=1.0.1,<2.0",
+  "supabase>=2.0.0,<3.0",
+  "cryptography>=42.0.0",
+  "redis>=5.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["E501"]

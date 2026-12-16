@@ -1,10 +1,13 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { getAvailableChatModels } from "@/lib/ai/groq-chatbot";
+import { canAttemptCircuit, recordCircuitFailure, recordCircuitSuccess } from "@/lib/ai/circuit-breaker";
 import type { ProviderId, ByokProviderId } from "@/config/logic-ai";
 
 export type ChatTurn = { role: "user" | "assistant"; content: string; /** data: URLs of images (vision models only). */ images?: string[] };
-export type StreamEvent = { type: "text"; text: string } | { type: "done"; tokens: number; model: string };
+export type StreamEvent =
+  | { type: "text"; text: string }
+  | { type: "done"; tokens: number; tokensIn?: number; cachedTokens?: number; model: string };
 
 const TIMEOUT_MS = 30_000;
 const MAX_OUTPUT = 4096;
@@ -88,11 +91,20 @@ async function* openAiCompatible(
       }),
       signal: s.signal,
     });
-    if (!res.ok || !res.body) throw new ProviderError(res.status, await res.text().catch(() => ""));
+    if (!res.ok || !res.body) {
+      const ra = res.headers.get("retry-after");
+      const raSec = ra && /^\d+(\.\d+)?$/.test(ra.trim()) ? Number(ra.trim()) * 1000 : undefined;
+      throw new ProviderError(res.status, await res.text().catch(() => ""), raSec);
+    }
     let tokens = 0;
+    let tokensIn = 0;
+    let cachedTokens = 0;
     for await (const data of sseData(res.body, s.bump)) {
       if (data === "[DONE]") break;
-      let json: { choices?: { delta?: { content?: string } }[]; usage?: { total_tokens?: number } };
+      let json: {
+        choices?: { delta?: { content?: string } }[];
+        usage?: { total_tokens?: number; prompt_tokens?: number; prompt_tokens_details?: { cached_tokens?: number } };
+      };
       try {
         json = JSON.parse(data);
       } catch {
@@ -101,8 +113,10 @@ async function* openAiCompatible(
       const text = json.choices?.[0]?.delta?.content;
       if (text) yield { type: "text", text };
       if (json.usage?.total_tokens) tokens = json.usage.total_tokens;
+      if (json.usage?.prompt_tokens) tokensIn = json.usage.prompt_tokens;
+      if (json.usage?.prompt_tokens_details?.cached_tokens) cachedTokens = json.usage.prompt_tokens_details.cached_tokens;
     }
-    yield { type: "done", tokens, model };
+    yield { type: "done", tokens, tokensIn, cachedTokens, model };
   } finally {
     s.clear();
   }
@@ -178,10 +192,26 @@ async function* anthropic(apiKey: string, model: string, system: string, turns: 
 }
 
 export class ProviderError extends Error {
-  constructor(public status: number, detail: string) {
+  constructor(public status: number, detail: string, public retryAfterMs?: number) {
     super(`provider_${status}: ${detail.slice(0, 200)}`);
   }
 }
+
+function jitterBackoffMs(attempt: number, retryAfterMs?: number): number {
+  const base = Math.min(4000, 350 * 2 ** Math.min(attempt, 3));
+  const fullJitter = Math.floor(Math.random() * base);
+  if (retryAfterMs && retryAfterMs > 0) return Math.min(6000, Math.max(retryAfterMs, fullJitter));
+  return fullJitter;
+}
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(t);
+      reject(new Error("aborted"));
+    }, { once: true });
+  });
 
 /** Groq models that are not chat models, or that print their reasoning. */
 const NOT_CHAT = /whisper|guard|tts|orpheus|playai|compound|distil|safeguard|allam/i;
@@ -214,6 +244,7 @@ export async function* streamReply(opts: {
   if (provider === "lit") {
     const key = process.env.GROQ_API_KEY?.trim();
     if (!key) throw new ProviderError(503, "lit model not configured");
+    if (!canAttemptCircuit("lit-groq")) throw new ProviderError(503, "provider circuit open");
     const available = (await getAvailableChatModels(key)).filter((m) => !NOT_CHAT.test(m));
     const preferred = (opts.engines ?? []).filter((m) => available.includes(m));
     const models = [...preferred, ...available.filter((m) => !preferred.includes(m))];
@@ -233,21 +264,30 @@ export async function* streamReply(opts: {
     let lastError: unknown = null;
     for (const model of orderedModels.slice(0, hasImages ? Math.max(1, visionPreferred.length) : 4)) {
       for (const attempt of attempts) {
-        let started = false;
-        try {
-          for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal, { effort: opts.effort, maxOutput: opts.maxOutput })) {
-            started = true;
-            yield ev;
+        for (let r = 0; r < 2; r++) {
+          let started = false;
+          try {
+            for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal, { effort: opts.effort, maxOutput: opts.maxOutput })) {
+              started = true;
+              if (ev.type === "done") recordCircuitSuccess("lit-groq");
+              yield ev;
+            }
+            if (started) return;
+            break;
+          } catch (error) {
+            lastError = error;
+            // Never restart a reply that has already started streaming (it would repeat text).
+            if (signal?.aborted || started) throw error;
+            const status = error instanceof ProviderError ? error.status : 0;
+            const ra = error instanceof ProviderError ? error.retryAfterMs : undefined;
+            console.warn("[logic-ai] attempt failed", model, status, `~${approxTokens(attempt.system, attempt.turns)} tokens`);
+            if (status === 429 && r === 0) {
+              await wait(jitterBackoffMs(r, ra), signal);
+              continue;
+            }
+            if (status >= 500 || status === 0) recordCircuitFailure("lit-groq");
+            if (status !== 413) break;
           }
-          if (started) return;
-        } catch (error) {
-          lastError = error;
-          // Never restart a reply that has already started streaming (it would repeat text).
-          if (signal?.aborted || started) throw error;
-          const status = error instanceof ProviderError ? error.status : 0;
-          console.warn("[logic-ai] attempt failed", model, status, `~${approxTokens(attempt.system, attempt.turns)} tokens`);
-          // Too large → try the smaller prompt on the same model; anything else → next model.
-          if (status !== 413) break;
         }
       }
     }

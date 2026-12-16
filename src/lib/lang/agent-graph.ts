@@ -23,6 +23,9 @@ export type RouteKind = "standard" | "deep_research" | "canvas_build" | "guided_
 export type HitlInterruptPayload = {
   action: Exclude<ConsequentialAction, null>;
   question: string;
+  parametersSummary: string;
+  idempotencyKey: string;
+  expiresAt: string;
 };
 
 export const LogicWorkflowAnnotation = Annotation.Root({
@@ -117,17 +120,38 @@ export function buildLogicWorkflowGraph(checkpointer: BaseCheckpointSaver, callb
 
   const hitlGateNode = async (state: LogicWorkflowState) => {
     const action = state.consequentialAction ?? "create_support_ticket";
+    const idempotencyKey = `hitl:${state.threadId}:${action}`;
+    const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+    const parametersSummary =
+      action === "delete_all_memories"
+        ? `Scope: signed-in user ${state.userId.slice(0, 8)}… | Target: Personal Intelligence memories (/settings/personal-intelligence)`
+        : `Scope: signed-in user ${state.userId.slice(0, 8)}… | Target: Support Ticket (/support) | Idempotency: ${idempotencyKey}`;
     const question =
       action === "delete_all_memories"
         ? "Confirm: Do you want me to permanently clear your saved Personal Intelligence memories? Reply confirm or cancel."
         : "Confirm: Do you want me to prepare a new support ticket under your Logic Intelligence Technologies account? Reply confirm or cancel.";
 
-    const approved = interrupt<HitlInterruptPayload, boolean>({ action, question });
+    // Pure pause only: NEVER place DB writes or emails before or inside the interrupt boundary.
+    const approved = interrupt<HitlInterruptPayload, boolean>({
+      action,
+      question,
+      parametersSummary,
+      idempotencyKey,
+      expiresAt,
+    });
+    const expired = Date.now() > new Date(expiresAt).getTime();
+    const okToProceed = Boolean(approved) && !expired;
     return {
-      traceSteps: [approved ? `Human approval granted for ${action}` : `Human approval declined for ${action}`],
+      traceSteps: [
+        expired
+          ? `Approval window expired for ${action}`
+          : okToProceed
+            ? `Human approval granted for ${action} (${idempotencyKey})`
+            : `Human approval declined for ${action}`,
+      ],
       toolNotes: [
-        approved
-          ? `HITL_APPROVED: Proceed cleanly with guidance for "${action}" (verify action via /support or /settings/personal-intelligence).`
+        okToProceed
+          ? `HITL_APPROVED [${idempotencyKey}]: Proceed cleanly with 1-sentence confirmation linking to ${action === "delete_all_memories" ? "/settings/personal-intelligence" : "/support"}.`
           : `HITL_CANCELLED: Do not execute "${action}". Acknowledge cleanly that no account records were modified.`,
       ],
     };
@@ -191,6 +215,7 @@ export type WorkflowRunResult = {
   sources: Array<{ label: string; snippet: string }>;
   interrupted: boolean;
   interruptPrompt: string | null;
+  interruptPayload: HitlInterruptPayload | null;
 };
 
 /** Run or resume one Logic turn through the LangGraph StateGraph + checkpoint saver. */
@@ -239,6 +264,7 @@ export async function runLogicWorkflow(opts: {
       sources: result.sources ?? [],
       interrupted: true,
       interruptPrompt: interrupts[0]?.value?.question ?? null,
+      interruptPayload: interrupts[0]?.value ?? null,
     };
   }
 
@@ -250,5 +276,6 @@ export async function runLogicWorkflow(opts: {
     sources: result.sources ?? [],
     interrupted: false,
     interruptPrompt: null,
+    interruptPayload: null,
   };
 }

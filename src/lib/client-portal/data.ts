@@ -39,15 +39,15 @@ export type PortalTable = "projects" | "invoices" | "support_tickets" | "client_
 export async function listOwnRows(
   { supabase, user }: PortalContext,
   table: PortalTable,
-  limit?: number,
+  limit = 100,
 ): Promise<Row[]> {
-  let query = supabase
+  const safeLimit = Math.max(1, Math.min(limit, 200));
+  const { data, error } = await supabase
     .from(table)
     .select("*")
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-  if (limit) query = query.limit(limit);
-  const { data, error } = await query;
+    .order("created_at", { ascending: false })
+    .limit(safeLimit);
   if (error) {
     console.warn(`[client-portal] ${table} unavailable:`, error.message);
     return [];

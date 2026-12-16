@@ -1,8 +1,9 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseLive } from "./config";
-import { EMAIL_MAX_ATTEMPTS, isExhausted, nextAttemptAt } from "./retry";
+import { EMAIL_MAX_ATTEMPTS, edgeRetryJitterMs, isExhausted, nextAttemptAt } from "./retry";
 import { emailLog, maskEmail } from "./logger";
+import { encryptSecret, isByokConfigured } from "@/lib/logic/crypto";
 import type { AttachmentRef, EmailCategory, EmailDeliveryStatus, EmailErrorCategory } from "./types";
 import { renderOperationalNoticeEmail } from "./render-operational-notice";
 
@@ -115,12 +116,33 @@ async function insertOutbox(
     if (input.templateData && Object.keys(input.templateData).length > 0) {
       insertPayload.template_data = input.templateData;
     }
+    if (isByokConfigured()) {
+      try {
+        insertPayload.payload_ciphertext = encryptSecret(
+          JSON.stringify({ recipient: input.recipient, subject: input.subject }),
+          "lit:outbox:v1"
+        );
+        insertPayload.purge_after = new Date(Date.now() + 30 * 86400_000).toISOString();
+      } catch {
+        /* fallback if encryption key unavailable */
+      }
+    }
 
-    const { data, error } = await supabaseAdmin
+    let { data, error } = await supabaseAdmin
       .from("email_outbox")
       .insert(insertPayload)
       .select("id, status")
       .single();
+
+    if (error && (error.code === "42703" || error.code === "PGRST204")) {
+      delete insertPayload.payload_ciphertext;
+      delete insertPayload.purge_after;
+      ({ data, error } = await supabaseAdmin
+        .from("email_outbox")
+        .insert(insertPayload)
+        .select("id, status")
+        .single());
+    }
 
 
     if (!error && data) {
@@ -218,7 +240,7 @@ export async function markOutboxFailure(
       attempt_count: attempt,
       last_error: classified.message.slice(0, 400),
       last_error_category: classified.category,
-      next_attempt_at: retry ? nextAttemptAt(attempt).toISOString() : null,
+      next_attempt_at: retry ? nextAttemptAt(attempt, Date.now(), edgeRetryJitterMs()).toISOString() : null,
       failed_at: retry ? null : new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })
@@ -331,6 +353,70 @@ export async function enqueueTransactionalEmail(params: {
   }
 
   return res;
+}
+
+export const OUTBOX_RECOVERY_BATCH = 25;
+
+/** Claim up to N retryable queued rows cleanly to avoid thundering-herd second outages after recovery. */
+export async function claimOutboxRecoveryBatch(limit = OUTBOX_RECOVERY_BATCH): Promise<OutboxRow[]> {
+  if (!isSupabaseLive()) return [];
+  const safeLimit = Math.max(1, Math.min(limit, OUTBOX_RECOVERY_BATCH));
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("email_outbox")
+      .select("id, status, attempt_count, idempotency_key, recipient, sender, reply_to, subject, html, text, category, event_type, provider_message_id, attachment_refs, template_data")
+      .in("status", ["queued", "retrying"])
+      .lte("next_attempt_at", new Date().toISOString())
+      .order("created_at", { ascending: true })
+      .limit(safeLimit);
+    if (error || !data) return [];
+    return data as OutboxRow[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getOutboxQueueMetrics(): Promise<{
+  pendingCount: number;
+  oldestPendingAgeSec: number;
+}> {
+  if (!isSupabaseLive()) return { pendingCount: 0, oldestPendingAgeSec: 0 };
+  try {
+    const [{ count }, { data: oldest }] = await Promise.all([
+      supabaseAdmin
+        .from("email_outbox")
+        .select("id", { count: "exact", head: true })
+        .in("status", ["queued", "retrying", "processing"]),
+      supabaseAdmin
+        .from("email_outbox")
+        .select("created_at")
+        .in("status", ["queued", "retrying", "processing"])
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    const oldestMs = oldest?.created_at ? new Date(String(oldest.created_at)).getTime() : 0;
+    const oldestPendingAgeSec = oldestMs > 0 ? Math.max(0, Math.floor((Date.now() - oldestMs) / 1000)) : 0;
+    return { pendingCount: count ?? 0, oldestPendingAgeSec };
+  } catch {
+    return { pendingCount: 0, oldestPendingAgeSec: 0 };
+  }
+}
+
+export async function purgeExpiredOutboxRows(): Promise<number> {
+  if (!isSupabaseLive()) return 0;
+  try {
+    const cutoff = new Date(Date.now() - 30 * 86400_000).toISOString();
+    const { data } = await supabaseAdmin
+      .from("email_outbox")
+      .delete()
+      .eq("status", "sent")
+      .lt("created_at", cutoff)
+      .select("id");
+    return data?.length ?? 0;
+  } catch {
+    return 0;
+  }
 }
 
 export { EMAIL_MAX_ATTEMPTS };
