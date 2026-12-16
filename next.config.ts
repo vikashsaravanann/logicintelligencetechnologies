@@ -16,7 +16,6 @@ const nextConfig: NextConfig = {
       { source: '/engagement/:ref/sla-support', destination: '/engagement/:ref/support', permanent: false },
       // Direct shortlink & gateway aliases
       { source: '/company', destination: '/company/facts', permanent: true },
-      { source: '/docs', destination: '/docs/api', permanent: true },
       { source: '/client', destination: '/client/dashboard', permanent: false },
       { source: '/auth', destination: '/login', permanent: false },
       { source: '/onboarding/:token', destination: '/onboard?token=:token', permanent: true },
