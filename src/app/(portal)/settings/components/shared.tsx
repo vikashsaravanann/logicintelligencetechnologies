@@ -59,10 +59,10 @@ export function Row({ title, meta, right }: { title: ReactNode; meta?: ReactNode
 }
 
 export const linkBtn =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 text-xs font-semibold text-[var(--lit-navy,#0B2545)] transition-colors hover:border-[var(--lit-blue,#1565C0)] hover:text-[var(--lit-blue,#1565C0)]";
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 text-xs font-semibold text-[var(--lit-navy,#0B2545)] transition-colors hover:border-[var(--lit-blue,#1565C0)] hover:text-[var(--lit-blue,#1565C0)]";
 
 export const primaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--lit-blue,#1565C0)] disabled:opacity-50";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] transition-colors hover:opacity-90 disabled:opacity-50";
 
 export function fmtDate(v: string | null | undefined): string {
   if (!v) return "—";

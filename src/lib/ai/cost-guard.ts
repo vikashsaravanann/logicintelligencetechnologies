@@ -12,10 +12,10 @@ import { estimateRequestCostUsd } from "@/config/model-registry";
 export type CostFeature = "chat" | "deep" | "canvas" | "parse";
 
 const DAILY_FEATURE_TOKEN_CAPS: Record<string, Record<CostFeature, number>> = {
-  included: { chat: 60_000, deep: 20_000, canvas: 30_000, parse: 40_000 },
-  plus: { chat: 250_000, deep: 80_000, canvas: 120_000, parse: 120_000 },
-  pro: { chat: 1_200_000, deep: 600_000, canvas: 600_000, parse: 500_000 },
-  max: { chat: 5_000_000, deep: 2_500_000, canvas: 2_500_000, parse: 2_000_000 },
+  included: { chat: 90_000, deep: 60_000, canvas: 60_000, parse: 90_000 },
+  plus: { chat: 360_000, deep: 240_000, canvas: 240_000, parse: 360_000 },
+  pro: { chat: 1_200_000, deep: 750_000, canvas: 750_000, parse: 900_000 },
+  max: { chat: 5_000_000, deep: 3_000_000, canvas: 3_000_000, parse: 3_000_000 },
   enterprise: { chat: 10_000_000, deep: 5_000_000, canvas: 5_000_000, parse: 5_000_000 },
 };
 

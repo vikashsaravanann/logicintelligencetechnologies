@@ -80,10 +80,10 @@ input.chat-widget-input::placeholder {
 }
 
 /* Ensure all form inputs on light surfaces always render crisp dark text on mobile devices */
-input:not(.chat-widget-input):not([data-chat-widget]):not(.text-white):not([class*="bg-slate-900"]):not([class*="bg-black"]):not([class*="bg-[#070F1E]"]),
-textarea:not(.chat-widget-input):not([data-chat-widget]):not(.text-white):not([class*="bg-slate-900"]):not([class*="bg-black"]):not([class*="bg-[#070F1E]"]),
-select:not(.chat-widget-input):not([data-chat-widget]):not(.text-white):not([class*="bg-slate-900"]):not([class*="bg-black"]):not([class*="bg-[#070F1E]"]),
-option {
+input:not(.chat-widget-input):not([data-chat-widget]):not(.text-white):not([class*="bg-slate-900"]):not([class*="bg-black"]):not([class*="bg-[#070F1E]"]):not([data-logic-theme="dark"] *),
+textarea:not(.chat-widget-input):not([data-chat-widget]):not(.text-white):not([class*="bg-slate-900"]):not([class*="bg-black"]):not([class*="bg-[#070F1E]"]):not([data-logic-theme="dark"] *),
+select:not(.chat-widget-input):not([data-chat-widget]):not(.text-white):not([class*="bg-slate-900"]):not([class*="bg-black"]):not([class*="bg-[#070F1E]"]):not([data-logic-theme="dark"] *),
+option:not([data-logic-theme="dark"] *) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   caret-color: #000000 !important;

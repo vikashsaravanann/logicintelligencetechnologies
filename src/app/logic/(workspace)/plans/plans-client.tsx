@@ -74,7 +74,7 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
     >
       {popular || isCurrent ? (
         <div className="absolute -top-3.5 inset-x-0 flex justify-center">
-          <div className={`${isCurrent ? "bg-[#1FA9A2]" : "bg-[var(--lit-navy,#0B2545)]"} text-white text-[10px] font-bold tracking-widest uppercase px-4 py-1 rounded-full shadow-sm whitespace-nowrap`}>
+          <div className={`${isCurrent ? "bg-[#1FA9A2] text-white" : "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]"} text-[10px] font-bold tracking-widest uppercase px-4 py-1 rounded-full shadow-sm whitespace-nowrap`}>
             {isCurrent ? "Your plan" : "Most Popular"}
           </div>
         </div>

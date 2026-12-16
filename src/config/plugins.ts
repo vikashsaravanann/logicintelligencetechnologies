@@ -1,4 +1,4 @@
-/** Connectors and plugins planned for Logic Super Intelligence. Shown as "Coming soon" until switched on. */
+/** Connectors and plugins in Beta for Logic Super Intelligence. Click any Beta card to request access. */
 export const PLUGINS = [
   {
     id: "whatsapp",

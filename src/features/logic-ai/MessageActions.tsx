@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   FileText,
   Flag,
   GitBranch,
@@ -25,10 +26,11 @@ import {
 import { GlassSheet } from "./GlassSheet";
 import { LogicMarkdown } from "./LogicMarkdown";
 import { RatingSheet } from "./RatingSheet";
+import { triggerServerDocumentDownload } from "./DocumentArtifactCard";
 import { speak, speechSupported, stopSpeaking } from "./speech";
 import { SpeakingBar } from "./Waveform";
 
-export type MsgSource = { label: string; snippet: string };
+export type MsgSource = { label: string; snippet: string; url?: string };
 export type ActionMsg = {
   id?: string | null;
   content: string;
@@ -158,23 +160,10 @@ export function MessageActions({
     setRating(v);
   };
 
-  const exportDoc = () => {
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Logic Super Intelligence</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5">${msg.content
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/^### (.*)$/gm, "<h3>$1</h3>")
-      .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-      .replace(/^# (.*)$/gm, "<h1>$1</h1>")
-      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-      .replace(/\n/g, "<br>")}<p style="color:#64748B;font-size:9pt">From Logic Super Intelligence by Logic Intelligence Technologies</p></body></html>`;
-    const blob = new Blob(["﻿", html], { type: "application/msword" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `logic-reply-${new Date().toISOString().slice(0, 10)}.doc`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const exportDoc = async (format: "docx" | "pdf" | "md" = "docx") => {
     setMenu(false);
+    const title = (msg.content.split("\n").find((l) => l.trim()) ?? "Logic Super Intelligence").replace(/^#+\s*/, "").slice(0, 80);
+    await triggerServerDocumentDownload({ format, title, content: msg.content });
   };
 
   const draftGmail = () => {
@@ -266,7 +255,8 @@ export function MessageActions({
                 {item(<Waypoints className="h-[18px] w-[18px]" />, "See thinking steps", () => { setMenu(false); setSheet("thinking"); })}
                 {item(<Flag className="h-[18px] w-[18px]" />, "Report legal issue", () => { setMenu(false); setSheet("legal"); })}
                 <div className="mx-3 my-1.5 h-px bg-black/10" />
-                {item(<FileText className="h-[18px] w-[18px]" />, "Export to Docs", exportDoc)}
+                {item(<FileText className="h-[18px] w-[18px]" />, "Export as Word (.docx)", () => void exportDoc("docx"))}
+                {item(<Download className="h-[18px] w-[18px]" />, "Export as PDF (.pdf)", () => void exportDoc("pdf"))}
                 {item(<Mail className="h-[18px] w-[18px]" />, "Draft in Gmail", draftGmail)}
                 {isLast ? item(<RotateCcw className="h-[18px] w-[18px]" />, "Retry", () => { setMenu(false); onRetry(); }) : null}
               </div>
@@ -282,12 +272,35 @@ export function MessageActions({
         <GlassSheet title="Sources" theme={theme} onClose={() => setSheet(null)}>
           {msg.sources?.length ? (
             <ul className="space-y-3">
-              {msg.sources.map((s, i) => (
-                <li key={i} className="rounded-2xl bg-black/[0.04] p-4">
-                  <p className="text-[14.5px] font-semibold text-[var(--lit-ink,#0F172A)]">{i + 1}. {s.label}</p>
-                  <p className="mt-1 line-clamp-4 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">{s.snippet}</p>
-                </li>
-              ))}
+              {msg.sources.map((s, i) => {
+                const safeHref = s.url && /^https?:\/\//i.test(s.url) ? s.url : null;
+                let host = "";
+                if (safeHref) {
+                  try {
+                    host = new URL(safeHref).hostname.replace(/^www\./, "");
+                  } catch {
+                    host = "";
+                  }
+                }
+                return (
+                  <li key={i} className="rounded-2xl bg-black/[0.04] p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[14.5px] font-semibold text-[var(--lit-ink,#0F172A)]">{i + 1}. {s.label}</p>
+                      {safeHref ? (
+                        <a
+                          href={safeHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 hover:underline"
+                        >
+                          {host || "Link"} <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 line-clamp-4 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">{s.snippet}</p>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="text-[14.5px] text-[var(--lit-text-muted,#52677C)]">This reply was written from the model&apos;s own knowledge and Logic Intelligence Technologies&apos; verified information. No live web sources were used.</p>
@@ -410,18 +423,22 @@ function ShareSheet({ conversationId, preview, theme, onClose }: { conversationI
   );
 }
 
-function CanvasSheet({ content, theme, onExportDoc, onClose }: { content: string; theme?: "light" | "dark"; onExportDoc: () => void; onClose: () => void }) {
+function CanvasSheet({
+  content,
+  theme,
+  onExportDoc,
+  onClose,
+}: {
+  content: string;
+  theme?: "light" | "dark";
+  onExportDoc: (format: "docx" | "pdf" | "md") => void | Promise<void>;
+  onClose: () => void;
+}) {
   const [tab, setTab] = useState<"preview" | "raw">("preview");
   const [copied, setCopied] = useState(false);
 
   const downloadMd = () => {
-    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `logic-canvas-${new Date().toISOString().slice(0, 10)}.md`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    void onExportDoc("md");
   };
 
   return (
@@ -431,14 +448,14 @@ function CanvasSheet({ content, theme, onExportDoc, onClose }: { content: string
           <button
             type="button"
             onClick={() => setTab("preview")}
-            className={`rounded-full px-3.5 py-1 transition-colors ${tab === "preview" ? "bg-white text-[var(--lit-ink,#0F172A)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}
+            className={`rounded-full px-3.5 py-1 transition-colors ${tab === "preview" ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-pill-active-fg,#0F172A)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}
           >
             Preview
           </button>
           <button
             type="button"
             onClick={() => setTab("raw")}
-            className={`rounded-full px-3.5 py-1 transition-colors ${tab === "raw" ? "bg-white text-[var(--lit-ink,#0F172A)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}
+            className={`rounded-full px-3.5 py-1 transition-colors ${tab === "raw" ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-pill-active-fg,#0F172A)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}
           >
             Markdown
           </button>
@@ -467,11 +484,19 @@ function CanvasSheet({ content, theme, onExportDoc, onClose }: { content: string
           </button>
           <button
             type="button"
-            onClick={onExportDoc}
+            onClick={() => void onExportDoc("pdf")}
+            className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.05] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--lit-ink,#0F172A)] hover:bg-black/[0.09]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            .pdf
+          </button>
+          <button
+            type="button"
+            onClick={() => void onExportDoc("docx")}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#0EA5E9] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#0284C7]"
           >
             <FileText className="h-3.5 w-3.5" />
-            Word (.doc)
+            Word (.docx)
           </button>
         </div>
       </div>

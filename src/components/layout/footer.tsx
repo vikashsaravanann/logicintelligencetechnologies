@@ -5,11 +5,15 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { COMPANY, whatsappChatUrl } from "@/config/company";
+import { CookiePreferencesButton } from "@/components/legal/CookiePreferencesModal";
 
 const helpLinks = [
   { href: "/contact", label: "Contact" },
   { href: "/book-consultation", label: "Book Consultation — ₹49" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/docs", label: "Developer Docs" },
+  { href: "/console", label: "Developer Console" },
+  { href: "/downloads", label: "CLI & Downloads" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms and Conditions" },
   { href: "/dpa", label: "DPA" },
@@ -35,7 +39,6 @@ const footerlessRouteRoots = [
   "/agreement",
   "/onboard",
   "/onboarding",
-  "/login",
   "/reset-password",
   "/auth",
   "/logic",
@@ -103,6 +106,10 @@ export default function Footer() {
             <ShieldCheck aria-hidden="true" className="size-3.5 sm:size-4 text-[#1565C0]" />
             Security
           </Link>
+          <CookiePreferencesButton
+            label="Your privacy choices"
+            className="inline-flex items-center gap-1 font-semibold text-[#121826] underline decoration-[#CBD5E1] decoration-1 underline-offset-4 transition-colors hover:text-[#1565C0] hover:decoration-[#1565C0]"
+          />
         </nav>
 
         {/* Main 3-Column CSC-Style Editorial Grid */}

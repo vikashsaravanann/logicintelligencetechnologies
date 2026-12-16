@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Logic Super Intelligence",
+  "version": "1.0.0",
+  "identifier": "in.logicintelligencetechnologies.superintelligence",
+  "build": {
+    "frontendDist": "https://www.logicintelligencetechnologies.in/logic?desktop=1"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "title": "Logic Super Intelligence",
+        "width": 1240,
+        "height": 840,
+        "minWidth": 390,
+        "minHeight": 640,
+        "resizable": true,
+        "transparent": true,
+        "backgroundColor": "#0B0B0F",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "url": "https://www.logicintelligencetechnologies.in/logic?desktop=1"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["logic-si"]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["dmg", "app", "nsis", "msi"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.png"
+    ],
+    "macOS": {
+      "signingIdentity": null,
+      "minimumSystemVersion": "12.0"
+    },
+    "windows": {
+      "certificateThumbprint": null
+    }
+  }
+}

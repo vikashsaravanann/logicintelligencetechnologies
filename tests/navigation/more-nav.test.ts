@@ -25,7 +25,7 @@ const NOT_IN_MENU = [
   /^\/(login|reset-password|unsubscribe|offline)$/,
   /^\/booking\//,
   /^\/onboard$/, // token-gated client onboarding flow, not a menu page
-  /^\/auth(\/|$)/,
+  /^\/(auth|oauth)(\/|$)/,
   /^\/engagement(\/|$)/, // private admin-issued client lifecycle portal, not in public menu
   /^\/partners\/.+/, // individual partner pages are reached from the /partners hub
 ];

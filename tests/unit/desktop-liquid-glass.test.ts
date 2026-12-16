@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const ROOT = process.cwd();
+
+test("Tauri desktop shell configures macOS Overlay vibrancy, Windows Mica, deep-link, and zero-flash dark bg", () => {
+  const conf = JSON.parse(readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/tauri.conf.json"), "utf8")) as {
+    app: {
+      macOSPrivateApi: boolean;
+      windows: Array<{ titleBarStyle: string; transparent: boolean; backgroundColor: string; url: string }>;
+    };
+    plugins: { "deep-link": { desktop: { schemes: string[] } } };
+    bundle: { macOS: { signingIdentity: null }; windows: { certificateThumbprint: null } };
+  };
+
+  assert.equal(conf.app.macOSPrivateApi, true);
+  assert.equal(conf.app.windows[0].titleBarStyle, "Overlay");
+  assert.equal(conf.app.windows[0].transparent, true);
+  assert.equal(conf.app.windows[0].backgroundColor, "#0B0B0F");
+  assert.match(conf.app.windows[0].url, /\/logic\?desktop=1$/);
+  assert.deepEqual(conf.plugins["deep-link"].desktop.schemes, ["logic-si"]);
+  assert.equal(conf.bundle.macOS.signingIdentity, null);
+  assert.equal(conf.bundle.windows.certificateThumbprint, null);
+
+  const cargo = readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/Cargo.toml"), "utf8");
+  assert.match(cargo, /window-vibrancy/);
+  assert.match(cargo, /tauri-plugin-deep-link/);
+  assert.match(cargo, /tauri-plugin-global-shortcut/);
+  assert.match(cargo, /tauri-plugin-single-instance/);
+
+  const mainRs = readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/src/main.rs"), "utf8");
+  assert.match(mainRs, /NSVisualEffectMaterial::UnderWindowBackground/);
+  assert.match(mainRs, /apply_mica/);
+  assert.match(mainRs, /CommandOrControl\+Shift\+L/);
+  assert.match(mainRs, /logic-si:\/\//);
+});
+
+test("Desktop & web login offer Google, GitHub, and Email OTP cleanly without any Apple Login button", () => {
+  const desktopLogin = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopLogin.tsx"), "utf8");
+  assert.match(desktopLogin, /Continue with Google/);
+  assert.match(desktopLogin, /Continue with GitHub/);
+  assert.match(desktopLogin, /Continue with Email/);
+  assert.doesNotMatch(desktopLogin, /Continue with Apple|Sign in with Apple/i);
+
+  const webLogin = readFileSync(join(ROOT, "src/app/(auth)/login/page.tsx"), "utf8");
+  assert.match(webLogin, /Continue with Google/);
+  assert.match(webLogin, /Continue with GitHub/);
+  assert.doesNotMatch(webLogin, /Continue with Apple|Sign in with Apple/i);
+});
+
+test("First-run onboarding persists logic_desktop_onboarded_v1, offers Skip, and previews System/Light/Dark live", () => {
+  const useShell = readFileSync(join(ROOT, "src/features/logic-ai/desktop/useDesktopShell.ts"), "utf8");
+  assert.match(useShell, /logic_desktop_onboarded_v1/);
+
+  const onboarding = readFileSync(join(ROOT, "src/features/logic-ai/desktop/FirstRunOnboarding.tsx"), "utf8");
+  assert.match(onboarding, /Meet Logic Super Intelligence/);
+  assert.match(onboarding, /Skip/);
+  assert.match(onboarding, /System/);
+  assert.match(onboarding, /Light/);
+  assert.match(onboarding, /Dark/);
+});
+
+test("Liquid Glass stylesheet includes exact Dark Mode tokens and battery/reduced-motion pause rules", () => {
+  const css = readFileSync(join(ROOT, "src/app/styles/desktop-liquid-glass.css"), "utf8");
+  assert.match(css, /\[data-logic-theme="dark"\]/);
+  assert.match(css, /\[data-desktop-ambient="paused"\]/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});

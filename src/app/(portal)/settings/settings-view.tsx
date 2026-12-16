@@ -196,7 +196,7 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
       <div className="space-y-6">
         <Panel title="Plan">
           <div className="flex items-center gap-4 px-5 py-5 sm:px-6">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lit-navy,#0B2545)] text-white"><Sparkles className="h-5 w-5" /></span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]"><Sparkles className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold text-[var(--lit-navy)]">{quota.tier === "plan" ? `Logic Super Intelligence ${quota.planName}` : quota.planName}</p>
               <p className="text-[13px] text-[var(--lit-text-muted)]">
@@ -206,7 +206,7 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
                 {` · usage resets every ${quota.limits.sessionHours} hours`}
               </p>
             </div>
-            <Link href="/logic/plans" className="shrink-0 rounded-lg bg-[var(--lit-navy,#0B2545)] px-3.5 py-2 text-[13px] font-semibold text-white hover:opacity-90">{quota.tier === "plan" ? "Manage plan" : "Upgrade"}</Link>
+            <Link href="/logic/plans" className="shrink-0 rounded-lg bg-[var(--lit-btn-solid-bg,#0B2545)] px-3.5 py-2 text-[13px] font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] hover:opacity-90">{quota.tier === "plan" ? "Manage plan" : "Upgrade"}</Link>
           </div>
         </Panel>
         <BillingTab payments={d.payments} bookings={d.bookings} invoices={d.invoices} />
@@ -225,7 +225,14 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
     );
   }
 
-  if (tab === "connectors" || tab === "plugins") return <PluginsTab />;
+  if (tab === "connectors" || tab === "plugins") {
+    return (
+      <PluginsTab
+        defaultEmail={user.email ?? ""}
+        defaultName={(user.user_metadata?.full_name as string | undefined) ?? ""}
+      />
+    );
+  }
 
   if (tab === "usage") return <UsageTab user={user} />;
 

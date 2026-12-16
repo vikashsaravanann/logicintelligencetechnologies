@@ -1,0 +1,95 @@
+// Stub server-only for standalone Node.js test runner
+require.cache[require.resolve("server-only")] = {
+  id: require.resolve("server-only"),
+  filename: require.resolve("server-only"),
+  loaded: true,
+  exports: {},
+} as unknown as NodeModule;
+
+import assert from "node:assert/strict";
+import test from "node:test";
+
+// Local requires after server-only stub so TS server modules load cleanly under Node.
+const { detectComingSoonCapability } = require("../../src/config/logic-capabilities") as typeof import("../../src/config/logic-capabilities");
+const { generateExportDocument, sanitizeFilename } = require("../../src/lib/logic/document-export") as typeof import("../../src/lib/logic/document-export");
+const { activeLogicPlan } = require("../../src/lib/logic/plans") as typeof import("../../src/lib/logic/plans");
+const { buildSystemPrompt } = require("../../src/lib/logic/server") as typeof import("../../src/lib/logic/server");
+const { DEFAULT_SETTINGS } = require("../../src/config/logic-ai") as typeof import("../../src/config/logic-ai");
+const { companyDigest } = require("../../src/lib/logic/knowledge") as typeof import("../../src/lib/logic/knowledge");
+
+test("Coming Soon capability matrix detects image generation & HTML file export without false positives", () => {
+  const img = detectComingSoonCapability("Can you generate an image of a futuristic hospital?");
+  assert.equal(img?.id, "image_generation");
+  assert.match(img?.reply ?? "", /beta/i);
+
+  const html = detectComingSoonCapability("Create a downloadable HTML file for my landing page");
+  assert.equal(html?.id, "html_file_export");
+  assert.match(html?.reply ?? "", /beta/i);
+
+  // Coding help / uploaded image reading must NOT trigger Coming Soon blocks
+  assert.equal(detectComingSoonCapability("Explain how this React HTML button works"), null);
+  assert.equal(detectComingSoonCapability("Solve every question from this uploaded image", true), null);
+});
+
+test("Founder account createwithvikash@gmail.com always resolves to Max plan", async () => {
+  const plan = await activeLogicPlan("00000000-0000-4000-8000-000000000001", "createwithvikash@gmail.com");
+  assert.equal(plan.id, "max");
+  assert.equal(plan.name, "Max");
+});
+
+test("Document exporter creates valid .md, .docx, and .pdf binaries cleanly", async () => {
+  const sample = [
+    "# 2027 12th Public Exam Revision Guide",
+    "",
+    "Key priorities for **Tamil Nadu HSE** & **CBSE Physics**:",
+    "",
+    "- Electrostatics (Gauss Law, Capacitor derivations)",
+    "- Current Electricity (Kirchhoff rules, Wheatstone bridge)",
+    "",
+    "| Chapter | Priority | Marks |",
+    "| :--- | :--- | :--- |",
+    "| Electrostatics | High | 5 + 3 |",
+    "| Optics | Very High | 5 + 2 |",
+    "",
+    "```python",
+    "def capacitance(q, v):",
+    "    return q / v",
+    "```",
+  ].join("\n");
+
+  const md = await generateExportDocument({ format: "md", title: "Physics Guide", content: sample });
+  assert.equal(sanitizeFilename("Physics Guide!", "md"), "Physics-Guide.md");
+  assert.ok(new TextDecoder().decode(md.bytes).includes("Electrostatics"));
+
+  const docx = await generateExportDocument({ format: "docx", title: "Physics Guide", content: sample });
+  assert.equal(docx.bytes[0], 0x50); // 'P'
+  assert.equal(docx.bytes[1], 0x4b); // 'K' (ZIP / OpenXML)
+  assert.ok(docx.bytes.length > 2000);
+
+  const pdf = await generateExportDocument({ format: "pdf", title: "Physics Guide", content: sample });
+  assert.equal(String.fromCharCode(...pdf.bytes.slice(0, 5)), "%PDF-");
+  assert.ok(pdf.bytes.length > 2000);
+  assert.equal(pdf.indicNotice, false);
+
+  const tamilPdf = await generateExportDocument({
+    format: "pdf",
+    title: "Tamil Study Sheet",
+    content: "வணக்கம் மாணவர்களே! Electrostatics summary: **Rs. 499** guide.",
+  });
+  assert.equal(String.fromCharCode(...tamilPdf.bytes.slice(0, 5)), "%PDF-");
+  assert.equal(tamilPdf.indicNotice, true);
+});
+
+test("System prompt & company digest include clarify-first, exam weightage, CLI cards, and fee facts", () => {
+  const sys = buildSystemPrompt(DEFAULT_SETTINGS, "Student");
+  assert.match(sys, /CLARIFY-FIRST/i);
+  assert.match(sys, /16-Mark/);
+  assert.match(sys, /:::lit-doc/);
+  assert.match(sys, /```prompt/);
+
+  const digest = companyDigest();
+  assert.match(digest, /77 billable service items/i);
+  assert.match(digest, /USD/);
+  assert.match(digest, /4\.0%/);
+  assert.match(digest, /₹49/);
+});

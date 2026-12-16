@@ -72,10 +72,10 @@ test("Logic API keys: format, hashing and plan limits", () => {
   assert.notEqual(k.hash, k.key);
   assert.equal(k.last4, k.key.slice(-4));
   assert.equal(looksLikeApiKey("lit_sk_short"), false);
-  assert.equal(apiKeyLimit("included"), 0);
-  assert.equal(apiKeyLimit("plus"), 0);
-  assert.equal(apiKeyLimit("pro"), 0);
-  assert.ok(apiKeyLimit("max") > 0);
+  assert.equal(apiKeyLimit("included"), 2);
+  assert.equal(apiKeyLimit("plus"), 2);
+  assert.equal(apiKeyLimit("pro"), 10);
+  assert.ok(apiKeyLimit("max") >= 25);
 });
 
 test("training export masks personal details", () => {

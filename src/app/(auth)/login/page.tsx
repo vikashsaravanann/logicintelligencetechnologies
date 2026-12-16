@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -10,16 +10,25 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Shield,
   User,
   CheckCircle2,
   Loader2,
+  Monitor,
+  Smartphone,
 } from "lucide-react";
 import { COMPANY } from "@/config/company";
 import { getClientSupabase } from "@/lib/supabase/client";
-import { BackButton } from "@/components/navigation/back-button";
+import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
+import { LoginShowcase } from "./components/LoginShowcase";
+import { LoginPlans } from "./components/LoginPlans";
 
 type Mode = "signin" | "signup" | "forgot" | "verify";
+
+const HERO_VIDEOS = [
+  { src: "/videos/portrait/r1-preview.mp4", poster: "/videos/posters/r1.jpg", label: "Architecture & Code" },
+  { src: "/videos/portrait/r2-preview.mp4", poster: "/videos/posters/r2.jpg", label: "Research & Study" },
+  { src: "/videos/portrait/r6-preview.mp4", poster: "/videos/posters/r6.jpg", label: "MCP & CLI Agents" },
+] as const;
 
 function validateEmail(email: string) {
   if (!email.trim()) return "Email is required.";
@@ -66,6 +75,7 @@ function safeNextPath(): string | null {
 
 export default function LoginPage() {
   const router = useRouter();
+  const emailInputRef = useRef<HTMLInputElement>(null);
   const supabase = useMemo(() => {
     try {
       return getClientSupabase();
@@ -75,6 +85,7 @@ export default function LoginPage() {
   }, []);
 
   const [mode, setMode] = useState<Mode>("signin");
+  const [emailStepExpanded, setEmailStepExpanded] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -82,6 +93,9 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [oauthBusy, setOauthBusy] = useState<string | null>(null);
+  const [lastUsed, setLastUsed] = useState<string | null>(null);
+  const [heroVideoIdx, setHeroVideoIdx] = useState(0);
+  const [betaTarget, setBetaTarget] = useState<BetaModalTarget | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     name?: string;
     email?: string;
@@ -93,10 +107,17 @@ export default function LoginPage() {
   const [code, setCode] = useState("");
   const [ready, setReady] = useState(false);
 
-  // Allow links such as /login?mode=signup to open the sign-up form directly.
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("mode");
-    if (requested === "signup" || requested === "forgot") setMode(requested);
+    if (requested === "signup" || requested === "forgot") {
+      setMode(requested);
+      setEmailStepExpanded(true);
+    }
+    try {
+      setLastUsed(localStorage.getItem("lit:last_auth_method"));
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   useEffect(() => {
@@ -112,14 +133,12 @@ export default function LoginPage() {
           data: { session },
         } = await supabase.auth.getSession();
         if (cancelled || !session) return;
-        // An unconfirmed account would bounce between here and the protected
-        // page forever: explain instead of redirecting.
         const unconfirmed =
           !session.user.email_confirmed_at ||
           new URLSearchParams(window.location.search).get("reason") === "confirm-email";
         if (unconfirmed) {
           setServerError(
-            `${session.user.email ?? "This account"} has not confirmed its email address yet. Open the confirmation link we emailed you, then sign in again.`
+            `${session.user.email ?? "This account"} has not confirmed its email address yet. Open the confirmation link we emailed you, then sign in again.`,
           );
           return;
         }
@@ -133,30 +152,35 @@ export default function LoginPage() {
     };
   }, [router, supabase]);
 
+  const rememberMethod = (m: string) => {
+    try {
+      localStorage.setItem("lit:last_auth_method", m);
+    } catch {
+      /* ignore */
+    }
+  };
+
   const callbackUrl = () => {
     const next = safeNextPath() || "/";
     return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
   };
 
-  const handleOAuthLogin = async (provider: "google") => {
+  const handleOAuthLogin = async (provider: "google" | "github") => {
     if (!supabase) return;
     try {
       setOauthBusy(provider);
       setServerError(null);
+      rememberMethod(provider);
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo: callbackUrl(),
-          queryParams:
-            provider === "google"
-              ? { access_type: "offline", prompt: "consent" }
-              : undefined,
+          ...(provider === "google" ? { queryParams: { access_type: "offline", prompt: "consent" } } : {}),
         },
       });
       if (error) throw error;
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : `Could not continue with ${provider}.`;
+      const message = err instanceof Error ? err.message : `Could not continue with ${provider}.`;
       setServerError(friendlyAuthError(message));
       setOauthBusy(null);
     }
@@ -179,9 +203,7 @@ export default function LoginPage() {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
       if (error) throw error;
-      setServerSuccess(
-        "If that email is registered, a reset link is on its way. Check inbox and spam."
-      );
+      setServerSuccess("If that email is registered, a reset link is on its way. Check inbox and spam.");
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Could not send reset email.";
       setServerError(friendlyAuthError(message));
@@ -190,9 +212,24 @@ export default function LoginPage() {
     }
   };
 
+  const handleContinueEmail = () => {
+    const eErr = validateEmail(email);
+    if (eErr) {
+      setFieldErrors({ email: eErr });
+      return;
+    }
+    setFieldErrors({});
+    setServerError(null);
+    setEmailStepExpanded(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
+    if (mode === "signin" && !emailStepExpanded) {
+      handleContinueEmail();
+      return;
+    }
     const isSignUp = mode === "signup";
     const eErr = validateEmail(email);
     const pErr = validatePassword(password, isSignUp);
@@ -207,9 +244,9 @@ export default function LoginPage() {
     setIsLoading(true);
     setServerError(null);
     setServerSuccess(null);
+    rememberMethod("email");
     try {
       if (isSignUp) {
-        // Our own server route creates the account and emails a 6-digit code.
         const res = await fetch("/api/auth/signup", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -226,7 +263,6 @@ export default function LoginPage() {
           password,
         });
         if (error) throw error;
-        // Idempotent: covers users who signed up while SMTP was failing (no welcome ever sent)
         fetch("/api/auth/send-welcome", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -243,10 +279,7 @@ export default function LoginPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            screenSize:
-              typeof window !== "undefined"
-                ? `${window.screen.width}x${window.screen.height}`
-                : undefined,
+            screenSize: typeof window !== "undefined" ? `${window.screen.width}x${window.screen.height}` : undefined,
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           }),
         }).catch(() => {});
@@ -300,6 +333,7 @@ export default function LoginPage() {
       }
       setServerSuccess("Email confirmed. Sign in with your password.");
       setMode("signin");
+      setEmailStepExpanded(true);
     } catch (err: unknown) {
       setServerError(err instanceof Error ? err.message : "That code did not work.");
     } finally {
@@ -319,305 +353,503 @@ export default function LoginPage() {
     else setServerError(body?.error || "Could not send a new code. Please try again shortly.");
   };
 
+  const focusAuthCard = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => emailInputRef.current?.focus(), 250);
+  };
+
   const inputBase =
-    "w-full min-h-11 pl-11 pr-4 py-2.5 bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl text-sm text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)] transition-all shadow-2xs";
+    "w-full min-h-11 rounded-xl border border-[#DFE7EF] bg-[#F7F8FA] px-3.5 py-2.5 text-[15px] sm:text-sm text-[#141413] placeholder:text-[#64748B] focus:border-[#141413] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#141413]/10 transition-all";
   const busy = isLoading || Boolean(oauthBusy);
-  const heading =
-    mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : mode === "verify" ? "Verify your email" : "Welcome back";
-  const sub =
-    mode === "signup"
-      ? "Use your work email. We will send a code to confirm it."
-      : mode === "forgot"
-        ? "Enter your email and we will send you a link to set a new password."
-        : mode === "verify"
-          ? "Enter the 6-digit code we emailed you. It expires in 10 minutes."
-        : "Sign in to see your projects, invoices and support tickets.";
+  const currentHeroVideo = HERO_VIDEOS[heroVideoIdx] ?? HERO_VIDEOS[0];
 
   if (!ready) {
     return (
-      <div className="h-[100svh] overflow-hidden bg-[var(--lit-cloud,#F7F9FC)] flex items-center justify-center text-[var(--lit-text-muted,#52677C)] text-sm">
+      <div className="min-h-[100svh] bg-[#FAF9F6] flex items-center justify-center text-[#52677C] text-sm">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 border-2 border-[var(--lit-teal,#1FA9A2)] border-t-transparent rounded-full animate-spin" />
-          <span>Verifying session…</span>
+          <div className="w-4 h-4 border-2 border-[#141413] border-t-transparent rounded-full animate-spin" />
+          <span>Loading sign in…</span>
         </div>
       </div>
     );
   }
 
-  const switchMode = (next: "signin" | "signup") => {
-    setMode(next);
-    setServerError(null);
-    setServerSuccess(null);
-  };
-
-  const fieldLabel = "block text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] mb-1";
-
   return (
-    <main className="relative min-h-[100dvh] w-full overflow-x-auto overflow-y-auto lg:h-[100svh] lg:overflow-hidden bg-[radial-gradient(ellipse_at_top_left,#EEF2FF_0%,transparent_55%),radial-gradient(ellipse_at_bottom_right,#E0F2FE_0%,transparent_55%)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] flex items-start sm:items-center justify-center px-4 py-6 sm:px-6 lg:py-3">
-      {/* Subtle animated gradient ambient backdrop — Mobile & Tablet only (< lg) */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden lg:hidden" aria-hidden>
-        <div className="absolute -left-16 -top-12 h-64 w-64 rounded-full bg-sky-300/30 blur-3xl motion-safe:animate-[lit-login-orb_7s_ease-in-out_infinite]" />
-        <div className="absolute -right-12 bottom-6 h-64 w-64 rounded-full bg-violet-300/25 blur-3xl motion-safe:animate-[lit-login-orb_9s_ease-in-out_infinite_reverse]" />
-      </div>
-      <div className="relative w-full max-w-[440px] lg:max-w-[920px] lg:max-h-full flex flex-col">
-        <div className="mb-2 sm:mb-3 shrink-0">
-          <BackButton fallbackHref="/" label="Home" inline />
+    <div id="main-content" className="min-h-screen w-full overflow-x-hidden bg-[#FAF9F6] text-[#141413] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
+      {/* Compact Header (Mobile + Desktop) */}
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+        <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl py-1 focus:outline-none">
+          <Image
+            src="/images/logos/circular/lit-company-256.png"
+            alt={COMPANY.legalName}
+            width={34}
+            height={34}
+            className="h-8 w-8 rounded-full object-cover shadow-2xs ring-1 ring-black/10"
+            priority
+          />
+          <span className="font-lora text-[18px] sm:text-[20px] font-semibold tracking-tight text-[#141413]">
+            Logic Super Intelligence
+          </span>
+        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/docs"
+            className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#52677C] hover:bg-black/[0.04] hover:text-[#141413]"
+          >
+            Docs
+          </Link>
+          <Link
+            href="/downloads"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-[#141413] shadow-2xs hover:bg-[#F7F9FC]"
+          >
+            Downloads
+          </Link>
         </div>
+      </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-[0_20px_60px_-25px_rgba(11,37,69,0.25)] overflow-visible lg:overflow-hidden min-h-0 motion-safe:animate-[lit-login-card-in_0.48s_cubic-bezier(0.16,1,0.3,1)_both] lg:animate-none">
-          {/* Brand panel: laptop and larger only, keeps phones scroll-free */}
-          <aside className="hidden lg:flex flex-col justify-between bg-[var(--lit-navy,#0B2545)] text-white p-10 relative overflow-hidden">
-            <div className="absolute -bottom-20 -right-20 w-72 h-72 rounded-full bg-[#6D4AFF]/25 blur-3xl pointer-events-none" aria-hidden />
-            <div className="absolute -top-24 -left-16 w-64 h-64 rounded-full bg-[var(--lit-teal,#1FA9A2)]/20 blur-3xl pointer-events-none" aria-hidden />
-            <div className="relative">
-              <div className="flex items-center gap-3 mb-10">
-                <span className="relative block w-11 h-11 rounded-xl overflow-hidden border border-white/20 bg-white shrink-0">
-                  <Image src={COMPANY.logoIconPath} alt="" width={44} height={44} className="w-full h-full object-cover" />
-                </span>
-                <div className="leading-tight">
-                  <p className="text-sm font-semibold">{COMPANY.displayName}</p>
-                  <p className="text-[11px] text-cyan-200/90">Client Portal</p>
-                </div>
-              </div>
-              <h2 className="text-3xl font-bold tracking-tight leading-tight font-heading mb-3">
-                Your projects, <span className="text-cyan-300">in one place</span>.
-              </h2>
-              <p className="text-sm text-zinc-300 leading-relaxed">
-                Track progress, sign agreements, pay invoices and raise support tickets with Logic Intelligence Technologies.
-              </p>
-              <ul className="mt-8 space-y-3 text-sm text-zinc-200">
-                {["Project stages and files", "Invoices and receipts", "Support tickets and messages"].map((t) => (
-                  <li key={t} className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden />
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="relative pt-6 border-t border-white/10 text-[11px] text-zinc-400 flex items-center justify-between">
-              <span>Encrypted connection · DPDP Act 2023</span>
-              <Link href="/security" className="text-cyan-300 hover:underline">Security</Link>
-            </div>
-          </aside>
+      {/* Hero Split Section (Desktop 2-col w/ portrait video; Mobile stacked w/ Get the app Beta card) */}
+      <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-16 lg:pt-4">
+        {/* Left Auth Column */}
+        <div className="mx-auto w-full max-w-[440px] text-center lg:col-span-5 lg:mx-0 lg:text-left">
+          <h1 className="font-lora text-[clamp(2.25rem,5.5vw,3.55rem)] font-medium leading-[1.06] tracking-tight text-[#141413]">
+            <span className="lg:hidden">The AI for problem solvers</span>
+            <span className="hidden lg:inline">Question what&apos;s next</span>
+          </h1>
+          <p className="mt-3 text-[15px] sm:text-[16.5px] text-[#52677C]">
+            Your thinking partner for engineering, research, and big ambitions.
+          </p>
 
-          {/* Form panel */}
-          <section className="p-5 sm:p-8 lg:p-10 flex flex-col justify-center min-h-0">
-            <div className="flex items-center gap-2.5 mb-4 lg:hidden">
-              <span className="relative block w-10 h-10 rounded-xl overflow-hidden border border-sky-200 bg-white shrink-0 shadow-sm ring-2 ring-sky-400/20">
-                <Image src={COMPANY.logoIconPath} alt="" width={40} height={40} className="w-full h-full object-cover" />
-              </span>
+          {/* Mobile & Tablet: Claude-matched "Get the app" card w/ Download (Beta) */}
+          <div className="mt-6 rounded-3xl border border-[#DFE7EF] bg-white p-5 text-left shadow-sm lg:hidden">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/images/logos/circular/lit-logic-voice-256.png"
+                alt="Logic Super Intelligence"
+                width={42}
+                height={42}
+                className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-2xs ring-1 ring-black/10"
+              />
               <div>
-                <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)] leading-tight">{COMPANY.displayName}</p>
-                <p className="text-[11px] font-medium text-[var(--lit-teal,#1FA9A2)]">Client &amp; Workspace Portal</p>
+                <h2 className="text-[18px] font-semibold text-[#141413]">Get the app</h2>
               </div>
             </div>
+            <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#52677C]">
+              Chat hands-free, connect to your apps, and kick off tasks on the go.
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setBetaTarget({
+                  slug: "mobile-app",
+                  name: "Logic Super Intelligence Mobile App",
+                  description: "iOS & Android native apps are currently in Beta. Request access below and our team will reach out cleanly.",
+                  platform: "mobile",
+                })
+              }
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-[14px] font-semibold text-white transition hover:bg-black active:scale-[0.99]"
+            >
+              <Smartphone className="h-4 w-4" />
+              <span>Download</span>
+              <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200 ring-1 ring-amber-300/40">
+                Beta
+              </span>
+            </button>
+          </div>
 
-            {(mode === "signin" || mode === "signup") && (
-              <div className="flex rounded-2xl bg-slate-100 p-1 ring-1 ring-slate-200/80 mb-4" role="tablist" aria-label="Account">
-                {(["signin", "signup"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === m}
-                    onClick={() => switchMode(m)}
-                    className={`flex-1 rounded-xl py-2 text-xs sm:text-sm font-semibold transition ${
-                      mode === m ? "bg-white text-[var(--lit-navy,#0B2545)] shadow-sm" : "text-slate-500 hover:text-slate-800"
-                    }`}
-                  >
-                    {m === "signin" ? "Sign in" : "Create account"}
-                  </button>
-                ))}
+          {/* Auth Card */}
+          <div
+            id="login-auth-card"
+            className="mt-5 rounded-3xl border border-[#DFE7EF] bg-white p-6 text-left shadow-[0_14px_45px_-28px_rgba(11,37,69,0.28)] sm:p-7"
+          >
+            {serverError ? (
+              <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[13px] font-medium text-rose-700">
+                {serverError}
               </div>
-            )}
-
-            <div className="mb-4">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] font-heading">
-                {heading}
-              </h1>
-              <p className="mt-1 text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] leading-snug">{sub}</p>
-            </div>
-
-            {serverError && (
-              <div role="alert" className="mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex gap-2.5 items-start">
-                <Shield className="w-4 h-4 shrink-0 mt-0.5 text-red-600" aria-hidden />
-                <p className="leading-snug">{serverError}</p>
+            ) : null}
+            {serverSuccess ? (
+              <div role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] font-medium text-emerald-800">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{serverSuccess}</span>
               </div>
-            )}
-            {serverSuccess && (
-              <div role="status" className="mb-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex gap-2.5 items-start">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" aria-hidden />
-                <p className="leading-snug">{serverSuccess}</p>
-              </div>
-            )}
-
-            {mode !== "forgot" && mode !== "verify" && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleOAuthLogin("google")}
-                  disabled={busy}
-                  aria-busy={busy}
-                  className="w-full min-h-11 flex items-center justify-center gap-2.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] text-sm font-semibold hover:bg-[var(--lit-cloud,#F7F9FC)] disabled:opacity-60 transition-colors shadow-2xs"
-                >
-                  {oauthBusy ? (
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
-                  ) : (
-                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
-                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                    </svg>
-                  )}
-                  <span>Continue with Google</span>
-                </button>
-
-                <div className="relative my-3.5" aria-hidden>
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-[var(--lit-border-light,#DFE7EF)]" />
-                  </div>
-                  <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
-                    <span className="px-3 bg-white text-[var(--lit-text-muted,#52677C)]">or use email</span>
-                  </div>
-                </div>
-              </>
-            )}
+            ) : null}
 
             {mode === "verify" ? (
-              <form onSubmit={handleVerify} className="space-y-3">
+              <form onSubmit={handleVerify} className="space-y-4">
                 <div>
-                  <label htmlFor="otp-code" className={fieldLabel}>6-digit code</label>
+                  <label htmlFor="otp-code" className="mb-1.5 block text-xs font-semibold text-[#141413]">
+                    6-digit verification code
+                  </label>
                   <input
                     id="otp-code"
-                    type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    pattern="\d{6}"
                     maxLength={6}
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    className="w-full min-h-12 px-4 text-center text-2xl font-mono tracking-[0.6em] bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--lit-teal,#1FA9A2)]/20 focus:border-[var(--lit-teal,#1FA9A2)]"
-                    placeholder="••••••"
-                    autoFocus
+                    placeholder="123456"
+                    className={`${inputBase} text-center font-mono text-lg tracking-[0.35em]`}
+                    required
                   />
                 </div>
                 <button
                   type="submit"
-                  disabled={busy || code.length !== 6}
-                  aria-busy={isLoading}
-                  className="w-full min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#13315C] disabled:opacity-60 transition-colors shadow-xs"
+                  disabled={busy}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-black disabled:opacity-60"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
-                  <span>{isLoading ? "Checking…" : "Verify and continue"}</span>
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                  {isLoading ? "Checking code…" : "Verify & continue"}
                 </button>
-                <p className="text-center text-xs text-[var(--lit-text-muted,#52677C)]">
-                  Didn&apos;t get it? Check spam, or{" "}
-                  <button type="button" onClick={handleResendCode} className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline">
-                    send a new code
+                <div className="flex items-center justify-between pt-1 text-xs">
+                  <button type="button" onClick={handleResendCode} className="font-semibold text-[#1565C0] hover:underline">
+                    Send new code
                   </button>
-                  .
-                </p>
-              </form>
-            ) : (
-              <form onSubmit={mode === "forgot" ? handleForgot : handleSubmit} className="space-y-3" noValidate>
-                {mode === "signup" && (
-                  <div>
-                    <label htmlFor="login-name" className={fieldLabel}>Full name</label>
-                    <div className="relative">
-                      <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
-                      <input id="login-name" type="text" value={name} onChange={(e) => setName(e.target.value)} className={inputBase} placeholder="Your name" autoComplete="name" />
-                    </div>
-                    {fieldErrors.name && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.name}</p>}
-                  </div>
-                )}
-
-                <div>
-                  <label htmlFor="login-email" className={fieldLabel}>Email</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
-                    <input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputBase} placeholder="name@company.com" autoComplete="email" required />
-                  </div>
-                  {fieldErrors.email && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.email}</p>}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("signin");
+                      setEmailStepExpanded(true);
+                      setServerError(null);
+                      setServerSuccess(null);
+                    }}
+                    className="text-[#52677C] hover:text-[#141413]"
+                  >
+                    Back to sign in
+                  </button>
                 </div>
-
-                {mode !== "forgot" && (
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label htmlFor="login-password" className={fieldLabel.replace(" mb-1", "")}>Password</label>
-                      {mode === "signin" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMode("forgot");
-                            setServerError(null);
-                            setServerSuccess(null);
-                          }}
-                          className="text-xs text-[var(--lit-blue,#1565C0)] hover:underline font-medium"
-                        >
-                          Forgot password?
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
-                      <input
-                        id="login-password"
-                        type={showPass ? "text" : "password"}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className={inputBase + " pr-11"}
-                        placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
-                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPass((v) => !v)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] min-h-8 min-w-8 flex items-center justify-center"
-                        aria-label={showPass ? "Hide password" : "Show password"}
-                      >
-                        {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {fieldErrors.password && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.password}</p>}
+              </form>
+            ) : mode === "forgot" ? (
+              <form onSubmit={handleForgot} className="space-y-4" noValidate>
+                <div>
+                  <label htmlFor="forgot-email" className="mb-1.5 block text-xs font-semibold text-[#141413]">
+                    Work or personal email
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <input
+                      id="forgot-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      className={`${inputBase} pl-10`}
+                      required
+                    />
                   </div>
-                )}
-
-                {mode === "signup" && (
-                  <div>
-                    <label htmlFor="login-confirm" className={fieldLabel}>Confirm password</label>
-                    <div className="relative">
-                      <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lit-text-muted,#52677C)]" aria-hidden />
-                      <input id="login-confirm" type={showPass ? "text" : "password"} value={confirm} onChange={(e) => setConfirm(e.target.value)} className={inputBase + " pr-11"} placeholder="Repeat password" autoComplete="new-password" required />
-                    </div>
-                    {fieldErrors.confirm && <p className="mt-1 text-xs text-red-600 font-medium">{fieldErrors.confirm}</p>}
-                  </div>
-                )}
-
+                  {fieldErrors.email ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p> : null}
+                </div>
                 <button
                   type="submit"
                   disabled={busy}
-                  aria-busy={isLoading}
-                  className="w-full !mt-4 min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] text-white font-semibold text-sm hover:bg-[#13315C] disabled:opacity-60 transition-colors shadow-xs"
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-black disabled:opacity-60"
                 >
-                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
-                  <span>{isLoading ? "Please wait…" : mode === "forgot" ? "Send reset link" : mode === "signup" ? "Create account" : "Sign in"}</span>
-                  {!isLoading && <ArrowRight className="w-4 h-4" aria-hidden />}
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send reset link"}
                 </button>
-              </form>
-            )}
-
-            {(mode === "forgot" || mode === "verify") && (
-              <div className="mt-4 text-center text-xs">
-                <button type="button" onClick={() => switchMode("signin")} className="text-[var(--lit-blue,#1565C0)] font-semibold hover:underline">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("signin");
+                    setServerError(null);
+                    setServerSuccess(null);
+                  }}
+                  className="block w-full text-center text-xs font-semibold text-[#52677C] hover:text-[#141413]"
+                >
                   Back to sign in
                 </button>
+              </form>
+            ) : (
+              <div className="space-y-3.5">
+                {/* Google OAuth button w/ optional Last used pill */}
+                <div className="relative">
+                  {lastUsed === "google" ? (
+                    <span className="absolute -top-2.5 right-3 z-10 rounded-full border border-[#DFE7EF] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#52677C] shadow-2xs">
+                      Last used
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void handleOAuthLogin("google")}
+                    disabled={busy}
+                    className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#DFE7EF] bg-[#F7F8FA] px-4 py-2.5 text-[14px] font-semibold text-[#141413] transition hover:bg-[#EFF1F5] disabled:opacity-60"
+                  >
+                    {oauthBusy === "google" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                      </svg>
+                    )}
+                    <span>{oauthBusy === "google" ? "Redirecting…" : "Continue with Google"}</span>
+                  </button>
+                </div>
+
+                {/* GitHub OAuth button (second live OAuth provider; Apple Sign-In intentionally omitted) */}
+                <button
+                  type="button"
+                  onClick={() => void handleOAuthLogin("github")}
+                  disabled={busy}
+                  className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-[#DFE7EF] bg-[#F7F8FA] px-4 py-2.5 text-[14px] font-semibold text-[#141413] transition hover:bg-[#EFF1F5] disabled:opacity-60"
+                >
+                  {oauthBusy === "github" ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                      />
+                    </svg>
+                  )}
+                  <span>{oauthBusy === "github" ? "Redirecting…" : "Continue with GitHub"}</span>
+                </button>
+
+                <div className="flex items-center gap-3 py-0.5">
+                  <div className="h-px flex-1 bg-[#E5E7EB]" />
+                  <span className="text-[11px] font-medium uppercase tracking-widest text-[#64748B]">or</span>
+                  <div className="h-px flex-1 bg-[#E5E7EB]" />
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-3" noValidate>
+                  {mode === "signup" ? (
+                    <div>
+                      <label htmlFor="login-name" className="mb-1 block text-xs font-semibold text-[#141413]">
+                        Full name
+                      </label>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                        <input
+                          id="login-name"
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Your full name"
+                          autoComplete="name"
+                          className={`${inputBase} pl-10`}
+                        />
+                      </div>
+                      {fieldErrors.name ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.name}</p> : null}
+                    </div>
+                  ) : null}
+
+                  <div>
+                    <label htmlFor="login-email" className="sr-only">
+                      Email address
+                    </label>
+                    <input
+                      ref={emailInputRef}
+                      id="login-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your email"
+                      autoComplete="email"
+                      className={inputBase}
+                      required
+                    />
+                    {fieldErrors.email ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p> : null}
+                  </div>
+
+                  {emailStepExpanded || mode === "signup" ? (
+                    <>
+                      <div>
+                        <div className="mb-1 flex items-center justify-between">
+                          <label htmlFor="login-password" className="text-xs font-semibold text-[#141413]">
+                            Password
+                          </label>
+                          {mode === "signin" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMode("forgot");
+                                setServerError(null);
+                              }}
+                              className="text-xs font-semibold text-[#1565C0] hover:underline"
+                            >
+                              Forgot password?
+                            </button>
+                          ) : null}
+                        </div>
+                        <div className="relative">
+                          <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                          <input
+                            id="login-password"
+                            type={showPass ? "text" : "password"}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
+                            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                            className={`${inputBase} pl-10 pr-10`}
+                            required
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPass((v) => !v)}
+                            aria-label={showPass ? "Hide password" : "Show password"}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#141413]"
+                          >
+                            {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                        {fieldErrors.password ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.password}</p> : null}
+                      </div>
+
+                      {mode === "signup" ? (
+                        <div>
+                          <label htmlFor="login-confirm" className="mb-1 block text-xs font-semibold text-[#141413]">
+                            Confirm password
+                          </label>
+                          <div className="relative">
+                            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                            <input
+                              id="login-confirm"
+                              type={showPass ? "text" : "password"}
+                              value={confirm}
+                              onChange={(e) => setConfirm(e.target.value)}
+                              placeholder="Repeat password"
+                              autoComplete="new-password"
+                              className={`${inputBase} pl-10`}
+                              required
+                            />
+                          </div>
+                          {fieldErrors.confirm ? <p className="mt-1 text-xs text-rose-600">{fieldErrors.confirm}</p> : null}
+                        </div>
+                      ) : null}
+                    </>
+                  ) : null}
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-black disabled:opacity-60"
+                  >
+                    {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                    <span>
+                      {isLoading
+                        ? "Please wait…"
+                        : mode === "signup"
+                          ? "Create account"
+                          : emailStepExpanded
+                            ? "Sign in with email"
+                            : "Continue with email"}
+                    </span>
+                    {!isLoading ? <ArrowRight className="h-4 w-4" /> : null}
+                  </button>
+                </form>
+
+                <div className="pt-1 text-center text-[12.5px] text-[#52677C]">
+                  {mode === "signin" ? (
+                    <>
+                      New to {COMPANY.displayName}?{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("signup");
+                          setEmailStepExpanded(true);
+                          setServerError(null);
+                          setFieldErrors({});
+                        }}
+                        className="font-semibold text-[#141413] underline underline-offset-2 hover:text-[#1565C0]"
+                      >
+                        Create account
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      Already have an account?{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("signin");
+                          setServerError(null);
+                          setFieldErrors({});
+                        }}
+                        className="font-semibold text-[#141413] underline underline-offset-2 hover:text-[#1565C0]"
+                      >
+                        Sign in
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
             )}
-          </section>
+
+            <p className="mt-4 text-center text-[11px] leading-relaxed text-[#64748B]">
+              By continuing, you acknowledge Logic Intelligence Technologies&apos;{" "}
+              <Link href="/terms" className="underline hover:text-[#141413]">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="underline hover:text-[#141413]">
+                Privacy Policy
+              </Link>
+              .
+            </p>
+          </div>
+
+          {/* Desktop below-card pill button: Download desktop app */}
+          <div className="mt-4 hidden justify-center lg:flex">
+            <Link
+              href="/downloads"
+              className="inline-flex items-center gap-2 rounded-full border border-[#DFE7EF] bg-[#F1F3F5]/80 px-4 py-2 text-[12.5px] font-semibold text-[#141413] transition hover:bg-white hover:shadow-xs"
+            >
+              <Monitor className="h-3.5 w-3.5" />
+              <span>Download desktop app</span>
+            </Link>
+          </div>
         </div>
+
+        {/* Right Portrait Ambient Showcase Column (Desktop/Laptop/TV) */}
+        <div className="hidden lg:col-span-7 lg:block">
+          <div className="relative aspect-[4/4.6] max-h-[680px] w-full overflow-hidden rounded-[28px] border border-[#DFE7EF] bg-[#0B1220] shadow-[0_24px_60px_-24px_rgba(11,37,69,0.28)]">
+            <video
+              key={currentHeroVideo.src}
+              src={currentHeroVideo.src}
+              poster={currentHeroVideo.poster}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-6">
+              <p className="font-lora text-xl text-white">Logic Super Intelligence</p>
+              <p className="mt-1 text-xs text-white/80">
+                Engineered by Logic Intelligence Technologies · Coimbatore, India
+              </p>
+            </div>
+            <div className="absolute bottom-5 right-5 flex gap-1.5">
+              {HERO_VIDEOS.map((v, i) => (
+                <button
+                  key={v.label}
+                  type="button"
+                  onClick={() => setHeroVideoIdx(i)}
+                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition backdrop-blur-sm ${
+                    i === heroVideoIdx ? "bg-white text-[#141413]" : "bg-black/45 text-white/85 hover:bg-black/70"
+                  }`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Discovery Showcase + Plans + FAQ */}
+      <div className="border-t border-[#ECEAE4] bg-white">
+        <LoginShowcase />
+        <LoginPlans onFocusEmail={focusAuthCard} />
       </div>
-    </main>
+
+      <BetaRequestModal
+        target={betaTarget}
+        onClose={() => setBetaTarget(null)}
+        defaultEmail={email}
+        defaultName={name}
+      />
+    </div>
   );
 }

@@ -8,9 +8,9 @@ export type Project = { id: string; name: string; description: string; instructi
 type ChatRow = { id: string; title: string; updated_at: string };
 
 const input =
-  "w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--lit-ink)] placeholder:text-[var(--lit-text-muted)] focus:border-[var(--lit-blue,#1565C0)] focus:outline-none focus:ring-2 focus:ring-[var(--lit-blue,#1565C0)]/15";
-const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2.5 text-[13.5px] font-semibold text-white hover:opacity-90 disabled:opacity-40";
-const ghost = "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)]";
+  "w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3.5 py-2.5 text-[14px] text-[var(--lit-ink)] placeholder:text-[var(--lit-text-muted)] focus:border-[var(--lit-blue,#1565C0)] focus:outline-none focus:ring-2 focus:ring-[var(--lit-blue,#1565C0)]/15";
+const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] hover:opacity-90 disabled:opacity-40";
+const ghost = "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)]";
 
 const ago = (iso: string) => {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);

@@ -10,8 +10,13 @@ body {
 img, video, canvas, svg { max-width: 100%; height: auto; }
 
 /* ── Global Form Input, Textarea, Select Typography & Visibility ── */
-/* High-contrast pure black ink (#000000) for all input typing across portals, admin, modals, and stages */
-input, textarea, select, option, optgroup {
+/* High-contrast pure black ink (#000000) on light surfaces; scoped so dark-mode workspaces invert cleanly */
+:not([data-logic-theme="dark"]) > input,
+input:not([data-logic-theme="dark"] input),
+textarea:not([data-logic-theme="dark"] textarea),
+select:not([data-logic-theme="dark"] select),
+option:not([data-logic-theme="dark"] option),
+optgroup:not([data-logic-theme="dark"] optgroup) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   caret-color: #000000 !important;
@@ -23,39 +28,32 @@ textarea.chat-widget-input,
   background-color: transparent !important;
 }
 
-/* Light surface inputs, selects, dropdowns and options */
-.bg-white input,
-.bg-white textarea,
-.bg-white select,
-.bg-white option,
-.bg-slate-50 input,
-.bg-slate-50 textarea,
-.bg-slate-50 select,
-.bg-slate-50 option,
-input.bg-white,
-textarea.bg-white,
-select.bg-white,
-option.bg-white,
-input.bg-slate-50,
-textarea.bg-slate-50,
-select.bg-slate-50,
-option.bg-slate-50,
-input[class*="bg-white"],
-textarea[class*="bg-white"],
-select[class*="bg-white"],
-input[class*="bg-slate-"],
-textarea[class*="bg-slate-"],
-select[class*="bg-slate-"] {
+/* Light surface inputs, selects, dropdowns and options (never override dark theme containers) */
+:not([data-logic-theme="dark"]) .bg-white input:not([data-logic-theme="dark"] *),
+:not([data-logic-theme="dark"]) .bg-white textarea:not([data-logic-theme="dark"] *),
+:not([data-logic-theme="dark"]) .bg-white select:not([data-logic-theme="dark"] *),
+input.bg-white:not([data-logic-theme="dark"] *),
+textarea.bg-white:not([data-logic-theme="dark"] *),
+select.bg-white:not([data-logic-theme="dark"] *),
+input.bg-slate-50:not([data-logic-theme="dark"] *),
+textarea.bg-slate-50:not([data-logic-theme="dark"] *),
+select.bg-slate-50:not([data-logic-theme="dark"] *),
+input[class*="bg-white"]:not([data-logic-theme="dark"] *),
+textarea[class*="bg-white"]:not([data-logic-theme="dark"] *),
+select[class*="bg-white"]:not([data-logic-theme="dark"] *),
+input[class*="bg-slate-"]:not([data-logic-theme="dark"] *),
+textarea[class*="bg-slate-"]:not([data-logic-theme="dark"] *),
+select[class*="bg-slate-"]:not([data-logic-theme="dark"] *) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   caret-color: #000000 !important;
   background-color: #FFFFFF;
 }
 
-/* Select option tags must always display black text on white background */
-select option,
-select optgroup,
-option {
+/* Select option tags display black text on white background in Light mode */
+select option:not([data-logic-theme="dark"] *),
+select optgroup:not([data-logic-theme="dark"] *),
+option:not([data-logic-theme="dark"] *) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   background-color: #FFFFFF !important;

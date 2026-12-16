@@ -1,0 +1,295 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { authenticateDeveloperRequest, hasDeveloperScope, recordDeveloperUsage } from "@/lib/mcp/auth";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
+
+const estimateTokens = (txt: string) => Math.max(1, Math.ceil(txt.length / 4));
+import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
+import { buildSystemPrompt, db, loadSettings, recordSessionUse, resetLabel } from "@/lib/logic/server";
+import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
+import { clip, companyDigest } from "@/lib/logic/knowledge";
+import { LIVE_STATUS, PLACE_RULES, liveLookupRich, liveNeed } from "@/lib/logic/live-search";
+import { attachmentsBlock, readFileBuffer, type ReadAttachment } from "@/lib/logic/attachments";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+const MODEL_IDS: Record<string, LogicModelId> = {
+  "logic-opus-0.1": "opus",
+  "logic-cadence-0.1": "cadence",
+  "logic-symphony-0.1": "symphony",
+  opus: "opus",
+  cadence: "cadence",
+  symphony: "symphony",
+};
+
+const ContentBlock = z.union([
+  z.object({ type: z.literal("text"), text: z.string().max(60_000) }),
+  z.object({
+    type: z.literal("image"),
+    source: z.object({ type: z.literal("base64"), media_type: z.string(), data: z.string().max(6_000_000) }),
+  }),
+  z.object({
+    type: z.literal("file"),
+    filename: z.string().min(1).max(200),
+    file_data: z.string().max(6_000_000),
+  }),
+]);
+
+const Body = z.object({
+  model: z.string().max(50).default("logic-opus-0.1"),
+  system: z.string().max(20_000).optional(),
+  max_tokens: z.number().int().min(16).max(8192).default(2048),
+  stream: z.boolean().default(false),
+  web_search: z.boolean().optional(),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.union([z.string().max(60_000), z.array(ContentBlock).max(8)]),
+      }),
+    )
+    .min(1)
+    .max(100),
+});
+
+function apiErr(status: number, type: string, message: string, extraHeaders: Record<string, string> = {}) {
+  return NextResponse.json(
+    { error: { type, message } },
+    { status, headers: { "Cache-Control": "no-store", ...extraHeaders } },
+  );
+}
+
+function textFromMessage(content: z.infer<typeof Body>["messages"][number]["content"]): string {
+  return typeof content === "string"
+    ? content
+    : content.map((p) => (p.type === "text" ? p.text : "")).join("\n");
+}
+
+export async function POST(req: Request) {
+  const started = Date.now();
+  const auth = await authenticateDeveloperRequest(req);
+  if (!auth) {
+    return apiErr(401, "authentication_error", "Missing or invalid `Authorization: Bearer lit_sk_...` or `x-api-key`.");
+  }
+  if (!hasDeveloperScope(auth, "messages")) {
+    return apiErr(403, "permission_error", "This token does not carry the `messages` scope.");
+  }
+
+  const rl = await checkRateLimit(`api:v1:messages:${auth.userId}`, 30, 60_000);
+  if (!rl.allowed) {
+    return apiErr(429, "rate_limit_error", "Rate limit exceeded (30 requests/min).", rateLimitHeaders(rl));
+  }
+
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return apiErr(400, "invalid_request_error", parsed.error.issues[0]?.message ?? "Invalid request payload.");
+  }
+
+  const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
+  if (!modelId) {
+    return apiErr(404, "not_found_error", `Unknown model "${parsed.data.model}". Use logic-opus-0.1, logic-cadence-0.1, or logic-symphony-0.1.`);
+  }
+  if (!canUseModel(auth.planId, modelId)) {
+    return apiErr(403, "permission_error", `${parsed.data.model} requires a higher subscription plan.`);
+  }
+  if (auth.quota.blocked) {
+    return apiErr(429, "rate_limit_error", `Plan quota reached; resets ${resetLabel(auth.quota.blocked.resetsAt)} IST.`);
+  }
+
+  const modelSpec = LOGIC_MODELS.find((m) => m.id === modelId)!;
+  const msgs = parsed.data.messages;
+  const last = msgs[msgs.length - 1];
+  if (last.role !== "user") {
+    return apiErr(400, "invalid_request_error", 'Last message must have role "user".');
+  }
+
+  const question = textFromMessage(last.content);
+  const files: ReadAttachment[] = [];
+  const images: string[] = [];
+  if (typeof last.content !== "string") {
+    let budget = 60_000;
+    for (const part of last.content) {
+      if (part.type === "image") {
+        images.push(`data:${part.source.media_type};base64,${part.source.data}`);
+      } else if (part.type === "file") {
+        const m = /^data:[^;]+;base64,([\s\S]+)$/.exec(part.file_data);
+        const buf = Buffer.from(m ? m[1] : part.file_data, "base64");
+        const f = await readFileBuffer(part.filename, buf, budget);
+        if (f.kind === "image" && f.image) images.push(f.image);
+        else files.push(f);
+        budget -= f.text?.length ?? 0;
+      }
+    }
+  }
+
+  const need =
+    parsed.data.web_search === false
+      ? null
+      : liveNeed(question) ?? (parsed.data.web_search ? "web" : null);
+  let liveBlock = "";
+  let sources: Array<{ label: string; snippet: string; url?: string }> = [];
+  if (need) {
+    const live = await liveLookupRich(question, need).catch(() => ({ text: null, sources: [] }));
+    sources = live.sources;
+    if (live.text) {
+      liveBlock = `LIVE WEB RESULTS (${LIVE_STATUS[need]}):\n${clip(live.text, 3200)}${need === "places" || need === "distance" || need === "locate" ? `\n${PLACE_RULES}` : ""}`;
+    }
+  }
+
+  const settings = await loadSettings(auth.userId);
+  const fullSystem = buildSystemPrompt(
+    settings,
+    auth.displayName,
+    [attachmentsBlock(files), clip(companyDigest(), 5000), liveBlock].filter(Boolean).join("\n\n"),
+    {
+      modelLabel: modelSpec.label,
+      extra: parsed.data.system ? clip(parsed.data.system, 12_000) : "Respond directly and concisely for API consumption.",
+    },
+  );
+
+  const turns: ChatTurn[] = msgs.map((m, idx) => ({
+    role: m.role,
+    content: textFromMessage(m.content),
+    ...(idx === msgs.length - 1 && images.length ? { images } : {}),
+  }));
+
+  const inputTokens = estimateTokens(fullSystem + turns.map((t) => t.content).join("\n"));
+  const msgId = `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 24)}`;
+  const modelSlug = modelSpec.label.toLowerCase().replace(/ /g, "-");
+
+  const run = () =>
+    streamReply({
+      provider: "lit",
+      model: "auto",
+      system: fullSystem,
+      turns,
+      signal: req.signal,
+      engines: images.length ? [modelSpec.visionEngine] : modelSpec.engines,
+      effort: modelSpec.effort,
+      maxOutput: parsed.data.max_tokens,
+    });
+
+  const persistMetrics = async (outputTokens: number, statusCode: number) => {
+    await Promise.all([
+      db.rpc("logic_increment_usage", {
+        p_user: auth.userId,
+        p_messages: 1,
+        p_byok_messages: 0,
+        p_tokens: inputTokens + outputTokens,
+      }),
+      recordSessionUse(auth.userId, auth.quota.limits.sessionHours),
+      recordDeveloperUsage({
+        userId: auth.userId,
+        apiKeyId: auth.apiKeyId,
+        source: "api",
+        model: modelSpec.label,
+        endpoint: "/api/v1/messages",
+        inputTokens,
+        outputTokens,
+        latencyMs: Date.now() - started,
+        statusCode,
+      }),
+    ]);
+  };
+
+  if (!parsed.data.stream) {
+    try {
+      let text = "";
+      let outputTokens = 0;
+      for await (const ev of run()) {
+        if (ev.type === "text") text += ev.text;
+        else outputTokens = ev.tokens;
+      }
+      if (!text.trim()) throw new ProviderError(502, "Empty response");
+      await persistMetrics(outputTokens || estimateTokens(text), 200);
+      return NextResponse.json(
+        {
+          id: msgId,
+          type: "message",
+          role: "assistant",
+          model: modelSlug,
+          content: [{ type: "text", text }],
+          stop_reason: "end_turn",
+          usage: {
+            input_tokens: inputTokens,
+            output_tokens: outputTokens || estimateTokens(text),
+          },
+          sources,
+        },
+        { headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) } },
+      );
+    } catch {
+      await recordDeveloperUsage({
+        userId: auth.userId,
+        apiKeyId: auth.apiKeyId,
+        source: "api",
+        model: modelSpec.label,
+        endpoint: "/api/v1/messages",
+        inputTokens,
+        latencyMs: Date.now() - started,
+        statusCode: 503,
+      });
+      return apiErr(503, "api_error", "Logic Super Intelligence is temporarily busy. Please retry shortly.");
+    }
+  }
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const sendEvent = (event: string, data: unknown) =>
+        controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+      let full = "";
+      let outputTokens = 0;
+      try {
+        sendEvent("message_start", {
+          type: "message_start",
+          message: {
+            id: msgId,
+            type: "message",
+            role: "assistant",
+            model: modelSlug,
+            usage: { input_tokens: inputTokens, output_tokens: 0 },
+          },
+        });
+        sendEvent("content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } });
+        for await (const ev of run()) {
+          if (ev.type === "text") {
+            full += ev.text;
+            sendEvent("content_block_delta", {
+              type: "content_block_delta",
+              index: 0,
+              delta: { type: "text_delta", text: ev.text },
+            });
+          } else {
+            outputTokens = ev.tokens;
+          }
+        }
+        sendEvent("content_block_stop", { type: "content_block_stop", index: 0 });
+        sendEvent("message_delta", {
+          type: "message_delta",
+          delta: { stop_reason: "end_turn" },
+          usage: { output_tokens: outputTokens || estimateTokens(full) },
+          sources,
+        });
+        sendEvent("message_stop", { type: "message_stop" });
+        await persistMetrics(outputTokens || estimateTokens(full), 200);
+      } catch {
+        sendEvent("error", { type: "error", error: { type: "api_error", message: "Stream interrupted." } });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+      Connection: "keep-alive",
+      ...rateLimitHeaders(rl),
+    },
+  });
+}

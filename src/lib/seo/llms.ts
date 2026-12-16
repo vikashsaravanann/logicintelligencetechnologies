@@ -126,6 +126,13 @@ function logicDoc(): string {
     "- Universal cross-device voice input and natural neural female speech read-aloud with a live countdown timer.",
     "- Dedicated modes: Canvas, Deep Research and Guided Learning (including 10th, 11th, 12th & college exam question papers).",
     "- Session and weekly usage governed by transparent token budgets across Account Included, Plus (₹499/mo), Pro (₹1,099/mo), Max (₹4,999/mo) and Enterprise.",
+    "",
+    "## Developer Ecosystem (Universal MCP, CLI, SDKs & REST API)",
+    `- Developer Console (scoped API keys & telemetry): ${u("/console")}`,
+    `- Documentation Hub: ${u("/docs")} · Quickstart: ${u("/docs/quickstart")} · Cookbook: ${u("/docs/cookbook")}`,
+    `- Universal Streamable HTTP MCP Endpoint (OAuth 2.1 + PKCE): ${u("/api/mcp")} (${u("/docs/mcp")})`,
+    `- REST API v1 (/api/v1/messages, /chat, /models, /files, /sessions): ${u("/docs/api")}`,
+    `- CLI (` + "`npx @logic-intelligence/cli`" + `) & Desktop Apps: ${u("/downloads")}`,
   ].join("\n");
 }
 

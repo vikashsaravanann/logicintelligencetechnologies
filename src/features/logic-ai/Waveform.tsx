@@ -92,7 +92,7 @@ export function SpeakingBar({
     >
       <Bars levels={levels} />
       <span
-        className="shrink-0 rounded-full bg-slate-100/90 px-2.5 py-1 font-mono text-[12px] font-semibold tabular-nums text-slate-700"
+        className="shrink-0 rounded-full bg-[var(--lit-ws-tint,rgba(15,23,42,0.06))] px-2.5 py-1 font-mono text-[12px] font-semibold tabular-nums text-[var(--lit-ink,#0F172A)]"
         aria-live="off"
       >
         {formatClock(remainingSec)}
@@ -100,7 +100,7 @@ export function SpeakingBar({
       <button
         type="button"
         onClick={onStop}
-        className="grid h-10 w-12 sm:h-11 sm:w-14 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-900 hover:bg-slate-200"
+        className="grid h-10 w-12 sm:h-11 sm:w-14 shrink-0 place-items-center rounded-full bg-[var(--lit-ws-tint,rgba(15,23,42,0.06))] text-[var(--lit-ink,#0F172A)] hover:bg-[var(--lit-ws-tint-hover,rgba(15,23,42,0.12))]"
         aria-label="Stop reading"
       >
         <Square className="h-4 w-4 fill-current" />
@@ -507,7 +507,7 @@ export function VoiceInputBar({
           type="button"
           disabled={finalizing}
           onClick={() => void finishRecording(false)}
-          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-slate-100 text-slate-950 hover:bg-slate-200 disabled:opacity-60"
+          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-[var(--lit-ws-tint,rgba(15,23,42,0.06))] text-[var(--lit-ink,#0F172A)] hover:bg-[var(--lit-ws-tint-hover,rgba(15,23,42,0.12))] disabled:opacity-60"
           aria-label="Stop listening and review text"
         >
           {finalizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-[17px] w-[17px] fill-current" />}

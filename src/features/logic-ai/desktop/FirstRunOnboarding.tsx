@@ -1,0 +1,250 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Check, Cpu, Laptop, Monitor, Moon, PlugZap, Sun } from "lucide-react";
+import { SPRING_GENTLE, SPRING_SHEET, SPRING_SNAPPY } from "./motion";
+import { markDesktopOnboarded } from "./useDesktopShell";
+import type { LogicThemeMode } from "../logic-theme";
+
+const HIGHLIGHTS = [
+  {
+    icon: Cpu,
+    title: "3 Progressive Models",
+    body: "Switch effortlessly between Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1.",
+  },
+  {
+    icon: Laptop,
+    title: "Instant Desktop Flow",
+    body: "Global quick launch (Cmd/Ctrl + Shift + L), drag-and-drop PDF/OCR & full code analysis.",
+  },
+  {
+    icon: PlugZap,
+    title: "Connected Everywhere",
+    body: "Built-in Universal MCP tools and Logic CLI credentials synced with your LIT account.",
+  },
+] as const;
+
+const THEME_CHOICES: Array<{ id: LogicThemeMode; label: string; desc: string; icon: typeof Sun }> = [
+  { id: "system", label: "System", desc: "Matches macOS / Windows look", icon: Monitor },
+  { id: "light", label: "Light", desc: "Luminous frosted porcelain", icon: Sun },
+  { id: "dark", label: "Dark", desc: "Pure carbon Liquid Glass", icon: Moon },
+];
+
+export function FirstRunOnboarding({
+  themeMode,
+  onThemeChange,
+  onComplete,
+}: {
+  themeMode: LogicThemeMode;
+  onThemeChange: (mode: LogicThemeMode) => void;
+  onComplete: () => void;
+}) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  function finish() {
+    markDesktopOnboarded(true);
+    onComplete();
+  }
+
+  return (
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-center px-5 py-12 select-none">
+      {/* Draggable header safe area + Skip button */}
+      <div data-tauri-drag-region className="fixed inset-x-0 top-0 z-30 flex h-12 items-center justify-end px-5">
+        <button
+          type="button"
+          onClick={finish}
+          className="rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--lit-text-muted,#52677C)] transition hover:bg-black/5 hover:text-[var(--lit-ink,#121826)] dark:hover:bg-white/10"
+        >
+          Skip
+        </button>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {step === 1 && (
+          <motion.div
+            key="onboard-step-1"
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.97 }}
+            transition={SPRING_GENTLE}
+            className="lit-desktop-glass w-full max-w-md rounded-3xl p-8 text-center"
+          >
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/25 bg-sky-500/10 p-2 shadow-lg">
+              <Image src="/logic-app/icon-192.png" alt="Logic SI" width={56} height={56} className="h-12 w-12 rounded-xl" />
+            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">
+              Logic Super Intelligence Desktop
+            </p>
+            <h1 className="mt-2 font-poppins text-2xl font-bold tracking-tight text-[var(--lit-ink,#121826)] sm:text-3xl">
+              Meet Logic Super Intelligence
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">
+              Fast reasoning, scanned PDF reading, Tamil &amp; Tanglish fluency, voice workflows, and Universal MCP — tuned natively for your desktop.
+            </p>
+            <motion.button
+              type="button"
+              whileHover={{ y: -1.5 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SPRING_SNAPPY}
+              onClick={() => setStep(2)}
+              className="lit-specular-pill mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-3 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
+            >
+              <span>Get Started</span>
+              <ArrowRight className="h-4 w-4" />
+            </motion.button>
+          </motion.div>
+        )}
+
+        {step === 2 && (
+          <motion.div
+            key="onboard-step-2"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={SPRING_SHEET}
+            className="lit-desktop-glass w-full max-w-xl rounded-3xl p-7 sm:p-8"
+          >
+            <div className="text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">
+                Built for Speed &amp; Focus
+              </p>
+              <h2 className="mt-1.5 font-poppins text-2xl font-bold text-[var(--lit-ink,#121826)]">
+                Everything You Need, Right on Glass
+              </h2>
+            </div>
+
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: {},
+                show: { transition: { staggerChildren: 0.08 } },
+              }}
+              className="mt-6 space-y-3"
+            >
+              {HIGHLIGHTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.title}
+                    variants={{
+                      hidden: { opacity: 0, y: 12 },
+                      show: { opacity: 1, y: 0, transition: SPRING_GENTLE },
+                    }}
+                    className="lit-desktop-glass-tile flex items-start gap-3.5 rounded-2xl p-4"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[var(--lit-ink,#121826)]">{item.title}</h3>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{item.body}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
+
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="rounded-xl px-4 py-2 text-xs font-medium text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
+              >
+                Back
+              </button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.98 }}
+                transition={SPRING_SNAPPY}
+                onClick={() => setStep(3)}
+                className="lit-specular-pill inline-flex items-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)]"
+              >
+                <span>Choose Appearance</span>
+                <ArrowRight className="h-4 w-4" />
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+
+        {step === 3 && (
+          <motion.div
+            key="onboard-step-3"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={SPRING_SHEET}
+            className="lit-desktop-glass w-full max-w-lg rounded-3xl p-7 sm:p-8"
+          >
+            <div className="text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">
+                Live Liquid Glass Preview
+              </p>
+              <h2 className="mt-1.5 font-poppins text-2xl font-bold text-[var(--lit-ink,#121826)]">
+                Choose Your Look
+              </h2>
+              <p className="mt-1.5 text-xs text-[var(--lit-text-muted,#52677C)]">
+                Click any theme to preview true Liquid Glass Light or exact-opposite Dark Mode live.
+              </p>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {THEME_CHOICES.map((choice) => {
+                const Icon = choice.icon;
+                const active = themeMode === choice.id;
+                return (
+                  <motion.button
+                    key={choice.id}
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    transition={SPRING_SNAPPY}
+                    onClick={() => onThemeChange(choice.id)}
+                    aria-pressed={active}
+                    className={`lit-desktop-glass-tile relative flex flex-col items-center rounded-2xl p-4 text-center transition ${
+                      active ? "ring-2 ring-sky-500" : "opacity-85 hover:opacity-100"
+                    }`}
+                  >
+                    {active && (
+                      <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 text-white">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
+                    <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-sm font-semibold text-[var(--lit-ink,#121826)]">{choice.label}</span>
+                    <span className="mt-0.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">{choice.desc}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="rounded-xl px-4 py-2 text-xs font-medium text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
+              >
+                Back
+              </button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.98 }}
+                transition={SPRING_SNAPPY}
+                onClick={finish}
+                className="lit-specular-pill inline-flex items-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
+              >
+                <span>Continue to Sign In</span>
+                <ArrowRight className="h-4 w-4" />
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

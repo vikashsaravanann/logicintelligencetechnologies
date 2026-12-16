@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+import { createInterface } from "node:readline";
+import { existsSync, readFileSync } from "node:fs";
+import { clearCredentials, loginViaOAuthPkce, resolveBearerToken, saveCredentials, SITE_BASE } from "../auth.js";
+import { createInitialSession, runSlashCommand, type CliSessionState } from "../commands.js";
+import { discoverSkills } from "../skills.js";
+
+async function askLogic(prompt: string, state: CliSessionState, pipedContext = ""): Promise<string> {
+  const token = resolveBearerToken();
+  if (!token) {
+    throw new Error("Not signed in. Run `logic login` or set LOGIC_API_KEY=lit_sk_...");
+  }
+
+  const fullUserContent = pipedContext ? `${prompt}\n\n---\nStdin Context:\n${pipedContext.slice(0, 30_000)}` : prompt;
+  state.turns.push({ role: "user", content: fullUserContent });
+
+  const systemParts = [
+    "You are Logic Super Intelligence CLI running inside the developer's terminal.",
+    `Reasoning effort: ${state.effort}. Thinking enabled: ${state.thinking}.`,
+    state.planMode ? "PLAN MODE IS ACTIVE: provide analysis and concrete steps only; do not propose destructive edits." : "",
+    state.activeSkillPrompt ? `ACTIVE SKILL INSTRUCTIONS:\n${state.activeSkillPrompt}` : "",
+  ].filter(Boolean);
+
+  const res = await fetch(`${SITE_BASE}/api/v1/messages`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: state.model,
+      system: systemParts.join("\n\n"),
+      messages: state.turns,
+      max_tokens: 4096,
+      stream: false,
+    }),
+  });
+
+  const json = (await res.json().catch(() => null)) as {
+    content?: Array<{ type: string; text: string }>;
+    error?: { message?: string };
+  } | null;
+
+  if (!res.ok) {
+    state.turns.pop();
+    throw new Error(json?.error?.message || `HTTP ${res.status} from ${SITE_BASE}/api/v1/messages`);
+  }
+
+  const text = json?.content?.map((c) => c.text).join("") || "";
+  state.turns.push({ role: "assistant", content: text });
+  state.lastReply = text;
+  return text;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const sub = args[0];
+
+  if (sub === "--help" || sub === "-h") {
+    console.log(
+      [
+        "Logic CLI (`logic`) — Logic Intelligence Technologies",
+        "",
+        "Usage:",
+        "  logic                     Start interactive terminal session",
+        "  logic -p \"<prompt>\"       One-shot headless prompt (also reads stdin pipe)",
+        "  logic login [--api-key k] Sign in via OAuth 2.1 PKCE or store an API key",
+        "  logic logout              Clear local ~/.logic/credentials.json",
+        "  logic mcp serve           Start zero-stdout local stdio MCP bridge",
+        "  logic skills list         List discovered SKILL.md extensions",
+      ].join("\n"),
+    );
+    return;
+  }
+
+  if (sub === "login") {
+    const keyIdx = args.indexOf("--api-key");
+    if (keyIdx !== -1 && args[keyIdx + 1]) {
+      saveCredentials({
+        auth_kind: "api_key",
+        access_token: args[keyIdx + 1],
+        api_key: args[keyIdx + 1],
+        updated_at: new Date().toISOString(),
+      });
+      console.log("Saved API key securely to ~/.logic/credentials.json (0600).");
+      return;
+    }
+    const res = await loginViaOAuthPkce();
+    if (!res.ok) {
+      console.error(`Login failed: ${res.error}`);
+      process.exit(1);
+    }
+    console.log("Successfully authenticated with Logic Super Intelligence.");
+    return;
+  }
+
+  if (sub === "logout") {
+    console.log(clearCredentials() ? "Signed out cleanly." : "No credentials stored.");
+    return;
+  }
+
+  if (sub === "skills" && args[1] === "list") {
+    const skills = discoverSkills();
+    for (const s of skills) {
+      console.log(`- ${s.slug}: ${s.description}`);
+    }
+    return;
+  }
+
+  if (sub === "mcp" && args[1] === "serve") {
+    console.error("Starting stdio MCP bridge via @logic-intelligence/mcp...");
+    const { createInterface: rlCreate } = await import("node:readline");
+    const rl = rlCreate({ input: process.stdin, crlfDelay: Infinity });
+    rl.on("line", async (line) => {
+      const token = resolveBearerToken();
+      if (!token || !line.trim()) return;
+      try {
+        const res = await fetch(`${SITE_BASE}/api/mcp`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, text/event-stream",
+            Authorization: `Bearer ${token}`,
+          },
+          body: line,
+        });
+        process.stdout.write(`${(await res.text()).trim()}\n`);
+      } catch (e) {
+        console.error(`[logic mcp serve] error: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    });
+    return;
+  }
+
+  const state = createInitialSession();
+  const modelFlagIdx = args.indexOf("--model");
+  if (modelFlagIdx !== -1 && args[modelFlagIdx + 1]) {
+    const val = args[modelFlagIdx + 1];
+    if (val === "logic-opus-0.1" || val === "logic-cadence-0.1" || val === "logic-symphony-0.1") {
+      state.model = val;
+    }
+  }
+
+  // Headless one-shot (-p / --print) or positional prompt
+  const pIdx = args.indexOf("-p");
+  if (pIdx !== -1 || (sub && !sub.startsWith("-"))) {
+    const promptText = pIdx !== -1 ? args.slice(pIdx + 1).join(" ") : args.join(" ");
+    let piped = "";
+    if (!process.stdin.isTTY && existsSync("/dev/stdin")) {
+      try {
+        piped = readFileSync(0, "utf8");
+      } catch {
+        piped = "";
+      }
+    }
+    const answer = await askLogic(promptText, state, piped);
+    console.log(answer);
+    return;
+  }
+
+  // Interactive REPL
+  console.log(`Logic Super Intelligence CLI (${state.model}) — type /help for commands or Ctrl+C to exit.`);
+  const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "logic> " });
+  rl.prompt();
+
+  rl.on("line", async (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      rl.prompt();
+      return;
+    }
+    try {
+      if (trimmed.startsWith("/")) {
+        const res = await runSlashCommand(trimmed, state);
+        if (res.handled) {
+          console.log(res.output);
+          if (res.exit) {
+            rl.close();
+            return;
+          }
+          if (res.runPrompt) {
+            const reply = await askLogic(res.runPrompt, state);
+            console.log(`\n${reply}\n`);
+          }
+        }
+      } else {
+        const reply = await askLogic(trimmed, state);
+        console.log(`\n${reply}\n`);
+      }
+    } catch (err) {
+      console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    rl.prompt();
+  });
+}
+
+void main().catch((err) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

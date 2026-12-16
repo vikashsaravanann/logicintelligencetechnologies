@@ -23,7 +23,15 @@ export function sameHash(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** Logic API keys are part of the Max plan (Enterprise includes everything in Max). */
+export const VALID_KEY_SCOPES = ["messages", "mcp:read", "mcp:ask", "mcp:memory:read", "mcp:memory:write", "files"] as const;
+export type LogicApiKeyScope = (typeof VALID_KEY_SCOPES)[number];
+
+/**
+ * Developer API key limits per tier (governed by each plan's token allowance so developers
+ * on Account Included/Plus/Pro can connect CLI & MCP immediately, while Max unlocks 25 keys).
+ */
 export function apiKeyLimit(plan: LogicPlanId): number {
-  return plan === "max" || plan === "enterprise" ? 25 : 0;
+  if (plan === "max" || plan === "enterprise") return 25;
+  if (plan === "pro") return 10;
+  return 2;
 }

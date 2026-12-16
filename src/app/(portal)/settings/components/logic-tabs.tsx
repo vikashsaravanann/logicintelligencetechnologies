@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { clearDesktopOnboardedForReplay } from "./desktop-replay-helper";
 import {
   Bot,
   Check,
@@ -152,7 +153,7 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
       </Card>
       <Link href="/settings/connectors" replace scroll={false} className="block">
         <Card icon={<Puzzle className="h-8 w-8" />} title="Connectors &amp; Plugins" action={<ChevronRight className="h-6 w-6 text-[var(--lit-ink,#121826)]" />}>
-          Choose which apps Logic Super Intelligence can connect with across your workflow. Connectors &amp; Plugins are coming soon.
+          Choose which apps Logic Super Intelligence can connect with across your workflow. Request early access via Beta.
         </Card>
       </Link>
       <div className="rounded-[26px] bg-[var(--lit-cloud,#F1F4F8)] p-2 sm:p-3">
@@ -310,9 +311,9 @@ export function BrowserTab({ pro, prefs: initial }: { pro: boolean; prefs: Logic
         ))}
       </div>
       <p className="px-1 text-[14px] text-[var(--lit-text-muted)]">Choose how Logic Super Intelligence uses the web to complete your tasks.</p>
-      <div className="flex items-center justify-between gap-4 rounded-[26px] bg-white px-5 py-4 ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
-        <span className="text-[16px]">Permissions</span>
-        <select disabled={!pro} value={prefs.browser?.permissions ?? "ask"} onChange={(e) => void update({ browser: { permissions: e.target.value as "ask" | "allow" } })} className="rounded-full bg-transparent text-right text-[15px] text-[var(--lit-text-muted)] outline-none disabled:opacity-60" aria-label="Permissions">
+      <div className="flex items-center justify-between gap-4 rounded-[26px] bg-[var(--lit-white,#FFFFFF)] px-5 py-4 ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+        <span className="text-[16px] text-[var(--lit-ink,#121826)]">Permissions</span>
+        <select disabled={!pro} value={prefs.browser?.permissions ?? "ask"} onChange={(e) => void update({ browser: { permissions: e.target.value as "ask" | "allow" } })} className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-[14px] text-[var(--lit-ink,#121826)] outline-none disabled:opacity-60" aria-label="Permissions">
           <option value="ask">Always ask</option>
           <option value="allow">Allow for trusted sites</option>
         </select>
@@ -475,8 +476,8 @@ export function ImportMemoryTab({ pro }: { pro: boolean }) {
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--lit-cloud)] text-[15px] text-[var(--lit-text-muted)]">2</span>
           <p className="pt-1 text-[16px] font-semibold text-[var(--lit-ink)]">Paste the response here</p>
         </div>
-        <div className="relative mt-3 rounded-[24px] border border-[var(--lit-border-light)] bg-white">
-          <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} rows={6} placeholder="Paste your info here…" disabled={!pro} className="block w-full resize-none rounded-[24px] bg-transparent p-4 pb-16 text-[15px] outline-none disabled:opacity-60" aria-label="Paste the response" />
+        <div className="relative mt-3 rounded-[24px] border border-[var(--lit-border-light)] bg-[var(--lit-field-bg,#FFFFFF)]">
+          <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} rows={6} placeholder="Paste your info here…" disabled={!pro} className="lit-composer-input block w-full resize-none rounded-[24px] bg-transparent p-4 pb-16 text-[15px] text-[var(--lit-ink,#121826)] outline-none disabled:opacity-60" aria-label="Paste the response" />
           <button type="button" disabled={!pro || busy || !text.trim()} onClick={() => void addMemory()} className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-[var(--lit-cloud)] px-4 py-2 text-[14px] font-medium disabled:opacity-50">
             <Plus className="h-4 w-4" /> Add memory
           </button>
@@ -593,6 +594,16 @@ export function ThemeRow({ initial }: { initial: "system" | "light" | "dark" }) 
           ]}
         />
         <Saved msg={msg} />
+        <button
+          type="button"
+          onClick={() => {
+            clearDesktopOnboardedForReplay();
+            window.location.href = "/logic?desktop=1";
+          }}
+          className="rounded-lg border border-[var(--lit-border-light,#DFE7EF)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--lit-text-muted)] transition hover:text-[var(--lit-ink)]"
+        >
+          Replay Desktop Welcome
+        </button>
       </div>
     </Row>
   );
@@ -654,8 +665,21 @@ export function LogicApiKeysPanel() {
   return (
     <Panel
       title="Logic API keys"
-      description="Use Logic Super Intelligence from your own apps and websites: chat, live web search, reading PDFs and documents, images and code. Logic API keys are part of the Max plan, and requests count against your Max usage limits. API requests are never used to train Logic models."
+      description="Use Logic Super Intelligence from your own apps, Universal MCP clients, or the Logic CLI across /api/v1/messages and /api/v1/chat. Key limits follow your plan (2 on Account/Plus, 10 on Pro, 25 on Max/Enterprise). API requests are never used to train Logic models."
     >
+      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--lit-border-light,#DFE7EF)] px-5 py-3 text-xs sm:px-6">
+        <Link href="/console" className="font-semibold text-[#1565C0] hover:underline">
+          Open Full Developer Console →
+        </Link>
+        <span className="text-neutral-300">·</span>
+        <Link href="/docs/mcp" className="font-medium text-[var(--lit-text-muted)] hover:underline">
+          MCP Setup Guide
+        </Link>
+        <span className="text-neutral-300">·</span>
+        <Link href="/downloads" className="font-medium text-[var(--lit-text-muted)] hover:underline">
+          Get CLI &amp; Desktop App
+        </Link>
+      </div>
       {rows !== null && limit === 0 ? (
         <div className="flex flex-col items-start gap-3 bg-gradient-to-r from-violet-50 to-sky-50 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
           <Lock className="h-5 w-5 shrink-0 text-violet-600" />

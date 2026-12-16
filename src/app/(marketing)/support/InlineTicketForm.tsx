@@ -67,21 +67,21 @@ export default function InlineTicketForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
+    <form onSubmit={handleSubmit} className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] p-6 sm:p-8 shadow-xs space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-[#121826]">Raise a support ticket</h2>
-        <p className="text-xs text-[#52677C] mt-1">
+        <h2 className="text-xl font-bold text-[var(--lit-ink,#121826)]">Raise a support ticket</h2>
+        <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-1">
           You get a ticket number straight away and an email copy.
         </p>
       </div>
 
       <div>
-        <label htmlFor="support-category" className="block text-xs font-semibold text-[#121826] mb-1.5">What is it about? *</label>
+        <label htmlFor="support-category" className="block text-xs font-semibold text-[var(--lit-ink,#121826)] mb-1.5">What is it about? *</label>
         <select
           id="support-category"
           value={category}
           onChange={(e) => setCategory(e.target.value as SupportCategoryKey)}
-          className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+          className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#F8FAFC)] px-4 py-2.5 text-sm text-[var(--lit-ink,#121826)] outline-none focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)]"
         >
           {SUPPORT_CATEGORIES.map((c) => (
             <option key={c.key} value={c.key}>{c.label}</option>
@@ -103,7 +103,7 @@ export default function InlineTicketForm() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold text-[#121826] mb-1.5">Your Name *</label>
+          <label className="block text-xs font-semibold text-[var(--lit-ink,#121826)] mb-1.5">Your Name *</label>
           <input
             type="text"
             required
@@ -111,25 +111,25 @@ export default function InlineTicketForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Full name"
-            className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+            className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#F8FAFC)] px-4 py-2.5 text-sm text-[var(--lit-ink,#121826)] outline-none focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#121826] mb-1.5">Work Email *</label>
+          <label className="block text-xs font-semibold text-[var(--lit-ink,#121826)] mb-1.5">Work Email *</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+            className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#F8FAFC)] px-4 py-2.5 text-sm text-[var(--lit-ink,#121826)] outline-none focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)]"
           />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold text-[#121826] mb-1.5">Subject *</label>
+          <label className="block text-xs font-semibold text-[var(--lit-ink,#121826)] mb-1.5">Subject *</label>
           <input
             type="text"
             required
@@ -137,15 +137,15 @@ export default function InlineTicketForm() {
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="Brief summary of the issue"
-            className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+            className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#F8FAFC)] px-4 py-2.5 text-sm text-[var(--lit-ink,#121826)] outline-none focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)]"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#121826] mb-1.5">Severity</label>
+          <label className="block text-xs font-semibold text-[var(--lit-ink,#121826)] mb-1.5">Severity</label>
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as any)}
-            className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+            className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#F8FAFC)] px-4 py-2.5 text-sm text-[var(--lit-ink,#121826)] outline-none focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)]"
           >
             <option value="Low">Low (S4)</option>
             <option value="Medium">Medium (S3)</option>
@@ -156,7 +156,7 @@ export default function InlineTicketForm() {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold text-[#121826] mb-1.5">Issue Details *</label>
+        <label className="block text-xs font-semibold text-[var(--lit-ink,#121826)] mb-1.5">Issue Details *</label>
         <textarea
           required
           minLength={10}
@@ -164,7 +164,7 @@ export default function InlineTicketForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Which page or product, what you expected, and what happened instead"
-          className="w-full rounded-xl border border-[#DFE7EF] bg-[#F8FAFC] px-4 py-3 text-sm text-[#121826] outline-none focus:border-[#1565C0] focus:bg-white"
+          className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#F8FAFC)] px-4 py-3 text-sm text-[var(--lit-ink,#121826)] outline-none focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)]"
         />
       </div>
 
@@ -178,7 +178,7 @@ export default function InlineTicketForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#121826] hover:bg-slate-800 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors disabled:opacity-50 cursor-pointer" aria-busy={submitting}>{submitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#121826)] hover:opacity-90 px-6 py-3 text-xs font-bold uppercase tracking-wider text-[var(--lit-btn-solid-fg,#FFFFFF)] transition-opacity disabled:opacity-50 cursor-pointer" aria-busy={submitting}>{submitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
         <Send className="w-4 h-4" />
         <span>{submitting ? "Submitting Ticket..." : "Submit Support Ticket"}</span>
       </button>

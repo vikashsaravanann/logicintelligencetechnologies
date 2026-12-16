@@ -186,6 +186,7 @@ export default function LogicApp({
   const [activeId, setActiveId] = useState<string | null>(initialConversationId);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loadingChat, setLoadingChat] = useState(!!initialConversationId);
+  const [dragFilesOver, setDragFilesOver] = useState(false);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -1096,7 +1097,7 @@ export default function LogicApp({
               rows={1}
               placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
               aria-label="Message Logic Super Intelligence"
-              className={`block max-h-60 min-h-[44px] min-w-0 flex-1 appearance-none resize-none border-0 bg-transparent px-1 sm:px-1.5 py-[10px] text-[16px] sm:text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[12.5px] xs:placeholder:text-[13.5px] sm:placeholder:text-[15.5px] placeholder:whitespace-nowrap placeholder:truncate placeholder:text-[var(--lit-text-muted)] ${draft ? "" : "overflow-hidden"}`}
+              className={`lit-composer-input block max-h-60 min-h-[44px] min-w-0 flex-1 appearance-none resize-none border-0 bg-transparent px-1 sm:px-1.5 py-[10px] text-[16px] sm:text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[12.5px] xs:placeholder:text-[13.5px] sm:placeholder:text-[15.5px] placeholder:whitespace-nowrap placeholder:truncate placeholder:text-[var(--lit-text-muted)] ${draft ? "" : "overflow-hidden"}`}
             />
             <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
               <span className="hidden sm:block">
@@ -1134,9 +1135,34 @@ export default function LogicApp({
   return (
     <div
       data-logic-theme={resolvedTheme}
+      onDragOver={(e) => {
+        if (e.dataTransfer?.types?.includes("Files")) {
+          e.preventDefault();
+          if (!dragFilesOver) setDragFilesOver(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        setDragFilesOver(false);
+      }}
+      onDrop={(e) => {
+        if (e.dataTransfer?.files?.length) {
+          e.preventDefault();
+          setDragFilesOver(false);
+          void addFiles(Array.from(e.dataTransfer.files));
+        }
+      }}
       style={vvHeight ? { height: `${vvHeight}px` } : undefined}
-      className={`fixed inset-0 flex h-full w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
+      className={`fixed inset-0 flex h-full w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${dragFilesOver ? "ring-2 ring-inset ring-sky-400/80" : ""} ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
     >
+      {dragFilesOver && (
+        <div className="pointer-events-none fixed inset-4 z-[90] flex items-center justify-center rounded-3xl border-2 border-dashed border-sky-400/70 bg-sky-500/10 backdrop-blur-md">
+          <div className="lit-desktop-glass rounded-2xl px-6 py-4 text-center shadow-2xl">
+            <p className="text-sm font-semibold text-[var(--lit-ink,#121826)]">Drop files to analyze with Logic SI</p>
+            <p className="mt-1 text-xs text-[var(--lit-text-muted)]">PDF, DOCX, images, CSV, TXT &amp; code files supported</p>
+          </div>
+        </div>
+      )}
       {/* Desktop sidebar */}
       <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[288px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
 

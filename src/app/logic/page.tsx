@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LogicApp from "@/features/logic-ai/LogicApp";
 import LogicPublicOverview from "@/features/logic-ai/LogicPublicOverview";
+import { DesktopGate } from "@/features/logic-ai/desktop/DesktopGate";
 import { getSignedInUser } from "@/lib/logic/server";
 import { COMPANY } from "@/config/company";
 
@@ -49,8 +50,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function LogicHome() {
-  const user = await getSignedInUser();
+export default async function LogicHome({
+  searchParams,
+}: {
+  searchParams?: Promise<{ desktop?: string }>;
+}) {
+  const [user, sp] = await Promise.all([
+    getSignedInUser(),
+    searchParams ? searchParams : Promise.resolve({} as { desktop?: string }),
+  ]);
+  if (sp?.desktop === "1") {
+    return <DesktopGate initiallyAuthenticated={Boolean(user)} />;
+  }
   if (user) return <LogicApp />;
   return <LogicPublicOverview />;
 }

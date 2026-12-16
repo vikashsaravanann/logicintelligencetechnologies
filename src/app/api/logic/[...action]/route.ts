@@ -7,7 +7,7 @@ import { ATTACH, attachmentType, checkAttachment, extOf } from "@/config/logic-a
 import { verifyMagicBytes } from "@/lib/storage/magic-bytes";
 import { assistantLimit, hasProFeatures } from "@/config/logic-models";
 import type { User } from "@supabase/supabase-js";
-import { apiKeyLimit, generateApiKey } from "@/lib/logic/api-keys";
+import { apiKeyLimit, generateApiKey, VALID_KEY_SCOPES } from "@/lib/logic/api-keys";
 import { isRouteCallerSuperAdmin } from "@/lib/auth/is-super-admin";
 import { buildTrainingExport } from "@/lib/logic/training";
 import { classifyMemoryType, loadUserLangMemories } from "@/lib/lang/memory";
@@ -56,11 +56,22 @@ export async function GET(_request: Request, { params }: Ctx) {
     return ok({ assistants: data ?? [] });
   }
   if (action === "api-keys") {
-    const [{ data }, quota] = await Promise.all([
-      db.from("logic_api_keys").select("id, name, prefix, last4, requests, created_at, last_used_at").eq("user_id", user.id).is("revoked_at", null).order("created_at", { ascending: false }),
+    const [{ data }, quota, { data: usage }] = await Promise.all([
+      db
+        .from("logic_api_keys")
+        .select("id, name, prefix, last4, requests, scopes, expires_at, source_label, created_at, last_used_at")
+        .eq("user_id", user.id)
+        .is("revoked_at", null)
+        .order("created_at", { ascending: false }),
       usageLimitsFor(user),
+      db
+        .from("api_usage_logs")
+        .select("id, source, model, endpoint, input_tokens, output_tokens, latency_ms, status_code, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(100),
     ]);
-    return ok({ keys: data ?? [], limit: apiKeyLimit(quota.planId) });
+    return ok({ keys: data ?? [], limit: apiKeyLimit(quota.planId), planId: quota.planId, usage: usage ?? [] });
   }
   if (action === "training-export") {
     if (!(await isRouteCallerSuperAdmin())) return fail(404, "Not found");
@@ -327,17 +338,40 @@ export async function POST(request: Request, { params }: Ctx) {
     }
 
     case "api-keys": {
-      const b = await body(request, z.object({ name: z.string().trim().min(1).max(60) }));
+      const b = await body(
+        request,
+        z.object({
+          name: z.string().trim().min(1).max(60),
+          scopes: z.array(z.enum(VALID_KEY_SCOPES)).min(1).max(8).optional(),
+          expires_in_days: z.number().int().min(1).max(365).nullable().optional(),
+          source_label: z.string().trim().min(1).max(40).optional(),
+        }),
+      );
       if (!b) return fail(422, "Give the key a name (up to 60 characters).");
       const [quota, { count }] = await Promise.all([
         usageLimitsFor(user),
         db.from("logic_api_keys").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null),
       ]);
       const limit = apiKeyLimit(quota.planId);
-      if (limit === 0) return fail(403, "Logic API keys are part of the Max plan. Upgrade to Max to create keys.", { code: "upgrade" });
-      if ((count ?? 0) >= limit) return fail(403, `You can have up to ${limit} active keys. Delete one to create another.`);
+      if (limit === 0) return fail(403, "API keys are unavailable on this plan.", { code: "upgrade" });
+      if ((count ?? 0) >= limit) return fail(403, `You can have up to ${limit} active keys on your current plan. Delete one or upgrade to create another.`);
       const k = generateApiKey();
-      const { data, error } = await db.from("logic_api_keys").insert({ user_id: user.id, name: b.name, key_hash: k.hash, prefix: k.prefix, last4: k.last4 }).select("id, name, prefix, last4, requests, created_at, last_used_at").single();
+      const scopes = b.scopes?.length ? b.scopes : ["messages", "mcp:read", "mcp:ask", "files"];
+      const expiresAt = b.expires_in_days ? new Date(Date.now() + b.expires_in_days * 86_400_000).toISOString() : null;
+      const { data, error } = await db
+        .from("logic_api_keys")
+        .insert({
+          user_id: user.id,
+          name: b.name,
+          key_hash: k.hash,
+          prefix: k.prefix,
+          last4: k.last4,
+          scopes,
+          expires_at: expiresAt,
+          source_label: b.source_label ?? "console",
+        })
+        .select("id, name, prefix, last4, requests, scopes, expires_at, source_label, created_at, last_used_at")
+        .single();
       if (error || !data) return fail(500, "Could not create the key");
       // The full key is returned once and never stored.
       return ok({ key: k.key, record: data });

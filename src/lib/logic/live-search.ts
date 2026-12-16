@@ -22,6 +22,12 @@ export type LiveNeed =
   | "pincode" | "ifsc" | "define" | "quake" | "tech" | "wiki" | "clock"
   | "places" | "distance" | "locate" | "web";
 
+export type LiveSearchSource = {
+  label: string;
+  snippet: string;
+  url?: string;
+};
+
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; LogicSuperIntelligence/1.0; +https://www.logicintelligencetechnologies.in)" };
 const IST = "Asia/Kolkata";
 
@@ -524,47 +530,159 @@ function stripTags(html: string): string {
   return decode(html.replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim());
 }
 
-/** General web + academic/exam search across DuckDuckGo HTML/Instant API, Google News archive RSS & Wikipedia. */
-async function webSearch(question: string): Promise<string | null> {
-  const cleanQuery = (searchTerms(question) || question.slice(0, 140)).slice(0, 160);
-  const [ddgHtml, ddgApi, googleArchive, wikiRes] = await Promise.all([
+function decodeDdgUrl(raw: string): string | undefined {
+  const cleaned = decode(raw).trim();
+  if (!cleaned) return undefined;
+  try {
+    const full = cleaned.startsWith("//") ? `https:${cleaned}` : cleaned;
+    const u = new URL(full.startsWith("http") ? full : `https://duckduckgo.com${full}`);
+    const uddg = u.searchParams.get("uddg");
+    if (uddg && /^https?:\/\//i.test(uddg)) return uddg;
+    if (/^https?:\/\//i.test(full) && !u.hostname.endsWith("duckduckgo.com")) return full;
+  } catch {
+    /* ignore malformed */
+  }
+  return undefined;
+}
+
+function rssItemsWithLinks(xml: string, sourceTag: string): Array<NewsItem & { link?: string }> {
+  const out: Array<NewsItem & { link?: string }> = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const block = m[1];
+    const pick = (tag: string) => decode(block.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`))?.[1] ?? "");
+    let title = pick("title");
+    const source = pick(sourceTag).replace(/ on MSN$/, "");
+    if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3));
+    const link = pick("link");
+    const when = new Date(pick("pubDate"));
+    const summary = pick("description").replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+    if (!title || Number.isNaN(when.getTime())) continue;
+    out.push({
+      title,
+      summary: summary && !summary.startsWith(title.slice(0, 40)) ? summary : "",
+      source,
+      when,
+      link: /^https?:\/\//i.test(link) ? link : undefined,
+    });
+  }
+  return out;
+}
+
+function buildAcademicSearchQuery(question: string, base: string): string {
+  const q = question.toLowerCase();
+  if (/\b(10th|11th|12th|public exam|board exam|question paper|pyq|blueprint)\b/i.test(q)) {
+    const board = /\bcbse|ncert\b/i.test(q) ? "CBSE" : /\bicse|isc\b/i.test(q) ? "ICSE" : /\btn|tamil\s*nadu|hse|sslc\b/i.test(q) ? "Tamil Nadu HSE" : "Class 12 CBSE Tamil Nadu HSE";
+    return `${board} ${base} syllabus weightage important questions`;
+  }
+  return base;
+}
+
+/** General web + academic/exam search returning both model-safe plain text and structured View Sources links. */
+async function webSearchRich(question: string): Promise<{ text: string | null; sources: LiveSearchSource[] }> {
+  const cleanQuery = buildAcademicSearchQuery(question, searchTerms(question) || question.slice(0, 120)).slice(0, 160);
+  const [ddgHtml, ddgApi, bingNews, googleArchive, wikiSearch, wikiRes] = await Promise.all([
     get(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(cleanQuery)}`, 8000),
     get(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`, 6000),
+    get(`https://www.bing.com/news/search?q=${encodeURIComponent(cleanQuery)}&format=rss&mkt=en-IN`, 7000),
     get(`https://news.google.com/rss/search?q=${encodeURIComponent(cleanQuery)}&hl=en-IN&gl=IN&ceid=IN:en`, 7000),
+    get(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQuery)}&srlimit=4&format=json`, 6000),
     wiki(cleanQuery),
   ]);
 
   const sections: string[] = [];
+  const sources: LiveSearchSource[] = [];
+  const seenUrls = new Set<string>();
+  const addSource = (item: LiveSearchSource) => {
+    if (sources.length >= 10) return;
+    const key = item.url || item.label.toLowerCase();
+    if (seenUrls.has(key)) return;
+    seenUrls.add(key);
+    sources.push(item);
+  };
+
   if (ddgHtml) {
     const html = await ddgHtml.text();
-    const titles = [...html.matchAll(/class="result__a"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => stripTags(m[1]));
+    const anchors = [...html.matchAll(/class="result__a"[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
     const snippets = [...html.matchAll(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => stripTags(m[1]));
-    const rows = titles
-      .slice(0, 8)
-      .map((t, i) => (t ? `- ${t}${snippets[i] ? ` — ${snippets[i]}` : ""}` : ""))
-      .filter(Boolean);
+    const rows: string[] = [];
+    anchors.slice(0, 8).forEach((m, i) => {
+      const url = decodeDdgUrl(m[1]);
+      const title = stripTags(m[2]);
+      const snip = snippets[i] || "";
+      if (!title) return;
+      rows.push(`- ${title}${snip ? ` — ${snip}` : ""}`);
+      addSource({ label: title, snippet: snip || title, ...(url ? { url } : {}) });
+    });
     if (rows.length) sections.push(`Web search findings for "${cleanQuery}" (plain text summaries):\n${rows.join("\n")}`);
   }
+
   if (ddgApi) {
     try {
-      const j = (await ddgApi.json()) as { Heading?: string; AbstractText?: string; RelatedTopics?: Array<{ Text?: string }> };
+      const j = (await ddgApi.json()) as { Heading?: string; AbstractText?: string; AbstractURL?: string; RelatedTopics?: Array<{ Text?: string; FirstURL?: string }> };
       const ddgLines = [
         j.AbstractText ? `- ${j.Heading ? `${j.Heading}: ` : ""}${j.AbstractText}` : "",
         ...(j.RelatedTopics ?? []).slice(0, 4).map((t) => (t.Text ? `- ${t.Text}` : "")),
       ].filter(Boolean);
+      if (j.AbstractText) addSource({ label: j.Heading || "Reference Overview", snippet: j.AbstractText, ...(j.AbstractURL ? { url: j.AbstractURL } : {}) });
       if (ddgLines.length) sections.push(`Reference overview:\n${ddgLines.join("\n")}`);
     } catch {
       /* ignore */
     }
   }
-  if (googleArchive) {
-    const items = rssItems(await googleArchive.text(), "source").slice(0, 6);
-    if (items.length) {
-      sections.push(`Recent & archive public coverage:\n${items.map((h) => `- ${h.title}${h.summary ? ` — ${h.summary}` : ""} [${h.source || "source"}, ${istTime(h.when)}]`).join("\n")}`);
+
+  const newsRows = [
+    ...(bingNews ? rssItemsWithLinks(await bingNews.text(), "News:Source") : []),
+    ...(googleArchive ? rssItemsWithLinks(await googleArchive.text(), "source") : []),
+  ].slice(0, 6);
+  if (newsRows.length) {
+    sections.push(`Recent & archive public coverage:\n${newsRows.map((h) => `- ${h.title}${h.summary ? ` — ${h.summary}` : ""} [${h.source || "source"}, ${istTime(h.when)}]`).join("\n")}`);
+    for (const h of newsRows.slice(0, 4)) {
+      addSource({
+        label: h.source ? `${h.title} (${h.source})` : h.title,
+        snippet: h.summary || `${h.title} — ${istTime(h.when)}`,
+        ...(h.link ? { url: h.link } : {}),
+      });
     }
   }
+
+  if (wikiSearch) {
+    try {
+      const wj = (await wikiSearch.json()) as { query?: { search?: Array<{ title: string; snippet: string }> } };
+      const hits = wj.query?.search ?? [];
+      if (hits.length) {
+        const wLines = hits.slice(0, 3).map((h) => {
+          const cleanSnip = stripTags(h.snippet);
+          const url = `https://en.wikipedia.org/wiki/${encodeURIComponent(h.title.replace(/ /g, "_"))}`;
+          addSource({ label: `${h.title} — Wikipedia`, snippet: cleanSnip, url });
+          return `- ${h.title}: ${cleanSnip}`;
+        });
+        sections.push(`Reference topics:\n${wLines.join("\n")}`);
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
   if (wikiRes) sections.push(wikiRes);
-  return sections.length ? sections.join("\n\n") : null;
+  return { text: sections.length ? sections.join("\n\n") : null, sources };
+}
+
+async function webSearch(question: string): Promise<string | null> {
+  return (await webSearchRich(question)).text;
+}
+
+/** Fetch live information plus structured View Sources citations. */
+export async function liveLookupRich(question: string, need: LiveNeed): Promise<{ text: string | null; sources: LiveSearchSource[] }> {
+  try {
+    if (need === "web") {
+      return await webSearchRich(question);
+    }
+    const text = await liveLookup(question, need);
+    return { text, sources: [] };
+  } catch (err) {
+    console.warn("[logic-ai] live lookup rich failed", need, (err as Error).name);
+    return { text: null, sources: [] };
+  }
 }
 
 /** Fetch live information for a question. Returns text for the model, or null if the source failed. */

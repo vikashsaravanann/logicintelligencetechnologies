@@ -131,7 +131,7 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade 
               </span>
               <Link
                 href="/logic/plans"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--lit-navy,#0B2545)] px-3.5 py-1.5 text-[12.5px] font-semibold text-white transition hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--lit-btn-solid-bg,#0B2545)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] transition hover:opacity-90"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
                 Compare plans
@@ -226,7 +226,7 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade 
                   onClick={() => setMetric(m)}
                   className={`rounded-full px-3 py-1 capitalize transition ${
                     metric === m
-                      ? "bg-white text-[var(--lit-navy,#0B2545)] shadow-2xs"
+                      ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-pill-active-fg,#0B2545)] shadow-2xs"
                       : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)]"
                   }`}
                 >

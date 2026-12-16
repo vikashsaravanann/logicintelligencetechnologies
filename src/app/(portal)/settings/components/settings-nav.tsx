@@ -30,7 +30,7 @@ export function SettingsNav({ active, pro }: { active: string; pro: boolean }) {
     <nav aria-label="Settings sections" className="flex h-full min-h-0 flex-col">
       <label className="mb-2 flex items-center gap-2 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] px-2.5 py-1.5 focus-within:border-[var(--lit-blue,#1565C0)]">
         <Search className="h-4 w-4 shrink-0 text-[var(--lit-text-muted,#52677C)]" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search settings" className="w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-[var(--lit-text-muted)]" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search settings" className="lit-search-bare w-full min-w-0 bg-transparent text-[13px] outline-none placeholder:text-[var(--lit-text-muted)]" />
       </label>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {matches ? (

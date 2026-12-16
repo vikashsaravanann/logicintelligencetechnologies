@@ -21,6 +21,7 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/contact",
   "/cookie-policy",
   "/docs",
+  "/downloads",
   "/dpa",
   "/enterprise-checklist",
   "/healthcare",
@@ -99,6 +100,8 @@ export const PROTECTED_PREFIXES: readonly string[] = [
   "/engagement",
   "/profile",
   "/settings",
+  "/console",
+  "/oauth",
   "/logic",
 ];
 

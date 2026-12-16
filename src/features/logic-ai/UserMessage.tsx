@@ -57,7 +57,7 @@ export function UserMessage({ content, canEdit, onEdit }: { content: string; can
               }
             }}
             aria-label="Edit your message"
-            className="block max-h-80 w-full resize-none bg-transparent px-2 py-1.5 leading-relaxed text-[var(--lit-ink)] outline-none"
+            className="lit-composer-input block max-h-80 w-full resize-none bg-transparent px-2 py-1.5 leading-relaxed text-[var(--lit-ink)] outline-none"
           />
           <div className="flex justify-end gap-2 px-1 pb-1">
             <button type="button" onClick={() => { setText(content); setEditing(false); }} className="rounded-lg border border-[var(--lit-border-light)] px-3 py-1.5 text-[13px] font-semibold text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)]">
@@ -67,7 +67,7 @@ export function UserMessage({ content, canEdit, onEdit }: { content: string; can
               type="button"
               disabled={!text.trim() || text.trim() === content.trim()}
               onClick={() => { setEditing(false); onEdit(text.trim()); }}
-              className="rounded-lg bg-[var(--lit-navy,#0B2545)] px-3 py-1.5 text-[13px] font-semibold text-white disabled:opacity-40"
+              className="rounded-lg bg-[var(--lit-btn-solid-bg,#0B2545)] px-3 py-1.5 text-[13px] font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] disabled:opacity-40"
             >
               Send
             </button>

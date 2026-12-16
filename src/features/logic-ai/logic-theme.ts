@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { UserSettings } from "@/config/logic-ai";
 
 export type LogicThemeMode = "system" | "light" | "dark";
@@ -72,13 +72,13 @@ export function useLogicTheme(initialMode: LogicThemeMode = "system"): {
   const [mode, setMode] = useState<LogicThemeMode>(() => readStoredTheme() ?? initialMode);
   const [systemDark, setSystemDark] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const stored = readStoredTheme();
     if (stored) setMode(stored);
     else if (initialMode) setMode(initialMode);
   }, [initialMode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     setSystemDark(mq.matches);

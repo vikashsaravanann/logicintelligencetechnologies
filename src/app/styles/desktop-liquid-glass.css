@@ -1,0 +1,122 @@
+/* macOS Liquid Glass & Glass Minimalism Design System for Logic Super Intelligence Desktop */
+
+:root {
+  --lit-lg-bg: rgba(247, 250, 255, 0.72);
+  --lit-lg-card: rgba(255, 255, 255, 0.78);
+  --lit-lg-card-strong: rgba(255, 255, 255, 0.88);
+  --lit-lg-border: rgba(255, 255, 255, 0.65);
+  --lit-lg-ring: rgba(11, 37, 69, 0.08);
+  --lit-lg-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 24px 48px -18px rgba(11, 37, 69, 0.16);
+  --lit-lg-input-bg: rgba(15, 23, 42, 0.055);
+  --lit-lg-ambient-a: rgba(56, 189, 248, 0.16);
+  --lit-lg-ambient-b: rgba(14, 165, 233, 0.11);
+  --lit-lg-sheen: rgba(255, 255, 255, 0.55);
+}
+
+[data-logic-theme="dark"] {
+  --lit-lg-bg: rgba(8, 8, 12, 0.78);
+  --lit-lg-card: rgba(18, 18, 25, 0.76);
+  --lit-lg-card-strong: rgba(22, 22, 30, 0.88);
+  --lit-lg-border: rgba(255, 255, 255, 0.14);
+  --lit-lg-ring: rgba(255, 255, 255, 0.12);
+  --lit-lg-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 28px 60px -16px rgba(0, 0, 0, 0.9);
+  --lit-lg-input-bg: rgba(255, 255, 255, 0.075);
+  --lit-lg-ambient-a: rgba(56, 189, 248, 0.14);
+  --lit-lg-ambient-b: rgba(45, 212, 191, 0.09);
+  --lit-lg-sheen: rgba(255, 255, 255, 0.18);
+}
+
+.lit-desktop-stage {
+  background-color: var(--lit-lg-bg);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+
+.lit-desktop-glass {
+  background: var(--lit-lg-card);
+  border: 1px solid var(--lit-lg-border);
+  box-shadow: var(--lit-lg-hairline), 0 0 0 1px var(--lit-lg-ring);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.lit-desktop-glass-tile {
+  background: var(--lit-lg-card-strong);
+  border: 1px solid var(--lit-lg-border);
+  box-shadow: var(--lit-lg-hairline);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.lit-desktop-input {
+  background-color: var(--lit-lg-input-bg) !important;
+  border: 1px solid var(--lit-lg-ring);
+  color: var(--lit-ink, #121826) !important;
+  -webkit-text-fill-color: var(--lit-ink, #121826) !important;
+}
+
+.lit-desktop-input:focus {
+  border-color: rgba(56, 189, 248, 0.65);
+  outline: none;
+}
+
+@keyframes lit-specular-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.lit-specular-pill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lit-specular-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--lit-lg-sheen), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.lit-specular-pill:hover::after,
+.lit-specular-pill[data-sweep="once"]::after {
+  animation: lit-specular-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lit-ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+.lit-ambient-orb {
+  animation: lit-ambient-drift 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Battery & GPU guardrail: pause ambient animations when unfocused or reduced motion requested */
+[data-desktop-ambient="paused"] .lit-ambient-orb,
+[data-desktop-ambient="paused"] .lit-specular-pill::after {
+  animation: none !important;
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit-ambient-orb,
+  .lit-specular-pill::after {
+    animation: none !important;
+  }
+}

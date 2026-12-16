@@ -9,7 +9,8 @@ import { getPublicFaqCache, isCacheablePublicFaq, setPublicFaqCache } from "@/li
 import { checkFeatureBudget, recordFeatureCost, type CostFeature } from "@/lib/ai/cost-guard";
 import { validateAnswerOutput } from "@/lib/ai/answer-validator";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
-import { liveLookup, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
+import { liveLookupRich, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
+import { DOCUMENT_CREATION_RE, detectComingSoonCapability } from "@/config/logic-capabilities";
 import { clip, compactConversationTurns, companyDigest, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 import { canUseModel, hasProFeatures, logicModel } from "@/config/logic-models";
@@ -258,6 +259,16 @@ export async function POST(request: Request) {
   // Custom assistant, memory and mode rules.
   const extras: string[] = [];
   if (MODE_RULES[mode]) extras.push(MODE_RULES[mode]);
+  const comingSoon = detectComingSoonCapability(message, files.length > 0);
+  const underspecifiedExam =
+    !files.length &&
+    /\b(question papers?|public exam|board exam|10th|11th|12th|hsc|sslc|ug|pg)\b/i.test(message) &&
+    !/\b(cbse|icse|isc|matric|state board|tamil\s*nadu|ncert|anna university|physics|chemistry|maths|mathematics|biology|botany|zoology|commerce|accountancy|economics|computer science|history)\b/i.test(message);
+  if (underspecifiedExam) {
+    extras.push(
+      "CLARIFY-FIRST FOR THIS EXAM QUERY: The user has not specified their exact Board/University or Subjects yet. Ask 2–3 focused clarifying questions FIRST (Board: Tamil Nadu State Board / Matriculation / CBSE / ICSE or University; Stream & Subjects; Study goal: most-repeated topics vs model answers vs timetable), give a brief helpful starter preview immediately, and never refuse or send the user away to check portals themselves.",
+    );
+  }
   if (quota.planId === "included" && lit.id === "opus" && isComplexOpusPrompt({ message, mode, fileCount: files.length })) {
     extras.push(OPUS_COMPLEX_UPGRADE_PITCH);
   }
@@ -325,11 +336,14 @@ export async function POST(request: Request) {
       ...(images.length ? { images } : {}),
     };
   }
-  const isAcademicLong = files.length > 0 || /\b(question\s*paper|10th|11th|12th|class\s*\d+|board\s*exam|syllabus|marks?|ug|pg|college|semester|chapter|unit|mcq|shorten|condense)\b/i.test(message);
+  const isAcademicLong =
+    files.length > 0 ||
+    DOCUMENT_CREATION_RE.test(message) ||
+    /\b(question\s*paper|10th|11th|12th|class\s*\d+|board\s*exam|syllabus|marks?|ug|pg|college|semester|chapter|unit|mcq|shorten|condense)\b/i.test(message);
   const compacted = compactConversationTurns(turns, activeContextWindow);
   turns = compacted.turns;
   const trace: string[] = [...(wfResult?.traceSteps ?? [])];
-  const sources: { label: string; snippet: string }[] = [...(wfResult?.sources ?? [])];
+  const sources: { label: string; snippet: string; url?: string }[] = [...(wfResult?.sources ?? [])];
   for (const f of files) {
     if (f.grounded?.length) {
       for (const item of toGroundedSourceItems(f.name, f.grounded, 4)) {
@@ -402,6 +416,24 @@ export async function POST(request: Request) {
         weekPercent: usesLit ? Math.min(100, Math.round(((quota.week.used + 1) / quota.week.limit) * 100)) : null,
       });
 
+      if (comingSoon) {
+        trace.push(`Handled ${comingSoon.title} boundary policy cleanly (Coming Soon)`);
+        let messageId: string | null = null;
+        if (saving && conversationId) {
+          const { data: saved } = await db
+            .from("logic_messages")
+            .insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: comingSoon.reply, model: lit.label, tokens: 0, sources: null, trace })
+            .select("id")
+            .single();
+          messageId = saved?.id ?? null;
+          await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+        }
+        send(controller, { type: "delta", text: comingSoon.reply });
+        send(controller, { type: "done", messageId, model: lit.label, sources, trace, createdAt: new Date().toISOString() });
+        controller.close();
+        return;
+      }
+
       if (faqCacheEligible) {
         const hit = await getPublicFaqCache(lit.id, message);
         if (hit) {
@@ -419,9 +451,16 @@ export async function POST(request: Request) {
       if (files.length) send(controller, { type: "status", text: "Analyzing" });
       if (need) {
         send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
-        const live = await liveLookup(message, need);
+        const rich = await liveLookupRich(message, need);
+        const live = rich.text;
         trace.push(live ? `${LIVE_STATUS[need]} (live sources)` : `${LIVE_STATUS[need]}: sources did not respond`);
-        if (live) sources.push({ label: LIVE_STATUS[need].replace(/^(Searching|Checking|Finding|Looking up)\s+/i, "").replace(/^./, (c) => c.toUpperCase()), snippet: clip(live, 400) });
+        if (rich.sources.length) {
+          for (const item of rich.sources) {
+            if (!sources.some((s) => s.label === item.label && s.url === item.url)) sources.push(item);
+          }
+        } else if (live) {
+          sources.push({ label: LIVE_STATUS[need].replace(/^(Searching|Checking|Finding|Looking up)\s+/i, "").replace(/^./, (c) => c.toUpperCase()), snippet: clip(live, 400) });
+        }
         const liveBlock = live
           ? `LIVE WEB RESULTS (fetched just now from public sources; explain them in your own words, name the source in plain text, never add links):\n${clip(live, 3200)}`
           : "LIVE WEB RESULTS: the live sources did not respond just now.";

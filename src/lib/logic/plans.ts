@@ -7,8 +7,14 @@ const PERIOD_MS = 30 * 24 * 3600_000;
 
 export type ActiveLogicPlan = { id: LogicPlanId; name: string; until: string | null };
 
-/** The plan in force for this user today (a paid plan until its end date, otherwise the included plan). */
-export async function activeLogicPlan(userId: string): Promise<ActiveLogicPlan> {
+const FOUNDER_MAX_EMAIL = "createwithvikash@gmail.com";
+
+/** The plan in force for this user today (Founder complimentary Max, an active paid plan until its end date, otherwise the included plan). */
+export async function activeLogicPlan(userId: string, email?: string | null): Promise<ActiveLogicPlan> {
+  if ((email ?? "").trim().toLowerCase() === FOUNDER_MAX_EMAIL) {
+    const p = logicPlan("max");
+    return { id: "max", name: p.name, until: "2099-12-31T23:59:59Z" };
+  }
   const { data } = await db.from("logic_plan_subscriptions").select("plan_id, current_period_end").eq("user_id", userId).maybeSingle();
   if (data && new Date(data.current_period_end).getTime() > Date.now()) {
     const p = logicPlan(data.plan_id);

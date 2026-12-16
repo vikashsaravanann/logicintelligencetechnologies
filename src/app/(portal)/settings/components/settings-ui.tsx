@@ -58,7 +58,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`min-w-[72px] rounded-[10px] px-3 py-1.5 text-[13px] font-medium transition-colors ${value === o.value ? "bg-white text-[var(--lit-navy,#0B2545)] shadow-xs" : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)]"}`}
+          className={`min-w-[72px] rounded-[10px] px-3 py-1.5 text-[13px] font-medium transition-colors ${value === o.value ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-pill-active-fg,#0B2545)] shadow-xs" : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)]"}`}
         >
           {o.label}
         </button>
@@ -68,12 +68,12 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)] focus:border-[var(--lit-blue,#1565C0)] focus:outline-none focus:ring-2 focus:ring-[var(--lit-blue,#1565C0)]/15";
+  "w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3.5 py-2.5 text-[14px] text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)] focus:border-[var(--lit-blue,#1565C0)] focus:bg-[var(--lit-field-focus,#FFFFFF)] focus:outline-none focus:ring-2 focus:ring-[var(--lit-blue,#1565C0)]/20";
 
 export const buttonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2.5 text-[13.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] transition-opacity hover:opacity-90 disabled:opacity-50";
 export const ghostButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)] transition-colors hover:bg-[var(--lit-cloud,#F7F9FC)] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-4 py-2.5 text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)] transition-colors hover:bg-[var(--lit-cloud,#F7F9FC)] disabled:opacity-50";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 

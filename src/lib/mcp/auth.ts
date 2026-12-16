@@ -1,0 +1,150 @@
+import "server-only";
+import { createHash, randomBytes } from "node:crypto";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { hashApiKey, looksLikeApiKey } from "@/lib/logic/api-keys";
+import { usageLimitsFor, type UsageLimits } from "@/lib/logic/server";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabaseAdmin as any;
+
+export const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.logicintelligencetechnologies.in").replace(/\/+$/, "");
+
+export const MCP_SCOPES = ["mcp:read", "mcp:ask", "mcp:memory:read", "mcp:memory:write", "messages", "files"] as const;
+
+export type McpAuthContext = {
+  userId: string;
+  email: string;
+  displayName: string;
+  planId: UsageLimits["planId"];
+  quota: UsageLimits;
+  scopes: string[];
+  authKind: "oauth" | "api_key";
+  apiKeyId?: string;
+};
+
+export function sha256Hex(raw: string): string {
+  return createHash("sha256").update(raw, "utf8").digest("hex");
+}
+
+export function pkceChallengeS256(verifier: string): string {
+  return createHash("sha256").update(verifier, "ascii").digest("base64url");
+}
+
+export function generateOAuthToken(prefix: "lit_oa_" | "lit_or_"): { raw: string; hash: string } {
+  const raw = `${prefix}${randomBytes(32).toString("base64url")}`;
+  return { raw, hash: sha256Hex(raw) };
+}
+
+export function generateAuthCode(): { raw: string; hash: string } {
+  const raw = `lit_oc_${randomBytes(24).toString("base64url")}`;
+  return { raw, hash: sha256Hex(raw) };
+}
+
+export function unauthorizedMcpHeaders(): Record<string, string> {
+  return {
+    "WWW-Authenticate": `Bearer resource_metadata="${SITE_ORIGIN}/.well-known/oauth-protected-resource", scope="mcp:read mcp:ask"`,
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version, WWW-Authenticate",
+    "Cache-Control": "no-store",
+  };
+}
+
+/**
+ * Resolve strictly authenticated MCP / Developer caller context from either
+ * OAuth 2.1 access token (`lit_oa_...`) or Developer API Key (`lit_sk_...`).
+ */
+export async function authenticateDeveloperBearer(authHeader: string | null): Promise<McpAuthContext | null> {
+  const token = (authHeader ?? "").replace(/^Bearer\s+/i, "").trim();
+  if (!token) return null;
+
+  if (token.startsWith("lit_oa_")) {
+    const hash = sha256Hex(token);
+    const { data: row } = await db
+      .from("oauth_tokens")
+      .select("user_id, scopes, expires_at, revoked_at")
+      .eq("token_hash", hash)
+      .maybeSingle();
+    if (!row || row.revoked_at) return null;
+    if (new Date(row.expires_at).getTime() <= Date.now()) return null;
+
+    const { data: auth } = await db.auth.admin.getUserById(row.user_id);
+    const user = auth?.user;
+    if (!user) return null;
+    const quota = await usageLimitsFor(user);
+    return {
+      userId: user.id,
+      email: user.email ?? "",
+      displayName: (user.user_metadata?.full_name as string | undefined) ?? "",
+      planId: quota.planId,
+      quota,
+      scopes: Array.isArray(row.scopes) ? row.scopes : ["mcp:read", "mcp:ask"],
+      authKind: "oauth",
+    };
+  }
+
+  if (looksLikeApiKey(token)) {
+    const hash = hashApiKey(token);
+    const { data: key } = await db
+      .from("logic_api_keys")
+      .select("id, user_id, scopes, expires_at, revoked_at")
+      .eq("key_hash", hash)
+      .maybeSingle();
+    if (!key || key.revoked_at) return null;
+    if (key.expires_at && new Date(key.expires_at).getTime() <= Date.now()) return null;
+
+    const { data: auth } = await db.auth.admin.getUserById(key.user_id);
+    const user = auth?.user;
+    if (!user) return null;
+    const quota = await usageLimitsFor(user);
+    return {
+      userId: user.id,
+      email: user.email ?? "",
+      displayName: (user.user_metadata?.full_name as string | undefined) ?? "",
+      planId: quota.planId,
+      quota,
+      scopes: Array.isArray(key.scopes) && key.scopes.length ? key.scopes : ["messages", "mcp:read", "mcp:ask", "files"],
+      authKind: "api_key",
+      apiKeyId: key.id,
+    };
+  }
+
+  return null;
+}
+
+export async function authenticateDeveloperRequest(req: Request): Promise<McpAuthContext | null> {
+  const bearer = req.headers.get("authorization");
+  const xApiKey = req.headers.get("x-api-key");
+  return authenticateDeveloperBearer(bearer || (xApiKey ? `Bearer ${xApiKey.trim()}` : null));
+}
+
+export function hasDeveloperScope(ctx: McpAuthContext, required: string): boolean {
+  return ctx.scopes.includes(required) || ctx.scopes.includes("*");
+}
+
+export async function recordDeveloperUsage(opts: {
+  userId: string;
+  apiKeyId?: string | null;
+  source: "web" | "cli" | "mcp" | "api";
+  model: string;
+  endpoint: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  latencyMs: number;
+  statusCode: number;
+}): Promise<void> {
+  try {
+    await db.from("api_usage_logs").insert({
+      user_id: opts.userId,
+      api_key_id: opts.apiKeyId ?? null,
+      source: opts.source,
+      model: opts.model,
+      endpoint: opts.endpoint,
+      input_tokens: Math.max(0, Math.round(opts.inputTokens ?? 0)),
+      output_tokens: Math.max(0, Math.round(opts.outputTokens ?? 0)),
+      latency_ms: Math.max(0, Math.round(opts.latencyMs)),
+      status_code: opts.statusCode,
+    });
+  } catch {
+    /* non-fatal usage logging */
+  }
+}

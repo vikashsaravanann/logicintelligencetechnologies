@@ -4,6 +4,7 @@ import { memo } from "react";
 import dynamic from "next/dynamic";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { DocumentArtifactCard, type ArtifactFormat } from "./DocumentArtifactCard";
 
 const CodeBlock = dynamic(() => import("@/components/ai/code-block"), { ssr: false });
 
@@ -75,13 +76,63 @@ const components: Components = {
   td: ({ children }) => <td className="border-b border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 align-top last:border-0">{children}</td>,
 };
 
-/** Light-theme markdown for Logic Super Intelligence replies (raw HTML & untrusted external imgs blocked). */
-export const LogicMarkdown = memo(function LogicMarkdown({ content }: { content: string }) {
+type Segment =
+  | { kind: "markdown"; text: string }
+  | { kind: "doc"; title: string; format: ArtifactFormat; content: string; status: "creating" | "ready" };
+
+function parseLitDocAttrs(raw: string): { title: string; format: ArtifactFormat } {
+  const title = /title="([^"]+)"/i.exec(raw)?.[1]?.trim() || "Logic Document";
+  const fmtRaw = (/format="(md|docx|pdf)"/i.exec(raw)?.[1] ?? "docx").toLowerCase();
+  const format: ArtifactFormat = fmtRaw === "md" || fmtRaw === "pdf" ? fmtRaw : "docx";
+  return { title, format };
+}
+
+function splitDocumentArtifacts(raw: string): Segment[] {
+  const segments: Segment[] = [];
+  const openRe = /:::lit-doc\{([^}]*)\}\s*\n/gi;
+  let pos = 0;
+
+  while (pos < raw.length) {
+    openRe.lastIndex = pos;
+    const m = openRe.exec(raw);
+    if (!m) {
+      const tail = raw.slice(pos).trim();
+      if (tail) segments.push({ kind: "markdown", text: tail });
+      break;
+    }
+    const before = raw.slice(pos, m.index).trim();
+    if (before) segments.push({ kind: "markdown", text: before });
+
+    const { title, format } = parseLitDocAttrs(m[1] ?? "");
+    const bodyStart = m.index + m[0].length;
+    const closeIdx = raw.indexOf("\n:::", bodyStart);
+    if (closeIdx === -1) {
+      const partialBody = raw.slice(bodyStart).trim();
+      segments.push({ kind: "doc", title, format, content: partialBody, status: "creating" });
+      break;
+    }
+    const body = raw.slice(bodyStart, closeIdx).trim();
+    segments.push({ kind: "doc", title, format, content: body, status: "ready" });
+    pos = closeIdx + 4;
+  }
+
+  return segments.length ? segments : [{ kind: "markdown", text: raw }];
+}
+
+/** Dual-theme markdown for Logic Super Intelligence replies (raw HTML & untrusted external imgs blocked). */
+export const LogicMarkdown = memo(function LogicMarkdown({ content, nested = false }: { content: string; nested?: boolean }) {
+  const segments = nested ? [{ kind: "markdown" as const, text: content }] : splitDocumentArtifacts(content);
   return (
     <div className="min-w-0 break-words text-[1em] text-[var(--lit-ink,#121826)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} skipHtml>
-        {content}
-      </ReactMarkdown>
+      {segments.map((seg, idx) =>
+        seg.kind === "doc" ? (
+          <DocumentArtifactCard key={`${idx}-${seg.title}`} title={seg.title} format={seg.format} content={seg.content} status={seg.status} />
+        ) : (
+          <ReactMarkdown key={idx} remarkPlugins={[remarkGfm]} components={components} skipHtml>
+            {seg.text}
+          </ReactMarkdown>
+        ),
+      )}
     </div>
   );
 });
