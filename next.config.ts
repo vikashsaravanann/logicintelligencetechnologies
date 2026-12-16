@@ -171,7 +171,7 @@ const nextConfig: NextConfig = {
         '/profile', '/profile/:path*', '/engagement/:path*', '/quotation/:path*', '/payment/:path*',
         '/pay/:path*', '/handover/:path*', '/onboard', '/onboard/:path*', '/login', '/reset-password',
         '/support/:ticketId', '/enterprise-checklist/:path*', '/booking/:path*',
-        '/logic', '/logic/:path*', '/settings', '/settings/:path*', '/share/:path*',
+        '/logic/:path*', '/settings', '/settings/:path*', '/share/:path*',
       ].map((source) => ({
         source,
         headers: [

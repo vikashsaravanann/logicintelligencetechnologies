@@ -13,6 +13,7 @@ export type ReadAttachment = {
   kind: string;
   text?: string;
   image?: string;
+  images?: string[];
   error?: string;
   grounded?: GroundedExtraction[];
 };
@@ -80,7 +81,7 @@ export function reconstructMarkdownTables(raw: string): string {
   return out.join("\n");
 }
 
-async function pdfText(buf: Buffer): Promise<{ text: string; pages: number }> {
+async function pdfText(buf: Buffer): Promise<{ text: string; pages: number; images: string[] }> {
   const { PDFParse } = await import("pdf-parse");
   configurePdfWorker(PDFParse);
   const parser = new PDFParse({ data: new Uint8Array(buf) });
@@ -95,7 +96,17 @@ async function pdfText(buf: Buffer): Promise<{ text: string; pages: number }> {
           .map((p, idx) => `--- Page ${p.num ?? idx + 1} ---\n${reconstructMarkdownTables(p.text ?? "")}`)
           .join("\n\n")
       : reconstructMarkdownTables(info.text ?? "");
-    return { text: body, pages: info.total ?? 0 };
+    const meaningfulChars = body.replace(/---\s*Page\s*\d+\s*---/g, "").replace(/\s+/g, "").length;
+    let images: string[] = [];
+    if (meaningfulChars < 40) {
+      try {
+        const shot = await parser.getScreenshot({ partial: [1, 2, 3, 4], scale: 1.5 });
+        images = (shot.pages ?? []).map((p) => p.dataUrl).filter((d): d is string => Boolean(d?.startsWith("data:image/")));
+      } catch {
+        images = [];
+      }
+    }
+    return { text: body, pages: info.total ?? 0, images };
   } finally {
     await parser.destroy().catch(() => undefined);
   }
@@ -118,14 +129,25 @@ export async function readFileBuffer(name: string, buf: Buffer, budget: number =
     if (type.kind === "image") return { name, kind: "image", image: `data:${type.mime};base64,${buf.toString("base64")}` };
     let text = "";
     let note = "";
+    let pdfImages: string[] = [];
     if (type.kind === "pdf") {
       const r = await pdfText(buf);
       text = r.text;
+      pdfImages = r.images;
       if (r.pages > ATTACH.maxPdfPages) note = `\n[Only the first ${ATTACH.maxPdfPages} of ${r.pages} pages were read.]`;
     } else if (type.kind === "docx") text = await docxText(buf);
     else if (type.kind === "html") text = stripHtml(buf.toString("utf8"));
     else text = buf.toString("utf8");
     text = text.replace(/\u0000/g, "").trim();
+    const meaningfulChars = text.replace(/---\s*Page\s*\d+\s*---/g, "").replace(/\s+/g, "").length;
+    if (meaningfulChars < 20 && pdfImages.length > 0) {
+      return {
+        name,
+        kind: "pdf",
+        images: pdfImages,
+        text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as high-resolution images for direct visual inspection.${note ? ` ${note.trim()}` : ""}]`,
+      };
+    }
     if (!text) return { name, kind: type.kind, error: "has no readable text (it may be a scanned image)" };
     const clipped = text.slice(0, Math.max(0, budget));
     const finalText = clipped + (clipped.length < text.length ? "\n[Text shortened to fit.]" : "") + note;
@@ -174,15 +196,25 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
       } else {
         let text = "";
         let note = "";
+        let pdfImages: string[] = [];
         if (type.kind === "pdf") {
           const r = await pdfText(buf);
           text = r.text;
+          pdfImages = r.images;
           if (r.pages > ATTACH.maxPdfPages) note = `\n[Only the first ${ATTACH.maxPdfPages} of ${r.pages} pages were read.]`;
         } else if (type.kind === "docx") text = await docxText(buf);
         else if (type.kind === "html") text = stripHtml(buf.toString("utf8"));
         else text = buf.toString("utf8");
         text = text.replace(/\u0000/g, "").trim();
-        if (!text) {
+        const meaningfulChars = text.replace(/---\s*Page\s*\d+\s*---/g, "").replace(/\s+/g, "").length;
+        if (meaningfulChars < 20 && pdfImages.length > 0) {
+          out.push({
+            name: ref.name,
+            kind: "pdf",
+            images: pdfImages,
+            text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as images for visual reading.${note ? ` ${note.trim()}` : ""}]`,
+          });
+        } else if (!text) {
           out.push({ name: ref.name, kind: type.kind, error: "has no readable text (it may be a scanned image)" });
         } else {
           const clipped = text.slice(0, Math.max(0, budget));

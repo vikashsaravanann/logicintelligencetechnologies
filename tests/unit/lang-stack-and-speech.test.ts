@@ -8,6 +8,8 @@ import { extractGroundedFacts, formatGroundedSummary, toGroundedSourceItems, ver
 import { classifyMemoryType, deduplicateMemories, extractCandidateMemories, formatTypedMemoriesBlock } from "../../src/lib/lang/memory";
 import { SupabaseCheckpointSaver, createTestCheckpointBackend } from "../../src/lib/lang/checkpointer";
 import { CONNECTORS, PLUGINS } from "../../src/config/plugins";
+import { LOGIC_PLANS } from "../../src/config/logic-plans";
+import { OPUS_COMPLEX_UPGRADE_PITCH, isComplexOpusPrompt } from "../../src/lib/ai/prompt-contracts";
 
 test("speech: toSpokenText normalizes markdown, currency, decimals and code blocks cleanly", () => {
   const md = [
@@ -124,4 +126,17 @@ test("connectors & plugins catalog: authentic circular assets exist on disk and 
     assert.ok(fs.existsSync(abs), `missing icon asset on disk: ${abs}`);
     assert.ok(!/VoiceShield|Private Limited/i.test(`${item.name} ${item.description}`));
   }
+});
+
+test("plans: token-consumption budgets scale strictly across account, plus, pro and max", () => {
+  const paidOrFree = LOGIC_PLANS.slice(0, 4);
+  for (let i = 1; i < paidOrFree.length; i++) {
+    const prev = paidOrFree[i - 1].limits!;
+    const curr = paidOrFree[i].limits!;
+    assert.ok(curr.tokensPerSession > prev.tokensPerSession, `${paidOrFree[i].id} session tokens > ${paidOrFree[i - 1].id}`);
+    assert.ok(curr.tokensPerWeek > prev.tokensPerWeek, `${paidOrFree[i].id} week tokens > ${paidOrFree[i - 1].id}`);
+  }
+  assert.equal(isComplexOpusPrompt({ message: "Hi, what is 2+2?", mode: "default", fileCount: 0 }), false);
+  assert.equal(isComplexOpusPrompt({ message: "Give me a detailed analysis of 2021 to 2026 12th public exam trends", mode: "default", fileCount: 1 }), true);
+  assert.ok(OPUS_COMPLEX_UPGRADE_PITCH.includes("Plus") && OPUS_COMPLEX_UPGRADE_PITCH.includes("Pro"));
 });

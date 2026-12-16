@@ -12,9 +12,13 @@ export type LogicPlanId = "included" | "plus" | "pro" | "max" | "enterprise";
 export type LogicLimits = {
   /** Hours until a usage session resets. */
   sessionHours: number;
-  /** Messages allowed in one session. */
+  /** Token budget per usage session window. */
+  tokensPerSession: number;
+  /** Weekly token budget (Monday 00:00 IST to Sunday 23:59 IST). */
+  tokensPerWeek: number;
+  /** Safety message ceiling in one session. */
   perSession: number;
-  /** Messages allowed per week (Monday 00:00 IST to Sunday 23:59 IST). */
+  /** Safety message ceiling per week. */
   perWeek: number;
 };
 
@@ -48,20 +52,20 @@ export const LOGIC_PLANS: LogicPlan[] = [
     pricePaise: null,
     priceLabel: "Included",
     period: "with your account",
-    limits: { sessionHours: 12, perSession: 15, perWeek: 75 },
-    usageLine: "Resets every 12 hours · weekly limit",
+    limits: { sessionHours: 12, tokensPerSession: 45_000, tokensPerWeek: 180_000, perSession: 30, perWeek: 120 },
+    usageLine: "Token-based · resets every 12 hours · weekly limit",
     tagline: "Get to know Logic Super Intelligence, included with your account.",
     features: [
-      "Chat with Logic Opus 0.1 on web and mobile",
+      "Chat with Logic Opus 0.1, Cadence 0.1 and Symphony 0.1",
+      "Upload PDFs, images, DOCX and study question papers",
       "Answers about our services, prices, products and careers",
       "Your bookings, invoices, projects and tickets in one place",
-      "Writing help: emails, WhatsApp, Instagram DM, Telegram",
-      "Projects to organise your chats",
+      "Writing help & projects to organise your chats",
     ],
     specs: [
-      { title: "Usage", items: ["Usage session resets every 12 hours", "Weekly limit, resets every Monday 12:00 am IST", "Standard reply speed"] },
-      { title: "Model and knowledge", items: ["Logic Opus 0.1", "Full Logic Intelligence Technologies knowledge: 20 services, pricing, products, partners, careers", "Today's date, time and special days (IST)", "Live web search for news and current information"] },
-      { title: "Features", items: ["Coding, writing, business and study help", "Message drafts for email, WhatsApp, Instagram DM and Telegram", "Projects with custom instructions", "Edit and copy your messages; rate replies"] },
+      { title: "Usage", items: ["Token-consumption limits reset every 12 hours", "Weekly token limit resets every Monday 12:00 am IST", "Standard reply speed"] },
+      { title: "Model and knowledge", items: ["Logic Opus 0.1, Logic Cadence 0.1 & Logic Symphony 0.1", "Full Logic Intelligence Technologies knowledge: 20 services, pricing, products, partners, careers", "Today's date, time and special days (IST)", "Live web & PDF/OCR search for exams, news and current information"] },
+      { title: "Features", items: ["Coding, writing, business and exam study help", "Message drafts for email, WhatsApp, Instagram DM and Telegram", "Projects with custom instructions", "Edit and copy your messages; rate replies"] },
       { title: "Account and support", items: ["Your Logic Intelligence Technologies account details and history", "Help centre and support tickets"] },
     ],
   },
@@ -71,8 +75,8 @@ export const LOGIC_PLANS: LogicPlan[] = [
     pricePaise: 49_900,
     priceLabel: "₹499",
     period: "per month",
-    limits: { sessionHours: 10, perSession: 40, perWeek: 300 },
-    usageLine: "4× the usage of your account · resets every 10 hours",
+    limits: { sessionHours: 10, tokensPerSession: 180_000, tokensPerWeek: 750_000, perSession: 120, perWeek: 500 },
+    usageLine: "4× the token allowance of your account · resets every 10 hours",
     tagline: "More usage for everyday writing, planning and questions.",
     features: [
       "Everything in your Logic Intelligence Technologies account",
@@ -94,8 +98,8 @@ export const LOGIC_PLANS: LogicPlan[] = [
     pricePaise: 109_900,
     priceLabel: "₹1,099",
     period: "per month",
-    limits: { sessionHours: 5, perSession: 75, perWeek: 750 },
-    usageLine: "10× the usage of your account · resets every 5 hours",
+    limits: { sessionHours: 5, tokensPerSession: 450_000, tokensPerWeek: 1_800_000, perSession: 300, perWeek: 1_200 },
+    usageLine: "10× the token allowance of your account · resets every 5 hours",
     tagline: "For founders and teams who plan, write and build every day.",
     features: [
       "Everything in Plus",
@@ -118,8 +122,8 @@ export const LOGIC_PLANS: LogicPlan[] = [
     pricePaise: 499_900,
     priceLabel: "₹4,999",
     period: "per month",
-    limits: { sessionHours: 5, perSession: 375, perWeek: 3750 },
-    usageLine: "5× the usage of Pro · resets every 5 hours",
+    limits: { sessionHours: 5, tokensPerSession: 2_250_000, tokensPerWeek: 9_000_000, perSession: 1_500, perWeek: 6_000 },
+    usageLine: "5× the token allowance of Pro · resets every 5 hours",
     tagline: "The highest limits for people who use Logic Super Intelligence all day.",
     features: [
       "Everything in Pro",

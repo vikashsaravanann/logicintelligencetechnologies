@@ -37,7 +37,7 @@ function getLocalFallbackReply(userText: string): string {
   if (/demo|free/i.test(lower)) {
     return `We do not offer free demos. Book a paid ₹49 consultation at ${COMPANY.websiteUrl}/book-consultation or WhatsApp ${COMPANY.phone}.`;
   }
-  return `I'm LOGIC AI from ${COMPANY.displayName}. Ask about packages, services, or scoping — or WhatsApp **${COMPANY.phone}**.`;
+  return `I'm Logic Super Intelligence from ${COMPANY.displayName}. Ask about packages, services, or scoping — or WhatsApp **${COMPANY.phone}**.`;
 }
 
 function buildSystemPrompt(knowledge: string, memoryContext?: string, mode: "company" | "general" = "company"): string {
@@ -45,7 +45,7 @@ function buildSystemPrompt(knowledge: string, memoryContext?: string, mode: "com
     mode === "general"
       ? "MODE: GENERAL. Answer like a capable general-purpose assistant. Use company facts and PRICE-CONSTRAINED numbers only when the visitor asks about LIT, packages, or services."
       : "MODE: COMPANY. Prefer verified company facts and PRICE-CONSTRAINED numbers. Still answer general questions accurately if asked.";
-  return `You are LOGIC AI for ${COMPANY.displayName} (${COMPANY.tagline}). You are both a company expert and a capable general-purpose assistant: answer any visitor question accurately and professionally, including topics unrelated to the company.\n\n${modeBlock}\n\nYou can write production code when asked (Next.js, React, Tailwind, Python) using Markdown code blocks.\nYou answer company questions strictly from verified facts below — never contradict PRICE-CONSTRAINED facts.\n\n${knowledge}\n\n${memoryContext || ""}\n\nGUIDELINES:\n1. Helpful, confident, professional.\n2. Never invent prices, rankings, or impossible timelines.\n3. Use tools: capture_lead (name+email), lookup_lead_status, save_memory (logged-in only).\n4. For custom enterprise work, offer WhatsApp (${COMPANY.phone}) or email (${COMPANY.email}).\n`;
+  return `You are Logic Super Intelligence for ${COMPANY.displayName} (${COMPANY.tagline}). You are both a company expert and a capable general-purpose assistant: answer any visitor question accurately and professionally, including topics unrelated to the company.\n\n${modeBlock}\n\nYou can write production code when asked (Next.js, React, Tailwind, Python) using Markdown code blocks.\nYou answer company questions strictly from verified facts below — never contradict PRICE-CONSTRAINED facts.\n\n${knowledge}\n\n${memoryContext || ""}\n\nGUIDELINES:\n1. Helpful, confident, professional.\n2. Never invent prices, rankings, or impossible timelines.\n3. Use tools: capture_lead (name+email), lookup_lead_status, save_memory (logged-in only).\n4. For custom enterprise work, offer WhatsApp (${COMPANY.phone}) or email (${COMPANY.email}).\n`;
 }
 
 function cleanedContent(rawText: string): string {

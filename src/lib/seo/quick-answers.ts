@@ -26,7 +26,11 @@ export const QUICK_ANSWERS: Array<{ q: string; a: string }> = [
   },
   {
     q: "What products has Logic Intelligence Technologies built?",
-    a: "LIT builds four of its own products: Logic Voice (a voice-first AI assistant), Health Care (hospital and clinic management), Groundline and Campus Drivers. Clients can also commission custom versions built on these products.",
+    a: "LIT builds its own products: Logic Super Intelligence (Opus, Cadence and Symphony), Logic Voice (voice-first AI assistant), Health Care (hospital and clinic management), Groundline and Campus Drivers. Clients can also commission custom versions tailored to their operations.",
+  },
+  {
+    q: "What is Logic Super Intelligence?",
+    a: "Logic Super Intelligence (Logic SI) is the multimodal AI workspace built by Logic Intelligence Technologies. Powered by Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1, it reads PDFs and scanned exam or business documents, handles English and Tamil voice queries, runs live research, writes code and operates under token-based plan limits.",
   },
   {
     q: "Is LIT a partner of the Coimbatore Startup Community?",

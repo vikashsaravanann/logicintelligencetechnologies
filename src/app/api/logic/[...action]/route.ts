@@ -150,6 +150,35 @@ export async function POST(request: Request, { params }: Ctx) {
     return ok({ path, name: file.name, size: file.size });
   }
 
+  if (action === "transcribe") {
+    if (!(await rateLimit(`logic:stt:${user.id}`, 30, 60_000))) return fail(429, "Too many voice requests. Please wait a moment.");
+    const form = await request.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File) || file.size <= 0) return fail(422, "No audio recorded.");
+    if (file.size > 8 * 1024 * 1024) return fail(422, "Voice clip must be under 8 MB.");
+    const key = process.env.GROQ_API_KEY?.trim();
+    if (!key) return fail(503, "Voice transcription unavailable");
+
+    const groqForm = new FormData();
+    groqForm.append("file", file, file.name || "voice.webm");
+    groqForm.append("model", "whisper-large-v3-turbo");
+    groqForm.append("response_format", "json");
+    const langHint = form?.get("lang");
+    if (typeof langHint === "string" && /^[a-z]{2}(-[A-Z]{2})?$/.test(langHint) && !langHint.startsWith("en")) {
+      groqForm.append("language", langHint.slice(0, 2));
+    }
+
+    const upstream = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}` },
+      body: groqForm,
+      signal: AbortSignal.timeout(18_000),
+    }).catch(() => null);
+    if (!upstream || !upstream.ok) return fail(503, "Could not transcribe voice clip right now.");
+    const parsed = (await upstream.json().catch(() => ({}))) as { text?: string };
+    return ok({ text: String(parsed.text ?? "").trim() });
+  }
+
   switch (action) {
     case "tts": {
       const b = await body(request, Tts);

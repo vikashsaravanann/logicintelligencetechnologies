@@ -329,6 +329,39 @@ export const AI_FAQ: Array<{ q: string; a: string }> = [
   },
 ];
 
+export function logicSuperIntelligenceNode() {
+  return {
+    "@type": "SoftwareApplication",
+    "@id": `${SITE}/logic#product`,
+    name: "Logic Super Intelligence",
+    alternateName: ["Logic SI", "Logic Opus 0.1", "Logic Cadence 0.1", "Logic Symphony 0.1"],
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: "Multimodal AI Assistant",
+    operatingSystem: "Web, iOS, Android",
+    brand: { "@type": "Brand", name: "Logic Intelligence Technologies" },
+    description:
+      "Logic Super Intelligence by Logic Intelligence Technologies unites Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1 in one multimodal workspace with PDF and scanned OCR reading, universal voice input and natural neural speech, live research, coding and token-based plan tiers.",
+    featureList: [
+      "Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1",
+      "PDF, scanned image OCR, DOCX, CSV, HTML and code analysis",
+      "Cross-device voice input and natural neural female speech output",
+      "Live web research, Deep Research, Canvas and Guided Learning modes",
+      "English, Tamil and Tanglish support",
+    ],
+    url: `${SITE}/logic`,
+    creator: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "INR",
+      lowPrice: "0",
+      highPrice: "4999",
+      offerCount: "4",
+      url: `${SITE}/logic`,
+    },
+  };
+}
+
 export function logicVoiceProductNode() {
   return {
     "@type": "SoftwareApplication",

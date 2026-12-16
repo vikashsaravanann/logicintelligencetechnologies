@@ -16,6 +16,7 @@ import { canUseModel, hasProFeatures, logicModel } from "@/config/logic-models";
 import { ATTACH } from "@/config/logic-attachments";
 import { attachmentsBlock, readAttachments } from "@/lib/logic/attachments";
 import { toGroundedSourceItems } from "@/lib/lang/extract";
+import { OPUS_COMPLEX_UPGRADE_PITCH, isComplexOpusPrompt } from "@/lib/ai/prompt-contracts";
 import { formatTypedMemoriesBlock, loadUserLangMemories, storeExtractedLangMemories } from "@/lib/lang/memory";
 import { SupabaseCheckpointSaver } from "@/lib/lang/checkpointer";
 import { runLogicWorkflow } from "@/lib/lang/agent-graph";
@@ -213,7 +214,10 @@ export async function POST(request: Request) {
     preScope.allowPersonalAccount && asksAboutAccount(message) ? accountContext() : Promise.resolve(""),
   ]);
   const filesText = attachmentsBlock(files);
-  const images = files.filter((f) => f.image).map((f) => f.image!);
+  const images = [
+    ...files.filter((f) => f.image).map((f) => f.image!),
+    ...files.flatMap((f) => f.images ?? []),
+  ];
 
   let userMessageId: string | null = null;
   const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as { memoryEnabled?: boolean; improveModel?: boolean; contextWindow?: "400k" | "1m" };
@@ -243,7 +247,9 @@ export async function POST(request: Request) {
     }
   }
   // Near the limit: the reply ends with one friendly line about upgrading (like Claude).
-  const usedPct = Math.max(Math.round(((quota.session.used + 1) / quota.session.limit) * 100), Math.round(((quota.week.used + 1) / quota.week.limit) * 100));
+  const nextSessionPct = Math.round(((quota.session.used + 1) / quota.session.limit) * 100);
+  const nextWeekPct = Math.round(((quota.week.used + 1) / quota.week.limit) * 100);
+  const usedPct = Math.max(quota.session.percent, quota.week.percent, nextSessionPct, nextWeekPct);
   const nextPlan = quota.planId === "pro" ? "Max (5× more usage than Pro)" : quota.planId === "max" ? null : "Pro (10× the usage of the included account)";
   const usageNote =
     usesLit && nextPlan && usedPct >= 80
@@ -252,6 +258,9 @@ export async function POST(request: Request) {
   // Custom assistant, memory and mode rules.
   const extras: string[] = [];
   if (MODE_RULES[mode]) extras.push(MODE_RULES[mode]);
+  if (quota.planId === "included" && lit.id === "opus" && isComplexOpusPrompt({ message, mode, fileCount: files.length })) {
+    extras.push(OPUS_COMPLEX_UPGRADE_PITCH);
+  }
   if (lit.deep) extras.push("You are running as Logic Symphony 0.1, the most capable Logic Super Intelligence model: reason carefully, structure long answers, verify every fact against the knowledge and live results before stating it, and give complete code.");
   if (parsed.data.assistantId) {
     const { data: a } = await db.from("logic_assistants").select("name, instructions").eq("id", parsed.data.assistantId).eq("user_id", user.id).maybeSingle();
@@ -404,9 +413,9 @@ export async function POST(request: Request) {
         }
       }
 
-      // Questions about things that change (news, scores, rates…) or CRAG INCORRECT/AMBIGUOUS get a live web search first.
+      // Questions about things that change (news, scores, exam papers…) or CRAG INCORRECT/AMBIGUOUS get a live web search even when PDFs/files are attached.
       send(controller, { type: "status", text: compacted.compactedCount > 0 ? `Compacting context (${activeContextWindow.toUpperCase()})` : "Thinking" });
-      const need = files.length && !asksAboutCompany ? null : (liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) || cragFallbackNeeded ? "wiki" : null));
+      const need = liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) || (!files.length && cragFallbackNeeded) ? "web" : null);
       if (files.length) send(controller, { type: "status", text: "Analyzing" });
       if (need) {
         send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
@@ -473,9 +482,10 @@ export async function POST(request: Request) {
           messageId = saved?.id ?? null;
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
         }
+        const consumedTokens = Math.max(1, tokensIn + tokens);
         await Promise.all([
-          db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens }),
-          usesLit ? recordSessionUse(user.id, quota.limits.sessionHours) : Promise.resolve(),
+          db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: consumedTokens }),
+          usesLit ? recordSessionUse(user.id, quota.limits.sessionHours, consumedTokens) : Promise.resolve(),
           recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn, tokensOut: tokens }),
           faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
           memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
@@ -534,10 +544,11 @@ export async function POST(request: Request) {
           if (saving && conversationId) {
             await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full, model: servedBy, tokens });
           }
+          const abortedTokens = Math.max(0, tokensIn + tokens);
           await Promise.all([
-          db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: tokens }),
-          usesLit ? recordSessionUse(user.id, quota.limits.sessionHours) : Promise.resolve(),
-        ]);
+            db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: abortedTokens }),
+            usesLit ? recordSessionUse(user.id, quota.limits.sessionHours, abortedTokens) : Promise.resolve(),
+          ]);
         }
       } finally {
         try {

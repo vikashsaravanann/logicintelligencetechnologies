@@ -4,7 +4,7 @@ import { Poppins, Lora, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { COMPANY } from '@/config/company';
-import { organizationNode, websiteNode } from '@/lib/seo/schema';
+import { logicSuperIntelligenceNode, organizationNode, websiteNode } from '@/lib/seo/schema';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import GlobalBackground from '@/components/ui/global-background';
@@ -59,6 +59,10 @@ export const metadata: Metadata = {
     'Logic Intelligence Technologies is an AI and software engineering company in Coimbatore, India: 20 services with published starting prices, plus Logic Voice, Groundline and Health Care.',
   keywords: [
     'Logic Intelligence Technologies',
+    'Logic Super Intelligence',
+    'Logic Opus 0.1',
+    'Logic Cadence 0.1',
+    'Logic Symphony 0.1',
     'AI technology company',
     'AI products',
     'AI automation',
@@ -146,7 +150,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@graph": [organizationNode(), websiteNode()],
+              "@graph": [organizationNode(), websiteNode(), logicSuperIntelligenceNode()],
             }),
           }}
         />

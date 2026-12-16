@@ -41,7 +41,7 @@ export const LOGIC_MODELS: LogicModel[] = [
     label: "Logic Cadence 0.1",
     short: "Cadence",
     description: "Stronger reasoning, writing and Tamil / Tanglish",
-    minPlan: "plus",
+    minPlan: "included",
     engines: ["openai/gpt-oss-120b", "qwen/qwen3.6-27b", "openai/gpt-oss-20b"],
     visionEngine: "qwen/qwen3.8-27b",
     deep: false,
@@ -52,7 +52,7 @@ export const LOGIC_MODELS: LogicModel[] = [
     label: "Logic Symphony 0.1",
     short: "Symphony",
     description: "Deep research, coding and long documents",
-    minPlan: "pro",
+    minPlan: "included",
     engines: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "qwen/qwen3.6-27b"],
     visionEngine: "qwen/qwen3.8-27b",
     deep: true,
@@ -66,9 +66,8 @@ export function planRank(plan: LogicPlanId): number {
   return RANK[plan] ?? 0;
 }
 
-export function canUseModel(plan: LogicPlanId, model: LogicModelId): boolean {
-  const m = logicModel(model);
-  return planRank(plan) >= planRank(m.minPlan);
+export function canUseModel(_plan: LogicPlanId, model: LogicModelId): boolean {
+  return LOGIC_MODELS.some((m) => m.id === model);
 }
 
 /** Pro, Max and Enterprise unlock Personal Intelligence, Task, Voice and Browser settings. */

@@ -50,14 +50,16 @@ test("structured data: jobs, offers, products, founder", () => {
 });
 
 test("breadcrumbs: public pages only, and every crumb points at a real section", () => {
-  for (const p of ["/admin", "/admin/x", "/staff/a", "/profile", "/quotation/t", "/pay/r", "/support/123", "/", "/login"]) {
+  for (const p of ["/admin", "/admin/x", "/staff/a", "/profile", "/quotation/t", "/pay/r", "/support/123", "/", "/login", "/logic/new", "/logic/chat/123"]) {
     assert.equal(isBreadcrumbEligible(p), false, p);
   }
-  for (const p of ["/services", "/services/full-stack-development", "/support", "/jobs/apply/cto", "/partners/csc-circle", "/payments-guide"]) {
+  for (const p of ["/logic", "/services", "/services/full-stack-development", "/support", "/jobs/apply/cto", "/partners/csc-circle", "/payments-guide"]) {
     assert.equal(isBreadcrumbEligible(p), true, p);
   }
   const careers = generateBreadcrumbJsonLd("/jobs/apply/cto").itemListElement.map((i) => i.item);
   assert.ok(careers.every((u) => !u.includes("/careers") && !u.endsWith("/jobs/apply")));
+  const idx = buildLlmsIndex();
+  assert.ok(idx.includes("/logic") && idx.includes("Logic Super Intelligence") && idx.includes("/sitemap.xml") && idx.includes("/robots.txt"));
 });
 
 test("meta descriptions are clamped to 160 characters", () => {

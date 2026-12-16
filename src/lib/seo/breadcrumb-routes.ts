@@ -81,7 +81,13 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   ],
   "/healthcare": [
     { name: "Home", path: "/" },
+    { name: "Products", path: "/products" },
     { name: "Health Care", path: "/healthcare" },
+  ],
+  "/logic": [
+    { name: "Home", path: "/" },
+    { name: "Products", path: "/products" },
+    { name: "Logic Super Intelligence", path: "/logic" },
   ],
   "/pricing": [
     { name: "Home", path: "/" },
@@ -407,6 +413,7 @@ const PRIVATE_PREFIXES = [
 
 export function isBreadcrumbEligible(pathname: string): boolean {
   if (!pathname || pathname === "/") return false;
+  if (pathname === "/logic") return true;
   // Individual support tickets are private; the /support page itself is public.
   if (pathname.startsWith("/support/")) return false;
   return !PRIVATE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

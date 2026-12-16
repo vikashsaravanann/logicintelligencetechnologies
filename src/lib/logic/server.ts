@@ -59,7 +59,8 @@ function exactIlike(v: string): string {
 export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const { activeLogicPlan } = await import("./plans");
   const email = exactIlike((user.email ?? "").trim().toLowerCase());
-  const [plan, client, windowRow, weekUsed] = await Promise.all([
+  const { redis } = await import("@/lib/ai/redis");
+  const [plan, client, windowRow, weekUsage] = await Promise.all([
     activeLogicPlan(user.id),
     (async () => {
       if (!email) return false;
@@ -71,14 +72,17 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
     })(),
     db.from("logic_usage_windows").select("window_started_at, window_count").eq("user_id", user.id).maybeSingle().then((r: { data: { window_started_at: string; window_count: number } | null }) => r.data),
     (async () => {
-      const { data } = await db.from("logic_usage_daily").select("messages").eq("user_id", user.id).gte("day", weekStartIST());
-      return ((data ?? []) as { messages: number }[]).reduce((n, r) => n + (r.messages ?? 0), 0);
+      const { data } = await db.from("logic_usage_daily").select("messages, tokens").eq("user_id", user.id).gte("day", weekStartIST());
+      return ((data ?? []) as { messages: number; tokens?: number }[]).reduce<{ messages: number; tokens: number }>(
+        (acc, r) => ({ messages: acc.messages + (r.messages ?? 0), tokens: acc.tokens + (r.tokens ?? 0) }),
+        { messages: 0, tokens: 0 },
+      );
     })(),
   ]);
 
   const planDef = logicPlan(plan.id);
   let limits = planDef.limits ?? CLIENT_LIMITS;
-  if (client && limits.perWeek < CLIENT_LIMITS.perWeek) limits = CLIENT_LIMITS;
+  if (client && limits.tokensPerWeek < CLIENT_LIMITS.tokensPerWeek) limits = CLIENT_LIMITS;
   const tier: UsageLimits["tier"] = plan.id !== "included" ? "plan" : client ? "client" : "account";
   const planName = plan.id !== "included" ? planDef.name : client ? "Logic Intelligence Technologies client" : "Logic Intelligence Technologies account";
 
@@ -87,11 +91,24 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const sessionEnds = started + limits.sessionHours * 3600_000;
   const sessionActive = !!windowRow && now < sessionEnds;
   const sessionUsed = sessionActive ? windowRow!.window_count : 0;
+  let sessionTokensUsed = 0;
+  if (sessionActive && redis && windowRow?.window_started_at) {
+    try {
+      sessionTokensUsed = Number((await redis.get<number>(`user:${user.id}:session_tokens:${windowRow.window_started_at}`)) ?? 0);
+    } catch {
+      sessionTokensUsed = 0;
+    }
+  }
+  const weekUsed = weekUsage.messages;
+  const weekTokensUsed = weekUsage.tokens;
   const weekResets = new Date(new Date(`${weekStartIST()}T00:00:00+05:30`).getTime() + 7 * 86_400_000).toISOString();
 
   let blocked: UsageLimits["blocked"] = null;
-  if (weekUsed >= limits.perWeek) blocked = { kind: "week", resetsAt: weekResets };
-  else if (sessionUsed >= limits.perSession) blocked = { kind: "session", resetsAt: new Date(sessionEnds).toISOString() };
+  if (weekTokensUsed >= limits.tokensPerWeek || weekUsed >= limits.perWeek) blocked = { kind: "week", resetsAt: weekResets };
+  else if (sessionTokensUsed >= limits.tokensPerSession || sessionUsed >= limits.perSession) blocked = { kind: "session", resetsAt: new Date(sessionEnds).toISOString() };
+
+  const sessionPercent = Math.max(pct(sessionTokensUsed, limits.tokensPerSession), pct(sessionUsed, limits.perSession));
+  const weekPercent = Math.max(pct(weekTokensUsed, limits.tokensPerWeek), pct(weekUsed, limits.perWeek));
 
   return {
     tier,
@@ -99,8 +116,8 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
     planName,
     until: plan.until,
     limits,
-    session: { used: sessionUsed, limit: limits.perSession, percent: pct(sessionUsed, limits.perSession), resetsAt: sessionActive ? new Date(sessionEnds).toISOString() : null },
-    week: { used: weekUsed, limit: limits.perWeek, percent: pct(weekUsed, limits.perWeek), resetsAt: weekResets },
+    session: { used: sessionUsed, limit: limits.perSession, tokensUsed: sessionTokensUsed, tokensLimit: limits.tokensPerSession, percent: sessionPercent, resetsAt: sessionActive ? new Date(sessionEnds).toISOString() : null },
+    week: { used: weekUsed, limit: limits.perWeek, tokensUsed: weekTokensUsed, tokensLimit: limits.tokensPerWeek, percent: weekPercent, resetsAt: weekResets },
     blocked,
   };
 }
@@ -111,8 +128,8 @@ export type UsageLimits = {
   planName: string;
   until: string | null;
   limits: LogicLimits;
-  session: { used: number; limit: number; percent: number; resetsAt: string | null };
-  week: { used: number; limit: number; percent: number; resetsAt: string };
+  session: { used: number; limit: number; tokensUsed: number; tokensLimit: number; percent: number; resetsAt: string | null };
+  week: { used: number; limit: number; tokensUsed: number; tokensLimit: number; percent: number; resetsAt: string };
   blocked: { kind: "session" | "week"; resetsAt: string } | null;
 };
 
@@ -128,10 +145,25 @@ export function weekStartIST(now = new Date()): string {
   return ist.toISOString().slice(0, 10);
 }
 
-/** Count one Logic Opus message in the user's current usage session. */
-export async function recordSessionUse(userId: string, sessionHours: number): Promise<void> {
+/** Record one completed turn and its consumed tokens against the user's rolling session window. */
+export async function recordSessionUse(userId: string, sessionHours: number, totalTokens = 0): Promise<void> {
   const { error } = await db.rpc("logic_bump_window", { p_user: userId, p_hours: sessionHours });
   if (error) console.warn("[logic-ai] session count failed", error.message);
+  if (totalTokens > 0) {
+    try {
+      const [{ data: win }, { redis }] = await Promise.all([
+        db.from("logic_usage_windows").select("window_started_at").eq("user_id", userId).maybeSingle(),
+        import("@/lib/ai/redis"),
+      ]);
+      if (redis && win?.window_started_at) {
+        const key = `user:${userId}:session_tokens:${win.window_started_at}`;
+        await redis.incrby(key, Math.round(totalTokens));
+        await redis.expire(key, Math.max(3600, Math.round(sessionHours * 3600) + 600));
+      }
+    } catch {
+      /* session token Redis cache is best-effort alongside DB usage_daily tokens */
+    }
+  }
 }
 
 /** Plain-English time until a reset, e.g. "3 hr 12 min" or "Mon 16 Dec, 12:00 am". */

@@ -76,6 +76,7 @@ export function isPublicPath(path: string): boolean {
 
   const normalized = normalizePath(p);
   if (normalized === null) return false;
+  if (normalized === "/logic") return true;
   return PUBLIC_MARKETING_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(prefix + "/")
   );
@@ -118,6 +119,7 @@ function matchesPrefix(path: string, prefixes: readonly string[]): boolean {
 
 export function isProtectedPath(path: string): boolean {
   const normalized = normalizePath(path.split("?")[0]);
+  if (normalized === "/logic") return false;
   if (normalized === "/client/login" || normalized?.startsWith("/client/login/")) {
     return false;
   }

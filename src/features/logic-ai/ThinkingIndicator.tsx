@@ -12,8 +12,9 @@ const STEPS = [
 ];
 
 /**
- * A rotating gradient ring with a breathing core, and the current stage:
- * Thinking… → Analyzing… → Deep Researching…
+ * Unique pastel status animation in light blue, light purple and light pink:
+ * smoothly alternates between an orbital halo ring and three floating harmonic dots
+ * across Thinking -> Analyzing -> Deep Researching.
  */
 export function ThinkingIndicator({ status }: { status?: string }) {
   const [seconds, setSeconds] = useState(0);
@@ -25,22 +26,46 @@ export function ThinkingIndicator({ status }: { status?: string }) {
 
   const timed = [...STEPS].reverse().find((s) => seconds >= s.at) ?? STEPS[0];
   const text = status?.trim() ? status.trim() : timed.text;
+  const showDots = Math.floor(seconds / 2.4) % 2 === 1;
 
   return (
     <div className="flex items-center gap-3 py-2" role="status" aria-live="polite" aria-label={`Logic Super Intelligence is ${text.toLowerCase()}`}>
-      <span className="relative grid h-7 w-7 shrink-0 place-items-center" aria-hidden>
-        <span
-          className="absolute inset-0 rounded-full motion-safe:animate-[lit-ws-spin_1.1s_linear_infinite]"
-          style={{
-            background: "conic-gradient(from 0deg, rgba(14,165,233,0) 0deg, #38BDF8 120deg, #6366F1 250deg, #A855F7 330deg, rgba(168,85,247,0) 360deg)",
-            WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
-            mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
-          }}
-        />
-        <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 motion-safe:animate-[lit-ws-breathe_1.6s_ease-in-out_infinite]" />
+      <span className="relative flex h-7 w-9 shrink-0 items-center justify-center" aria-hidden>
+        {showDots ? (
+          <span className="lit-fade flex items-center gap-1.5">
+            <span
+              className="h-2 w-2 rounded-full motion-safe:animate-[lit-ws-dot_1.05s_ease-in-out_infinite]"
+              style={{ backgroundColor: "#7DD3FC", animationDelay: "0ms" }}
+            />
+            <span
+              className="h-2 w-2 rounded-full motion-safe:animate-[lit-ws-dot_1.05s_ease-in-out_infinite]"
+              style={{ backgroundColor: "#C4B5FD", animationDelay: "160ms" }}
+            />
+            <span
+              className="h-2 w-2 rounded-full motion-safe:animate-[lit-ws-dot_1.05s_ease-in-out_infinite]"
+              style={{ backgroundColor: "#F9A8D4", animationDelay: "320ms" }}
+            />
+          </span>
+        ) : (
+          <span className="lit-fade relative grid h-7 w-7 place-items-center">
+            <span
+              className="absolute inset-0 rounded-full motion-safe:animate-[lit-ws-spin_1.15s_linear_infinite]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, rgba(147,197,253,0.12) 0deg, #93C5FD 115deg, #C4B5FD 225deg, #F9A8D4 315deg, rgba(147,197,253,0.12) 360deg)",
+                WebkitMask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
+                mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px))",
+              }}
+            />
+            <span
+              className="h-2.5 w-2.5 rounded-full motion-safe:animate-[lit-ws-breathe_1.6s_ease-in-out_infinite]"
+              style={{ background: "linear-gradient(135deg, #93C5FD 0%, #C4B5FD 50%, #F9A8D4 100%)" }}
+            />
+          </span>
+        )}
       </span>
       <span
-        className="bg-[linear-gradient(90deg,#52677C_0%,#52677C_40%,#0EA5E9_50%,#52677C_60%,#52677C_100%)] bg-[length:200%_100%] bg-clip-text text-[13.5px] font-medium text-transparent motion-safe:animate-[lit-ws-shimmer_2.2s_linear_infinite]"
+        className="bg-[linear-gradient(90deg,#64748B_0%,#93C5FD_32%,#C4B5FD_52%,#F9A8D4_72%,#64748B_100%)] bg-[length:220%_100%] bg-clip-text text-[13.5px] font-medium text-transparent motion-safe:animate-[lit-ws-shimmer_2.3s_linear_infinite]"
       >
         {text}…
       </span>

@@ -20,7 +20,7 @@ import "server-only";
 export type LiveNeed =
   | "news" | "weather" | "aqi" | "fx" | "crypto" | "markets" | "metals"
   | "pincode" | "ifsc" | "define" | "quake" | "tech" | "wiki" | "clock"
-  | "places" | "distance" | "locate";
+  | "places" | "distance" | "locate" | "web";
 
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; LogicSuperIntelligence/1.0; +https://www.logicintelligencetechnologies.in)" };
 const IST = "Asia/Kolkata";
@@ -61,6 +61,7 @@ const PLACES_ASK = /\b(best|top|good|famous|popular|nice|list|recommend|suggest|
 const DISTANCE = /\b(distance|how (many|much) (km|kms|kilomet(er|re)s?|miles|hours?|time)|how far|km from|travel time|drive from|route from)\b/i;
 const LOCATE = /\b(where is|where's|location of|how to reach|which area is|famous for|known for|special about)\b/i;
 const WIKI = /\b(who (is|was)|tell me about|history of|biography of|wikipedia|what is the capital of|founded|population of)\b/i;
+const WEB_RESEARCH = /\b(question paper|public exam|board exam|previous year|pyq|blueprint|marking scheme|important questions?|syllabus|exam\s+20\d{2}|20(?:2[0-9]|1[5-9])\s*(?:to|[-–])\s*202\d|10th|11th|12th|hsc|sslc|cbse|icse|neet|jee|search\s+(online|the web|internet)|look\s+up|find\s+online|latest\s+syllabus|deep\s+research)\b/i;
 
 /** Which live source a question needs, or null. Questions about the company use company knowledge instead. */
 export function liveNeed(question: string): LiveNeed | null {
@@ -81,6 +82,7 @@ export function liveNeed(question: string): LiveNeed | null {
   if (CLOCK.test(q)) return "clock";
   if (LOCATE.test(q)) return "locate";
   if (PLACES_ASK.test(q) && PLACE_KINDS.some(([re]) => re.test(q)) && /\b(in|at|near|around)\s+[A-Za-z]/i.test(q)) return "places";
+  if (WEB_RESEARCH.test(q)) return "web";
   if (NEWS.test(q)) return "news";
   if (WIKI.test(q)) return "wiki";
   return null;
@@ -518,6 +520,53 @@ async function locate(question: string): Promise<string | null> {
   return out.length ? out.join("\n\n") : null;
 }
 
+function stripTags(html: string): string {
+  return decode(html.replace(/<[^>]+>/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim());
+}
+
+/** General web + academic/exam search across DuckDuckGo HTML/Instant API, Google News archive RSS & Wikipedia. */
+async function webSearch(question: string): Promise<string | null> {
+  const cleanQuery = (searchTerms(question) || question.slice(0, 140)).slice(0, 160);
+  const [ddgHtml, ddgApi, googleArchive, wikiRes] = await Promise.all([
+    get(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(cleanQuery)}`, 8000),
+    get(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`, 6000),
+    get(`https://news.google.com/rss/search?q=${encodeURIComponent(cleanQuery)}&hl=en-IN&gl=IN&ceid=IN:en`, 7000),
+    wiki(cleanQuery),
+  ]);
+
+  const sections: string[] = [];
+  if (ddgHtml) {
+    const html = await ddgHtml.text();
+    const titles = [...html.matchAll(/class="result__a"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => stripTags(m[1]));
+    const snippets = [...html.matchAll(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => stripTags(m[1]));
+    const rows = titles
+      .slice(0, 8)
+      .map((t, i) => (t ? `- ${t}${snippets[i] ? ` — ${snippets[i]}` : ""}` : ""))
+      .filter(Boolean);
+    if (rows.length) sections.push(`Web search findings for "${cleanQuery}" (plain text summaries):\n${rows.join("\n")}`);
+  }
+  if (ddgApi) {
+    try {
+      const j = (await ddgApi.json()) as { Heading?: string; AbstractText?: string; RelatedTopics?: Array<{ Text?: string }> };
+      const ddgLines = [
+        j.AbstractText ? `- ${j.Heading ? `${j.Heading}: ` : ""}${j.AbstractText}` : "",
+        ...(j.RelatedTopics ?? []).slice(0, 4).map((t) => (t.Text ? `- ${t.Text}` : "")),
+      ].filter(Boolean);
+      if (ddgLines.length) sections.push(`Reference overview:\n${ddgLines.join("\n")}`);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (googleArchive) {
+    const items = rssItems(await googleArchive.text(), "source").slice(0, 6);
+    if (items.length) {
+      sections.push(`Recent & archive public coverage:\n${items.map((h) => `- ${h.title}${h.summary ? ` — ${h.summary}` : ""} [${h.source || "source"}, ${istTime(h.when)}]`).join("\n")}`);
+    }
+  }
+  if (wikiRes) sections.push(wikiRes);
+  return sections.length ? sections.join("\n\n") : null;
+}
+
 /** Fetch live information for a question. Returns text for the model, or null if the source failed. */
 export async function liveLookup(question: string, need: LiveNeed): Promise<string | null> {
   try {
@@ -541,6 +590,7 @@ export async function liveLookup(question: string, need: LiveNeed): Promise<stri
       case "places": return await places(question);
       case "distance": return await distance(question);
       case "locate": return await locate(question);
+      case "web": return await webSearch(question);
       default: return await news(question);
     }
   } catch (err) {
@@ -568,6 +618,7 @@ export const LIVE_STATUS: Record<LiveNeed, string> = {
   places: "Finding places on the map",
   distance: "Calculating the road distance",
   locate: "Looking up the location",
+  web: "Searching the web",
 };
 
 /** Extra answer rules sent only with place, distance and location results. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Loader2, Square } from "lucide-react";
 
 const TOTAL_DOTS = 24;
 const BAR_MAX_PX = 38;
@@ -132,7 +132,7 @@ type Recognition = {
 export function voiceInputSupported(): boolean {
   if (typeof window === "undefined") return false;
   const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
-  return !!(w.SpeechRecognition || w.webkitSpeechRecognition);
+  return Boolean(navigator.mediaDevices?.getUserMedia || w.SpeechRecognition || w.webkitSpeechRecognition);
 }
 
 function joinTranscript(a: string, b: string): string {
@@ -143,9 +143,18 @@ function joinTranscript(a: string, b: string): string {
   return `${left} ${right}`;
 }
 
+function pickRecorderMime(): string | undefined {
+  if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return undefined;
+  for (const mime of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]) {
+    if (MediaRecorder.isTypeSupported(mime)) return mime;
+  }
+  return undefined;
+}
+
 /**
- * Voice input: real-time rolling speech waveform (dot-to-pill envelope) with
- * duplicate-safe SpeechRecognition capture across desktop and mobile browsers.
+ * Voice input: 100% R-to-L live speech waveform + hybrid capture
+ * (instant browser SpeechRecognition preview + universal MediaRecorder -> Groq Whisper
+ * fallback across Android, iOS, MacBook, Desktop, Laptop and Smart TVs).
  */
 export function VoiceInputBar({
   lang,
@@ -160,8 +169,14 @@ export function VoiceInputBar({
 }) {
   const [levels, setLevels] = useState<number[]>(() => Array(TOTAL_DOTS).fill(0));
   const [micError, setMicError] = useState<string | null>(null);
+  const [preview, setPreview] = useState("");
+  const [finalizing, setFinalizing] = useState(false);
   const textRef = useRef("");
   const recRef = useRef<Recognition | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recorderMimeRef = useRef("audio/webm");
+  const stopAudioRef = useRef<(() => void) | null>(null);
   const onTextRef = useRef(onText);
   useEffect(() => {
     onTextRef.current = onText;
@@ -216,29 +231,25 @@ export function VoiceInputBar({
         sessionFinalRef.current = finalBuf;
         const full = joinTranscript(committedRef.current, joinTranscript(finalBuf, interimBuf));
         textRef.current = full;
+        setPreview(full);
         onTextRef.current(full);
       };
 
       rec.onerror = (e) => {
         const code = e?.error ?? "";
         if (code === "no-speech" || code === "aborted") return;
-        if (code === "not-allowed" || code === "service-not-allowed") {
+        const hasRecorder = Boolean(recorderRef.current && recorderRef.current.state === "recording");
+        if ((code === "not-allowed" || code === "service-not-allowed") && !hasRecorder) {
           stopped = true;
           setMicError("Microphone permission is blocked. Allow microphone access and try again.");
           return;
         }
-        if (code === "audio-capture" && stream) {
-          // On devices where WebAudio getUserMedia contends with SpeechRecognition, release WebAudio and retry speech capture.
-          stream.getTracks().forEach((t) => t.stop());
-          stream = null;
-          hasAcousticInput = false;
-          void ctx?.close().catch(() => undefined);
-          ctx = null;
-        }
+        // Whenever MediaRecorder is capturing audio cleanly, silently stay in Whisper mode instead of failing.
+        if (hasRecorder) return;
         errorRetries += 1;
-        if (errorRetries > 3) {
+        if (errorRetries > 2) {
           stopped = true;
-          setMicError("Voice recognition could not connect right now. Try again or type your message.");
+          setMicError("Live voice capture switched off. Tap Stop to transcribe recorded audio or type.");
         }
       };
 
@@ -247,12 +258,13 @@ export function VoiceInputBar({
           committedRef.current = joinTranscript(committedRef.current, sessionFinalRef.current);
           sessionFinalRef.current = "";
           textRef.current = committedRef.current;
+          setPreview(committedRef.current);
           onTextRef.current(committedRef.current);
         }
-        if (!stopped) {
+        if (!stopped && (!recorderRef.current || recorderRef.current.state !== "recording")) {
           restartTimer = setTimeout(() => {
             if (!stopped) startRecognition();
-          }, 120);
+          }, 160);
         }
       };
 
@@ -263,12 +275,6 @@ export function VoiceInputBar({
         /* ignore concurrent start */
       }
     };
-
-    if (Ctor) {
-      startRecognition();
-    } else {
-      setMicError("Voice input is not supported in this browser.");
-    }
 
     // Live 100% edge-to-edge scrolling waveform feeding right edge (TOTAL_DOTS - 1) -> left (0).
     const history = Array(TOTAL_DOTS).fill(0);
@@ -332,50 +338,7 @@ export function VoiceInputBar({
     };
     raf = requestAnimationFrame(tick);
 
-    void (async () => {
-      if (!navigator.mediaDevices?.getUserMedia) return;
-      try {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (AudioCtx && !stopped) {
-          ctx = new AudioCtx();
-          if (ctx.state === "suspended") {
-            await ctx.resume().catch(() => undefined);
-          }
-        }
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
-        if (!ctx || stopped) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        if (ctx.state === "suspended") {
-          await ctx.resume().catch(() => undefined);
-        }
-        const src = ctx.createMediaStreamSource(stream);
-        const an = ctx.createAnalyser();
-        an.fftSize = 512;
-        an.smoothingTimeConstant = 0.45;
-        silentGain = ctx.createGain();
-        silentGain.gain.value = 0;
-        // Connect through a zero-gain node to destination so desktop Chromium/WebKit pumps audio frames reliably.
-        src.connect(an);
-        an.connect(silentGain);
-        silentGain.connect(ctx.destination);
-        analyser = an;
-        timeData = new Uint8Array(new ArrayBuffer(an.fftSize));
-        freqData = new Uint8Array(new ArrayBuffer(an.frequencyBinCount));
-        hasAcousticInput = true;
-      } catch {
-        // Keeps the speechPulse waveform active without blocking recognition.
-      }
-    })();
-
-    return () => {
+    stopAudioRef.current = () => {
       stopped = true;
       if (restartTimer) clearTimeout(restartTimer);
       cancelAnimationFrame(raf);
@@ -385,12 +348,154 @@ export function VoiceInputBar({
         /* ignore */
       }
       stream?.getTracks().forEach((t) => t.stop());
+      stream = null;
       void ctx?.close().catch(() => undefined);
+      ctx = null;
+    };
+
+    void (async () => {
+      if (navigator.mediaDevices?.getUserMedia) {
+        try {
+          const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          if (AudioCtx && !stopped) {
+            ctx = new AudioCtx();
+            if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
+          }
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          });
+          if (stopped) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          if (typeof MediaRecorder !== "undefined") {
+            try {
+              const mime = pickRecorderMime();
+              const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+              recorderMimeRef.current = mr.mimeType || mime || "audio/webm";
+              chunksRef.current = [];
+              mr.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data);
+              };
+              mr.start(250);
+              recorderRef.current = mr;
+            } catch {
+              /* continue cleanly with analyser + SpeechRecognition */
+            }
+          }
+          if (ctx) {
+            if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
+            const src = ctx.createMediaStreamSource(stream);
+            const an = ctx.createAnalyser();
+            an.fftSize = 512;
+            an.smoothingTimeConstant = 0.45;
+            silentGain = ctx.createGain();
+            silentGain.gain.value = 0;
+            src.connect(an);
+            an.connect(silentGain);
+            silentGain.connect(ctx.destination);
+            analyser = an;
+            timeData = new Uint8Array(new ArrayBuffer(an.fftSize));
+            freqData = new Uint8Array(new ArrayBuffer(an.frequencyBinCount));
+            hasAcousticInput = true;
+          }
+        } catch {
+          if (!Ctor) {
+            setMicError("Could not access microphone. Allow microphone permission in browser settings and try again.");
+            return;
+          }
+        }
+      } else if (!Ctor) {
+        setMicError("Voice input is not supported in this browser.");
+        return;
+      }
+      if (Ctor && !stopped) {
+        startRecognition();
+      }
+    })();
+
+    return () => {
+      try {
+        if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+      } catch {
+        /* ignore */
+      }
+      stopAudioRef.current?.();
     };
   }, [lang]);
 
+  const finishRecording = async (shouldSend: boolean) => {
+    if (finalizing) return;
+    setFinalizing(true);
+    try {
+      const mr = recorderRef.current;
+      if (mr && mr.state !== "inactive") {
+        await new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 900);
+          mr.addEventListener(
+            "stop",
+            () => {
+              clearTimeout(timer);
+              resolve();
+            },
+            { once: true },
+          );
+          try {
+            mr.stop();
+          } catch {
+            clearTimeout(timer);
+            resolve();
+          }
+        });
+      }
+      stopAudioRef.current?.();
+
+      let finalText = textRef.current.trim();
+      if (!finalText && chunksRef.current.length > 0) {
+        const mime = recorderMimeRef.current || "audio/webm";
+        const ext = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
+        const blob = new Blob(chunksRef.current, { type: mime });
+        if (blob.size > 400) {
+          const form = new FormData();
+          form.append("file", blob, `voice.${ext}`);
+          form.append("lang", lang);
+          const res = await fetch("/api/logic/transcribe", { method: "POST", body: form });
+          if (res.ok) {
+            const j = (await res.json().catch(() => ({}))) as { text?: string };
+            if (j.text?.trim()) finalText = j.text.trim();
+          } else {
+            const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+            setMicError(errBody.error || "Could not transcribe voice clip right now.");
+          }
+        }
+      }
+
+      if (finalText) {
+        onTextRef.current(finalText);
+        setPreview(finalText);
+      }
+      if (shouldSend) {
+        if (finalText) onSend(finalText);
+        else onCancel();
+      } else {
+        onCancel();
+      }
+    } finally {
+      setFinalizing(false);
+    }
+  };
+
   return (
     <div className="lit-popover lit-sheet rounded-[30px] px-4 pb-3 pt-3 sm:px-5" role="group" aria-label="Voice input">
+      <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5 text-[12px] text-[var(--lit-text-muted,#52677C)]">
+        <span className="truncate font-medium">
+          {finalizing
+            ? "Preparing transcript…"
+            : preview
+              ? preview
+              : "Listening… speak naturally (English, Tamil or Tanglish)"}
+        </span>
+      </div>
       <Bars levels={levels} />
       {micError ? (
         <p role="alert" className="mt-1.5 text-[12px] text-red-600">
@@ -400,19 +505,21 @@ export function VoiceInputBar({
       <div className="mt-2.5 flex items-center justify-end gap-2.5 sm:gap-3">
         <button
           type="button"
-          onClick={onCancel}
-          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-slate-100 text-slate-950 hover:bg-slate-200"
-          aria-label="Stop listening"
+          disabled={finalizing}
+          onClick={() => void finishRecording(false)}
+          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-slate-100 text-slate-950 hover:bg-slate-200 disabled:opacity-60"
+          aria-label="Stop listening and review text"
         >
-          <Square className="h-[17px] w-[17px] fill-current" />
+          {finalizing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-[17px] w-[17px] fill-current" />}
         </button>
         <button
           type="button"
-          onClick={() => onSend(textRef.current)}
-          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
-          aria-label="Send"
+          disabled={finalizing}
+          onClick={() => void finishRecording(true)}
+          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+          aria-label="Send voice message"
         >
-          <ArrowUp className="h-5 w-5 sm:h-6 sm:w-6" />
+          {finalizing ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowUp className="h-5 w-5 sm:h-6 sm:w-6" />}
         </button>
       </div>
     </div>

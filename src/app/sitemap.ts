@@ -13,13 +13,14 @@ import { LOGIC_VOICE_NAV } from '@/features/logic-voice/content';
 export const dynamic = 'force-static';
 
 // Verifiable content release baseline timestamp to avoid artificial lastmod spoofing
-const LAST_RELEASE_DATE = new Date('2026-12-15T00:00:00.000Z');
+const LAST_RELEASE_DATE = new Date('2026-12-16T00:00:00.000Z');
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = COMPANY.websiteUrl.replace(/\/$/, '');
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 1 },
+    { url: `${baseUrl}/logic`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${baseUrl}/about`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/about/founder`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${baseUrl}/company/facts`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },

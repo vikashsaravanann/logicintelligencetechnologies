@@ -11,6 +11,10 @@ export const SEO_CONFIG = {
     'Coimbatore-based software engineering and AI automation studio. We design high-performance web systems, custom enterprise software, and private AI knowledge platforms. Architecture consultation before build.',
   keywords: [
     'Logic Intelligence Technologies',
+    'Logic Super Intelligence',
+    'Logic Opus 0.1',
+    'Logic Cadence 0.1',
+    'Logic Symphony 0.1',
     'Vikash Saravanan',
     'AI automation Coimbatore',
     'Full-stack web development Tamil Nadu',

@@ -50,7 +50,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/healthcare", label: "HEALTH CARE", description: "HOSPITAL & CLINIC PLATFORM", highlight: true },
       { href: "/logicvoice", label: "LOGIC VOICE", description: "VOICE-FIRST AI ASSISTANT" },
       { href: "/groundline", label: "GROUNDLINE", description: "VISION-TO-ACTION AI" },
-      { href: "/logic/new", label: "LOGIC AI", description: "CHAT WITH OUR AI ASSISTANT" },
+      { href: "/logic", label: "LOGIC SUPER INTELLIGENCE", description: "AI WORKSPACE · OPUS, CADENCE & SYMPHONY" },
       { href: "/products/facts", label: "PRODUCT OVERVIEW", description: "PUBLIC FACT SHEET" },
       { href: "/partners", label: "PARTNERS", description: "CSC CIRCLE · OFFICIAL TECHNOLOGY PARTNER" },
     ],

@@ -17,13 +17,13 @@ test("attachments: videos and oversized files are refused, allowed files pass", 
   assert.equal(ATTACH.maxFiles, 3);
 });
 
-test("models: three named models with the right plan gates", () => {
+test("models: three named models unlocked across plans under token limits", () => {
   assert.deepEqual(LOGIC_MODELS.map((m) => m.label), ["Logic Opus 0.1", "Logic Cadence 0.1", "Logic Symphony 0.1"]);
   assert.equal(canUseModel("included", "opus"), true);
-  assert.equal(canUseModel("included", "cadence"), false);
-  assert.equal(canUseModel("included", "symphony"), false);
+  assert.equal(canUseModel("included", "cadence"), true);
+  assert.equal(canUseModel("included", "symphony"), true);
   assert.equal(canUseModel("plus", "cadence"), true);
-  assert.equal(canUseModel("plus", "symphony"), false);
+  assert.equal(canUseModel("plus", "symphony"), true);
   assert.equal(canUseModel("pro", "symphony"), true);
   assert.equal(canUseModel("max", "symphony"), true);
   assert.equal(canUseModel("enterprise", "symphony"), true);

@@ -35,7 +35,7 @@ const u = (path: string) => `${SITE}${path}`;
 const firstParagraph = (text: string) => text.split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim();
 const productUrl = (slug: string) => u(productHref(slug));
 
-export const LLMS_DOCS = ["company", "founder", "services", "products", "pricing", "partners", "careers", "faq"] as const;
+export const LLMS_DOCS = ["company", "founder", "logic", "services", "products", "pricing", "partners", "careers", "faq"] as const;
 export type LlmsDoc = (typeof LLMS_DOCS)[number];
 
 const LOCATION = `${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}`;
@@ -104,6 +104,28 @@ function founderDoc(): string {
     `- Profile page: ${u("/about/founder")}`,
     `- LinkedIn: ${FOUNDER.linkedinUrl}`,
     `- Instagram: ${FOUNDER.instagramUrl}`,
+  ].join("\n");
+}
+
+function logicDoc(): string {
+  return [
+    "# Logic Super Intelligence (Logic SI)",
+    "",
+    `- Canonical page: ${u("/logic")}`,
+    `- Interactive workspace (signed-in): ${u("/logic/new")}`,
+    `- Plans & token allowances: ${u("/logic/plans")} · Company pricing: ${u("/pricing")}`,
+    `- Built by: Logic Intelligence Technologies (${SITE})`,
+    "",
+    "## Models (all 3 accessible across all plans under token-consumption limits)",
+    "- **Logic Opus 0.1**: Fast, clear everyday answers, PDF reading, web research and general help.",
+    "- **Logic Cadence 0.1**: Stronger reasoning, writing, structured drafts and Tamil / Tanglish support.",
+    "- **Logic Symphony 0.1**: Deep research, coding, long documents and complex workflows.",
+    "",
+    "## Key capabilities",
+    "- Reads uploaded PDFs, scanned/image PDFs (automatic page OCR via vision), DOCX, TXT, Markdown, CSV, HTML and images.",
+    "- Universal cross-device voice input and natural neural female speech read-aloud with a live countdown timer.",
+    "- Dedicated modes: Canvas, Deep Research and Guided Learning (including 10th, 11th, 12th & college exam question papers).",
+    "- Session and weekly usage governed by transparent token budgets across Account Included, Plus (₹499/mo), Pro (₹1,099/mo), Max (₹4,999/mo) and Enterprise.",
   ].join("\n");
 }
 
@@ -204,6 +226,7 @@ function faqDoc(): string {
 const BUILDERS: Record<LlmsDoc, () => string> = {
   company: companyDoc,
   founder: founderDoc,
+  logic: logicDoc,
   services: servicesDoc,
   products: productsDoc,
   pricing: pricingDoc,
@@ -230,16 +253,20 @@ export function buildLlmsIndex(): string {
     `- [Everything in one file](${u("/llms-full.txt")})`,
     "",
     "## Key pages",
+    `- [Logic Super Intelligence](${u("/logic")}): Multimodal AI workspace (Opus 0.1, Cadence 0.1, Symphony 0.1)`,
     `- [Company at a Glance](${u("/company/facts")})`,
     `- [Founder — ${FOUNDER.name}](${u("/about/founder")})`,
     `- [Services](${u("/services")})`,
-    `- [Pricing](${u("/pricing")})`,
-    `- [Products](${u("/products")}) · [Groundline](${u("/groundline")}) · [Logic Voice](${u("/logicvoice")}) · [Health Care](${u("/healthcare")})`,
+    `- [Pricing](${u("/pricing")}) · [Maintenance Plans](${u("/maintenance/plans")})`,
+    `- [Products](${u("/products")}) · [Groundline](${u("/groundline")}) · [Logic Voice](${u("/logicvoice")}) · [Health Care](${u("/healthcare")}) · [Campus Drivers](${u("/products/campus-drivers")})`,
     `- [Partners — CSC Circle](${u("/partners/csc-circle")})`,
     `- [Work / case studies](${u("/work")})`,
     `- [Careers](${u("/jobs")})`,
     `- [Security](${u("/security")}) · [Verify an agreement](${u("/verify")})`,
     `- [Contact](${u("/contact")}) · [Book a consultation](${u("/book-consultation")})`,
+    "",
+    "## Discovery & Sitemaps",
+    `- [XML Sitemap](${u("/sitemap.xml")}) · [Robots Policy](${u("/robots.txt")})`,
     "",
     "## Case studies",
     ...portfolioProjects.map((p) => `- [${p.title}](${u(`/work/${p.slug}`)}): ${p.headline}`),
