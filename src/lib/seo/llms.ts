@@ -35,7 +35,7 @@ const u = (path: string) => `${SITE}${path}`;
 const firstParagraph = (text: string) => text.split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim();
 const productUrl = (slug: string) => u(productHref(slug));
 
-export const LLMS_DOCS = ["company", "founder", "logic", "services", "products", "pricing", "partners", "careers", "faq"] as const;
+export const LLMS_DOCS = ["company", "founder", "logic", "developer", "services", "products", "pricing", "partners", "careers", "faq"] as const;
 export type LlmsDoc = (typeof LLMS_DOCS)[number];
 
 const LOCATION = `${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}`;
@@ -230,10 +230,66 @@ function faqDoc(): string {
   return ["# Frequently asked questions", "", ...QUICK_ANSWERS.flatMap(({ q, a }) => [`## ${q}`, a, ""])].join("\n");
 }
 
+function developerDoc(): string {
+  return [
+    "# Logic Intelligence Technologies — Developer Platform, API Keys, CLI, MCP & Downloads",
+    "",
+    `- Documentation Hub: ${u("/docs")}`,
+    `- Quickstart: ${u("/docs/quickstart")} · Auth & Scoped Keys: ${u("/docs/auth")}`,
+    `- REST API Reference (/api/v1): ${u("/docs/api")} · Cookbook: ${u("/docs/cookbook")}`,
+    `- Universal MCP Server: ${u("/docs/mcp")} (endpoint: ${u("/api/mcp")})`,
+    `- Logic CLI Reference: ${u("/docs/cli")} · Developer Console: ${u("/console")}`,
+    `- Desktop, CLI & Mobile Downloads Hub: ${u("/downloads")}`,
+    "",
+    "## Step-by-Step: Creating & Using Scoped API Keys (`lit_sk_...`)",
+    `1. Sign in and open the Developer Console at ${u("/console")}.`,
+    "2. Click Create Key, give it a label, pick explicit permission scopes, and choose an expiry.",
+    "3. Copy the generated key immediately (format `lit_sk_<40 chars>`). It is shown only once and stored strictly as a SHA-256 hash (`2` keys on Account/Plus, `10` on Pro, `25` on Max/Enterprise).",
+    "4. Send requests with `Authorization: Bearer lit_sk_<key>` or `x-api-key: lit_sk_<key>`.",
+    "5. Permission scopes: `messages` (/api/v1/messages & /chat), `files` (/api/v1/files), `mcp:read` (catalog & hybrid RAG), `mcp:ask` (`logic_ask` & `logic_web_research`), `mcp:memory:read`, `mcp:memory:write`.",
+    "",
+    "## Step-by-Step: Installing & Activating Logic CLI (`logic`)",
+    "1. Install: `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash` OR `npm install -g @logic-intelligence/cli` (Node.js 20+).",
+    "2. Sign in via OAuth 2.1 PKCE: run `logic login` (opens browser at `/oauth/authorize` and shows the copy-paste verification code; use `logic login --manual` or `--no-browser` over SSH, `logic login --loopback` for localhost callback, or `logic login --switch-account` to change account).",
+    "3. Or authenticate headlessly with an API key: `export LOGIC_API_KEY=\"lit_sk_your_key_here\"`.",
+    "4. Interactive mode: run `logic`. Headless CI mode: `logic -p \"Review src/api\"`. Local stdio MCP bridge: `logic mcp serve`.",
+    "5. Key slash commands: `/help`, `/clear`, `/compact`, `/context`, `/model <opus|cadence|symphony>`, `/thinking`, `/effort`, `/plan`, `/mcp`, `/skills`, `/skills load <slug>`, `/plugins`, `/hooks`, `/agents`, `/permissions <default|plan|strict>`, `/code-search`, `/diff`, `/review`, `/security`, `/task`, `/loop`, `/login`, `/logout`, `/usage`, `/changelog`.",
+    "6. Safety harness: destructive actions (`rm -rf /`, `~/.ssh`, `.env*`) are denied; git force-pushes and DB migrations require confirmation (`ask`); 13 bundled `SKILL.md` skills load progressively.",
+    "",
+    "## REST API Endpoints (/api/v1) & SDKs",
+    "- TypeScript / Node.js SDK: `npm i @lit-ai/sdk` · Python SDK: `pip install lit-ai-sdk`.",
+    "- `POST /api/v1/messages` (scope `messages`): single-turn or SSE streaming inference (`model`, `messages`, optional live search).",
+    "- `POST /api/v1/messages/count_tokens`: pre-flight input token estimate.",
+    "- `POST /api/v1/chat`: OpenAI-compatible chat completions (`stream`, `file` parts, `image_url`).",
+    "- `GET /api/v1/models`: active model catalog (`Logic Opus 0.1`, `Logic Cadence 0.1`, `Logic Symphony 0.1`).",
+    "- `GET/POST /api/v1/files` & `GET/DELETE /api/v1/files/:id` (scope `files`): PDF, DOCX, CSV, TXT, images.",
+    "- `GET/POST /api/v1/sessions` & `GET/DELETE /api/v1/sessions/:id`: persisted conversations.",
+    "",
+    "## Universal MCP & OAuth 2.1 Discovery",
+    `- Streamable HTTP MCP Endpoint: ${u("/api/mcp")}.`,
+    `- RFC 9728 / RFC 8414 discovery: ${u("/.well-known/oauth-protected-resource")} and ${u("/.well-known/oauth-authorization-server")} (dynamic client registration at /api/oauth/register, auth at /api/oauth/authorize, token exchange at /api/oauth/token).`,
+    "- 7 MCP Tools: `logic_ask`, `logic_web_research`, `logic_search_lit`, `logic_analyze_document`, `logic_list_models`, `logic_memory_read`, `logic_memory_save`.",
+    "",
+    "## Desktop & Mobile App Installation (/downloads)",
+    `- macOS Universal (.dmg): ${u("/api/downloads/desktop?platform=macos")} — Liquid Glass shell, \`Cmd + Shift + L\` launcher. If Gatekeeper warns on unsigned release builds: right-click the app in Applications and choose Open.`,
+    `- Windows 10/11 (.exe / .msi): ${u("/api/downloads/desktop?platform=windows")} — \`Ctrl + Shift + L\` launcher, \`logic-si://\` deep links. If SmartScreen prompts: click More info -> Run anyway.`,
+    "- iPhone & iPad (iOS): open `/logic` in Safari -> tap Share -> Add to Home Screen (also request native TestFlight beta on `/downloads`).",
+    "- Android: open `/logic` in Chrome -> tap Menu -> Install / Add to Home Screen (also request Early Access Beta on `/downloads`).",
+    "",
+    "## Common Error Fixes & Troubleshooting Playbook",
+    "- `Not signed in` / `401 Unauthorized` on CLI, API or MCP: verify `Authorization: Bearer lit_sk_...` header (no extra quotes/spaces) or run `logic login --switch-account` / mint a fresh key in `/console`.",
+    "- `403 insufficient_scope`: regenerate key in `/console` including the required scope (`messages`, `files`, `mcp:read`, `mcp:ask`).",
+    "- `429 Rate limit or quota exceeded`: check session/weekly token usage in `/console` or Settings -> Usage, or upgrade plan at `/logic/plans`.",
+    "- CLI OAuth browser redirect fails over SSH/WSL: run `logic login --manual` (or `--no-browser`), open `/oauth/authorize` in any browser, and paste the verification code into the terminal.",
+    "- MCP `405` / `406` / transport failure with `curl`: use `POST` to `/api/mcp` with both headers `-H \"Content-Type: application/json\"` and `-H \"Accept: application/json, text/event-stream\"`.",
+  ].join("\n");
+}
+
 const BUILDERS: Record<LlmsDoc, () => string> = {
   company: companyDoc,
   founder: founderDoc,
   logic: logicDoc,
+  developer: developerDoc,
   services: servicesDoc,
   products: productsDoc,
   pricing: pricingDoc,
@@ -261,6 +317,7 @@ export function buildLlmsIndex(): string {
     "",
     "## Key pages",
     `- [Logic Super Intelligence](${u("/logic")}): Multimodal AI workspace (Opus 0.1, Cadence 0.1, Symphony 0.1)`,
+    `- [Developer Docs](${u("/docs")}) · [Developer Console](${u("/console")}) · [Universal MCP](${u("/docs/mcp")}) · [Logic CLI](${u("/docs/cli")}) · [Downloads](${u("/downloads")})`,
     `- [Company at a Glance](${u("/company/facts")})`,
     `- [Founder — ${FOUNDER.name}](${u("/about/founder")})`,
     `- [Services](${u("/services")})`,

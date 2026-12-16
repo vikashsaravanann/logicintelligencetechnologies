@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Menu, X, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, Search, Shield, Briefcase, LogIn, User } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { COMPANY } from "@/config/company";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PRIMARY_NAV, MORE_NAV_GROUPS, PRIMARY_CTA } from "@/config/navigation";
 import AuthNavControl from "@/components/layout/auth-nav-control";
+import { getClientSupabase } from "@/lib/supabase/client";
 
 function toReadableLabel(label: string): string {
   return label
@@ -17,6 +19,14 @@ function toReadableLabel(label: string): string {
     .replace(/\b(Ai|Mcp|Cli|Api|Dpa|Dpdp|Sha-256|Saas|Lit)\b/g, (m) => m.toUpperCase())
     .replace("Csc Circle", "CSC Circle");
 }
+
+type NavAccountState = {
+  email: string | null;
+  displayName: string;
+  avatarUrl: string | null;
+  isSuperAdmin: boolean;
+  hasActiveWorkspace: boolean;
+};
 
 const NavLink = ({
   href,
@@ -38,11 +48,11 @@ const NavLink = ({
       className={`relative inline-flex items-center h-9 px-3 text-[12px] font-bold tracking-[0.06em] whitespace-nowrap transition-colors rounded-lg ${
         highlight
           ? isActive
-            ? 'text-[var(--lit-blue)] font-bold bg-[var(--lit-light-blue)]'
-            : 'text-[var(--lit-teal)] hover:text-[var(--lit-blue)] hover:bg-[var(--lit-cloud)]'
+            ? "text-[var(--lit-blue)] font-bold bg-[var(--lit-light-blue)]"
+            : "text-[var(--lit-teal)] hover:text-[var(--lit-blue)] hover:bg-[var(--lit-cloud)]"
           : isActive
-            ? 'text-[var(--lit-blue)] font-bold'
-            : 'text-[var(--lit-text-secondary)] hover:text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)]'
+            ? "text-[var(--lit-blue)] font-bold"
+            : "text-[var(--lit-text-secondary)] hover:text-[var(--lit-navy)] hover:bg-[var(--lit-cloud)]"
       }`}
     >
       {highlight && (
@@ -65,6 +75,7 @@ export default function Navbar() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [drawerQuery, setDrawerQuery] = useState("");
   const [moreQuery, setMoreQuery] = useState("");
+  const [account, setAccount] = useState<NavAccountState | null>(null);
   const moreRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
@@ -72,6 +83,57 @@ export default function Navbar() {
   const pathname = usePathname();
   const { scrollYProgress } = useScroll();
   const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadAccount() {
+      try {
+        const supabase = getClientSupabase();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session?.user) {
+          if (active) setAccount(null);
+          return;
+        }
+        const su = session.user;
+        const avatar =
+          typeof su.user_metadata?.avatar_url === "string" ? su.user_metadata.avatar_url : null;
+        const displayName =
+          (typeof su.user_metadata?.full_name === "string" && su.user_metadata.full_name) ||
+          (typeof su.user_metadata?.name === "string" && su.user_metadata.name) ||
+          su.email?.split("@")[0] ||
+          "Manage Account";
+        let isSuperAdmin = false;
+        let hasActiveWorkspace = false;
+        try {
+          const res = await fetch("/api/me/staff-workspace");
+          if (res.ok) {
+            const data = (await res.json()) as { isSuperAdmin?: boolean; hasActiveWorkspace?: boolean };
+            isSuperAdmin = Boolean(data.isSuperAdmin);
+            hasActiveWorkspace = Boolean(data.hasActiveWorkspace);
+          }
+        } catch {
+          /* ignore */
+        }
+        if (active) {
+          setAccount({
+            email: su.email ?? null,
+            displayName,
+            avatarUrl: avatar,
+            isSuperAdmin,
+            hasActiveWorkspace,
+          });
+        }
+      } catch {
+        if (active) setAccount(null);
+      }
+    }
+    void loadAccount();
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   const filteredPrimary = useMemo(() => {
     const q = drawerQuery.trim().toLowerCase();
@@ -158,7 +220,6 @@ export default function Navbar() {
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = isOpen ? "hidden" : "";
-    // Lets the floating WhatsApp/chat buttons step aside while the drawer is open.
     if (isOpen) document.body.dataset.menuOpen = "true";
     else delete document.body.dataset.menuOpen;
     return () => {
@@ -178,6 +239,15 @@ export default function Navbar() {
     document.addEventListener("mousedown", onPointer);
     return () => document.removeEventListener("mousedown", onPointer);
   }, [moreOpen]);
+
+  const initials = account?.displayName
+    ? account.displayName
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() ?? "")
+        .join("")
+    : "LIT";
 
   return (
     <header id="header" className="fixed top-0 left-0 right-0 w-full z-50">
@@ -246,8 +316,7 @@ export default function Navbar() {
                         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         className="flex max-h-[calc(100dvh-76px)] w-full max-w-[1360px] flex-col overflow-hidden rounded-[28px] border border-[#DFE7EF] bg-[#F1F4F8]/98 text-[#121826] shadow-[0_26px_64px_rgba(11,37,69,0.16)] backdrop-blur-2xl"
                       >
-                        {/* Top Bar inside Desktop More Sheet */}
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[#DFE7EF] bg-white/95 px-6 py-3.5">
+                        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#DFE7EF] bg-white/95 px-6 py-3.5">
                           <label className="relative flex-1 max-w-md">
                             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
                             <input
@@ -258,57 +327,71 @@ export default function Navbar() {
                               className="w-full rounded-xl border border-[#DFE7EF] bg-[#F7F9FC] py-2 pl-10 pr-4 text-[13.5px] text-[#121826] placeholder:text-[#64748B] focus:border-[#1565C0] focus:bg-white focus:outline-none"
                             />
                           </label>
-                          <button
-                            type="button"
-                            onClick={() => setMoreOpen(false)}
-                            aria-label="Close all pages menu"
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DFE7EF] bg-white px-3.5 text-xs font-semibold text-[#0B2545] transition hover:bg-[#F7F9FC]"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                            <span>Close</span>
-                          </button>
+                          <div className="flex items-center gap-2">
+                            {account?.isSuperAdmin && (
+                              <Link
+                                href="/admin/command-center"
+                                onClick={() => setMoreOpen(false)}
+                                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0B2545] px-3.5 text-xs font-semibold text-white transition hover:bg-[#13365f]"
+                              >
+                                <Shield className="h-3.5 w-3.5 text-[#1FA9A2]" aria-hidden />
+                                <span>Admin Command Center</span>
+                              </Link>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setMoreOpen(false)}
+                              aria-label="Close all pages menu"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DFE7EF] bg-white px-3.5 text-xs font-semibold text-[#0B2545] transition hover:bg-[#F7F9FC]"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                              <span>Close</span>
+                            </button>
+                          </div>
                         </div>
 
-                        {/* Settings-style Grouped Card Grid */}
+                        {/* Equal-height 3x2 Settings-card grid (items-stretch, zero zig-zag) */}
                         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">
-                          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                          <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
                             {filteredMoreGroups.map((group) => (
-                              <div key={group.id} className="min-w-0">
+                              <div key={group.id} className="flex min-w-0 flex-col">
                                 <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
                                   {group.label}
                                 </p>
-                                <div className="overflow-hidden rounded-[24px] border border-[#DFE7EF] bg-white shadow-2xs">
-                                  {group.items.map((item, idx) => {
-                                    const active = pathname === item.href;
-                                    return (
-                                      <div key={item.href}>
-                                        {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
-                                        <Link
-                                          href={item.href}
-                                          onClick={() => setMoreOpen(false)}
-                                          title={item.description}
-                                          aria-current={active ? "page" : undefined}
-                                          className={`flex items-center justify-between gap-3 px-4 py-3 transition ${
-                                            active
-                                              ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
-                                              : "text-[#121826] hover:bg-[#F7F9FC]"
-                                          }`}
-                                        >
-                                          <div className="min-w-0">
-                                            <span className="block truncate text-[14px] font-medium leading-snug">
-                                              {toReadableLabel(item.label)}
-                                            </span>
-                                            {item.description && (
-                                              <span className="mt-0.5 block truncate text-[11.5px] font-normal text-[#64748B]">
-                                                {item.description.toLowerCase()}
+                                <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-[24px] border border-[#DFE7EF] bg-white shadow-2xs">
+                                  <div>
+                                    {group.items.map((item, idx) => {
+                                      const active = pathname === item.href;
+                                      return (
+                                        <div key={item.href}>
+                                          {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                                          <Link
+                                            href={item.href}
+                                            onClick={() => setMoreOpen(false)}
+                                            title={item.description}
+                                            aria-current={active ? "page" : undefined}
+                                            className={`flex items-center justify-between gap-3 px-4 py-2.5 transition ${
+                                              active
+                                                ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                                                : "text-[#121826] hover:bg-[#F7F9FC]"
+                                            }`}
+                                          >
+                                            <div className="min-w-0">
+                                              <span className="block truncate text-[13.5px] font-medium leading-snug">
+                                                {toReadableLabel(item.label)}
                                               </span>
-                                            )}
-                                          </div>
-                                          <ChevronRight className="h-4 w-4 shrink-0 text-[#64748B] opacity-70" aria-hidden />
-                                        </Link>
-                                      </div>
-                                    );
-                                  })}
+                                              {item.description && (
+                                                <span className="mt-0.5 block truncate text-[11px] font-normal text-[#64748B]">
+                                                  {item.description.toLowerCase()}
+                                                </span>
+                                              )}
+                                            </div>
+                                            <ChevronRight className="h-4 w-4 shrink-0 text-[#64748B] opacity-70" aria-hidden />
+                                          </Link>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
                                 </div>
                               </div>
                             ))}
@@ -322,6 +405,15 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto xl:ml-0">
+              {account?.isSuperAdmin && (
+                <Link
+                  href="/admin/command-center"
+                  className="hidden 2xl:inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3 text-[11px] font-bold text-[#0B2545] hover:bg-[#EEF3F8] transition whitespace-nowrap"
+                >
+                  <Shield className="h-3 w-3 text-[#1FA9A2]" aria-hidden />
+                  <span>Admin Command Center</span>
+                </Link>
+              )}
               <AuthNavControl />
               <Link
                 href={PRIMARY_CTA.href}
@@ -345,24 +437,24 @@ export default function Navbar() {
           </div>
         </div>
 
+        {/* 100% Full-Screen Centered Mobile & Tablet Menu Overlay (Zero peeking strip) */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
               ref={mobileDrawerRef}
               id="mobile-menu"
               aria-label="Site navigation"
-              initial={{ opacity: 0, x: "100%" }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="fixed top-0 right-0 z-[70] flex h-[100dvh] w-[min(92vw,390px)] flex-col overflow-hidden border-l border-[#DFE7EF] bg-[#F1F4F8] text-[#121826] shadow-2xl shadow-slate-900/20 xl:hidden"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 z-[70] flex h-[100dvh] w-screen max-w-full flex-col overflow-hidden bg-[#F1F4F8] text-[#121826] xl:hidden"
               role="dialog"
               aria-modal="true"
             >
-              {/* Settings-style Sticky Drawer Header */}
-              <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DFE7EF] bg-white px-4">
+              <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DFE7EF] bg-white px-4 sm:px-6">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-7 w-7 overflow-hidden rounded-full border border-[#DFE7EF] bg-white p-0.5">
+                  <div className="h-8 w-8 overflow-hidden rounded-full border border-[#DFE7EF] bg-white p-0.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={COMPANY.logoIconPath}
@@ -370,7 +462,9 @@ export default function Navbar() {
                       className="h-full w-full rounded-full object-cover"
                     />
                   </div>
-                  <span className="text-[15px] font-semibold tracking-tight text-[#0B2545]">Menu</span>
+                  <span className="text-[15px] font-semibold tracking-tight text-[#0B2545]">
+                    {COMPANY.displayName}
+                  </span>
                 </div>
                 <button
                   ref={mobileCloseBtnRef}
@@ -386,119 +480,189 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* Scrollable SettingsList Cards matching Admin / Staff / Client Drawer */}
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 py-4 space-y-5">
-                <label className="relative block">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
-                  <input
-                    type="search"
-                    value={drawerQuery}
-                    onChange={(e) => setDrawerQuery(e.target.value)}
-                    placeholder="Search pages..."
-                    className="w-full rounded-2xl border border-[#DFE7EF] bg-white py-2.5 pl-10 pr-4 text-sm text-[#121826] placeholder:text-[#64748B] focus:border-[#1565C0] focus:outline-none"
-                  />
-                </label>
+              <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-5 sm:px-6">
+                <div className="mx-auto w-full max-w-2xl space-y-5">
+                  <label className="relative block">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                    <input
+                      type="search"
+                      value={drawerQuery}
+                      onChange={(e) => setDrawerQuery(e.target.value)}
+                      placeholder="Search pages..."
+                      className="w-full rounded-2xl border border-[#DFE7EF] bg-white py-2.5 pl-10 pr-4 text-sm text-[#121826] placeholder:text-[#64748B] focus:border-[#1565C0] focus:outline-none"
+                    />
+                  </label>
 
-                {filteredPrimary.length > 0 && (
-                  <div>
-                    <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                      Navigation
-                    </p>
-                    <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
-                      {filteredPrimary.map((item, idx) => {
-                        const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
-                        return (
-                          <div key={item.href}>
-                            {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
-                            <Link
-                              href={item.href}
-                              onClick={() => setIsOpen(false)}
-                              aria-current={active ? "page" : undefined}
-                              className={`flex min-h-[46px] items-center justify-between gap-3 px-4 py-3 transition ${
-                                active
-                                  ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
-                                  : "text-[#121826] hover:bg-[#F7F9FC]"
-                              }`}
-                            >
-                              <span className="truncate text-[15px] font-medium">
-                                {toReadableLabel(item.label)}
+                  {/* Verified Admin Command Center & Staff Workspace quick access */}
+                  {(account?.isSuperAdmin || account?.hasActiveWorkspace) && (
+                    <div>
+                      <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                        Portals
+                      </p>
+                      <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                        {account.isSuperAdmin && (
+                          <Link
+                            href="/admin/command-center"
+                            onClick={() => setIsOpen(false)}
+                            className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
+                          >
+                            <span className="flex items-center gap-3">
+                              <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#0B2545] text-white">
+                                <Shield className="h-4 w-4 text-[#1FA9A2]" aria-hidden />
                               </span>
-                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
-                            </Link>
-                          </div>
-                        );
-                      })}
+                              <span>
+                                <span className="block text-[15px] font-semibold leading-tight">
+                                  Admin Command Center
+                                </span>
+                                <span className="block text-[11.5px] text-[#64748B]">
+                                  Super Admin full-screen governance portal
+                                </span>
+                              </span>
+                            </span>
+                            <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
+                          </Link>
+                        )}
+                        {account.isSuperAdmin && account.hasActiveWorkspace && (
+                          <div className="mx-4 h-px bg-[#E6ECF2]" />
+                        )}
+                        {account.hasActiveWorkspace && (
+                          <Link
+                            href="/staff/dashboard"
+                            onClick={() => setIsOpen(false)}
+                            className="flex min-h-[50px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
+                          >
+                            <span className="flex items-center gap-3">
+                              <Briefcase className="h-5 w-5 text-[#64748B]" aria-hidden />
+                              <span className="text-[15px] font-medium">Staff Workspace</span>
+                            </span>
+                            <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
+                          </Link>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {filteredDrawerGroups.map((group) => (
-                  <div key={group.id}>
-                    <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                      {group.label}
-                    </p>
-                    <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
-                      {group.items.map((item, idx) => {
-                        const active = pathname === item.href;
-                        return (
-                          <div key={item.href}>
-                            {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
-                            <Link
-                              href={item.href}
-                              onClick={() => setIsOpen(false)}
-                              aria-current={active ? "page" : undefined}
-                              className={`flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 transition ${
-                                active
-                                  ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
-                                  : "text-[#121826] hover:bg-[#F7F9FC]"
-                              }`}
-                            >
-                              <div className="min-w-0">
-                                <span className="block truncate text-[14.5px] font-medium leading-snug">
+                  {filteredPrimary.length > 0 && (
+                    <div>
+                      <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                        Navigation
+                      </p>
+                      <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                        {filteredPrimary.map((item, idx) => {
+                          const active =
+                            pathname === item.href ||
+                            (item.href !== "/" && pathname.startsWith(item.href));
+                          return (
+                            <div key={item.href}>
+                              {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                              <Link
+                                href={item.href}
+                                onClick={() => setIsOpen(false)}
+                                aria-current={active ? "page" : undefined}
+                                className={`flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 transition ${
+                                  active
+                                    ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                                    : "text-[#121826] hover:bg-[#F7F9FC]"
+                                }`}
+                              >
+                                <span className="truncate text-[15px] font-medium">
                                   {toReadableLabel(item.label)}
                                 </span>
-                                {item.description && (
-                                  <span className="mt-0.5 block truncate text-[11.5px] font-normal text-[#64748B]">
-                                    {item.description.toLowerCase()}
-                                  </span>
-                                )}
-                              </div>
-                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
-                            </Link>
-                          </div>
-                        );
-                      })}
+                                <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
+                              </Link>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )}
 
-                <div className="space-y-3 pt-1 pb-6">
-                  <div className="flex justify-center">
-                    <AuthNavControl mobile />
+                  {filteredDrawerGroups.map((group) => (
+                    <div key={group.id}>
+                      <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
+                        {group.label}
+                      </p>
+                      <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                        {group.items.map((item, idx) => {
+                          const active = pathname === item.href;
+                          return (
+                            <div key={item.href}>
+                              {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                              <Link
+                                href={item.href}
+                                onClick={() => setIsOpen(false)}
+                                aria-current={active ? "page" : undefined}
+                                className={`flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 transition ${
+                                  active
+                                    ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                                    : "text-[#121826] hover:bg-[#F7F9FC]"
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <span className="block truncate text-[14.5px] font-medium leading-snug">
+                                    {toReadableLabel(item.label)}
+                                  </span>
+                                  {item.description && (
+                                    <span className="mt-0.5 block truncate text-[11.5px] font-normal text-[#64748B]">
+                                      {item.description.toLowerCase()}
+                                    </span>
+                                  )}
+                                </div>
+                                <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
+                              </Link>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Bottom Manage Account Row with Right-Side Circular DP above Book Consultation */}
+                  <div className="space-y-3 pt-1 pb-8">
+                    <Link
+                      href={account ? "/settings" : "/login"}
+                      onClick={() => setIsOpen(false)}
+                      className="flex items-center justify-between gap-3 rounded-[26px] border border-[#DFE7EF] bg-white px-4 py-3.5 shadow-2xs transition hover:bg-[#F7F9FC]"
+                    >
+                      <div className="min-w-0">
+                        <span className="block truncate text-[15px] font-semibold text-[#0B2545]">
+                          Manage Account
+                        </span>
+                        <span className="block truncate text-[12px] text-[#64748B]">
+                          {account
+                            ? account.email ?? account.displayName
+                            : "Sign in to manage workspace & plan"}
+                        </span>
+                      </div>
+                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#DFE7EF] bg-[#EEF3F8] text-xs font-bold text-[#0B2545]">
+                        {account?.avatarUrl ? (
+                          <Image
+                            src={account.avatarUrl}
+                            alt={account.displayName}
+                            width={40}
+                            height={40}
+                            unoptimized
+                            className="h-full w-full rounded-full object-cover"
+                          />
+                        ) : account ? (
+                          <span>{initials}</span>
+                        ) : (
+                          <User className="h-4.5 w-4.5 text-[#52677C]" aria-hidden />
+                        )}
+                      </span>
+                    </Link>
+
+                    <Link
+                      href={PRIMARY_CTA.href}
+                      onClick={() => setIsOpen(false)}
+                      className="flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-[#0B2545] px-5 py-3.5 text-center text-[14px] font-semibold text-white shadow-sm transition hover:bg-[#13365f]"
+                    >
+                      <span>Book Consultation — ₹49</span>
+                    </Link>
                   </div>
-                  <Link
-                    href={PRIMARY_CTA.href}
-                    onClick={() => setIsOpen(false)}
-                    className="flex min-h-[50px] w-full flex-col items-center justify-center rounded-2xl bg-[#0B2545] px-4 py-3 text-center text-[13.5px] font-semibold text-white shadow-sm transition hover:bg-[#13365f]"
-                  >
-                    <span>Book Consultation — ₹49</span>
-                  </Link>
                 </div>
               </div>
             </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[65] xl:hidden"
-              aria-hidden
-            />
           )}
         </AnimatePresence>
       </nav>

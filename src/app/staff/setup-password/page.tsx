@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/PortalThemeSwitch";
 import { StaffSetupPasswordForm } from "./SetupPasswordForm";
 
 export const dynamic = "force-dynamic";
@@ -33,19 +34,22 @@ export default async function StaffSetupPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+    <PortalThemeRoot className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] flex flex-col items-center justify-center px-4 py-12 text-[var(--lit-ink,#121826)]">
+      <div className="mb-4 flex w-full max-w-md justify-end">
+        <PortalThemePill />
+      </div>
+      <div className="w-full max-w-md rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] p-6 shadow-sm">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--lit-text-muted,#52677C)]">
           LIT Staff Portal
         </p>
-        <h1 className="mt-2 text-xl font-bold text-slate-900">Set your personal password</h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <h1 className="mt-2 text-xl font-bold text-[var(--lit-navy,#0B2545)]">Set your personal password</h1>
+        <p className="mt-2 text-sm text-[var(--lit-text-muted,#52677C)]">
           Replace the temporary password provided by leadership. You will then access your Staff Portal.
         </p>
         <div className="mt-6">
           <StaffSetupPasswordForm workspaceId={ws.id} />
         </div>
       </div>
-    </div>
+    </PortalThemeRoot>
   );
 }

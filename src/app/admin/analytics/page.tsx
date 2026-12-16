@@ -6,6 +6,7 @@ import { formatINR } from "@/lib/format/datetime";
 import { outstandingRevenue, paidRevenue, type InvoiceAmountRow } from "@/lib/admin/kpis";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminCard, AdminEmpty, AdminPageHeader, AdminStat } from "../components/ui";
+import { RevenueAnalyticsCharts } from "@/components/portal-shell/AdminAnalyticsCharts";
 
 export const metadata: Metadata = {
   title: "Revenue & Analytics | Admin | Logic Intelligence Technologies",
@@ -137,6 +138,21 @@ export default async function AnalyticsPage() {
           href="/admin/invoices"
         />
       </section>
+
+      <RevenueAnalyticsCharts
+        months={months.map((m) => ({
+          key: m.key,
+          label: m.label,
+          revenueInr: Math.round((m.paise / 100) * 100) / 100,
+          count: m.count,
+        }))}
+        categoryMix={byPurpose.map(([purpose, v]) => ({
+          name: PURPOSE_LABEL[purpose] || purpose,
+          revenueInr: Math.round((v.paise / 100) * 100) / 100,
+          count: v.count,
+        }))}
+        funnel={funnel}
+      />
 
       <AdminCard title="Money collected per month">
         {orders.length === 0 ? (

@@ -42,6 +42,7 @@ const footerlessRouteRoots = [
   "/reset-password",
   "/auth",
   "/logic",
+  "/settings",
 ];
 
 const socialButtons = [

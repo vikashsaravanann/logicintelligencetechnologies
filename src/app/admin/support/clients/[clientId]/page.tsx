@@ -1,4 +1,5 @@
 import { adminButton } from "@/components/portal/ui";
+import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/PortalThemeSwitch";
 import React from 'react';
 import Link from 'next/link';
 import { requireCapabilityPage } from '@/lib/auth/session';
@@ -28,8 +29,12 @@ export default async function StaffSupportClientViewPage({
 
   if (!result.ok) {
     return (
-      <main className="min-h-screen bg-white text-[var(--lit-navy,#0B2545)] p-8">
-        <div className="max-w-4xl mx-auto rounded-2xl border border-rose-200 bg-rose-50 p-8 shadow-xs">
+      <PortalThemeRoot className="min-h-screen bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] p-6 sm:p-8">
+        <main className="max-w-4xl mx-auto space-y-4">
+          <div className="flex justify-end">
+            <PortalThemePill />
+          </div>
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 sm:p-8 shadow-xs">
           <p className="text-xs font-mono uppercase tracking-widest text-rose-700 font-bold">
             Policy 2 — Audited Staff Support View Enforcement
           </p>
@@ -42,23 +47,28 @@ export default async function StaffSupportClientViewPage({
             <code className="text-rose-700 font-semibold">staff_support_access_events</code> audit log under
             staff identity <code className="text-[var(--lit-navy,#0B2545)] font-semibold">{session.email ?? session.userId}</code>.
           </p>
-          <div className="mt-6">
-            <Link
-              href="/admin/command-center"
-              className={adminButton("secondary", "md")}
-            >
-              Return to Command Center
-            </Link>
+            <div className="mt-6">
+              <Link
+                href="/admin/command-center"
+                className={adminButton("secondary", "md")}
+              >
+                Return to Command Center
+              </Link>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </PortalThemeRoot>
     );
   }
 
   const ctx = result.data;
 
   return (
-    <main className="min-h-screen bg-white text-[var(--lit-navy,#0B2545)] p-6 md:p-10 space-y-8">
+    <PortalThemeRoot className="min-h-screen bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] p-4 sm:p-6 md:p-10">
+      <main className="mx-auto max-w-6xl space-y-8">
+        <div className="flex justify-end">
+          <PortalThemePill />
+        </div>
       {/* Mandatory Non-Impersonation Persistent Banner */}
       <div
         role="status"
@@ -174,6 +184,7 @@ export default async function StaffSupportClientViewPage({
           </div>
         )}
       </section>
-    </main>
+      </main>
+    </PortalThemeRoot>
   );
 }

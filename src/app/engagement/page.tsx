@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { listAllEngagements, getEngagementStages } from '@/lib/engagements/db';
 import EngagementHubClient, { EngagementWithStages } from './EngagementHubClient';
 
+import { PortalThemePill, PortalThemeRoot } from '@/components/portal-shell/PortalThemeSwitch';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { redirect } from 'next/navigation';
 
@@ -51,13 +52,16 @@ export default async function EngagementHubPage({ searchParams }: PageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[var(--lit-ink,#121826)] py-10 px-4 sm:px-6 lg:px-8 selection:bg-[var(--lit-blue,#1565C0)]/15 selection:text-[var(--lit-navy,#0B2545)]">
+    <PortalThemeRoot className="min-h-screen bg-[var(--lit-white,#FFFFFF)] font-sans text-[var(--lit-ink,#121826)] py-8 px-4 sm:px-6 lg:px-8 selection:bg-[var(--lit-blue,#1565C0)]/15 selection:text-[var(--lit-navy,#0B2545)]">
+      <div className="mx-auto mb-4 flex max-w-7xl items-center justify-end">
+        <PortalThemePill />
+      </div>
       <EngagementHubClient
         initialEngagements={engagementsWithStages}
         initialStatusFilter={statusFilter}
         initialQuery={query}
         isSuperAdmin={isSuperAdmin}
       />
-    </div>
+    </PortalThemeRoot>
   );
 }

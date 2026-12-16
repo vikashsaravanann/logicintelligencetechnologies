@@ -947,7 +947,18 @@ export default function LogicApp({
           <div className="relative min-w-0 flex-1">
             <AuthNavControl sidebar />
           </div>
-          <Link href="/settings" scroll={false} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label="Settings" title="Settings">
+          <Link
+            href="/settings"
+            scroll={false}
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                window.sessionStorage.setItem("lit:settings-return", window.location.pathname + window.location.search);
+              }
+            }}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]"
+            aria-label="Settings"
+            title="Settings"
+          >
             <Settings className="h-[18px] w-[18px]" />
           </Link>
         </div>

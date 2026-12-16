@@ -108,26 +108,59 @@ export default function DocsHeader() {
       {open && (
         <div
           id="docs-mobile-menu"
-          className="glass-nav mx-auto mt-2 flex max-w-7xl flex-col gap-1 rounded-3xl p-3 xl:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Developer Documentation navigation"
+          className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#F1F4F8] text-[#121826] xl:hidden"
         >
-          {DOCS_HEADER_NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DFE7EF] bg-white px-4">
+            <span className="inline-flex items-center gap-2.5">
+              <Image
+                src="/images/logos/circular/lit-company-uploaded.png"
+                alt="Logic Intelligence Technologies"
+                width={34}
+                height={34}
+                className="h-8 w-8 rounded-full object-cover"
+              />
+              <span className="font-sans text-[1rem] font-bold text-[#0B2545]">Developer Docs</span>
+            </span>
+            <button
+              type="button"
               onClick={() => setOpen(false)}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={cn(
-                "flex min-h-[44px] items-center rounded-2xl px-4 py-2.5 text-sm font-medium transition hover:bg-white/70 hover:text-gl-ink",
-                isActive(item.href) ? "bg-white/80 font-semibold text-gl-ink" : "text-gl-ink-soft",
-              )}
+              aria-label="Close menu"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#DFE7EF] bg-white text-[#0B2545]"
             >
-              {item.label}
-            </Link>
-          ))}
-          <ButtonLink href="/console" size="md" className="mt-1 w-full" onClick={() => setOpen(false)}>
-            <span>Open Developer Console</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </ButtonLink>
+              <X className="h-4.5 w-4.5" />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+            <div className="mx-auto w-full max-w-2xl space-y-4">
+              <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                {DOCS_HEADER_NAV.map((item, idx) => (
+                  <div key={item.href}>
+                    {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={isActive(item.href) ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-[48px] items-center px-4 py-3 text-[15px] font-medium transition",
+                        isActive(item.href)
+                          ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                          : "text-[#121826] hover:bg-[#F7F9FC]",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </div>
+                ))}
+              </div>
+              <ButtonLink href="/console" size="md" className="w-full justify-center" onClick={() => setOpen(false)}>
+                <span>Open Developer Console</span>
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       )}
     </header>

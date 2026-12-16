@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import type { UserSettings } from "@/config/logic-ai";
 
 export type LogicThemeMode = "system" | "light" | "dark";
@@ -105,10 +105,15 @@ export function useLogicTheme(initialMode: LogicThemeMode = "system"): {
     };
   }, []);
 
+  const updateMode = useCallback((next: LogicThemeMode) => {
+    setMode(next);
+    broadcastLogicPrefs({ theme: next });
+  }, []);
+
   return {
     mode,
     resolved: resolveLogicTheme(mode, systemDark),
-    setMode,
+    setMode: updateMode,
   };
 }
 

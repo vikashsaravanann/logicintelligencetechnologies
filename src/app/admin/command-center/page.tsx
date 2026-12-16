@@ -10,6 +10,12 @@ import { ENGAGEMENT_STEPS, stepForStage, type StageKey } from "@/lib/engagements
 import { formatPaise } from "@/config/catalog";
 import { IssueEngagementModal } from "@/app/admin/engagements/components/IssueEngagementModal";
 import {
+  CommandCenterCharts,
+  type CategoryBreakdownPoint,
+  type DailyOrderPoint,
+  type EngagementStepPoint,
+} from "@/components/portal-shell/AdminAnalyticsCharts";
+import {
   AdminButtonLink,
   AdminCard,
   AdminEmpty,
@@ -68,7 +74,7 @@ export default async function AdminDashboardPage() {
     engagements,
   ] = await Promise.all([
     supabaseAdmin.from("payment_orders").select("total_paise").eq("status", "paid").gte("paid_at", monthStart),
-    supabaseAdmin.from("payment_orders").select("purpose, total_paise").eq("status", "paid").gte("paid_at", thirtyDaysAgo),
+    supabaseAdmin.from("payment_orders").select("purpose, total_paise, paid_at").eq("status", "paid").gte("paid_at", thirtyDaysAgo),
     supabaseAdmin
       .from("payment_orders")
       .select("id, order_reference, purpose, item_name, customer_name, total_paise, status, created_at")
@@ -92,9 +98,9 @@ export default async function AdminDashboardPage() {
     listAllEngagements().catch(() => []),
   ]);
 
-  const sum = (rows: { total_paise: number }[] | null) => (rows || []).reduce((t, r) => t + (r.total_paise || 0), 0);
+  const sum = (rows: { total_paise: number | null }[] | null) => (rows || []).reduce((t, r) => t + (r.total_paise || 0), 0);
   const collectedMonth = sum(paidOrdersMonth.data);
-  const orders30 = paidOrders30.data || [];
+  const orders30 = (paidOrders30.data || []) as { purpose: string | null; total_paise: number | null; paid_at: string | null }[];
   const consultations30 = orders30.filter((o) => o.purpose === "consultation").length;
   const invoices = (invoicesRes.data ?? []) as InvoiceAmountRow[];
   const outstanding = outstandingRevenue(invoices);
@@ -106,6 +112,40 @@ export default async function AdminDashboardPage() {
     count: active.filter((e) => stepForStage((e.current_stage || "checklist") as StageKey).step === s.step).length,
   }));
   const maxStep = Math.max(1, ...byStep.map((b) => b.count));
+
+  // Build 30-day chart series & category mix strictly from real payment_orders rows.
+  const dailyMap = new Map<string, DailyOrderPoint>();
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86_400_000);
+    const key = d.toISOString().slice(0, 10);
+    dailyMap.set(key, {
+      date: key,
+      label: d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "UTC" }),
+      revenueInr: 0,
+      orders: 0,
+    });
+  }
+  const catMap = new Map<string, CategoryBreakdownPoint>();
+  for (const o of orders30) {
+    const inr = (o.total_paise || 0) / 100;
+    const dayKey = o.paid_at ? String(o.paid_at).slice(0, 10) : "";
+    const pt = dailyMap.get(dayKey);
+    if (pt) {
+      pt.revenueInr = Math.round((pt.revenueInr + inr) * 100) / 100;
+      pt.orders += 1;
+    }
+    const label = PURPOSE_LABEL[o.purpose || ""] || o.purpose || "Other";
+    const cur = catMap.get(label) || { name: label, revenueInr: 0, count: 0 };
+    cur.revenueInr = Math.round((cur.revenueInr + inr) * 100) / 100;
+    cur.count += 1;
+    catMap.set(label, cur);
+  }
+  const dailySeries = Array.from(dailyMap.values());
+  const categoryMix = Array.from(catMap.values()).sort((a, b) => b.revenueInr - a.revenueInr);
+  const engagementStepsChart: EngagementStepPoint[] = byStep.map(({ step, count }) => ({
+    step: `S${step.step}`,
+    count,
+  }));
 
   const loadErrors = [paidOrdersMonth, paidOrders30, recentOrders, invoicesRes, newEnquiries, upcomingCalls, openTickets].some(
     (r) => r.error,
@@ -183,6 +223,12 @@ export default async function AdminDashboardPage() {
         <AdminStat label="Active engagements" value={active.length} href="/admin/engagements" />
         <AdminStat label="Active maintenance plans" value={n(activeMaintenance)} href="/admin/subscriptions" />
       </section>
+
+      <CommandCenterCharts
+        dailySeries={dailySeries}
+        categoryMix={categoryMix}
+        engagementSteps={engagementStepsChart}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <AdminCard title="Needs your attention" className="lg:col-span-1">

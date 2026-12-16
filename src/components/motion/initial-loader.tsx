@@ -2,14 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { usePathname } from "next/navigation";
+import LogicLoader from "@/components/shared/logic-loader";
+
+const LOGIC_ECOSYSTEM_PREFIXES = ["/logic", "/logicvoice", "/docs", "/downloads", "/console"];
+
+function isLogicRoute(pathname: string | null): boolean {
+  if (!pathname) return false;
+  return LOGIC_ECOSYSTEM_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
 /**
- * First-paint brand loader only (not used for every soft navigation —
- * RouteTransitionHost handles those so pages never feel stuck).
+ * First-paint light-background loader matching the dual-variant conic orbital animations:
+ * - /logic*, /logicvoice*, /docs*, /downloads*, /console* -> Logic Super Intelligence orb
+ * - Public company pages -> Logic Intelligence Technologies orb
  */
 export default function InitialLoader() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(true);
+  const [darkWorkspace, setDarkWorkspace] = useState(false);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -17,9 +28,27 @@ export default function InitialLoader() {
       return;
     }
 
+    try {
+      const saved = localStorage.getItem("logic:theme");
+      const sysDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+      const isDark = saved === "dark" || (saved === "system" && sysDark);
+      const isScopedThemeRoute =
+        pathname?.startsWith("/logic") ||
+        pathname?.startsWith("/admin") ||
+        pathname?.startsWith("/staff") ||
+        pathname?.startsWith("/client") ||
+        pathname?.startsWith("/engagement") ||
+        pathname?.startsWith("/settings");
+      if (isScopedThemeRoute && isDark) {
+        setDarkWorkspace(true);
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+
     const started = performance.now();
-    const MIN_MS = 280;
-    const MAX_MS = 900;
+    const MIN_MS = 260;
+    const MAX_MS = 850;
 
     const hide = () => {
       const elapsed = performance.now() - started;
@@ -38,43 +67,29 @@ export default function InitialLoader() {
       window.removeEventListener("load", hide);
       window.clearTimeout(hardCap);
     };
-  }, []);
+  }, [pathname]);
+
+  const isLogic = isLogicRoute(pathname);
 
   return (
     <AnimatePresence mode="wait">
       {visible && (
         <motion.div
           key="lit-universal-page-loader"
+          data-logic-theme={darkWorkspace ? "dark" : undefined}
           initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: "easeInOut" }}
-          className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#050608] text-white pointer-events-none select-none"
+          className={`fixed inset-0 z-[999999] flex flex-col items-center justify-center pointer-events-none select-none ${
+            darkWorkspace ? "bg-[#090B10] text-[#F8FAFC]" : "bg-white text-[#0B2545]"
+          }`}
           aria-hidden="true"
         >
-          <div className="relative flex max-w-full flex-col items-center px-4">
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0.9 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
-              className="relative mb-5 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-cyan-500/30 bg-[#070b16] p-1.5 shadow-[0_0_24px_rgba(6,182,212,0.18)] sm:h-20 sm:w-20"
-            >
-              <Image
-                src="/assets/logo-icon.webp"
-                alt="Logic Intelligence Technologies"
-                width={72}
-                height={72}
-                priority
-                className="h-full w-full rounded-xl object-cover"
-              />
-            </motion.div>
-            <h2 className="whitespace-nowrap text-center font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-white min-[360px]:text-[11px] min-[360px]:tracking-[0.16em] sm:text-xs sm:tracking-[0.2em] md:text-sm">
-              LOGIC INTELLIGENCE TECHNOLOGIES
-            </h2>
-            <div className="relative mt-5 h-[2px] w-24 overflow-hidden rounded-full bg-white/10">
-              <div className="lit-loader-bar h-full w-full bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
-            </div>
-          </div>
+          <LogicLoader
+            variant={isLogic ? "logic" : "company"}
+            label={isLogic ? "Logic Super Intelligence" : "Logic Intelligence Technologies"}
+          />
         </motion.div>
       )}
     </AnimatePresence>

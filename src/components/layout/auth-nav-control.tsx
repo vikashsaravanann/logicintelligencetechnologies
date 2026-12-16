@@ -297,7 +297,18 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
             {user.email ?? user.displayName}
           </p>
           <div className="mb-1 h-px bg-[var(--lit-border-light)]" />
-          <Link role="menuitem" href="/settings" scroll={false} onClick={close} className={itemClass}>
+          <Link
+            role="menuitem"
+            href="/settings"
+            scroll={false}
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                window.sessionStorage.setItem("lit:settings-return", window.location.pathname + window.location.search);
+              }
+              close();
+            }}
+            className={itemClass}
+          >
             <Settings className={iconClass} /> Settings
           </Link>
           <button type="button" role="menuitem" onClick={() => void openLanguages()} className={itemClass}>

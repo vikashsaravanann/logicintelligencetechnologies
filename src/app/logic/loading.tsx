@@ -1,6 +1,5 @@
 import LogicLoader from "@/components/shared/logic-loader";
 
-/** Shown instantly while /logic pages load. */
-export default function Loading() {
-  return <LogicLoader />;
+export default function LogicLoading() {
+  return <LogicLoader variant="logic" label="Opening Logic Super Intelligence" />;
 }

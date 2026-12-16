@@ -23,7 +23,7 @@ export function PortalThemeRoot({
   return (
     <div
       data-logic-theme={resolved}
-      className={`lit-portal-shell ${className}`}
+      className={`lit-portal-shell max-w-full overflow-x-clip ${className}`}
     >
       {children}
     </div>

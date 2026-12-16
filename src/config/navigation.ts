@@ -30,6 +30,10 @@ export const SECONDARY_CTA = {
   href: "/pricing",
 } as const;
 
+/**
+ * Balanced 3x2 mega-menu groups (6-7 items per card) so Desktop/Laptop/TV
+ * cards align with uniform heights and zero zig-zag steps.
+ */
 export const MORE_NAV_GROUPS: NavGroup[] = [
   {
     id: "company",
@@ -40,6 +44,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/company/facts", label: "COMPANY AT A GLANCE", description: "FACT SHEET" },
       { href: "/jobs", label: "CAREERS", description: "24 OPEN ROLES" },
       { href: "/investors", label: "INVESTORS", description: "PARTNERSHIP OVERVIEW" },
+      { href: "/partners", label: "PARTNERS", description: "CSC CIRCLE · OFFICIAL PARTNER" },
     ],
   },
   {
@@ -50,10 +55,9 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/healthcare", label: "HEALTH CARE", description: "HOSPITAL & CLINIC PLATFORM", highlight: true },
       { href: "/logicvoice", label: "LOGIC VOICE", description: "VOICE-FIRST AI ASSISTANT" },
       { href: "/groundline", label: "GROUNDLINE", description: "VISION-TO-ACTION AI" },
-      { href: "/logic", label: "LOGIC SUPER INTELLIGENCE", description: "AI WORKSPACE · OPUS, CADENCE & SYMPHONY" },
-      { href: "/downloads", label: "DOWNLOAD CLI & APPS", description: "LOGIC CLI, MCP BRIDGE & DESKTOP APP" },
+      { href: "/logic", label: "LOGIC SUPER INTELLIGENCE", description: "OPUS, CADENCE & SYMPHONY" },
+      { href: "/downloads", label: "DOWNLOAD CLI & APPS", description: "DESKTOP, CLI & MCP BRIDGE" },
       { href: "/products/facts", label: "PRODUCT OVERVIEW", description: "PUBLIC FACT SHEET" },
-      { href: "/partners", label: "PARTNERS", description: "CSC CIRCLE · OFFICIAL TECHNOLOGY PARTNER" },
     ],
   },
   {
@@ -71,25 +75,26 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "insights",
-    label: "INSIGHTS & TRUST",
+    label: "INSIGHTS & DOCS",
     items: [
       { href: "/blog", label: "BLOG", description: "ENGINEERING AND BUSINESS" },
       { href: "/architecture", label: "ARCHITECTURE", description: "SYSTEMS & STACK CONFIGURATOR" },
       { href: "/docs", label: "DEVELOPER DOCS", description: "QUICKSTART, MCP, API, COOKBOOK & CLI" },
       { href: "/console", label: "DEVELOPER CONSOLE", description: "SCOPED API KEYS & TELEMETRY" },
-      { href: "/security", label: "SECURITY", description: "ZERO-TRUST & DPDP CONTROLS" },
       { href: "/verify", label: "VERIFY AGREEMENT", description: "SHA-256 CONTRACT VERIFIER" },
       { href: "/ai-transparency", label: "AI TRANSPARENCY", description: "HOW WE USE AI" },
-      { href: "/data-retention", label: "DATA RETENTION", description: "WHAT WE KEEP AND FOR HOW LONG" },
     ],
   },
   {
     id: "support",
-    label: "CONTACT & SUPPORT",
+    label: "CONTACT & TRUST",
     items: [
       { href: "/contact", label: "CONTACT US", description: "REACH OUR ENGINEERING TEAM" },
       { href: "/book-consultation", label: "BOOK CONSULTATION — ₹49", description: "PAID STRATEGY CALL" },
       { href: "/support", label: "SUPPORT", description: "TICKETS & SLA DESK" },
+      { href: "/security", label: "SECURITY", description: "ZERO-TRUST & DPDP CONTROLS" },
+      { href: "/data-retention", label: "DATA RETENTION", description: "WHAT WE KEEP AND FOR HOW LONG" },
+      { href: "/cookie-policy", label: "COOKIE POLICY", description: "ESSENTIAL & PREFERENCE STORAGE" },
     ],
   },
   {
@@ -100,7 +105,6 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/terms", label: "TERMS OF SERVICE" },
       { href: "/dpa", label: "DATA PROCESSING ADDENDUM" },
       { href: "/acceptable-use", label: "ACCEPTABLE USE POLICY" },
-      { href: "/cookie-policy", label: "COOKIE POLICY" },
       { href: "/refund-policy", label: "REFUND POLICY" },
       { href: "/delivery-policy", label: "SERVICE DELIVERY POLICY" },
       { href: "/accessibility", label: "ACCESSIBILITY" },

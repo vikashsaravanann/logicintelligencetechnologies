@@ -198,4 +198,27 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
   const downloadsClient = readFileSync(join(ROOT, "src/app/(marketing)/downloads/DownloadsClient.tsx"), "utf8");
   assert.match(downloadsClient, /Download Logic Super Intelligence/);
   assert.match(downloadsClient, /\/api\/downloads\/desktop/);
+  assert.match(downloadsClient, /UNIFORM_DOWNLOAD_BTN/);
+
+  const loaderSrc = readFileSync(join(ROOT, "src/components/shared/logic-loader.tsx"), "utf8");
+  const initialLoaderSrc = readFileSync(join(ROOT, "src/components/motion/initial-loader.tsx"), "utf8");
+  assert.match(loaderSrc, /lit-logic-voice-256\.png/);
+  assert.match(loaderSrc, /lit-company-uploaded\.png/);
+  assert.doesNotMatch(initialLoaderSrc, /#050608/);
+
+  const navbarSrc = readFileSync(join(ROOT, "src/components/layout/navbar.tsx"), "utf8");
+  assert.match(navbarSrc, /w-screen/);
+  assert.match(navbarSrc, /Manage Account/);
+  assert.match(navbarSrc, /isSuperAdmin/);
+
+  const themeSrc = readFileSync(join(ROOT, "src/features/logic-ai/logic-theme.ts"), "utf8");
+  assert.match(themeSrc, /broadcastLogicPrefs\(\{ theme: next \}\)/);
+
+  const footerSrc = readFileSync(join(ROOT, "src/components/layout/footer.tsx"), "utf8");
+  assert.match(footerSrc, /"\/settings"/);
+
+  const llmsSrc = readFileSync(join(ROOT, "src/lib/seo/llms.ts"), "utf8");
+  assert.match(llmsSrc, /"developer"/);
+  assert.match(llmsSrc, /lit_sk_/);
+  assert.match(llmsSrc, /@logic-intelligence\/cli/);
 });

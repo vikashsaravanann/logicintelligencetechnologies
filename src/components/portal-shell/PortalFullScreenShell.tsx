@@ -233,7 +233,7 @@ export function PortalFullScreenShell({
   }, [groups, pathname, allHrefs, hash, portalName]);
 
   return (
-    <PortalThemeRoot className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--lit-white,#FFFFFF)] font-sans text-[var(--lit-ink,#121826)] antialiased selection:bg-[var(--lit-teal,#1FA9A2)]/20">
+    <PortalThemeRoot className="flex h-[100dvh] w-full max-w-full flex-col overflow-hidden bg-[var(--lit-white,#FFFFFF)] font-sans text-[var(--lit-ink,#121826)] antialiased selection:bg-[var(--lit-teal,#1FA9A2)]/20">
       {/* Sticky Settings-style Top Title Bar (h-14) */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -301,7 +301,7 @@ export function PortalFullScreenShell({
       </header>
 
       {/* Main Split-Pane Workspace */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         {/* Desktop Split Sidebar (272px matching /logic Settings) */}
         <aside
           aria-label={`${portalName} navigation`}
@@ -427,8 +427,8 @@ export function PortalFullScreenShell({
             </div>
           </section>
         ) : (
-          <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F7F9FC)]/65 px-4 py-5 sm:px-7 sm:py-6">
-            <div className="mx-auto w-full max-w-[1360px]">{children}</div>
+          <main className="min-w-0 max-w-full flex-1 overflow-y-auto overflow-x-clip overscroll-contain bg-[var(--lit-cloud,#F7F9FC)]/65 px-4 py-5 sm:px-7 sm:py-6">
+            <div className="mx-auto w-full min-w-0 max-w-[1360px]">{children}</div>
           </main>
         )}
       </div>

@@ -75,24 +75,54 @@ export default function LogicVoiceHeader() {
       </nav>
 
       {open && (
-        <div id="lv-mobile-menu" className="glass-nav mx-auto mt-2 flex max-w-6xl flex-col gap-1 rounded-3xl p-3 xl:hidden">
-          {LOGIC_VOICE_NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
+        <div
+          id="lv-mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Logic Voice navigation"
+          className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#F1F4F8] text-[#121826] xl:hidden"
+        >
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DFE7EF] bg-white px-4">
+            <span className="inline-flex items-center gap-2.5">
+              <Image src="/images/logos/circular/lit-logic-voice-256.png" alt="" width={36} height={36} className="h-8 w-8 rounded-full object-cover" />
+              <span className="font-sans text-[1rem] font-bold text-[#0B2545]">Logic Voice</span>
+            </span>
+            <button
+              type="button"
               onClick={() => setOpen(false)}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={cn(
-                "rounded-2xl px-4 py-3 text-sm font-medium transition hover:bg-white/70 hover:text-gl-ink",
-                isActive(item.href) ? "bg-white/75 text-gl-ink" : "text-gl-ink-soft",
-              )}
+              aria-label="Close menu"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#DFE7EF] bg-white text-[#0B2545]"
             >
-              {item.label}
-            </Link>
-          ))}
-          <ButtonLink href="/logic/new" size="md" className="mt-1 w-full" onClick={() => setOpen(false)}>
-            <Sparkles className="h-4 w-4" aria-hidden /> Try Logic Super Intelligence
-          </ButtonLink>
+              <X className="h-4.5 w-4.5" />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+            <div className="mx-auto w-full max-w-2xl space-y-4">
+              <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                {LOGIC_VOICE_NAV.map((item, idx) => (
+                  <div key={item.href}>
+                    {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                    <Link
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      aria-current={isActive(item.href) ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-[48px] items-center justify-between px-4 py-3 text-[15px] font-medium transition",
+                        isActive(item.href)
+                          ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
+                          : "text-[#121826] hover:bg-[#F7F9FC]",
+                      )}
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+              <ButtonLink href="/logic/new" size="md" className="w-full justify-center" onClick={() => setOpen(false)}>
+                <Sparkles className="h-4 w-4" aria-hidden /> Try Logic Super Intelligence
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       )}
     </header>

@@ -11,6 +11,9 @@ import { Reveal } from "@/features/groundline/components/design/Reveal";
 
 type PlatformTab = "macos" | "windows" | "cli" | "mcp";
 
+const UNIFORM_DOWNLOAD_BTN =
+  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-[13.5px] font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98]";
+
 function AppleMark() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="h-4 w-4 shrink-0">
@@ -82,17 +85,18 @@ export function DownloadsClient() {
           <Link
             href={primaryHref}
             prefetch={false}
-            className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#141413] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(18,24,38,0.22)] transition hover:-translate-y-0.5 hover:bg-black sm:w-auto"
+            className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#141413] text-white shadow-[0_12px_30px_rgba(18,24,38,0.22)] hover:-translate-y-0.5 hover:bg-black sm:w-auto sm:min-w-[224px]`}
           >
-            {detectedOs === "Windows" ? <Monitor className="h-4 w-4" /> : <AppleMark />}
+            {detectedOs === "Windows" ? <Monitor className="h-4 w-4 shrink-0" /> : <AppleMark />}
             <span>{primaryLabel}</span>
           </Link>
           <Link
             href={detectedOs === "Windows" ? "/api/downloads/desktop?platform=macos" : "/api/downloads/desktop?platform=windows"}
             prefetch={false}
-            className="inline-flex w-full items-center justify-center rounded-2xl bg-[#141413] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(18,24,38,0.18)] transition hover:-translate-y-0.5 hover:bg-black sm:w-auto"
+            className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#141413] text-white shadow-[0_10px_24px_rgba(18,24,38,0.18)] hover:-translate-y-0.5 hover:bg-black sm:w-auto sm:min-w-[200px]`}
           >
-            {detectedOs === "Windows" ? "macOS (.dmg)" : "Windows (.exe)"}
+            {detectedOs === "Windows" ? <AppleMark /> : <Monitor className="h-4 w-4 shrink-0" />}
+            <span>{detectedOs === "Windows" ? "macOS (.dmg)" : "Windows (.exe)"}</span>
           </Link>
         </div>
         <p className="mt-3 text-center text-xs text-[#64748B]">
@@ -116,13 +120,13 @@ export function DownloadsClient() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition lg:w-auto ${
+                className={`${UNIFORM_DOWNLOAD_BTN} w-full lg:w-auto lg:min-w-[205px] ${
                   active
                     ? "bg-[#1D4ED8] text-white shadow-[0_8px_22px_rgba(29,78,216,0.28)]"
                     : "border border-[#DFE7EF] bg-white/90 text-[#121826] shadow-2xs hover:bg-[#F7F9FC]"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </button>
             );
@@ -142,16 +146,16 @@ export function DownloadsClient() {
                 <Link
                   href="/api/downloads/desktop?platform=macos"
                   prefetch={false}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1D4ED8] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#1D4ED8] text-white shadow-sm hover:brightness-110 sm:w-auto sm:min-w-[224px]`}
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  Download macOS Universal (.dmg)
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>Download macOS Universal (.dmg)</span>
                 </Link>
                 <Link
                   href="/logic"
-                  className="inline-flex items-center justify-center rounded-full border border-[#DFE7EF] bg-white px-4 py-2.5 text-xs font-semibold text-[#121826] shadow-2xs transition hover:bg-[#F7F9FC]"
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full border border-[#DFE7EF] bg-white text-[#121826] shadow-2xs hover:bg-[#F7F9FC] sm:w-auto sm:min-w-[176px]`}
                 >
-                  Open Web App →
+                  <span>Open Web App →</span>
                 </Link>
               </div>
             </div>
@@ -179,17 +183,17 @@ export function DownloadsClient() {
                 <Link
                   href="/api/downloads/desktop?platform=windows"
                   prefetch={false}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1D4ED8] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#1D4ED8] text-white shadow-sm hover:brightness-110 sm:w-auto sm:min-w-[224px]`}
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  Download Windows (.exe)
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>Download Windows (.exe)</span>
                 </Link>
                 <Link
                   href="/api/downloads/desktop?platform=windows-msi"
                   prefetch={false}
-                  className="inline-flex items-center justify-center rounded-full border border-[#DFE7EF] bg-white px-4 py-2.5 text-xs font-semibold text-[#121826] shadow-2xs transition hover:bg-[#F7F9FC]"
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full border border-[#DFE7EF] bg-white text-[#121826] shadow-2xs hover:bg-[#F7F9FC] sm:w-auto sm:min-w-[176px]`}
                 >
-                  Download .msi
+                  <span>Download .msi</span>
                 </Link>
               </div>
             </div>
@@ -313,9 +317,9 @@ export function DownloadsClient() {
                   platform: app.platform,
                 })
               }
-              className="lit-specular-pill inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#6D4AFF]/30 bg-white px-6 py-3.5 text-[14px] font-semibold text-[#6D4AFF] shadow-[0_8px_22px_rgba(109,74,255,0.14)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F5F2FF] active:scale-[0.98] md:w-auto"
+              className={`lit-specular-pill ${UNIFORM_DOWNLOAD_BTN} w-full shrink-0 border border-[#6D4AFF]/30 bg-white text-[#6D4AFF] shadow-[0_8px_22px_rgba(109,74,255,0.14)] backdrop-blur-md hover:-translate-y-0.5 hover:bg-[#F5F2FF] md:w-auto md:min-w-[176px]`}
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 shrink-0" />
               <span>Request Beta</span>
             </button>
           </div>

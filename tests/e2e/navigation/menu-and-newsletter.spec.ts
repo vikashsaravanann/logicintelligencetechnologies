@@ -24,7 +24,7 @@ test.describe("Site navigation interactions", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const trigger = page.getByRole("button", { name: "Open menu", exact: true });
     await trigger.click();
-    const dialog = page.getByRole("dialog", { name: "Site menu" });
+    const dialog = page.getByRole("dialog", { name: "Site navigation" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Close menu", exact: true })).toBeFocused();
     await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe("hidden");
@@ -46,8 +46,8 @@ test.describe("Site navigation interactions", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
-    const dialog = page.getByRole("dialog", { name: "Site menu" });
-    await dialog.getByRole("link", { name: "COMPANY", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Site navigation" });
+    await dialog.getByRole("link", { name: /Company/i }).first().click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(dialog).toHaveCount(0);
   });

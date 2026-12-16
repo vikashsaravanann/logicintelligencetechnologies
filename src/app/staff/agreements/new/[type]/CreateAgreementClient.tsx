@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
+import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/PortalThemeSwitch";
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Send, ExternalLink } from "lucide-react";
@@ -91,14 +92,17 @@ export default function CreateAgreementClient({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#121826] p-6 sm:p-10">
+    <PortalThemeRoot className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-ink,#121826)] p-4 sm:p-10">
       <div className="max-w-3xl mx-auto space-y-6">
-        <Link
-          href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1565C0] hover:underline"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Agreements Studio
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href={backHref}
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1565C0] hover:underline"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to Agreements Studio
+          </Link>
+          <PortalThemePill />
+        </div>
 
         <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs">
           <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-wider text-[#1565C0] bg-[#E7F3FF] px-3 py-1 rounded-full mb-3">
@@ -277,6 +281,6 @@ export default function CreateAgreementClient({
           )}
         </div>
       </div>
-    </div>
+    </PortalThemeRoot>
   );
 }
