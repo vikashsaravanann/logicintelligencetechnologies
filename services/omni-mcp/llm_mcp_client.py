@@ -24,9 +24,7 @@ async def list_and_publish_example(root_caption: str, image_url: str | None = No
     """
     server = StdioServerParameters(
         command="python",
-        args=["-m", "mcp_server.server"]
-        if False
-        else [os.path.join(os.path.dirname(__file__), "server.py")],
+        args=[os.path.join(os.path.dirname(__file__), "server.py")],
         env=os.environ.copy(),
     )
 

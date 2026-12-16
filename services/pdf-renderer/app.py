@@ -10,20 +10,19 @@ The service renders only; it never stores anything and has no database access.
 """
 import os
 import secrets
+import sys
 import tempfile
 import threading
 
-from fastapi import FastAPI, HTTPException, Depends, Response
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 
 # The generator lives alongside this file; make it importable.
-import sys
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "generator"))
 
-from build_templates import DOCS, set_fill, reset_counts, Doc  # noqa: E402
+from build_templates import DOCS, Doc, reset_counts, set_fill  # noqa: E402
 
 app = FastAPI(title="LIT PDF Renderer", docs_url=None, redoc_url=None, openapi_url=None)
 security = HTTPBasic()
@@ -60,7 +59,7 @@ def render(req: RenderRequest, _: None = Depends(_auth)) -> Response:
     try:
         number = int(req.doc)
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="doc must be '01'..'07'")
+        raise HTTPException(status_code=400, detail="doc must be '01'..'07'") from None
     entry = _BY_NUMBER.get(number)
     if not entry:
         raise HTTPException(status_code=400, detail="unknown document number")

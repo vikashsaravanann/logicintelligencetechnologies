@@ -16,7 +16,7 @@ import json
 import os
 import re
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 import httpx
@@ -49,8 +49,6 @@ def _client(timeout: float = 20.0) -> httpx.Client:
     # Block open-redirect SSRF across internal cloud/metadata endpoints.
     return httpx.Client(timeout=timeout, follow_redirects=False)
 
-
-from typing import Literal
 
 Channel = Literal[
     "instagram",

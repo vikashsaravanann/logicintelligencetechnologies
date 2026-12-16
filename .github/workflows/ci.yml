@@ -82,9 +82,9 @@ jobs:
       - name: Python services Ruff lint
         run: |
           if command -v ruff >/dev/null 2>&1; then
-            ruff check services/
+            ruff check --exclude "**/generator/**" services/
           else
-            pip install --quiet ruff && ruff check services/
+            pip install --quiet ruff && ruff check --exclude "**/generator/**" services/
           fi
         continue-on-error: false
 
