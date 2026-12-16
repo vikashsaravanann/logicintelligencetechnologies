@@ -1,22 +1,25 @@
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { db, getSignedInUser, usageLimitsFor } from "@/lib/logic/server";
 import { apiKeyLimit } from "@/lib/logic/api-keys";
 import { logicPlan } from "@/config/logic-plans";
+import { ConsoleLanding } from "./ConsoleLanding";
 import { ConsoleClient, type ConsoleKeyRecord, type ConsoleUsageRow } from "./ConsoleClient";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Developer Console | Logic Intelligence Technologies",
+  title: "Logic Console — Developer Platform & Telemetry | Logic Intelligence Technologies",
   description:
-    "Manage scoped API keys, OAuth 2.1 MCP connections, usage telemetry, and CLI access for Logic Super Intelligence.",
+    "Manage scoped API keys, monitor real-time token & latency graphs, test models in Workbench, and verify Universal MCP connections.",
 };
 
 export default async function ConsolePage() {
   const user = await getSignedInUser();
+
+  // Signed-out users see the clean dotted-canvas Logic Console entry screen (matching Claude Console).
+  // Already authenticated LIT users auto-pass seamlessly into the full Console dashboard.
   if (!user) {
-    redirect("/login?next=/console");
+    return <ConsoleLanding />;
   }
 
   const [quota, { data: keyRows }, { data: usageRows }] = await Promise.all([
@@ -32,13 +35,13 @@ export default async function ConsolePage() {
       .select("id, source, model, endpoint, input_tokens, output_tokens, latency_ms, status_code, created_at")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
-      .limit(100),
+      .limit(200),
   ]);
 
   const plan = logicPlan(quota.planId);
 
   return (
-    <main className="min-h-screen bg-[var(--lit-bg)] text-[var(--lit-ink)]">
+    <main className="min-h-screen bg-[var(--lit-bg,#FFFFFF)] text-[var(--lit-ink,#121826)]">
       <ConsoleClient
         userEmail={user.email ?? ""}
         planId={quota.planId}

@@ -98,15 +98,15 @@ export default function CookbookPage() {
         {RECIPES.map((r) => (
           <section
             key={r.title}
-            className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5"
+            className="glass-panel rounded-[28px] p-5 sm:p-6"
           >
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[var(--lit-ink)]">{r.title}</h2>
-              <span className="rounded-md bg-neutral-200/70 px-2 py-0.5 font-mono text-[10px] uppercase text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-gl-ink">{r.title}</h2>
+              <span className="surface rounded-xl px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-gl-purple-accent">
                 {r.lang}
               </span>
             </div>
-            <pre className="overflow-x-auto rounded-xl bg-neutral-950 p-3.5 font-mono text-xs leading-relaxed text-neutral-100">
+            <pre className="max-w-full overflow-x-auto rounded-2xl bg-neutral-950 p-3.5 font-mono text-xs leading-relaxed text-neutral-100">
               {r.code}
             </pre>
           </section>

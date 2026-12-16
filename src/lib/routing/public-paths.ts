@@ -77,7 +77,7 @@ export function isPublicPath(path: string): boolean {
 
   const normalized = normalizePath(p);
   if (normalized === null) return false;
-  if (normalized === "/logic") return true;
+  if (normalized === "/logic" || normalized === "/console") return true;
   return PUBLIC_MARKETING_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(prefix + "/")
   );
@@ -100,7 +100,6 @@ export const PROTECTED_PREFIXES: readonly string[] = [
   "/engagement",
   "/profile",
   "/settings",
-  "/console",
   "/oauth",
   "/logic",
 ];

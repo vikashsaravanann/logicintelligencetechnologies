@@ -14,38 +14,50 @@ const CARDS = [
   {
     href: "/docs/quickstart",
     title: "Developer Quickstart",
-    description: "Authenticate in under 60 seconds via OAuth 2.1 (`logic login`) or scoped `lit_sk_` keys and send your first API call.",
+    description:
+      "Authenticate in under 60 seconds via OAuth 2.1 (`logic login`) or scoped `lit_sk_` keys and send your first API call.",
     icon: Terminal,
+    tone: "bg-gl-blue-light text-gl-blue-accent",
   },
   {
     href: "/docs/mcp",
     title: "Universal MCP Server",
-    description: "Zero-failure Streamable HTTP `/api/mcp` with 7 tools, 5 resources, and 5 prompts for Claude, Cursor, Antigravity, VS Code & Codex.",
+    description:
+      "Zero-failure Streamable HTTP `/api/mcp` with 7 tools, 5 resources, and 5 prompts for Claude, Cursor, Antigravity, VS Code & Codex.",
     icon: PlugZap,
+    tone: "bg-gl-purple-light text-gl-purple-accent",
+  },
+  {
+    href: "/docs/auth",
+    title: "Authentication & API Keys",
+    description:
+      "OAuth 2.1 PKCE discovery (`/.well-known/*`), SHA-256 scoped `lit_sk_` keys, key rotation, and RBAC permission scopes.",
+    icon: KeyRound,
+    tone: "bg-gl-pink-light text-gl-pink-accent",
   },
   {
     href: "/docs/api",
     title: "REST API Reference (/v1)",
-    description: "Messages, OpenAI-compatible chat, token counting, uploaded files, session threads, and model discovery.",
+    description:
+      "Complete request/response schemas for `/api/v1/messages`, `/chat`, `/models`, `/files`, and `/sessions`.",
     icon: Code2,
+    tone: "bg-gl-gold-light text-gl-gold-accent",
   },
   {
     href: "/docs/cookbook",
     title: "Production Cookbook",
-    description: "Copy-paste recipes for RAG knowledge lookup, live web research, exam paper analysis, and CI security audits.",
+    description:
+      "Eight copy-paste recipes covering Tool Calling, Hybrid RRF RAG, Vision PDF extraction, Context Compaction & MCP.",
     icon: Cpu,
+    tone: "bg-gl-blue-light text-gl-blue-accent",
   },
   {
-    href: "/console",
-    title: "Developer Console",
-    description: "Mint scoped API keys, set expirations, copy MCP configs, and monitor token & latency logs.",
-    icon: KeyRound,
-  },
-  {
-    href: "/downloads",
-    title: "Desktop & CLI Downloads",
-    description: "Install `@logic-intelligence/cli` globally or explore native macOS & Windows wrappers.",
+    href: "/docs/cli",
+    title: "Logic CLI & Skills",
+    description:
+      "Terminal coding agent guide with 35+ slash commands, Progressive Disclosure `SKILL.md` skills, and `allow/ask/deny` harness.",
     icon: Download,
+    tone: "bg-gl-purple-light text-gl-purple-accent",
   },
 ] as const;
 
@@ -55,62 +67,60 @@ export default function DocsOverviewPage() {
       activeHref="/docs"
       eyebrow="Logic Super Intelligence · Developer Ecosystem"
       title="Build with Logic Super Intelligence"
-      subtitle="Connect your editors, agents, terminal workflows, and backend apps directly to Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 using your single Logic Intelligence Technologies subscription."
+      subtitle="Connect editors, autonomous agents, terminal workflows, and backend applications directly to Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 using your unified Logic Intelligence Technologies account."
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {CARDS.map((card) => {
           const Icon = card.icon;
           return (
             <Link
               key={card.href}
               href={card.href}
-              className="group rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5 transition hover:border-sky-500/50"
+              className="glass-panel group flex h-full flex-col rounded-[28px] p-6 transition hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-2xl ${card.tone}`}>
                 <Icon className="h-5 w-5" />
               </div>
-              <h2 className="flex items-center justify-between text-base font-semibold text-[var(--lit-ink)]">
+              <h2 className="flex items-center justify-between text-base font-bold text-gl-ink">
                 <span>{card.title}</span>
-                <ArrowRight className="h-4 w-4 text-neutral-400 transition group-hover:translate-x-0.5 group-hover:text-sky-500" />
+                <ArrowRight className="h-4 w-4 text-gl-muted transition group-hover:translate-x-0.5 group-hover:text-gl-navy" />
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                {card.description}
-              </p>
+              <p className="mt-2 text-xs leading-relaxed text-gl-ink-soft">{card.description}</p>
             </Link>
           );
         })}
       </div>
 
-      <section className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-6">
-        <h2 className="text-lg font-semibold text-[var(--lit-ink)]">Active Models</h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+      <section className="glass-panel rounded-[28px] p-6 sm:p-8">
+        <h2 className="text-lg font-bold text-gl-ink">Active Production Models</h2>
+        <div className="mt-4 w-full overflow-x-auto">
+          <table className="w-full min-w-[540px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--lit-border,#DFE7EF)] text-neutral-500 dark:text-neutral-400">
-                <th className="py-2 pr-4">Model Slug</th>
-                <th className="py-2 pr-4">Display Name</th>
-                <th className="py-2 pr-4">Minimum Plan</th>
-                <th className="py-2">Best Suited For</th>
+              <tr className="border-b border-[var(--color-gl-line,#DFE7EF)] text-gl-muted">
+                <th className="py-2.5 pr-4 font-semibold">Model Slug</th>
+                <th className="py-2.5 pr-4 font-semibold">Display Name</th>
+                <th className="py-2.5 pr-4 font-semibold">Minimum Plan</th>
+                <th className="py-2.5 font-semibold">Primary Strengths</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--lit-border,#DFE7EF)]">
+            <tbody className="divide-y divide-[var(--color-gl-line,#DFE7EF)]">
               <tr>
-                <td className="py-2.5 pr-4 font-mono text-sky-700 dark:text-sky-300">logic-opus-0.1</td>
-                <td className="py-2.5 pr-4 font-medium">Logic Opus 0.1</td>
-                <td className="py-2.5 pr-4">Account / Plus+</td>
-                <td className="py-2.5 text-neutral-600 dark:text-neutral-400">Everyday writing, coding, Q&amp;A, fast tool use</td>
+                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-opus-0.1</td>
+                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Opus 0.1</td>
+                <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+</td>
+                <td className="py-3 text-gl-ink-soft">Low-latency coding, tool execution, writing, and live research</td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-mono text-sky-700 dark:text-sky-300">logic-cadence-0.1</td>
-                <td className="py-2.5 pr-4 font-medium">Logic Cadence 0.1</td>
-                <td className="py-2.5 pr-4">Account / Plus+</td>
-                <td className="py-2.5 text-neutral-600 dark:text-neutral-400">Structured multi-step reasoning and architecture</td>
+                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-cadence-0.1</td>
+                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Cadence 0.1</td>
+                <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+</td>
+                <td className="py-3 text-gl-ink-soft">Structured multi-step reasoning, architecture, and Tamil / Tanglish fluency</td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-mono text-sky-700 dark:text-sky-300">logic-symphony-0.1</td>
-                <td className="py-2.5 pr-4 font-medium">Logic Symphony 0.1</td>
-                <td className="py-2.5 pr-4">Pro / Max / Enterprise</td>
-                <td className="py-2.5 text-neutral-600 dark:text-neutral-400">Flagship complex codebases, deep synthesis, high-stakes review</td>
+                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-symphony-0.1</td>
+                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Symphony 0.1</td>
+                <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+ (Expanded limits on Pro &amp; Max)</td>
+                <td className="py-3 text-gl-ink-soft">Deep codebase synthesis, large PDF extraction, exhaustive technical deliverables</td>
               </tr>
             </tbody>
           </table>

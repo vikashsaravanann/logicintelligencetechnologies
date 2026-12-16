@@ -32,32 +32,32 @@ export default function ApiDocsPage() {
       subtitle="Build directly on Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with scoped API keys, streaming SSE, Upstash Redis rate limiting, and DPDP Act 2023 controls."
     >
       {/* Endpoint Index */}
-      <section className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-[var(--lit-ink)]">Production Endpoints</h2>
-          <Link href="/console" className="text-xs font-semibold text-sky-600 underline dark:text-sky-400">
+      <section className="glass-panel rounded-[28px] p-6 sm:p-8">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-gl-ink">Production Endpoints</h2>
+          <Link href="/console" className="text-xs font-semibold text-gl-accent underline">
             Create API Key in Console →
           </Link>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[580px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[var(--lit-border,#DFE7EF)] text-neutral-500 dark:text-neutral-400">
-                <th className="py-2 pr-4">Method</th>
-                <th className="py-2 pr-4">Path</th>
-                <th className="py-2 pr-4">Required Scope</th>
-                <th className="py-2">Behavior</th>
+              <tr className="border-b border-[var(--color-gl-line,#DFE7EF)] text-gl-muted">
+                <th className="py-2 pr-4 font-semibold">Method</th>
+                <th className="py-2 pr-4 font-semibold">Path</th>
+                <th className="py-2 pr-4 font-semibold">Required Scope</th>
+                <th className="py-2 font-semibold">Behavior</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--lit-border,#DFE7EF)]">
+            <tbody className="divide-y divide-[var(--color-gl-line,#DFE7EF)]">
               {ENDPOINTS.map(([method, path, scope, desc]) => (
                 <tr key={path}>
-                  <td className="whitespace-nowrap py-2.5 pr-4 font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                  <td className="whitespace-nowrap py-2.5 pr-4 font-mono font-semibold text-gl-success">
                     {method}
                   </td>
-                  <td className="whitespace-nowrap py-2.5 pr-4 font-mono text-sky-700 dark:text-sky-300">{path}</td>
-                  <td className="whitespace-nowrap py-2.5 pr-4 font-mono">{scope}</td>
-                  <td className="py-2.5 text-neutral-600 dark:text-neutral-400">{desc}</td>
+                  <td className="whitespace-nowrap py-2.5 pr-4 font-mono font-semibold text-gl-navy">{path}</td>
+                  <td className="whitespace-nowrap py-2.5 pr-4 font-mono text-gl-purple-accent">{scope}</td>
+                  <td className="py-2.5 text-gl-ink-soft">{desc}</td>
                 </tr>
               ))}
             </tbody>
@@ -66,11 +66,11 @@ export default function ApiDocsPage() {
       </section>
 
       {/* Beta Features (Message Batches & Hosted Custom Agents) */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5">
+      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="glass-panel flex items-start justify-between gap-4 rounded-[28px] p-6">
           <div>
-            <h3 className="text-sm font-semibold text-[var(--lit-ink)]">Message Batches API</h3>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <h3 className="text-sm font-bold text-gl-ink">Message Batches API</h3>
+            <p className="mt-1 text-xs leading-relaxed text-gl-ink-soft">
               Asynchronous bulk evaluation &amp; background batch processing queues.
             </p>
           </div>
@@ -84,10 +84,10 @@ export default function ApiDocsPage() {
             }}
           />
         </div>
-        <div className="flex items-start justify-between gap-4 rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5">
+        <div className="glass-panel flex items-start justify-between gap-4 rounded-[28px] p-6">
           <div>
-            <h3 className="text-sm font-semibold text-[var(--lit-ink)]">Hosted Agent &amp; Skill Runtimes</h3>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <h3 className="text-sm font-bold text-gl-ink">Hosted Agent &amp; Skill Runtimes</h3>
+            <p className="mt-1 text-xs leading-relaxed text-gl-ink-soft">
               Dedicated scheduled webhook runners linked to your workspace skills.
             </p>
           </div>
@@ -104,36 +104,38 @@ export default function ApiDocsPage() {
       </section>
 
       {/* Interactive Playground */}
-      <ApiDocsInteractive />
+      <div className="min-w-0 w-full overflow-x-clip">
+        <ApiDocsInteractive />
+      </div>
 
       {/* Truthful Security & Reliability Architecture Cards */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-6 space-y-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+        <div className="glass-panel space-y-3 rounded-[28px] p-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gl-blue-light text-gl-blue-accent">
             <Shield className="h-5 w-5" />
           </div>
-          <h3 className="text-base font-bold text-[var(--lit-ink)]">Zero-Training API Policy</h3>
-          <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <h3 className="text-base font-bold text-gl-ink">Zero-Training API Policy</h3>
+          <p className="text-xs leading-relaxed text-gl-ink-soft">
             Requests sent with <code className="font-mono">lit_sk_</code> keys or OAuth 2.1 tokens are excluded from model training and handled in alignment with India&apos;s DPDP Act 2023.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-6 space-y-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+        <div className="glass-panel space-y-3 rounded-[28px] p-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gl-gold-light text-gl-gold-accent">
             <Terminal className="h-5 w-5" />
           </div>
-          <h3 className="text-base font-bold text-[var(--lit-ink)]">Direct SSE Streaming</h3>
-          <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <h3 className="text-base font-bold text-gl-ink">Direct SSE Streaming</h3>
+          <p className="text-xs leading-relaxed text-gl-ink-soft">
             Set <code className="font-mono">stream: true</code> on <code className="font-mono">/api/v1/messages</code> or <code className="font-mono">/api/v1/chat</code> for unbuffered token streaming with standard rate-limit headers.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-6 space-y-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+        <div className="glass-panel space-y-3 rounded-[28px] p-6">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gl-purple-light text-gl-purple-accent">
             <Lock className="h-5 w-5" />
           </div>
-          <h3 className="text-base font-bold text-[var(--lit-ink)]">Scoped Keys &amp; Rate Limits</h3>
-          <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <h3 className="text-base font-bold text-gl-ink">Scoped Keys &amp; Rate Limits</h3>
+          <p className="text-xs leading-relaxed text-gl-ink-soft">
             Per-plan key allowances (2 on Plus/Account, 10 on Pro, 25 on Max/Enterprise) with SHA-256 hashed key storage and Upstash Redis throttling (30 req/min REST, 60 req/min MCP).
           </p>
         </div>

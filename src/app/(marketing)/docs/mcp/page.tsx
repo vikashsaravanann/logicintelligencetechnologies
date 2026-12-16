@@ -27,41 +27,41 @@ export default function McpDocsPage() {
       title="Universal Zero-Failure MCP Server"
       subtitle="Expose Logic Super Intelligence tools, verified company resources, and structured prompts to any MCP-compatible client."
     >
-      <section className="grid grid-cols-1 gap-4 rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5 sm:grid-cols-2">
+      <section className="glass-panel grid grid-cols-1 gap-4 rounded-[28px] p-6 sm:grid-cols-2">
         <div>
-          <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Streamable HTTP Endpoint</div>
-          <code className="mt-1 block break-all font-mono text-xs text-sky-700 dark:text-sky-300">
+          <div className="text-xs font-semibold text-gl-muted">Streamable HTTP Endpoint</div>
+          <code className="mt-1 block break-all font-mono text-xs font-semibold text-gl-navy">
             https://www.logicintelligencetechnologies.in/api/mcp
           </code>
         </div>
         <div>
-          <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">OAuth 2.1 Discovery (RFC 9728 / 8414)</div>
-          <code className="mt-1 block break-all font-mono text-xs text-sky-700 dark:text-sky-300">
+          <div className="text-xs font-semibold text-gl-muted">OAuth 2.1 Discovery (RFC 9728 / 8414)</div>
+          <code className="mt-1 block break-all font-mono text-xs font-semibold text-gl-purple-accent">
             /.well-known/oauth-protected-resource
           </code>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[var(--lit-ink)]">Client Configuration Snippets</h2>
+        <h2 className="text-lg font-bold text-gl-ink">Client Configuration Snippets</h2>
         <McpConfigCopy />
       </section>
 
-      <section className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5">
-        <h2 className="mb-3 text-lg font-semibold text-[var(--lit-ink)]">Registered MCP Tools (7)</h2>
+      <section className="glass-panel rounded-[28px] p-6">
+        <h2 className="mb-3 text-lg font-bold text-gl-ink">Registered MCP Tools (7)</h2>
         <div className="space-y-2.5">
           {TOOLS.map(([name, desc]) => (
-            <div key={name} className="flex flex-col gap-1 border-b border-[var(--lit-border,#DFE7EF)] pb-2.5 last:border-none last:pb-0 sm:flex-row sm:items-baseline sm:gap-4">
-              <code className="w-52 shrink-0 font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">{name}</code>
-              <span className="text-xs text-neutral-600 dark:text-neutral-400">{desc}</span>
+            <div key={name} className="flex flex-col gap-1 border-b border-[var(--color-gl-line,#DFE7EF)] pb-2.5 last:border-none last:pb-0 sm:flex-row sm:items-baseline sm:gap-4">
+              <code className="w-52 shrink-0 font-mono text-xs font-semibold text-gl-navy">{name}</code>
+              <span className="text-xs text-gl-ink-soft">{desc}</span>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5">
-        <h2 className="mb-2 text-sm font-semibold text-[var(--lit-ink)]">Verify Handshake with curl</h2>
-        <pre className="overflow-x-auto rounded-xl bg-neutral-950 p-3.5 font-mono text-xs leading-relaxed text-neutral-100">
+      <section className="glass-panel rounded-[28px] p-6">
+        <h2 className="mb-2 text-sm font-bold text-gl-ink">Verify Handshake with curl</h2>
+        <pre className="max-w-full overflow-x-auto rounded-2xl bg-neutral-950 p-3.5 font-mono text-xs leading-relaxed text-neutral-100">
 {`curl -X POST https://www.logicintelligencetechnologies.in/api/mcp \\
   -H "Content-Type: application/json" \\
   -H "Accept: application/json, text/event-stream" \\

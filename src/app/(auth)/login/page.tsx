@@ -13,8 +13,7 @@ import {
   User,
   CheckCircle2,
   Loader2,
-  Monitor,
-  Smartphone,
+  Sparkles,
 } from "lucide-react";
 import { COMPANY } from "@/config/company";
 import { getClientSupabase } from "@/lib/supabase/client";
@@ -96,6 +95,7 @@ export default function LoginPage() {
   const [lastUsed, setLastUsed] = useState<string | null>(null);
   const [heroVideoIdx, setHeroVideoIdx] = useState(0);
   const [betaTarget, setBetaTarget] = useState<BetaModalTarget | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<"plus" | "pro" | "max" | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     name?: string;
     email?: string;
@@ -161,7 +161,7 @@ export default function LoginPage() {
   };
 
   const callbackUrl = () => {
-    const next = safeNextPath() || "/";
+    const next = selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/";
     return `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
   };
 
@@ -283,7 +283,7 @@ export default function LoginPage() {
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           }),
         }).catch(() => {});
-        router.push(safeNextPath() || "/");
+        router.push(selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/");
         router.refresh();
       }
     } catch (err: unknown) {
@@ -326,7 +326,7 @@ export default function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (!error) {
           fetch("/api/auth/send-welcome", { method: "POST" }).catch(() => {});
-          router.push(safeNextPath() || "/");
+          router.push(selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/");
           router.refresh();
           return;
         }
@@ -353,9 +353,13 @@ export default function LoginPage() {
     else setServerError(body?.error || "Could not send a new code. Please try again shortly.");
   };
 
-  const focusAuthCard = () => {
+  const focusAuthCard = (planId?: "plus" | "pro" | "max") => {
+    if (planId) setSelectedPlan(planId);
+    setEmailStepExpanded(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setTimeout(() => emailInputRef.current?.focus(), 250);
+    setTimeout(() => {
+      emailInputRef.current?.focus({ preventScroll: true });
+    }, 320);
   };
 
   const inputBase =
@@ -377,64 +381,83 @@ export default function LoginPage() {
   return (
     <div id="main-content" className="min-h-screen w-full overflow-x-hidden bg-[#FAF9F6] text-[#141413] selection:bg-[#E7F3FF] selection:text-[#1565C0]">
       {/* Compact Header (Mobile + Desktop) */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
-        <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl py-1 focus:outline-none">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+        <Link href="/" className="inline-flex min-w-0 items-center gap-2.5 rounded-xl py-1 focus:outline-none">
           <Image
             src="/images/logos/circular/lit-company-256.png"
             alt={COMPANY.legalName}
             width={34}
             height={34}
-            className="h-8 w-8 rounded-full object-cover shadow-2xs ring-1 ring-black/10"
+            className="h-8 w-8 shrink-0 rounded-full object-cover shadow-2xs ring-1 ring-black/10"
             priority
           />
-          <span className="font-lora text-[18px] sm:text-[20px] font-semibold tracking-tight text-[#141413]">
-            Logic Super Intelligence
+          <span className="truncate font-poppins text-[14px] font-semibold tracking-tight text-[#141413] sm:text-[16px]">
+            {COMPANY.displayName}
           </span>
         </Link>
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5">
           <Link
             href="/docs"
             className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#52677C] hover:bg-black/[0.04] hover:text-[#141413]"
           >
             Docs
           </Link>
+          <span className="lit-specular-pill inline-flex items-center gap-1 rounded-full border border-[#6D4AFF]/25 bg-white/75 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#6D4AFF] shadow-xs backdrop-blur-md">
+            <Sparkles className="h-3 w-3" aria-hidden />
+            Beta
+          </span>
           <Link
             href="/downloads"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-[#141413] shadow-2xs hover:bg-[#F7F9FC]"
+            className="inline-flex items-center justify-center rounded-xl bg-[#141413] px-4 py-2 text-[13px] font-semibold text-white shadow-2xs transition hover:bg-black"
           >
-            Downloads
+            Download
           </Link>
         </div>
       </header>
 
-      {/* Hero Split Section (Desktop 2-col w/ portrait video; Mobile stacked w/ Get the app Beta card) */}
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-16 lg:pt-4">
+      {/* Hero Split Section (Desktop centered branding + portrait video w/ clean strip below) */}
+      <section className="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 pb-12 pt-2 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:pb-16 lg:pt-4">
         {/* Left Auth Column */}
-        <div className="mx-auto w-full max-w-[440px] text-center lg:col-span-5 lg:mx-0 lg:text-left">
-          <h1 className="font-lora text-[clamp(2.25rem,5.5vw,3.55rem)] font-medium leading-[1.06] tracking-tight text-[#141413]">
-            <span className="lg:hidden">The AI for problem solvers</span>
-            <span className="hidden lg:inline">Question what&apos;s next</span>
+        <div className="mx-auto w-full max-w-[440px] text-center lg:col-span-5">
+          <div className="mb-3 flex flex-col items-center justify-center">
+            <Image
+              src="/images/logos/circular/lit-logic-voice-256.png"
+              alt="Logic Super Intelligence"
+              width={48}
+              height={48}
+              className="h-12 w-12 rounded-2xl object-cover shadow-sm ring-1 ring-black/10"
+              priority
+            />
+            <p className="mt-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#52677C]">
+              Logic Super Intelligence
+            </p>
+          </div>
+          <h1 className="text-center font-lora text-[clamp(2.2rem,5vw,3.4rem)] font-medium leading-[1.08] tracking-tight text-[#141413]">
+            Pushing what&apos;s next
           </h1>
-          <p className="mt-3 text-[15px] sm:text-[16.5px] text-[#52677C]">
-            Your thinking partner for engineering, research, and big ambitions.
+          <p className="mt-3 text-center text-[15px] sm:text-[16.5px] text-[#52677C]">
+            Your thinking partner for engineering, research, and technical architecture.
           </p>
 
-          {/* Mobile & Tablet: Claude-matched "Get the app" card w/ Download (Beta) */}
+          {/* Mobile & Tablet: Claude-matched "Get the app" card w/ separated Beta badge & crisp Download */}
           <div className="mt-6 rounded-3xl border border-[#DFE7EF] bg-white p-5 text-left shadow-sm lg:hidden">
-            <div className="flex items-center gap-3">
-              <Image
-                src="/images/logos/circular/lit-logic-voice-256.png"
-                alt="Logic Super Intelligence"
-                width={42}
-                height={42}
-                className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-2xs ring-1 ring-black/10"
-              />
-              <div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Image
+                  src="/images/logos/circular/lit-logic-voice-256.png"
+                  alt="Logic Super Intelligence"
+                  width={42}
+                  height={42}
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-2xs ring-1 ring-black/10"
+                />
                 <h2 className="text-[18px] font-semibold text-[#141413]">Get the app</h2>
               </div>
+              <span className="lit-specular-pill inline-flex items-center gap-1 rounded-full border border-[#6D4AFF]/25 bg-[#F1ECFF]/80 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D4AFF] backdrop-blur-md">
+                Beta
+              </span>
             </div>
             <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#52677C]">
-              Chat hands-free, connect to your apps, and kick off tasks on the go.
+              Chat hands-free, connect MCP to your tools, and work across devices.
             </p>
             <button
               type="button"
@@ -442,17 +465,13 @@ export default function LoginPage() {
                 setBetaTarget({
                   slug: "mobile-app",
                   name: "Logic Super Intelligence Mobile App",
-                  description: "iOS & Android native apps are currently in Beta. Request access below and our team will reach out cleanly.",
+                  description: "iOS & Android native apps are currently in Beta. Request access below and our team will contact you shortly.",
                   platform: "mobile",
                 })
               }
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#141413] px-4 py-3 text-[14px] font-semibold text-white transition hover:bg-black active:scale-[0.99]"
+              className="mt-4 flex w-full items-center justify-center rounded-xl bg-[#141413] px-4 py-3 text-[14px] font-semibold text-white transition hover:bg-black active:scale-[0.99]"
             >
-              <Smartphone className="h-4 w-4" />
-              <span>Download</span>
-              <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200 ring-1 ring-amber-300/40">
-                Beta
-              </span>
+              Download
             </button>
           </div>
 
@@ -789,21 +808,20 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Desktop below-card pill button: Download desktop app */}
+          {/* Desktop below-card pill button: Download desktop app (no phone icon) */}
           <div className="mt-4 hidden justify-center lg:flex">
             <Link
               href="/downloads"
-              className="inline-flex items-center gap-2 rounded-full border border-[#DFE7EF] bg-[#F1F3F5]/80 px-4 py-2 text-[12.5px] font-semibold text-[#141413] transition hover:bg-white hover:shadow-xs"
+              className="inline-flex items-center justify-center rounded-full border border-[#DFE7EF] bg-[#F1F3F5]/80 px-5 py-2 text-[12.5px] font-semibold text-[#141413] transition hover:bg-white hover:shadow-xs"
             >
-              <Monitor className="h-3.5 w-3.5" />
-              <span>Download desktop app</span>
+              Download desktop app
             </Link>
           </div>
         </div>
 
-        {/* Right Portrait Ambient Showcase Column (Desktop/Laptop/TV) */}
-        <div className="hidden lg:col-span-7 lg:block">
-          <div className="relative aspect-[4/4.6] max-h-[680px] w-full overflow-hidden rounded-[28px] border border-[#DFE7EF] bg-[#0B1220] shadow-[0_24px_60px_-24px_rgba(11,37,69,0.28)]">
+        {/* Right Portrait Ambient Showcase Column (True 9:16 portrait frame + clean non-overlapping text below) */}
+        <div className="flex flex-col items-center lg:col-span-7">
+          <div className="relative aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-[28px] border border-[#DFE7EF] bg-[#0B1220] shadow-[0_24px_60px_-24px_rgba(11,37,69,0.28)] sm:max-w-[330px] lg:max-w-[350px]">
             <video
               key={currentHeroVideo.src}
               src={currentHeroVideo.src}
@@ -814,20 +832,23 @@ export default function LoginPage() {
               playsInline
               className="h-full w-full object-cover"
             />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-6">
-              <p className="font-lora text-xl text-white">Logic Super Intelligence</p>
-              <p className="mt-1 text-xs text-white/80">
-                Engineered by Logic Intelligence Technologies · Coimbatore, India
-              </p>
-            </div>
-            <div className="absolute bottom-5 right-5 flex gap-1.5">
+          </div>
+
+          {/* Below-video metadata & selector strip — strictly outside video frame so zero overlap/clipping */}
+          <div className="relative z-10 mt-5 w-full max-w-lg text-center">
+            <p className="font-poppins text-sm font-semibold text-[#141413]">
+              Engineered by {COMPANY.displayName}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               {HERO_VIDEOS.map((v, i) => (
                 <button
                   key={v.label}
                   type="button"
                   onClick={() => setHeroVideoIdx(i)}
-                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition backdrop-blur-sm ${
-                    i === heroVideoIdx ? "bg-white text-[#141413]" : "bg-black/45 text-white/85 hover:bg-black/70"
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    i === heroVideoIdx
+                      ? "border-[#141413] bg-[#141413] text-white shadow-xs"
+                      : "border-[#DFE7EF] bg-white text-[#52677C] hover:border-[#141413]/40 hover:text-[#141413]"
                   }`}
                 >
                   {v.label}

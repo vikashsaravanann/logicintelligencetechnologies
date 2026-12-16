@@ -12,13 +12,13 @@ const INDIVIDUAL_CARDS = [
     price: "Included",
     note: "With your LIT account",
     cta: "Start with account",
-    href: "#login-auth-card",
+    isPurple: false as const,
     features: [
-      "Chat on web & desktop",
+      "Chat on web, CLI & desktop",
       "Access Logic Opus 0.1, Cadence 0.1 & Symphony 0.1",
-      "Search the web & read PDFs, scanned exams & docs",
-      "Export clean .md, .docx & .pdf files",
-      "Developer quickstart API keys (up to 2)",
+      "Analyze PDFs, specifications & cited live web research",
+      "Structured Markdown, DOCX & PDF technical reports",
+      "Developer quickstart API keys (up to 2 scoped keys)",
     ],
   },
   {
@@ -28,13 +28,13 @@ const INDIVIDUAL_CARDS = [
     price: "₹499",
     note: "Per month · 30 days one-time payment",
     cta: "Get Plus",
-    href: "/logic/plans",
+    isPurple: true as const,
     features: [
       "Everything in Account, plus:",
       "4× higher token capacity (750K tokens/wk)",
       "Faster 10-hour rolling session resets",
-      "Full in-depth solutions & multi-page research",
-      "5 custom assistants with tailored instructions",
+      "Deep multi-document analysis & technical briefs",
+      "5 custom assistants with tailored system instructions",
     ],
   },
   {
@@ -44,14 +44,14 @@ const INDIVIDUAL_CARDS = [
     price: "₹1,099",
     note: "Per month · 30 days one-time payment",
     cta: "Get Pro",
-    href: "/logic/plans",
+    isPurple: true as const,
     highlight: true,
     features: [
       "Everything in Plus, plus:",
       "10× token capacity (1.8M tokens/wk, 5-hr resets)",
-      "Personal Intelligence long-term memory",
+      "Personal Intelligence persistent workspace memory",
       "Task, Voice & Browser modes unlocked",
-      "100 custom assistants & 10 developer API keys",
+      "100 custom assistants & 10 scoped developer API keys",
     ],
   },
   {
@@ -61,37 +61,53 @@ const INDIVIDUAL_CARDS = [
     price: "₹4,999",
     note: "Per month · 30 days one-time payment",
     cta: "Get Max",
-    href: "/logic/plans",
+    isPurple: true as const,
     features: [
       "Everything in Pro, plus:",
       "5× Pro capacity (9M tokens/wk, highest queue priority)",
-      "25 scoped API keys & MCP full memory access",
-      "First Beta access to Connectors & Mobile Apps",
-      "Priority human engineering support",
+      "25 scoped API keys & full MCP memory access",
+      "Priority Beta access to Connectors & Mobile Apps",
+      "Priority engineering support from Coimbatore",
     ],
   },
 ] as const;
 
 const FAQ_ITEMS = [
   {
-    q: "What is Logic Super Intelligence and how does it work?",
-    a: "Logic Super Intelligence is an AI assistant engineered by Logic Intelligence Technologies in Coimbatore, India. Powered by Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1, it combines grounded company knowledge, document vision OCR, live web search, coding & CLI prompt tools, and your LIT portal workspace.",
-  },
-  {
     q: "What should I use Logic Super Intelligence for?",
-    a: "Use it for full-stack development, system architecture, generating ready-to-download .md/.docx/.pdf deliverables, solving 10th/12th/UG/PG exam papers and study plans, Tamil/Tanglish/English communication drafts, project estimations, and connecting MCP tools into Claude Code, Codex CLI, Cursor, and Antigravity.",
+    a: "Use Logic Super Intelligence for software architecture, full-stack TypeScript and Python development, accurate project scoping and technical estimations, cited multi-source research over PDFs/DOCX/spreadsheets, multilingual business communication in English, Tamil, and Tanglish, and connecting Universal MCP directly into Claude Code, OpenAI Codex CLI, Cursor, Antigravity, and VS Code.",
   },
   {
     q: "How much does it cost to use?",
-    a: "Logic Opus 0.1, Cadence 0.1, and Symphony 0.1 are included with every verified Logic Intelligence Technologies account with rolling 12-hour session & weekly token limits. Plus (₹499/mo), Pro (₹1,099/mo), and Max (₹4,999/mo) expand your token budgets and unlock Personal Intelligence memory, 5-hour resets, and developer API limits.",
+    a: "Every verified Logic Intelligence Technologies account includes starter access to Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 under rolling 12-hour session and weekly token budgets. Upgrading to Plus (₹499/mo), Pro (₹1,099/mo), or Max (₹4,999/mo) increases weekly token throughput up to 9M tokens/wk, shortens reset windows to 5 hours, and unlocks Personal Intelligence memory and up to 25 scoped developer API keys. Paid individual plans use clean 30-day one-time billing with no automatic debit surprises.",
   },
   {
-    q: "How do I install the Desktop app or connect MCP?",
-    a: "Visit our Downloads hub (/downloads) for macOS (.dmg) and Windows (.exe/.msi) desktop packages, or open /docs/mcp & /console to create a scoped key and connect in seconds.",
+    q: "How do I download and install the desktop app or connect MCP?",
+    a: "Open Downloads (/downloads) to grab our macOS (.dmg) or Windows (.exe) installer, or run `npm install -g @logic-intelligence/cli && logic login` for terminal workflows. To connect MCP inside Claude Code, Codex, Cursor, Antigravity, or VS Code, authenticate via OAuth 2.1 or create a scoped `lit_sk_` key in Developer Console (/console) and add `https://www.logicintelligencetechnologies.in/api/mcp`.",
+  },
+  {
+    q: "Which AI models power Logic Super Intelligence and how do they differ?",
+    a: "Logic Opus 0.1 delivers low-latency responses for everyday engineering, drafting, and quick lookups. Logic Cadence 0.1 focuses on structured multi-step reasoning, clear technical documentation, and fluent Tamil/Tanglish synthesis. Logic Symphony 0.1 is built for deep architectural planning, large codebases, and exhaustive technical evaluations.",
+  },
+  {
+    q: "How is my data protected (Privacy, RLS & DPDP Act 2023)?",
+    a: "All workspaces, Personal Intelligence memories, API keys, and usage telemetry are isolated per account using fail-closed PostgreSQL Row Level Security (RLS). Prompts sent via Developer API keys (`lit_sk_`) or OAuth 2.1 MCP tokens are never used to train models and follow India's Digital Personal Data Protection Act 2023.",
+  },
+  {
+    q: "Can engineering teams use Logic Super Intelligence via CLI, REST API, and SDKs?",
+    a: "Yes. Teams can build against `/api/v1/messages`, `/api/v1/chat`, `/api/v1/files`, and `/api/v1/sessions`, ship with our official `@logic-intelligence/sdk` (TypeScript) and `logic-intelligence` (Python) libraries, run `logic` CLI across repositories, or provision shared Team (from ₹34,999) and Enterprise (from ₹99,999) deployments.",
+  },
+  {
+    q: "When are native iOS and Android mobile apps launching?",
+    a: "Logic Super Intelligence is installable today on iPhone Safari and Android Chrome via Share -> Add to Home Screen on `/logic`. Native iOS (TestFlight) and Android apps are open for early Beta waitlist requests on Downloads (/downloads).",
   },
 ] as const;
 
-export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
+export function LoginPlans({
+  onFocusEmail,
+}: {
+  onFocusEmail: (planId?: "plus" | "pro" | "max") => void;
+}) {
   const [group, setGroup] = useState<"individual" | "team">("individual");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -114,7 +130,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
               aria-selected={group === "individual"}
               onClick={() => setGroup("individual")}
               className={`rounded-lg px-4 py-2 text-[13.5px] font-medium transition ${
-                group === "individual" ? "bg-white text-[#141413] shadow-2xs ring-1 ring-black/10" : "text-[#52677C] hover:text-[#141413]"
+                group === "individual"
+                  ? "bg-white text-[#141413] shadow-2xs ring-1 ring-black/10"
+                  : "text-[#52677C] hover:text-[#141413]"
               }`}
             >
               Individual
@@ -125,7 +143,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
               aria-selected={group === "team"}
               onClick={() => setGroup("team")}
               className={`rounded-lg px-4 py-2 text-[13.5px] font-medium transition ${
-                group === "team" ? "bg-white text-[#141413] shadow-2xs ring-1 ring-black/10" : "text-[#52677C] hover:text-[#141413]"
+                group === "team"
+                  ? "bg-white text-[#141413] shadow-2xs ring-1 ring-black/10"
+                  : "text-[#52677C] hover:text-[#141413]"
               }`}
             >
               Team and Enterprise
@@ -139,7 +159,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
               <div
                 key={card.id}
                 className={`flex flex-col rounded-3xl border bg-white p-6 shadow-2xs transition hover:shadow-md ${
-                  "highlight" in card && card.highlight ? "border-[#141413] ring-1 ring-[#141413]/15" : "border-[#DFE7EF]"
+                  "highlight" in card && card.highlight
+                    ? "border-[#6D4AFF] ring-1 ring-[#6D4AFF]/20"
+                    : "border-[#DFE7EF]"
                 }`}
               >
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFE7EF] bg-[#F7F9FC] text-[#141413]">
@@ -151,22 +173,19 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                   <p className="text-[22px] font-semibold tracking-tight text-[#141413]">{card.price}</p>
                   <p className="mt-0.5 text-[12px] text-[#52677C]">{card.note}</p>
                 </div>
-                {card.href.startsWith("#") ? (
-                  <button
-                    type="button"
-                    onClick={onFocusEmail}
-                    className="mb-5 w-full rounded-xl bg-[#141413] px-4 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-black"
-                  >
-                    {card.cta}
-                  </button>
-                ) : (
-                  <Link
-                    href={card.href}
-                    className="mb-5 block w-full rounded-xl bg-[#141413] px-4 py-2.5 text-center text-[13.5px] font-semibold text-white transition hover:bg-black"
-                  >
-                    {card.cta}
-                  </Link>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onFocusEmail(card.isPurple ? (card.id as "plus" | "pro" | "max") : undefined)
+                  }
+                  className={
+                    card.isPurple
+                      ? "mb-5 w-full rounded-xl bg-[#6D4AFF] px-4 py-2.5 text-[13.5px] font-semibold text-white shadow-xs transition hover:bg-[#5B3BE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D4AFF]"
+                      : "mb-5 w-full rounded-xl bg-[#141413] px-4 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-black"
+                  }
+                >
+                  {card.cta}
+                </button>
                 <ul className="space-y-2.5 border-t border-[#ECEFF3] pt-4 text-[13px] text-[#334155]">
                   {card.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
@@ -186,7 +205,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                 <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#DFE7EF] bg-[#F7F9FC] text-[#141413]">
                   <Store className="h-5 w-5" />
                 </span>
-                <span className="rounded-full bg-[#F1F3F5] px-3 py-1 text-[11.5px] font-semibold text-[#52677C]">2–150 users</span>
+                <span className="rounded-full bg-[#F1F3F5] px-3 py-1 text-[11.5px] font-semibold text-[#52677C]">
+                  2–150 users
+                </span>
               </div>
               <h3 className="mt-4 font-lora text-[28px] font-medium text-[#141413]">Team</h3>
               <p className="text-[13.5px] text-[#52677C]">Predictable shared workspace &amp; deployment bundles</p>
@@ -195,7 +216,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                   <span className="font-semibold text-[#141413]">Business Pro Rollout</span>
                   <span className="font-mono font-bold text-[#141413]">From ₹34,999</span>
                 </div>
-                <p className="text-xs text-[#52677C]">Central portal, team support tickets, quotations, and shared workflows.</p>
+                <p className="text-xs text-[#52677C]">
+                  Central portal, team support tickets, quotations, and shared workflows.
+                </p>
               </div>
               <ul className="mt-5 flex-1 space-y-2.5 text-[13px] text-[#334155]">
                 {[
@@ -203,7 +226,7 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                   "Shared team access to logic CLI, Desktop & Docs cookbook",
                   "MCP Server & Scoped Developer Keys up to 25 keys",
                   "Custom project onboarding via Logic Intelligence Technologies",
-                  "Transparent INR billing with formal milestones (No GST until registered)",
+                  "Transparent INR billing with formal milestones",
                 ].map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#141413]" />
@@ -213,7 +236,7 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
               </ul>
               <Link
                 href="/contact?topic=Logic%20Team%20Plan"
-                className="mt-6 block w-full rounded-xl bg-[#141413] px-4 py-3 text-center text-[14px] font-semibold text-white hover:bg-black"
+                className="mt-6 block w-full rounded-xl bg-[#6D4AFF] px-4 py-3 text-center text-[14px] font-semibold text-white transition hover:bg-[#5B3BE6]"
               >
                 Get Team plan
               </Link>
@@ -225,7 +248,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                 <span className="grid h-11 w-11 place-items-center rounded-xl border border-[#DFE7EF] bg-[#F7F9FC] text-[#141413]">
                   <Building2 className="h-5 w-5" />
                 </span>
-                <span className="rounded-full bg-[#F1F3F5] px-3 py-1 text-[11.5px] font-semibold text-[#52677C]">20+ users</span>
+                <span className="rounded-full bg-[#F1F3F5] px-3 py-1 text-[11.5px] font-semibold text-[#52677C]">
+                  20+ users
+                </span>
               </div>
               <h3 className="mt-4 font-lora text-[28px] font-medium text-[#141413]">Enterprise</h3>
               <p className="text-[13.5px] text-[#52677C]">Flexible organisational token capacity &amp; private RAG</p>
@@ -234,7 +259,9 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                   <span className="font-semibold text-[#141413]">Custom Organisational Agreement</span>
                   <span className="font-mono font-bold text-[#141413]">From ₹99,999</span>
                 </div>
-                <p className="text-xs text-[#52677C]">Custom token allowances, private Hybrid RAG knowledge &amp; SLA review.</p>
+                <p className="text-xs text-[#52677C]">
+                  Custom token allowances, private Hybrid RAG knowledge &amp; SLA review.
+                </p>
               </div>
               <ul className="mt-5 flex-1 space-y-2.5 text-[13px] text-[#334155]">
                 {[
@@ -252,7 +279,7 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
               </ul>
               <Link
                 href="/contact?topic=Logic%20Enterprise%20Plan"
-                className="mt-6 block w-full rounded-xl bg-[#141413] px-4 py-3 text-center text-[14px] font-semibold text-white hover:bg-black"
+                className="mt-6 block w-full rounded-xl bg-[#6D4AFF] px-4 py-3 text-center text-[14px] font-semibold text-white transition hover:bg-[#5B3BE6]"
               >
                 Get Enterprise plan
               </Link>
@@ -282,7 +309,11 @@ export function LoginPlans({ onFocusEmail }: { onFocusEmail: () => void }) {
                   className="flex w-full items-center justify-between gap-4 py-4 text-left text-[15.5px] font-medium text-[#141413] hover:text-[#1565C0]"
                 >
                   <span>{item.q}</span>
-                  {isOpen ? <ChevronDown className="h-4 w-4 shrink-0 text-[#52677C]" /> : <ChevronRight className="h-4 w-4 shrink-0 text-[#52677C]" />}
+                  {isOpen ? (
+                    <ChevronDown className="h-4 w-4 shrink-0 text-[#52677C]" />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[#52677C]" />
+                  )}
                 </button>
                 {isOpen ? <p className="pb-4 text-[14px] leading-relaxed text-[#52677C]">{item.a}</p> : null}
               </div>

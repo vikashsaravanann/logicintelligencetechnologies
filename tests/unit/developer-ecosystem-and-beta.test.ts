@@ -121,3 +121,38 @@ test("@logic-intelligence/sdk instantiates cleanly", () => {
   assert.equal(typeof client.files.list, "function");
   assert.equal(typeof client.sessions.list, "function");
 });
+
+test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline, /downloads, and /console satisfy all invariants", () => {
+  const loginPage = readFileSync(join(ROOT, "src/app/(auth)/login/page.tsx"), "utf8");
+  assert.doesNotMatch(loginPage, /Smartphone/);
+  assert.match(loginPage, /aspect-\[9\/16\]/);
+  assert.match(loginPage, /Beta/);
+  assert.match(loginPage, /Pushing what&apos;s next|Pushing what's next/);
+  assert.match(loginPage, /Engineered by/);
+
+  const showcase = readFileSync(join(ROOT, "src/app/(auth)/login/components/LoginShowcase.tsx"), "utf8");
+  assert.match(showcase, /\/videos\/landscape\/lit-rebrand-720\.mp4/);
+  assert.match(showcase, /\/videos\/landscape\/brand-720\.mp4/);
+  assert.match(showcase, /\/videos\/landscape\/scale-720\.mp4/);
+  assert.match(showcase, /aspect-video/);
+
+  const plans = readFileSync(join(ROOT, "src/app/(auth)/login/components/LoginPlans.tsx"), "utf8");
+  assert.match(plans, /#6D4AFF/);
+  assert.doesNotMatch(plans, /10th\/12th|exam papers/i);
+
+  const docsLayout = readFileSync(join(ROOT, "src/app/(marketing)/docs/layout.tsx"), "utf8");
+  assert.match(docsLayout, /gl-root/);
+  assert.match(docsLayout, /app-canvas/);
+
+  const docsShell = readFileSync(join(ROOT, "src/app/(marketing)/docs/components/DocsShell.tsx"), "utf8");
+  assert.match(docsShell, /minmax\(0,1fr\)/);
+  assert.match(docsShell, /min-w-0/);
+
+  const consoleLanding = readFileSync(join(ROOT, "src/app/console/ConsoleLanding.tsx"), "utf8");
+  assert.match(consoleLanding, /Build on the Logic Platform/);
+  assert.doesNotMatch(consoleLanding, /PagerDuty|Rakuten|StubHub|Notion|Shopify/);
+
+  const downloadsClient = readFileSync(join(ROOT, "src/app/(marketing)/downloads/DownloadsClient.tsx"), "utf8");
+  assert.match(downloadsClient, /Download Logic Super Intelligence/);
+  assert.match(downloadsClient, /\/api\/downloads\/desktop/);
+});

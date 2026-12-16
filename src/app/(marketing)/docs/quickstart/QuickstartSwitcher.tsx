@@ -77,8 +77,8 @@ export function QuickstartSwitcher() {
             onClick={() => setActive(t.id)}
             className={`rounded-lg px-4 py-2 text-xs font-semibold transition ${
               active === t.id
-                ? "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]"
-                : "text-neutral-600 hover:text-[var(--lit-ink)] dark:text-neutral-400"
+                ? "bg-gl-navy text-white"
+                : "text-gl-ink-soft hover:text-gl-ink"
             }`}
           >
             {t.label}
@@ -90,14 +90,14 @@ export function QuickstartSwitcher() {
         {current.steps.map((st) => (
           <div
             key={st.title}
-            className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5"
+            className="glass-panel rounded-[28px] p-5 sm:p-6"
           >
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[var(--lit-ink)]">{st.title}</h2>
+              <h2 className="text-sm font-bold text-gl-ink">{st.title}</h2>
               <button
                 type="button"
                 onClick={() => copy(st.title, st.code)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--lit-border,#DFE7EF)] px-2.5 py-1 text-[11px] font-medium text-sky-600 dark:text-sky-400"
+                className="surface inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-gl-navy"
               >
                 {copied === st.title ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 {copied === st.title ? "Copied" : "Copy"}

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { clearCredentials, loginViaOAuthPkce, resolveBearerToken, saveCredentials, SITE_BASE } from "../auth.js";
 import { createInitialSession, runSlashCommand } from "../commands.js";
 import { discoverSkills } from "../skills.js";
+import { playFirstRunAnimation } from "../startup-animation.js";
 async function askLogic(prompt, state, pipedContext = "") {
     const token = resolveBearerToken();
     if (!token) {
@@ -141,6 +142,7 @@ async function main() {
         return;
     }
     // Interactive REPL
+    await playFirstRunAnimation(args.includes("--intro"));
     console.log(`Logic Super Intelligence CLI (${state.model}) — type /help for commands or Ctrl+C to exit.`);
     const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "logic> " });
     rl.prompt();

@@ -7,29 +7,29 @@ const SHOWCASE_ITEMS = [
   {
     id: "create",
     title: "Create with Logic",
-    desc: "Draft websites, full-stack code, structured `.docx`/`.pdf` briefs, and ready-to-paste CLI prompts in seconds using Logic Opus 0.1, Cadence 0.1, or Symphony 0.1.",
+    desc: "Architect full-stack systems, generate clean `.docx`/`.pdf` project proposals, and author verified TypeScript or Python implementations using Logic Opus 0.1, Cadence 0.1, or Symphony 0.1.",
     icon: Layers,
-    video: "/videos/portrait/r1-preview.mp4",
-    poster: "/videos/posters/r1.jpg",
-    badge: "Canvas & Document Export",
+    video: "/videos/landscape/lit-rebrand-720.mp4",
+    poster: "/videos/posters/lit-rebrand.jpg",
+    badge: "System Architecture & Code",
   },
   {
     id: "knowledge",
     title: "Bring your knowledge",
-    desc: "Upload PDFs, scanned question papers, DOCX briefs, or spreadsheets. Grounded Hybrid RAG & vision OCR extract tables accurately and check live web sources.",
+    desc: "Ingest PDFs, technical specs, financial briefs, and multi-column tables. Hybrid RRF RAG and live web verification preserve structure, citations, and exact figures.",
     icon: BookOpen,
-    video: "/videos/portrait/r2-preview.mp4",
-    poster: "/videos/posters/r2.jpg",
-    badge: "Vision OCR & Live Research",
+    video: "/videos/landscape/brand-720.mp4",
+    poster: "/videos/posters/brand.jpg",
+    badge: "Hybrid RAG & Live Research",
   },
   {
     id: "collaborate",
-    title: "Build with your CLI & team",
-    desc: "Connect Logic Super Intelligence directly into Claude Code, Codex, Cursor, and Antigravity via MCP, or deploy the terminal CLI across your repositories.",
+    title: "Connect CLI, MCP & Console",
+    desc: "Plug Logic Super Intelligence directly into Claude Code, OpenAI Codex CLI, Cursor, and Antigravity via Streamable HTTP MCP (`/api/mcp`), SDKs, or our native desktop app.",
     icon: Users,
-    video: "/videos/portrait/r6-preview.mp4",
-    poster: "/videos/posters/r6.jpg",
-    badge: "MCP · CLI · Console SDKs",
+    video: "/videos/landscape/scale-720.mp4",
+    poster: "/videos/posters/scale.jpg",
+    badge: "MCP · CLI · Console APIs",
   },
 ] as const;
 
@@ -48,7 +48,7 @@ export function LoginShowcase() {
         </p>
       </div>
 
-      {/* Accordion + Video Stage (matches mobile expandable rows & desktop split media) */}
+      {/* Accordion + True 16:9 Landscape Video Stage */}
       <div className="mt-12 grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="divide-y divide-[#DFE7EF] border-y border-[#DFE7EF] lg:col-span-5">
           {SHOWCASE_ITEMS.map((item, idx) => {
@@ -73,11 +73,11 @@ export function LoginShowcase() {
                   )}
                 </button>
                 {open ? (
-                  <div className="pb-5 pr-4">
+                  <div className="pb-5 pr-2">
                     <p className="text-[14.5px] leading-relaxed text-[#52677C]">{item.desc}</p>
-                    {/* Inline mobile video preview inside expanded accordion */}
+                    {/* Inline mobile 16:9 landscape video preview */}
                     <div className="mt-4 overflow-hidden rounded-2xl border border-[#DFE7EF] bg-[#F7F9FC] p-2 lg:hidden">
-                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0D1117]">
+                      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#0D1117]">
                         <video
                           key={item.video}
                           src={item.video}
@@ -100,10 +100,10 @@ export function LoginShowcase() {
           })}
         </div>
 
-        {/* Desktop interactive video frame */}
+        {/* Desktop interactive 16:9 landscape video frame */}
         <div className="hidden lg:col-span-7 lg:block">
           <div className="rounded-[28px] border border-[#DFE7EF] bg-[#F7F9FC] p-3 shadow-sm">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#0B1220]">
+            <div className="relative aspect-video w-full overflow-hidden rounded-[22px] bg-[#0B1220]">
               <video
                 key={current.video}
                 src={current.video}
@@ -123,7 +123,7 @@ export function LoginShowcase() {
             </div>
           </div>
 
-          {/* 3 quick preview thumbnails matching 3-video flow */}
+          {/* 3 uniform 16:9 landscape preview selectors */}
           <div className="mt-4 grid grid-cols-3 gap-3">
             {SHOWCASE_ITEMS.map((v, i) => (
               <button
@@ -136,7 +136,7 @@ export function LoginShowcase() {
                     : "border-[#DFE7EF] bg-[#F7F9FC] opacity-80 hover:opacity-100"
                 }`}
               >
-                <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-[#0B1220]">
+                <div className="relative aspect-video overflow-hidden rounded-xl bg-[#0B1220]">
                   <video
                     src={v.video}
                     poster={v.poster}

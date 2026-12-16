@@ -6,6 +6,9 @@ on:
     tags:
       - "desktop-v*"
 
+permissions:
+  contents: write
+
 jobs:
   build-tauri:
     strategy:
@@ -15,9 +18,11 @@ jobs:
           - platform: macos-latest
             args: "--target universal-apple-darwin"
             artifact: logic-desktop-macos-universal
+            os_slug: macos
           - platform: windows-latest
             args: ""
             artifact: logic-desktop-windows
+            os_slug: windows
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -38,12 +43,41 @@ jobs:
           npm install
           npx tauri build ${{ matrix.args }}
 
+      - name: Stage canonical installer names
+        shell: bash
+        run: |
+          mkdir -p desktop-dist
+          if [ "${{ matrix.os_slug }}" = "macos" ]; then
+            DMG=$(find apps/logic-desktop/src-tauri/target -name "*.dmg" | head -n 1)
+            if [ -n "$DMG" ]; then
+              cp "$DMG" desktop-dist/Logic-Super-Intelligence-macOS-Universal.dmg
+            fi
+          else
+            EXE=$(find apps/logic-desktop/src-tauri/target -name "*setup.exe" | head -n 1)
+            MSI=$(find apps/logic-desktop/src-tauri/target -name "*.msi" | head -n 1)
+            if [ -n "$EXE" ]; then
+              cp "$EXE" desktop-dist/Logic-Super-Intelligence-Windows-Setup.exe
+            fi
+            if [ -n "$MSI" ]; then
+              cp "$MSI" desktop-dist/Logic-Super-Intelligence-Windows.msi
+            fi
+          fi
+          ls -lh desktop-dist/
+
       - name: Upload bundle artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: |
-            apps/logic-desktop/src-tauri/target/**/bundle/dmg/*.dmg
-            apps/logic-desktop/src-tauri/target/**/bundle/nsis/*.exe
-            apps/logic-desktop/src-tauri/target/**/bundle/msi/*.msi
+          path: desktop-dist/*
           if-no-files-found: warn
+
+      - name: Publish installers to desktop-latest release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: desktop-latest
+          name: Logic Super Intelligence Desktop
+          body: Official macOS (.dmg) and Windows (.exe / .msi) desktop installers for Logic Super Intelligence.
+          make_latest: true
+          files: desktop-dist/*

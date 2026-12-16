@@ -82,17 +82,17 @@ export function McpConfigCopy() {
       {CLIENT_CONFIGS.map((cfg) => (
         <div
           key={cfg.id}
-          className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5"
+          className="glass-panel rounded-[28px] p-5 sm:p-6"
         >
           <div className="mb-2 flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-[var(--lit-ink)]">{cfg.name}</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">{cfg.subtitle}</p>
+              <h3 className="text-sm font-bold text-gl-ink">{cfg.name}</h3>
+              <p className="text-xs text-gl-ink-soft">{cfg.subtitle}</p>
             </div>
             <button
               type="button"
               onClick={() => copy(cfg.id, cfg.snippet)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--lit-border,#DFE7EF)] px-2.5 py-1 text-[11px] font-medium text-sky-600 dark:text-sky-400"
+              className="surface inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-gl-navy"
             >
               {copiedId === cfg.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               {copiedId === cfg.id ? "Copied" : "Copy"}
