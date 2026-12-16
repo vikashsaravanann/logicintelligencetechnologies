@@ -88,3 +88,7 @@ artifacts/email-reference-designs/
 
 artifacts/email-all-designs/
 AGENTS.md
+
+# Tauri Rust build & generated schema artifacts
+apps/logic-desktop/src-tauri/target/
+apps/logic-desktop/src-tauri/gen/

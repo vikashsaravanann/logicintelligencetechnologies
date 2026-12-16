@@ -30,9 +30,19 @@ fn focus_main_window(app: tauri::AppHandle) {
     focus_window(&app);
 }
 
-#[tauri::command]
-fn open_os_permission_settings(app: tauri::AppHandle, kind: String) {
-    let target = match kind.as_str() {
+fn is_supported_deeplink(url: &str) -> bool {
+    url.starts_with("logic-si://")
+}
+
+fn is_tray_forward_action(id: &str) -> bool {
+    matches!(
+        id,
+        "new_chat" | "quick_ask" | "toggle_dnd" | "check_updates"
+    )
+}
+
+fn os_permission_settings_target(kind: &str) -> &'static str {
+    match kind {
         "microphone" => {
             #[cfg(target_os = "macos")]
             {
@@ -61,7 +71,13 @@ fn open_os_permission_settings(app: tauri::AppHandle, kind: String) {
                 "https://www.logicintelligencetechnologies.in/docs"
             }
         }
-    };
+    }
+}
+
+#[tauri::command]
+#[allow(deprecated)]
+fn open_os_permission_settings(app: tauri::AppHandle, kind: String) {
+    let target = os_permission_settings_target(kind.as_str());
     let _ = app.shell().open(target, None);
 }
 
@@ -91,7 +107,7 @@ fn main() {
             update_global_shortcut
         ])
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            if let Some(url) = argv.iter().find(|arg| arg.starts_with("logic-si://")) {
+            if let Some(url) = argv.iter().find(|arg| is_supported_deeplink(arg)) {
                 focus_and_emit_deeplink(app, url);
             } else {
                 focus_window(app);
@@ -101,7 +117,10 @@ fn main() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            None,
+        ))
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::Focused(focused) = event {
                 let _ = window.emit("desktop://focus", focused);
@@ -134,8 +153,10 @@ fn main() {
             // Native Menu Bar / System Tray with quick workspace controls
             let new_chat = MenuItemBuilder::with_id("new_chat", "New Chat").build(app)?;
             let quick_ask = MenuItemBuilder::with_id("quick_ask", "Focus Logic SI").build(app)?;
-            let pause_notif = MenuItemBuilder::with_id("toggle_dnd", "Toggle Quiet Hours").build(app)?;
-            let check_updates = MenuItemBuilder::with_id("check_updates", "Check Updates").build(app)?;
+            let pause_notif =
+                MenuItemBuilder::with_id("toggle_dnd", "Toggle Quiet Hours").build(app)?;
+            let check_updates =
+                MenuItemBuilder::with_id("check_updates", "Check Updates").build(app)?;
             let quit = MenuItemBuilder::with_id("quit", "Quit Logic SI").build(app)?;
 
             let tray_menu = MenuBuilder::new(app)
@@ -145,15 +166,16 @@ fn main() {
             let mut tray_builder = TrayIconBuilder::new()
                 .menu(&tray_menu)
                 .tooltip("Logic Super Intelligence")
-                .on_menu_event(|app, event| match event.id().as_ref() {
-                    "quit" => app.exit(0),
-                    "new_chat" | "quick_ask" | "toggle_dnd" | "check_updates" => {
+                .on_menu_event(|app, event| {
+                    let id = event.id().as_ref();
+                    if id == "quit" {
+                        app.exit(0);
+                    } else if is_tray_forward_action(id) {
                         focus_window(app);
                         if let Some(win) = app.get_webview_window("main") {
-                            let _ = win.emit("desktop://tray-action", event.id().as_ref().to_string());
+                            let _ = win.emit("desktop://tray-action", id.to_string());
                         }
                     }
-                    _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click {
@@ -174,7 +196,7 @@ fn main() {
             app.deep_link().on_open_url(move |event| {
                 for url in event.urls() {
                     let s = url.as_str();
-                    if s.starts_with("logic-si://") {
+                    if is_supported_deeplink(s) {
                         focus_and_emit_deeplink(&handle, s);
                     }
                 }
@@ -182,9 +204,9 @@ fn main() {
 
             // Register default global quick-launch shortcut (Cmd+Shift+L on macOS, Ctrl+Shift+L on Windows)
             let shortcut_handle = app.handle().clone();
-            let _ = app
-                .global_shortcut()
-                .on_shortcut("CommandOrControl+Shift+L", move |_app, _shortcut, _event| {
+            let _ = app.global_shortcut().on_shortcut(
+                "CommandOrControl+Shift+L",
+                move |_app, _shortcut, _event| {
                     if let Some(win) = shortcut_handle.get_webview_window("main") {
                         match win.is_visible() {
                             Ok(true) if win.is_focused().unwrap_or(false) => {
@@ -193,10 +215,42 @@ fn main() {
                             _ => focus_window(&shortcut_handle),
                         }
                     }
-                });
+                },
+            );
 
             Ok(())
         })
         .run(tauri::generate_context!())
         .expect("error running Logic Super Intelligence desktop application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validates_supported_deeplink_scheme() {
+        assert!(is_supported_deeplink("logic-si://auth/callback?code=abc"));
+        assert!(!is_supported_deeplink("https://evil.example/logic-si://"));
+        assert!(!is_supported_deeplink("javascript:alert(1)"));
+    }
+
+    #[test]
+    fn resolves_os_permission_settings_targets() {
+        let mic = os_permission_settings_target("microphone");
+        let notif = os_permission_settings_target("notifications");
+        assert!(!mic.is_empty());
+        assert!(!notif.is_empty());
+        assert_ne!(mic, notif);
+    }
+
+    #[test]
+    fn identifies_forwardable_tray_actions() {
+        assert!(is_tray_forward_action("new_chat"));
+        assert!(is_tray_forward_action("quick_ask"));
+        assert!(is_tray_forward_action("toggle_dnd"));
+        assert!(is_tray_forward_action("check_updates"));
+        assert!(!is_tray_forward_action("quit"));
+        assert!(!is_tray_forward_action("unknown"));
+    }
 }
