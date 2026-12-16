@@ -4,7 +4,7 @@
 -- 1. Composite indexes for hot operational queries ---------------------------------
 CREATE INDEX IF NOT EXISTS email_outbox_due_idx
   ON public.email_outbox (status, next_attempt_at)
-  WHERE status IN ('queued', 'retrying');
+  WHERE status IN ('pending', 'queued', 'retrying');
 
 CREATE INDEX IF NOT EXISTS payment_orders_email_status_idx
   ON public.payment_orders (lower(customer_email), status, created_at DESC);
@@ -22,8 +22,11 @@ CREATE INDEX IF NOT EXISTS conversation_messages_thread_created_idx
 -- 2. BRIN time-series indexes on high-append tables --------------------------------
 -- BRIN delivers partition-like range scan performance at ~1% of B-tree index size
 -- without breaking existing foreign-key references or RLS policies.
-CREATE INDEX IF NOT EXISTS audit_logs_created_brin_idx
-  ON public.audit_logs USING brin (created_at);
+CREATE INDEX IF NOT EXISTS quotation_audit_logs_created_brin_idx
+  ON public.quotation_audit_logs USING brin (created_at);
+
+CREATE INDEX IF NOT EXISTS email_admin_audit_created_brin_idx
+  ON public.email_admin_audit USING brin (created_at);
 
 CREATE INDEX IF NOT EXISTS email_outbox_created_brin_idx
   ON public.email_outbox USING brin (created_at);
