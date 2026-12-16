@@ -65,7 +65,7 @@ async function main() {
         "Usage:",
         "  logic                     Start interactive terminal session",
         "  logic -p \"<prompt>\"       One-shot headless prompt (also reads stdin pipe)",
-        "  logic login [--api-key k] Sign in via OAuth 2.1 PKCE or store an API key",
+        "  logic login [--api-key k] Sign in via OAuth 2.1 PKCE (Antigravity code or --loopback / --switch-account)",
         "  logic logout              Clear local ~/.logic/credentials.json",
         "  logic mcp serve           Start zero-stdout local stdio MCP bridge",
         "  logic skills list         List discovered SKILL.md extensions",
@@ -86,7 +86,11 @@ async function main() {
       console.log("Saved API key securely to ~/.logic/credentials.json (0600).");
       return;
     }
-    const res = await loginViaOAuthPkce();
+    const res = await loginViaOAuthPkce({
+      loopback: args.includes("--loopback") && !args.includes("--manual") && !args.includes("--no-browser"),
+      noBrowser: args.includes("--no-browser"),
+      switchAccount: args.includes("--switch-account") || args.includes("--force"),
+    });
     if (!res.ok) {
       console.error(`Login failed: ${res.error}`);
       process.exit(1);

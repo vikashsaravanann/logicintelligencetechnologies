@@ -351,7 +351,11 @@ export async function runSlashCommand(
     }
 
     case "/login": {
-      const res = await loginViaOAuthPkce();
+      const res = await loginViaOAuthPkce({
+        switchAccount: arg.includes("switch") || arg.includes("force"),
+        loopback: arg.includes("loopback"),
+        noBrowser: arg.includes("no-browser"),
+      });
       return {
         handled: true,
         output: res.ok

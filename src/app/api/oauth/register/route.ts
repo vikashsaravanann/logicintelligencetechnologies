@@ -18,6 +18,7 @@ const HEADERS = {
 };
 
 function isAllowedRedirectUri(raw: string): boolean {
+  if (raw === "urn:ietf:wg:oauth:2.0:oob") return true;
   try {
     const u = new URL(raw);
     if (u.protocol === "https:") return true;

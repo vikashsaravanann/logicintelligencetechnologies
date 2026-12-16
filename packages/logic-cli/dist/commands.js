@@ -312,7 +312,11 @@ export async function runSlashCommand(rawLine, state, cwd = process.cwd()) {
             return { handled: true, output: `Opened ${target}` };
         }
         case "/login": {
-            const res = await loginViaOAuthPkce();
+            const res = await loginViaOAuthPkce({
+                switchAccount: arg.includes("switch") || arg.includes("force"),
+                loopback: arg.includes("loopback"),
+                noBrowser: arg.includes("no-browser"),
+            });
             return {
                 handled: true,
                 output: res.ok

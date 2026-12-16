@@ -57,10 +57,86 @@ function openBrowser(url) {
     else
         execFile("xdg-open", [url], () => { });
 }
-export async function loginViaOAuthPkce() {
+async function exchangeAuthCode({ code, redirectUri, clientId, verifier, }) {
+    const tokRes = await fetch(`${SITE_BASE}/api/oauth/token`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            grant_type: "authorization_code",
+            code: code.trim(),
+            redirect_uri: redirectUri,
+            client_id: clientId,
+            code_verifier: verifier,
+        }),
+    });
+    const tok = (await tokRes.json());
+    if (!tokRes.ok || !tok.access_token) {
+        return { ok: false, error: tok.error_description || tok.error || "Token exchange failed" };
+    }
+    const expiresAt = new Date(Date.now() + (tok.expires_in ?? 3600) * 1000).toISOString();
+    saveCredentials({
+        auth_kind: "oauth",
+        access_token: tok.access_token,
+        refresh_token: tok.refresh_token,
+        expires_at: expiresAt,
+        updated_at: new Date().toISOString(),
+    });
+    return { ok: true, expiresAt };
+}
+export async function loginViaOAuthPkce(opts = {}) {
     const state = randomBytes(16).toString("base64url");
     const verifier = randomBytes(32).toString("base64url");
     const challenge = createHash("sha256").update(verifier, "ascii").digest("base64url");
+    const useCopyPasteFlow = !opts.loopback;
+    if (useCopyPasteFlow) {
+        const oobRedirect = "urn:ietf:wg:oauth:2.0:oob";
+        try {
+            const regRes = await fetch(`${SITE_BASE}/api/oauth/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    client_name: "Logic CLI",
+                    redirect_uris: [oobRedirect],
+                }),
+            });
+            const reg = (await regRes.json());
+            if (!regRes.ok || !reg.client_id) {
+                return { ok: false, error: reg.error || "Could not register OAuth client" };
+            }
+            const authUrl = new URL(`${SITE_BASE}/oauth/authorize`);
+            authUrl.searchParams.set("client_id", reg.client_id);
+            authUrl.searchParams.set("redirect_uri", oobRedirect);
+            authUrl.searchParams.set("code_challenge", challenge);
+            authUrl.searchParams.set("code_challenge_method", "S256");
+            authUrl.searchParams.set("state", state);
+            authUrl.searchParams.set("display", "code");
+            if (opts.switchAccount)
+                authUrl.searchParams.set("switch_account", "1");
+            authUrl.searchParams.set("scope", "mcp:read mcp:ask messages files mcp:memory:read mcp:memory:write");
+            console.log(`Opening browser for Logic OAuth 2.1 authorization:\n${authUrl.toString()}\n`);
+            if (!opts.noBrowser)
+                openBrowser(authUrl.toString());
+            const { createInterface } = await import("node:readline/promises");
+            const rl = createInterface({ input: process.stdin, output: process.stdout });
+            try {
+                const pasted = (await rl.question("Paste the authorization code from your browser: ")).trim();
+                if (!pasted)
+                    return { ok: false, error: "No authorization code provided." };
+                return await exchangeAuthCode({
+                    code: pasted,
+                    redirectUri: oobRedirect,
+                    clientId: reg.client_id,
+                    verifier,
+                });
+            }
+            finally {
+                rl.close();
+            }
+        }
+        catch (err) {
+            return { ok: false, error: err instanceof Error ? err.message : "OAuth error" };
+        }
+    }
     return new Promise((resolvePromise) => {
         let settled = false;
         const server = createServer(async (req, res) => {
@@ -97,43 +173,29 @@ export async function loginViaOAuthPkce() {
                     }),
                 });
                 const reg = (await regRes.json());
-                const tokRes = await fetch(`${SITE_BASE}/api/oauth/token`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: new URLSearchParams({
-                        grant_type: "authorization_code",
-                        code,
-                        redirect_uri: redirectUri,
-                        client_id: clientIdHolder.id || reg.client_id || "",
-                        code_verifier: verifier,
-                    }),
+                const exchanged = await exchangeAuthCode({
+                    code,
+                    redirectUri,
+                    clientId: clientIdHolder.id || reg.client_id || "",
+                    verifier,
                 });
-                const tok = (await tokRes.json());
-                if (!tokRes.ok || !tok.access_token) {
+                if (!exchanged.ok) {
                     res.statusCode = 400;
-                    res.end(`<h1>Token exchange failed</h1><p>${tok.error || "Error"}</p>`);
+                    res.end(`<h1>Token exchange failed</h1><p>${exchanged.error}</p>`);
                     if (!settled) {
                         settled = true;
                         server.close();
-                        resolvePromise({ ok: false, error: tok.error || "Token exchange failed" });
+                        resolvePromise(exchanged);
                     }
                     return;
                 }
-                const expiresAt = new Date(Date.now() + (tok.expires_in ?? 3600) * 1000).toISOString();
-                saveCredentials({
-                    auth_kind: "oauth",
-                    access_token: tok.access_token,
-                    refresh_token: tok.refresh_token,
-                    expires_at: expiresAt,
-                    updated_at: new Date().toISOString(),
-                });
                 res.statusCode = 200;
                 res.setHeader("Content-Type", "text/html");
                 res.end("<h1>Signed in to Logic Super Intelligence CLI</h1><p>You can close this browser tab.</p>");
                 if (!settled) {
                     settled = true;
                     server.close();
-                    resolvePromise({ ok: true, expiresAt });
+                    resolvePromise(exchanged);
                 }
             }
             catch (e) {
@@ -174,6 +236,8 @@ export async function loginViaOAuthPkce() {
                 authUrl.searchParams.set("code_challenge", challenge);
                 authUrl.searchParams.set("code_challenge_method", "S256");
                 authUrl.searchParams.set("state", state);
+                if (opts.switchAccount)
+                    authUrl.searchParams.set("switch_account", "1");
                 authUrl.searchParams.set("scope", "mcp:read mcp:ask messages files mcp:memory:read mcp:memory:write");
                 console.log(`Opening browser for Logic OAuth 2.1 authorization:\n${authUrl.toString()}\n`);
                 openBrowser(authUrl.toString());

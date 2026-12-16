@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Check, Copy, Download, Laptop, Monitor, PlugZap, Smartphone, Sparkles, Terminal } from "lucide-react";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
+import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { StatusPill } from "@/features/groundline/components/design/StatusPill";
 import { Reveal } from "@/features/groundline/components/design/Reveal";
 
@@ -66,6 +67,7 @@ export function DownloadsClient() {
 
       {/* Centered Claude-inspired Minimalist Hero wrapped cleanly inside Groundline Design System */}
       <Reveal className="mx-auto flex max-w-3xl flex-col items-center py-6 text-center">
+        <LogicOrbLogo size={68} className="mb-4" />
         <StatusPill tone="purple" className="w-fit">
           DETECTED PLATFORM · {detectedOs.toUpperCase()}
         </StatusPill>

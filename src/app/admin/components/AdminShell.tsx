@@ -1,19 +1,41 @@
-import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
-import { adminButton } from "@/components/portal/ui";
-import Link from "next/link";
-import Image from "next/image";
-import { Shield } from "lucide-react";
 import type { ReactNode } from "react";
 import { navViewForRole } from "@/config/admin-nav";
 import { ROLE_LABELS, type StaffRole } from "@/config/roles";
-import { COMPANY } from "@/config/company";
-import { AdminMobileNav } from "./AdminMobileNav";
-import { AdminNavLinks } from "./AdminNavLinks";
+import { PortalFullScreenShell, type PortalIconKey, type PortalNavGroup } from "@/components/portal-shell/PortalFullScreenShell";
+
+function iconForAdminHref(href: string): PortalIconKey {
+  if (href.includes("analytics")) return "line-chart";
+  if (href.includes("intake") || href.includes("leads")) return "inbox";
+  if (href.includes("beta")) return "sparkles";
+  if (href.includes("career")) return "briefcase";
+  if (href.includes("booking")) return "calendar";
+  if (href.includes("clients")) return "users";
+  if (href.includes("engagements")) return "workflow";
+  if (href.includes("checklist")) return "clipboard";
+  if (href.includes("documents")) return "file-text";
+  if (href.includes("onboarding")) return "upload";
+  if (href.includes("proposals")) return "file-pen";
+  if (href.includes("agreements")) return "file-check";
+  if (href.includes("quotations")) return "file-spreadsheet";
+  if (href.includes("invoices")) return "receipt";
+  if (href.includes("payments")) return "credit-card";
+  if (href.includes("subscriptions")) return "tag";
+  if (href.includes("messages")) return "message-square";
+  if (href.includes("support")) return "life-buoy";
+  if (href.includes("emails")) return "mail";
+  if (href.includes("status")) return "activity";
+  if (href.includes("seo")) return "globe";
+  if (href.includes("company")) return "building";
+  if (href.includes("workspaces")) return "folder-kanban";
+  if (href.includes("team")) return "shield";
+  if (href.includes("audit")) return "lock";
+  return "gauge";
+}
 
 /**
- * Admin chrome: a persistent sidebar (desktop) and a drawer (mobile), both
- * filtered to the signed-in staff member's capabilities, plus the account email,
- * role badge and sign-out. Server component — receives the resolved session.
+ * Full-screen Admin Control Center chrome styled directly from /logic Settings:
+ * persistent 272px grouped sidebar on md+, clean rounded-[26px] mobile drill-down drawer,
+ * live section search, and unified Light/Dark theme parity.
  */
 export function AdminShell({
   role,
@@ -24,55 +46,35 @@ export function AdminShell({
   email: string | null;
   children: ReactNode;
 }) {
-  // Serializable (label+href only) — functions like `match` cannot cross the
-  // server→client boundary into the nav client components.
-  const groups = navViewForRole(role);
+  const rawGroups = navViewForRole(role);
+  const groups: PortalNavGroup[] = rawGroups.map((g) => ({
+    label: g.label,
+    items: g.items.map((i) => ({
+      label: i.label,
+      href: i.href,
+      iconKey: iconForAdminHref(i.href),
+    })),
+  }));
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[var(--lit-ink,#121826)] selection:bg-[var(--lit-teal,#1FA9A2)]/20 antialiased">
-      {/* Top bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-[var(--lit-border-light,#DFE7EF)] bg-white px-4 sm:px-6 shadow-2xs">
-        <AdminMobileNav groups={groups} roleLabel={ROLE_LABELS[role]} email={email} />
-        <Link href="/admin/command-center" className="flex min-w-0 items-center gap-2.5 group">
-          <span className="relative block h-8 w-8 rounded-lg overflow-hidden border border-[var(--lit-border-light,#DFE7EF)] bg-white shrink-0 shadow-2xs group-hover:border-[var(--lit-teal,#1FA9A2)] transition-colors">
-            <Image
-              src={COMPANY.logoIconPath}
-              alt={`${COMPANY.displayName} Logo`}
-              width={32}
-              height={32}
-              className="w-full h-full object-cover"
-            />
+    <PortalFullScreenShell
+      portalName="Admin Control Center"
+      portalBadge={ROLE_LABELS[role]}
+      homeHref="/admin/command-center"
+      groups={groups}
+      userEmail={email}
+      userSubtitle="Logic Intelligence Technologies"
+      searchPlaceholder="Search admin sections..."
+      sidebarFooter={
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Super Admin Governance
           </span>
-          <span className="truncate text-xs font-black tracking-wider text-[var(--lit-navy,#0B2545)] uppercase font-mono whitespace-nowrap">
-            LOGIC INTELLIGENCE TECHNOLOGIES
-          </span>
-        </Link>
-        <div className="ml-auto hidden items-center gap-3 sm:flex">
-          <span className="max-w-[220px] truncate text-xs text-[var(--lit-text-muted,#52677C)] font-mono">{email ?? "Signed in"}</span>
-          <span className="rounded-md border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-teal,#1FA9A2)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--lit-teal,#1FA9A2)]">
-            {ROLE_LABELS[role]}
-          </span>
-          <form action="/auth/signout" method="post">
-            <button
-              type="submit"
-              className={adminButton("secondary", "sm")}
-            ><FormPendingSpinner />
-              Sign out
-            </button>
-          </form>
         </div>
-      </header>
-
-      <div className="mx-auto flex w-full max-w-[1600px]">
-        {/* Desktop sidebar */}
-        <aside className="hidden w-[288px] shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] bg-white lg:block shadow-2xs">
-          <nav aria-label="Admin" className="sticky top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-4 py-6">
-            <AdminNavLinks groups={groups} />
-          </nav>
-        </aside>
-
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
-      </div>
-    </div>
+      }
+    >
+      {children}
+    </PortalFullScreenShell>
   );
 }

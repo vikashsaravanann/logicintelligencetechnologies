@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getSignedInUser } from "@/lib/logic/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { SwirlingParticleBackdrop } from "@/components/oauth/SwirlingParticleBackdrop";
 import { AuthorizeClient } from "./AuthorizeClient";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ export default async function OAuthAuthorizePage({
   const state = pick("state");
   const scope = pick("scope") || "mcp:read mcp:ask";
   const resource = pick("resource");
+  const display = pick("display");
+  const switchAccount = pick("switch_account") === "1";
 
   const user = await getSignedInUser();
   if (!user) {
@@ -45,8 +48,9 @@ export default async function OAuthAuthorizePage({
 
   if (!clientId || !redirectUri || !codeChallenge || method !== "S256") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[var(--lit-bg)] px-4 py-12 text-[var(--lit-ink)]">
-        <div className="max-w-md rounded-2xl border border-[var(--lit-border)] bg-[var(--lit-surface)] p-6 text-center shadow-lg">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-12 text-[#121826] dark:bg-black dark:text-[#F8FAFC]">
+        <SwirlingParticleBackdrop />
+        <div className="relative z-10 max-w-md rounded-3xl border border-[#DFE7EF] bg-white/90 p-6 text-center shadow-xl backdrop-blur-xl dark:border-[#27272D] dark:bg-[#121215]/90">
           <h1 className="mb-2 text-lg font-semibold">Invalid OAuth 2.1 Request</h1>
           <p className="mb-4 text-sm text-neutral-600 dark:text-neutral-400">
             This authorization request is missing required PKCE S256 parameters (`client_id`, `redirect_uri`, `code_challenge`, `code_challenge_method=S256`).
@@ -70,8 +74,9 @@ export default async function OAuthAuthorizePage({
 
   if (!validRedirect) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[var(--lit-bg)] px-4 py-12 text-[var(--lit-ink)]">
-        <div className="max-w-md rounded-2xl border border-[var(--lit-border)] bg-[var(--lit-surface)] p-6 text-center shadow-lg">
+      <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-12 text-[#121826] dark:bg-black dark:text-[#F8FAFC]">
+        <SwirlingParticleBackdrop />
+        <div className="relative z-10 max-w-md rounded-3xl border border-[#DFE7EF] bg-white/90 p-6 text-center shadow-xl backdrop-blur-xl dark:border-[#27272D] dark:bg-[#121215]/90">
           <h1 className="mb-2 text-lg font-semibold">Unregistered Redirect URI</h1>
           <p className="mb-4 text-sm text-neutral-600 dark:text-neutral-400">
             The client <span className="font-mono">{clientId}</span> does not have <span className="break-all font-mono">{redirectUri}</span> registered.
@@ -85,18 +90,23 @@ export default async function OAuthAuthorizePage({
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--lit-bg)] px-4 py-12 text-[var(--lit-ink)]">
-      <AuthorizeClient
-        userEmail={user.email ?? "Authenticated User"}
-        clientName={(client.client_name as string | undefined) || "MCP Client"}
-        clientId={client.client_id as string}
-        redirectUri={redirectUri}
-        codeChallenge={codeChallenge}
-        codeChallengeMethod="S256"
-        state={state || undefined}
-        scope={scope}
-        resource={resource || undefined}
-      />
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-12 text-[#121826] dark:bg-black dark:text-[#F8FAFC]">
+      <SwirlingParticleBackdrop />
+      <div className="relative z-10 w-full max-w-lg">
+        <AuthorizeClient
+          userEmail={user.email ?? "Authenticated User"}
+          clientName={(client.client_name as string | undefined) || "Logic CLI"}
+          clientId={client.client_id as string}
+          redirectUri={redirectUri}
+          codeChallenge={codeChallenge}
+          codeChallengeMethod="S256"
+          state={state || undefined}
+          scope={scope}
+          resource={resource || undefined}
+          preferCodeScreen={display === "code" || redirectUri === "urn:ietf:wg:oauth:2.0:oob"}
+          promptAccountSwitch={switchAccount}
+        />
+      </div>
     </main>
   );
 }

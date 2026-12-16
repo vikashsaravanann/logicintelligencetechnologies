@@ -19,11 +19,11 @@ const SIZES: Record<Size, string> = {
   sm: "h-9 px-3 text-xs",
 };
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-[var(--lit-navy,#0B2545)] text-white hover:bg-[#13365f]",
+  primary: "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)] hover:opacity-90",
   secondary:
-    "border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0] hover:text-[#1565C0]",
-  ghost: "text-[var(--lit-navy,#0B2545)] hover:bg-slate-100",
-  danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
+    "border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0] hover:text-[#1565C0]",
+  ghost: "text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F1F5F9)]",
+  danger: "border border-red-200 bg-[var(--lit-white,#FFFFFF)] text-red-700 hover:bg-red-50",
   success: "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
   info: "border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
 };
@@ -34,7 +34,7 @@ export function adminButton(variant: Variant = "secondary", size: Size = "md", e
 
 type ActionTone = "neutral" | "info" | "success" | "danger";
 const ACTION_TONES: Record<ActionTone, string> = {
-  neutral: "border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)]",
+  neutral: "border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)]",
   info: "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100",
   success: "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
   danger: "border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100",
@@ -208,8 +208,8 @@ export function AdminTabs({
             aria-current={on ? "page" : undefined}
             className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
               on
-                ? "bg-[var(--lit-navy,#0B2545)] text-white"
-                : "border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0]"
+                ? "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]"
+                : "border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0]"
             }`}
           >
             {t.label}
@@ -340,7 +340,7 @@ export function AdminSearch({
 export function tabButtonClass(on: boolean): string {
   return `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition-colors ${
     on
-      ? "bg-[var(--lit-navy,#0B2545)] text-white"
-      : "border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0]"
+      ? "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]"
+      : "border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] hover:border-[#1565C0]"
   }`;
 }

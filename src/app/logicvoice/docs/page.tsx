@@ -41,19 +41,21 @@ export default function LogicVoiceDocsPage() {
         primary={{ href: "#quickstart", label: "Start with the quickstart" }}
         secondary={{ href: "/logicvoice/security", label: "Security" }}
       />
-      <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">
-          <ul className="flex flex-wrap justify-center gap-2 lg:flex-col lg:gap-1">
-            {SECTIONS.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} className="block rounded-lg px-3 py-2 text-[13px] font-semibold text-gl-ink-soft hover:bg-gl-blue-light hover:text-gl-blue-accent">
-                  {s.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="min-w-0 space-y-5">
+      <nav aria-label="On this page" className="mx-auto max-w-4xl">
+        <ul className="flex flex-wrap items-center justify-center gap-2">
+          {SECTIONS.map((s) => (
+            <li key={s.id}>
+              <a
+                href={`#${s.id}`}
+                className="inline-flex items-center rounded-full border border-gl-line bg-gl-white/80 px-3.5 py-1.5 text-[13px] font-semibold text-gl-ink-soft shadow-xs backdrop-blur transition hover:border-gl-blue-accent/40 hover:bg-gl-blue-light hover:text-gl-blue-accent"
+              >
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="mx-auto w-full max-w-5xl space-y-6">
           <DocSection id="quickstart" title="1. Quickstart">
             <p>Logic Voice is set up for your organisation by Logic Intelligence Technologies. Once your workspace is ready:</p>
             <ol className="list-decimal space-y-2 pl-5">
@@ -116,7 +118,6 @@ export default function LogicVoiceDocsPage() {
           <DocSection id="browsers" title="7. Devices and browsers">
             <p>Logic Voice works in current versions of Chrome, Edge, Safari and Firefox on desktop and mobile. A secure (HTTPS) page and microphone permission are required. A wired or Bluetooth headset gives the best accuracy.</p>
           </DocSection>
-        </div>
       </div>
       <LvCta title="Questions about setting it up?" body="Our team can configure Logic Voice, its connections and its policies for you." />
     </LvPage>

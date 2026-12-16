@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
+import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
 import { canUseModel, type LogicModelId } from "@/config/logic-models";
 import type { LogicPlanId } from "@/config/logic-plans";
@@ -1217,8 +1218,8 @@ export default function LogicApp({
         ) : empty ? (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:pb-16">
             <div className="w-full max-w-3xl 2xl:max-w-[52rem]">
+              <LogicOrbLogo size={54} className="mb-4" />
               <h1 suppressHydrationWarning className="mb-7 text-center text-[clamp(1.65rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-                <Sparkles className="mr-2 inline-block h-[0.9em] w-[0.9em] -translate-y-[0.08em] text-[var(--lit-teal,#1FA9A2)]" aria-hidden />
                 {greeting()}
                 {session?.name ? `, ${session.name}` : ""}
               </h1>

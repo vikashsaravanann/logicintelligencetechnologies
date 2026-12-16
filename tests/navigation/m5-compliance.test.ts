@@ -51,20 +51,25 @@ test("NAV04: isActiveNav supports URL hash fragments and suppresses base route w
   );
 });
 
-test("NAV01: Portal Shell and Headers enforce pure white surfaces and unbreakable uppercase wordmark", () => {
+test("NAV01: Portal Shell and Headers enforce full-screen Settings tokens and clean branding", () => {
   const adminShellPath = path.join(process.cwd(), "src/app/admin/components/AdminShell.tsx");
   const staffShellPath = path.join(process.cwd(), "src/app/staff/components/StaffShell.tsx");
   const clientLayoutPath = path.join(process.cwd(), "src/app/client/layout.tsx");
+  const fullScreenShellPath = path.join(process.cwd(), "src/components/portal-shell/PortalFullScreenShell.tsx");
+
+  const fullScreenShellContent = fs.readFileSync(fullScreenShellPath, "utf-8");
+  assert.match(fullScreenShellContent, /--lit-white,#FFFFFF/, "PortalFullScreenShell must use clean white surface token in light mode");
+  assert.match(fullScreenShellContent, /h-\[100dvh\]/, "PortalFullScreenShell must be full-screen");
 
   const adminShellContent = fs.readFileSync(adminShellPath, "utf-8");
-  assert.match(adminShellContent, /bg-white/, "AdminShell must use bg-white");
-  assert.match(adminShellContent, /LOGIC INTELLIGENCE TECHNOLOGIES/, "AdminShell must display brand wordmark");
+  assert.match(adminShellContent, /PortalFullScreenShell/, "AdminShell must use PortalFullScreenShell");
+  assert.match(adminShellContent, /Logic Intelligence Technologies/, "AdminShell must display company subtitle");
 
   const staffShellContent = fs.readFileSync(staffShellPath, "utf-8");
-  assert.match(staffShellContent, /bg-white/, "StaffShell must use bg-white");
+  assert.match(staffShellContent, /PortalFullScreenShell/, "StaffShell must use PortalFullScreenShell");
 
   const clientLayoutContent = fs.readFileSync(clientLayoutPath, "utf-8");
-  assert.match(clientLayoutContent, /bg-white/, "client layout must use bg-white");
+  assert.match(clientLayoutContent, /ClientPortalShell/, "client layout must render ClientPortalShell");
 });
 
 test("NAV03: /client redirect cleanliness", () => {

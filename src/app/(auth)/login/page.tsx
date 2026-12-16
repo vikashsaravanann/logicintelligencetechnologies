@@ -175,7 +175,7 @@ export default function LoginPage() {
         provider,
         options: {
           redirectTo: callbackUrl(),
-          ...(provider === "google" ? { queryParams: { access_type: "offline", prompt: "consent" } } : {}),
+          ...(provider === "google" ? { queryParams: { access_type: "offline", prompt: "select_account consent" } } : {}),
         },
       });
       if (error) throw error;
@@ -391,14 +391,14 @@ export default function LoginPage() {
             className="h-8 w-8 shrink-0 rounded-full object-cover shadow-2xs ring-1 ring-black/10"
             priority
           />
-          <span className="truncate font-poppins text-[14px] font-semibold tracking-tight text-[#141413] sm:text-[16px]">
+          <span className="font-poppins text-[14.5px] font-semibold tracking-tight text-[#141413] whitespace-nowrap sm:text-[16px]">
             {COMPANY.displayName}
           </span>
         </Link>
-        <div className="flex shrink-0 items-center gap-2.5">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <Link
             href="/docs"
-            className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#52677C] hover:bg-black/[0.04] hover:text-[#141413]"
+            className="inline-flex rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[#52677C] hover:bg-black/[0.04] hover:text-[#141413]"
           >
             Docs
           </Link>

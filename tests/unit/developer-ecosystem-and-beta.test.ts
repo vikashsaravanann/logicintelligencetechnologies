@@ -46,7 +46,7 @@ test("Beta copy invariant removes 'Coming soon' and preserves exact confirmation
     "src/app/(portal)/settings/components/plugins-tab.tsx",
     "src/config/logic-capabilities.ts",
     "src/app/(marketing)/downloads/DownloadsClient.tsx",
-    "src/app/(marketing)/docs/api/page.tsx",
+    "src/app/docs/api/page.tsx",
   ];
   for (const rel of files) {
     const src = readFileSync(join(ROOT, rel), "utf8");
@@ -55,7 +55,7 @@ test("Beta copy invariant removes 'Coming soon' and preserves exact confirmation
 });
 
 test("API docs contain truthful verifiable claims without fabricated infrastructure specs", () => {
-  const apiDocs = readFileSync(join(ROOT, "src/app/(marketing)/docs/api/page.tsx"), "utf8");
+  const apiDocs = readFileSync(join(ROOT, "src/app/docs/api/page.tsx"), "utf8");
   assert.doesNotMatch(apiDocs, /Sub-50ms Roundtrip SLA|dedicated GPU clusters|AWS DirectConnect|GCP Cloud Interconnect/i);
   assert.match(apiDocs, /\/api\/v1\/messages/);
   assert.match(apiDocs, /BetaTriggerButton/);
@@ -129,6 +129,13 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
   assert.match(loginPage, /Beta/);
   assert.match(loginPage, /Pushing what&apos;s next|Pushing what's next/);
   assert.match(loginPage, /Engineered by/);
+  assert.match(loginPage, /hidden shrink-0 items-center gap-2\.5 lg:flex/);
+
+  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
+  assert.match(logicApp, /LogicOrbLogo/);
+
+  const desktopSplash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");
+  assert.match(desktopSplash, /LogicOrbLogo/);
 
   const showcase = readFileSync(join(ROOT, "src/app/(auth)/login/components/LoginShowcase.tsx"), "utf8");
   assert.match(showcase, /\/videos\/landscape\/lit-rebrand-720\.mp4/);
@@ -140,13 +147,49 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
   assert.match(plans, /#6D4AFF/);
   assert.doesNotMatch(plans, /10th\/12th|exam papers/i);
 
-  const docsLayout = readFileSync(join(ROOT, "src/app/(marketing)/docs/layout.tsx"), "utf8");
+  const docsLayout = readFileSync(join(ROOT, "src/app/docs/layout.tsx"), "utf8");
   assert.match(docsLayout, /gl-root/);
   assert.match(docsLayout, /app-canvas/);
+  assert.match(docsLayout, /DocsHeader/);
 
-  const docsShell = readFileSync(join(ROOT, "src/app/(marketing)/docs/components/DocsShell.tsx"), "utf8");
-  assert.match(docsShell, /minmax\(0,1fr\)/);
-  assert.match(docsShell, /min-w-0/);
+  const docsHeader = readFileSync(join(ROOT, "src/app/docs/components/DocsHeader.tsx"), "utf8");
+  assert.match(docsHeader, /Open Developer Console/);
+  assert.match(docsHeader, /Universal MCP/);
+  assert.match(docsHeader, /Logic CLI/);
+
+  const docsShell = readFileSync(join(ROOT, "src/app/docs/components/DocsShell.tsx"), "utf8");
+  assert.doesNotMatch(docsShell, /<aside/);
+  assert.doesNotMatch(docsShell, /Developer Platform/);
+  assert.match(docsShell, /max-w-6xl/);
+
+  const navSrc = readFileSync(join(ROOT, "src/config/navigation.ts"), "utf8");
+  const insightsBlock = navSrc.slice(navSrc.indexOf('id: "insights"'), navSrc.indexOf('id: "support"'));
+  assert.doesNotMatch(insightsBlock, /\/docs\/quickstart|\/docs\/mcp|\/docs\/auth|\/docs\/api|\/docs\/cookbook|\/docs\/cli/);
+  assert.match(insightsBlock, /label:\s*"DEVELOPER DOCS"/);
+  assert.match(insightsBlock, /label:\s*"DEVELOPER CONSOLE"/);
+
+  const lvDocs = readFileSync(join(ROOT, "src/app/logicvoice/docs/page.tsx"), "utf8");
+  assert.doesNotMatch(lvDocs, /grid-cols-\[220px/);
+  assert.match(lvDocs, /Quickstart/);
+  assert.match(lvDocs, /Speech architecture/);
+  assert.match(lvDocs, /Push-to-talk/);
+
+  const cookieModal = readFileSync(join(ROOT, "src/components/legal/CookiePreferencesModal.tsx"), "utf8");
+  assert.match(cookieModal, /createPortal/);
+  assert.match(cookieModal, /bg-white\/92/);
+  assert.match(cookieModal, /Save preferences/);
+  assert.match(cookieModal, /Necessary only/);
+
+  const oauthPage = readFileSync(join(ROOT, "src/app/oauth/authorize/page.tsx"), "utf8");
+  const oauthClient = readFileSync(join(ROOT, "src/app/oauth/authorize/AuthorizeClient.tsx"), "utf8");
+  assert.match(oauthPage, /SwirlingParticleBackdrop/);
+  assert.match(oauthClient, /Paste this code into your application/);
+  assert.match(oauthClient, /Copy to clipboard/);
+  assert.match(oauthClient, /Switch Google account/);
+
+  const portalShell = readFileSync(join(ROOT, "src/components/portal-shell/PortalFullScreenShell.tsx"), "utf8");
+  assert.match(portalShell, /100dvh/);
+  assert.match(portalShell, /rounded-\[26px\]/);
 
   const consoleLanding = readFileSync(join(ROOT, "src/app/console/ConsoleLanding.tsx"), "utf8");
   assert.match(consoleLanding, /Build on the Logic Platform/);

@@ -315,7 +315,61 @@ body[data-menu-open="true"] .lit-floating-action {
 [data-logic-theme="dark"] .text-slate-950 {
   color: #F5F5F5 !important;
 }
+[data-logic-theme="dark"].lit-portal-shell .bg-slate-50,
+[data-logic-theme="dark"].lit-portal-shell .bg-slate-50\/60,
+[data-logic-theme="dark"].lit-portal-shell .bg-slate-50\/70,
+[data-logic-theme="dark"].lit-portal-shell .bg-\[\#F7F9FC\],
+[data-logic-theme="dark"].lit-portal-shell .bg-\[\#EEF3F8\] {
+  background-color: #121216 !important;
+}
+[data-logic-theme="dark"].lit-portal-shell .bg-\[\#EFF6FF\] {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+}
+[data-logic-theme="dark"].lit-portal-shell .border-slate-100,
+[data-logic-theme="dark"].lit-portal-shell .border-slate-200,
+[data-logic-theme="dark"].lit-portal-shell .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+[data-logic-theme="dark"].lit-portal-shell .text-slate-400,
+[data-logic-theme="dark"].lit-portal-shell .text-\[\#334155\],
+[data-logic-theme="dark"].lit-portal-shell .text-\[\#475569\],
+[data-logic-theme="dark"].lit-portal-shell .text-\[\#64748B\] {
+  color: #A1A1AA !important;
+}
+[data-logic-theme="dark"].lit-portal-shell .text-slate-800,
+[data-logic-theme="dark"].lit-portal-shell .text-neutral-900,
+[data-logic-theme="dark"].lit-portal-shell .text-\[\#1565C0\] {
+  color: #7DD3FC !important;
+}
+[data-logic-theme="dark"].lit-portal-shell .hover\:bg-slate-50:hover,
+[data-logic-theme="dark"].lit-portal-shell .hover\:bg-slate-100:hover,
+[data-logic-theme="dark"].lit-portal-shell .hover\:bg-\[\#F8FAFC\]:hover {
+  background-color: #1D1E24 !important;
+}
+[data-logic-theme="dark"].lit-portal-shell table thead tr,
+[data-logic-theme="dark"].lit-portal-shell thead {
+  background-color: #141418 !important;
+}
+[data-logic-theme="dark"].lit-portal-shell tbody tr {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
 @keyframes lit-ws-pop { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes lit-ws-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.lit-orbit-spin {
+  animation: lit-ws-spin-slow 18s linear infinite;
+}
+.lit-orbit-ring-spin {
+  animation: lit-ws-spin-slow 7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-orbit-spin,
+  .lit-orbit-ring-spin {
+    animation: none !important;
+  }
+}
 @keyframes lit-ws-sheet { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes lit-ws-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lit-ws-spin { to { transform: rotate(360deg); } }

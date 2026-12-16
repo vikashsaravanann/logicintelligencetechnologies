@@ -61,9 +61,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "server_error" }, { status: 500 });
   }
 
+  if (parsed.data.redirect_uri === "urn:ietf:wg:oauth:2.0:oob") {
+    return NextResponse.json({
+      redirectTo: null,
+      code,
+      state: parsed.data.state ?? null,
+    });
+  }
+
   const redirect = new URL(parsed.data.redirect_uri);
   redirect.searchParams.set("code", code);
   if (parsed.data.state) redirect.searchParams.set("state", parsed.data.state);
 
-  return NextResponse.json({ redirectTo: redirect.toString() });
+  return NextResponse.json({
+    redirectTo: redirect.toString(),
+    code,
+    state: parsed.data.state ?? null,
+  });
 }

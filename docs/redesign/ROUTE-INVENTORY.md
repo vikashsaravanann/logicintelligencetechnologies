@@ -53,7 +53,7 @@ Generated as part of the Complete A–Z Corporate Website Redesign.
 | **037** | `/blog` | `src/app/(marketing)/blog/page.tsx` | Editorial article index | NOT STARTED |
 | **038** | `/blog/[slug]` | `src/app/(marketing)/blog/[slug]/page.tsx` | 2 blog slugs | NOT STARTED |
 | **039** | `/knowledge-base` | `src/app/(marketing)/knowledge-base/page.tsx` | Searchable knowledge hub | NOT STARTED |
-| **040** | `/docs/api` | `src/app/(marketing)/docs/api/page.tsx` | API technical documentation | NOT STARTED |
+| **040** | `/docs/api` | `src/app/docs/api/page.tsx` | API technical documentation | COMPLETE |
 | **041** | `/architecture` | `src/app/(marketing)/architecture/page.tsx` | Architectural diagram suite | NOT STARTED |
 | **042** | `/ai-assistant` | `src/app/(marketing)/ai-assistant/page.tsx` | Interactive RAG assistant | NOT STARTED |
 | **043** | `/search` | `src/app/(marketing)/search/page.tsx` | Full-site search | NOT STARTED |

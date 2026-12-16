@@ -20,7 +20,7 @@ route,file,dynamic,area,status,redirect,coverage,error
 /contact,src/app/(marketing)/contact/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,
 /cookie-policy,src/app/(marketing)/cookie-policy/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,
 /discovery,src/app/(marketing)/discovery/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,
-/docs/api,src/app/(marketing)/docs/api/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,
+/docs/api,src/app/docs/api/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,
 /enterprise-checklist/[secureToken],src/app/(marketing)/enterprise-checklist/[secureToken]/page.tsx,True,Other,,,Source inventory only; browser session required,
 /expertise,src/app/(marketing)/expertise/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,
 /free-demo,src/app/(marketing)/free-demo/page.tsx,False,Other,200,,HTTP response only; rendering/actions unverified,

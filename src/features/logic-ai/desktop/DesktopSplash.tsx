@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { SPRING_GENTLE } from "./motion";
+import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 
 export function DesktopSplash({ fastTrack = false }: { fastTrack?: boolean }) {
   return (
@@ -18,22 +18,15 @@ export function DesktopSplash({ fastTrack = false }: { fastTrack?: boolean }) {
       <div data-tauri-drag-region className="fixed inset-x-0 top-0 z-30 h-10" />
 
       <div className="relative flex flex-col items-center text-center">
-        {/* Luminous Logic SI Orb inside translucent Liquid Glass ring */}
+        {/* Luminous Circular Animated Logic Orb */}
         <motion.div
           initial={{ opacity: 0, scale: 0.88 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ ...SPRING_GENTLE, delay: 0.04 }}
           data-sweep="once"
-          className="lit-desktop-glass lit-specular-pill relative flex h-20 w-20 items-center justify-center rounded-[24px] p-2.5 shadow-2xl"
+          className="relative flex items-center justify-center"
         >
-          <Image
-            src="/logic-app/icon-192.png"
-            alt="Logic Super Intelligence"
-            width={64}
-            height={64}
-            priority
-            className="h-14 w-14 rounded-2xl object-cover"
-          />
+          <LogicOrbLogo size={72} />
         </motion.div>
 
         {/* Stage 2 wordmark glide */}
