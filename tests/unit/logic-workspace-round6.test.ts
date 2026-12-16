@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { render } from "@react-email/components";
+import { ATTACH, checkAttachment } from "../../src/config/logic-attachments";
+import { LOGIC_MODELS, canUseModel, hasProFeatures, logicModel, assistantLimit } from "../../src/config/logic-models";
+import { EMAIL_TEMPLATE_REGISTRY } from "../../src/lib/email/template-registry";
+
+test("attachments: videos and oversized files are refused, allowed files pass", () => {
+  assert.ok(checkAttachment("clip.mp4", 1_000_000, "video/mp4"));
+  assert.ok(checkAttachment("clip.mov", 1_000_000, "video/quicktime"));
+  assert.ok(checkAttachment("huge.pdf", ATTACH.maxBytes + 1, "application/pdf"));
+  assert.ok(checkAttachment("script.exe", 1000, "application/octet-stream"));
+  assert.equal(checkAttachment("brief.pdf", 2 * 1024 * 1024, "application/pdf"), null);
+  assert.equal(checkAttachment("notes.docx", 50_000, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"), null);
+  assert.equal(checkAttachment("page.html", 5_000, "text/html"), null);
+  assert.equal(checkAttachment("photo.webp", 300_000, "image/webp"), null);
+  assert.equal(ATTACH.maxFiles, 3);
+});
+
+test("models: three named models with the right plan gates", () => {
+  assert.deepEqual(LOGIC_MODELS.map((m) => m.label), ["Logic Opus 0.1", "Logic Cadence 0.1", "Logic Symphony 0.1"]);
+  assert.equal(canUseModel("included", "opus"), true);
+  assert.equal(canUseModel("included", "cadence"), false);
+  assert.equal(canUseModel("included", "symphony"), false);
+  assert.equal(canUseModel("plus", "cadence"), true);
+  assert.equal(canUseModel("plus", "symphony"), false);
+  assert.equal(canUseModel("pro", "symphony"), true);
+  assert.equal(canUseModel("max", "symphony"), true);
+  assert.equal(canUseModel("enterprise", "symphony"), true);
+  assert.equal(logicModel("nope" as never).id, "opus");
+});
+
+test("plan locks: Personal Intelligence, Task, Voice and Browser need Pro or Max", () => {
+  assert.equal(hasProFeatures("included"), false);
+  assert.equal(hasProFeatures("plus"), false);
+  assert.equal(hasProFeatures("pro"), true);
+  assert.equal(hasProFeatures("max"), true);
+  assert.ok(assistantLimit("included") < assistantLimit("plus"));
+  assert.ok(assistantLimit("plus") < assistantLimit("max"));
+});
+
+test("models only use engines the Groq account allows", () => {
+  const allowed = new Set(["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b", "qwen/qwen3.6-27b"]);
+  for (const m of LOGIC_MODELS) for (const e of m.engines) assert.ok(allowed.has(e), `${m.id} uses ${e}`);
+});
+
+const OLD_DARK_BLUES = /#(16134A|3A2BDF|1E40AF|0B2545|3B82F6|1E1B72|2E2B5C|5A4DF0)\b/i;
+
+test("every email: Calibri, centred capitals header, sky palette, product strip and footer", async () => {
+  const keys = Object.keys(EMAIL_TEMPLATE_REGISTRY);
+  assert.ok(keys.length >= 40, `expected the full registry, got ${keys.length}`);
+  for (const key of keys) {
+    const html = await render(EMAIL_TEMPLATE_REGISTRY[key].getElement());
+    assert.ok(!OLD_DARK_BLUES.test(html), `${key} still uses an ink / dark-blue colour`);
+    assert.ok(/Calibri/.test(html), `${key} is missing Calibri`);
+    assert.ok(!/Poppins/.test(html), `${key} still loads Poppins`);
+    assert.ok(html.includes("LOGIC INTELLIGENCE TECHNOLOGIES"), `${key} is missing the capitals company name`);
+    assert.ok(html.includes("From the Logic Intelligence Technologies family"), `${key} is missing the product strip`);
+    for (const p of ["Logic Voice", "Groundline", "Campus Drivers", "Health Care"]) assert.ok(html.includes(p), `${key} is missing ${p}`);
+    assert.ok(/All rights reserved/.test(html), `${key} is missing the footer`);
+    assert.ok(!/Private Limited|Pvt\.? Ltd/i.test(html), `${key} adds Private Limited`);
+  }
+});
+
+import { scrub } from "../../src/lib/logic/scrub";
+import { apiKeyLimit, generateApiKey, hashApiKey, looksLikeApiKey } from "../../src/lib/logic/api-keys";
+
+test("Logic API keys: format, hashing and plan limits", () => {
+  const k = generateApiKey();
+  assert.ok(looksLikeApiKey(k.key), k.key);
+  assert.equal(k.hash, hashApiKey(k.key));
+  assert.notEqual(k.hash, k.key);
+  assert.equal(k.last4, k.key.slice(-4));
+  assert.equal(looksLikeApiKey("lit_sk_short"), false);
+  assert.equal(apiKeyLimit("included"), 0);
+  assert.equal(apiKeyLimit("plus"), 0);
+  assert.equal(apiKeyLimit("pro"), 0);
+  assert.ok(apiKeyLimit("max") > 0);
+});
+
+test("training export masks personal details", () => {
+  const out = scrub("Mail me at someone@example.com or call +91 98765 43210, key lit_sk_abcdefghijklmnopqrstuvwxyz0123456789ABCD, PAN ABCDE1234F");
+  assert.ok(!out.includes("someone@example.com"));
+  assert.ok(!out.includes("98765"));
+  assert.ok(!out.includes("lit_sk_abc"));
+  assert.ok(!out.includes("ABCDE1234F"));
+});

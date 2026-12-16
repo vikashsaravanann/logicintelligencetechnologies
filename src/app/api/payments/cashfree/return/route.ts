@@ -27,6 +27,10 @@ export async function GET(request: NextRequest) {
   try {
     const { outcome } = await settleCashfreePayment(order);
     const status = outcome === "already_paid" ? "paid" : outcome;
+    // A paid Logic Super Intelligence plan goes straight to the app, where the "unlocked" celebration plays.
+    if (status === "paid" && order.purpose === "logic_plan") {
+      return NextResponse.redirect(new URL("/logic/new?activated=1", request.url), { status: 303, headers: { "Cache-Control": "no-store" } });
+    }
     return back(request, order.order_reference, status);
   } catch (err) {
     console.error("[cashfree-return] settle failed:", order.order_reference, err);

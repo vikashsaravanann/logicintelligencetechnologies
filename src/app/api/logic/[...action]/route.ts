@@ -1,0 +1,333 @@
+import { randomBytes } from "node:crypto";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { rateLimit } from "@/lib/ai/rate-limit";
+import { db, getSignedInUser, usageLimitsFor } from "@/lib/logic/server";
+import { ATTACH, checkAttachment, extOf } from "@/config/logic-attachments";
+import { assistantLimit, hasProFeatures } from "@/config/logic-models";
+import type { User } from "@supabase/supabase-js";
+import { apiKeyLimit, generateApiKey } from "@/lib/logic/api-keys";
+import { isRouteCallerSuperAdmin } from "@/lib/auth/is-super-admin";
+import { buildTrainingExport } from "@/lib/logic/training";
+
+/**
+ * One route for the smaller Logic Super Intelligence actions (keeps the
+ * Vercel function count low):
+ *   shares, ratings, memories, assistants, upload-url, legal-report, branch,
+ *   prefs, import-chats, api-keys, training-export (super admin).
+ */
+export const runtime = "nodejs";
+
+const ok = (body: unknown = { ok: true }) => NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
+const fail = (status: number, error: string, extra: Record<string, unknown> = {}) =>
+  NextResponse.json({ error, ...extra }, { status, headers: { "Cache-Control": "no-store" } });
+const uuid = z.string().uuid();
+
+type Ctx = { params: Promise<{ action: string[] }> };
+
+async function auth(): Promise<User | null> {
+  return getSignedInUser();
+}
+
+async function body<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  return parsed.success ? parsed.data : null;
+}
+
+/* ---------------------------------- GET ---------------------------------- */
+
+export async function GET(_request: Request, { params }: Ctx) {
+  const user = await auth();
+  if (!user) return fail(401, "Sign in required");
+  const [action] = (await params).action;
+
+  if (action === "shares") {
+    const { data } = await db.from("logic_shares").select("slug, title, created_at, conversation_id").eq("user_id", user.id).is("revoked_at", null).order("created_at", { ascending: false }).limit(100);
+    return ok({ shares: data ?? [] });
+  }
+  if (action === "memories") {
+    const { data } = await db.from("logic_memories").select("id, content, source, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200);
+    return ok({ memories: data ?? [] });
+  }
+  if (action === "assistants") {
+    const { data } = await db.from("logic_assistants").select("id, name, instructions, starter, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
+    return ok({ assistants: data ?? [] });
+  }
+  if (action === "api-keys") {
+    const [{ data }, quota] = await Promise.all([
+      db.from("logic_api_keys").select("id, name, prefix, last4, requests, created_at, last_used_at").eq("user_id", user.id).is("revoked_at", null).order("created_at", { ascending: false }),
+      usageLimitsFor(user),
+    ]);
+    return ok({ keys: data ?? [], limit: apiKeyLimit(quota.planId) });
+  }
+  if (action === "training-export") {
+    if (!(await isRouteCallerSuperAdmin())) return fail(404, "Not found");
+    const jsonl = await buildTrainingExport();
+    return new NextResponse(jsonl, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Content-Disposition": `attachment; filename="logic-training-${new Date().toISOString().slice(0, 10)}.jsonl"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+  if (action === "prefs") {
+    const [{ data }, quota] = await Promise.all([db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(), usageLimitsFor(user)]);
+    return ok({ prefs: data?.prefs ?? {}, planId: quota.planId, planName: quota.planName, until: quota.until, pro: hasProFeatures(quota.planId) });
+  }
+  return fail(404, "Not found");
+}
+
+/* ---------------------------------- POST --------------------------------- */
+
+const Rating = z.object({
+  messageId: uuid,
+  value: z.union([z.literal(1), z.literal(-1)]),
+  reasons: z.array(z.string().max(40)).max(6).default([]),
+  comment: z.string().max(2000).optional().default(""),
+  consent: z.boolean().default(false),
+});
+const Memory = z.object({ content: z.string().trim().min(1).max(8000), source: z.enum(["import", "chat", "manual"]).default("manual") });
+const Assistant = z.object({ name: z.string().trim().min(1).max(60), instructions: z.string().trim().min(1).max(4000), starter: z.string().trim().max(300).optional().default("") });
+const Upload = z.object({ name: z.string().min(1).max(200), size: z.number().int().positive(), type: z.string().max(120).optional().default("") });
+const Legal = z.object({ messageId: uuid.optional(), reason: z.string().trim().min(1).max(80), details: z.string().trim().min(5).max(4000) });
+const Branch = z.object({ conversationId: uuid, messageId: uuid });
+const Share = z.object({ conversationId: uuid });
+const Prefs = z.object({
+  theme: z.enum(["system", "light", "dark"]).optional(),
+  memoryEnabled: z.boolean().optional(),
+  voice: z.object({ voiceName: z.string().max(120).optional(), interrupt: z.boolean().optional(), guidedVision: z.boolean().optional() }).optional(),
+  browser: z.object({ mode: z.enum(["auto", "chrome", "remote"]).optional(), permissions: z.enum(["ask", "allow"]).optional() }).optional(),
+  task: z.object({ enabled: z.boolean().optional(), network: z.boolean().optional() }).optional(),
+  planCelebrated: z.string().max(80).optional(),
+  defaultModel: z.enum(["opus", "cadence", "symphony"]).optional(),
+  avatarStyle: z.enum(["logo", "initials", "photo"]).optional(),
+  improveModel: z.boolean().optional(),
+  improveAskedAt: z.string().max(40).optional(),
+});
+const ImportChats = z.object({
+  conversations: z
+    .array(z.object({ title: z.string().max(200).default("Imported chat"), messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(40_000) })).min(1).max(400) }))
+    .min(1)
+    .max(200),
+});
+
+/** Keys under prefs that only Pro, Max and Enterprise can change. */
+const PRO_KEYS = ["memoryEnabled", "voice", "browser", "task"] as const;
+
+function slug(): string {
+  return randomBytes(16).toString("base64url").slice(0, 22);
+}
+
+export async function POST(request: Request, { params }: Ctx) {
+  const user = await auth();
+  if (!user) return fail(401, "Sign in required");
+  const [action] = (await params).action;
+  if (!(await rateLimit(`logic:act:${user.id}`, 60, 60_000))) return fail(429, "Too many requests. Please wait a moment.");
+
+  switch (action) {
+    case "shares": {
+      const b = await body(request, Share);
+      if (!b) return fail(422, "Invalid request");
+      const { data: convo } = await db.from("logic_conversations").select("id, title").eq("id", b.conversationId).eq("user_id", user.id).maybeSingle();
+      if (!convo) return fail(404, "Conversation not found");
+      const { data: existing } = await db.from("logic_shares").select("slug").eq("conversation_id", b.conversationId).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
+      const s = existing?.slug ?? slug();
+      if (!existing) {
+        const { error } = await db.from("logic_shares").insert({ slug: s, conversation_id: b.conversationId, user_id: user.id, title: convo.title });
+        if (error) return fail(500, "Could not create the link");
+      }
+      return ok({ slug: s, url: `${new URL(request.url).origin}/share/${s}` });
+    }
+
+    case "ratings": {
+      const b = await body(request, Rating);
+      if (!b) return fail(422, "Invalid request");
+      const { data: msg } = await db.from("logic_messages").select("id").eq("id", b.messageId).eq("user_id", user.id).eq("role", "assistant").maybeSingle();
+      if (!msg) return fail(404, "Reply not found");
+      const [{ error }] = await Promise.all([
+        db.from("logic_message_ratings").upsert({ message_id: b.messageId, user_id: user.id, value: b.value, reasons: b.reasons, comment: b.comment || null, consent: b.consent }, { onConflict: "message_id,user_id" }),
+        db.from("logic_messages").update({ feedback: b.value }).eq("id", b.messageId).eq("user_id", user.id),
+      ]);
+      if (error) return fail(500, "Could not save your rating");
+      return ok();
+    }
+
+    case "memories": {
+      const quota = await usageLimitsFor(user);
+      if (!hasProFeatures(quota.planId)) return fail(403, "Personal Intelligence is part of the Pro and Max plans.", { code: "upgrade" });
+      const b = await body(request, Memory);
+      if (!b) return fail(422, "Please paste some text first.");
+      // Long imports are split into readable chunks.
+      const parts = b.content.length > 1500 ? b.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean) : [b.content];
+      const rows = parts.slice(0, 60).map((content) => ({ user_id: user.id, content: content.slice(0, 8000), source: b.source }));
+      const { error } = await db.from("logic_memories").insert(rows);
+      if (error) return fail(500, "Could not save the memory");
+      return ok({ added: rows.length });
+    }
+
+    case "assistants": {
+      const b = await body(request, Assistant);
+      if (!b) return fail(422, "Name and instructions are required.");
+      const quota = await usageLimitsFor(user);
+      const { count } = await db.from("logic_assistants").select("id", { count: "exact", head: true }).eq("user_id", user.id);
+      const limit = assistantLimit(quota.planId);
+      if ((count ?? 0) >= limit) return fail(403, `Your plan includes ${limit} custom assistant${limit > 1 ? "s" : ""}. Upgrade for more.`, { code: "upgrade" });
+      const { data, error } = await db.from("logic_assistants").insert({ user_id: user.id, name: b.name, instructions: b.instructions, starter: b.starter || null }).select("id").single();
+      if (error) return fail(500, "Could not save the assistant");
+      return ok({ id: data.id });
+    }
+
+    case "upload-url": {
+      const b = await body(request, Upload);
+      if (!b) return fail(422, "Invalid file");
+      const bad = checkAttachment(b.name, b.size, b.type);
+      if (bad) return fail(422, bad);
+      if (!(await rateLimit(`logic:upload:${user.id}`, 20, 60_000))) return fail(429, "Too many uploads. Please wait a moment.");
+      const path = `${user.id}/${Date.now()}-${randomBytes(6).toString("hex")}.${extOf(b.name)}`;
+      const { data, error } = await db.storage.from(ATTACH.bucket).createSignedUploadUrl(path);
+      if (error || !data) return fail(500, "Could not prepare the upload");
+      return ok({ path, token: data.token, signedUrl: data.signedUrl });
+    }
+
+    case "legal-report": {
+      const b = await body(request, Legal);
+      if (!b) return fail(422, "Please describe the issue.");
+      const { error } = await db.from("support_tickets").insert({
+        user_id: user.id,
+        subject: `Legal issue report: ${b.reason}`.slice(0, 200),
+        message: `${b.details}\n\nReply id: ${b.messageId ?? "n/a"}`,
+        status: "Open",
+        requester_email: user.email,
+        requester_name: (user.user_metadata?.full_name as string | undefined) ?? null,
+        source: "logic_legal_report",
+        priority: "High",
+      });
+      if (error) return fail(500, "Could not send the report");
+      return ok();
+    }
+
+    case "branch": {
+      const b = await body(request, Branch);
+      if (!b) return fail(422, "Invalid request");
+      const { data: convo } = await db.from("logic_conversations").select("id, title, project_id").eq("id", b.conversationId).eq("user_id", user.id).maybeSingle();
+      if (!convo) return fail(404, "Conversation not found");
+      const { data: upto } = await db.from("logic_messages").select("created_at").eq("id", b.messageId).eq("conversation_id", b.conversationId).maybeSingle();
+      if (!upto) return fail(404, "Message not found");
+      const { data: msgs } = await db.from("logic_messages").select("role, content, model, created_at").eq("conversation_id", b.conversationId).lte("created_at", upto.created_at).order("created_at").limit(400);
+      const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: `Branch · ${convo.title}`.slice(0, 120), project_id: convo.project_id }).select("id").single();
+      if (error || !created) return fail(500, "Could not branch the chat");
+      const rows = ((msgs ?? []) as { role: string; content: string; model: string | null; created_at: string }[]).map((m) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, model: m.model, created_at: m.created_at }));
+      if (rows.length) await db.from("logic_messages").insert(rows);
+      return ok({ conversationId: created.id });
+    }
+
+    case "continue-share": {
+      const b = await body(request, z.object({ slug: z.string().regex(/^[A-Za-z0-9_-]{10,40}$/) }));
+      if (!b) return fail(422, "Invalid link");
+      const { data: share } = await db.from("logic_shares").select("conversation_id, title").eq("slug", b.slug).is("revoked_at", null).maybeSingle();
+      if (!share) return fail(404, "This shared chat is no longer available.");
+      const { data: msgs } = await db.from("logic_messages").select("role, content, model, created_at").eq("conversation_id", share.conversation_id).order("created_at").limit(400);
+      const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: `Shared · ${share.title ?? "chat"}`.slice(0, 120) }).select("id").single();
+      if (error || !created) return fail(500, "Could not copy the chat");
+      const rows = ((msgs ?? []) as { role: string; content: string; model: string | null; created_at: string }[]).map((m) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, model: m.model, created_at: m.created_at }));
+      if (rows.length) await db.from("logic_messages").insert(rows);
+      return ok({ conversationId: created.id });
+    }
+
+    case "api-keys": {
+      const b = await body(request, z.object({ name: z.string().trim().min(1).max(60) }));
+      if (!b) return fail(422, "Give the key a name (up to 60 characters).");
+      const [quota, { count }] = await Promise.all([
+        usageLimitsFor(user),
+        db.from("logic_api_keys").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null),
+      ]);
+      const limit = apiKeyLimit(quota.planId);
+      if (limit === 0) return fail(403, "Logic API keys are part of the Max plan. Upgrade to Max to create keys.", { code: "upgrade" });
+      if ((count ?? 0) >= limit) return fail(403, `You can have up to ${limit} active keys. Delete one to create another.`);
+      const k = generateApiKey();
+      const { data, error } = await db.from("logic_api_keys").insert({ user_id: user.id, name: b.name, key_hash: k.hash, prefix: k.prefix, last4: k.last4 }).select("id, name, prefix, last4, requests, created_at, last_used_at").single();
+      if (error || !data) return fail(500, "Could not create the key");
+      // The full key is returned once and never stored.
+      return ok({ key: k.key, record: data });
+    }
+
+    case "import-chats": {
+      const b = await body(request, ImportChats);
+      if (!b) return fail(422, "We couldn't read that export. Use a conversations .json or .zip from your AI provider.");
+      let made = 0;
+      for (const c of b.conversations) {
+        const { data: created } = await db.from("logic_conversations").insert({ user_id: user.id, title: `Imported · ${c.title}`.slice(0, 120) }).select("id").single();
+        if (!created) continue;
+        const base = Date.now() - c.messages.length * 1000;
+        await db.from("logic_messages").insert(c.messages.map((m, i) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, created_at: new Date(base + i * 1000).toISOString() })));
+        made++;
+      }
+      return ok({ imported: made });
+    }
+
+    default:
+      return fail(404, "Not found");
+  }
+}
+
+/* ---------------------------------- PATCH -------------------------------- */
+
+export async function PATCH(request: Request, { params }: Ctx) {
+  const user = await auth();
+  if (!user) return fail(401, "Sign in required");
+  const [action] = (await params).action;
+  if (action !== "prefs") return fail(404, "Not found");
+  const b = await body(request, Prefs);
+  if (!b) return fail(422, "Invalid settings");
+  const touchesPro = PRO_KEYS.some((k) => b[k] !== undefined);
+  if (touchesPro) {
+    const quota = await usageLimitsFor(user);
+    if (!hasProFeatures(quota.planId)) return fail(403, "Upgrade to Pro or Max to unlock this setting.", { code: "upgrade" });
+  }
+  const { data: row } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+  const prev = (row?.prefs ?? {}) as Record<string, unknown>;
+  const next: Record<string, unknown> = { ...prev };
+  for (const [k, v] of Object.entries(b)) {
+    if (v === undefined) continue;
+    next[k] = v && typeof v === "object" && !Array.isArray(v) ? { ...((prev[k] as object) ?? {}), ...v } : v;
+  }
+  const { error } = await db.from("user_settings").upsert({ user_id: user.id, prefs: next, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  if (error) return fail(500, "Could not save");
+  return ok({ prefs: next });
+}
+
+/* --------------------------------- DELETE -------------------------------- */
+
+export async function DELETE(_request: Request, { params }: Ctx) {
+  const user = await auth();
+  if (!user) return fail(401, "Sign in required");
+  const [action, id] = (await params).action;
+  if (action === "shares" && id) {
+    await db.from("logic_shares").update({ revoked_at: new Date().toISOString() }).eq("slug", id).eq("user_id", user.id);
+    return ok();
+  }
+  if (action === "memories") {
+    const q = db.from("logic_memories").delete().eq("user_id", user.id);
+    if (id) {
+      if (!uuid.safeParse(id).success) return fail(422, "Invalid id");
+      await q.eq("id", id);
+    } else await q;
+    return ok();
+  }
+  if (action === "api-keys" && id && uuid.safeParse(id).success) {
+    await db.from("logic_api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
+    return ok();
+  }
+  if (action === "assistants" && id && uuid.safeParse(id).success) {
+    await db.from("logic_assistants").delete().eq("id", id).eq("user_id", user.id);
+    return ok();
+  }
+  if (action === "task-data") {
+    const { data } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+    const prefs = { ...((data?.prefs ?? {}) as Record<string, unknown>), task: { enabled: false, network: false } };
+    await db.from("user_settings").upsert({ user_id: user.id, prefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    return ok();
+  }
+  return fail(404, "Not found");
+}

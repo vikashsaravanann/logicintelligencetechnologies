@@ -18,7 +18,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   if (!Id.safeParse(id).success) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const convo = await owned(user.id, id);
   if (!convo) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const { data } = await db.from("logic_messages").select("id, role, content, model, feedback, created_at").eq("conversation_id", id).order("created_at", { ascending: true }).limit(400);
+  const { data } = await db.from("logic_messages").select("id, role, content, model, feedback, created_at, sources, trace, attachments").eq("conversation_id", id).order("created_at", { ascending: true }).limit(400);
   return NextResponse.json({ conversation: convo, messages: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
 }
 

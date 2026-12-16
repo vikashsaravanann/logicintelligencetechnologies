@@ -63,7 +63,7 @@ export default function DataRetentionPage() {
           <section className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
             <h2 className="text-lg font-bold text-[#121826]">Export your data</h2>
             <p className="mt-3 text-sm leading-relaxed">
-              Signed in? Go to <Link href="/settings/privacy" className="font-semibold text-[#1565C0] hover:underline">Settings › Privacy</Link> and choose
+              Signed in? Go to <Link href="/settings/privacy" className="font-semibold text-[#1565C0] hover:underline">Settings › Logic history</Link> and choose
               <strong> Export my data</strong>. You get a JSON file with your profile, settings, Logic Super Intelligence conversations, support tickets, and payment and
               booking records straight away.
             </p>

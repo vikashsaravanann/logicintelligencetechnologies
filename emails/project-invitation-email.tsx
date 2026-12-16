@@ -96,10 +96,10 @@ export default function ProjectInvitationEmail({
             wordBreak: "break-word",
             padding: "14px 18px",
             backgroundColor: "#EEEBFF",
-            borderLeft: "4px solid #3A2BDF",
+            borderLeft: "4px solid #0EA5E9",
             borderRadius: "4px",
             fontSize: "12.5px",
-            color: "#3A2BDF",
+            color: "#0EA5E9",
             lineHeight: "1.5",
           }}
         >

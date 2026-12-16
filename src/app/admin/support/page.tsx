@@ -50,6 +50,24 @@ export default async function AdminSupportPage() {
     lsi.from("logic_messages").select("id", { count: "exact", head: true }).eq("feedback", 1),
     lsi.from("logic_messages").select("id", { count: "exact", head: true }).eq("feedback", -1),
   ]);
+  const { data: ratingRows } = await lsi
+    .from("logic_message_ratings")
+    .select("value, reasons, comment, consent, created_at")
+    .gte("created_at", since30)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  const ratings = (ratingRows ?? []) as { value: number; reasons: string[] | null; comment: string | null; consent: boolean; created_at: string }[];
+  const reasonCounts = new Map<string, { up: number; down: number }>();
+  for (const r of ratings) for (const reason of r.reasons ?? []) {
+    const c = reasonCounts.get(reason) ?? { up: 0, down: 0 };
+    if (r.value > 0) c.up++;
+    else c.down++;
+    reasonCounts.set(reason, c);
+  }
+  const topReasons = [...reasonCounts.entries()].sort((x, y) => y[1].up + y[1].down - (x[1].up + x[1].down)).slice(0, 10);
+  // Comments are shown only when the person ticked "allow review".
+  const comments = ratings.filter((r) => r.consent && r.comment?.trim()).slice(0, 12);
+  const { count: improveOptIns } = await lsi.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true");
   const rated30 = (up30 ?? 0) + (down30 ?? 0);
   const satisfaction = rated30 ? Math.round(((up30 ?? 0) / rated30) * 100) : null;
 
@@ -74,6 +92,38 @@ export default async function AdminSupportPage() {
           <AdminStat label="Replies sent (30 days)" value={replies30 ?? 0} />
           <AdminStat label="All-time 👍 / 👎" value={`${upAll ?? 0} / ${downAll ?? 0}`} />
         </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3">
+          <p className="text-[13px] text-[var(--lit-ink)]">
+            <strong>{improveOptIns ?? 0}</strong> {improveOptIns === 1 ? "person has" : "people have"} agreed to share chats for training, plus every rating with the review box ticked.
+          </p>
+          <Link href="/api/logic/training-export" prefetch={false} className={adminButton("secondary")}>Download training data (.jsonl)</Link>
+        </div>
+        {topReasons.length ? (
+          <div className="mt-4">
+            <p className="text-[13px] font-semibold text-[var(--lit-navy,#0B2545)]">Why people rated replies (30 days)</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {topReasons.map(([reason, c]) => (
+                <li key={reason} className="rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 py-1 text-[12.5px] text-[var(--lit-ink)]">
+                  {reason} <span className="text-[var(--lit-text-muted)]">· {c.up ? `👍 ${c.up}` : ""}{c.up && c.down ? " " : ""}{c.down ? `👎 ${c.down}` : ""}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {comments.length ? (
+          <div className="mt-4">
+            <p className="text-[13px] font-semibold text-[var(--lit-navy,#0B2545)]">Feedback people agreed to share</p>
+            <ul className="mt-2 space-y-2">
+              {comments.map((c, i) => (
+                <li key={i} className="rounded-xl bg-[var(--lit-cloud,#F7F9FC)] px-3 py-2 text-[13px] text-[var(--lit-ink)]">
+                  <span className="mr-2">{c.value > 0 ? "👍" : "👎"}</span>
+                  {c.comment}
+                  <span className="ml-2 text-[11.5px] text-[var(--lit-text-muted)]">{new Date(c.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <p className="mt-3 text-[12.5px] text-[var(--lit-text-muted)]">Per-client counts are on each client's page. Only counts are shown; the chats themselves stay private.</p>
       </AdminCard>
 

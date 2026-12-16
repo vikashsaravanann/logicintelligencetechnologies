@@ -297,7 +297,7 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
           ? `Your Logic Super Intelligence plan is active until ${until}. Your higher daily message limit applies straight away.`
           : "Your Logic Super Intelligence plan payment is recorded. We will activate it shortly; reply to this email if it is not active within an hour.",
         actionLabel: "Open Logic Super Intelligence",
-        actionUrl: `${base}/logic/new`,
+        actionUrl: `${base}/logic/new?activated=1`,
       };
     }
 

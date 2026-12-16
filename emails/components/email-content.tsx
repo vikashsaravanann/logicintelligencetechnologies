@@ -5,9 +5,9 @@ import { EMAIL } from "./email-styles";
 export const contentPad = { padding: "36px 36px 16px 36px", backgroundColor: EMAIL.colors.cream };
 
 export const titleStyle = {
-  color: EMAIL.colors.inkPrimary,
+  color: EMAIL.colors.heading,
   fontSize: "30px",
-  fontWeight: "500" as const,
+  fontWeight: "700" as const,
   lineHeight: "37px",
   margin: "0 0 18px 0",
   fontFamily: EMAIL.fontSans,
@@ -246,7 +246,7 @@ export function EmailStepList({
   );
 }
 
-/** Coral round bullets. Pass onBand for white text on the blue band. */
+/** Black round bullets with black text. Pass onBand for white bullets and text on the sky band. */
 export function EmailBulletList({ items, onBand = false }: { items: string[]; onBand?: boolean }) {
   return (
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "12px 0 18px 0" }}>
@@ -254,10 +254,10 @@ export function EmailBulletList({ items, onBand = false }: { items: string[]; on
         {items.map((it, idx) => (
           <tr key={idx}>
             <td style={{ width: "26px", verticalAlign: "top", paddingTop: "6px", paddingBottom: "10px" }}>
-              <div style={{ width: "12px", height: "12px", borderRadius: "6px", backgroundColor: EMAIL.colors.coral, lineHeight: "12px", fontSize: "1px" }}>&nbsp;</div>
+              <div style={{ width: "10px", height: "10px", borderRadius: "5px", backgroundColor: onBand ? "#FFFFFF" : EMAIL.colors.bullet, lineHeight: "10px", fontSize: "1px" }}>&nbsp;</div>
             </td>
             <td style={{ verticalAlign: "top", paddingBottom: "10px" }}>
-              <Text style={{ margin: 0, fontSize: "14px", lineHeight: "22px", color: onBand ? EMAIL.colors.bandText : EMAIL.colors.body, fontFamily: EMAIL.fontSans }}>{it}</Text>
+              <Text style={{ margin: 0, fontSize: "14.5px", lineHeight: "22px", color: onBand ? EMAIL.colors.bandText : EMAIL.colors.bullet, fontFamily: EMAIL.fontSans }}>{it}</Text>
             </td>
           </tr>
         ))}

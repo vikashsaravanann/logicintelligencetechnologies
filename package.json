@@ -54,6 +54,7 @@
     "imapflow": "^2.12.2",
     "lucide-react": "^1.37.0",
     "mailauth": "^8.2.0",
+    "mammoth": "^1.13.1",
     "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "nodemailer": "^10.1.2",

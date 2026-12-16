@@ -29,7 +29,7 @@ export type ProviderResult = {
 function buildProviders(): ProviderConfig[] {
   const list: ProviderConfig[] = [];
 
-  // GROQ — Primary Enterprise LLM Router (llama-3.3-70b-versatile) per LIT Standard
+  // GROQ: models allowed on LIT's Groq account (gpt-oss-120b, gpt-oss-20b, qwen3.8-27b)
   const groqKey = process.env.GROQ_API_KEY;
   if (groqKey) {
     list.push({
@@ -37,9 +37,10 @@ function buildProviders(): ProviderConfig[] {
       apiKey: groqKey.trim(),
       apiUrl: "https://api.groq.com/openai/v1/chat/completions",
       models: [
-        process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-      ].filter(Boolean),
+        process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+      ].filter((m, i, a) => Boolean(m) && a.indexOf(m) === i),
     });
   }
 

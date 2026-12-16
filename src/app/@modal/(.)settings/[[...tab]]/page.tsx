@@ -16,7 +16,7 @@ export default async function SettingsPopup({ params }: { params: Promise<{ tab?
 
   return (
     <SettingsModal>
-      <SettingsView active={active} user={user as unknown as SettingsUser} inModal />
+      <SettingsView active={active} user={user as unknown as SettingsUser} inModal showList={parts.length === 0} />
     </SettingsModal>
   );
 }

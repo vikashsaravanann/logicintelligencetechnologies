@@ -16,11 +16,14 @@ type BriefItem = { kind: "ticket" | "invoice" | "booking" | "quotation"; label: 
 export async function GET() {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const [settings, quota, keysRes] = await Promise.all([
+  const [settings, quota, keysRes, prefsRes, assistantsRes] = await Promise.all([
     loadSettings(user.id),
     usageLimitsFor(user),
     db.from("user_provider_keys").select("provider, models, status").eq("user_id", user.id),
+    db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),
+    db.from("logic_assistants").select("id, name, starter").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
   ]);
+  const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string };
 
   const brief: BriefItem[] = [];
   if (settings.capabilities.morningBrief && user.email) {
@@ -58,7 +61,10 @@ export async function GET() {
         sessionPercent: quota.session.percent,
         weekPercent: quota.week.percent,
         blocked: quota.blocked,
+        until: quota.until,
       },
+      prefs: { planCelebrated: prefs.planCelebrated ?? null, defaultModel: prefs.defaultModel ?? null, theme: prefs.theme ?? "system", memoryEnabled: prefs.memoryEnabled !== false, improveModel: prefs.improveModel === true, improveAsked: !!prefs.improveAskedAt },
+      assistants: assistantsRes.data ?? [],
       wellbeing: settings.wellbeing,
       appearance: settings.appearance,
       saveHistory: settings.save_history,

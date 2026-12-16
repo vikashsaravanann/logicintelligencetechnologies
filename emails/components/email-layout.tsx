@@ -1,4 +1,4 @@
-import { Html, Head, Body, Container, Preview, Font } from "@react-email/components";
+import { Html, Head, Body, Container, Preview } from "@react-email/components";
 import * as React from "react";
 import { EMAIL } from "./email-styles";
 import type { EmailDesign } from "./email-design";
@@ -58,24 +58,13 @@ export const EmailLayout = ({ children, preview, design = "transactional" }: Ema
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
         <meta name="x-apple-disable-message-reformatting" />
-        <Font
-          fontFamily="Poppins"
-          fallbackFontFamily={["Helvetica", "Arial", "sans-serif"] as never}
-          webFont={{ url: "https://fonts.gstatic.com/s/poppins/v22/pxiEyp8kv8JHgFVrJJfecg.woff2", format: "woff2" }}
-          fontWeight={400}
-          fontStyle="normal"
-        />
-        <Font
-          fontFamily="Poppins"
-          fallbackFontFamily={["Helvetica", "Arial", "sans-serif"] as never}
-          webFont={{ url: "https://fonts.gstatic.com/s/poppins/v22/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2", format: "woff2" }}
-          fontWeight={600}
-          fontStyle="normal"
-        />
         <style>{`
           body,table,td,a,p,h1,h2,h3 { font-family: ${EMAIL.fontSans}; }
           img { max-width:100%; border:0; outline:none; text-decoration:none; }
-          a { color: ${EMAIL.colors.blue}; }
+          a { color: ${EMAIL.colors.link}; }
+          ul, ol { color: #000000; }
+          li { color: #000000; }
+          li::marker { color: #000000; }
           .ref-cta { overflow-wrap:anywhere; }
           .ref-content td, .ref-content p, .ref-content span, .ref-content a { overflow-wrap:anywhere; word-break:break-word; }
           @media only screen and (max-width: 600px) {
@@ -89,9 +78,10 @@ export const EmailLayout = ({ children, preview, design = "transactional" }: Ema
             .ref-product-logo { width: 48px !important; height: 48px !important; }
             .ref-footer { padding: 28px 20px 24px 20px !important; }
             .ref-card-pad { padding: 22px 20px 10px 18px !important; }
+            .ref-brand-name { font-size: 13px !important; letter-spacing: 1px !important; }
           }
           @media only screen and (max-width: 360px) {
-            .ref-brand-name { font-size: 14px !important; }
+            .ref-brand-name { font-size: 12px !important; letter-spacing: 0.5px !important; }
             .ref-header { padding: 16px 10px !important; }
           }
         `}</style>

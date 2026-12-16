@@ -32,7 +32,7 @@ export default function EmailVerificationCodeEmail({
             fontWeight: 700,
             letterSpacing: "10px",
             textAlign: "center",
-            color: "#16134A",
+            color: "#111827",
             background: "#FFFFFF",
             border: "1px solid #F1E1D6",
             borderRadius: "12px",

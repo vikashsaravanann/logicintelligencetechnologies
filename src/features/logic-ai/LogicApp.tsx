@@ -4,26 +4,35 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  ArrowDown,
   ArrowUp,
-  Check,
-  Copy,
+  FileText,
   FolderOpen,
+  ImageIcon,
+  Loader2,
   Menu,
+  Mic,
   MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
-  RotateCcw,
+  Plus,
   Sparkles,
- 
   Settings,
   Square,
   SquarePen,
-  ThumbsDown,
-  ThumbsUp,
   Trash2,
   X,
 } from "lucide-react";
+import { getClientSupabase } from "@/lib/supabase/client";
+import { ATTACH, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
+import { canUseModel, type LogicModelId } from "@/config/logic-models";
+import type { LogicPlanId } from "@/config/logic-plans";
+import { MessageActions, type MsgSource } from "./MessageActions";
+import { ModelPicker } from "./ModelPicker";
+import { PlusSheet, type ComposeMode } from "./PlusSheet";
+import { VoiceInputBar, voiceInputSupported } from "./Waveform";
+import { PlanUnlockedCelebration } from "./PlanUnlockedCelebration";
 import AuthNavControl from "@/components/layout/auth-nav-control";
 import LitFilm from "@/components/media/lit-film";
 import { LOGIC_AI } from "@/config/logic-ai";
@@ -33,7 +42,21 @@ import LogicLoader from "@/components/shared/logic-loader";
 import { UserMessage } from "./UserMessage";
 import { ProjectDetail, ProjectsList, type Project } from "./ProjectsPanel";
 
-type Msg = { id?: string | null; role: "user" | "assistant"; content: string; model?: string | null; feedback?: number | null; error?: string; pending?: boolean; status?: string };
+type Msg = {
+  id?: string | null;
+  role: "user" | "assistant";
+  content: string;
+  model?: string | null;
+  feedback?: number | null;
+  error?: string;
+  pending?: boolean;
+  status?: string;
+  sources?: MsgSource[] | null;
+  trace?: string[] | null;
+  created_at?: string | null;
+  attachments?: { name: string; size: number }[] | null;
+};
+type PendingFile = { key: string; file: File; name: string; size: number; image: boolean; state: "uploading" | "ready" | "error"; ref?: AttachmentRef; error?: string; preview?: string };
 type Convo = { id: string; title: string; updated_at: string; project_id?: string | null };
 type View = "chat" | "projects" | "project";
 type Session = {
@@ -45,7 +68,10 @@ type Session = {
     sessionPercent: number;
     weekPercent: number;
     blocked: { kind: "session" | "week"; resetsAt: string } | null;
+    until?: string | null;
   };
+  prefs?: { planCelebrated: string | null; defaultModel: string | null; theme: string; memoryEnabled: boolean; improveModel?: boolean; improveAsked?: boolean };
+  assistants?: { id: string; name: string; starter: string | null }[];
   wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
   saveHistory: boolean;
@@ -55,7 +81,7 @@ type Session = {
 type Choice = { provider: string; model: string };
 
 const LIT_CHOICE: Choice = { provider: "lit", model: "auto" };
-const MODEL_NAME = "Logic Opus 0.1";
+const LEGACY_NAMES = new Set(["Logic AI", "Logic Super Intelligence"]);
 const CHIPS = [
   { label: "Analyse my idea", prompt: "I have a business idea I'd like you to analyse. Ask me to describe it, then give me a full plan: features, technology, timeline, budget and risks." },
   { label: "Plan a website", prompt: "Help me plan a website for my business. Ask me what you need to know first." },
@@ -123,6 +149,17 @@ export default function LogicApp({
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [breakNote, setBreakNote] = useState(false);
   const [handoff, setHandoff] = useState(false);
+  const [modelId, setModelId] = useState<LogicModelId>("opus");
+  const [mode, setMode] = useState<ComposeMode>("default");
+  const [files, setFiles] = useState<PendingFile[]>([]);
+  const [fileNote, setFileNote] = useState<string | null>(null);
+  const [plusOpen, setPlusOpen] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+  const [showDown, setShowDown] = useState(false);
+  const [memoryOn, setMemoryOn] = useState(true);
+  const [askImprove, setAskImprove] = useState(false);
+  const plusRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -137,9 +174,38 @@ export default function LogicApp({
   useEffect(() => {
     void (async () => {
       const res = await fetch("/api/logic/session", { cache: "no-store" });
-      if (res.ok) setSession((await res.json()) as Session);
+      if (res.ok) {
+        const s = (await res.json()) as Session;
+        setSession(s);
+        const plan = s.usage.planId as LogicPlanId;
+        setMemoryOn(s.prefs?.memoryEnabled !== false);
+        setAskImprove(!!s.prefs && !s.prefs.improveAsked);
+        try {
+          const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
+          if (saved && canUseModel(plan, saved)) setModelId(saved);
+          else if (canUseModel(plan, "symphony") && !saved) setModelId("cadence");
+        } catch {
+          /* ignore */
+        }
+        // Celebrate a newly active paid plan once per plan + period.
+        if (s.usage.tier === "plan" && plan !== "included") {
+          const key = `${plan}:${(s.usage.until ?? "").slice(0, 10)}`;
+          if (s.prefs?.planCelebrated !== key) setCelebrate(plan);
+        }
+      }
     })();
     void loadConvos();
+    const cont = new URLSearchParams(window.location.search).get("continue");
+    if (cont) {
+      void (async () => {
+        const res = await fetch("/api/logic/continue-share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: cont }) });
+        if (res.ok) {
+          const { conversationId } = (await res.json()) as { conversationId: string };
+          await loadConvos();
+          void openChatRef.current?.(conversationId);
+        } else setBanner("This shared chat is no longer available.");
+      })();
+    }
     try {
       const sb = localStorage.getItem("logic:sidebar");
       if (sb === "closed") setSidebarOpen(false);
@@ -255,6 +321,7 @@ export default function LogicApp({
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
+  const openChatRef = useRef<((id: string) => Promise<void>) | null>(null);
   const openChat = async (id: string) => {
     if (id === activeId && view === "chat") return setDrawer(false);
     setDrawer(false);
@@ -267,6 +334,8 @@ export default function LogicApp({
     setMessages(res.ok ? ((await res.json()) as { messages: Msg[] }).messages : []);
     setLoadingChat(false);
   };
+
+  openChatRef.current = openChat;
 
   // Browser back/forward between chats.
   useEffect(() => {
@@ -297,8 +366,18 @@ export default function LogicApp({
   });
 
   const send = async (text: string, opts: { regenerate?: boolean; editIndex?: number } = {}) => {
-    const message = text.trim();
+    const ready = files.filter((f) => f.state === "ready" && f.ref);
+    const message = text.trim() || (ready.length ? `Please read the attached file${ready.length > 1 ? "s" : ""}.` : "");
     if (!message || streaming) return;
+    if (files.some((f) => f.state === "uploading")) {
+      setFileNote("Please wait: your files are still uploading.");
+      return;
+    }
+    const attachments = opts.regenerate || typeof opts.editIndex === "number" ? [] : ready.map((f) => f.ref!);
+    const attachMeta = ready.map((f) => ({ name: f.name, size: f.size }));
+    if (attachments.length) setFiles([]);
+    setFileNote(null);
+    setPlusOpen(false);
     setBanner(null);
     setHandoff(false);
     stickRef.current = true;
@@ -313,7 +392,7 @@ export default function LogicApp({
         ? [...prev.slice(0, opts.editIndex), { role: "user" as const, content: message }]
         : opts.regenerate
           ? prev.slice(0, prev.length - (prev[prev.length - 1]?.role === "assistant" ? 1 : 0))
-          : [...prev, { role: "user" as const, content: message }];
+          : [...prev, { role: "user" as const, content: message, attachments: attachments.length ? attachMeta : null }];
       return [...base, { role: "assistant", content: "", pending: true }];
     });
     if (!opts.regenerate) setDraft("");
@@ -336,10 +415,14 @@ export default function LogicApp({
           projectId: startInProject,
           editFrom: editing?.id ?? null,
           history: session?.saveHistory === false ? (opts.regenerate ? history.slice(0, -1) : history) : undefined,
+          modelId,
+          mode,
+          attachments,
         }),
       });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string };
+        if (body.code === "upgrade") setModelId("opus");
         const err = body.error ?? "Something went wrong. Please try again.";
         if (body.code === "quota" && body.resetsAt) {
           const resetsAt = body.resetsAt;
@@ -368,7 +451,16 @@ export default function LogicApp({
         } else if (ev.type === "delta") {
           patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
         } else if (ev.type === "done") {
-          patchLast((m) => ({ ...m, pending: false, id: (ev.messageId as string | null) ?? null, model: (ev.model as string) ?? null }));
+          patchLast((m) => ({
+            ...m,
+            pending: false,
+            status: "",
+            id: (ev.messageId as string | null) ?? null,
+            model: (ev.model as string) ?? null,
+            sources: (ev.sources as MsgSource[] | undefined) ?? null,
+            trace: (ev.trace as string[] | undefined) ?? null,
+            created_at: (ev.createdAt as string | undefined) ?? new Date().toISOString(),
+          }));
         } else if (ev.type === "error") {
           patchLast((m) => ({ ...m, pending: false, error: String(ev.error) }));
         }
@@ -396,13 +488,85 @@ export default function LogicApp({
     if (lastUser) void send(lastUser.content, { regenerate: true });
   };
 
-  const rate = async (index: number, value: 1 | -1) => {
-    const msg = messages[index];
-    if (!msg?.id) return;
-    const next = msg.feedback === value ? null : value;
-    setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, feedback: next } : m)));
-    await fetch(`/api/logic/messages/${msg.id}/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value: next }) });
+  const setFeedback = (index: number, value: 1 | -1 | null) => setMessages((prev) => prev.map((m, i) => (i === index ? { ...m, feedback: value } : m)));
+
+  const addFiles = async (list: File[]) => {
+    setFileNote(null);
+    const room = ATTACH.maxFiles - files.length;
+    if (room <= 0) return setFileNote(`You can attach up to ${ATTACH.maxFiles} files per message.`);
+    const accepted: PendingFile[] = [];
+    for (const f of list.slice(0, room)) {
+      const bad = checkAttachment(f.name, f.size, f.type);
+      if (bad) {
+        setFileNote(bad);
+        continue;
+      }
+      const image = /^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name);
+      accepted.push({ key: `${Date.now()}-${Math.random()}`, file: f, name: f.name, size: f.size, image, state: "uploading", preview: image ? URL.createObjectURL(f) : undefined });
+    }
+    if (list.length > room) setFileNote(`Only ${ATTACH.maxFiles} files can be attached per message.`);
+    if (!accepted.length) return;
+    setFiles((prev) => [...prev, ...accepted]);
+    const supabase = getClientSupabase();
+    await Promise.all(
+      accepted.map(async (pf) => {
+        try {
+          const res = await fetch("/api/logic/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: pf.name, size: pf.size, type: pf.file.type }) });
+          const body = (await res.json()) as { path?: string; token?: string; error?: string };
+          if (!res.ok || !body.path || !body.token) throw new Error(body.error ?? "Upload failed");
+          const { error } = await supabase.storage.from(ATTACH.bucket).uploadToSignedUrl(body.path, body.token, pf.file, { contentType: pf.file.type || undefined });
+          if (error) throw new Error("Upload failed");
+          setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "ready", ref: { path: body.path!, name: pf.name, size: pf.size } } : x)));
+        } catch (e) {
+          setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "error", error: e instanceof Error ? e.message : "Upload failed" } : x)));
+        }
+      }),
+    );
   };
+
+  const removeFile = (key: string) => setFiles((prev) => prev.filter((f) => f.key !== key));
+
+  const onVoiceText = useCallback((t: string) => setDraft(t.slice(0, LOGIC_AI.maxMessageChars)), []);
+
+  const chooseModel = (m: LogicModelId) => {
+    setModelId(m);
+    try {
+      localStorage.setItem("logic:model", m);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const finishCelebration = () => {
+    const plan = celebrate;
+    setCelebrate(null);
+    if (!plan || !session) return;
+    const key = `${plan}:${(session.usage.until ?? "").slice(0, 10)}`;
+    void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planCelebrated: key }) });
+    if (plan !== "plus") chooseModel("symphony");
+  };
+
+  const answerImprove = (yes: boolean) => {
+    setAskImprove(false);
+    void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ improveModel: yes, improveAskedAt: new Date().toISOString() }) });
+  };
+
+  const toggleMemory = (on: boolean) => {
+    setMemoryOn(on);
+    void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memoryEnabled: on }) });
+  };
+
+  useEffect(() => {
+    if (!plusOpen) return;
+    const onDoc = (e: MouseEvent) => plusRef.current && !plusRef.current.contains(e.target as Node) && setPlusOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPlusOpen(false);
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [plusOpen]);
 
   const rename = async () => {
     if (!renaming) return;
@@ -596,58 +760,129 @@ export default function LogicApp({
     </p>
   ) : null;
 
-  // ── Model ── (one model for now; bring-your-own keys stay saved in Settings › API Keys)
-  const picker = (
-    <span className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-semibold text-[var(--lit-text-muted)]" title="Logic Opus 0.1">
-      {MODEL_NAME}
-    </span>
-  );
+  const planId = (usage?.planId ?? "included") as LogicPlanId;
+  const proFeatures = canUseModel(planId, "symphony");
+  const modeLabel = mode === "deep" ? "Deep Research" : mode === "guided" ? "Guided Learning" : mode === "canvas" ? "Canvas" : null;
+  const uploading = files.some((f) => f.state === "uploading");
+  const canSend = (!!draft.trim() || files.some((f) => f.state === "ready")) && !limitReached && !uploading;
 
-  // ── Composer ──
+  // ── Composer: floating frosted pill ──
   const composer = (
     <div className="w-full">
       {handoff ? <p className="mb-2 text-center text-[12px] text-[var(--lit-text-muted)]">Your question from the website chat is ready to send.</p> : null}
       {upgradeNudge}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send(draft);
-        }}
-        className="rounded-[22px] border border-[var(--lit-border-light,#DFE7EF)] bg-white p-2 shadow-[0_6px_24px_-12px_rgba(11,37,69,0.25)] focus-within:border-[var(--lit-blue,#1565C0)]/60"
-      >
-        <textarea
-          ref={inputRef}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value.slice(0, LOGIC_AI.maxMessageChars))}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              void send(draft);
-            }
-          }}
-          rows={1}
-          placeholder={limitReached ? `You've reached your ${blockedUntil?.kind === "week" ? "weekly" : "session"} limit. It resets ${resetText} IST.` : "How can I help you today?"}
-          aria-label="Message Logic Super Intelligence"
-          className="block max-h-60 min-h-[44px] w-full resize-none bg-transparent px-2.5 pt-2 pb-1 text-[15px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
-        />
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="text-[11.5px] text-[var(--lit-text-muted)]">
-            {draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : ""}
-          </span>
-          <div className="flex items-center gap-1">
-            {picker}
-            {streaming ? (
-              <button type="button" onClick={() => abortRef.current?.abort()} className="grid h-9 w-9 place-items-center rounded-full bg-[var(--lit-navy,#0B2545)] text-white hover:opacity-90" aria-label="Stop">
-                <Square className="h-3.5 w-3.5 fill-current" />
-              </button>
-            ) : (
-              <button type="submit" disabled={!draft.trim() || limitReached} className="grid h-9 w-9 place-items-center rounded-full bg-[var(--lit-blue,#1565C0)] text-white transition-opacity hover:opacity-90 disabled:opacity-35" aria-label="Send">
-                <ArrowUp className="h-[18px] w-[18px]" />
-              </button>
-            )}
+      {askImprove && !messages.length ? (
+        <div role="region" aria-label="Help improve Logic Super Intelligence" className="lit-fade mb-3 rounded-[22px] border border-sky-200 bg-sky-50/80 px-4 py-3 text-[13.5px] text-[var(--lit-ink)]">
+          <p className="font-semibold">Help improve Logic Super Intelligence?</p>
+          <p className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--lit-text-muted)]">
+            Allow your chats and the text in files you attach to be used to train future Logic models. Emails, phone numbers and keys are masked. You can change this any time in Settings › Logic history.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => answerImprove(true)} className="rounded-full bg-[#0EA5E9] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#0284C7]">Yes, help improve</button>
+            <button type="button" onClick={() => answerImprove(false)} className="rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-[var(--lit-ink)] ring-1 ring-black/10 hover:bg-black/[0.03]">Not now</button>
           </div>
         </div>
-      </form>
+      ) : null}
+      {listening ? (
+        <VoiceInputBar
+          lang="en-IN"
+          onText={onVoiceText}
+          onCancel={() => setListening(false)}
+          onSend={(t) => {
+            setListening(false);
+            if (t.trim()) void send(t);
+          }}
+        />
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canSend) void send(draft);
+          }}
+          className="lit-glass rounded-[30px] p-2 transition-shadow focus-within:shadow-[0_0_0_1px_rgba(14,165,233,0.45),0_24px_60px_-24px_rgba(11,37,69,0.35)]"
+        >
+          {files.length || modeLabel ? (
+            <div className="flex flex-wrap gap-2 px-2 pb-1 pt-1.5">
+              {modeLabel ? (
+                <button type="button" onClick={() => setMode("default")} className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 text-[12.5px] font-semibold text-sky-800" aria-label={`Turn off ${modeLabel}`}>
+                  {modeLabel} <X className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+              {files.map((f) => (
+                <span key={f.key} className={`inline-flex max-w-[220px] items-center gap-2 rounded-2xl py-1.5 pl-1.5 pr-2 text-[12.5px] ${f.state === "error" ? "bg-red-50 text-red-700" : "bg-black/[0.05] text-[var(--lit-ink)]"}`} title={f.error ?? f.name}>
+                  {f.preview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={f.preview} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" />
+                  ) : (
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-sky-600">{f.image ? <ImageIcon className="h-4 w-4" /> : <FileText className="h-4 w-4" />}</span>
+                  )}
+                  <span className="min-w-0 truncate">{f.state === "error" ? f.error : f.name}</span>
+                  {f.state === "uploading" ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : null}
+                  <button type="button" onClick={() => removeFile(f.key)} className="grid h-5 w-5 shrink-0 place-items-center rounded-full hover:bg-black/10" aria-label={`Remove ${f.name}`}>
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          ) : null}
+          <div className="flex items-end gap-1">
+            <div className="relative shrink-0" ref={plusRef}>
+              <button type="button" onClick={() => setPlusOpen((v) => !v)} aria-expanded={plusOpen} className="grid h-11 w-11 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Add files and tools">
+                <Plus className={`h-6 w-6 transition-transform ${plusOpen ? "rotate-45" : ""}`} />
+              </button>
+              {plusOpen ? (
+                <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} />
+              ) : null}
+            </div>
+            <textarea
+              ref={inputRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value.slice(0, LOGIC_AI.maxMessageChars))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  if (canSend) void send(draft);
+                }
+              }}
+              onPaste={(e) => {
+                const pasted = Array.from(e.clipboardData.files ?? []);
+                if (pasted.length) {
+                  e.preventDefault();
+                  void addFiles(pasted);
+                }
+              }}
+              rows={1}
+              placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
+              aria-label="Message Logic Super Intelligence"
+              className="block max-h-60 min-h-[44px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-[10px] text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
+            />
+            <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
+              <span className="hidden sm:block">
+                <ModelPicker value={modelId} onChange={chooseModel} planId={planId} />
+              </span>
+              {voiceInputSupported() && !streaming ? (
+                <button type="button" onClick={() => setListening(true)} className="grid h-10 w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Speak your message">
+                  <Mic className="h-5 w-5" />
+                </button>
+              ) : null}
+              {streaming ? (
+                <button type="button" onClick={() => abortRef.current?.abort()} className="grid h-11 w-11 place-items-center rounded-full bg-[var(--lit-ink,#0F172A)] text-white hover:opacity-90" aria-label="Stop">
+                  <Square className="h-3.5 w-3.5 fill-current" />
+                </button>
+              ) : (
+                <button type="submit" disabled={!canSend} className="grid h-11 w-11 place-items-center rounded-full bg-sky-100 text-sky-700 transition-colors enabled:bg-[#0EA5E9] enabled:text-white enabled:hover:bg-[#0284C7] disabled:opacity-60" aria-label="Send">
+                  <ArrowUp className="h-5 w-5" />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center justify-between px-2 sm:hidden">
+            <ModelPicker value={modelId} onChange={chooseModel} planId={planId} />
+            <span className="text-[11px] text-[var(--lit-text-muted)]">{draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : ""}</span>
+          </div>
+        </form>
+      )}
+      {fileNote ? <p className="mt-2 text-center text-[12.5px] text-red-700" role="alert">{fileNote}</p> : null}
       <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Super Intelligence can make mistakes.</p>
     </div>
   );
@@ -745,7 +980,9 @@ export default function LogicApp({
               ref={scrollRef}
               onScroll={(e) => {
                 const el = e.currentTarget;
-                stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+                const fromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+                stickRef.current = fromBottom < 80;
+                setShowDown(fromBottom > 200);
               }}
               className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
             >
@@ -753,69 +990,66 @@ export default function LogicApp({
                 {loadingChat ? <LogicLoader compact label="Loading your chat" /> : null}
                 {messages.map((m, i) =>
                   m.role === "user" ? (
-                    <UserMessage key={`${i}-${m.content.length}`} content={m.content} canEdit={!streaming && (!!m.id || session?.saveHistory === false)} onEdit={(text) => void send(text, { editIndex: i })} />
+                    <div key={`${i}-${m.content.length}`} className="flex flex-col items-end gap-1.5">
+                      {m.attachments?.length ? (
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {m.attachments.map((a, k) => (
+                            <span key={k} className="inline-flex max-w-[240px] items-center gap-1.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] px-2.5 py-1.5 text-[12.5px] text-[var(--lit-ink)] ring-1 ring-black/5">
+                              <FileText className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+                              <span className="truncate">{a.name}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="w-full">
+                        <UserMessage content={m.content} canEdit={!streaming && (!!m.id || session?.saveHistory === false)} onEdit={(text) => void send(text, { editIndex: i })} />
+                      </div>
+                    </div>
                   ) : (
                     <div key={i} className="group min-w-0">
                       {m.pending && !m.content ? <ThinkingIndicator status={m.status} /> : null}
                       {m.content ? <LogicMarkdown content={m.content} /> : null}
                       {m.error ? <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">{m.error}</p> : null}
-                      {!m.pending && !(streaming && i === lastAssistant) ? (
-                        <div className="mt-1.5 flex items-center gap-0.5 text-[var(--lit-text-muted)]">
-                          {m.content ? <CopyButton text={m.content} /> : null}
-                          {m.id ? (
-                            <>
-                              <IconBtn label="Good reply" active={m.feedback === 1} onClick={() => void rate(i, 1)}>
-                                <ThumbsUp className="h-4 w-4" />
-                              </IconBtn>
-                              <IconBtn label="Bad reply" active={m.feedback === -1} onClick={() => void rate(i, -1)}>
-                                <ThumbsDown className="h-4 w-4" />
-                              </IconBtn>
-                            </>
-                          ) : null}
-                          {i === lastAssistant ? (
-                            <IconBtn label="Retry" onClick={retry}>
-                              <RotateCcw className="h-4 w-4" />
-                            </IconBtn>
-                          ) : null}
-                          {m.model && m.model !== "Logic AI" && m.model !== "Logic Super Intelligence" && m.model !== MODEL_NAME ? <span className="ml-1.5 truncate font-mono text-[11px]">{m.model}</span> : null}
-                        </div>
+                      {!m.pending && !(streaming && i === lastAssistant) && m.content ? (
+                        <MessageActions
+                          msg={{ ...m, model: m.model && !LEGACY_NAMES.has(m.model) ? m.model : "Logic Opus 0.1" }}
+                          conversationId={activeId}
+                          isLast={i === lastAssistant}
+                          onRetry={retry}
+                          onFeedback={(v) => setFeedback(i, v)}
+                          onBranched={(id) => {
+                            void openChat(id);
+                            void loadConvos();
+                          }}
+                        />
+                      ) : !m.pending && m.error && i === lastAssistant ? (
+                        <button type="button" onClick={retry} className="mt-2 rounded-full bg-black/[0.05] px-4 py-1.5 text-[13px] font-semibold text-[var(--lit-ink)] hover:bg-black/[0.08]">Retry</button>
                       ) : null}
                     </div>
                   ),
                 )}
               </div>
             </div>
-            <div className="shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1 sm:px-4">
+            <div className="relative shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-1 sm:px-4">
+              {showDown ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = scrollRef.current;
+                    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+                  }}
+                  className="lit-glass lit-pop absolute -top-14 left-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full text-[var(--lit-ink)]"
+                  aria-label="Scroll to the latest message"
+                >
+                  <ArrowDown className="h-5 w-5" />
+                </button>
+              ) : null}
               <div className="mx-auto w-full max-w-3xl 2xl:max-w-[52rem]">{composer}</div>
             </div>
           </>
         )}
       </main>
+      {celebrate ? <PlanUnlockedCelebration planId={celebrate} onDone={finishCelebration} /> : null}
     </div>
-  );
-}
-
-function IconBtn({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active} className={`grid h-8 w-8 place-items-center rounded-lg hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)] ${active ? "text-[var(--lit-blue)]" : ""}`}>
-      {children}
-    </button>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <IconBtn
-      label={done ? "Copied" : "Copy"}
-      onClick={() => {
-        void navigator.clipboard.writeText(text).then(() => {
-          setDone(true);
-          setTimeout(() => setDone(false), 1500);
-        });
-      }}
-    >
-      {done ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-    </IconBtn>
   );
 }

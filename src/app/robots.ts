@@ -8,7 +8,7 @@ const PRIVATE_DISALLOW = [
   '/admin', '/staff', '/client', '/profile', '/settings', '/logic/', '/logic$', '/dashboard', '/api/',
   '/engagement', '/quotation', '/payment', '/pay/', '/proposal', '/agreement',
   '/handover', '/onboard', '/onboarding', '/enterprise-checklist', '/login',
-  '/reset-password', '/auth', '/booking/', '/support/',
+  '/reset-password', '/auth', '/booking/', '/support/', '/share/',
 ];
 
 /** Search and AI-answer crawlers that may read every public page and the AI knowledge files. */

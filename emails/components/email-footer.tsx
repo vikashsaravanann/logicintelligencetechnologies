@@ -62,15 +62,15 @@ export const EmailFooter = ({
         </Text>
       </Section>
 
-      {/* Blue footer band */}
+      {/* Light-blue footer band */}
       <Section className="ref-footer" style={footer}>
         {signature ? (
           <Text style={sigText}>
             Warm regards,
             <br />
-            <strong style={{ color: "#FFFFFF" }}>{signature}</strong>
+            <strong style={{ color: EMAIL.colors.text }}>{signature}</strong>
             <br />
-            <span style={{ color: EMAIL.colors.bandMuted }}>{EMAIL.company}</span>
+            <span style={{ color: EMAIL.colors.muted }}>{EMAIL.company}</span>
           </Text>
         ) : null}
 
@@ -110,7 +110,7 @@ export const EmailFooter = ({
         ) : null}
 
         <Text style={companyInfo}>
-          <strong style={{ color: "#FFFFFF" }}>{EMAIL.company}</strong>
+          <strong style={{ color: EMAIL.colors.text }}>{EMAIL.company}</strong>
           <br />
           {registeredAddress}
           <br />
@@ -157,6 +157,7 @@ const footer = {
   padding: "32px 36px 28px 36px",
   textAlign: "center" as const,
   backgroundColor: EMAIL.colors.footerBg,
+  borderTop: `3px solid ${EMAIL.colors.sky}`,
 };
 
 const sigText = {
@@ -176,7 +177,7 @@ const supportText = {
 };
 
 const supportLink = {
-  color: "#FFFFFF",
+  color: EMAIL.colors.footerLink,
   textDecoration: "underline",
   fontWeight: "600" as const,
 };
@@ -188,7 +189,7 @@ const divider = {
 };
 
 const navLinks = {
-  color: EMAIL.colors.bandMuted,
+  color: EMAIL.colors.muted,
   fontSize: "11px",
   lineHeight: "20px",
   margin: "0 0 16px 0",
@@ -202,7 +203,7 @@ const footerLink = {
 };
 
 const unsubText = {
-  color: EMAIL.colors.bandMuted,
+  color: EMAIL.colors.muted,
   fontSize: "11px",
   lineHeight: "17px",
   margin: "0 0 14px 0",
@@ -210,12 +211,12 @@ const unsubText = {
 };
 
 const unsubLink = {
-  color: "#FFFFFF",
+  color: EMAIL.colors.footerLink,
   textDecoration: "underline",
 };
 
 const companyInfo = {
-  color: EMAIL.colors.bandMuted,
+  color: EMAIL.colors.muted,
   fontSize: "11px",
   lineHeight: "18px",
   margin: "0 0 10px 0",
@@ -223,7 +224,7 @@ const companyInfo = {
 };
 
 const copyright = {
-  color: EMAIL.colors.bandMuted,
+  color: EMAIL.colors.muted,
   fontSize: "11px",
   lineHeight: "16px",
   margin: 0,

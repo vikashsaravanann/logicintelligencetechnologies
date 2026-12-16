@@ -1,49 +1,97 @@
 import {
   Activity,
   Bell,
+  Bot,
   Code2,
   CreditCard,
+  Globe,
   HeartPulse,
+  HelpCircle,
+  History,
+  Info,
   KeyRound,
   LifeBuoy,
+  Link2,
+  MessageSquareWarning,
   Palette,
   Plug,
-  Shield,
-  Sparkles,
+  ReceiptText,
+  Rocket,
+  ShieldCheck,
+  Smile,
   ToggleRight,
+  Upload,
   User,
+  UserRoundCog,
+  AudioLines,
   type LucideIcon,
 } from "lucide-react";
 
-export type SettingsTab = { id: string; label: string; icon: LucideIcon };
+export type SettingsTab = { id: string; label: string; icon: LucideIcon; locked?: boolean };
+export type SettingsSection = { title: string; tabs: SettingsTab[] };
 
-/** Settings sections, grouped like claude.ai (dividers between groups, no headings). */
-export const SETTINGS_GROUPS: SettingsTab[][] = [
-  [
-    { id: "account", label: "Account", icon: User },
-    { id: "billing", label: "Billing", icon: CreditCard },
-    { id: "usage", label: "Usage", icon: Activity },
-  ],
-  [
-    { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "your-logic-ai", label: "Your Logic Super Intelligence", icon: Sparkles },
-    { id: "capabilities", label: "Capabilities", icon: ToggleRight },
-    { id: "notifications", label: "Notifications", icon: Bell },
-    { id: "privacy", label: "Privacy", icon: Shield },
-    { id: "wellbeing", label: "Well-being", icon: HeartPulse },
-  ],
-  [
-    { id: "plugins", label: "Plugins", icon: Plug },
-    { id: "code", label: "Code", icon: Code2 },
-    { id: "support", label: "Support", icon: LifeBuoy },
-  ],
+/** Settings, grouped like the Gemini / Claude apps: Account · Preferences · Data and privacy · Get support. */
+export const SETTINGS_SECTIONS: SettingsSection[] = [
+  {
+    title: "Account",
+    tabs: [
+      { id: "account", label: "Manage account", icon: User },
+      { id: "billing", label: "Billing", icon: CreditCard },
+      { id: "usage", label: "Usage limits", icon: Activity },
+    ],
+  },
+  {
+    title: "Preferences",
+    tabs: [
+      { id: "notifications", label: "Notifications", icon: Bell },
+      { id: "personal-intelligence", label: "Personal Intelligence", icon: UserRoundCog, locked: true },
+      { id: "avatar", label: "Avatar", icon: Smile },
+      { id: "task", label: "Task", icon: Rocket, locked: true },
+      { id: "assistants", label: "Custom Assistants", icon: Bot },
+      { id: "appearance", label: "Theme", icon: Palette },
+      { id: "voice", label: "Voice", icon: AudioLines, locked: true },
+      { id: "browser", label: "Browser", icon: Globe, locked: true },
+      { id: "capabilities", label: "Capabilities", icon: ToggleRight },
+      { id: "wellbeing", label: "Well-being", icon: HeartPulse },
+      { id: "plugins", label: "Plugins", icon: Plug },
+      { id: "code", label: "Code", icon: Code2 },
+      { id: "api-keys", label: "API keys", icon: KeyRound },
+    ],
+  },
+  {
+    title: "Data and privacy",
+    tabs: [
+      { id: "privacy", label: "Logic history", icon: History },
+      { id: "import-memory", label: "Import memory", icon: Upload },
+      { id: "public-links", label: "Public links", icon: Link2 },
+      { id: "privacy-hub", label: "Privacy Help Hub", icon: ShieldCheck },
+      { id: "usage-id", label: "Usage ID", icon: ReceiptText },
+    ],
+  },
+  {
+    title: "Get support",
+    tabs: [
+      { id: "support", label: "Support ticket", icon: LifeBuoy },
+      { id: "report", label: "Report a problem", icon: MessageSquareWarning },
+      { id: "help", label: "Help Centre", icon: HelpCircle },
+      { id: "about", label: "About", icon: Info },
+    ],
+  },
 ];
 
-/** Shown at the bottom of the nav, like "API keys ↗" on claude.ai. */
-export const API_KEYS_TAB: SettingsTab = { id: "api-keys", label: "API keys", icon: KeyRound };
+/** Older links keep working (for example /settings/your-logic-ai in sent emails). */
+export const TAB_ALIASES: Record<string, string> = { "your-logic-ai": "personal-intelligence" };
 
-export const SETTINGS_TABS: SettingsTab[] = [...SETTINGS_GROUPS.flat(), API_KEYS_TAB];
+export const SETTINGS_TABS: SettingsTab[] = SETTINGS_SECTIONS.flatMap((s) => s.tabs);
+
+/** Kept for code that still imports the old names. */
+export const SETTINGS_GROUPS: SettingsTab[][] = SETTINGS_SECTIONS.map((s) => s.tabs);
+export const API_KEYS_TAB: SettingsTab = SETTINGS_TABS.find((t) => t.id === "api-keys")!;
+
+export function resolveTab(id: string): string {
+  return TAB_ALIASES[id] ?? id;
+}
 
 export function isSettingsTab(id: string): boolean {
-  return SETTINGS_TABS.some((t) => t.id === id);
+  return SETTINGS_TABS.some((t) => t.id === resolveTab(id));
 }

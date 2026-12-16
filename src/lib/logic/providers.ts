@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getAvailableChatModels } from "@/lib/ai/groq-chatbot";
 import type { ProviderId, ByokProviderId } from "@/config/logic-ai";
 
-export type ChatTurn = { role: "user" | "assistant"; content: string };
+export type ChatTurn = { role: "user" | "assistant"; content: string; /** data: URLs of images (vision models only). */ images?: string[] };
 export type StreamEvent = { type: "text"; text: string } | { type: "done"; tokens: number; model: string };
 
 const TIMEOUT_MS = 30_000;
@@ -62,6 +62,7 @@ async function* openAiCompatible(
   turns: ChatTurn[],
   provider: "openai" | "groq" | "nvidia",
   parent?: AbortSignal,
+  opts: { effort?: "low" | "medium" | "high"; maxOutput?: number } = {},
 ): AsyncGenerator<StreamEvent> {
   const s = linkedSignal(parent);
   try {
@@ -72,10 +73,18 @@ async function* openAiCompatible(
         model,
         stream: true,
         stream_options: { include_usage: true },
-        ...(provider === "nvidia" ? { max_tokens: MAX_OUTPUT } : { max_completion_tokens: MAX_OUTPUT }),
+        ...(provider === "nvidia" ? { max_tokens: opts.maxOutput ?? MAX_OUTPUT } : { max_completion_tokens: opts.maxOutput ?? MAX_OUTPUT }),
+        ...(provider === "groq" && /gpt-oss/i.test(model) && opts.effort ? { reasoning_effort: opts.effort } : {}),
         ...(provider === "groq" && /qwen|deepseek/i.test(model) ? { reasoning_format: "hidden" } : {}),
         ...(provider === "groq" && /gpt-oss/i.test(model) ? { include_reasoning: false } : {}),
-        messages: [{ role: "system", content: system }, ...turns],
+        messages: [
+          { role: "system", content: system },
+          ...turns.map((t) =>
+            t.images?.length
+              ? { role: t.role, content: [{ type: "text", text: t.content }, ...t.images.map((url) => ({ type: "image_url", image_url: { url } }))] }
+              : { role: t.role, content: t.content },
+          ),
+        ],
       }),
       signal: s.signal,
     });
@@ -145,7 +154,7 @@ async function* anthropic(apiKey: string, model: string, system: string, turns: 
       model,
       max_tokens: MAX_OUTPUT * 4,
       system,
-      messages: turns,
+      messages: turns.map((t) => ({ role: t.role, content: t.content })),
       // Chat replies: low effort keeps answers fast; thinking stays adaptive by default.
       ...(CLAUDE_5_FAMILY.test(model) ? { output_config: { effort: "low" as const } } : {}),
       // If Claude declines, the API retries on a suitable fallback model in the same call.
@@ -194,22 +203,37 @@ export async function* streamReply(opts: {
   leanSystem?: string;
   turns: ChatTurn[];
   signal?: AbortSignal;
+  /** LIT models: preferred Groq engines, in order. */
+  engines?: string[];
+  effort?: "low" | "medium" | "high";
+  maxOutput?: number;
 }): AsyncGenerator<StreamEvent> {
-  const { provider, system, turns, signal } = opts;
+  const { provider, system, signal } = opts;
+  // Images only go to providers/models that can see them; others get the text.
+  const turns = opts.turns;
   if (provider === "lit") {
     const key = process.env.GROQ_API_KEY?.trim();
     if (!key) throw new ProviderError(503, "lit model not configured");
-    const models = (await getAvailableChatModels(key)).filter((m) => !NOT_CHAT.test(m));
+    const available = (await getAvailableChatModels(key)).filter((m) => !NOT_CHAT.test(m));
+    const preferred = (opts.engines ?? []).filter((m) => available.includes(m));
+    const models = [...preferred, ...available.filter((m) => !preferred.includes(m))];
+    let hasImages = turns.some((t) => t.images?.length);
+    let workTurns = turns;
+    if (hasImages && !models.slice(0, 1).some((m) => (opts.engines ?? []).includes(m))) {
+      // No image model is enabled on this account: send the text only and say so honestly.
+      hasImages = false;
+      workTurns = turns.map((t) => (t.images?.length ? { role: t.role, content: `${t.content}\n\n[The user attached ${t.images.length} image(s), but image reading is not switched on yet. Say so briefly and ask them to describe the image or paste its text.]` } : t));
+    }
     const attempts = [
-      { system, turns },
-      { system: opts.leanSystem ?? system, turns: turns.slice(-3) },
+      { system, turns: workTurns },
+      { system: opts.leanSystem ?? system, turns: workTurns.slice(-3) },
     ];
     let lastError: unknown = null;
-    for (const model of models.slice(0, 4)) {
+    for (const model of models.slice(0, hasImages ? 1 : 4)) {
       for (const attempt of attempts) {
         let started = false;
         try {
-          for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal)) {
+          for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal, { effort: opts.effort, maxOutput: opts.maxOutput })) {
             started = true;
             yield ev;
           }

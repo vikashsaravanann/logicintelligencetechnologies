@@ -8,19 +8,21 @@ interface EmailHeaderProps {
   design?: EmailDesign;
 }
 
-/** White header: round LIT logo beside the company name in royal blue, centred. */
-// subBrand is accepted for older templates; the header shows the wordmark only, like the reference.
+/** White header: the round LIT logo centred, with LOGIC INTELLIGENCE TECHNOLOGIES in capitals underneath. */
+// subBrand is accepted for older templates; the header shows the wordmark only.
 export const EmailHeader = (_props: EmailHeaderProps) => {
   return (
     <Section className="ref-header" style={header}>
       <table role="presentation" cellPadding={0} cellSpacing={0} align="center" style={{ margin: "0 auto" }}>
         <tbody>
           <tr>
-            <td style={{ verticalAlign: "middle", paddingRight: "10px" }}>
-              <Img src={EMAIL.logoUrl} alt="" width="36" height="36" style={logo} />
+            <td align="center" style={{ textAlign: "center" }}>
+              <Img src={EMAIL.logoUrl} alt="Logic Intelligence Technologies" width="48" height="48" style={logo} />
             </td>
-            <td style={{ verticalAlign: "middle" }}>
-              <Text className="ref-brand-name" style={brand}>{EMAIL.company}</Text>
+          </tr>
+          <tr>
+            <td align="center" style={{ textAlign: "center", paddingTop: "10px" }}>
+              <Text className="ref-brand-name" style={brand}>{EMAIL.companyFull}</Text>
             </td>
           </tr>
         </tbody>
@@ -30,28 +32,29 @@ export const EmailHeader = (_props: EmailHeaderProps) => {
 };
 
 const header = {
-  padding: "20px 24px",
+  padding: "22px 24px 18px",
   textAlign: "center" as const,
   backgroundColor: "#FFFFFF",
+  borderBottom: `3px solid ${EMAIL.colors.sky}`,
 };
 
 const logo = {
   display: "block",
+  margin: "0 auto",
   borderRadius: "50%",
-  width: "36px",
-  height: "36px",
+  width: "48px",
+  height: "48px",
 };
 
 const brand = {
-  color: EMAIL.colors.blue,
-  fontSize: "17px",
-  fontWeight: "600" as const,
-  lineHeight: "22px",
+  color: EMAIL.colors.text,
+  fontSize: "15px",
+  fontWeight: "700" as const,
+  lineHeight: "20px",
   margin: 0,
-  letterSpacing: "-0.01em",
-  whiteSpace: "nowrap" as const,
+  letterSpacing: "1.5px",
+  textTransform: "uppercase" as const,
   fontFamily: EMAIL.fontSans,
 };
-
 
 export default EmailHeader;
