@@ -51,38 +51,38 @@ export function DownloadsClient() {
     detectedOs === "Windows" ? "Download for Windows" : "Download for macOS";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-12 px-4 pb-24 pt-28 sm:px-6 sm:pt-36 lg:px-8">
-      {/* Sub-header strip (clean Download title on left + Explore links on right matching Claude reference inside Groundline glass) */}
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-full px-5 py-2.5 text-xs font-medium text-gl-ink-soft">
-        <span className="inline-flex items-center gap-2 font-semibold text-gl-ink">
+    <div className="mx-auto w-full max-w-6xl space-y-10 px-4 pb-24 pt-28 sm:space-y-12 sm:px-6 sm:pt-36 lg:px-8">
+      {/* Sub-header strip (centered cleanly on mobile & tablet, split on desktop) */}
+      <div className="glass-panel flex flex-col items-center justify-between gap-2.5 rounded-3xl px-5 py-3 text-center text-xs font-medium text-gl-ink-soft sm:flex-row sm:rounded-full sm:py-2.5 sm:text-left">
+        <span className="inline-flex items-center justify-center gap-2 font-semibold text-gl-ink">
           <Image src="/images/logos/circular/lit-logic-voice-256.png" alt="" width={24} height={24} className="h-6 w-6 rounded-full" />
           Download Logic Super Intelligence
         </span>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-4">
           <Link href="/docs" className="hover:text-gl-ink">Developer Docs</Link>
           <Link href="/docs/mcp" className="hover:text-gl-ink">Universal MCP</Link>
           <Link href="/console" className="font-semibold text-gl-accent hover:underline">Console →</Link>
         </div>
       </div>
 
-      {/* Centered Claude-inspired Minimalist Hero wrapped cleanly inside Groundline Design System */}
-      <Reveal className="mx-auto flex max-w-3xl flex-col items-center py-6 text-center">
+      {/* Centered Hero wrapped cleanly inside Groundline Design System */}
+      <Reveal className="mx-auto flex max-w-3xl flex-col items-center py-4 text-center sm:py-6">
         <LogicOrbLogo size={68} className="mb-4" />
         <StatusPill tone="purple" className="w-fit">
           DETECTED PLATFORM · {detectedOs.toUpperCase()}
         </StatusPill>
-        <h1 className="mt-5 font-lora text-4xl font-bold tracking-tight text-gl-ink sm:text-6xl">
+        <h1 className="mt-5 font-lora text-3xl font-bold tracking-tight text-gl-ink sm:text-5xl lg:text-6xl">
           Download Logic Super Intelligence
         </h1>
-        <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-gl-ink-soft sm:text-lg">
+        <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-gl-ink-soft sm:text-lg">
           Think, hand off tasks, and code, all in one place.
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-7 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center">
           <Link
             href={primaryHref}
             prefetch={false}
-            className="inline-flex items-center gap-2.5 rounded-2xl bg-[#141413] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(18,24,38,0.22)] transition hover:-translate-y-0.5 hover:bg-black"
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#141413] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(18,24,38,0.22)] transition hover:-translate-y-0.5 hover:bg-black sm:w-auto"
           >
             {detectedOs === "Windows" ? <Monitor className="h-4 w-4" /> : <AppleMark />}
             <span>{primaryLabel}</span>
@@ -90,19 +90,19 @@ export function DownloadsClient() {
           <Link
             href={detectedOs === "Windows" ? "/api/downloads/desktop?platform=macos" : "/api/downloads/desktop?platform=windows"}
             prefetch={false}
-            className="surface rounded-2xl px-5 py-3.5 text-sm font-semibold text-gl-ink transition hover:bg-gl-cloud"
+            className="surface inline-flex w-full items-center justify-center rounded-2xl px-5 py-3.5 text-sm font-semibold text-gl-ink transition hover:bg-gl-cloud sm:w-auto"
           >
             {detectedOs === "Windows" ? "macOS (.dmg)" : "Windows (.exe)"}
           </Link>
         </div>
-        <p className="mt-3 text-xs text-gl-muted">
+        <p className="mt-3 text-center text-xs text-gl-muted">
           Native Liquid Glass shell · Apple Silicon &amp; Intel Universal `.dmg` · Windows 10/11 `.exe`
         </p>
       </Reveal>
 
       {/* Platform Switcher Glass Card */}
-      <section className="glass-panel rounded-[32px] p-6 sm:p-9">
-        <div className="mb-6 flex flex-wrap gap-2 border-b border-[var(--color-gl-line,#DFE7EF)] pb-4">
+      <section className="glass-panel rounded-[32px] p-5 sm:p-8 lg:p-9">
+        <div className="mb-6 grid grid-cols-1 gap-2 border-b border-[var(--color-gl-line,#DFE7EF)] pb-5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:justify-center">
           {[
             { id: "macos" as const, label: "macOS Desktop (.dmg)", icon: Laptop },
             { id: "windows" as const, label: "Windows Desktop (.exe)", icon: Monitor },
@@ -116,41 +116,43 @@ export function DownloadsClient() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition lg:w-auto ${
                   active
                     ? "bg-gl-navy text-white shadow-sm"
                     : "surface text-gl-ink-soft hover:text-gl-ink"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{item.label}</span>
               </button>
             );
           })}
         </div>
 
         {tab === "macos" && (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-3">
-              <h2 className="text-xl font-bold text-gl-ink">macOS Universal Desktop App</h2>
-              <p className="text-xs leading-relaxed text-gl-ink-soft">
-                Native macOS Liquid Glass vibrancy shell with transparent Overlay titlebar, `Cmd + Shift + L` global launcher, Google / GitHub / Email OTP login, and synced MCP/CLI workspace state.
-              </p>
-              <div className="flex flex-wrap gap-2.5 pt-2">
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+            <div className="flex flex-col justify-between space-y-3 text-center md:text-left">
+              <div className="space-y-2.5">
+                <h2 className="text-xl font-bold text-gl-ink">macOS Universal Desktop App</h2>
+                <p className="text-xs leading-relaxed text-gl-ink-soft">
+                  Native macOS Liquid Glass vibrancy shell with transparent Overlay titlebar, `Cmd + Shift + L` global launcher, Google / GitHub / Email OTP login, and synced MCP/CLI workspace state.
+                </p>
+              </div>
+              <div className="flex flex-col items-stretch gap-2.5 pt-2 sm:flex-row sm:justify-center md:justify-start">
                 <Link
                   href="/api/downloads/desktop?platform=macos"
                   prefetch={false}
-                  className="inline-flex items-center gap-2 rounded-full bg-gl-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gl-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download macOS Universal (.dmg)
                 </Link>
-                <Link href="/logic" className="surface rounded-full px-4 py-2.5 text-xs font-semibold text-gl-ink">
+                <Link href="/logic" className="surface inline-flex items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-gl-ink">
                   Open Web App →
                 </Link>
               </div>
             </div>
-            <div className="surface rounded-[24px] p-5 text-xs">
+            <div className="surface flex flex-col justify-center rounded-[24px] p-5 text-center text-xs md:text-left">
               <div className="mb-1.5 font-bold text-gl-ink">Install Instructions (macOS)</div>
               <p className="leading-relaxed text-gl-ink-soft">
                 1. Open the downloaded `.dmg` and drag <strong>Logic Super Intelligence</strong> to Applications.
@@ -162,17 +164,19 @@ export function DownloadsClient() {
         )}
 
         {tab === "windows" && (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-3">
-              <h2 className="text-xl font-bold text-gl-ink">Windows 11 / 10 Desktop Installer</h2>
-              <p className="text-xs leading-relaxed text-gl-ink-soft">
-                Hardware-accelerated Windows Mica/Acrylic glass frame, `Ctrl + Shift + L` quick focus shortcut, OAuth 2.1 `logic-si://` deep linking, and automatic drag-and-drop file analysis.
-              </p>
-              <div className="flex flex-wrap gap-2.5 pt-2">
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+            <div className="flex flex-col justify-between space-y-3 text-center md:text-left">
+              <div className="space-y-2.5">
+                <h2 className="text-xl font-bold text-gl-ink">Windows 11 / 10 Desktop Installer</h2>
+                <p className="text-xs leading-relaxed text-gl-ink-soft">
+                  Hardware-accelerated Windows Mica/Acrylic glass frame, `Ctrl + Shift + L` quick focus shortcut, OAuth 2.1 `logic-si://` deep linking, and automatic drag-and-drop file analysis.
+                </p>
+              </div>
+              <div className="flex flex-col items-stretch gap-2.5 pt-2 sm:flex-row sm:justify-center md:justify-start">
                 <Link
                   href="/api/downloads/desktop?platform=windows"
                   prefetch={false}
-                  className="inline-flex items-center gap-2 rounded-full bg-gl-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gl-navy px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download Windows (.exe)
@@ -180,13 +184,13 @@ export function DownloadsClient() {
                 <Link
                   href="/api/downloads/desktop?platform=windows-msi"
                   prefetch={false}
-                  className="surface rounded-full px-4 py-2.5 text-xs font-semibold text-gl-ink"
+                  className="surface inline-flex items-center justify-center rounded-full px-4 py-2.5 text-xs font-semibold text-gl-ink"
                 >
                   Download .msi
                 </Link>
               </div>
             </div>
-            <div className="surface rounded-[24px] p-5 text-xs">
+            <div className="surface flex flex-col justify-center rounded-[24px] p-5 text-center text-xs md:text-left">
               <div className="mb-1.5 font-bold text-gl-ink">Windows SmartScreen Tip</div>
               <p className="leading-relaxed text-gl-ink-soft">
                 On unsigned direct `.exe` installers, choose <strong>More info → Run anyway</strong> if Windows Defender SmartScreen prompts on first launch.
@@ -197,10 +201,12 @@ export function DownloadsClient() {
 
         {tab === "cli" && (
           <div className="space-y-4">
-            <h2 className="text-xl font-bold text-gl-ink">Install Logic CLI (`logic`)</h2>
-            <p className="text-xs text-gl-ink-soft">
-              Works on macOS, Linux, and Windows (Node.js 20+). Includes animated first-run startup reveal, 35+ slash commands, Progressive Disclosure `SKILL.md` discovery, and OAuth 2.1 browser login.
-            </p>
+            <div className="text-center md:text-left">
+              <h2 className="text-xl font-bold text-gl-ink">Install Logic CLI (`logic`)</h2>
+              <p className="mt-1 text-xs leading-relaxed text-gl-ink-soft">
+                Works on macOS, Linux, and Windows (Node.js 20+). Includes animated first-run startup reveal, 35+ slash commands, Progressive Disclosure `SKILL.md` discovery, and OAuth 2.1 browser login.
+              </p>
+            </div>
             {[
               {
                 id: "curl",
@@ -230,7 +236,7 @@ export function DownloadsClient() {
                     {copiedId === row.id ? "Copied" : "Copy"}
                   </button>
                 </div>
-                <pre className="max-w-full overflow-x-auto rounded-2xl bg-neutral-950 p-3.5 font-mono text-xs text-neutral-100">
+                <pre className="max-w-full overflow-x-auto rounded-2xl bg-neutral-950 p-3.5 text-left font-mono text-xs text-neutral-100">
                   {row.cmd}
                 </pre>
               </div>
@@ -239,12 +245,12 @@ export function DownloadsClient() {
         )}
 
         {tab === "mcp" && (
-          <div className="space-y-3">
+          <div className="space-y-3 text-center md:text-left">
             <h2 className="text-xl font-bold text-gl-ink">Universal MCP Bridge (`npx @logic-intelligence/mcp`)</h2>
-            <p className="text-xs text-gl-ink-soft">
+            <p className="text-xs leading-relaxed text-gl-ink-soft">
               Connect Claude Desktop, Claude Code, Codex CLI, Cursor, Antigravity, or VS Code directly to Logic Super Intelligence.
             </p>
-            <div className="flex items-center justify-between gap-2 rounded-2xl bg-neutral-950 p-3.5 font-mono text-xs text-neutral-100">
+            <div className="flex items-center justify-between gap-2 rounded-2xl bg-neutral-950 p-3.5 text-left font-mono text-xs text-neutral-100">
               <span className="overflow-x-auto">https://www.logicintelligencetechnologies.in/api/mcp</span>
               <button
                 type="button"
@@ -261,38 +267,38 @@ export function DownloadsClient() {
         )}
       </section>
 
-      {/* Mobile Beta Cards inside Groundline Frosted Panels */}
+      {/* Mobile Early-Access Beta Cards — Centered & Symmetrical across Mobile/Tablet */}
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {[
           {
             slug: "mobile-ios-beta",
             name: "Logic iOS App",
-            subtitle: "TestFlight Beta · iPhone & iPad",
-            desc: "Hands-free voice workflows, Home Screen quick actions, and synced Personal Intelligence.",
+            subtitle: "iPhone & iPad App · Early Access Beta",
+            desc: "Try the dedicated iPhone and iPad app early before our public App Store launch, with hands-free voice workflows and synced Personal Intelligence.",
+            installHint: "Available right now on iPhone Safari: open /logic → tap Share → Add to Home Screen.",
             platform: "iOS",
           },
           {
             slug: "mobile-android-beta",
             name: "Logic Android App",
-            subtitle: "Play Store Early Access Beta",
-            desc: "Native Material workspace with system share-sheet document upload.",
+            subtitle: "Android App · Early Access Beta",
+            desc: "Try the native Android phone and tablet app before public Google Play release, with quick file sharing and synced workspaces.",
+            installHint: "Available right now on Android Chrome: open /logic → tap Menu → Install / Add to Home Screen.",
             platform: "Android",
           },
         ].map((app) => (
           <div
             key={app.slug}
-            className="glass-panel flex items-start justify-between gap-4 rounded-[28px] p-6"
+            className="glass-panel flex h-full flex-col items-center justify-between gap-4 rounded-[28px] p-6 text-center md:flex-row md:items-start md:text-left"
           >
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-gl-purple-accent">
-                <Smartphone className="h-4 w-4" />
+              <div className="flex items-center justify-center gap-2 text-xs font-semibold text-gl-purple-accent md:justify-start">
+                <Smartphone className="h-4 w-4 shrink-0" />
                 <span>{app.subtitle}</span>
               </div>
               <h3 className="text-lg font-bold text-gl-ink">{app.name}</h3>
               <p className="text-xs leading-relaxed text-gl-ink-soft">{app.desc}</p>
-              <p className="text-[11px] text-gl-muted">
-                Installable today on iOS Safari / Android Chrome via Add to Home Screen on `/logic`.
-              </p>
+              <p className="text-[11px] leading-relaxed text-gl-muted">{app.installHint}</p>
             </div>
             <button
               type="button"
@@ -304,10 +310,10 @@ export function DownloadsClient() {
                   platform: app.platform,
                 })
               }
-              className="lit-specular-pill inline-flex shrink-0 items-center gap-1 rounded-full border border-[#6D4AFF]/30 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[#6D4AFF] backdrop-blur-md transition hover:bg-gl-purple-light"
+              className="lit-specular-pill inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#6D4AFF]/30 bg-white/80 px-4 py-2 text-xs font-semibold text-[#6D4AFF] backdrop-blur-md transition hover:bg-gl-purple-light md:w-auto"
             >
               <Sparkles className="h-3 w-3" />
-              Beta
+              Request Beta
             </button>
           </div>
         ))}
