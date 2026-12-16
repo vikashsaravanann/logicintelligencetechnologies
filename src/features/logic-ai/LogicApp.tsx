@@ -773,7 +773,7 @@ export default function LogicApp({
 
   // ── Sidebar ──
   const sidebar = (
-    <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)]">
+    <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)] pt-[env(safe-area-inset-top)]">
       <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
         <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Super Intelligence — Logic Intelligence Technologies home">
           <Image src="/images/logos/products/logic-voice.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
@@ -1051,7 +1051,7 @@ export default function LogicApp({
     <div
       data-logic-theme={resolvedTheme}
       style={vvHeight ? { height: `${vvHeight}px` } : undefined}
-      className={`fixed inset-0 flex h-dvh w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
+      className={`fixed inset-0 flex h-full w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
     >
       {/* Desktop sidebar */}
       <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[288px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
@@ -1066,21 +1066,23 @@ export default function LogicApp({
 
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="flex h-14 shrink-0 items-center gap-1 px-2 sm:px-3">
-          <button type="button" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="Open chats">
-            <Menu className="h-5 w-5" />
-          </button>
-          {!sidebarOpen ? (
-            <button type="button" onClick={toggleSidebar} className="hidden h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:grid" aria-label="Open sidebar">
-              <PanelLeftOpen className="h-5 w-5" />
+        <header className="shrink-0 bg-[var(--lit-white,#FFFFFF)] pt-[env(safe-area-inset-top)]">
+          <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
+            <button type="button" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="Open chats">
+              <Menu className="h-5 w-5" />
             </button>
-          ) : null}
-          <p className="min-w-0 flex-1 truncate px-1 text-[14px] font-semibold text-[var(--lit-navy)]">
-            {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : view === "project" ? project?.name ?? "" : ""}
-          </p>
-          <button type="button" onClick={newChat} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="New chat">
-            <SquarePen className="h-5 w-5" />
-          </button>
+            {!sidebarOpen ? (
+              <button type="button" onClick={toggleSidebar} className="hidden h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:grid" aria-label="Open sidebar">
+                <PanelLeftOpen className="h-5 w-5" />
+              </button>
+            ) : null}
+            <p className="min-w-0 flex-1 truncate px-1 text-[14px] font-semibold text-[var(--lit-navy)]">
+              {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : view === "project" ? project?.name ?? "" : ""}
+            </p>
+            <button type="button" onClick={newChat} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="New chat">
+              <SquarePen className="h-5 w-5" />
+            </button>
+          </div>
         </header>
 
         {banner || breakNote ? (
