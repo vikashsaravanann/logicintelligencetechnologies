@@ -9,7 +9,8 @@ interface EmailHeaderProps {
 }
 
 /** White header: round LIT logo beside the company name in royal blue, centred. */
-export const EmailHeader = ({ subBrand }: EmailHeaderProps) => {
+// subBrand is accepted for older templates; the header shows the wordmark only, like the reference.
+export const EmailHeader = (_props: EmailHeaderProps) => {
   return (
     <Section className="ref-header" style={header}>
       <table role="presentation" cellPadding={0} cellSpacing={0} align="center" style={{ margin: "0 auto" }}>
@@ -24,7 +25,6 @@ export const EmailHeader = ({ subBrand }: EmailHeaderProps) => {
           </tr>
         </tbody>
       </table>
-      {subBrand ? <Text style={subBrandStyle}>{subBrand}</Text> : null}
     </Section>
   );
 };
@@ -53,16 +53,5 @@ const brand = {
   fontFamily: EMAIL.fontSans,
 };
 
-const subBrandStyle = {
-  color: EMAIL.colors.coral,
-  fontSize: "11px",
-  fontWeight: "600" as const,
-  lineHeight: "16px",
-  margin: "6px auto 0 auto",
-  letterSpacing: "0.08em",
-  textTransform: "uppercase" as const,
-  fontFamily: EMAIL.fontSans,
-  textAlign: "center" as const,
-};
 
 export default EmailHeader;

@@ -9,10 +9,15 @@ import {
   EmailTitle,
   EmailBody,
   EmailMuted,
-  EmailNotice,
   EmailInfoGrid,
   EmailInfoRow,
   EmailBulletList,
+  EmailBand,
+  EmailSection,
+  EmailCard,
+  EmailStepList,
+  EmailHeroImage,
+  EmailHighlight,
 } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 import { COMPANY } from "@/config/company";
@@ -32,6 +37,8 @@ export interface DigitalAgreementDispatchEmailProps {
   highlights?: string[];
   /** Name and role of the person issuing the agreement for LIT. */
   issuedBy?: string;
+  /** Optional picture for the hero (defaults to the document picture). */
+  heroSrc?: string;
 }
 
 export default function DigitalAgreementDispatchEmail({
@@ -46,71 +53,74 @@ export default function DigitalAgreementDispatchEmail({
   personalNote,
   highlights,
   issuedBy,
+  heroSrc,
 }: DigitalAgreementDispatchEmailProps) {
   return (
     <EmailLayout
       design="documents"
-      preview={`Digital Agreement ready for review and signature: ${agreementTitle} (${referenceCode})`}
+      preview={`Your agreement is ready to sign: ${agreementTitle} (${referenceCode})`}
     >
-      <EmailHeader subBrand="Digital Agreements & Legal Studio" />
+      <EmailHeader />
+
       <EmailContent>
-        <EmailTitle>Digital Agreement Ready for Signature</EmailTitle>
+        <EmailTitle>
+          Your agreement is <EmailHighlight>ready to sign</EmailHighlight>
+        </EmailTitle>
         <EmailGreeting name={recipientName} />
-
         <EmailBody>
-          {COMPANY.legalName} has prepared your digital agreement{" "}
-          <strong>{agreementTitle}</strong> for formal review and cryptographic
-          electronic execution.
+          {personalNote ||
+            `${COMPANY.legalName} has prepared the ${agreementTitle} for you. Read it online and sign in a couple of minutes, from any phone or computer.`}
         </EmailBody>
-
-        {personalNote ? <EmailBody>{personalNote}</EmailBody> : null}
-        {highlights && highlights.length ? (
-          <>
-            <EmailBody>
-              <strong>Key terms at a glance</strong>
-            </EmailBody>
-            <EmailBulletList items={highlights} />
-          </>
-        ) : null}
-        <EmailNotice variant="info">
-          Execution seals your signature with a SHA-256 tamper-evident digest and
-          verified UTC timestamp.
-        </EmailNotice>
-
-        <EmailInfoGrid>
-          <EmailInfoRow
-            label="Reference Code"
-            value={
-              <code
-                style={{
-                  backgroundColor: "#F1E1D6",
-                  padding: "2px 7px",
-                  borderRadius: "4px",
-                  fontFamily: EMAIL.fontMono,
-                  fontSize: "12px",
-                }}
-              >
-                {referenceCode}
-              </code>
-            }
-          />
-          <EmailInfoRow label="Agreement" value={agreementTitle} />
-          <EmailInfoRow label="Role / Capacity" value={recipientRole} />
-          {recipientOrg ? <EmailInfoRow label="Organization" value={recipientOrg} /> : null}
-          {issuedBy ? <EmailInfoRow label="Issued by" value={issuedBy} /> : null}
-          <EmailInfoRow label="Effective Date" value={effectiveDate} />
-          <EmailInfoRow label="Schedule / Fee" value={compensationOrFee} isLast />
-        </EmailInfoGrid>
-
-        <EmailButton href={signUrl} showFallbackUrl>
-          Review &amp; Sign Digital Agreement
-        </EmailButton>
-
-        <EmailMuted>
-          If you have any questions before signing, reply to this email or contact{" "}
-          {COMPANY.email}.
-        </EmailMuted>
+        <EmailButton href={signUrl}>Review &amp; sign</EmailButton>
       </EmailContent>
+
+      <EmailHeroImage
+        src={heroSrc || `${EMAIL.siteUrl}/images/email/hero-documents.jpg`}
+        alt={`${agreementTitle} shown on a phone`}
+      />
+
+      {highlights && highlights.length ? (
+        <EmailBand title="What this agreement covers">
+          <EmailBulletList items={highlights} onBand />
+          <EmailButton href={signUrl} variant="light">
+            Read the full agreement
+          </EmailButton>
+        </EmailBand>
+      ) : null}
+
+      <EmailSection title={<>Before you <EmailHighlight>sign</EmailHighlight></>} center>
+        <EmailCard>
+          <EmailStepList
+            steps={[
+              {
+                title: "Read it in full",
+                desc: `Every clause of the ${agreementTitle} is on the page, with nothing hidden in attachments.`,
+              },
+              {
+                title: "Sign online",
+                desc: `Sign as ${recipientRole}${recipientOrg ? `, ${recipientOrg}` : ""}. It takes a couple of minutes.`,
+              },
+              {
+                title: "Get your sealed copy",
+                desc: "Both parties receive the signed copy by email, sealed with a SHA-256 code that anyone can check on our website.",
+              },
+            ]}
+          />
+        </EmailCard>
+        <EmailInfoGrid>
+          <EmailInfoRow label="Reference" value={referenceCode} />
+          {issuedBy ? <EmailInfoRow label="Issued by" value={issuedBy} /> : null}
+          <EmailInfoRow label="Effective date" value={effectiveDate} />
+          <EmailInfoRow label="Fees" value={compensationOrFee} isLast />
+        </EmailInfoGrid>
+        <EmailButton href={signUrl} align="center">
+          Review &amp; sign
+        </EmailButton>
+        <EmailMuted center>
+          Questions before signing? Reply to this email or write to {COMPANY.email}.
+        </EmailMuted>
+      </EmailSection>
+
       <EmailFooter />
     </EmailLayout>
   );

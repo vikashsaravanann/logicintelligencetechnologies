@@ -3,6 +3,7 @@ import * as React from "react";
 import { EMAIL } from "./email-styles";
 import type { EmailDesign } from "./email-design";
 import { EmailHeader } from "./email-header";
+import { EmailContent, EmailHeroImage } from "./email-content";
 
 interface EmailLayoutProps {
   children: React.ReactNode;
@@ -15,6 +16,41 @@ interface EmailLayoutProps {
  * stacked full-width sections (white header → cream content → white product
  * strip → blue footer band). Full width on phones.
  */
+/** Picture shown under the first section, by email type (none for codes and security alerts). */
+const HERO_BY_DESIGN: Partial<Record<EmailDesign, { file: string; alt: string }>> = {
+  documents: { file: "hero-documents.jpg", alt: "Verify any Logic Intelligence Technologies document online" },
+  payment: { file: "hero-pricing.jpg", alt: "Logic Intelligence Technologies pricing on a phone" },
+  onboarding: { file: "hero-services.jpg", alt: "Logic Intelligence Technologies services on a phone" },
+  workspace: { file: "hero-services.jpg", alt: "Logic Intelligence Technologies services on a phone" },
+  milestone: { file: "hero-services.jpg", alt: "Logic Intelligence Technologies services on a phone" },
+  support: { file: "hero-team.jpg", alt: "The Logic Intelligence Technologies team" },
+  welcome: { file: "hero-website.jpg", alt: "The Logic Intelligence Technologies website on a phone" },
+  campaign: { file: "hero-website.jpg", alt: "The Logic Intelligence Technologies website on a phone" },
+  notification: { file: "hero-website.jpg", alt: "The Logic Intelligence Technologies website on a phone" },
+  maintenance: { file: "hero-website.jpg", alt: "The Logic Intelligence Technologies website on a phone" },
+  transactional: { file: "hero-website.jpg", alt: "The Logic Intelligence Technologies website on a phone" },
+};
+
+function withHero(children: React.ReactNode, design: EmailDesign): React.ReactNode {
+  const list = React.Children.toArray(children);
+  const hasOwnHero = list.some((c) => React.isValidElement(c) && c.type === EmailHeroImage);
+  const hero = HERO_BY_DESIGN[design];
+  let placed = hasOwnHero || !hero;
+  const out: React.ReactNode[] = [];
+  for (const child of list) {
+    out.push(
+      React.isValidElement<{ design?: EmailDesign }>(child) && child.type === EmailHeader
+        ? React.cloneElement(child, { design })
+        : child
+    );
+    if (!placed && React.isValidElement(child) && child.type === EmailContent && hero) {
+      out.push(<EmailHeroImage key="auto-hero" src={`${EMAIL.assetUrl.replace(/\/logos\/email$/, "")}/email/${hero.file}`} alt={hero.alt} />);
+      placed = true;
+    }
+  }
+  return out;
+}
+
 export const EmailLayout = ({ children, preview, design = "transactional" }: EmailLayoutProps) => {
   return (
     <Html lang="en">
@@ -52,7 +88,7 @@ export const EmailLayout = ({ children, preview, design = "transactional" }: Ema
             .ref-product-cell { width: 25% !important; padding: 0 4px !important; }
             .ref-product-logo { width: 48px !important; height: 48px !important; }
             .ref-footer { padding: 28px 20px 24px 20px !important; }
-            .ref-info-label { width: 40% !important; }
+            .ref-card-pad { padding: 22px 20px 10px 18px !important; }
           }
           @media only screen and (max-width: 360px) {
             .ref-brand-name { font-size: 14px !important; }
@@ -63,11 +99,7 @@ export const EmailLayout = ({ children, preview, design = "transactional" }: Ema
       {preview ? <Preview>{preview}</Preview> : null}
       <Body className="ref-canvas" style={main}>
         <Container className="ref-card" style={wrapper}>
-          {React.Children.map(children, (child) =>
-            React.isValidElement<{ design?: EmailDesign }>(child) && child.type === EmailHeader
-              ? React.cloneElement(child, { design })
-              : child
-          )}
+          {withHero(children, design)}
         </Container>
       </Body>
     </Html>
@@ -87,8 +119,7 @@ const wrapper = {
   maxWidth: `${EMAIL.width}px`,
   width: "100%" as const,
   margin: "0 auto",
-  borderRadius: "4px",
-  overflow: "hidden" as const,
+  borderRadius: "0",
 };
 
 export default EmailLayout;

@@ -18,7 +18,7 @@ const PRIOR_MANDATE = {
 };
 
 const CSC_PLATFORM = "https://csc.logicintelligencetechnologies.in";
-const VERIFY_URL = `${COMPANY.websiteUrl.replace(/\/$/, "")}/verify-agreement`;
+const VERIFY_URL = `${COMPANY.websiteUrl.replace(/\/$/, "")}/verify`;
 
 function prettyDate(value: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
