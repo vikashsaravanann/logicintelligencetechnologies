@@ -62,10 +62,11 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     title: "Data and privacy",
     tabs: [
       { id: "privacy", label: "Logic history", icon: History },
+      { id: "login-history", label: "Login history", icon: ShieldCheck },
       { id: "import-memory", label: "Import memory", icon: Upload },
-      { id: "public-links", label: "Public links", icon: Link2 },
+      { id: "public-links", label: "Public links & keys", icon: Link2 },
       { id: "privacy-hub", label: "Privacy Help Hub", icon: ShieldCheck },
-      { id: "usage-id", label: "Usage ID", icon: ReceiptText },
+      { id: "usage-id", label: "User ID & Usage ID", icon: ReceiptText },
     ],
   },
   {
@@ -73,6 +74,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     tabs: [
       { id: "support", label: "Support ticket", icon: LifeBuoy },
       { id: "report", label: "Report a problem", icon: MessageSquareWarning },
+      { id: "help-hub", label: "Help Hub", icon: HelpCircle },
       { id: "help", label: "Help Centre", icon: HelpCircle },
       { id: "about", label: "About", icon: Info },
     ],
@@ -80,7 +82,13 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
 ];
 
 /** Older links keep working (for example /settings/your-logic-ai in sent emails). */
-export const TAB_ALIASES: Record<string, string> = { "your-logic-ai": "personal-intelligence", plugins: "connectors" };
+export const TAB_ALIASES: Record<string, string> = {
+  "your-logic-ai": "personal-intelligence",
+  plugins: "connectors",
+  "public-keys": "public-links",
+  "user-id": "usage-id",
+  login: "login-history",
+};
 
 export const SETTINGS_TABS: SettingsTab[] = SETTINGS_SECTIONS.flatMap((s) => s.tabs);
 

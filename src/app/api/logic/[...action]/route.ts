@@ -52,7 +52,7 @@ export async function GET(_request: Request, { params }: Ctx) {
     return ok({ memories });
   }
   if (action === "assistants") {
-    const { data } = await db.from("logic_assistants").select("id, name, instructions, starter, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
+    const { data } = await db.from("logic_assistants").select("id, name, description, instructions, starter, default_model, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100);
     return ok({ assistants: data ?? [] });
   }
   if (action === "api-keys") {
@@ -101,7 +101,13 @@ const Rating = z.object({
   consent: z.boolean().default(false),
 });
 const Memory = z.object({ content: z.string().trim().min(1).max(8000), source: z.enum(["import", "chat", "manual"]).default("manual") });
-const Assistant = z.object({ name: z.string().trim().min(1).max(60), instructions: z.string().trim().min(1).max(4000), starter: z.string().trim().max(300).optional().default("") });
+const Assistant = z.object({
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().max(300).optional().default(""),
+  instructions: z.string().trim().min(1).max(4000),
+  starter: z.string().trim().max(300).optional().default(""),
+  default_model: z.enum(["opus", "cadence", "symphony"]).optional().default("opus"),
+});
 const Upload = z.object({ name: z.string().min(1).max(200), size: z.number().int().positive(), type: z.string().max(120).optional().default("") });
 const Legal = z.object({ messageId: uuid.optional(), reason: z.string().trim().min(1).max(80), details: z.string().trim().min(5).max(4000) });
 const Branch = z.object({ conversationId: uuid, messageId: uuid });
@@ -114,12 +120,44 @@ const Prefs = z.object({
   theme: z.enum(["system", "light", "dark"]).optional(),
   contextWindow: z.enum(["400k", "1m"]).optional(),
   memoryEnabled: z.boolean().optional(),
-  voice: z.object({ voiceName: z.string().max(120).optional(), interrupt: z.boolean().optional(), guidedVision: z.boolean().optional() }).optional(),
-  browser: z.object({ mode: z.enum(["auto", "chrome", "remote"]).optional(), permissions: z.enum(["ask", "allow"]).optional() }).optional(),
+  voice: z
+    .object({
+      voiceName: z.string().max(120).optional(),
+      rate: z.number().min(0.7).max(1.5).optional(),
+      autoRead: z.boolean().optional(),
+      inputDeviceId: z.string().max(128).optional(),
+      preferredLang: z.enum(["en", "ta", "tanglish"]).optional(),
+      interrupt: z.boolean().optional(),
+      guidedVision: z.boolean().optional(),
+    })
+    .optional(),
+  browser: z
+    .object({
+      mode: z.enum(["auto", "chrome", "remote"]).optional(),
+      permissions: z.enum(["ask", "allow"]).optional(),
+      webSearchDefault: z.boolean().optional(),
+      autoExpandSources: z.boolean().optional(),
+      citationStyle: z.enum(["inline", "compact"]).optional(),
+    })
+    .optional(),
   task: z.object({ enabled: z.boolean().optional(), network: z.boolean().optional() }).optional(),
   planCelebrated: z.string().max(80).optional(),
   defaultModel: z.enum(["opus", "cadence", "symphony"]).optional(),
-  avatarStyle: z.enum(["logo", "initials", "photo"]).optional(),
+  avatarStyle: z.enum(["logo", "initials", "photo", "kinetic-orb", "glass-monogram", "aurora-wave", "geometric-pulse"]).optional(),
+  avatar: z
+    .object({
+      style: z.enum(["photo", "kinetic-orb", "glass-monogram", "aurora-wave", "geometric-pulse", "logo"]).optional(),
+      accent: z.enum(["cobalt", "violet", "teal", "aurora"]).optional(),
+      animated: z.boolean().optional(),
+      activityHalo: z.boolean().optional(),
+    })
+    .optional(),
+  desktop: z
+    .object({
+      keepInTray: z.boolean().optional(),
+      globalShortcut: z.string().max(40).optional(),
+    })
+    .optional(),
   improveModel: z.boolean().optional(),
   improveAskedAt: z.string().max(40).optional(),
 });
@@ -275,7 +313,7 @@ export async function POST(request: Request, { params }: Ctx) {
       const { count } = await db.from("logic_assistants").select("id", { count: "exact", head: true }).eq("user_id", user.id);
       const limit = assistantLimit(quota.planId);
       if ((count ?? 0) >= limit) return fail(403, `Your plan includes ${limit} custom assistant${limit > 1 ? "s" : ""}. Upgrade for more.`, { code: "upgrade" });
-      const { data, error } = await db.from("logic_assistants").insert({ user_id: user.id, name: b.name, instructions: b.instructions, starter: b.starter || null }).select("id").single();
+      const { data, error } = await db.from("logic_assistants").insert({ user_id: user.id, name: b.name, description: b.description || null, instructions: b.instructions, starter: b.starter || null, default_model: b.default_model }).select("id").single();
       if (error) return fail(500, "Could not save the assistant");
       return ok({ id: data.id });
     }
@@ -401,7 +439,24 @@ export async function POST(request: Request, { params }: Ctx) {
 export async function PATCH(request: Request, { params }: Ctx) {
   const user = await auth();
   if (!user) return fail(401, "Sign in required");
-  const [action] = (await params).action;
+  const [action, id] = (await params).action;
+
+  if (action === "assistants" && id && uuid.safeParse(id).success) {
+    const b = await body(request, Assistant.partial());
+    if (!b) return fail(422, "Invalid assistant update");
+    const { error } = await db.from("logic_assistants").update(b).eq("id", id).eq("user_id", user.id);
+    if (error) return fail(500, "Could not update assistant");
+    return ok();
+  }
+
+  if (action === "memories" && id && uuid.safeParse(id).success) {
+    const b = await body(request, z.object({ content: z.string().trim().min(1).max(8000), memory_type: z.enum(["semantic", "episodic", "procedural"]).optional() }));
+    if (!b) return fail(422, "Invalid memory update");
+    const { error } = await db.from("logic_memories").update(b).eq("id", id).eq("user_id", user.id);
+    if (error) return fail(500, "Could not update memory");
+    return ok();
+  }
+
   if (action !== "prefs") return fail(404, "Not found");
   const b = await body(request, Prefs);
   if (!b) return fail(422, "Invalid settings");

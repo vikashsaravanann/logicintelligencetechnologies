@@ -23,6 +23,7 @@ import { SupabaseCheckpointSaver } from "@/lib/lang/checkpointer";
 import { runLogicWorkflow } from "@/lib/lang/agent-graph";
 import { startLogicTrace } from "@/lib/lang/observability";
 import { log, requestId } from "@/lib/ops/log";
+import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 
 export const runtime = "nodejs";
 
@@ -221,7 +222,12 @@ export async function POST(request: Request) {
   ];
 
   let userMessageId: string | null = null;
-  const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as { memoryEnabled?: boolean; improveModel?: boolean; contextWindow?: "400k" | "1m" };
+  const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as {
+    memoryEnabled?: boolean;
+    improveModel?: boolean;
+    contextWindow?: "400k" | "1m";
+    browser?: { webSearchDefault?: boolean };
+  };
   if (saving && !regenerate) {
     const sizeMap = new Map(parsed.data.attachments.map((a) => [a.name, a.size]));
     const attachMeta = files.length
@@ -447,7 +453,10 @@ export async function POST(request: Request) {
 
       // Questions about things that change (news, scores, exam papers…) or CRAG INCORRECT/AMBIGUOUS get a live web search even when PDFs/files are attached.
       send(controller, { type: "status", text: compacted.compactedCount > 0 ? `Compacting context (${activeContextWindow.toUpperCase()})` : "Thinking" });
-      const need = liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) || (!files.length && cragFallbackNeeded) ? "web" : null);
+      const allowPassiveWeb = prefs.browser?.webSearchDefault !== false;
+      const need =
+        liveNeed(message) ??
+        (mode === "deep" || (allowPassiveWeb && ((lit.deep && message.length > 40) || (!files.length && cragFallbackNeeded))) ? "web" : null);
       if (files.length) send(controller, { type: "status", text: "Analyzing" });
       if (need) {
         send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
@@ -546,6 +555,16 @@ export async function POST(request: Request) {
           }),
         ]);
         if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
+        if ((lit.deep || mode === "deep") && conversationId) {
+          void dispatchUserNotification({
+            userId: user.id,
+            email: user.email,
+            category: "ai_completion",
+            title: mode === "deep" ? "Deep Research completed" : "Logic Symphony 0.1 reply ready",
+            body: `Finished answering "${titleFrom(message)}".`,
+            href: `/logic/chat/${conversationId}`,
+          }).catch(() => undefined);
+        }
         send(controller, { type: "done", messageId, model: servedBy, sources, trace, createdAt: new Date().toISOString() });
       } catch (error) {
         const aborted = request.signal.aborted;

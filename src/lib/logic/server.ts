@@ -246,6 +246,7 @@ export function buildSystemPrompt(settings: UserSettings, displayName: string, k
     c.languages.trim() ? `Preferred programming languages: ${c.languages.trim().slice(0, 120)}.` : "",
     c.depth === "brief" ? "Keep code explanations brief." : c.depth === "detailed" ? "Explain code in detail, step by step." : "",
     c.comments ? "Include helpful comments in code." : "Keep code free of comments unless asked.",
+    c.autoReviewChecks ? "After generated code, include a brief 3-point checklist verifying input validation, auth/error handling, and edge cases." : "",
   ].filter(Boolean);
   lines.push(codeRules.join(" "));
     if (opts.extra) lines.push(opts.extra);

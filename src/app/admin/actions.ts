@@ -18,6 +18,7 @@ import { recordAdminAction, type StaffActor } from "@/lib/admin/audit";
 import { isValidEmail } from "@/lib/email/validation";
 import { COMPANY } from "@/config/company";
 import { z } from "zod";
+import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 
 const actorOf = (s: { userId: string; email: string | null; role: string }): StaffActor => ({
   userId: s.userId,
@@ -395,6 +396,16 @@ export async function replyToSupportTicket(ticketId: string, message: string) {
     outcome: result.success ? "succeeded" : "failed",
     metadata: { delivered: result.success && !result.skipped, emailStatus: result.status },
   });
+  if (ticket.user_id) {
+    void dispatchUserNotification({
+      userId: ticket.user_id,
+      email: recipient,
+      category: "support_updates",
+      title: "New reply on your Support Ticket",
+      body: message.trim().slice(0, 140),
+      href: "/settings/support",
+    }).catch(() => undefined);
+  }
   revalidatePath(`/admin/support/${ticketId}`);
   // The reply is saved to the thread regardless; report the real email status.
   return { success: true, emailDelivered: result.success && !result.skipped };

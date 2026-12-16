@@ -9,7 +9,7 @@ import { SPRING_GENTLE, useDesktopAmbientActive } from "./motion";
 import { DesktopSplash } from "./DesktopSplash";
 import { FirstRunOnboarding } from "./FirstRunOnboarding";
 import { DesktopLogin } from "./DesktopLogin";
-import { readDesktopOnboarded, useDesktopOAuthDeepLink } from "./useDesktopShell";
+import { readDesktopOnboarded, useDesktopEventBridge, useDesktopOAuthDeepLink } from "./useDesktopShell";
 
 type Stage = "splash" | "onboarding" | "login" | "workspace";
 
@@ -23,7 +23,29 @@ export function DesktopGate({
   const ambientActive = useDesktopAmbientActive();
   const [stage, setStage] = useState<Stage>("splash");
   const [welcomeName, setWelcomeName] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const [fastTrack] = useState(() => initiallyAuthenticated && readDesktopOnboarded());
+
+  useDesktopEventBridge({
+    onNavigate: (href) => router.push(href),
+    onTrayAction: (action) => {
+      if (action === "new_chat") router.push("/logic/new");
+      else if (action === "check_updates") router.push("/settings/about");
+      else if (action === "toggle_dnd") router.push("/settings/notifications");
+    },
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncOnline = () => setOffline(!navigator.onLine);
+    syncOnline();
+    window.addEventListener("online", syncOnline);
+    window.addEventListener("offline", syncOnline);
+    return () => {
+      window.removeEventListener("online", syncOnline);
+      window.removeEventListener("offline", syncOnline);
+    };
+  }, []);
 
   const handleAuthSuccess = useCallback(
     (displayName: string) => {
@@ -57,6 +79,11 @@ export function DesktopGate({
       data-desktop-ambient={ambientActive ? "running" : "paused"}
       className="lit-desktop-stage relative min-h-screen w-full overflow-hidden text-[var(--lit-ink,#121826)]"
     >
+      {offline ? (
+        <div role="status" className="fixed inset-x-4 top-3 z-[200] mx-auto max-w-md rounded-2xl border border-amber-300 bg-amber-50/95 px-4 py-2.5 text-center text-xs font-semibold text-amber-900 shadow-lg backdrop-blur-md">
+          You are offline. Reconnecting automatically when your network returns…
+        </div>
+      ) : null}
       {/* Calm luminous ambient gradient paused automatically on window blur or reduced-motion */}
       {stage !== "workspace" && (
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">

@@ -24,6 +24,7 @@ export type AccountTabProps = {
   phoneNumber: string;
   customPhotoUrl: string | null;
   providerPhotoUrl: string | null;
+  linkedProviders?: string[];
 };
 
 type SaveState = "idle" | "saving" | "saved" | "error";
@@ -142,7 +143,34 @@ export function AccountTab(props: AccountTabProps) {
             <span className="text-[14px] text-[var(--lit-ink,#121826)]">{props.memberSince}</span>
           </Row>
         ) : null}
+        <Row label="Linked sign-in methods" hint="Supported authentication options for Logic Intelligence Technologies.">
+          <div className="flex flex-wrap gap-1.5">
+            {(["google", "github", "email_otp"] as const).map((p) => {
+              const label = p === "google" ? "Google" : p === "github" ? "GitHub" : "Email OTP";
+              const connected =
+                (props.linkedProviders ?? []).includes(p) ||
+                (p === "email_otp" && (props.linkedProviders?.includes("email") || props.emailVerified));
+              return (
+                <span
+                  key={p}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium ${
+                    connected
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-text-muted,#52677C)]"
+                  }`}
+                >
+                  {label}{connected ? " · Connected" : ""}
+                </span>
+              );
+            })}
+          </div>
+        </Row>
         <SignOutEverywhere />
+        <Row label="Your privacy & DPDP data" hint="Export a complete JSON archive or manage chat retention.">
+          <Link href="/settings/privacy-hub" replace scroll={false} className={ghostButtonClass}>
+            Privacy Help Hub →
+          </Link>
+        </Row>
         <Row label="Delete account" hint="Ask us to permanently delete your account and data. We confirm by email and finish within 30 days.">
           <Link href="/settings/privacy#delete-account" replace scroll={false} className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-[13.5px] font-semibold text-red-600 transition-colors hover:bg-red-50">
             Delete account

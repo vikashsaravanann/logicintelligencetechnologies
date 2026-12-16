@@ -17,7 +17,7 @@
         "minHeight": 640,
         "resizable": true,
         "transparent": true,
-        "backgroundColor": "#0B0B0F",
+        "backgroundColor": "#FFFFFF",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "url": "https://www.logicintelligencetechnologies.in/logic?desktop=1"

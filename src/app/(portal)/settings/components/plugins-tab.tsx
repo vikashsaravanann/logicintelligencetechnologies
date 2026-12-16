@@ -1,20 +1,201 @@
 "use client";
 
-import { useState } from "react";
-import { Plug, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Check, ClipboardCopy, ExternalLink, Plug, Plus, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import { PluginLogo } from "./plugin-logo";
 import { CONNECTORS } from "@/config/plugins";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
+import { Panel, Row, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
+
+type CustomMcpServer = {
+  id: string;
+  name: string;
+  url: string;
+  readOnly: boolean;
+  confirmedAt: string;
+};
+
+const BUILTIN_CONNECTORS = [
+  {
+    id: "lit_universal_mcp",
+    name: "Logic Universal MCP (/api/mcp)",
+    hint: "Expose logic_ask, logic_search_lit, logic_analyze_document, and memory tools over OAuth 2.1.",
+  },
+  {
+    id: "lit_web_research",
+    name: "Live Verified Web Search",
+    hint: "Real-time India news, weather, AQI, currency FX, NIFTY/stocks, PIN & IFSC lookups.",
+  },
+  {
+    id: "lit_document_reader",
+    name: "PDF, OCR & Document Parser",
+    hint: "Extract tables, exam questions, and source-grounded citations from uploaded files.",
+  },
+];
+
+const MCP_ENDPOINT = "https://www.logicintelligencetechnologies.in/api/mcp";
 
 /**
- * Connectors & Plugins (both unified): plasmatic glassmorphic design featuring
- * authentic circular app brand icons and interactive Beta cards opening Request for Beta.
+ * Connectors & Plugins: live Universal MCP Hub + built-in runtime toggles + custom external MCP server manager
+ * alongside upcoming Beta SaaS integrations.
  */
 export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEmail?: string; defaultName?: string }) {
   const [betaTarget, setBetaTarget] = useState<BetaModalTarget | null>(null);
+  const [enabledBuiltins, setEnabledBuiltins] = useState<string[]>([
+    "lit_universal_mcp",
+    "lit_web_research",
+    "lit_document_reader",
+  ]);
+  const [customServers, setCustomServers] = useState<CustomMcpServer[]>([]);
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
+  const [readOnlyConfirmed, setReadOnlyConfirmed] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/logic/connectors", { cache: "no-store" });
+    if (res.ok) {
+      const j = (await res.json()) as {
+        connectors: { enabledBuiltins: string[]; customMcpServers: CustomMcpServer[] };
+      };
+      setEnabledBuiltins(j.connectors.enabledBuiltins);
+      setCustomServers(j.connectors.customMcpServers);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const toggleBuiltin = async (id: string, checked: boolean) => {
+    const next = checked
+      ? Array.from(new Set([...enabledBuiltins, id]))
+      : enabledBuiltins.filter((x) => x !== id);
+    setEnabledBuiltins(next);
+    await fetch("/api/logic/connectors", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabledBuiltins: next }),
+    });
+  };
+
+  const addServer = async () => {
+    setBusy(true);
+    setErr(null);
+    const res = await fetch("/api/logic/connectors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, url, readOnly: readOnlyConfirmed }),
+    });
+    const j = (await res.json().catch(() => ({}))) as {
+      connectors?: { customMcpServers: CustomMcpServer[] };
+      error?: string;
+    };
+    setBusy(false);
+    if (!res.ok || !j.connectors) {
+      setErr(j.error ?? "Could not add MCP server");
+      return;
+    }
+    setCustomServers(j.connectors.customMcpServers);
+    setName("");
+    setUrl("");
+  };
+
+  const removeServer = async (id: string) => {
+    setCustomServers((cur) => cur.filter((x) => x.id !== id));
+    await fetch(`/api/logic/connectors?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+  };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      {/* Live Universal MCP Hub */}
+      <Panel
+        title="Universal MCP Server (Live)"
+        description="Connect Claude Desktop, Cursor, Antigravity, Codex CLI, or custom agents cleanly via Streamable HTTP MCP + OAuth 2.1."
+        footer={
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <code className="max-w-full break-all font-mono text-[12px] text-[var(--lit-navy,#0B2545)]">
+              {MCP_ENDPOINT}
+            </code>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  void navigator.clipboard.writeText(MCP_ENDPOINT).then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1600);
+                  })
+                }
+                className={ghostButtonClass}
+              >
+                {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <ClipboardCopy className="h-4 w-4" />}
+                {copied ? "Copied" : "Copy URL"}
+              </button>
+              <Link href="/docs/mcp" target="_blank" className={ghostButtonClass}>
+                Docs <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        }
+      >
+        {BUILTIN_CONNECTORS.map((c) => (
+          <Row key={c.id} label={c.name} hint={c.hint}>
+            <Toggle
+              label={c.name}
+              checked={enabledBuiltins.includes(c.id)}
+              onChange={(v) => void toggleBuiltin(c.id, v)}
+            />
+          </Row>
+        ))}
+      </Panel>
+
+      {/* External Custom MCP Servers */}
+      <Panel
+        title="External MCP Servers"
+        description="Attach your own HTTPS MCP servers with read-only / confirmation safeguards."
+      >
+        <div className="space-y-3 px-5 py-4 sm:px-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} placeholder="Server name, e.g. Internal Docs MCP" className={inputClass} />
+            <input value={url} onChange={(e) => setUrl(e.target.value.slice(0, 300))} placeholder="https://mcp.example.com/sse" className={inputClass} />
+          </div>
+          <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+            <input type="checkbox" checked={readOnlyConfirmed} onChange={(e) => setReadOnlyConfirmed(e.target.checked)} className="mt-0.5" />
+            <span className="flex items-center gap-1.5">
+              <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+              Require read-only confirmation before external MCP write actions execute.
+            </span>
+          </label>
+          {err ? <p className="text-[12.5px] text-red-600">{err}</p> : null}
+          <button type="button" disabled={busy || !name.trim() || !url.trim()} onClick={() => void addServer()} className={buttonClass}>
+            <Plus className="h-4 w-4" /> Add MCP Server
+          </button>
+        </div>
+
+        {customServers.length > 0 ? (
+          customServers.map((s) => (
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--lit-border-light,#DFE7EF)] px-5 py-3.5 sm:px-6">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">
+                  {s.name}
+                  <span className="ml-2 rounded-full bg-[var(--lit-cloud,#F1F4F8)] px-2 py-0.5 text-[10.5px] font-semibold">
+                    {s.readOnly ? "Read-only guarded" : "Standard"}
+                  </span>
+                </p>
+                <p className="truncate font-mono text-[11.5px] text-[var(--lit-text-muted,#52677C)]">{s.url}</p>
+              </div>
+              <button type="button" onClick={() => void removeServer(s.id)} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">
+                <Trash2 className="h-3.5 w-3.5" /> Remove
+              </button>
+            </div>
+          ))
+        ) : null}
+      </Panel>
+
+      {/* Upcoming SaaS App Connectors (Beta) */}
       <div className="lit-plasma-banner relative overflow-hidden rounded-[26px] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -31,16 +212,13 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
               className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300/70 transition hover:scale-[1.02]"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-              Connectors &amp; Plugins · Beta · Request Access
+              SaaS App Connectors · Beta · Request Access
             </button>
-            <h2 className="mt-2.5 text-[20px] sm:text-[22px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-              Connect Logic Super Intelligence to your tools
+            <h2 className="mt-2.5 text-[19px] sm:text-[21px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
+              Upcoming First-Party App Connectors
             </h2>
-            <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-              Connectors and plugins bring WhatsApp Business, Instagram, Telegram, Discord, Website Chat, Google Workspace, and Logic Intelligence Technologies billing directly into your workflow. Tap any Beta card to request early access.
-            </p>
           </div>
-          <span className="hidden sm:grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/70">
+          <span className="hidden sm:grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/70">
             <Plug className="h-5 w-5" />
           </span>
         </div>

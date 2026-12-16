@@ -7,6 +7,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { env } from "@/config/env";
 
 import { safeNextPath } from "@/lib/auth/safe-next";
+import { recordUserLoginEvent } from "@/lib/auth/login-history";
+import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -71,6 +73,24 @@ export async function GET(request: Request) {
         if (!emailResult.success) {
           console.error("[Email Error] Login notification failed:", emailResult.message);
         }
+
+        const providerName = String(session.user.app_metadata?.provider || "oauth").toLowerCase();
+        await recordUserLoginEvent({
+          userId: session.user.id,
+          provider: providerName === "google" || providerName === "github" ? providerName : "oauth",
+          userAgent: request.headers.get("user-agent"),
+          ip: request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip"),
+          city: request.headers.get("x-vercel-ip-city"),
+        }).catch(() => undefined);
+
+        void dispatchUserNotification({
+          userId: session.user.id,
+          email: session.user.email,
+          category: "security_alerts",
+          title: "New sign-in detected",
+          body: `Signed in via ${providerName} on ${new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST.`,
+          href: "/settings/login-history",
+        }).catch(() => undefined);
 
         return NextResponse.redirect(new URL(next, request.url));
       }

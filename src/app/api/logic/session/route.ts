@@ -45,15 +45,28 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const limited = await limitByUser(user.id, "logic:session", 60);
   if (limited) return limited;
-  const [settings, quota, keysRes, prefsRes, assistantsRes, neuralTts] = await Promise.all([
+  const [settings, quota, keysRes, prefsRes, assistantsRes, profileRes, neuralTts] = await Promise.all([
     loadSettings(user.id),
     usageLimitsFor(user),
     db.from("user_provider_keys").select("provider, models, status").eq("user_id", user.id),
     db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),
-    db.from("logic_assistants").select("id, name, starter").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
+    db.from("logic_assistants").select("id, name, starter, default_model").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
+    db.from("profiles").select("avatar_url").eq("id", user.id).maybeSingle(),
     isNeuralTtsReady(),
   ]);
-  const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; contextWindow?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string; voice?: { voiceName?: string } };
+  const prefs = (prefsRes.data?.prefs ?? {}) as {
+    planCelebrated?: string;
+    defaultModel?: string;
+    theme?: string;
+    contextWindow?: string;
+    memoryEnabled?: boolean;
+    improveModel?: boolean;
+    improveAskedAt?: string;
+    voice?: { voiceName?: string; rate?: number; autoRead?: boolean; preferredLang?: string };
+    browser?: { webSearchDefault?: boolean; autoExpandSources?: boolean; citationStyle?: string };
+    avatar?: Record<string, unknown>;
+    avatarStyle?: string;
+  };
 
   const brief: BriefItem[] = [];
   if (settings.capabilities.morningBrief && user.email) {
@@ -83,7 +96,8 @@ export async function GET() {
     {
       name,
       email: user.email,
-      avatarUrl: (meta.avatar_url as string | undefined) ?? null,
+      avatarUrl: profileRes.data?.avatar_url ?? (meta.avatar_url as string | undefined) ?? null,
+      avatarConfig: prefs.avatar ?? (prefs.avatarStyle ? { style: prefs.avatarStyle } : null),
       neuralTts,
       usage: {
         tier: quota.tier,
@@ -94,7 +108,19 @@ export async function GET() {
         blocked: quota.blocked,
         until: quota.until,
       },
-      prefs: { planCelebrated: prefs.planCelebrated ?? null, defaultModel: prefs.defaultModel ?? null, theme: prefs.theme ?? "system", contextWindow: prefs.contextWindow === "1m" ? "1m" : "400k", memoryEnabled: prefs.memoryEnabled !== false, improveModel: prefs.improveModel === true, improveAsked: !!prefs.improveAskedAt, voiceName: prefs.voice?.voiceName ?? null },
+      prefs: {
+        planCelebrated: prefs.planCelebrated ?? null,
+        defaultModel: prefs.defaultModel ?? null,
+        theme: prefs.theme ?? "system",
+        contextWindow: prefs.contextWindow === "1m" ? "1m" : "400k",
+        memoryEnabled: prefs.memoryEnabled !== false,
+        improveModel: prefs.improveModel === true,
+        improveAsked: !!prefs.improveAskedAt,
+        voiceName: prefs.voice?.voiceName ?? null,
+        voice: prefs.voice ?? null,
+        browser: prefs.browser ?? null,
+      },
+      capabilities: settings.capabilities,
       assistants: assistantsRes.data ?? [],
       wellbeing: settings.wellbeing,
       appearance: settings.appearance,

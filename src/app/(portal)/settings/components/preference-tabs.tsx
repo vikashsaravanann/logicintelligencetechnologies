@@ -136,18 +136,38 @@ function ToggleGroup<K extends string>({
 
 export function CapabilitiesTab({ settings }: Props) {
   return (
-    <ToggleGroup
-      title="Capabilities"
-      description="Choose what Logic Super Intelligence can use when it answers you."
-      field="capabilities"
-      initial={settings.capabilities}
-      items={[
-        { key: "companyKnowledge", label: "Logic Intelligence Technologies knowledge", hint: "Answer questions about our services, prices and products from verified company information." },
-        { key: "morningBrief", label: "Your brief", hint: "Show your open tickets, unpaid invoices and upcoming consultation when you start a new chat." },
-        { key: "tables", label: "Tables in answers", hint: "Allow comparison tables. Turn off to get lists instead." },
-        { key: "codeBlocks", label: "Code blocks", hint: "Show code in its own box with a copy button." },
-      ]}
-    />
+    <div className="space-y-6">
+      <ToggleGroup
+        title="Capabilities"
+        description="Choose which live runtimes and modes Logic Super Intelligence activates in your chats."
+        field="capabilities"
+        initial={settings.capabilities}
+        items={[
+          { key: "deepResearch", label: "Deep Research mode", hint: "Multi-source executive reports with live citations and comparison tables." },
+          { key: "canvas", label: "Canvas workspace mode", hint: "Full-length deliverable drafting for architecture specs, docs, and code." },
+          { key: "guidedLearning", label: "Guided Learning mode", hint: "Step-by-step tutoring for 10th/11th/12th, university, and competitive exams." },
+          { key: "documentExport", label: "Downloadable files (.md / .docx / .pdf)", hint: "Allow Logic Super Intelligence to compile formatted deliverables for export." },
+          { key: "visionAnalysis", label: "Vision & scanned PDF OCR", hint: "Inspect uploaded screenshots, diagrams, and image-based question papers." },
+          { key: "companyKnowledge", label: "Logic Intelligence Technologies knowledge", hint: "Answer questions about our services, prices and products from verified company info." },
+          { key: "morningBrief", label: "Your brief", hint: "Show your open tickets, unpaid invoices and upcoming consultation on a new chat." },
+          { key: "tables", label: "Tables in answers", hint: "Allow comparison tables. Turn off to get lists instead." },
+          { key: "codeBlocks", label: "Code blocks", hint: "Show code in its own box with a copy button." },
+        ]}
+      />
+
+      <Panel title="Upcoming Capabilities" description="Honest preview of capabilities currently under engineering verification.">
+        <Row label="AI Image Generation" hint="Text-to-image synthesis inside Canvas.">
+          <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            Coming Soon
+          </span>
+        </Row>
+        <Row label="Downloadable Interactive HTML Export" hint="Standalone interactive micro-app HTML bundle downloads.">
+          <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            Coming Soon
+          </span>
+        </Row>
+      </Panel>
+    </div>
   );
 }
 
@@ -167,9 +187,11 @@ export function NotificationsTab({ settings, subscribed }: Props & { subscribed:
   );
 }
 
-export function WellbeingTab({ settings, quota }: Props & { quota: number }) {
+export function WellbeingTab({ settings, quota, usedToday = 0 }: Props & { quota: number; usedToday?: number }) {
   const [limit, setLimit] = useState<string>(settings.wellbeing.dailyLimit ? String(settings.wellbeing.dailyLimit) : "");
   const [reminder, setReminder] = useState<string>(settings.wellbeing.breakReminderMinutes ? String(settings.wellbeing.breakReminderMinutes) : "");
+  const [windDown, setWindDown] = useState<boolean>(settings.wellbeing.windDownEnabled);
+  const [windHour, setWindHour] = useState<number>(settings.wellbeing.windDownHour || 22);
   const { state, error, save } = useSettingsSave();
   return (
     <form
@@ -177,12 +199,12 @@ export function WellbeingTab({ settings, quota }: Props & { quota: number }) {
         e.preventDefault();
         const l = limit ? Math.max(1, Math.min(500, Number(limit))) : null;
         const r = reminder ? Number(reminder) : null;
-        void save({ wellbeing: { dailyLimit: l, breakReminderMinutes: r } });
+        void save({ wellbeing: { dailyLimit: l, breakReminderMinutes: r, windDownEnabled: windDown, windDownHour: windHour } });
       }}
     >
       <Panel
         title="Well-being"
-        description="Set your own limits. These apply even when you use your own API key."
+        description={`Balanced usage limits and gentle focus reminders. Today: ${usedToday} message${usedToday === 1 ? "" : "s"} sent (weekly plan budget: ${quota} msg ref).`}
         footer={
           <div className="flex flex-wrap items-center justify-end gap-3">
             <SaveStatus state={state} error={error} />
@@ -190,11 +212,11 @@ export function WellbeingTab({ settings, quota }: Props & { quota: number }) {
           </div>
         }
       >
-        <Row label="My daily message limit" hint="Leave empty for no personal limit. This is your own cap, on top of your plan's session and weekly limits; it resets at midnight IST." htmlFor="dailyLimit">
+        <Row label="My daily message limit" hint="Leave empty for no personal limit. Resets at midnight IST." htmlFor="dailyLimit">
           <input id="dailyLimit" type="number" inputMode="numeric" min={1} max={500} value={limit} onChange={(e) => setLimit(e.target.value)} placeholder="No limit" className={`${inputClass} w-32`} />
         </Row>
-        <Row label="Remind me to take a break" hint="Shows a gentle note in Logic Super Intelligence after this long." htmlFor="reminder">
-          <select id="reminder" value={reminder} onChange={(e) => setReminder(e.target.value)} className={`${inputClass} w-40`}>
+        <Row label="Remind me to take a break" hint="Shows a gentle note in Logic Super Intelligence after continuous chatting." htmlFor="reminder">
+          <select id="reminder" value={reminder} onChange={(e) => setReminder(e.target.value)} className={`${inputClass} w-44`}>
             <option value="">Off</option>
             <option value="20">After 20 minutes</option>
             <option value="30">After 30 minutes</option>
@@ -202,6 +224,23 @@ export function WellbeingTab({ settings, quota }: Props & { quota: number }) {
             <option value="60">After 1 hour</option>
             <option value="90">After 90 minutes</option>
           </select>
+        </Row>
+        <Row label="Late-night focus / wind-down reminder" hint="Displays a calm wind-down prompt in /logic after your chosen evening hour.">
+          <div className="flex flex-wrap items-center gap-3">
+            <Toggle label="Wind-down reminder" checked={windDown} onChange={setWindDown} />
+            {windDown ? (
+              <select
+                value={windHour}
+                onChange={(e) => setWindHour(Number(e.target.value))}
+                aria-label="Wind-down hour"
+                className={`${inputClass} w-32`}
+              >
+                <option value={21}>9:00 PM</option>
+                <option value={22}>10:00 PM</option>
+                <option value={23}>11:00 PM</option>
+              </select>
+            ) : null}
+          </div>
         </Row>
       </Panel>
     </form>
@@ -219,8 +258,8 @@ export function CodeTab({ settings }: Props) {
       }}
     >
       <Panel
-        title="Code"
-        description="How Logic Super Intelligence writes and explains code for you."
+        title="Code & Developer Preferences"
+        description="Controls how Logic Super Intelligence formats code blocks, review checks, and CLI defaults."
         footer={
           <div className="flex flex-wrap items-center justify-end gap-3">
             <SaveStatus state={state} error={error} />
@@ -228,14 +267,28 @@ export function CodeTab({ settings }: Props) {
           </div>
         }
       >
-        <Row label="Languages you use" hint="Logic Super Intelligence will prefer these in examples." htmlFor="langs">
-          <input id="langs" maxLength={120} value={c.languages} onChange={(e) => setC({ ...c, languages: e.target.value })} placeholder="e.g. TypeScript, Python" className={`${inputClass} w-full sm:w-64`} />
+        <Row label="Languages & stack you use" hint="Logic Super Intelligence prefers these in code & architecture suggestions." htmlFor="langs">
+          <input id="langs" maxLength={120} value={c.languages} onChange={(e) => setC({ ...c, languages: e.target.value })} placeholder="e.g. TypeScript, Next.js, Python" className={`${inputClass} w-full sm:w-64`} />
         </Row>
         <Row label="Explanations">
           <Segmented label="Explanations" value={c.depth} onChange={(v) => setC({ ...c, depth: v })} options={[{ value: "brief", label: "Brief" }, { value: "standard", label: "Standard" }, { value: "detailed", label: "Detailed" }]} />
         </Row>
-        <Row label="Comments in code" hint="Add short comments that explain the code.">
+        <Row label="Comments in code" hint="Add concise comments explaining non-obvious design choices.">
           <Toggle label="Comments in code" checked={c.comments} onChange={(v) => setC({ ...c, comments: v })} />
+        </Row>
+        <Row label="Word wrap in code blocks" hint="Wrap long lines cleanly inside desktop and mobile code boxes.">
+          <Toggle label="Word wrap" checked={c.wordWrap} onChange={(v) => setC({ ...c, wordWrap: v })} />
+        </Row>
+        <Row label="Line numbers in code blocks" hint="Render clean line numbers alongside multi-line code outputs.">
+          <Toggle label="Line numbers" checked={c.lineNumbers} onChange={(v) => setC({ ...c, lineNumbers: v })} />
+        </Row>
+        <Row label="Auto security & edge-case checks" hint="Automatically highlight type safety, auth, and edge-case checks after generating code.">
+          <Toggle label="Auto review checks" checked={c.autoReviewChecks} onChange={(v) => setC({ ...c, autoReviewChecks: v })} />
+        </Row>
+        <Row label="Sync with Logic CLI" hint="Install & sign in on macOS, Windows, or Linux to share this profile.">
+          <code className="rounded-lg bg-[var(--lit-cloud,#F1F4F8)] px-3 py-1.5 font-mono text-[12px] text-[var(--lit-navy,#0B2545)]">
+            npx @logic-intelligence/cli login
+          </code>
         </Row>
       </Panel>
     </form>

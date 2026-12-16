@@ -1,0 +1,144 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { db, getSignedInUser } from "@/lib/logic/server";
+import {
+  DEFAULT_NOTIFICATION_PREFS,
+  dispatchUserNotification,
+  getUserNotificationPrefs,
+} from "@/lib/notifications/dispatch";
+import { rateLimit } from "@/lib/ai/rate-limit";
+
+export const runtime = "nodejs";
+
+const noStore = { "Cache-Control": "private, no-store" };
+
+const PatchPrefs = z
+  .object({
+    desktop_enabled: z.boolean(),
+    web_push_enabled: z.boolean(),
+    email_enabled: z.boolean(),
+    sound_enabled: z.boolean(),
+    badge_enabled: z.boolean(),
+    ai_completion: z.boolean(),
+    scheduled_tasks: z.boolean(),
+    billing_quota: z.boolean(),
+    support_updates: z.boolean(),
+    security_alerts: z.boolean(),
+    product_updates: z.boolean(),
+    quiet_hours_enabled: z.boolean(),
+    quiet_start: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),
+    quiet_end: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),
+    timezone: z.string().trim().min(1).max(64),
+    desktop_permission: z.enum(["default", "granted", "denied"]),
+    web_permission: z.enum(["default", "granted", "denied"]),
+  })
+  .partial()
+  .strict();
+
+export async function GET() {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+
+  const [preferences, { data: notifications }] = await Promise.all([
+    getUserNotificationPrefs(user.id),
+    db
+      .from("user_notifications")
+      .select("id, category, title, body, href, delivered_channels, read_at, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(30),
+  ]);
+
+  const list = notifications ?? [];
+  const unreadCount = list.filter((n: { read_at: string | null }) => !n.read_at).length;
+  return NextResponse.json({ preferences, notifications: list, unreadCount }, { headers: noStore });
+}
+
+export async function PATCH(request: Request) {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+
+  const parsed = PatchPrefs.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid notification preferences" }, { status: 422 });
+  }
+
+  const current = await getUserNotificationPrefs(user.id);
+  const next = {
+    ...DEFAULT_NOTIFICATION_PREFS,
+    ...current,
+    ...parsed.data,
+    // Security alerts remain enabled for account safety.
+    security_alerts: true,
+    user_id: user.id,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await db
+    .from("user_notification_preferences")
+    .upsert(next, { onConflict: "user_id" });
+  if (error) {
+    return NextResponse.json({ error: "Could not save notification preferences" }, { status: 500 });
+  }
+
+  if (parsed.data.product_updates !== undefined && user.email) {
+    const email = user.email.toLowerCase();
+    const now = new Date().toISOString();
+    if (parsed.data.product_updates) {
+      await db.from("newsletter_subscribers").upsert(
+        {
+          email,
+          subscribed_at: now,
+          unsubscribed_at: null,
+          consent_source: "settings",
+          consent_page: "/settings/notifications",
+          double_opt_in_status: "confirmed",
+          confirmed_at: now,
+          updated_at: now,
+        },
+        { onConflict: "email" },
+      );
+    } else {
+      await db
+        .from("newsletter_subscribers")
+        .update({ unsubscribed_at: now, updated_at: now })
+        .eq("email", email);
+    }
+  }
+
+  return NextResponse.json({ preferences: next }, { headers: noStore });
+}
+
+const PostAction = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("test") }),
+  z.object({ action: z.literal("mark_read"), id: z.string().uuid().optional() }),
+]);
+
+export async function POST(request: Request) {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  if (!(await rateLimit(`logic:notif:${user.id}`, 20, 60_000))) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
+  const parsed = PostAction.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid action" }, { status: 422 });
+
+  if (parsed.data.action === "test") {
+    const res = await dispatchUserNotification({
+      userId: user.id,
+      email: user.email,
+      category: "system",
+      title: "Logic Super Intelligence — Test Alert",
+      body: "Desktop & web notifications are active and connected cleanly to your account.",
+      href: "/settings/notifications",
+    });
+    return NextResponse.json({ ok: true, ...res }, { headers: noStore });
+  }
+
+  const now = new Date().toISOString();
+  const q = db.from("user_notifications").update({ read_at: now }).eq("user_id", user.id);
+  if (parsed.data.id) await q.eq("id", parsed.data.id);
+  else await q.is("read_at", null);
+  return NextResponse.json({ ok: true }, { headers: noStore });
+}

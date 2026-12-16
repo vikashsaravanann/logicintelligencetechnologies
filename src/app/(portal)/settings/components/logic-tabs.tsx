@@ -9,15 +9,18 @@ import {
   ChevronRight,
   ClipboardCopy,
   Clock3,
+  Edit3,
   Globe,
   Hand,
   Loader2,
   Lock,
+  Mic,
   NotebookPen,
   Plus,
   Power,
   Puzzle,
   ScanEye,
+  Search,
   Trash2,
   UserRoundCog,
   AudioLines,
@@ -25,15 +28,33 @@ import {
 import { Panel, Row, Segmented, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 import { loadVoices, rankVoices, speak, speechSupported } from "@/features/logic-ai/speech";
 import { broadcastLogicPrefs, type ContextWindowMode, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
+import type { AvatarConfig } from "@/components/shared/LogicUserAvatar";
+import { openOsPermissionSettings, hasTauriRuntime } from "@/features/logic-ai/desktop/useDesktopShell";
 
 export type LogicPrefs = {
   theme?: LogicThemeMode;
   contextWindow?: ContextWindowMode;
   memoryEnabled?: boolean;
-  voice?: { voiceName?: string; interrupt?: boolean; guidedVision?: boolean };
-  browser?: { mode?: "auto" | "chrome" | "remote"; permissions?: "ask" | "allow" };
+  voice?: {
+    voiceName?: string;
+    rate?: number;
+    autoRead?: boolean;
+    inputDeviceId?: string;
+    preferredLang?: "en" | "ta" | "tanglish";
+    interrupt?: boolean;
+    guidedVision?: boolean;
+  };
+  browser?: {
+    mode?: "auto" | "chrome" | "remote";
+    permissions?: "ask" | "allow";
+    webSearchDefault?: boolean;
+    autoExpandSources?: boolean;
+    citationStyle?: "inline" | "compact";
+  };
   task?: { enabled?: boolean; network?: boolean };
-  avatarStyle?: "logo" | "initials" | "photo";
+  avatarStyle?: string;
+  avatar?: AvatarConfig;
+  desktop?: { keepInTray?: boolean; globalShortcut?: string };
   improveModel?: boolean;
   improveAskedAt?: string;
 };
@@ -106,6 +127,10 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
   const { prefs, update, msg } = usePrefs(initial);
   const [memories, setMemories] = useState<Memory[] | null>(null);
   const [manage, setManage] = useState(false);
+  const [searchQ, setSearchQ] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"all" | "semantic" | "episodic" | "procedural">("all");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editVal, setEditVal] = useState("");
   const load = useCallback(async () => {
     const res = await fetch("/api/logic/memories", { cache: "no-store" });
     setMemories(res.ok ? ((await res.json()) as { memories: Memory[] }).memories : []);
@@ -113,6 +138,23 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
   useEffect(() => {
     if (manage && memories === null) void load();
   }, [manage, memories, load]);
+
+  const filteredMemories = (memories ?? []).filter((m) => {
+    if (typeFilter !== "all" && (m.memory_type ?? "semantic") !== typeFilter) return false;
+    if (searchQ.trim() && !m.content.toLowerCase().includes(searchQ.trim().toLowerCase())) return false;
+    return true;
+  });
+
+  const saveMemoryEdit = async (id: string) => {
+    if (!editVal.trim()) return;
+    setMemories((x) => (x ?? []).map((y) => (y.id === id ? { ...y, content: editVal.trim() } : y)));
+    setEditingId(null);
+    await fetch(`/api/logic/memories/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: editVal.trim() }),
+    });
+  };
 
   return (
     <div className="space-y-4">
@@ -122,24 +164,55 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
       <Card icon={<Clock3 className="h-8 w-8" />} title="Memory" action={<Toggle label="Memory" checked={pro && prefs.memoryEnabled !== false} disabled={!pro} onChange={(v) => void update({ memoryEnabled: v })} />}>
         Logic Super Intelligence remembers what you tell it and what you import, so you don&apos;t have to repeat yourself.
         <button type="button" onClick={() => setManage((v) => !v)} className="mt-3 block font-medium text-[var(--lit-ink,#121826)] underline decoration-dotted underline-offset-4">
-          {manage ? "Hide memories" : "Manage and delete"}
+          {manage ? "Hide memories" : "Manage, search & edit"}
         </button>
         {manage ? (
-          <div className="mt-3 space-y-2">
+          <div className="mt-3 space-y-2.5">
             {memories === null ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : memories.length === 0 ? (
               <p className="text-[13.5px]">Nothing saved yet. Add memories in Settings › Import memory.</p>
             ) : (
               <>
-                {memories.map((m) => (
-                  <div key={m.id} className="flex items-start gap-2 rounded-2xl bg-white p-3 text-[13.5px] text-[var(--lit-ink,#121826)]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <label className="relative flex-1">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--lit-text-muted)]" />
+                    <input value={searchQ} onChange={(e) => setSearchQ(e.target.value)} placeholder="Search saved memories…" className={`${inputClass} py-1.5 pl-8 text-[13px]`} />
+                  </label>
+                  <div className="flex flex-wrap gap-1">
+                    {(["all", "semantic", "episodic", "procedural"] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTypeFilter(t)}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize transition ${typeFilter === t ? "bg-[#0B2545] text-white" : "bg-white text-[var(--lit-text-muted)]"}`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {filteredMemories.map((m) => (
+                  <div key={m.id} className="flex items-start gap-2 rounded-2xl bg-[var(--lit-white,#FFFFFF)] p-3 text-[13.5px] text-[var(--lit-ink,#121826)]">
                     <div className="min-w-0 flex-1">
                       <span className={`mb-1 inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-semibold capitalize ${MEMORY_BADGE[m.memory_type ?? "semantic"] ?? MEMORY_BADGE.semantic}`}>
                         {m.memory_type ?? "semantic"}
                       </span>
-                      <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                      {editingId === m.id ? (
+                        <div className="mt-1 space-y-2">
+                          <textarea rows={2} value={editVal} onChange={(e) => setEditVal(e.target.value)} className={inputClass} />
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => void saveMemoryEdit(m.id)} className={buttonClass}>Save</button>
+                            <button type="button" onClick={() => setEditingId(null)} className={ghostButtonClass}>Cancel</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                      )}
                     </div>
+                    <button type="button" onClick={() => { setEditingId(m.id); setEditVal(m.content); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)]" aria-label="Edit memory">
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
                     <button type="button" onClick={() => { setMemories((x) => (x ?? []).filter((y) => y.id !== m.id)); void fetch(`/api/logic/memories/${m.id}`, { method: "DELETE" }); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label="Delete memory">
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -226,15 +299,32 @@ export function TaskTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPre
 export function VoiceTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPrefs }) {
   const { prefs, update, msg } = usePrefs(initial);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
+  const [micPerm, setMicPerm] = useState<"granted" | "denied" | "prompt">("prompt");
   const [open, setOpen] = useState(false);
+
   useEffect(() => {
     if (speechSupported()) void loadVoices().then((v) => setVoices(rankVoices(v).slice(0, 24)));
+    if (typeof navigator !== "undefined" && navigator.mediaDevices?.enumerateDevices) {
+      void navigator.mediaDevices.enumerateDevices().then((devs) => {
+        setMics(devs.filter((d) => d.kind === "audioinput"));
+      }).catch(() => undefined);
+    }
+    if (typeof navigator !== "undefined" && navigator.permissions?.query) {
+      void navigator.permissions.query({ name: "microphone" as PermissionName }).then((st) => {
+        setMicPerm(st.state === "granted" ? "granted" : st.state === "denied" ? "denied" : "prompt");
+      }).catch(() => undefined);
+    }
   }, []);
-  const current = prefs.voice?.voiceName || voices[0]?.name || "Device default (female)";
+
+  const current = prefs.voice?.voiceName || voices[0]?.name || "Device default (Natural Female)";
+  const rate = prefs.voice?.rate ?? 1.0;
+  const preferredLang = prefs.voice?.preferredLang ?? "en";
+
   return (
     <div className="space-y-4">
       <LockedBanner pro={pro} />
-      <div className="overflow-hidden rounded-[26px] bg-white ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+      <div className="overflow-hidden rounded-[26px] bg-[var(--lit-white,#FFFFFF)] ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
         <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
           <AudioLines className="h-6 w-6 shrink-0" />
           <span className="min-w-0 flex-1">
@@ -245,7 +335,7 @@ export function VoiceTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPr
         </button>
         {open ? (
           <div className="border-t border-[var(--lit-border-light)] px-3 py-2">
-            {voices.length === 0 ? <p className="px-2 py-2 text-[13.5px] text-[var(--lit-text-muted)]">This browser has no voices to choose from.</p> : null}
+            {voices.length === 0 ? <p className="px-2 py-2 text-[13.5px] text-[var(--lit-text-muted)]">Neural cloud voice (Natural Female) will be used automatically.</p> : null}
             {voices.map((v) => (
               <div key={v.name} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-[var(--lit-cloud)]">
                 <button type="button" disabled={!pro} onClick={() => void update({ voice: { voiceName: v.name } })} className="flex min-w-0 flex-1 items-center gap-2 text-left text-[14px] disabled:opacity-60">
@@ -258,6 +348,70 @@ export function VoiceTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPr
             ))}
           </div>
         ) : null}
+
+        <div className="ml-[60px] mr-5 h-px bg-[var(--lit-border-light)]" />
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <span className="block text-[16px]">Speech speed ({rate.toFixed(2)}×)</span>
+            <span className="block text-[13.5px] text-[var(--lit-text-muted)]">Adjust natural read-aloud cadence (0.80× – 1.30×)</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <input type="range" min={0.8} max={1.3} step={0.05} disabled={!pro} value={rate} onChange={(e) => void update({ voice: { rate: Number(e.target.value) } })} className="w-32" aria-label="Speech speed" />
+            <button type="button" onClick={() => void speak("Speech rate preview from Logic Super Intelligence.", { voiceName: prefs.voice?.voiceName })} className={ghostButtonClass}>Preview Voice</button>
+          </div>
+        </div>
+
+        <div className="ml-[60px] mr-5 h-px bg-[var(--lit-border-light)]" />
+        <div className="flex items-center gap-4 px-5 py-4">
+          <AudioLines className="h-6 w-6 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px]">Auto-read new AI replies aloud</span>
+            <span className="block text-[14px] text-[var(--lit-text-muted)]">Automatically speak each finished answer when Voice is active</span>
+          </span>
+          <Toggle label="Auto-read replies" checked={pro && !!prefs.voice?.autoRead} disabled={!pro} onChange={(v) => void update({ voice: { autoRead: v } })} />
+        </div>
+
+        <div className="ml-[60px] mr-5 h-px bg-[var(--lit-border-light)]" />
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <Mic className="h-5 w-5 shrink-0" />
+            <div>
+              <span className="block text-[15px]">Voice language &amp; microphone</span>
+              <span className="block text-[12.5px] text-[var(--lit-text-muted)]">Mic status: {micPerm === "granted" ? "Allowed" : micPerm === "denied" ? "Blocked by OS/Browser" : "Requested on tap"}</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              disabled={!pro}
+              value={preferredLang}
+              onChange={(e) => void update({ voice: { preferredLang: e.target.value as "en" | "ta" | "tanglish" } })}
+              aria-label="Preferred voice language"
+              className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-[13.5px] text-[var(--lit-ink,#121826)] outline-none"
+            >
+              <option value="en">English (India)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="tanglish">Tanglish (Mixed)</option>
+            </select>
+            {mics.length > 0 ? (
+              <select
+                disabled={!pro}
+                value={prefs.voice?.inputDeviceId ?? ""}
+                onChange={(e) => void update({ voice: { inputDeviceId: e.target.value } })}
+                aria-label="Microphone device"
+                className="max-w-[200px] rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-[13.5px] text-[var(--lit-ink,#121826)] outline-none"
+              >
+                <option value="">System Default Mic</option>
+                {mics.map((m, idx) => (
+                  <option key={m.deviceId || idx} value={m.deviceId}>{m.label || `Microphone ${idx + 1}`}</option>
+                ))}
+              </select>
+            ) : null}
+            {micPerm === "denied" && hasTauriRuntime() ? (
+              <button type="button" onClick={() => void openOsPermissionSettings("microphone")} className={ghostButtonClass}>Open OS Mic Settings</button>
+            ) : null}
+          </div>
+        </div>
+
         <div className="ml-[60px] mr-5 h-px bg-[var(--lit-border-light)]" />
         <div className="flex items-center gap-4 px-5 py-4">
           <Hand className="h-6 w-6 shrink-0" />
@@ -277,7 +431,7 @@ export function VoiceTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPr
           <Toggle label="Guided vision" checked={pro && !!prefs.voice?.guidedVision} disabled={!pro} onChange={(v) => void update({ voice: { guidedVision: v } })} />
         </div>
       </div>
-      <p className="text-[12.5px] text-[var(--lit-text-muted)]">Voices come from your device, so the list differs between phones and computers.</p>
+      <p className="text-[12.5px] text-[var(--lit-text-muted)]">Microphone permission is requested only when you tap Voice.</p>
       <Saved msg={msg} />
     </div>
   );
@@ -296,8 +450,8 @@ export function BrowserTab({ pro, prefs: initial }: { pro: boolean; prefs: Logic
   return (
     <div className="space-y-4">
       <LockedBanner pro={pro} />
-      <p className="px-1 text-[14px] text-[var(--lit-text-muted)]">Preferences</p>
-      <div role="radiogroup" aria-label="Browser" className="overflow-hidden rounded-[26px] bg-white ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
+      <p className="px-1 text-[14px] text-[var(--lit-text-muted)]">Live Web Research &amp; Browsing Mode</p>
+      <div role="radiogroup" aria-label="Browser" className="overflow-hidden rounded-[26px] bg-[var(--lit-white,#FFFFFF)] ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
         {opts.map((o, i) => (
           <button key={o.v} type="button" role="radio" aria-checked={mode === o.v} disabled={!pro} onClick={() => void update({ browser: { mode: o.v } })} className={`flex w-full items-center gap-4 px-5 py-4 text-left disabled:cursor-not-allowed ${i ? "border-t border-[var(--lit-border-light)]" : ""}`}>
             <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${mode === o.v ? "border-[var(--lit-ink,#121826)]" : "border-[var(--lit-ink,#121826)]/70"}`}>
@@ -310,17 +464,32 @@ export function BrowserTab({ pro, prefs: initial }: { pro: boolean; prefs: Logic
           </button>
         ))}
       </div>
-      <p className="px-1 text-[14px] text-[var(--lit-text-muted)]">Choose how Logic Super Intelligence uses the web to complete your tasks.</p>
-      <div className="flex items-center justify-between gap-4 rounded-[26px] bg-[var(--lit-white,#FFFFFF)] px-5 py-4 ring-1 ring-[var(--lit-border-light,#DFE7EF)]">
-        <span className="text-[16px] text-[var(--lit-ink,#121826)]">Permissions</span>
-        <select disabled={!pro} value={prefs.browser?.permissions ?? "ask"} onChange={(e) => void update({ browser: { permissions: e.target.value as "ask" | "allow" } })} className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-[14px] text-[var(--lit-ink,#121826)] outline-none disabled:opacity-60" aria-label="Permissions">
-          <option value="ask">Always ask</option>
-          <option value="allow">Allow for trusted sites</option>
-        </select>
-      </div>
-      <p className="px-1 text-[14px] text-[var(--lit-text-muted)]">Choose if Logic asks for permission before opening a website for a task.</p>
-      <div className="flex items-center gap-3 rounded-[22px] bg-sky-50 px-4 py-3 text-[13px] text-sky-900">
-        <Globe className="h-4 w-4 shrink-0" /> These preferences are saved to your account and used as browser tasks are switched on.
+
+      <Panel title="Search & Source Citation Preferences">
+        <Row label="Enable Live Web Research by default" hint="Automatically enrich current events, prices, weather, and verification queries from live web sources.">
+          <Toggle label="Default live search" checked={prefs.browser?.webSearchDefault !== false} disabled={!pro} onChange={(v) => void update({ browser: { webSearchDefault: v } })} />
+        </Row>
+        <Row label="Auto-expand View Sources" hint="Expand source cards automatically below AI answers instead of collapsed chip view.">
+          <Toggle label="Auto-expand View Sources" checked={!!prefs.browser?.autoExpandSources} disabled={!pro} onChange={(v) => void update({ browser: { autoExpandSources: v } })} />
+        </Row>
+        <Row label="Citation display style" hint="Choose how verified references render inline.">
+          <Segmented
+            label="Citation display style"
+            value={prefs.browser?.citationStyle ?? "inline"}
+            onChange={(v) => { if (pro) void update({ browser: { citationStyle: v } }); }}
+            options={[{ value: "inline", label: "Inline chips" }, { value: "compact", label: "Compact footer" }]}
+          />
+        </Row>
+        <Row label="Navigation permissions" hint="Ask before opening external sites or allow trusted URLs.">
+          <select disabled={!pro} value={prefs.browser?.permissions ?? "ask"} onChange={(e) => void update({ browser: { permissions: e.target.value as "ask" | "allow" } })} className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-[14px] text-[var(--lit-ink,#121826)] outline-none disabled:opacity-60" aria-label="Permissions">
+            <option value="ask">Always ask</option>
+            <option value="allow">Allow for trusted sites</option>
+          </select>
+        </Row>
+      </Panel>
+
+      <div className="flex items-center gap-3 rounded-[22px] bg-emerald-50 px-4 py-3 text-[13px] text-emerald-900">
+        <Globe className="h-4 w-4 shrink-0" /> SSRF &amp; Safe-Browsing Guard active — private/local endpoints and unsafe redirects are blocked automatically.
       </div>
       <Saved msg={msg} />
     </div>
@@ -418,16 +587,43 @@ export function ImportMemoryTab({ pro }: { pro: boolean }) {
   const [copied, setCopied] = useState(false);
   const [state, setState] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [candidates, setCandidates] = useState<{ id: number; text: string; checked: boolean }[]>([]);
+
+  const parseCandidates = (raw: string) => {
+    const lines = raw
+      .split(/\r?\n/)
+      .map((l) => l.replace(/^[-*•\d.)\s]+/, "").trim())
+      .filter((l) => l.length >= 6 && l.length <= 1200)
+      .slice(0, 60);
+    setCandidates(lines.map((t, i) => ({ id: i, text: t, checked: true })));
+  };
 
   const addMemory = async () => {
+    const chosen = candidates.length
+      ? candidates.filter((c) => c.checked).map((c) => c.text).join("\n\n")
+      : text;
+    if (!chosen.trim()) return;
     setBusy(true);
-    const res = await fetch("/api/logic/memories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: text, source: "import" }) });
+    const res = await fetch("/api/logic/memories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: chosen, source: "import" }),
+    });
     setBusy(false);
     const body = (await res.json().catch(() => ({}))) as { added?: number; error?: string };
     if (res.ok) {
       setText("");
+      setCandidates([]);
       setState(`Added ${body.added ?? 1} memor${(body.added ?? 1) === 1 ? "y" : "ies"}. Manage them in Personal Intelligence.`);
     } else setState(body.error ?? "Could not add the memory.");
+  };
+
+  const importFactFile = async (file: File) => {
+    setState(null);
+    if (file.size > 2 * 1024 * 1024) return setState("Text/Markdown file must be under 2 MB.");
+    const raw = await file.text();
+    setText(raw.slice(0, 8000));
+    parseCandidates(raw.slice(0, 8000));
   };
 
   const importChats = async (file: File) => {
@@ -472,16 +668,43 @@ export function ImportMemoryTab({ pro }: { pro: boolean }) {
         </div>
       </div>
       <div>
-        <div className="flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--lit-cloud)] text-[15px] text-[var(--lit-text-muted)]">2</span>
-          <p className="pt-1 text-[16px] font-semibold text-[var(--lit-ink)]">Paste the response here</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--lit-cloud)] text-[15px] text-[var(--lit-text-muted)]">2</span>
+            <p className="pt-1 text-[16px] font-semibold text-[var(--lit-ink)]">Paste text or upload `.txt` / `.md` facts to review</p>
+          </div>
+          <label className={`${ghostButtonClass} cursor-pointer`}>
+            <Plus className="h-4 w-4" /> Upload .txt / .md
+            <input type="file" accept=".txt,.md,text/plain,text/markdown" hidden disabled={!pro} onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFactFile(f); e.target.value = ""; }} />
+          </label>
         </div>
         <div className="relative mt-3 rounded-[24px] border border-[var(--lit-border-light)] bg-[var(--lit-field-bg,#FFFFFF)]">
-          <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} rows={6} placeholder="Paste your info here…" disabled={!pro} className="lit-composer-input block w-full resize-none rounded-[24px] bg-transparent p-4 pb-16 text-[15px] text-[var(--lit-ink,#121826)] outline-none disabled:opacity-60" aria-label="Paste the response" />
-          <button type="button" disabled={!pro || busy || !text.trim()} onClick={() => void addMemory()} className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-[var(--lit-cloud)] px-4 py-2 text-[14px] font-medium disabled:opacity-50">
-            <Plus className="h-4 w-4" /> Add memory
-          </button>
+          <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, 8000))} rows={6} placeholder="Paste facts or upload a .txt / .md export here…" disabled={!pro} className="lit-composer-input block w-full resize-none rounded-[24px] bg-transparent p-4 pb-16 text-[15px] text-[var(--lit-ink,#121826)] outline-none disabled:opacity-60" aria-label="Paste the response" />
+          <div className="absolute bottom-3 right-3 flex flex-wrap gap-2">
+            <button type="button" disabled={!pro || !text.trim()} onClick={() => parseCandidates(text)} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--lit-border-light)] bg-[var(--lit-white)] px-3.5 py-2 text-[13px] font-medium disabled:opacity-50">
+              Preview Facts
+            </button>
+            <button type="button" disabled={!pro || busy || !text.trim()} onClick={() => void addMemory()} className="inline-flex items-center gap-2 rounded-full bg-[var(--lit-cloud)] px-4 py-2 text-[14px] font-medium disabled:opacity-50">
+              <Plus className="h-4 w-4" /> {candidates.length ? `Save (${candidates.filter((c) => c.checked).length})` : "Add memory"}
+            </button>
+          </div>
         </div>
+        {candidates.length > 0 ? (
+          <div className="mt-3 space-y-1.5 rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud)] p-3 text-xs">
+            <p className="font-semibold text-[var(--lit-navy)]">Review extracted facts before saving ({candidates.filter((c) => c.checked).length}/{candidates.length} selected)</p>
+            {candidates.map((c) => (
+              <label key={c.id} className="flex items-start gap-2 rounded-lg bg-[var(--lit-white)] px-2.5 py-1.5">
+                <input
+                  type="checkbox"
+                  checked={c.checked}
+                  onChange={(e) => setCandidates((cur) => cur.map((x) => (x.id === c.id ? { ...x, checked: e.target.checked } : x)))}
+                  className="mt-0.5"
+                />
+                <span className="text-[var(--lit-ink)]">{c.text}</span>
+              </label>
+            ))}
+          </div>
+        ) : null}
       </div>
       <div>
         <h3 className="text-[22px] font-normal text-[var(--lit-ink)]">Import chats</h3>

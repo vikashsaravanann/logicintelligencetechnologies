@@ -84,8 +84,8 @@ type Session = {
     until?: string | null;
   };
   prefs?: { planCelebrated: string | null; defaultModel: string | null; theme: string; memoryEnabled: boolean; improveModel?: boolean; improveAsked?: boolean; contextWindow?: ContextWindowMode; voiceName?: string | null };
-  assistants?: { id: string; name: string; starter: string | null }[];
-  wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
+  assistants?: { id: string; name: string; starter: string | null; default_model?: string | null }[];
+  wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null; windDownEnabled?: boolean; windDownHour?: number };
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
   saveHistory: boolean;
   providers: { provider: string; models: string[] }[];
@@ -200,6 +200,7 @@ export default function LogicApp({
   const [breakNote, setBreakNote] = useState(false);
   const [handoff, setHandoff] = useState(false);
   const [modelId, setModelId] = useState<LogicModelId>("opus");
+  const [assistantId, setAssistantId] = useState<string | null>(null);
   const [mode, setMode] = useState<ComposeMode>("default");
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [fileNote, setFileNote] = useState<string | null>(null);
@@ -340,9 +341,32 @@ export default function LogicApp({
             broadcastLogicPrefs({ contextWindow: cw });
           }
           try {
-            const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
-            if (saved && canUseModel(plan, saved)) setModelId(saved);
-            else if (canUseModel(plan, "symphony") && !saved) setModelId("cadence");
+            const sp = new URLSearchParams(window.location.search);
+            const qpAssistant = sp.get("assistantId");
+            const qpTaskPrompt = sp.get("taskPrompt");
+            const qpModel = sp.get("model") as LogicModelId | null;
+            if (qpAssistant) {
+              setAssistantId(qpAssistant);
+              const found = s.assistants?.find((a) => a.id === qpAssistant);
+              if (found?.starter) setDraft((cur) => cur || found.starter || "");
+              if (found?.default_model && canUseModel(plan, found.default_model as LogicModelId)) {
+                setModelId(found.default_model as LogicModelId);
+              }
+            }
+            if (qpTaskPrompt) setDraft(qpTaskPrompt.slice(0, LOGIC_AI.maxMessageChars));
+            if (qpModel && canUseModel(plan, qpModel)) setModelId(qpModel);
+            else {
+              const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
+              if (saved && canUseModel(plan, saved)) setModelId(saved);
+              else if (canUseModel(plan, "symphony") && !saved) setModelId("cadence");
+            }
+            if (s.wellbeing?.windDownEnabled) {
+              const h = new Date().getHours();
+              const targetH = s.wellbeing.windDownHour ?? 22;
+              if (h >= targetH) {
+                setBanner(`It's past ${targetH > 12 ? targetH - 12 : targetH}:00 PM — wrap up cleanly when you're ready.`);
+              }
+            }
           } catch {
             /* ignore */
           }
@@ -581,6 +605,7 @@ export default function LogicApp({
           editFrom: editing?.id ?? null,
           history: session?.saveHistory === false ? (opts.regenerate ? history.slice(0, -1) : history) : undefined,
           modelId,
+          assistantId,
           mode,
           contextWindow,
           attachments,

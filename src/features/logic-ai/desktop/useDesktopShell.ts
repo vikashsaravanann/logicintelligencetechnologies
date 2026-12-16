@@ -65,6 +65,215 @@ export async function openDesktopExternalUrl(url: string): Promise<void> {
   window.location.href = url;
 }
 
+export type PermissionStatusState = "granted" | "denied" | "default";
+
+const SOFT_NOTIF_DISMISSED_KEY = "logic_notif_soft_dismissed_v1";
+
+function tauriInvoke(): ((cmd: string, args?: Record<string, unknown>) => Promise<unknown>) | null {
+  if (typeof window === "undefined") return null;
+  const internals = (window as unknown as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__;
+  return internals?.invoke ?? null;
+}
+
+export function readNotificationSoftDismissed(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(SOFT_NOTIF_DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markNotificationSoftDismissed(dismissed = true): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (dismissed) localStorage.setItem(SOFT_NOTIF_DISMISSED_KEY, "1");
+    else localStorage.removeItem(SOFT_NOTIF_DISMISSED_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function queryNotificationPermission(): Promise<PermissionStatusState> {
+  if (typeof window === "undefined") return "default";
+  const invoke = tauriInvoke();
+  if (invoke) {
+    try {
+      const granted = await invoke("plugin:notification|is_permission_granted");
+      if (granted === true) return "granted";
+      if (granted === false) return "default";
+    } catch {
+      /* fallback to browser API */
+    }
+  }
+  if ("Notification" in window) {
+    return Notification.permission as PermissionStatusState;
+  }
+  return "default";
+}
+
+export async function requestDesktopOrWebNotificationPermission(): Promise<PermissionStatusState> {
+  if (typeof window === "undefined") return "default";
+  const invoke = tauriInvoke();
+  if (invoke) {
+    try {
+      const res = await invoke("plugin:notification|request_permission");
+      if (res === "granted" || res === "denied" || res === "default") return res;
+    } catch {
+      /* fallback to browser Notification API */
+    }
+  }
+  if ("Notification" in window) {
+    try {
+      const res = await Notification.requestPermission();
+      return res as PermissionStatusState;
+    } catch {
+      return "denied";
+    }
+  }
+  return "default";
+}
+
+export async function focusDesktopWindow(): Promise<void> {
+  const invoke = tauriInvoke();
+  if (invoke) {
+    await invoke("focus_main_window").catch(() => undefined);
+  } else if (typeof window !== "undefined") {
+    window.focus();
+  }
+}
+
+export async function openOsPermissionSettings(kind: "notifications" | "microphone"): Promise<void> {
+  const invoke = tauriInvoke();
+  if (invoke) {
+    await invoke("open_os_permission_settings", { kind }).catch(() => undefined);
+  }
+}
+
+export async function fireDesktopOrWebNotification(opts: {
+  title: string;
+  body: string;
+  href?: string | null;
+  sound?: boolean;
+  onNavigate?: (href: string) => void;
+}): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  const invoke = tauriInvoke();
+  if (invoke) {
+    try {
+      const granted = await queryNotificationPermission();
+      if (granted !== "granted") return false;
+      await invoke("plugin:notification|notify", {
+        options: {
+          title: opts.title,
+          body: opts.body,
+          sound: opts.sound === false ? undefined : "default",
+          extra: opts.href ? { href: opts.href } : undefined,
+        },
+      });
+      return true;
+    } catch {
+      /* fallback to web notification */
+    }
+  }
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      const n = new Notification(opts.title, {
+        body: opts.body,
+        icon: "/logic-app/icon-192.png",
+        silent: opts.sound === false,
+      });
+      n.onclick = () => {
+        window.focus();
+        if (opts.href && opts.onNavigate) opts.onNavigate(opts.href);
+        n.close();
+      };
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+export async function getDesktopAutostart(): Promise<boolean> {
+  const invoke = tauriInvoke();
+  if (!invoke) return false;
+  try {
+    return (await invoke("plugin:autostart|is_enabled")) === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function setDesktopAutostart(enabled: boolean): Promise<boolean> {
+  const invoke = tauriInvoke();
+  if (!invoke) return false;
+  try {
+    await invoke(enabled ? "plugin:autostart|enable" : "plugin:autostart|disable");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function updateDesktopShortcut(shortcut: string): Promise<boolean> {
+  const invoke = tauriInvoke();
+  if (!invoke) return false;
+  try {
+    await invoke("update_global_shortcut", { shortcut });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Listen for native tray menu events or desktop notification click actions. */
+export function useDesktopEventBridge(handlers: {
+  onNavigate?: (href: string) => void;
+  onTrayAction?: (action: string) => void;
+}) {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const tauri = (
+      window as unknown as {
+        __TAURI__?: {
+          event?: {
+            listen: (name: string, cb: (e: { payload: unknown }) => void) => Promise<() => void>;
+          };
+          notification?: {
+            onAction?: (cb: (event: { notification?: { extra?: { href?: string } } }) => void) => Promise<() => void>;
+          };
+        };
+      }
+    ).__TAURI__;
+
+    const cleanups: Array<() => void> = [];
+    if (tauri?.event?.listen && handlers.onTrayAction) {
+      void tauri.event
+        .listen("desktop://tray-action", (ev) => {
+          if (typeof ev.payload === "string") handlers.onTrayAction?.(ev.payload);
+        })
+        .then((fn) => cleanups.push(fn))
+        .catch(() => undefined);
+    }
+    if (tauri?.notification?.onAction && handlers.onNavigate) {
+      void tauri.notification
+        .onAction((ev) => {
+          void focusDesktopWindow();
+          const href = ev?.notification?.extra?.href;
+          if (href) handlers.onNavigate?.(href);
+        })
+        .then((fn) => cleanups.push(fn))
+        .catch(() => undefined);
+    }
+
+    return () => {
+      for (const fn of cleanups) fn();
+    };
+  }, [handlers]);
+}
+
 /**
  * Listen for `logic-si://auth/callback?access_token=...&refresh_token=...` or `?code=...`
  * deep-link deliveries forwarded from Tauri Rust (`desktop://deep-link`).

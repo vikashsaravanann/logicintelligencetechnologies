@@ -3,9 +3,13 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Check, Cpu, Laptop, Monitor, Moon, PlugZap, Sun } from "lucide-react";
+import { ArrowRight, BellRing, Check, Cpu, Laptop, Monitor, Moon, PlugZap, ShieldCheck, Sun } from "lucide-react";
 import { SPRING_GENTLE, SPRING_SHEET, SPRING_SNAPPY } from "./motion";
-import { markDesktopOnboarded } from "./useDesktopShell";
+import {
+  markDesktopOnboarded,
+  markNotificationSoftDismissed,
+  requestDesktopOrWebNotificationPermission,
+} from "./useDesktopShell";
 import type { LogicThemeMode } from "../logic-theme";
 
 const HIGHLIGHTS = [
@@ -41,7 +45,27 @@ export function FirstRunOnboarding({
   onThemeChange: (mode: LogicThemeMode) => void;
   onComplete: () => void;
 }) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [notifPerm, setNotifPerm] = useState<"idle" | "granted" | "denied">("idle");
+
+  async function acceptNotifications() {
+    const res = await requestDesktopOrWebNotificationPermission();
+    setNotifPerm(res === "granted" ? "granted" : "denied");
+    void fetch("/api/logic/notifications", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        desktop_enabled: res === "granted",
+        desktop_permission: res,
+      }),
+    }).catch(() => undefined);
+    setTimeout(finish, 350);
+  }
+
+  function skipNotifications() {
+    markNotificationSoftDismissed(true);
+    finish();
+  }
 
   function finish() {
     markDesktopOnboarded(true);
@@ -235,11 +259,68 @@ export function FirstRunOnboarding({
                 whileHover={{ y: -1.5 }}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
-                onClick={finish}
+                onClick={() => setStep(4)}
                 className="lit-specular-pill inline-flex items-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
               >
-                <span>Continue to Sign In</span>
+                <span>Next: Notifications</span>
                 <ArrowRight className="h-4 w-4" />
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+
+        {step === 4 && (
+          <motion.div
+            key="onboard-step-4"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={SPRING_SHEET}
+            className="lit-desktop-glass w-full max-w-lg rounded-3xl p-7 text-center sm:p-8"
+          >
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/12 text-sky-600 dark:text-sky-400">
+              <BellRing className="h-7 w-7" />
+            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">
+              Stay Effortlessly Informed
+            </p>
+            <h2 className="mt-1.5 font-poppins text-2xl font-bold text-[var(--lit-ink,#121826)]">
+              Enable Desktop Alerts?
+            </h2>
+            <p className="mt-2.5 text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">
+              Get instant macOS / Windows alerts when Deep Research reports complete, Scheduled Tasks finish, support replies arrive, or new logins occur. Microphone stays off until you tap Voice.
+            </p>
+
+            <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-4 py-2.5 text-xs text-[var(--lit-text-muted,#52677C)]">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>Respects Quiet Hours &amp; toggleable anytime in Settings → Notifications.</span>
+            </div>
+
+            {notifPerm === "granted" && (
+              <p className="mt-3 text-xs font-semibold text-emerald-600">Notifications enabled cleanly!</p>
+            )}
+            {notifPerm === "denied" && (
+              <p className="mt-3 text-xs text-amber-700">Notification permission was dismissed. You can enable it later in Settings.</p>
+            )}
+
+            <div className="mt-7 flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={skipNotifications}
+                className="w-full rounded-2xl px-4 py-2.5 text-xs font-semibold text-[var(--lit-text-muted,#52677C)] transition hover:bg-black/5 hover:text-[var(--lit-ink,#121826)] sm:w-auto"
+              >
+                Not Now
+              </button>
+              <motion.button
+                type="button"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.98 }}
+                transition={SPRING_SNAPPY}
+                onClick={() => void acceptNotifications()}
+                className="lit-specular-pill inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-6 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg sm:w-auto"
+              >
+                <BellRing className="h-4 w-4" />
+                <span>Allow Notifications</span>
               </motion.button>
             </div>
           </motion.div>

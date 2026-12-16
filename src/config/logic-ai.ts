@@ -50,10 +50,32 @@ export type UserSettings = {
   save_history: boolean;
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
   ai_profile: { callMe: string; role: string; instructions: string };
-  capabilities: { companyKnowledge: boolean; morningBrief: boolean; tables: boolean; codeBlocks: boolean };
+  capabilities: {
+    companyKnowledge: boolean;
+    morningBrief: boolean;
+    tables: boolean;
+    codeBlocks: boolean;
+    deepResearch: boolean;
+    canvas: boolean;
+    guidedLearning: boolean;
+    documentExport: boolean;
+    visionAnalysis: boolean;
+  };
   notifications: { productUpdates: boolean; supportUpdates: boolean; weeklySummary: boolean };
-  wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
-  code_prefs: { languages: string; depth: "brief" | "standard" | "detailed"; comments: boolean };
+  wellbeing: {
+    dailyLimit: number | null;
+    breakReminderMinutes: number | null;
+    windDownEnabled: boolean;
+    windDownHour: number;
+  };
+  code_prefs: {
+    languages: string;
+    depth: "brief" | "standard" | "detailed";
+    comments: boolean;
+    wordWrap: boolean;
+    lineNumbers: boolean;
+    autoReviewChecks: boolean;
+  };
 };
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -61,8 +83,30 @@ export const DEFAULT_SETTINGS: UserSettings = {
   save_history: true,
   appearance: { textSize: "md", density: "comfortable", reduceMotion: false },
   ai_profile: { callMe: "", role: "", instructions: "" },
-  capabilities: { companyKnowledge: true, morningBrief: true, tables: true, codeBlocks: true },
+  capabilities: {
+    companyKnowledge: true,
+    morningBrief: true,
+    tables: true,
+    codeBlocks: true,
+    deepResearch: true,
+    canvas: true,
+    guidedLearning: true,
+    documentExport: true,
+    visionAnalysis: true,
+  },
   notifications: { productUpdates: false, supportUpdates: true, weeklySummary: false },
-  wellbeing: { dailyLimit: null, breakReminderMinutes: null },
-  code_prefs: { languages: "", depth: "standard", comments: true },
+  wellbeing: {
+    dailyLimit: null,
+    breakReminderMinutes: null,
+    windDownEnabled: false,
+    windDownHour: 22,
+  },
+  code_prefs: {
+    languages: "",
+    depth: "standard",
+    comments: true,
+    wordWrap: true,
+    lineNumbers: true,
+    autoReviewChecks: false,
+  },
 };

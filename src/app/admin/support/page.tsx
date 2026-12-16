@@ -1,5 +1,5 @@
 import { AdminCard, AdminEmpty, AdminPageHeader, AdminPill, AdminStat, adminButton } from "@/components/portal/ui";
-import { completeDeletionRequest, rejectDataRequest } from "./data-request-actions";
+import { completeDeletionRequest, rejectDataRequest, updateProblemReportStatus } from "./data-request-actions";
 import { formatIST } from "@/lib/format/datetime";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -68,6 +68,24 @@ export default async function AdminSupportPage() {
   // Comments are shown only when the person ticked "allow review".
   const comments = ratings.filter((r) => r.consent && r.comment?.trim()).slice(0, 12);
   const { count: improveOptIns } = await lsi.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true");
+  const { data: openReports } = await lsi
+    .from("problem_reports")
+    .select("id, report_ref, reporter_email, category, summary, details, diagnostics, status, admin_note, created_at")
+    .order("created_at", { ascending: false })
+    .limit(25);
+  const problemReports = (openReports ?? []) as {
+    id: string;
+    report_ref: string;
+    reporter_email: string | null;
+    category: string;
+    summary: string;
+    details: string;
+    diagnostics: { appVersion?: string; theme?: string; viewport?: string; platform?: string } | null;
+    status: string;
+    admin_note: string | null;
+    created_at: string;
+  }[];
+
   const rated30 = (up30 ?? 0) + (down30 ?? 0);
   const satisfaction = rated30 ? Math.round(((up30 ?? 0) / rated30) * 100) : null;
 
@@ -165,6 +183,55 @@ export default async function AdminSupportPage() {
       ) : (
         <SupportQueueTable tickets={tickets} />
       )}
+
+      <div id="problem-reports" className="scroll-mt-6">
+        <AdminCard title={`Problem reports from Settings (${problemReports.length})`}>
+          {problemReports.length === 0 ? (
+            <p className="text-sm text-[var(--lit-text-muted,#52677C)]">
+              No structured problem reports submitted yet. Reports raised in Settings → Report a Problem appear here with diagnostics.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+              {problemReports.map((pr) => (
+                <li key={pr.id} className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#1565C0]">{pr.report_ref}</span>
+                      <AdminPill tone={pr.status === "resolved" ? "green" : pr.status === "triaged" ? "blue" : "amber"}>{pr.status}</AdminPill>
+                      <span className="rounded-full bg-[var(--lit-cloud,#F1F4F8)] px-2 py-0.5 text-[11px] font-medium">{pr.category}</span>
+                    </div>
+                    <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{pr.summary}</p>
+                    <p className="text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-2">{pr.details}</p>
+                    <p className="font-mono text-[11px] text-[var(--lit-text-muted,#52677C)]">
+                      {pr.reporter_email ?? "Authenticated user"} · {formatIST(pr.created_at, "date")}
+                      {pr.diagnostics?.appVersion ? ` · ${pr.diagnostics.appVersion}` : ""}
+                      {pr.diagnostics?.viewport ? ` · ${pr.diagnostics.viewport}` : ""}
+                      {pr.diagnostics?.theme ? ` · ${pr.diagnostics.theme}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {pr.status !== "triaged" ? (
+                      <form action={updateProblemReportStatus}>
+                        <input type="hidden" name="reportId" value={pr.id} />
+                        <input type="hidden" name="status" value="triaged" />
+                        <button type="submit" className={adminButton("secondary", "sm")}>Mark Triaged</button>
+                      </form>
+                    ) : null}
+                    {pr.status !== "resolved" ? (
+                      <form action={updateProblemReportStatus}>
+                        <input type="hidden" name="reportId" value={pr.id} />
+                        <input type="hidden" name="status" value="resolved" />
+                        <input type="hidden" name="adminNote" value="Resolved by Logic Intelligence Technologies engineering team." />
+                        <button type="submit" className={adminButton("primary", "sm")}>Resolve</button>
+                      </form>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminCard>
+      </div>
     </div>
   );
 }

@@ -13,12 +13,38 @@ const Patch = z
     ai_profile: z
       .object({ callMe: z.string().trim().max(60), role: z.string().trim().max(300), instructions: z.string().trim().max(LOGIC_AI.customInstructionsMax) })
       .partial(),
-    capabilities: z.object({ companyKnowledge: z.boolean(), morningBrief: z.boolean(), tables: z.boolean(), codeBlocks: z.boolean() }).partial(),
+    capabilities: z
+      .object({
+        companyKnowledge: z.boolean(),
+        morningBrief: z.boolean(),
+        tables: z.boolean(),
+        codeBlocks: z.boolean(),
+        deepResearch: z.boolean(),
+        canvas: z.boolean(),
+        guidedLearning: z.boolean(),
+        documentExport: z.boolean(),
+        visionAnalysis: z.boolean(),
+      })
+      .partial(),
     notifications: z.object({ productUpdates: z.boolean(), supportUpdates: z.boolean(), weeklySummary: z.boolean() }).partial(),
     wellbeing: z
-      .object({ dailyLimit: z.number().int().min(1).max(500).nullable(), breakReminderMinutes: z.number().int().min(10).max(240).nullable() })
+      .object({
+        dailyLimit: z.number().int().min(1).max(500).nullable(),
+        breakReminderMinutes: z.number().int().min(10).max(240).nullable(),
+        windDownEnabled: z.boolean(),
+        windDownHour: z.number().int().min(18).max(23),
+      })
       .partial(),
-    code_prefs: z.object({ languages: z.string().trim().max(120), depth: z.enum(["brief", "standard", "detailed"]), comments: z.boolean() }).partial(),
+    code_prefs: z
+      .object({
+        languages: z.string().trim().max(120),
+        depth: z.enum(["brief", "standard", "detailed"]),
+        comments: z.boolean(),
+        wordWrap: z.boolean(),
+        lineNumbers: z.boolean(),
+        autoReviewChecks: z.boolean(),
+      })
+      .partial(),
   })
   .partial()
   .strict();

@@ -10,6 +10,7 @@ import { COMPANY } from "@/config/company";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PRIMARY_NAV, MORE_NAV_GROUPS, PRIMARY_CTA } from "@/config/navigation";
 import AuthNavControl from "@/components/layout/auth-nav-control";
+import { LogicUserAvatar } from "@/components/shared/LogicUserAvatar";
 import { getClientSupabase } from "@/lib/supabase/client";
 
 function toReadableLabel(label: string): string {
@@ -239,15 +240,6 @@ export default function Navbar() {
     document.addEventListener("mousedown", onPointer);
     return () => document.removeEventListener("mousedown", onPointer);
   }, [moreOpen]);
-
-  const initials = account?.displayName
-    ? account.displayName
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((p) => p[0]?.toUpperCase() ?? "")
-        .join("")
-    : "LIT";
 
   return (
     <header id="header" className="fixed top-0 left-0 right-0 w-full z-50">
@@ -634,22 +626,18 @@ export default function Navbar() {
                             : "Sign in to manage workspace & plan"}
                         </span>
                       </div>
-                      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#DFE7EF] bg-[#EEF3F8] text-xs font-bold text-[#0B2545]">
-                        {account?.avatarUrl ? (
-                          <Image
-                            src={account.avatarUrl}
-                            alt={account.displayName}
-                            width={40}
-                            height={40}
-                            unoptimized
-                            className="h-full w-full rounded-full object-cover"
-                          />
-                        ) : account ? (
-                          <span>{initials}</span>
-                        ) : (
+                      {account ? (
+                        <LogicUserAvatar
+                          photoUrl={account.avatarUrl}
+                          name={account.displayName}
+                          email={account.email}
+                          size={40}
+                        />
+                      ) : (
+                        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#DFE7EF] bg-[#EEF3F8] text-xs font-bold text-[#0B2545]">
                           <User className="h-4.5 w-4.5 text-[#52677C]" aria-hidden />
-                        )}
-                      </span>
+                        </span>
+                      )}
                     </Link>
 
                     <Link

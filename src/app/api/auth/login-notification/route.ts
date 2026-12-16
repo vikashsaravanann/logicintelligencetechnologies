@@ -5,6 +5,7 @@ import { sendLoginNotification } from "@/lib/email/send-login-notification";
 import { env } from "@/config/env";
 import { limitByIp } from "@/lib/security/rate-limit-response";
 import { log, requestId } from "@/lib/ops/log";
+import { recordUserLoginEvent } from "@/lib/auth/login-history";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,6 +29,13 @@ export async function POST(request: Request) {
     try { body = await request.json(); } catch {}
 
     const emailResult = await sendLoginNotification(session.user.email, request.headers, body);
+    await recordUserLoginEvent({
+      userId: session.user.id,
+      provider: String(body?.provider || session.user.app_metadata?.provider || "email_otp"),
+      userAgent: request.headers.get("user-agent"),
+      ip: request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip"),
+      city: request.headers.get("x-vercel-ip-city"),
+    }).catch(() => undefined);
     
     if (!emailResult.success) {
       log("error", "auth.login_notification_failed", { request_id: requestId(request), user_id: session.user.id, detail: emailResult.message });

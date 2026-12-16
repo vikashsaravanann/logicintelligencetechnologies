@@ -66,6 +66,7 @@ export default async function AdminDashboardPage() {
     newChatLeads,
     upcomingCalls,
     openTickets,
+    openProblemReports,
     waitingStages,
     quotesAwaiting,
     failedEmails,
@@ -85,6 +86,8 @@ export default async function AdminDashboardPage() {
     supabaseAdmin.from("ai_captured_leads").select("id", { count: "exact", head: true }).gte("created_at", sevenDaysAgo),
     supabaseAdmin.from("bookings").select("id", { count: "exact", head: true }).gte("slot_time", nowIso).in("status", ["Scheduled", "scheduled", "confirmed", "Confirmed"]),
     supabaseAdmin.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["Open", "open", "In Progress", "in_progress"]),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabaseAdmin as any).from("problem_reports").select("id", { count: "exact", head: true }).in("status", ["open", "triaged"]),
     supabaseAdmin.from("engagement_stages").select("id", { count: "exact", head: true }).in("status", WAITING_ON_LIT),
     supabaseAdmin.from("quotations").select("id", { count: "exact", head: true }).in("status", ["awaiting_founder_review"]),
     supabaseAdmin.from("email_outbox").select("id", { count: "exact", head: true }).eq("status", "failed"),
@@ -157,6 +160,7 @@ export default async function AdminDashboardPage() {
     { label: "Quotations waiting for approval", count: quotesAwaiting.count ?? 0, href: "/admin/quotations" },
     { label: "Emails that failed to send", count: failedEmails.count ?? 0, href: "/admin/emails" },
     { label: "Open support tickets", count: openTickets.count ?? 0, href: "/admin/support" },
+    { label: "Problem reports (Settings)", count: openProblemReports.count ?? 0, href: "/admin/support#problem-reports" },
   ];
   const attentionTotal = attention.reduce((t, a) => t + a.count, 0);
 

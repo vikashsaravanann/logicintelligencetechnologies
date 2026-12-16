@@ -32,6 +32,8 @@ export type UsageAnalyticsProps = {
     monthTokensFmt: string;
     totalMessages: number;
     savedChats: number;
+    apiCalls30d?: number;
+    filesCount?: number;
   };
   days: UsageDayPoint[];
   canUpgrade: boolean;
@@ -87,9 +89,9 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade 
             accent: "from-teal-400/20 to-sky-400/20 text-[#0F766E]",
           },
           {
-            label: "Messages & chats",
-            value: String(kpis.totalMessages),
-            sub: `${kpis.savedChats} saved chats`,
+            label: "Messages & API/MCP",
+            value: `${kpis.totalMessages}${kpis.apiCalls30d ? ` + ${kpis.apiCalls30d}` : ""}`,
+            sub: `${kpis.savedChats} saved chats${kpis.filesCount !== undefined ? ` · ${kpis.filesCount} files` : ""}`,
             icon: MessageSquare,
             accent: "from-pink-400/20 to-violet-400/20 text-[#BE185D]",
           },
@@ -145,10 +147,10 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade 
           {limits.map((l, idx) => {
             const pct = Math.max(0, Math.min(100, l.pct));
             const statusTone =
-              pct >= 90
-                ? { badge: "bg-amber-50 text-amber-700 ring-amber-200", bar: "from-amber-400 via-orange-400 to-rose-500", text: "Near limit" }
-                : pct >= 65
-                  ? { badge: "bg-sky-50 text-sky-700 ring-sky-200", bar: "from-sky-400 via-indigo-400 to-violet-500", text: "Active" }
+              pct >= 80
+                ? { badge: "bg-amber-50 text-amber-700 ring-amber-200", bar: "from-amber-400 via-orange-400 to-rose-500", text: pct >= 90 ? "Near limit" : "80%+ Used" }
+                : pct >= 50
+                  ? { badge: "bg-sky-50 text-sky-700 ring-sky-200", bar: "from-sky-400 via-indigo-400 to-violet-500", text: "50%+ Active" }
                   : { badge: "bg-emerald-50 text-emerald-700 ring-emerald-200", bar: "from-sky-300 via-indigo-400 to-blue-600", text: "Healthy" };
 
             return (

@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ExternalLink, Sparkles } from "lucide-react";
-import { LOGIC_MODELS, assistantLimit, hasProFeatures } from "@/config/logic-models";
-import { AssistantsTab, AvatarTab, ImproveModelPanel, LogicApiKeysPanel, BrowserTab, ImportMemoryTab, PersonalIntelligenceTab, PublicLinksTab, TaskTab, ThemeRow, UsageIdTab, VoiceTab, type LogicPrefs } from "./components/logic-tabs";
+import { ChevronLeft, Sparkles } from "lucide-react";
+import { assistantLimit, hasProFeatures } from "@/config/logic-models";
+import { BrowserTab, ImproveModelPanel, LogicApiKeysPanel, PersonalIntelligenceTab, ThemeRow, VoiceTab, ImportMemoryTab, type LogicPrefs } from "./components/logic-tabs";
+import { AvatarStudioTab } from "./components/avatar-tab";
+import { NotificationsTab } from "./components/notifications-tab";
+import { CustomAssistantsStudioTab, TasksManagerTab } from "./components/tasks-and-assistants-tabs";
+import { LoginHistoryTab, PrivacyHelpHubTab, PublicLinksAndKeysTab, UserAndUsageIdTab } from "./components/login-history-privacy-tabs";
+import { AboutProductTab, HelpCentreTab, HelpHubTab, ReportProblemTab } from "./components/support-help-about-tabs";
 import { isByokConfigured } from "@/lib/logic/crypto";
-import { db, loadSettings, resetLabel, todayIST, usageLimitsFor } from "@/lib/logic/server";
+import { db, loadSettings, resetLabel, todayIST, usageLimitsFor, usageToday } from "@/lib/logic/server";
 import { getUserPortalData } from "./actions/portal";
 import { AccountTab } from "./components/account-tab";
 import { BillingTab } from "./components/billing-tab";
@@ -13,17 +18,12 @@ import { SupportTab } from "./components/support-tab";
 import { ApiKeysTab } from "./components/api-keys-tab";
 import { PluginsTab } from "./components/plugins-tab";
 import { PrivacyTab } from "./components/privacy-tab";
-import { CopyField } from "./components/copy-field";
-import { AppearanceTab, CapabilitiesTab, CodeTab, LogicProfileTab, NotificationsTab, WellbeingTab } from "./components/preference-tabs";
+import { AppearanceTab, CapabilitiesTab, CodeTab, LogicProfileTab, WellbeingTab } from "./components/preference-tabs";
 import { UsageAnalytics } from "./components/usage-analytics";
 import { Panel } from "./components/settings-ui";
 import { SettingsList, SettingsNav } from "./components/settings-nav";
 import { SettingsClose } from "./components/settings-modal";
 import { SETTINGS_TABS, resolveTab } from "./settings-tabs";
-
-function exactIlike(v: string): string {
-  return v.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 export type SettingsUser = { id: string; email?: string | null; user_metadata?: Record<string, unknown> } & Parameters<typeof usageLimitsFor>[0];
 
@@ -86,82 +86,39 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
       </PersonalIntelligenceTab>
     );
   }
-  if (tab === "task") return <TaskTab pro={pro} prefs={await loadPrefs(user.id)} />;
+  if (tab === "task") return <TasksManagerTab pro={pro} prefs={await loadPrefs(user.id)} />;
   if (tab === "voice") return <VoiceTab pro={pro} prefs={await loadPrefs(user.id)} />;
   if (tab === "browser") return <BrowserTab pro={pro} prefs={await loadPrefs(user.id)} />;
-  if (tab === "assistants") return <AssistantsTab limit={assistantLimit((await usageLimitsFor(user)).planId)} />;
+  if (tab === "assistants") return <CustomAssistantsStudioTab limit={assistantLimit((await usageLimitsFor(user)).planId)} />;
   if (tab === "import-memory") return <ImportMemoryTab pro={pro} />;
-  if (tab === "public-links") return <PublicLinksTab />;
-  if (tab === "usage-id") return <UsageIdTab id={user.id} />;
+  if (tab === "public-links") return <PublicLinksAndKeysTab />;
+  if (tab === "login-history") return <LoginHistoryTab />;
+  if (tab === "usage-id") return <UserAndUsageIdTab userId={user.id} />;
   if (tab === "avatar") {
-    const [{ data: profile }, prefs] = await Promise.all([db.from("profiles").select("full_name, avatar_url").eq("id", user.id).maybeSingle(), loadPrefs(user.id)]);
-    return <AvatarTab prefs={prefs} photoUrl={profile?.avatar_url ?? (user.user_metadata?.avatar_url as string | undefined) ?? null} name={profile?.full_name ?? (user.user_metadata?.full_name as string | undefined) ?? ""} />;
-  }
-  if (tab === "privacy-hub" || tab === "help" || tab === "report" || tab === "about") {
-    const links: Record<string, { title: string; description: string; items: { label: string; href: string }[] }> = {
-      "privacy-hub": {
-        title: "Privacy Help Hub",
-        description: "How Logic Intelligence Technologies handles your data, and the choices you have under India's DPDP Act 2023.",
-        items: [
-          { label: "Privacy Policy", href: "/privacy" },
-          { label: "Data retention", href: "/data-retention" },
-          { label: "Cookie policy", href: "/cookie-policy" },
-          { label: "Terms of service", href: "/terms" },
-          { label: "Your Logic history and account deletion", href: "/settings/privacy" },
-        ],
-      },
-      help: {
-        title: "Help Centre",
-        description: "Answers to common questions, and every way to reach our team.",
-        items: [
-          { label: "Support centre", href: "/support" },
-          { label: "AI transparency", href: "/ai-transparency" },
-          { label: "Contact Logic Intelligence Technologies", href: "/contact" },
-          { label: "Logic Super Intelligence plans", href: "/logic/plans" },
-        ],
-      },
-      report: {
-        title: "Report a problem",
-        description: "Something not working? Raise a ticket with what happened and our team will reply by email. For a reply that broke a law or a policy, use Report legal issue in the reply's ⋯ menu.",
-        items: [{ label: "Open a support ticket", href: "/settings/support" }],
-      },
-      about: {
-        title: "About Logic Super Intelligence",
-        description: "The assistant from Logic Intelligence Technologies, Coimbatore, India. Built on leading open models, grounded in our services, products and live web sources.",
-        items: [
-          { label: "Terms of service", href: "/terms" },
-          { label: "Privacy Policy", href: "/privacy" },
-          { label: "Acceptable use", href: "/acceptable-use" },
-          { label: "About Logic Intelligence Technologies", href: "/about" },
-        ],
-      },
-    };
-    const l = links[tab];
+    const [{ data: profile }, prefs, quota] = await Promise.all([
+      db.from("profiles").select("full_name, avatar_url").eq("id", user.id).maybeSingle(),
+      loadPrefs(user.id),
+      usageLimitsFor(user),
+    ]);
     return (
-      <div className="space-y-6">
-        {tab === "about" ? (
-          <Panel title="Models">
-            {LOGIC_MODELS.map((m) => (
-              <div key={m.id} className="flex items-start justify-between gap-4 px-5 py-4 sm:px-6">
-                <div className="min-w-0">
-                  <p className="text-[14.5px] font-semibold text-[var(--lit-navy)]">{m.label}</p>
-                  <p className="text-[13px] text-[var(--lit-text-muted)]">{m.description}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-sky-50 px-2.5 py-1 text-[11.5px] font-semibold text-sky-800">{m.minPlan === "included" ? "All plans" : m.minPlan === "plus" ? "Plus and up" : "Pro · Max"}</span>
-              </div>
-            ))}
-          </Panel>
-        ) : null}
-        <Panel title={l.title} description={l.description}>
-          {l.items.map((it) => (
-            <Link key={it.href} href={it.href} className={linkCard} {...(it.href.startsWith("/settings") ? { replace: true, scroll: false } : { target: "_blank" })}>
-              {it.label} <ExternalLink className="h-4 w-4 shrink-0 text-[var(--lit-text-muted)]" />
-            </Link>
-          ))}
-        </Panel>
-      </div>
+      <AvatarStudioTab
+        initialConfig={prefs.avatar ?? null}
+        photoUrl={profile?.avatar_url ?? (user.user_metadata?.avatar_url as string | undefined) ?? null}
+        name={profile?.full_name ?? (user.user_metadata?.full_name as string | undefined) ?? ""}
+        email={user.email}
+        tier={quota.tier}
+        planId={quota.planId}
+      />
     );
   }
+  if (tab === "privacy-hub") {
+    const [settings, prefs] = await Promise.all([loadSettings(user.id), loadPrefs(user.id)]);
+    return <PrivacyHelpHubTab saveHistory={settings.save_history} improveModel={prefs.improveModel === true} />;
+  }
+  if (tab === "help-hub") return <HelpHubTab />;
+  if (tab === "report") return <ReportProblemTab />;
+  if (tab === "help") return <HelpCentreTab />;
+  if (tab === "about") return <AboutProductTab />;
 
   if (tab === "account") {
     const [{ data: profile }, settings] = await Promise.all([
@@ -183,6 +140,7 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
         phoneNumber={profile?.phone_number ?? ""}
         customPhotoUrl={profile?.avatar_url ?? null}
         providerPhotoUrl={(user.user_metadata?.avatar_url as string | undefined) ?? null}
+        linkedProviders={Array.isArray((user as { app_metadata?: { providers?: string[] } }).app_metadata?.providers) ? (user as { app_metadata?: { providers?: string[] } }).app_metadata?.providers : []}
       />
     );
   }
@@ -248,11 +206,13 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
   }
   if (tab === "capabilities") return <CapabilitiesTab settings={settings} />;
   if (tab === "code") return <CodeTab settings={settings} />;
-  if (tab === "wellbeing") return <WellbeingTab settings={settings} quota={(await usageLimitsFor(user)).limits.perWeek} />;
+  if (tab === "wellbeing") {
+    const today = await usageToday(user.id);
+    return <WellbeingTab settings={settings} quota={(await usageLimitsFor(user)).limits.perWeek} usedToday={today.messages + today.byok} />;
+  }
   if (tab === "notifications") {
-    const email = exactIlike((user.email ?? "").toLowerCase());
-    const { data: sub } = email ? await db.from("newsletter_subscribers").select("unsubscribed_at").ilike("email", email).maybeSingle() : { data: null };
-    return <NotificationsTab settings={settings} subscribed={!!sub && !sub.unsubscribed_at} />;
+    const prefs = await loadPrefs(user.id);
+    return <NotificationsTab initialDesktopPrefs={prefs.desktop} />;
   }
   if (tab === "privacy") {
     const { data: open } = await db.from("data_requests").select("id").eq("user_id", user.id).eq("type", "delete_account").eq("status", "open").maybeSingle();
@@ -270,11 +230,12 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
 async function UsageTab({ user }: { user: { id: string } & Parameters<typeof usageLimitsFor>[0] }) {
   const fmtTok = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(2)}M tok` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}k tok` : `${n} tok`);
   const since = new Date(Date.now() - 29 * 86_400_000 + 5.5 * 3600_000).toISOString().slice(0, 10);
-  const [{ data: rows }, quota, { count: chats }, settings] = await Promise.all([
+  const [{ data: rows }, quota, { count: chats }, settings, { count: apiCalls30d }] = await Promise.all([
     db.from("logic_usage_daily").select("day, messages, byok_messages, tokens").eq("user_id", user.id).gte("day", since).order("day"),
     usageLimitsFor(user),
     db.from("logic_conversations").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     loadSettings(user.id),
+    db.from("api_usage_logs").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since),
   ]);
   const list = (rows ?? []) as { day: string; messages: number; byok_messages: number; tokens: number }[];
   const today = list.find((r) => r.day === todayIST());
@@ -334,6 +295,7 @@ async function UsageTab({ user }: { user: { id: string } & Parameters<typeof usa
         monthTokensFmt: fmtTok(totalTokens30d).replace(" tok", ""),
         totalMessages,
         savedChats: chats ?? 0,
+        apiCalls30d: apiCalls30d ?? 0,
       }}
       days={days}
       canUpgrade={quota.planId !== "max" && quota.planId !== "enterprise"}

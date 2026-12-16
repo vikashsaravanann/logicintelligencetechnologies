@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 const ROOT = process.cwd();
 
-test("Tauri desktop shell configures macOS Overlay vibrancy, Windows Mica, deep-link, and zero-flash dark bg", () => {
+test("Tauri desktop shell configures macOS Overlay vibrancy, Windows Mica, deep-link, and neutral light bg", () => {
   const conf = JSON.parse(readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/tauri.conf.json"), "utf8")) as {
     app: {
       macOSPrivateApi: boolean;
@@ -18,7 +18,7 @@ test("Tauri desktop shell configures macOS Overlay vibrancy, Windows Mica, deep-
   assert.equal(conf.app.macOSPrivateApi, true);
   assert.equal(conf.app.windows[0].titleBarStyle, "Overlay");
   assert.equal(conf.app.windows[0].transparent, true);
-  assert.equal(conf.app.windows[0].backgroundColor, "#0B0B0F");
+  assert.equal(conf.app.windows[0].backgroundColor, "#FFFFFF");
   assert.match(conf.app.windows[0].url, /\/logic\?desktop=1$/);
   assert.deepEqual(conf.plugins["deep-link"].desktop.schemes, ["logic-si"]);
   assert.equal(conf.bundle.macOS.signingIdentity, null);
