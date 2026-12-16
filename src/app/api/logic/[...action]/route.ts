@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { db, getSignedInUser, usageLimitsFor } from "@/lib/logic/server";
-import { ATTACH, checkAttachment, extOf } from "@/config/logic-attachments";
+import { ATTACH, attachmentType, checkAttachment, extOf } from "@/config/logic-attachments";
+import { verifyMagicBytes } from "@/lib/storage/magic-bytes";
 import { assistantLimit, hasProFeatures } from "@/config/logic-models";
 import type { User } from "@supabase/supabase-js";
 import { apiKeyLimit, generateApiKey } from "@/lib/logic/api-keys";
@@ -93,6 +94,10 @@ const Upload = z.object({ name: z.string().min(1).max(200), size: z.number().int
 const Legal = z.object({ messageId: uuid.optional(), reason: z.string().trim().min(1).max(80), details: z.string().trim().min(5).max(4000) });
 const Branch = z.object({ conversationId: uuid, messageId: uuid });
 const Share = z.object({ conversationId: uuid });
+const Tts = z.object({
+  text: z.string().trim().min(1).max(3800),
+  voice: z.enum(["hannah", "autumn", "diana"]).default("hannah"),
+});
 const Prefs = z.object({
   theme: z.enum(["system", "light", "dark"]).optional(),
   contextWindow: z.enum(["400k", "1m"]).optional(),
@@ -126,7 +131,52 @@ export async function POST(request: Request, { params }: Ctx) {
   const [action] = (await params).action;
   if (!(await rateLimit(`logic:act:${user.id}`, 60, 60_000))) return fail(429, "Too many requests. Please wait a moment.");
 
+  if (action === "upload") {
+    if (!(await rateLimit(`logic:upload:${user.id}`, 20, 60_000))) return fail(429, "Too many uploads. Please wait a moment.");
+    const form = await request.formData().catch(() => null);
+    const file = form?.get("file");
+    if (!(file instanceof File)) return fail(422, "Please attach a file.");
+    const bad = checkAttachment(file.name, file.size, file.type);
+    if (bad) return fail(422, bad);
+    const type = attachmentType(file.name);
+    if (!type) return fail(422, "Unsupported file type.");
+    const buf = Buffer.from(await file.arrayBuffer());
+    const magicErr = verifyMagicBytes(type.kind, buf, extOf(file.name));
+    if (magicErr) return fail(422, `Could not read "${file.name}": ${magicErr}`);
+    const path = `${user.id}/${Date.now()}-${randomBytes(6).toString("hex")}.${extOf(file.name)}`;
+    const { error } = await db.storage.from(ATTACH.bucket).upload(path, buf, { contentType: type.mime, upsert: false });
+    if (error) return fail(500, "Could not store the file. Please try again.");
+    return ok({ path, name: file.name, size: file.size });
+  }
+
   switch (action) {
+    case "tts": {
+      const b = await body(request, Tts);
+      if (!b) return fail(422, "Invalid text");
+      const key = process.env.GROQ_API_KEY?.trim();
+      if (!key) return fail(503, "Voice engine unavailable");
+      const upstream = await fetch("https://api.groq.com/openai/v1/audio/speech", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "canopylabs/orpheus-v1-english",
+          voice: b.voice,
+          input: b.text.slice(0, 3800),
+          response_format: "wav",
+        }),
+        signal: AbortSignal.timeout(15_000),
+      }).catch(() => null);
+      if (!upstream || !upstream.ok) return fail(503, "Neural TTS unavailable");
+      const audio = await upstream.arrayBuffer();
+      return new NextResponse(audio, {
+        status: 200,
+        headers: {
+          "Content-Type": upstream.headers.get("content-type") || "audio/wav",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
     case "shares": {
       const b = await body(request, Share);
       if (!b) return fail(422, "Invalid request");

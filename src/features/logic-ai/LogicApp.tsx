@@ -57,6 +57,7 @@ type Msg = {
   role: "user" | "assistant";
   content: string;
   model?: string | null;
+  mode?: ComposeMode | null;
   feedback?: number | null;
   error?: string;
   pending?: boolean;
@@ -80,7 +81,7 @@ type Session = {
     blocked: { kind: "session" | "week"; resetsAt: string } | null;
     until?: string | null;
   };
-  prefs?: { planCelebrated: string | null; defaultModel: string | null; theme: string; memoryEnabled: boolean; improveModel?: boolean; improveAsked?: boolean; contextWindow?: ContextWindowMode };
+  prefs?: { planCelebrated: string | null; defaultModel: string | null; theme: string; memoryEnabled: boolean; improveModel?: boolean; improveAsked?: boolean; contextWindow?: ContextWindowMode; voiceName?: string | null };
   assistants?: { id: string; name: string; starter: string | null }[];
   wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
@@ -493,6 +494,10 @@ export default function LogicApp({
       setFileNote("Please wait: your files are still uploading.");
       return;
     }
+    if (files.some((f) => f.state === "error")) {
+      setFileNote("One of your attached files failed to upload. Remove it or tap retry before sending.");
+      return;
+    }
     const attachments = opts.regenerate || typeof opts.editIndex === "number" ? [] : ready.map((f) => f.ref!);
     const attachMeta = ready.map((f) => ({ name: f.name, size: f.size }));
     if (attachments.length) setFiles([]);
@@ -501,6 +506,7 @@ export default function LogicApp({
     setBanner(null);
     setHandoff(false);
     stickRef.current = true;
+    const activeMode = mode;
     // Editing a sent message: keep everything before it and send the new text in its place.
     const editing = typeof opts.editIndex === "number" ? messages[opts.editIndex] : undefined;
     const before = editing ? messages.slice(0, opts.editIndex) : messages;
@@ -513,7 +519,7 @@ export default function LogicApp({
         : opts.regenerate
           ? prev.slice(0, prev.length - (prev[prev.length - 1]?.role === "assistant" ? 1 : 0))
           : [...prev, { role: "user" as const, content: message, attachments: attachments.length ? attachMeta : null }];
-      return [...base, { role: "assistant", content: "", pending: true }];
+      return [...base, { role: "assistant", content: "", pending: true, mode: activeMode }];
     });
     if (!opts.regenerate) setDraft("");
     setStreaming(true);
@@ -635,23 +641,38 @@ export default function LogicApp({
     if (!accepted.length) return;
     setFiles((prev) => [...prev, ...accepted]);
     const supabase = getClientSupabase();
-    await Promise.all(
-      accepted.map(async (pf) => {
+    const uploadOne = async (pf: PendingFile) => {
+      try {
+        const resolvedType = attachmentType(pf.name)?.mime ?? (pf.file.type || "application/octet-stream");
+        let uploadedRef: AttachmentRef | null = null;
         try {
-          const resolvedType = attachmentType(pf.name)?.mime ?? (pf.file.type || "application/octet-stream");
           const res = await fetch("/api/logic/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: pf.name, size: pf.size, type: resolvedType }) });
           const body = (await res.json().catch(() => ({}))) as { path?: string; token?: string; error?: string };
-          if (!res.ok || !body.path || !body.token) throw new Error(body.error ?? "Upload could not be prepared");
-          const { error } = await supabase.storage.from(ATTACH.bucket).uploadToSignedUrl(body.path, body.token, pf.file, { contentType: resolvedType });
-          if (error) throw new Error(error.message || "Storage rejected the upload");
-          setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "ready", ref: { path: body.path!, name: pf.name, size: pf.size } } : x)));
-        } catch (e) {
-          const msg = e instanceof Error ? e.message : "Upload failed";
-          setFileNote(`Could not upload "${pf.name}": ${msg}`);
-          setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "error", error: msg } : x)));
+          if (res.ok && body.path && body.token) {
+            const { error } = await supabase.storage.from(ATTACH.bucket).uploadToSignedUrl(body.path, body.token, pf.file, { contentType: resolvedType });
+            if (!error) uploadedRef = { path: body.path, name: pf.name, size: pf.size };
+          }
+        } catch {
+          /* Fall through to direct server proxy upload below */
         }
-      }),
-    );
+        // Fallback for corporate networks/proxies blocking signed-URL PUT or when direct upload fails (<= 4 MB).
+        if (!uploadedRef && pf.file.size <= 4 * 1024 * 1024) {
+          const form = new FormData();
+          form.append("file", pf.file);
+          const upRes = await fetch("/api/logic/upload", { method: "POST", body: form });
+          const upBody = (await upRes.json().catch(() => ({}))) as { path?: string; name?: string; size?: number; error?: string };
+          if (!upRes.ok || !upBody.path) throw new Error(upBody.error ?? "Upload failed");
+          uploadedRef = { path: upBody.path, name: upBody.name ?? pf.name, size: upBody.size ?? pf.size };
+        }
+        if (!uploadedRef) throw new Error("Could not upload file. Please check your connection and try again.");
+        setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "ready", ref: uploadedRef!, error: undefined } : x)));
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Upload failed";
+        setFileNote(`Could not upload "${pf.name}": ${msg}`);
+        setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "error", error: msg } : x)));
+      }
+    };
+    await Promise.all(accepted.map(uploadOne));
   };
 
   const removeFile = (key: string) => {
@@ -897,7 +918,8 @@ export default function LogicApp({
   const proFeatures = canUseModel(planId, "symphony");
   const modeLabel = mode === "deep" ? "Deep Research" : mode === "guided" ? "Guided Learning" : mode === "canvas" ? "Canvas" : null;
   const uploading = files.some((f) => f.state === "uploading");
-  const canSend = (!!draft.trim() || files.some((f) => f.state === "ready")) && !limitReached && !uploading;
+  const hasFileError = files.some((f) => f.state === "error");
+  const canSend = (!!draft.trim() || files.some((f) => f.state === "ready")) && !limitReached && !uploading && !hasFileError;
 
   // ── Composer: floating frosted pill ──
   const composer = (
@@ -1154,6 +1176,7 @@ export default function LogicApp({
                           msg={{ ...m, model: m.model && !LEGACY_NAMES.has(m.model) ? m.model : "Logic Opus 0.1" }}
                           conversationId={activeId}
                           isLast={i === lastAssistant}
+                          voiceName={session?.prefs?.voiceName ?? undefined}
                           onRetry={retry}
                           onFeedback={(v) => setFeedback(i, v)}
                           onBranched={(id) => {

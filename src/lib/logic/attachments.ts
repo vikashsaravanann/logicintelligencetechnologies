@@ -1,4 +1,6 @@
 import "server-only";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ATTACH, attachmentType, checkAttachment, extOf, type AttachmentRef } from "@/config/logic-attachments";
 import { verifyMagicBytes } from "@/lib/storage/magic-bytes";
@@ -23,8 +25,23 @@ function stripHtml(html: string): string {
     .trim();
 }
 
+let workerConfigured = false;
+
+function configurePdfWorker(PDFParse: { setWorker?: (src?: string) => string }) {
+  if (workerConfigured || typeof PDFParse.setWorker !== "function") return;
+  try {
+    const req = createRequire(import.meta.url);
+    const workerPath = req.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs");
+    PDFParse.setWorker(pathToFileURL(workerPath).href);
+    workerConfigured = true;
+  } catch {
+    /* Let pdfjs fall back to default worker resolution if path lookup fails. */
+  }
+}
+
 async function pdfText(buf: Buffer): Promise<{ text: string; pages: number }> {
   const { PDFParse } = await import("pdf-parse");
+  configurePdfWorker(PDFParse);
   const parser = new PDFParse({ data: new Uint8Array(buf) });
   try {
     const info = await parser.getText({ first: ATTACH.maxPdfPages });

@@ -219,17 +219,19 @@ export async function* streamReply(opts: {
     const models = [...preferred, ...available.filter((m) => !preferred.includes(m))];
     let hasImages = turns.some((t) => t.images?.length);
     let workTurns = turns;
-    if (hasImages && !models.slice(0, 1).some((m) => (opts.engines ?? []).includes(m))) {
-      // No image model is enabled on this account: send the text only and say so honestly.
+    const visionPreferred = preferred.filter((m) => /qwen|vision|scout|llama-4|pixtral/i.test(m));
+    if (hasImages && visionPreferred.length === 0) {
+      // No image-capable model is enabled on this account: send the text only and say so honestly.
       hasImages = false;
       workTurns = turns.map((t) => (t.images?.length ? { role: t.role, content: `${t.content}\n\n[The user attached ${t.images.length} image(s), but image reading is not switched on yet. Say so briefly and ask them to describe the image or paste its text.]` } : t));
     }
+    const orderedModels = hasImages ? [...visionPreferred, ...models.filter((m) => !visionPreferred.includes(m))] : models;
     const attempts = [
       { system, turns: workTurns },
       { system: opts.leanSystem ?? system, turns: workTurns.slice(-3) },
     ];
     let lastError: unknown = null;
-    for (const model of models.slice(0, hasImages ? 1 : 4)) {
+    for (const model of orderedModels.slice(0, hasImages ? Math.max(1, visionPreferred.length) : 4)) {
       for (const attempt of attempts) {
         let started = false;
         try {

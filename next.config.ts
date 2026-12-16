@@ -183,7 +183,7 @@ const nextConfig: NextConfig = {
   },
 
 
-  serverExternalPackages: ['pdf-parse'],
+  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth'],
 
   // Enable the Next.js Image Optimization API (was fully disabled).
   images: {
@@ -219,6 +219,8 @@ const nextConfig: NextConfig = {
       './src/lib/pdf/fonts/**/*',
       './src/lib/pdf/assets/**/*',
       './public/images/logos/circular/lit-company-pdf.png',
+      './node_modules/pdfjs-dist/legacy/build/pdf.mjs',
+      './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
     ],
   },
   // A few server files read from process.cwd(), so the tracer would otherwise copy
@@ -238,6 +240,7 @@ const nextConfig: NextConfig = {
       './supabase/**/*',
       './tests/**/*',
       './scripts/**/*',
+      './node_modules/pdfjs-dist/**/*.map',
     ],
   },
 };

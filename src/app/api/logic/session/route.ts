@@ -26,7 +26,7 @@ export async function GET() {
     db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),
     db.from("logic_assistants").select("id, name, starter").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
   ]);
-  const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; contextWindow?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string };
+  const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; contextWindow?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string; voice?: { voiceName?: string } };
 
   const brief: BriefItem[] = [];
   if (settings.capabilities.morningBrief && user.email) {
@@ -66,7 +66,7 @@ export async function GET() {
         blocked: quota.blocked,
         until: quota.until,
       },
-      prefs: { planCelebrated: prefs.planCelebrated ?? null, defaultModel: prefs.defaultModel ?? null, theme: prefs.theme ?? "system", contextWindow: prefs.contextWindow === "1m" ? "1m" : "400k", memoryEnabled: prefs.memoryEnabled !== false, improveModel: prefs.improveModel === true, improveAsked: !!prefs.improveAskedAt },
+      prefs: { planCelebrated: prefs.planCelebrated ?? null, defaultModel: prefs.defaultModel ?? null, theme: prefs.theme ?? "system", contextWindow: prefs.contextWindow === "1m" ? "1m" : "400k", memoryEnabled: prefs.memoryEnabled !== false, improveModel: prefs.improveModel === true, improveAsked: !!prefs.improveAskedAt, voiceName: prefs.voice?.voiceName ?? null },
       assistants: assistantsRes.data ?? [],
       wellbeing: settings.wellbeing,
       appearance: settings.appearance,

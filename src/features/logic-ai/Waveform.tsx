@@ -112,6 +112,8 @@ type Recognition = {
   stop: () => void;
   abort?: () => void;
   onresult: ((e: { resultIndex: number; results: ArrayLike<SpeechResultItem> }) => void) | null;
+  onspeechstart?: (() => void) | null;
+  onsoundstart?: (() => void) | null;
   onend: (() => void) | null;
   onerror: ((e: { error?: string }) => void) | null;
 };
@@ -182,6 +184,13 @@ export function VoiceInputBar({
       rec.maxAlternatives = 1;
       sessionFinalRef.current = "";
 
+      rec.onsoundstart = () => {
+        speechPulse = Math.max(speechPulse, 0.55);
+      };
+      rec.onspeechstart = () => {
+        speechPulse = Math.max(speechPulse, 0.85);
+      };
+
       rec.onresult = (e) => {
         errorRetries = 0;
         speechPulse = 0.85;
@@ -250,34 +259,58 @@ export function VoiceInputBar({
       setMicError("Voice input is not supported in this browser.");
     }
 
-    // Live audio waveform envelope (rolling left-to-right history matching the reference animation)
+    // Live audio waveform envelope with adaptive laptop + mobile mic sensitivity.
     const history = Array(ACTIVE_HEAD + 1).fill(0);
     let smoothEnv = 0;
+    let noiseFloor = 0.004;
+    let peakTrack = 0.055;
     let lastShift = performance.now();
     let analyser: AnalyserNode | null = null;
     let timeData: Uint8Array<ArrayBuffer> | null = null;
+    let freqData: Uint8Array<ArrayBuffer> | null = null;
+    let silentGain: GainNode | null = null;
 
     const tick = (now: number) => {
       if (stopped) return;
+      if (ctx && ctx.state === "suspended") {
+        void ctx.resume().catch(() => undefined);
+      }
       let sample = 0;
-      if (hasAcousticInput && analyser && timeData) {
+      if (hasAcousticInput && analyser && timeData && freqData) {
         analyser.getByteTimeDomainData(timeData);
+        analyser.getByteFrequencyData(freqData);
         let sumSq = 0;
         for (let i = 0; i < timeData.length; i++) {
           const norm = (timeData[i] - 128) / 128;
           sumSq += norm * norm;
         }
         const rms = Math.sqrt(sumSq / timeData.length);
-        sample = rms < 0.012 ? 0 : Math.min(1, Math.pow((rms - 0.012) / 0.16, 0.78));
-      } else {
-        // Fallback pulse driven by live speech recognition results (plus subtle idle shimmer)
+        // Voice frequency energy across ~200Hz..3500Hz bins boosts desktop/laptop built-in mics.
+        let bandSum = 0;
+        const binEnd = Math.min(freqData.length, 44);
+        for (let i = 2; i < binEnd; i++) bandSum += freqData[i];
+        const bandLevel = bandSum / (Math.max(1, binEnd - 2) * 255);
+
+        const combined = Math.max(rms, bandLevel * 0.22);
+        if (combined < noiseFloor * 1.45) {
+          noiseFloor = noiseFloor * 0.96 + combined * 0.04;
+        } else {
+          noiseFloor = noiseFloor * 0.995 + Math.min(noiseFloor, combined) * 0.005;
+        }
+        const floor = Math.max(0.003, noiseFloor * 1.35);
+        peakTrack = Math.max(0.045, Math.min(0.24, Math.max(peakTrack * 0.992, combined - floor)));
+        const raw = combined <= floor ? 0 : Math.min(1, Math.pow((combined - floor) / peakTrack, 0.68));
         speechPulse *= 0.88;
-        sample = speechPulse > 0.05 ? Math.min(1, speechPulse * (0.7 + 0.3 * Math.sin(now / 70))) : 0;
+        sample = Math.max(raw, speechPulse * 0.65);
+      } else {
+        // Fallback pulse driven by SpeechRecognition sound/speech/result events.
+        speechPulse *= 0.9;
+        sample = speechPulse > 0.04 ? Math.min(1, speechPulse * (0.72 + 0.28 * Math.sin(now / 65))) : 0;
       }
 
-      smoothEnv = sample > smoothEnv ? smoothEnv * 0.35 + sample * 0.65 : smoothEnv * 0.78 + sample * 0.22;
+      smoothEnv = sample > smoothEnv ? smoothEnv * 0.3 + sample * 0.7 : smoothEnv * 0.74 + sample * 0.26;
 
-      if (now - lastShift >= 58) {
+      if (now - lastShift >= 54) {
         lastShift = now;
         history.shift();
         history.push(smoothEnv);
@@ -297,6 +330,13 @@ export function VoiceInputBar({
     void (async () => {
       if (!navigator.mediaDevices?.getUserMedia) return;
       try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx && !stopped) {
+          ctx = new AudioCtx();
+          if (ctx.state === "suspended") {
+            await ctx.resume().catch(() => undefined);
+          }
+        }
         stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: true,
@@ -304,22 +344,26 @@ export function VoiceInputBar({
             autoGainControl: true,
           },
         });
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!AudioCtx || stopped) {
+        if (!ctx || stopped) {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
-        ctx = new AudioCtx();
         if (ctx.state === "suspended") {
           await ctx.resume().catch(() => undefined);
         }
         const src = ctx.createMediaStreamSource(stream);
         const an = ctx.createAnalyser();
-        an.fftSize = 256;
-        an.smoothingTimeConstant = 0.55;
+        an.fftSize = 512;
+        an.smoothingTimeConstant = 0.45;
+        silentGain = ctx.createGain();
+        silentGain.gain.value = 0;
+        // Connect through a zero-gain node to destination so desktop Chromium/WebKit pumps audio frames reliably.
         src.connect(an);
+        an.connect(silentGain);
+        silentGain.connect(ctx.destination);
         analyser = an;
         timeData = new Uint8Array(new ArrayBuffer(an.fftSize));
+        freqData = new Uint8Array(new ArrayBuffer(an.frequencyBinCount));
         hasAcousticInput = true;
       } catch {
         // Keeps the speechPulse waveform active without blocking recognition.

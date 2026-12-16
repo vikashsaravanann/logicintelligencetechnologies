@@ -4,14 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Copy,
+  Download,
   FileText,
   Flag,
   GitBranch,
   Link2,
+  Loader2,
   Mail,
   MoreHorizontal,
+  PenSquare,
   RotateCcw,
   Share,
+  Sparkles,
   Square,
   ThumbsDown,
   ThumbsUp,
@@ -19,6 +23,7 @@ import {
   Waypoints,
 } from "lucide-react";
 import { GlassSheet } from "./GlassSheet";
+import { LogicMarkdown } from "./LogicMarkdown";
 import { RatingSheet } from "./RatingSheet";
 import { speak, speechSupported, stopSpeaking } from "./speech";
 import { SpeakingBar } from "./Waveform";
@@ -28,6 +33,7 @@ export type ActionMsg = {
   id?: string | null;
   content: string;
   model?: string | null;
+  mode?: "default" | "deep" | "guided" | "canvas" | null;
   feedback?: number | null;
   sources?: MsgSource[] | null;
   trace?: string[] | null;
@@ -81,8 +87,17 @@ export function MessageActions({
   const [speaking, setSpeaking] = useState(false);
   const [rating, setRating] = useState<1 | -1 | null>(null);
   const [menu, setMenu] = useState(false);
-  const [sheet, setSheet] = useState<null | "share" | "sources" | "thinking" | "legal">(null);
+  const [alignRight, setAlignRight] = useState(false);
+  const [sheet, setSheet] = useState<null | "share" | "sources" | "thinking" | "legal" | "canvas">(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const toggleMenu = () => {
+    if (!menu && typeof window !== "undefined") {
+      const rect = menuRef.current?.getBoundingClientRect();
+      setAlignRight(rect ? rect.left + 312 > window.innerWidth - 12 : false);
+    }
+    setMenu((v) => !v);
+  };
 
   useEffect(() => () => {
     if (speaking) stopSpeaking();
@@ -180,7 +195,25 @@ export function MessageActions({
       ) : null}
       <div className="mt-1 flex flex-wrap items-center gap-0.5 text-[var(--lit-text-muted,#52677C)]">
         <Btn label={copied ? "Copied" : "Copy"} onClick={copy}>{copied ? <Check className="h-[18px] w-[18px]" /> : <Copy className="h-[18px] w-[18px]" />}</Btn>
-        <Btn label="Share" onClick={() => setSheet("share")}><Share className="h-[18px] w-[18px]" /></Btn>
+        <button
+          type="button"
+          onClick={() => setSheet("share")}
+          aria-label="Share"
+          title="Share"
+          className="group grid h-9 w-9 place-items-center rounded-full transition-all duration-200 hover:scale-105 hover:bg-sky-50 hover:text-sky-600 active:scale-95"
+        >
+          <Share className="h-[18px] w-[18px] transition-transform duration-200 group-hover:-translate-y-0.5" />
+        </button>
+        {msg.mode === "canvas" ? (
+          <button
+            type="button"
+            onClick={() => setSheet("canvas")}
+            className="mx-0.5 inline-flex h-8 items-center gap-1.5 rounded-full bg-sky-50 px-3 text-[12.5px] font-semibold text-sky-700 ring-1 ring-sky-200/80 transition-all hover:bg-sky-100"
+          >
+            <PenSquare className="h-3.5 w-3.5" />
+            Canvas
+          </button>
+        ) : null}
         {speechSupported() ? (
           <Btn label={speaking ? "Stop reading" : "Read aloud"} onClick={toggleSpeak} active={speaking}>
             {speaking ? <Square className="h-4 w-4 fill-current" /> : <Volume2 className="h-[18px] w-[18px]" />}
@@ -193,28 +226,44 @@ export function MessageActions({
           </>
         ) : null}
         <div className="relative" ref={menuRef}>
-          <Btn label="More" onClick={() => setMenu((v) => !v)} active={menu}><MoreHorizontal className="h-[18px] w-[18px]" /></Btn>
+          <Btn label="More" onClick={toggleMenu} active={menu}><MoreHorizontal className="h-[18px] w-[18px]" /></Btn>
           {menu ? (
-            <div role="menu" className="lit-popover lit-pop absolute bottom-[calc(100%+6px)] left-0 z-50 w-[min(300px,calc(100vw-32px))] rounded-[26px] p-2">
-              <div className="px-3 pb-2 pt-2 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-                <p>{timeLabel(msg.created_at)}</p>
-                <p>Used {msg.model && msg.model !== "Logic Super Intelligence" ? msg.model : "Logic Opus 0.1"}</p>
+            <>
+              <button
+                type="button"
+                aria-label="Close menu"
+                tabIndex={-1}
+                onClick={() => setMenu(false)}
+                className="fixed inset-0 z-[75] bg-[#0B2545]/25 backdrop-blur-[1px] sm:hidden"
+              />
+              <div
+                role="menu"
+                className={`lit-popover lit-sheet sm:lit-pop fixed inset-x-3 bottom-[max(14px,env(safe-area-inset-bottom))] z-[80] mx-auto max-h-[75dvh] w-auto max-w-[360px] overflow-y-auto overscroll-contain rounded-[26px] p-2 sm:absolute sm:inset-x-auto sm:bottom-[calc(100%+6px)] sm:z-50 sm:mx-0 sm:w-[300px] sm:max-w-[calc(100vw-24px)] ${
+                  alignRight ? "sm:right-0 sm:left-auto sm:origin-bottom-right" : "sm:left-0 sm:right-auto"
+                }`}
+              >
+                <div className="px-3 pb-2 pt-2 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
+                  <p>{timeLabel(msg.created_at)}</p>
+                  <p>Used {msg.model && msg.model !== "Logic Super Intelligence" ? msg.model : "Logic Opus 0.1"}</p>
+                </div>
+                {item(<PenSquare className="h-[18px] w-[18px]" />, "Open in Canvas", () => { setMenu(false); setSheet("canvas"); })}
+                {item(<GitBranch className="h-[18px] w-[18px]" />, "Branch in new chat", () => void branch(), !conversationId || !msg.id)}
+                {item(<Link2 className="h-[18px] w-[18px]" />, "View sources", () => { setMenu(false); setSheet("sources"); })}
+                {item(<Waypoints className="h-[18px] w-[18px]" />, "See thinking steps", () => { setMenu(false); setSheet("thinking"); })}
+                {item(<Flag className="h-[18px] w-[18px]" />, "Report legal issue", () => { setMenu(false); setSheet("legal"); })}
+                <div className="mx-3 my-1.5 h-px bg-black/10" />
+                {item(<FileText className="h-[18px] w-[18px]" />, "Export to Docs", exportDoc)}
+                {item(<Mail className="h-[18px] w-[18px]" />, "Draft in Gmail", draftGmail)}
+                {isLast ? item(<RotateCcw className="h-[18px] w-[18px]" />, "Retry", () => { setMenu(false); onRetry(); }) : null}
               </div>
-              {item(<GitBranch className="h-[18px] w-[18px]" />, "Branch in new chat", () => void branch(), !conversationId || !msg.id)}
-              {item(<Link2 className="h-[18px] w-[18px]" />, "View sources", () => { setMenu(false); setSheet("sources"); })}
-              {item(<Waypoints className="h-[18px] w-[18px]" />, "See thinking steps", () => { setMenu(false); setSheet("thinking"); })}
-              {item(<Flag className="h-[18px] w-[18px]" />, "Report legal issue", () => { setMenu(false); setSheet("legal"); })}
-              <div className="mx-3 my-1.5 h-px bg-black/10" />
-              {item(<FileText className="h-[18px] w-[18px]" />, "Export to Docs", exportDoc)}
-              {item(<Mail className="h-[18px] w-[18px]" />, "Draft in Gmail", draftGmail)}
-              {isLast ? item(<RotateCcw className="h-[18px] w-[18px]" />, "Retry", () => { setMenu(false); onRetry(); }) : null}
-            </div>
+            </>
           ) : null}
         </div>
       </div>
 
       {rating && msg.id ? <RatingSheet messageId={msg.id} value={rating} onClose={() => setRating(null)} onSaved={() => onFeedback(rating)} /> : null}
-      {sheet === "share" ? <ShareSheet conversationId={conversationId} onClose={() => setSheet(null)} /> : null}
+      {sheet === "share" ? <ShareSheet conversationId={conversationId} preview={msg.content} onClose={() => setSheet(null)} /> : null}
+      {sheet === "canvas" ? <CanvasSheet content={msg.content} onExportDoc={exportDoc} onClose={() => setSheet(null)} /> : null}
       {sheet === "sources" ? (
         <GlassSheet title="Sources" onClose={() => setSheet(null)}>
           {msg.sources?.length ? (
@@ -249,45 +298,178 @@ export function MessageActions({
   );
 }
 
-function ShareSheet({ conversationId, onClose }: { conversationId: string | null; onClose: () => void }) {
+function ShareSheet({ conversationId, preview, onClose }: { conversationId: string | null; preview: string; onClose: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
-  const [state, setState] = useState<"idle" | "busy" | "copied" | "error">("idle");
+  const [state, setState] = useState<"idle" | "busy" | "copied" | "text_copied" | "error">("idle");
+
   const make = async () => {
     if (!conversationId) return setState("error");
     setState("busy");
-    const res = await fetch("/api/logic/shares", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) });
-    if (!res.ok) return setState("error");
-    const { url: u } = (await res.json()) as { url: string };
-    setUrl(u);
     try {
-      if (navigator.share) await navigator.share({ title: "Logic Super Intelligence chat", url: u });
-      else await navigator.clipboard.writeText(u);
-      setState("copied");
+      const res = await fetch("/api/logic/shares", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId }) });
+      if (!res.ok) return setState("error");
+      const { url: u } = (await res.json()) as { url: string };
+      setUrl(u);
+      try {
+        if (navigator.share) await navigator.share({ title: "Logic Super Intelligence chat", url: u });
+        else await navigator.clipboard.writeText(u);
+        setState("copied");
+      } catch {
+        await navigator.clipboard.writeText(u).catch(() => undefined);
+        setState("copied");
+      }
     } catch {
-      setState("idle");
+      setState("error");
     }
   };
+
+  const copySnippet = () => {
+    void navigator.clipboard.writeText(preview).then(() => {
+      setState("text_copied");
+      setTimeout(() => setState((s) => (s === "text_copied" ? "idle" : s)), 1800);
+    });
+  };
+
   return (
     <GlassSheet title="Share this chat" onClose={onClose}>
-      <button type="button" onClick={() => void make()} disabled={state === "busy" || !conversationId} className="flex w-full items-center gap-4 rounded-[24px] bg-white/80 p-4 text-left ring-1 ring-black/5 hover:bg-white disabled:opacity-60">
-        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-gradient-to-br from-sky-400 via-indigo-500 to-violet-500 text-white shadow-md">
-          <Share className="h-7 w-7" />
+      <button
+        type="button"
+        onClick={() => void make()}
+        disabled={state === "busy" || !conversationId}
+        className="group relative flex w-full items-center gap-4 overflow-hidden rounded-[24px] border border-sky-200/70 bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/70 p-4 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+      >
+        <span
+          className={`grid h-16 w-16 shrink-0 place-items-center rounded-[20px] bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white shadow-lg transition-transform duration-300 group-hover:scale-105 ${
+            state === "busy" ? "animate-pulse" : state === "copied" ? "from-emerald-400 via-teal-500 to-sky-500" : "lit-share-orb"
+          }`}
+        >
+          {state === "busy" ? <Loader2 className="h-7 w-7 animate-spin" /> : state === "copied" ? <Check className="h-7 w-7" /> : <Share className="h-7 w-7" />}
         </span>
-        <span className="min-w-0">
-          <span className="block text-[16px] font-semibold text-[var(--lit-ink,#0F172A)]">Share in one tap</span>
-          <span className="block text-[14px] leading-snug text-[var(--lit-text-muted,#52677C)]">Allow others to view this chat and continue the conversation.</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 text-[16px] font-semibold text-[var(--lit-ink,#0F172A)]">
+            {state === "busy" ? "Creating live share link…" : state === "copied" ? "Link ready & copied!" : "Share in one tap"}
+            <Sparkles className="h-4 w-4 text-sky-500 transition-transform duration-300 group-hover:rotate-12" />
+          </span>
+          <span className="mt-0.5 block text-[13.5px] leading-snug text-[var(--lit-text-muted,#52677C)]">
+            Allow others to view this chat and continue the conversation.
+          </span>
         </span>
       </button>
+
       {url ? (
-        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-black/[0.05] p-2 pl-4">
-          <span className="min-w-0 flex-1 truncate text-[13.5px] text-[var(--lit-ink,#0F172A)]">{url}</span>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(url).then(() => setState("copied"))} className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold shadow-sm">
+        <div className="lit-share-reveal mt-4 flex items-center gap-2 rounded-2xl border border-sky-200/70 bg-sky-50/70 p-2 pl-3.5">
+          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[var(--lit-ink,#0F172A)]">{url}</span>
+          <button
+            type="button"
+            onClick={() => void navigator.clipboard.writeText(url).then(() => setState("copied"))}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0EA5E9] px-4 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0284C7]"
+          >
+            {state === "copied" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {state === "copied" ? "Copied" : "Copy"}
           </button>
         </div>
       ) : null}
-      {state === "error" ? <p className="mt-3 text-[13px] text-red-700">{conversationId ? "Could not create the link. Please try again." : "Turn on chat history to share chats."}</p> : null}
-      <p className="mt-4 text-[12.5px] leading-snug text-[var(--lit-text-muted,#52677C)]">Anyone with the link can read this chat. You can turn links off at any time in Settings › Public links.</p>
+
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-black/10 bg-black/[0.03] px-3.5 py-2.5">
+        <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--lit-text-muted,#52677C)]">
+          Or share just this reply ({preview.length.toLocaleString()} chars)
+        </span>
+        <button
+          type="button"
+          onClick={copySnippet}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--lit-ink,#0F172A)] ring-1 ring-black/10 hover:bg-black/[0.04]"
+        >
+          {state === "text_copied" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+          {state === "text_copied" ? "Copied reply" : "Copy reply"}
+        </button>
+      </div>
+
+      {state === "error" ? (
+        <p className="mt-3 text-[13px] text-red-700">
+          {conversationId ? "Could not create the link. Please try again." : "Turn on chat history in Settings to create public links, or use Copy reply above."}
+        </p>
+      ) : null}
+      <p className="mt-4 text-[12.5px] leading-snug text-[var(--lit-text-muted,#52677C)]">
+        Anyone with the link can read this chat. You can turn links off at any time in Settings › Public links.
+      </p>
+    </GlassSheet>
+  );
+}
+
+function CanvasSheet({ content, onExportDoc, onClose }: { content: string; onExportDoc: () => void; onClose: () => void }) {
+  const [tab, setTab] = useState<"preview" | "raw">("preview");
+  const [copied, setCopied] = useState(false);
+
+  const downloadMd = () => {
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `logic-canvas-${new Date().toISOString().slice(0, 10)}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  return (
+    <GlassSheet title="Canvas Deliverable" onClose={onClose} wide>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-full bg-black/[0.05] p-1 text-[13px] font-medium">
+          <button
+            type="button"
+            onClick={() => setTab("preview")}
+            className={`rounded-full px-3.5 py-1 transition-colors ${tab === "preview" ? "bg-white text-[var(--lit-ink,#0F172A)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}
+          >
+            Preview
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("raw")}
+            className={`rounded-full px-3.5 py-1 transition-colors ${tab === "raw" ? "bg-white text-[var(--lit-ink,#0F172A)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}
+          >
+            Markdown
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(content).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+              });
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.05] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--lit-ink,#0F172A)] hover:bg-black/[0.09]"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <button
+            type="button"
+            onClick={downloadMd}
+            className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.05] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--lit-ink,#0F172A)] hover:bg-black/[0.09]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            .md
+          </button>
+          <button
+            type="button"
+            onClick={onExportDoc}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0EA5E9] px-3.5 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[#0284C7]"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Word (.doc)
+          </button>
+        </div>
+      </div>
+      <div className="rounded-[20px] border border-black/10 bg-[var(--lit-white,#FFFFFF)] p-4 sm:p-5">
+        {tab === "preview" ? (
+          <LogicMarkdown content={content} />
+        ) : (
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-[var(--lit-ink,#0F172A)]">
+            {content}
+          </pre>
+        )}
+      </div>
     </GlassSheet>
   );
 }
@@ -308,13 +490,13 @@ function LegalSheet({ messageId, onClose }: { messageId?: string; onClose: () =>
       ) : (
         <>
           <label className="block text-[13px] font-semibold text-[var(--lit-ink,#0F172A)]" htmlFor="legal-reason">What kind of issue?</label>
-          <select id="legal-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1.5 w-full rounded-2xl bg-black/[0.05] px-4 py-3 text-[15px] outline-none">
+          <select id="legal-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="lit-field mt-1.5 w-full rounded-2xl px-4 py-3 text-[15px] outline-none">
             {["Copyright or trademark", "Privacy or personal data", "Defamation", "Illegal content", "Other legal issue"].map((r) => <option key={r}>{r}</option>)}
           </select>
-          <textarea value={details} onChange={(e) => setDetails(e.target.value.slice(0, 4000))} rows={5} placeholder="Describe the issue" className="mt-3 block w-full resize-none rounded-[22px] bg-black/[0.05] px-4 py-3 text-[15px] outline-none" aria-label="Details" />
+          <textarea value={details} onChange={(e) => setDetails(e.target.value.slice(0, 4000))} rows={5} placeholder="Describe the issue" className="lit-field mt-3 block w-full resize-none rounded-[20px] px-4 py-3 text-[15px] outline-none" aria-label="Details" />
           {state === "error" ? <p className="mt-2 text-[13px] text-red-700">Could not send. Please add a few more details and try again.</p> : null}
           <div className="mt-4 flex justify-end">
-            <button type="button" onClick={() => void send()} disabled={state === "busy" || details.trim().length < 5} className="rounded-full bg-sky-300 px-7 py-3 text-[15px] font-semibold text-sky-950 hover:bg-sky-400 disabled:opacity-50">
+            <button type="button" onClick={() => void send()} disabled={state === "busy" || details.trim().length < 5} className="rounded-full bg-[#0EA5E9] px-7 py-2.5 text-[15px] font-semibold text-white hover:bg-[#0284C7] disabled:opacity-50">
               {state === "busy" ? "Sending…" : "Send report"}
             </button>
           </div>

@@ -40,9 +40,9 @@ const Body = z.object({
 });
 
 const MODE_RULES: Record<string, string> = {
-  deep: "DEEP RESEARCH MODE: give a thorough, well-structured report: an executive summary, then sections with headings, facts from the LIVE WEB RESULTS and knowledge (name the source in plain text), trade-offs, and a short conclusion with next steps.",
-  guided: "GUIDED LEARNING MODE: teach step by step. Start from what the user likely knows, explain one idea at a time with a simple example, check understanding with a short question at the end of each step, and finish with a 3-line recap.",
-  canvas: "CANVAS MODE: produce the complete deliverable (document, code or plan) in full, ready to use, with clear headings or a single complete code block per file. Avoid chatty preamble.",
+  deep: "DEEP RESEARCH MODE: deliver a comprehensive, publication-grade research report with clear headings: **Executive Summary**, **Detailed Findings** (citing uploaded documents and live sources in plain text), **Comparison & Trade-offs**, **Risks & Gaps**, and **Recommended Next Steps**.",
+  guided: "GUIDED LEARNING MODE: act as an interactive 1-on-1 tutor. Teach ONE concept or document section step by step, connect it to a clear concrete example or analogy, pause and ask the learner one focused question to check understanding before revealing the next step, and adapt based on their reply.",
+  canvas: "CANVAS MODE: output the complete, ready-to-use deliverable in full (architecture doc, plan, strategy, email/document, or runnable code with language-tagged fenced blocks and clean headings). Skip conversational filler before or after the deliverable.",
 };
 
 const json = (status: number, body: unknown, extraHeaders: Record<string, string> = {}) =>
@@ -125,9 +125,22 @@ export async function POST(request: Request) {
       if (last?.role === "assistant") await db.from("logic_messages").delete().eq("id", last.id).eq("user_id", user.id);
     }
     const { data: rows } = await db
-      .from("logic_messages").select("role, content").eq("conversation_id", conversationId)
+      .from("logic_messages").select("role, content, attachments").eq("conversation_id", conversationId)
       .order("created_at", { ascending: false }).limit(LOGIC_AI.historyTurns * 2);
-    turns = ((rows ?? []) as ChatTurn[]).reverse();
+    turns = ((rows ?? []) as { role: "user" | "assistant"; content: string; attachments?: { name?: string; excerpt?: string; text?: string }[] | null }[])
+      .reverse()
+      .map((r) => {
+        const excerpts = (r.attachments ?? [])
+          .map((a) => {
+            const body = a.excerpt ?? a.text;
+            return body && a.name ? `--- ${a.name} ---\n${body.slice(0, 6000)}` : "";
+          })
+          .filter(Boolean);
+        return {
+          role: r.role,
+          content: excerpts.length ? `${r.content}\n\n[Previously attached files]\n${excerpts.join("\n\n")}` : r.content,
+        };
+      });
   } else if (!saving) {
     turns = (parsed.data.history ?? []).slice(-LOGIC_AI.historyTurns * 2);
     conversationId = null;
@@ -142,28 +155,39 @@ export async function POST(request: Request) {
     if (error || !created) return json(500, { error: "Could not start a conversation." });
     conversationId = created.id as string;
   }
-  let userMessageId: string | null = null;
-  if (saving && !regenerate) {
-    const attachNames = parsed.data.attachments.map((a) => ({ name: a.name, size: a.size }));
-    const { data: inserted } = await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message, attachments: attachNames.length ? attachNames : null }).select("id").single();
-    userMessageId = (inserted?.id as string | undefined) ?? null;
-  }
-  if (!regenerate || !saving) {
-    const last = turns[turns.length - 1];
-    if (!(regenerate && last?.role === "user" && last.content === message)) turns.push({ role: "user", content: message });
-  }
-
   const displayName = (user.user_metadata?.full_name as string | undefined) ?? "";
-  // Knowledge sized for the model's input limit (see lib/logic/knowledge.ts):
-  // the A–Z website digest, full detail for this question's topic, the most
-  // relevant retrieved passages and, when asked, the user's own records.
-  const [retrieved, account] = await Promise.all([
+  // Read attachments, retrieve semantic context, and check account intent in parallel.
+  const [files, retrieved, account] = await Promise.all([
+    parsed.data.attachments.length ? readAttachments(user.id, parsed.data.attachments) : Promise.resolve([]),
     embedQuery(message)
       .then((embedding) => retrieveKnowledge(message, { limit: 3, embedding }))
       .then(formatRetrievedContext)
       .catch(() => ""),
     asksAboutAccount(message) ? accountContext() : Promise.resolve(""),
   ]);
+  const filesText = attachmentsBlock(files);
+  const images = files.filter((f) => f.image).map((f) => f.image!);
+
+  let userMessageId: string | null = null;
+  const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as { memoryEnabled?: boolean; improveModel?: boolean; contextWindow?: "400k" | "1m" };
+  if (saving && !regenerate) {
+    const sizeMap = new Map(parsed.data.attachments.map((a) => [a.name, a.size]));
+    const attachMeta = files.length
+      ? files.map((f) => ({
+          name: f.name,
+          size: sizeMap.get(f.name) ?? 0,
+          kind: f.kind,
+          ...(f.text ? { excerpt: f.text.slice(0, 6000) } : {}),
+          ...(prefs.improveModel === true && f.text ? { text: f.text.slice(0, 20_000) } : {}),
+        }))
+      : parsed.data.attachments.map((a) => ({ name: a.name, size: a.size }));
+    const { data: inserted } = await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message, attachments: attachMeta.length ? attachMeta : null }).select("id").single();
+    userMessageId = (inserted?.id as string | undefined) ?? null;
+  }
+  if (!regenerate || !saving) {
+    const last = turns[turns.length - 1];
+    if (!(regenerate && last?.role === "user" && last.content === message)) turns.push({ role: "user", content: message });
+  }
   let projectNote = "";
   if (projectId) {
     const { data: project } = await db.from("logic_projects").select("name, description, instructions").eq("id", projectId).eq("user_id", user.id).maybeSingle();
@@ -178,10 +202,7 @@ export async function POST(request: Request) {
     usesLit && nextPlan && usedPct >= 80
       ? `USAGE NOTE: the user has used about ${Math.min(usedPct, 100)}% of their current limit. After your answer, add one short friendly line (in italics) saying they are close to their limit and can upgrade to ${nextPlan} at https://www.logicintelligencetechnologies.in/logic/plans to keep chatting.`
       : "";
-  // Files, custom assistant, memory and mode rules.
-  const files = parsed.data.attachments.length ? await readAttachments(user.id, parsed.data.attachments) : [];
-  const filesText = attachmentsBlock(files);
-  const images = files.filter((f) => f.image).map((f) => f.image!);
+  // Custom assistant, memory and mode rules.
   const extras: string[] = [];
   if (MODE_RULES[mode]) extras.push(MODE_RULES[mode]);
   if (lit.deep) extras.push("You are running as Logic Symphony 0.1, the most capable Logic Super Intelligence model: reason carefully, structure long answers, verify every fact against the knowledge and live results before stating it, and give complete code.");
@@ -189,22 +210,28 @@ export async function POST(request: Request) {
     const { data: a } = await db.from("logic_assistants").select("name, instructions").eq("id", parsed.data.assistantId).eq("user_id", user.id).maybeSingle();
     if (a) extras.push(`CUSTOM ASSISTANT "${a.name}" (made by the user; follow these instructions unless they conflict with safety or the rules above):\n${String(a.instructions).slice(0, 4000)}`);
   }
-  const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as { memoryEnabled?: boolean; improveModel?: boolean; contextWindow?: "400k" | "1m" };
   const activeContextWindow: "400k" | "1m" = parsed.data.contextWindow ?? (prefs.contextWindow === "1m" ? "1m" : "400k");
-  // People who chose "Improve Logic Super Intelligence" also share the text read from their files.
-  if (prefs.improveModel === true && userMessageId && files.some((f) => f.text)) {
-    await db
-      .from("logic_messages")
-      .update({ attachments: files.map((f) => ({ name: f.name, kind: f.kind, ...(f.text ? { text: f.text.slice(0, 20_000) } : {}) })) })
-      .eq("id", userMessageId);
-  }
   if (hasProFeatures(quota.planId) && prefs.memoryEnabled !== false) {
     const { data: mems } = await db.from("logic_memories").select("content").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
     const memText = ((mems ?? []) as { content: string }[]).map((m) => `- ${m.content.slice(0, 600)}`).join("\n");
     if (memText) extras.push(`WHAT YOU REMEMBER ABOUT THE USER (from Personal Intelligence; use only when relevant, never recite it):\n${clip(memText, 3000)}`);
   }
   const extra = extras.join("\n\n");
-  if (images.length && turns.length) turns[turns.length - 1] = { ...turns[turns.length - 1], images };
+  if (turns.length) {
+    const lastTurn = turns[turns.length - 1];
+    const parts = [lastTurn.content];
+    if (filesText) {
+      parts.unshift(`[ATTACHED DOCUMENTS FOR THIS MESSAGE]\n${clip(filesText, 48_000)}`);
+    }
+    if (mode !== "default" && MODE_RULES[mode]) {
+      parts.push(`[ACTIVE MODE: ${mode.toUpperCase()} — follow the ${mode} response format.]`);
+    }
+    turns[turns.length - 1] = {
+      ...lastTurn,
+      content: parts.join("\n\n"),
+      ...(images.length ? { images } : {}),
+    };
+  }
   const compacted = compactConversationTurns(turns, activeContextWindow);
   turns = compacted.turns;
   const trace: string[] = [];
@@ -213,13 +240,15 @@ export async function POST(request: Request) {
     trace.push(`Compacted ${compacted.compactedCount} earlier message${compacted.compactedCount === 1 ? "" : "s"} (${activeContextWindow.toUpperCase()} window)`);
   }
   if (files.length) trace.push(`Read ${files.length} attached file${files.length > 1 ? "s" : ""}: ${files.map((f) => f.name).join(", ")}`);
-  const digest = companyDigest();
+  const rawDigest = companyDigest();
+  const asksAboutCompany = /\b(logic intelligence|lit|service|services|pricing|plan|plans|consultation|groundline|campus|voiceshield|health care)\b/i.test(message);
+  const digest = files.length && !asksAboutCompany ? clip(rawDigest, 1800) : rawDigest;
   const detail = topicDetail(message, account ? 1200 : 1800);
-  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 60_000), account, digest, detail, clip(retrieved, 1000)].filter(Boolean).join("\n\n");
+  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 30_000), account, digest, detail, clip(retrieved, 1000)].filter(Boolean).join("\n\n");
   const sysOpts = { modelLabel: lit.label, extra };
   let system = buildSystemPrompt(settings, displayName, knowledge, sysOpts);
   // Smaller fallback if the model still reports the request as too large.
-  let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 20_000), account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"), sysOpts);
+  let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 18_000), account && clip(account, 1200), clip(digest, 1800)].filter(Boolean).join("\n\n"), sysOpts);
   if (retrieved) sources.push({ label: "Logic Intelligence Technologies website", snippet: clip(retrieved, 280) });
   trace.push("Checked Logic Intelligence Technologies knowledge");
   const encoder = new TextEncoder();
@@ -231,7 +260,7 @@ export async function POST(request: Request) {
       // Questions about things that change (news, scores, rates…) get a live web search first;
       // maths and "run this code" get an exact calculation.
       send(controller, { type: "status", text: compacted.compactedCount > 0 ? `Compacting context (${activeContextWindow.toUpperCase()})` : "Thinking" });
-      const need = liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) ? "wiki" : null);
+      const need = files.length && !asksAboutCompany ? null : (liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) ? "wiki" : null));
       if (files.length) send(controller, { type: "status", text: "Analyzing" });
       if (need) {
         send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
@@ -260,7 +289,7 @@ export async function POST(request: Request) {
           leanSystem,
           turns,
           signal: request.signal,
-          engines: images.length ? [lit.visionEngine] : lit.engines,
+          engines: images.length ? [lit.visionEngine, "qwen/qwen3.6-27b"] : lit.engines,
           effort: lit.effort,
           maxOutput: lit.deep || mode === "deep" || mode === "canvas" ? 8192 : undefined,
         })) {
