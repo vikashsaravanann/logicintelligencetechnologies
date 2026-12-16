@@ -60,7 +60,7 @@ function companyDoc(): string {
     `- Email: ${COMPANY.email}`,
     `- Phone / WhatsApp: ${COMPANY.phone}`,
     `- What it does: ${SERVICE_COUNT} software, AI and design services with published starting prices, plus its own products (Logic Voice, Health Care, Groundline, Campus Drivers).`,
-    `- Payments: online through Cashfree. No free demos, trials or free tiers.`,
+    `- Payments: online through Logic Intelligence Technologies. No free demos, trials or free tiers.`,
     `- Agreements: digital agreements with a SHA-256 fingerprint; anyone can verify one at ${u("/verify")}.`,
     `- Data protection: follows India's Digital Personal Data Protection Act 2023 (${u("/privacy")}).`,
     `- Partner: official technology partner of the Coimbatore Startup Community (CSC Circle).`,
@@ -163,7 +163,7 @@ function pricingDoc(): string {
   return [
     "# Pricing (INR)",
     "",
-    `Full price list: ${u("/pricing")}. Prices are starting prices in Indian rupees; a USD view on the site is for reference only and payments are charged in INR through Cashfree. GST is not charged until LIT registers for GST.`,
+    `Full price list: ${u("/pricing")}. Prices are starting prices in Indian rupees; a USD view on the site is for reference only and payments are charged in INR through Logic Intelligence Technologies. GST is not charged until LIT registers for GST.`,
     "",
     `- Consultation: ${formatPaise(CONSULTATION_FEE_PAISE)} (paid; no free demos)`,
     `- Paid project enquiry: ${formatPaise(PROJECT_ENQUIRY_FEE_PAISE)}, credited against the first invoice if you go ahead`,
@@ -196,7 +196,7 @@ function partnersDoc(): string {
     `- Page: ${u("/partners/csc-circle")}`,
     "- Relationship: Logic Intelligence Technologies is the official technology partner of the Coimbatore Startup Community.",
     `- ${FOUNDER.name}, LIT's founder, is the Chief Technology Officer of CSC.`,
-    "- What LIT built for CSC: the member portal, event ticketing, online payments through Cashfree, QR check-in, and WhatsApp and email notifications.",
+    "- What LIT built for CSC: the member portal, event ticketing, online payments through Logic Intelligence Technologies, QR check-in, and WhatsApp and email notifications.",
   ].join("\n");
 }
 

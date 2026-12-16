@@ -79,9 +79,9 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "cashfree-webhook-idempotency",
-    title: "Cashfree Webhooks Done Right: Signatures, Duplicates and Never Charging Twice",
+    title: "Payment Webhooks Done Right: Signatures, Duplicates and Never Charging Twice",
     excerpt:
-      "Payment webhooks arrive late, twice or out of order. Here is how we handle Cashfree webhooks so every payment is recorded exactly once.",
+      "Payment webhooks arrive late, twice or out of order. Here is how Logic Intelligence Technologies handles webhooks so every payment is recorded exactly once.",
     category: "Engineering",
     publishedAt: "2026-12-15",
     readingTime: "7 min read",
@@ -90,17 +90,17 @@ export const blogPosts: BlogPost[] = [
     body: [
       {
         type: "paragraph",
-        text: "When a customer pays online, the payment gateway tells your server through a webhook: a message sent to a URL on your site. It sounds simple. In practice webhooks can arrive twice, arrive late, arrive before the customer is back on your site, or be faked by someone who knows your URL. This is how we handle Cashfree webhooks on our own site and on the projects we build.",
+        text: "When a customer pays online, the payment gateway tells your server through a webhook: a message sent to a URL on your site. It sounds simple. In practice webhooks can arrive twice, arrive late, arrive before the customer is back on your site, or be faked by someone who knows your URL. This is how Logic Intelligence Technologies handles payment webhooks on our own site and on the projects we build.",
       },
       { type: "heading", text: "1. Check the signature first" },
       {
         type: "paragraph",
-        text: "Cashfree signs every webhook with your secret key and sends the signature and a timestamp in the request headers. Before reading anything else, recompute the signature from the raw request body and compare it in constant time. If it does not match, reply with an error and store nothing. Read the raw body, not parsed JSON, because re-serialising JSON can change spacing and break the check.",
+        text: "Our payment gateway signs every webhook with a secret key and sends the signature and a timestamp in the request headers. Before reading anything else, recompute the signature from the raw request body and compare it in constant time. If it does not match, reply with an error and store nothing. Read the raw body, not parsed JSON, because re-serialising JSON can change spacing and break the check.",
       },
       { type: "heading", text: "2. Treat the webhook as a hint, not the truth" },
       {
         type: "paragraph",
-        text: "Even with a valid signature, we do not mark an order as paid straight from the webhook. The webhook only tells us which order to look at. We then ask Cashfree's API for the current status of that order and act on that answer. This protects against stale or out-of-order events, such as a \"failed\" event for an earlier attempt arriving after a successful one.",
+        text: "Even with a valid signature, we do not mark an order as paid straight from the webhook. The webhook only tells us which order to look at. We then ask the payment API for the current status of that order and act on that answer. This protects against stale or out-of-order events, such as a \"failed\" event for an earlier attempt arriving after a successful one.",
       },
       { type: "heading", text: "3. Make duplicates harmless" },
       {
@@ -109,7 +109,7 @@ export const blogPosts: BlogPost[] = [
           "Store every verified event with a unique key built from the event type, order and payment. A second copy of the same event hits the unique constraint and is skipped.",
           "Make the \"mark as paid\" step conditional: only update an order that is not already paid. Running it twice changes nothing.",
           "Issue invoices and receipts with their own unique keys, so a retry never creates a second invoice number.",
-          "Reply with a success code once the event is safely handled, and a server error only when you want Cashfree to retry.",
+          "Reply with a success code once the event is safely handled, and a server error only when you want the gateway to retry.",
         ],
       },
       { type: "heading", text: "4. Do not depend on the webhook alone" },
@@ -124,7 +124,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         type: "paragraph",
-        text: "Need Cashfree payments added to your website or app? Our E-Commerce Website and Full Stack Web Development services include Cashfree checkout set up this way.",
+        text: "Need online payments added to your website or app? Our E-Commerce Website and Full Stack Web Development services include secure checkout by Logic Intelligence Technologies set up this way.",
       },
     ],
   },
@@ -201,7 +201,7 @@ export const blogPosts: BlogPost[] = [
           "Business Website, from ₹8,999: 5 pages, contact form and WhatsApp button, SEO basics, mobile responsive. Right for most service businesses that need to be found and contacted.",
           "Hotel & Hospitality Website, from ₹12,999: 5 pages, room gallery, booking enquiry form, WhatsApp and Google Maps.",
           "Travel Agency Website, from ₹15,999: 6 pages, trip cost calculator for live quotations, WhatsApp lead capture and package listings.",
-          "E-Commerce Website, from ₹20,000: up to 50 products, cart and Cashfree checkout, order management and GST invoices.",
+          "E-Commerce Website, from ₹20,000: up to 50 products, cart and online checkout by Logic Intelligence Technologies, order management and GST invoices.",
           "Full Stack Web Development, from ₹25,000: up to 8 pages plus an admin panel, user login and roles, database and APIs, deployment with SSL and a 30-day bug-fix warranty.",
         ],
       },

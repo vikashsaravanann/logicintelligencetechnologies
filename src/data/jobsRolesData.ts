@@ -226,7 +226,7 @@ export const OPEN_ROLES: OpenLeadershipRole[] = [
       "owns": [
         "Monthly financial statements",
         "Budget and runway model",
-        "Payment reconciliation with Cashfree"
+        "Payment reconciliation and online settlement"
       ],
       "mustNot": [
         "Move company money without dual approval",

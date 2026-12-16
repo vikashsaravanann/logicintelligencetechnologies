@@ -81,7 +81,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 
 - Business Pro Pack (starting from ₹34,999):
   • For: hotels, travel agencies, restaurants and growing businesses.
-  • Scope: everything in Digital Launch plus up to 10 pages, admin panel, booking or quotation system, Cashfree online payments, blog, lead notifications, 2 revision rounds, 3 months of support.
+  • Scope: everything in Digital Launch plus up to 10 pages, admin panel, booking or quotation system, integrated online payments, blog, lead notifications, 2 revision rounds, 3 months of support.
   • Delivery: 3–4 weeks.
 
 - Enterprise Pack (starting from ₹99,999, custom quote):
@@ -92,7 +92,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 - Engagement & Payment Policy:
   • There are NO free demos, free trials or free tiers. Every engagement starts with either a paid ₹49 consultation or a direct online payment of the service's starting plan.
   • All prices are STARTING prices. LIT is not registered under GST yet, so no GST is charged. There is no fixed upper price; the final quote depends on the client's requirements.
-  • Payments are taken online through Cashfree; invoices and receipts are emailed automatically.
+  • Payments are taken online through Logic Intelligence Technologies; invoices and receipts are emailed automatically.
 
 ================================================================================
 7. CORE ENGINEERING SERVICES
@@ -296,7 +296,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
         `### LIT Engineering Packages & Commercial Tiers\n` +
         `We provide transparent fixed-price engineering tiers and custom enterprise architecture:\n` +
         `- **Digital Launch Pack (from ₹11,999):** Up to 5 pages, domain, hosting and SSL, SEO basics, WhatsApp and 1 month of support.\n` +
-        `- **Business Pro Pack (from ₹34,999):** Up to 10 pages, admin panel, booking or quotation system, Cashfree payments and 3 months of support.\n` +
+        `- **Business Pro Pack (from ₹34,999):** Up to 10 pages, admin panel, booking or quotation system, online payments and 3 months of support.\n` +
         `- **Enterprise Pack (from ₹99,999):** Custom software with a dedicated project manager, integrations, security review and 6 months of support.\n` +
         `- **Healthcare SaaS Subscriptions:** Clinic from ₹4,999/mo + ₹25,000 setup, Hospital from ₹14,999/mo + ₹75,000 setup, Multi-facility from ₹39,999/mo.\n` +
         `- **Enterprise Custom Quotes:** Tailored quotes for multi-facility healthcare institutions and high-volume deployments.\n` +

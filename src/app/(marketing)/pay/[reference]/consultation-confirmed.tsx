@@ -106,7 +106,7 @@ export default function ConsultationConfirmed({ order, booking }: { order: Payme
               ))}
             </dl>
             <p className="mt-4 text-xs text-slate-500 leading-relaxed">
-              Paid securely through Cashfree. Keep the order number for any questions about this payment.
+              Paid securely through Logic Intelligence Technologies. Keep the order number for any questions about this payment.
             </p>
           </section>
         </div>

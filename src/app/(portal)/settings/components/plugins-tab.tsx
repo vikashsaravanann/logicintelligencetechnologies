@@ -20,7 +20,7 @@ export function PluginsTab() {
               Connect Logic Super Intelligence to your tools
             </h2>
             <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-              Connectors and plugins bring WhatsApp Business, Instagram, Telegram, Discord, Website Chat, Google Workspace, and Cashfree directly into your workflow. Both Connectors and Plugins are coming soon.
+              Connectors and plugins bring WhatsApp Business, Instagram, Telegram, Discord, Website Chat, Google Workspace, and Logic Intelligence Technologies billing directly into your workflow. Both Connectors and Plugins are coming soon.
             </p>
           </div>
           <span className="hidden sm:grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/70">

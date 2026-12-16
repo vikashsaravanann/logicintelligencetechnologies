@@ -47,7 +47,7 @@ export function BillingTab({ payments, bookings, invoices }: { payments: Payment
 
       <Section title="Payments" icon={CreditCard} count={payments.length}>
         {payments.length === 0 ? (
-          <EmptyNote>Online payments you make through Cashfree (consultations, service plans, maintenance) appear here with their receipts.</EmptyNote>
+          <EmptyNote>Online payments you make through Logic Intelligence Technologies (consultations, service plans, maintenance) appear here with their receipts.</EmptyNote>
         ) : (
           <ul className="space-y-2.5">
             {payments.map((p) => (
@@ -117,7 +117,7 @@ export function BillingTab({ payments, bookings, invoices }: { payments: Payment
       </Section>
 
       <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-[var(--lit-text-muted,#52677C)]">
-        <Receipt className="h-3.5 w-3.5" aria-hidden /> Payments are processed securely by Cashfree. Receipts are also emailed to you.
+        <Receipt className="h-3.5 w-3.5" aria-hidden /> Payments are processed securely by Logic Intelligence Technologies. Receipts are also emailed to you.
       </p>
     </div>
   );

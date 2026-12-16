@@ -128,7 +128,7 @@ export function PaymentPortalClient({ paymentData }: Props) {
                 <span>Pay {inr(request.total_payable_paise)} securely</span>
               </button>
               <p className="mt-3 text-center text-xs text-slate-500">
-                UPI, cards, netbanking and wallets via Cashfree. Your invoice and receipt are emailed as soon as the payment is confirmed.
+                UPI, cards, netbanking and wallets via Logic Intelligence Technologies. Your invoice and receipt are emailed as soon as the payment is confirmed.
               </p>
             </>
           )}

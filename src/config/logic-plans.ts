@@ -1,11 +1,11 @@
 /**
- * Logic Super Intelligence plans. Prices are in INR. One Cashfree payment
- * covers 30 days (no auto-debit; renew from the Plans page). Enterprise is
- * priced per organisation through the contact form.
+ * Logic Super Intelligence plans. Prices are in INR. Each online payment
+ * covers 30 days with no auto-debit (renew anytime from the Plans page;
+ * opt-in recurring subscriptions are planned in an upcoming release).
  *
- * Limits work like Claude's: a usage session starts with your first message
- * and resets after `sessionHours`; a weekly limit resets every Monday at
- * 12:00 am IST. Message counts stay internal; people see percentages.
+ * Limits are governed by token consumption across two windows: a rolling
+ * session window starting on your first message (`sessionHours`), and a weekly
+ * token allowance resetting every Monday at 12:00 am IST.
  */
 export type LogicPlanId = "included" | "plus" | "pro" | "max" | "enterprise";
 
@@ -33,7 +33,7 @@ export type LogicPlan = {
   period: string;
   /** null = agreed per organisation. */
   limits: LogicLimits | null;
-  /** Short usage line, shown under the price (no raw message counts). */
+  /** Short usage line, shown under the price. */
   usageLine: string;
   tagline: string;
   /** Headline features on the card. */
@@ -54,18 +54,18 @@ export const LOGIC_PLANS: LogicPlan[] = [
     period: "with your account",
     limits: { sessionHours: 12, tokensPerSession: 45_000, tokensPerWeek: 180_000, perSession: 30, perWeek: 120 },
     usageLine: "Token-based · resets every 12 hours · weekly limit",
-    tagline: "Get to know Logic Super Intelligence, included with your account.",
+    tagline: "Start exploring Logic Super Intelligence, included with your account.",
     features: [
       "Chat with Logic Opus 0.1, Cadence 0.1 and Symphony 0.1",
-      "Upload PDFs, images, DOCX and study question papers",
+      "Upload PDFs, scanned docs, DOCX, CSV, HTML and images",
       "Answers about our services, prices, products and careers",
       "Your bookings, invoices, projects and tickets in one place",
-      "Writing help & projects to organise your chats",
+      "Cross-device voice input & natural neural female speech read-aloud",
     ],
     specs: [
-      { title: "Usage", items: ["Token-consumption limits reset every 12 hours", "Weekly token limit resets every Monday 12:00 am IST", "Standard reply speed"] },
-      { title: "Model and knowledge", items: ["Logic Opus 0.1, Logic Cadence 0.1 & Logic Symphony 0.1", "Full Logic Intelligence Technologies knowledge: 20 services, pricing, products, partners, careers", "Today's date, time and special days (IST)", "Live web & PDF/OCR search for exams, news and current information"] },
-      { title: "Features", items: ["Coding, writing, business and exam study help", "Message drafts for email, WhatsApp, Instagram DM and Telegram", "Projects with custom instructions", "Edit and copy your messages; rate replies"] },
+      { title: "Usage", items: ["Token-consumption limits reset every 12 hours", "Weekly token allowance resets every Monday 12:00 am IST", "Tracked live in Settings › Usage"] },
+      { title: "Models and intelligence", items: ["Access to Logic Opus 0.1, Logic Cadence 0.1 & Logic Symphony 0.1", "Full Logic Intelligence Technologies knowledge: 20 services, pricing, products, partners, careers", "Live web & academic/exam research alongside uploaded PDFs", "Starter summaries on deep tasks with optional upgrade for full exhaustive depth"] },
+      { title: "Capabilities", items: ["PDF table parsing + automatic scanned-page vision OCR", "Universal microphone capture + natural neural voice output", "Canvas, Deep Research & Guided Learning modes", "Projects with custom instructions; rate, share & edit replies"] },
       { title: "Account and support", items: ["Your Logic Intelligence Technologies account details and history", "Help centre and support tickets"] },
     ],
   },
@@ -77,19 +77,19 @@ export const LOGIC_PLANS: LogicPlan[] = [
     period: "per month",
     limits: { sessionHours: 10, tokensPerSession: 180_000, tokensPerWeek: 750_000, perSession: 120, perWeek: 500 },
     usageLine: "4× the token allowance of your account · resets every 10 hours",
-    tagline: "More usage for everyday writing, planning and questions.",
+    tagline: "Expanded token capacity for daily research, study, writing and workflows.",
     features: [
       "Everything in your Logic Intelligence Technologies account",
-      "4× more weekly usage",
-      "Usage session resets every 10 hours",
-      "Longer chats kept in context",
-      "Email receipts and tax invoices for every payment",
+      "4× higher weekly token allowance (180K session / 750K weekly tokens)",
+      "Session window resets every 10 hours",
+      "Full in-depth answers for complex multi-step prompts & exam papers",
+      "Official receipts and invoices emailed automatically",
     ],
     specs: [
-      { title: "Usage", items: ["About 4× the weekly usage of a Logic Intelligence Technologies account", "Usage session resets every 10 hours", "Weekly limit, resets every Monday 12:00 am IST", "Faster replies than the included plan when traffic is high"] },
-      { title: "Model and knowledge", items: ["Logic Opus 0.1", "Full Logic Intelligence Technologies knowledge", "Live web search for news and current information", "Today's date, time and special days (IST)"] },
-      { title: "Features", items: ["Everything in your account", "Longer conversations remembered within a chat", "Unlimited projects with custom instructions", "Drafts for email, WhatsApp, Instagram DM, Telegram and LinkedIn"] },
-      { title: "Billing", items: ["₹499 for 30 days, paid by UPI, card or net banking via Cashfree", "No auto-debit: renew when you want", "Activates instantly after payment; receipt and invoice by email"] },
+      { title: "Usage", items: ["4× the weekly token allowance of the Account plan", "Rolling session window resets every 10 hours", "Weekly token limit resets every Monday 12:00 am IST", "Faster response throughput when traffic is high"] },
+      { title: "Models and intelligence", items: ["Full depth across Logic Opus 0.1, Cadence 0.1 & Symphony 0.1", "Full Logic Intelligence Technologies knowledge & live web research", "Scans & reads multi-page documents and exam question papers end-to-end", "Today's date, time and local place/news lookups (IST)"] },
+      { title: "Capabilities", items: ["Everything in your account", "Longer multi-turn context retained cleanly", "5 custom assistants with tailored instructions", "Drafts for email, WhatsApp, Instagram DM, Telegram and LinkedIn"] },
+      { title: "Billing", items: ["₹499 for 30 days via secure online payment with Logic Intelligence Technologies", "No auto-debit: renew manually anytime (recurring plans coming soon)", "Activates immediately on confirmation; receipt and invoice by email"] },
     ],
   },
   {
@@ -100,19 +100,19 @@ export const LOGIC_PLANS: LogicPlan[] = [
     period: "per month",
     limits: { sessionHours: 5, tokensPerSession: 450_000, tokensPerWeek: 1_800_000, perSession: 300, perWeek: 1_200 },
     usageLine: "10× the token allowance of your account · resets every 5 hours",
-    tagline: "For founders and teams who plan, write and build every day.",
+    tagline: "Built for founders, engineers, researchers and power learners every day.",
     features: [
       "Everything in Plus",
-      "10× more weekly usage",
-      "Usage session resets every 5 hours",
-      "Priority replies when traffic is high",
-      "Early access to new features",
+      "10× higher weekly token allowance (450K session / 1.8M weekly tokens)",
+      "Rapid 5-hour session window resets",
+      "Unlocks Personal Intelligence memory, Task, Voice & Browser modes",
+      "100 custom assistants + priority high-traffic routing",
     ],
     specs: [
-      { title: "Usage", items: ["About 10× the weekly usage of a Logic Intelligence Technologies account", "Usage session resets every 5 hours", "Weekly limit, resets every Monday 12:00 am IST", "Priority replies when traffic is high"] },
-      { title: "Model and knowledge", items: ["Logic Opus 0.1", "Full Logic Intelligence Technologies knowledge", "Live web search with sources", "Today's date, time and special days (IST)"] },
-      { title: "Features", items: ["Everything in Plus", "Early access to new capabilities and plugins as they launch", "Project planning and estimates from our published starting prices", "Coding help with code blocks you can copy"] },
-      { title: "Billing", items: ["₹1,099 for 30 days via Cashfree", "No auto-debit: renew when you want", "Activates instantly after payment; receipt and invoice by email"] },
+      { title: "Usage", items: ["10× the weekly token allowance of the Account plan", "Rapid session window resets every 5 hours", "Weekly token limit resets every Monday 12:00 am IST", "Priority response queue during peak traffic"] },
+      { title: "Models and intelligence", items: ["Priority execution across Logic Opus 0.1, Cadence 0.1 & Symphony 0.1", "Personal Intelligence long-term typed memory (semantic, episodic & procedural)", "400K and 1M context window compaction support", "Live web research with grounded source citations"] },
+      { title: "Capabilities", items: ["Everything in Plus", "Task orchestration, Voice & Browser workspace settings unlocked", "Up to 100 custom assistants & importable memory/chat archives", "Project scoping estimates grounded in official pricing"] },
+      { title: "Billing", items: ["₹1,099 for 30 days via Logic Intelligence Technologies", "No auto-debit: renew manually anytime (recurring plans coming soon)", "Activates immediately on confirmation; receipt and invoice by email"] },
     ],
     highlight: true,
   },
@@ -124,19 +124,19 @@ export const LOGIC_PLANS: LogicPlan[] = [
     period: "per month",
     limits: { sessionHours: 5, tokensPerSession: 2_250_000, tokensPerWeek: 9_000_000, perSession: 1_500, perWeek: 6_000 },
     usageLine: "5× the token allowance of Pro · resets every 5 hours",
-    tagline: "The highest limits for people who use Logic Super Intelligence all day.",
+    tagline: "Maximum daily token capacity for heavy full-stack, research & team workflows.",
     features: [
       "Everything in Pro",
-      "5× more usage than Pro",
-      "Highest priority when traffic is high",
-      "Early access to new capabilities and plugins",
-      "Priority support from the Logic Intelligence Technologies team",
+      "5× more tokens than Pro (~50× Account capacity: 9M weekly tokens)",
+      "Highest priority routing & Logic API keys unlocked",
+      "First access to upcoming Connectors, Plugins & capabilities",
+      "Priority human engineering support from Logic Intelligence Technologies",
     ],
     specs: [
-      { title: "Usage", items: ["5× the usage of Pro (about 50× a Logic Intelligence Technologies account)", "Usage session resets every 5 hours", "Weekly limit, resets every Monday 12:00 am IST", "Highest priority when traffic is high"] },
-      { title: "Model and knowledge", items: ["Logic Opus 0.1", "Full Logic Intelligence Technologies knowledge", "Live web search with sources", "Today's date, time and special days (IST)"] },
-      { title: "Features", items: ["Everything in Pro", "First access to new capabilities and plugins", "Priority support tickets answered by the Logic Intelligence Technologies team"] },
-      { title: "Billing", items: ["₹4,999 for 30 days via Cashfree", "No auto-debit: renew when you want", "Activates instantly after payment; receipt and invoice by email"] },
+      { title: "Usage", items: ["5× the token budget of Pro (50× the Account tier)", "Rapid session resets every 5 hours", "Weekly limit resets every Monday 12:00 am IST", "Highest queue priority at all times"] },
+      { title: "Models and intelligence", items: ["Dedicated priority headroom on Opus 0.1, Cadence 0.1 & Symphony 0.1", "Full Personal Intelligence memory, 1M context window & grounded RAG", "Live research, scanned PDF vision OCR and Tamil/Tanglish synthesis"] },
+      { title: "Capabilities", items: ["Everything in Pro", "Logic Super Intelligence API keys unlocked in Settings › API Keys", "First access to Connectors & Plugins as they roll out", "Priority support tickets handled directly by our engineering team"] },
+      { title: "Billing", items: ["₹4,999 for 30 days via Logic Intelligence Technologies", "No auto-debit: renew manually anytime (recurring plans coming soon)", "Activates immediately on confirmation; receipt and invoice by email"] },
     ],
   },
   {
@@ -146,20 +146,20 @@ export const LOGIC_PLANS: LogicPlan[] = [
     priceLabel: "Custom",
     period: "priced for your organisation",
     limits: null,
-    usageLine: "Usage and seats agreed with you",
-    tagline: "Logic Super Intelligence for your whole organisation.",
+    usageLine: "Custom token pools & seats agreed for your team",
+    tagline: "Logic Super Intelligence deployed around your organisation's knowledge.",
     features: [
-      "Usage limits and seats agreed with you",
-      "Your company's knowledge connected",
-      "Invoice billing and a signed agreement",
-      "A named contact at Logic Intelligence Technologies",
-      "Security and data-handling review",
+      "Custom token budgets, concurrency & team seats",
+      "Private company knowledge base (Hybrid RRF + CRAG) connected",
+      "Formal milestone invoicing & SHA-256 verified digital agreements",
+      "Dedicated point of contact at Logic Intelligence Technologies",
+      "DPDP Act 2023 security, RBAC & audit-trail review",
     ],
     specs: [
-      { title: "Usage", items: ["Limits and number of users agreed in your agreement", "Usage reports for your organisation"] },
-      { title: "Knowledge and integrations", items: ["Your company documents and FAQs connected", "Integrations with your tools, scoped in the agreement"] },
-      { title: "Security and support", items: ["Data-handling and security review", "A named contact at Logic Intelligence Technologies", "Onboarding and training for your team"] },
-      { title: "Billing", items: ["Invoice billing", "Annual or monthly terms"] },
+      { title: "Usage", items: ["Organisational token allowances & multi-seat provisioning", "Exportable telemetry and department usage reporting"] },
+      { title: "Knowledge and integrations", items: ["Private internal SOPs, PDFs and catalogs indexed securely", "Custom connectors, webhooks & APIs scoped in your agreement"] },
+      { title: "Security and support", items: ["DPDP data-handling review and fail-closed access scoping", "Dedicated Logic Intelligence Technologies technical lead", "Live onboarding and training for your team"] },
+      { title: "Billing", items: ["Formal invoice billing", "Annual or monthly commercial terms"] },
     ],
   },
 ];

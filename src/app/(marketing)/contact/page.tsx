@@ -164,7 +164,7 @@ function PaidEnquiryForm() {
             <CreditCard className="w-4 h-4" aria-hidden />
             <span>{busy ? "Opening secure payment…" : `Pay ${formatPaise(PROJECT_ENQUIRY_FEE_PAISE)} & Submit Enquiry`}</span>
           </button>
-          <p className="text-[11px] text-[#64748B] text-center">Secure payment by Cashfree · UPI, cards, netbanking · receipt emailed instantly</p>
+          <p className="text-[11px] text-[#64748B] text-center">Secure payment by Logic Intelligence Technologies · UPI, cards, netbanking · receipt emailed instantly</p>
         </div>
       </form>
     </section>

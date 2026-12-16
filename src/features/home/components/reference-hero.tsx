@@ -29,7 +29,7 @@ export default function ReferenceHero() {
           <Link className={styles.primary} href="/book-consultation">Book Consultation <small>₹49</small> <ArrowRight size={16} aria-hidden /></Link>
           <Link className={styles.secondary} href="/work"><span><Play size={10} fill="currentColor" aria-hidden /></span> Explore Our Work</Link>
         </div>
-        <p className={styles.reassure}>30-minute call with our team · Paid securely with Cashfree</p>
+        <p className={styles.reassure}>30-minute call with our team · Paid securely with Logic Intelligence Technologies</p>
       </div>
 
       <div className={styles.stage}>

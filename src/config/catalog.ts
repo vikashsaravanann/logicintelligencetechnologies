@@ -96,7 +96,7 @@ export const SERVICE_STARTER_PLANS: ServiceStarterPlan[] = [
   { slug: "travel-agency-website", name: "Travel Agency Website with Live Quotation", startingPricePaise: rupees(15999), baselineScope: ["6 pages", "Trip cost calculator", "WhatsApp lead capture", "Package listing", "Mobile responsive"], maintenance: m(999) },
   { slug: "software-development", name: "Custom Software Development", startingPricePaise: rupees(30000), baselineScope: ["1 core business module", "Role-based login", "Reports and exports", "Deployment", "30-day bug-fix warranty"], maintenance: m(1199) },
   { slug: "game-development", name: "Game Development", startingPricePaise: rupees(40000), baselineScope: ["Simple 2D web or mobile game", "1 level pack", "Score and progress saving", "Store-ready build"], maintenance: m(1599) },
-  { slug: "ecommerce-website", name: "E-Commerce Website", startingPricePaise: rupees(20000), baselineScope: ["Up to 50 products", "Cart and Cashfree checkout", "Order management", "GST invoices", "Mobile responsive"], maintenance: m(999) },
+  { slug: "ecommerce-website", name: "E-Commerce Website", startingPricePaise: rupees(20000), baselineScope: ["Up to 50 products", "Cart and online checkout", "Order management", "GST invoices", "Mobile responsive"], maintenance: m(999) },
   { slug: "mobile-app-development", name: "Mobile App Development", startingPricePaise: rupees(40000), baselineScope: ["Android app", "Up to 6 screens", "API backend", "Play Store submission"], maintenance: m(1599) },
   { slug: "seo-optimization", name: "SEO Optimization", startingPricePaise: rupees(5000), unit: "month", baselineScope: ["5 target keywords", "2 blog posts per month", "Technical SEO fixes", "Monthly ranking report"], maintenance: m(999) },
   { slug: "ui-ux-design", name: "UI/UX Design", startingPricePaise: rupees(5000), baselineScope: ["Landing page design in Figma", "Desktop and mobile layouts", "2 revision rounds"], maintenance: m(999) },
@@ -135,7 +135,7 @@ export const PACKAGE_PLANS: ServiceStarterPlan[] = [
     slug: "business-pro-pack",
     name: "Business Pro Pack",
     startingPricePaise: rupees(34999),
-    baselineScope: ["Up to 10 pages + admin panel", "Booking or quotation system", "Cashfree online payments", "Blog and SEO setup", "3 months of support"],
+    baselineScope: ["Up to 10 pages + admin panel", "Booking or quotation system", "Integrated online payments", "Blog and SEO setup", "3 months of support"],
     maintenance: m(1399),
   },
   {

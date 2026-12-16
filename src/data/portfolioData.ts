@@ -85,7 +85,7 @@ export const portfolioProjects: PortfolioProject[] = [
       { label: "Overselling", value: "Prevented" },
     ],
     results: "The brand keeps its margin, owns its customer list, and can run launches without the store falling over.",
-    limitations: "Checkout availability depends on gateway uptime (Cashfree/payment webhook verification) and live merchant KYC approval.",
+    limitations: "Checkout availability depends on payment gateway webhook verification uptime and live merchant KYC approval.",
   },
   {
     slug: "clinic-booking-system",

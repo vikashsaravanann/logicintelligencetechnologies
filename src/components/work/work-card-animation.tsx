@@ -29,7 +29,7 @@ const WORK_VISUAL_SPECS: Record<
   },
   "online-store": {
     node: "commerce://checkout-mesh",
-    stack: "Next.js · Edge Cache · Cashfree",
+    stack: "Next.js · Edge Cache · Online Payments",
     telemetry: "Sub-90ms Cart Sync",
     badge: "D2C Engine Active",
     accentColor: "text-emerald-400",

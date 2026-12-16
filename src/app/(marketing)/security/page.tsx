@@ -320,7 +320,7 @@ export default function SecurityPage() {
                 <ul className="space-y-2 text-sm text-[var(--lit-ink,#121826)] leading-relaxed list-disc pl-5">
                   <li>Email you only from addresses ending in <strong>@logicintelligencetechnologies.in</strong>.</li>
                   <li>Call or WhatsApp you only from <strong>{COMPANY.phone}</strong>.</li>
-                  <li>Send payment links that open Cashfree checkout from our website, <strong>logicintelligencetechnologies.in</strong>.</li>
+                  <li>Send payment links that open encrypted online checkout directly from our website, <strong>logicintelligencetechnologies.in</strong>.</li>
                   <li>Send agreements you can verify at <strong>/verify</strong> using their SHA-256 fingerprint.</li>
                 </ul>
               </div>

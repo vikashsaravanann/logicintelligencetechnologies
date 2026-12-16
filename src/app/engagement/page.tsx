@@ -9,7 +9,7 @@ import { redirect } from 'next/navigation';
 export const metadata: Metadata = {
   title: 'Client Lifecycle & Engagement Registry | Logic Intelligence Technologies',
   description:
-    'Client engagement lifecycle: requirements, quotations, agreements, online Cashfree payments, delivery and handover.',
+    'Client engagement lifecycle: requirements, quotations, agreements, online Logic Intelligence Technologies payments, delivery and handover.',
   robots: {
     index: false,
     follow: false,

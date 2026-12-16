@@ -470,7 +470,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
         name: "Business Pro Pack",
         startingPrice: "₹34,999",
         startingPriceInINR: 34999,
-        description: "Up to 10 pages, admin panel, booking or quotation system, Cashfree online payments, blog and 3 months of support.",
+        description: "Up to 10 pages, admin panel, booking or quotation system, integrated online payments, blog and 3 months of support.",
         targetAudience: "Growing SMBs, hospitality businesses, travel agencies, and boutique professional firms.",
       },
       {

@@ -10,7 +10,7 @@ import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
   description:
-    "Terms for LIT projects: starting prices, ₹49 consultations, Cashfree payments, e-contracts under the IT Act 2000, and IP that passes to you at handover.",
+    "Terms for LIT projects: starting prices, ₹49 consultations, online payments with Logic Intelligence Technologies, e-contracts under the IT Act 2000, and IP that passes to you at handover.",
   alternates: { canonical: "/terms" },
 };
 
@@ -106,8 +106,8 @@ export default function TermsOfServicePage() {
               LIT does not offer free trials, free demos or free prototypes. Published prices are <strong>starting
               prices</strong>; the final price for custom work depends on your requirements and is fixed in your written
               quotation and agreement. A consultation costs <strong>₹49</strong>, paid when you book. All payments are made
-              online through <strong>Cashfree Payments</strong>; LIT never asks for card or UPI PINs and does not store
-              card details. An invoice and payment receipt are emailed automatically once Cashfree confirms a payment.
+              online through <strong>Logic Intelligence Technologies</strong>; LIT never asks for card or UPI PINs and does not store
+              card details. An invoice and payment receipt are emailed automatically once payment is confirmed.
               Ongoing maintenance, response times and small improvements are governed by the active{" "}
               <Link href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance Plan</Link>{" "}
               and{" "}

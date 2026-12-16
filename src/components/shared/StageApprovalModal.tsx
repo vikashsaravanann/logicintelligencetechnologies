@@ -64,7 +64,7 @@ function StageApprovalModalDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isPaymentStage && !notes.trim()) {
-      setError('Please provide the payment reference (Cashfree payment ID or bank reference).');
+      setError('Please provide the payment reference (online payment ID or bank reference).');
       return;
     }
     setError(null);
@@ -151,7 +151,7 @@ function StageApprovalModalDialog({
             <label className="block text-xs font-bold text-[#0B2545]">
               {inputLabel ||
                 (isPaymentStage
-                  ? 'Payment reference (Cashfree payment ID or bank reference) *'
+                  ? 'Payment reference (online payment ID or bank reference) *'
                   : 'Super Admin Verification Notes & Audit Remarks *')}
             </label>
             {isPaymentStage ? (
@@ -177,7 +177,7 @@ function StageApprovalModalDialog({
             )}
             <p className="text-[10px] text-slate-500">
               {isPaymentStage
-                ? 'Use this only for payments made outside Cashfree. It is logged in the audit trail.'
+                ? 'Use this only for payments made outside online checkout. It is logged in the audit trail.'
                 : 'This note is logged in the permanent audit trail and visible in stage history.'}
             </p>
           </div>

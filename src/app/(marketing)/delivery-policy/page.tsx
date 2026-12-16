@@ -17,7 +17,7 @@ const STEPS: { title: string; body: string }[] = [
   { title: "Requirements", body: "You share what you need through the project checklist or a ₹49 consultation." },
   { title: "Quotation", body: "You receive an itemised quotation with a fixed price and timeline, and accept it online." },
   { title: "Agreement", body: "You sign the agreement electronically. It gets a SHA-256 fingerprint you can check on our Verify page." },
-  { title: "Advance payment", body: "You pay the advance online through Cashfree. The invoice and receipt are emailed automatically." },
+  { title: "Advance payment", body: "You pay the advance online through Logic Intelligence Technologies. The invoice and receipt are emailed automatically." },
   { title: "Onboarding", body: "You share access, brand assets and content in one secure form; we confirm the technical plan." },
   { title: "Development", body: "We build in milestones and show progress in your client portal." },
   { title: "Delivery & acceptance", body: "You test the work against the agreed acceptance criteria and approve it or list fixes." },

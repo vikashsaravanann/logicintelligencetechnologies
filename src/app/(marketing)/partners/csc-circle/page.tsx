@@ -63,7 +63,7 @@ const MODULES = [
     icon: CreditCard,
     title: "Payments",
     items: [
-      "Paid tickets and memberships through Cashfree",
+      "Paid tickets and memberships through Logic Intelligence Technologies",
       "Server-side order creation and signed webhook verification",
       "Automatic confirmation once a payment is verified",
       "Consultation bookings with online payment",

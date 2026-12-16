@@ -18,7 +18,7 @@ const PARTNERS = [
     role: "Official Technology Partner",
     logo: "/images/logos/products/csc.webp",
     summary:
-      "We designed, built and run CSC Circle: membership, the member directory, events, QR ticketing and Cashfree payments for Coimbatore's startup community.",
+      "We designed, built and run CSC Circle: membership, the member directory, events, QR ticketing and online payments powered by Logic Intelligence Technologies for Coimbatore's startup community.",
   },
 ];
 

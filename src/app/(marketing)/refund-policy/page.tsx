@@ -9,7 +9,7 @@ import { LegalContactCard } from "@/components/legal/LegalContactCard";
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy | Logic Intelligence Technologies",
   description:
-    "Refund and cancellation terms for the ₹49 consultation, starting plans, milestone payments and maintenance plans paid through Cashfree.",
+    "Refund and cancellation terms for the ₹49 consultation, starting plans, milestone payments and maintenance plans paid online with Logic Intelligence Technologies.",
   alternates: { canonical: "/refund-policy" },
 };
 
@@ -19,7 +19,7 @@ export default function RefundPolicyPage() {
       <LegalPageHero
         eyebrow="Commercial & Billing Governance"
         title="Refund & Cancellation Policy"
-        description="When you can cancel, what is refunded, and how refunds reach you. All payments are made online through Cashfree."
+        description="When you can cancel, what is refunded, and how refunds reach you. All payments are made online through Logic Intelligence Technologies."
       />
 
       <section className="py-14 sm:py-16 bg-white">
@@ -36,8 +36,8 @@ export default function RefundPolicyPage() {
           <p className="text-base leading-relaxed">
             This policy explains refunds and cancellations for everything you buy from <strong>{COMPANY.legalName}</strong>{" "}
             (&ldquo;LIT&rdquo;, MSME Udyam {COMPANY.registration.msmeUdyamNumber}). We do not offer free trials, free demos
-            or free prototypes; every service is a paid engagement. All payments are collected online through our payment
-            partner <strong>Cashfree Payments</strong>, and refunds go back to the same card, UPI or bank account you paid from.
+            or free prototypes; every service is a paid engagement. All payments are collected online through{" "}
+            <strong>Logic Intelligence Technologies</strong>, and refunds go back to the same card, UPI or bank account you paid from.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2 text-xs sm:text-sm leading-relaxed">
@@ -74,12 +74,12 @@ export default function RefundPolicyPage() {
                 or a credit note for that milestone.
               </li>
               <li>
-                <strong>Duplicate or excess payments:</strong> if Cashfree confirms you were charged twice or more than the
+                <strong>Duplicate or excess payments:</strong> if Logic Intelligence Technologies confirms you were charged twice or more than the
                 order amount, the extra amount is refunded in full without you needing to ask.
               </li>
               <li>
-                <strong>Failed payments:</strong> money debited for a payment that Cashfree marks as failed is returned by
-                your bank or Cashfree automatically, usually within 5–7 business days.
+                <strong>Failed payments:</strong> money debited for a payment that fails verification is returned by
+                your bank or payment partner automatically, usually within 5–7 business days.
               </li>
             </ul>
           </div>
@@ -92,8 +92,8 @@ export default function RefundPolicyPage() {
                 {COMPANY.email}
               </a>{" "}
               or call / WhatsApp <strong>+91 75500 67712</strong> with your order reference (it starts with{" "}
-              <code>LIT-ORD-</code>) or invoice number. We reply within 2 business days. Approved refunds are issued through
-              Cashfree within <strong>5–7 business days</strong> of approval, with a credit note emailed to you. How fast the
+              <code>LIT-ORD-</code>) or invoice number. We reply within 2 business days. Approved refunds are processed by
+              Logic Intelligence Technologies within <strong>5–7 business days</strong> of approval, with a credit note emailed to you. How fast the
               money shows in your account then depends on your bank.
             </p>
           </div>

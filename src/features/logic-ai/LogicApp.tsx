@@ -1224,9 +1224,9 @@ export default function LogicApp({
                 stickRef.current = fromBottom < 80;
                 setShowDown(fromBottom > 200);
               }}
-              className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
             >
-              <div className={`mx-auto flex w-full max-w-3xl flex-col px-4 py-6 2xl:max-w-[52rem] ${gap} ${textSize}`}>
+              <div className={`mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 2xl:max-w-[52rem] ${loadingChat && messages.length === 0 ? "items-center justify-center" : ""} ${gap} ${textSize}`}>
                 {loadingChat ? <LogicLoader compact label="Loading your chat" /> : null}
                 {messages.map((m, i) =>
                   m.role === "user" ? (

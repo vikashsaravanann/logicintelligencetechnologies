@@ -385,7 +385,7 @@ export default function BookConsultationPage() {
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--lit-border-light,#DFE7EF)]">
                 <p className="text-xs text-slate-500 flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-[#1FA9A2] shrink-0" />
-                  <span>₹49 paid securely via Cashfree. Invoice and receipt are emailed instantly; the Google Meet invite follows once we confirm your slot.</span>
+                  <span>₹49 paid securely via Logic Intelligence Technologies. Invoice and receipt are emailed instantly; the Google Meet invite follows once we confirm your slot.</span>
                 </p>
 
                 <button

@@ -78,7 +78,7 @@ export function companyDigest(): string {
   const lines = [
     `WEBSITE A–Z DIGEST (paths are on ${SITE}):`,
     "## Company",
-    `Logic Intelligence Technologies (LIT), ${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}. MSME Udyam ${COMPANY.registration.msmeUdyamNumber}. Founder & CEO ${FOUNDER.name} (/about/founder; also CTO of the Coimbatore Startup Community). Email ${COMPANY.email}, phone/WhatsApp ${COMPANY.phone}. Payments online through Cashfree, in INR; GST is not charged until LIT registers for GST. No free demos, trials or free tiers. Contact: /contact. Paid consultation ${p(CONSULTATION_FEE_PAISE)} (/book-consultation). Paid project enquiry ${p(PROJECT_ENQUIRY_FEE_PAISE)}, credited to the first invoice. Agreements carry a SHA-256 fingerprint, verifiable at /verify.`,
+    `Logic Intelligence Technologies (LIT), ${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}. MSME Udyam ${COMPANY.registration.msmeUdyamNumber}. Founder & CEO ${FOUNDER.name} (/about/founder; also CTO of the Coimbatore Startup Community). Email ${COMPANY.email}, phone/WhatsApp ${COMPANY.phone}. Payments online through Logic Intelligence Technologies, in INR; GST is not charged until LIT registers for GST. No free demos, trials or free tiers. Contact: /contact. Paid consultation ${p(CONSULTATION_FEE_PAISE)} (/book-consultation). Paid project enquiry ${p(PROJECT_ENQUIRY_FEE_PAISE)}, credited to the first invoice. Agreements carry a SHA-256 fingerprint, verifiable at /verify.`,
     `## Services (${SERVICE_COUNT}) — starting prices; final price comes from a quotation (/pricing)`,
     ...SERVICE_STARTER_PLANS.map((x) => `- ${x.name}: from ${p(x.startingPricePaise)}${x.unit === "month" ? "/month" : ""} (/services/${x.slug}); maintenance ${p(x.maintenance.essential)}–${p(x.maintenance.priority)}/month`),
     "## Packages",
@@ -90,7 +90,7 @@ export function companyDigest(): string {
     "## Products and platforms (built and owned by LIT)",
     ...productsData.map((x) => `- ${x.name} (${x.category}; ${x.status}; ${productHref(x.slug)}): ${first(x.description)}`),
     "## Partners",
-    "- Coimbatore Startup Community (CSC Circle) — LIT is its official technology partner and built its member portal, event ticketing, Cashfree payments, QR check-in and WhatsApp/email notifications (/partners/csc-circle). All partners: /partners.",
+    "- Coimbatore Startup Community (CSC Circle) — LIT is its official technology partner and built its member portal, event ticketing, online payments, QR check-in and WhatsApp/email notifications (/partners/csc-circle). All partners: /partners.",
     `## Industries served (/industries): ${industriesData.map((x) => x.title).join(", ")}`,
     `## Case studies (/work): ${portfolioProjects.map((x) => x.title).join(", ")}`,
     `## Blog articles (/blog): ${blogPosts.map((x) => x.title).join("; ")}`,
@@ -99,7 +99,7 @@ export function companyDigest(): string {
     "## Policies",
     "/privacy, /terms, /refund-policy, /delivery-policy, /cookie-policy, /acceptable-use, /dpa, /security, /ai-transparency, /data-retention, /accessibility",
     "## Logic Super Intelligence plans (/logic/plans)",
-    "Limits work like Claude's: a usage session starts with the first message and resets after the hours shown; a weekly limit resets every Monday 12:00 am IST. Paid plans cost INR for 30 days via Cashfree, no auto-debit, activate instantly, receipt and invoice by email.",
+    "Limits are governed by token consumption: a rolling session window starts with your first prompt and resets automatically; a weekly token limit resets every Monday 12:00 am IST. Paid plans cost INR for 30 days through Logic Intelligence Technologies, no auto-debit, activate instantly, receipt and invoice by email.",
     ...LOGIC_PLANS.map((x) => `- ${x.name}: ${x.priceLabel}${x.period ? ` ${x.period}` : ""} — ${x.usageLine}. ${x.features.slice(0, 3).join("; ")}`),
   ];
   digestCache = lines.join("\n");

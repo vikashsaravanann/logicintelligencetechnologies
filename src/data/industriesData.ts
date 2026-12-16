@@ -173,13 +173,13 @@ export const industriesData: IndustryData[] = [
     ],
     "features": [
       "Room & package galleries",
-      "Booking enquiry with advance payment via Cashfree",
+      "Booking enquiry with advance online payment",
       "Live travel quotation calculator",
       "Google Maps, reviews and WhatsApp chat"
     ],
     "compliance": [
       "DPDP Act 2023",
-      "Secure online payments (Cashfree)"
+      "Secure online payments via Logic Intelligence Technologies"
     ]
   },
   {

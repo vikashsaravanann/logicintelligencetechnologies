@@ -16,27 +16,31 @@ type Props = {
 const FAQS = [
   {
     q: "How do usage limits work?",
-    a: "Like Claude, there are two limits. A usage session starts with your first message and resets after a set number of hours (12 hours on your Logic Intelligence Technologies account, 10 on Plus, 5 on Pro and Max). A weekly limit resets every Monday at 12:00 am IST. Settings › Usage shows how much of each you have used and when it resets.",
+    a: "Logic Super Intelligence balances capacity using two transparent token-consumption windows. First, a rolling session window begins with your first prompt and resets automatically after 12 hours on the Account tier, 10 hours on Plus, or every 5 hours on Pro and Max. Second, a weekly token allowance runs from Monday through Sunday and resets every Monday at 12:00 am IST. Longer PDFs, scanned document analysis and Deep Research consume proportionally more tokens based on input and output size. You can track real-time session percentages, weekly token usage and reset countdowns anytime in Settings › Usage.",
+  },
+  {
+    q: "Are Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1 available on every plan?",
+    a: "Yes — all three specialized models (Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1) are accessible across every plan so you can choose the best engine for your question, governed transparently by your session and weekly token allowance. For complex multi-step architectures or deep research prompts on the included Account plan, Logic Opus 0.1 provides a helpful starter overview and recommends upgrading to Plus or Pro for complete end-to-end depth and expanded token capacity.",
   },
   {
     q: "When does my plan start?",
-    a: "Straight away. As soon as Cashfree confirms your payment, your plan is activated on your account, your sidebar shows the plan name, and you receive a payment receipt and invoice by email.",
+    a: "Straight away. As soon as Logic Intelligence Technologies confirms your online payment, your upgraded plan activates automatically on your account, your sidebar badge updates to the new plan name, your session & weekly token capacity expands immediately, and your payment receipt and invoice are sent to your registered email.",
   },
   {
     q: "Is there auto-debit?",
-    a: "No. One payment covers 30 days. Renew from this page whenever you want; renewing the same plan early adds 30 days to your current end date, so you never lose days.",
+    a: "No — right now every purchase is a clean one-time payment covering 30 full days of access, with zero automatic bank or card deductions. You are always in control and can renew directly from this Plans page whenever you wish; renewing the same plan early extends your expiry by another 30 days so you never lose unused days. Opt-in automatic recurring subscriptions will also be introduced in an upcoming release so you can choose hands-free renewals if preferred.",
   },
   {
     q: "Can I upgrade from Plus to Pro or Max?",
-    a: "Yes. Buying a higher plan starts it immediately with its higher limits for 30 days from the payment date.",
+    a: "Yes, anytime. Selecting and completing payment for Pro (10× capacity, 5-hour session resets, Personal Intelligence memory, Task/Voice/Browser modes, 100 custom assistants) or Max (50× capacity, API keys unlocked, earliest feature access, priority team support) activates your higher tier immediately for 30 days from the date of upgrade with instant access to all expanded limits and capabilities.",
   },
   {
     q: "What can Logic Super Intelligence do?",
-    a: "Answer everything about Logic Intelligence Technologies' services, prices, products and careers; show your own bookings, invoices, projects and tickets; help with coding, writing, business and study; draft emails, WhatsApp, Instagram DM and Telegram messages; and search the web for current information.",
+    a: "Logic Super Intelligence assists across three domains: (1) Official Logic Intelligence Technologies engineering — detailed pricing, all 20 services, maintenance plans, Health Care, Logic Voice, Groundline, Campus Drivers, CSC Circle, careers and consultation booking; (2) Your personal workspace — live ticket, booking, quotation and invoice lookup, Canvas deliverables, Guided Learning tutoring, PDF table extraction, scanned document & exam question paper visual reading, cross-device voice input and natural neural voice read-aloud with a live timer; and (3) Everyday coding, architecture design, Tamil/Tanglish/English communication drafts and live web research.",
   },
   {
-    q: "Refunds?",
-    a: "Refunds follow our Refund Policy. If something went wrong with a payment, raise a support ticket from Settings › Support and the Logic Intelligence Technologies team will help.",
+    q: "How do refunds work?",
+    a: "All refunds are handled respectfully in line with our published Refund Policy. Because digital plan capacity activates immediately upon payment confirmation, completed 30-day plan periods are generally non-refundable once used. However, if you experience a duplicate deduction, accidental double charge, or unresolved technical activation issue, please reach out through Settings › Support or our Support Centre — once verified by the Logic Intelligence Technologies billing team, approved refunds are initiated promptly back to your original payment method within 5–7 business days.",
   },
 ];
 
@@ -85,7 +89,7 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
             <span className="text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight">{plan.priceLabel}</span>
             {plan.pricePaise !== null ? <span className="text-slate-500 text-sm font-medium">/mo</span> : null}
           </div>
-          <span className="text-xs font-medium text-slate-500">{plan.pricePaise !== null ? "30 days · no auto-debit" : plan.period}</span>
+          <span className="text-xs font-medium text-slate-500">{plan.pricePaise !== null ? "30 days · one-time payment" : plan.period}</span>
           <span className="text-xs font-semibold text-[#1565C0]">{plan.usageLine}</span>
         </div>
 
@@ -145,7 +149,7 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
   );
 }
 
-/** Logic Super Intelligence plans, laid out exactly like the website's Pricing page. */
+/** Logic Super Intelligence plans, laid out consistently with the company Pricing page. */
 export default function PlansClient({ current, prefill }: Props) {
   const [checkout, setCheckout] = useState<CheckoutItem | null>(null);
   const until = current.until ? new Date(current.until).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : null;
@@ -188,8 +192,7 @@ export default function PlansClient({ current, prefill }: Props) {
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">Plans that grow with you</h1>
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
-            Every plan runs on Logic Opus 0.1 with the full knowledge of Logic Intelligence Technologies, live web search and your own account
-            records. Paid plans are charged in INR through Cashfree for 30 days, with no auto-debit, and activate the moment you pay.
+            Every tier unlocks Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1 with the verified knowledge of Logic Intelligence Technologies, live web &amp; document OCR search and your account workspace. Paid plans are billed in INR through Logic Intelligence Technologies for 30 days with no auto-debit and activate the moment payment is confirmed.
           </p>
           <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-[#F5F9FD] px-4 py-1.5 text-xs sm:text-sm text-slate-700">
             <Sparkles className="h-4 w-4 text-[#1FA9A2]" aria-hidden />
@@ -200,7 +203,7 @@ export default function PlansClient({ current, prefill }: Props) {
 
         {/* Plans */}
         <section className="mb-16">
-          <SectionHeading id="plans" eyebrow="Plans" title="Choose your plan" body="Start with your Logic Intelligence Technologies account, then upgrade when you need more usage." />
+          <SectionHeading id="plans" eyebrow="Plans" title="Choose your plan" body="Start with your Logic Intelligence Technologies account, then upgrade when you need deeper research depth and higher token capacity." />
           <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 pt-3">
             {cards.map((plan) => (
               <PlanCard key={plan.id} plan={plan} isCurrent={plan.id === current.planId} onBuy={buy} />
@@ -237,7 +240,7 @@ export default function PlansClient({ current, prefill }: Props) {
             <table className="w-full table-fixed text-sm">
               <thead className="bg-[#F5F9FD]">
                 <tr>
-                  <th className="w-[28%] px-5 py-4 text-left font-semibold text-[var(--lit-navy,#0B2545)]">Specification</th>
+                  <th className="w-[30%] px-5 py-4 text-left font-semibold text-[var(--lit-navy,#0B2545)]">Specification</th>
                   {cards.map((p) => (
                     <th key={p.id} className={`px-4 py-4 text-center font-bold font-poppins ${p.highlight ? "text-[#1FA9A2]" : "text-[var(--lit-navy,#0B2545)]"}`}>
                       {p.id === "included" ? "Account" : p.name}
@@ -248,16 +251,21 @@ export default function PlansClient({ current, prefill }: Props) {
               <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
                 {[
                   { k: "Price", v: cards.map((p) => (p.pricePaise === null ? "Included" : `${p.priceLabel} / month`)) },
-                  { k: "Usage compared with your account", v: ["1×", "4×", "10×", "50×"] },
+                  { k: "Token capacity vs. Account tier", v: ["1×", "4×", "10×", "50×"] },
+                  { k: "Weekly token allowance", v: ["180K tokens", "750K tokens", "1.8M tokens", "9M tokens"] },
                   { k: "Usage session resets every", v: cards.map((p) => `${p.limits?.sessionHours} hours`) },
                   { k: "Weekly limit resets", v: cards.map(() => "Monday 12:00 am IST") },
                   { k: "Reply priority", v: ["Standard", "Faster", "Priority", "Highest"] },
-                  { k: "Logic Opus 0.1 and full company knowledge", v: cards.map(() => true) },
-                  { k: "Live web search", v: cards.map(() => true) },
-                  { k: "Coding, writing and message drafts", v: cards.map(() => true) },
-                  { k: "Projects with instructions", v: cards.map(() => true) },
-                  { k: "Early access to new capabilities", v: [false, false, true, true] },
-                  { k: "Priority support", v: [false, false, false, true] },
+                  { k: "Logic Opus 0.1, Cadence 0.1 & Symphony 0.1", v: cards.map(() => true) },
+                  { k: "Deep exhaustive task & exam synthesis", v: ["Starter", true, true, true] },
+                  { k: "PDF, scanned document OCR & image reading", v: cards.map(() => true) },
+                  { k: "Cross-device Voice Input & Neural Read-Aloud", v: cards.map(() => true) },
+                  { k: "Live web & academic search", v: cards.map(() => true) },
+                  { k: "Canvas, Deep Research & Guided Learning", v: cards.map(() => true) },
+                  { k: "Personal Intelligence, Task, Voice & Browser", v: [false, false, true, true] },
+                  { k: "Custom assistants", v: ["1", "5", "100", "Unlimited"] },
+                  { k: "Logic API keys & early capability access", v: [false, false, "Early access", true] },
+                  { k: "Priority human engineering support", v: [false, false, false, true] },
                   { k: "Receipt and invoice by email", v: ["—", true, true, true] },
                 ].map((row) => (
                   <tr key={row.k}>
@@ -276,12 +284,12 @@ export default function PlansClient({ current, prefill }: Props) {
 
         {/* How limits work */}
         <section className="mb-24">
-          <SectionHeading id="limits" eyebrow="Usage" title="How usage limits work" body="Two simple limits keep Logic Super Intelligence fast for everyone." />
+          <SectionHeading id="limits" eyebrow="Usage" title="How usage limits work" body="Token-governed session and weekly windows keep Logic Super Intelligence fast, predictable and fair." />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: Clock, title: "Session limit", desc: "A session starts with your first message and resets after 12, 10 or 5 hours depending on your plan." },
-              { icon: RefreshCw, title: "Weekly limit", desc: "Your weekly usage resets every Monday at 12:00 am IST. Settings › Usage shows exactly how much is left." },
-              { icon: Sparkles, title: "Upgrade any time", desc: "Need more? Upgrade and your new limits apply the moment Cashfree confirms the payment." },
+              { icon: Clock, title: "Rolling session tokens", desc: "Your session starts on your first prompt and tracks real token consumption—resetting automatically every 12, 10 or 5 hours by tier." },
+              { icon: RefreshCw, title: "Weekly token allowance", desc: "Your weekly token budget resets every Monday at 12:00 am IST. Settings › Usage displays animated percentages and 30-day token graphs." },
+              { icon: Sparkles, title: "Upgrade any time", desc: "Need more capacity or full deep-dive depth? Upgrade and your expanded limits activate the instant Logic Intelligence Technologies confirms payment." },
             ].map((item) => (
               <div key={item.title} className="flex flex-col items-center text-center bg-white border border-[var(--lit-border-light,#DFE7EF)] p-8 rounded-2xl shadow-xs hover:border-[#1565C0]/40 transition-all duration-300 group">
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
@@ -298,13 +306,13 @@ export default function PlansClient({ current, prefill }: Props) {
         <section className="mb-24">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-3">Security &amp; Privacy</h2>
-            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">Your chats stay private to your account. Payments are handled by Cashfree.</p>
+            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">Your chats stay private to your account. Online payments are processed securely by Logic Intelligence Technologies.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: Shield, title: "Private chats", desc: "Only you can see your chats. The Logic Intelligence Technologies team sees usage counts, never your messages." },
-              { icon: Lock, title: "Secure payments", desc: "Card and UPI details are entered on Cashfree’s secure page. We never see or store them." },
-              { icon: FileCheck, title: "Invoices", desc: "Every payment produces a receipt and invoice, emailed instantly and kept in Settings › Billing." },
+              { icon: Shield, title: "Private chats", desc: "Only you can view your conversations. Logic Intelligence Technologies sees aggregate token counts, never your private chat text." },
+              { icon: Lock, title: "Encrypted checkout", desc: "Card, UPI and netbanking details are entered strictly over encrypted checkout sessions. We never store your card or PIN credentials." },
+              { icon: FileCheck, title: "Invoices", desc: "Every confirmed payment automatically generates a verified receipt and tax invoice emailed to you and archived in Settings › Billing." },
             ].map((item) => (
               <div key={item.title} className="flex flex-col items-center text-center bg-white border border-[var(--lit-border-light,#DFE7EF)] p-8 rounded-2xl shadow-xs hover:border-[#1565C0]/40 transition-all duration-300 group">
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
@@ -321,7 +329,7 @@ export default function PlansClient({ current, prefill }: Props) {
         <section className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-3">Frequently Asked Questions</h2>
-            <p className="text-slate-600 text-sm sm:text-base">Plans and billing, in plain words.</p>
+            <p className="text-slate-600 text-sm sm:text-base">Plans, token limits, capabilities and billing explained clearly.</p>
           </div>
           <div className="space-y-4">
             {FAQS.map((faq) => (
@@ -339,7 +347,7 @@ export default function PlansClient({ current, prefill }: Props) {
         </section>
 
         <p className="text-center text-xs text-slate-500 mt-16 max-w-3xl mx-auto leading-relaxed">
-          All prices in Indian Rupees and include all charges. No GST is charged: Logic Intelligence Technologies is not GST-registered yet. Refunds follow our{" "}
+          All prices are shown in Indian Rupees (INR). GST is not charged until Logic Intelligence Technologies registers for GST. Refunds follow our{" "}
           <Link href="/refund-policy" className="underline hover:text-[#1565C0]">Refund Policy</Link>.
         </p>
       </div>

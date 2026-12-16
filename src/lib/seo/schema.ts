@@ -306,7 +306,7 @@ export const HOWTO_STEPS = HOW_TO_STEPS;
 export const DEMO_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "How does the initial consultation work?",
-    a: "You pay ₹49 online through Cashfree, pick a slot, and our technical lead reviews your requirements. We then send an itemised quotation. There are no free demos.",
+    a: "You pay ₹49 online through Logic Intelligence Technologies, pick a slot, and our technical lead reviews your requirements. We then send an itemised quotation. There are no free demos.",
   },
   {
     q: "How long until a reply?",

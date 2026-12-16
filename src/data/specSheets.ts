@@ -89,7 +89,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { title: "Up to 10 pages", desc: "More room for services, case studies, team, FAQs and landing pages." },
       { title: "Admin panel", desc: "Update text, photos, prices and blog posts yourself, without a developer." },
       { title: "Booking or quotation system", desc: "Hotel room enquiries or a travel trip-cost calculator that captures complete leads." },
-      { title: "Online payments with Cashfree", desc: "Accept UPI, cards and netbanking for bookings, deposits or products." },
+      { title: "Online payments by Logic Intelligence Technologies", desc: "Accept UPI, cards and netbanking for bookings, deposits or products." },
       { title: "Blog section", desc: "Publish articles to bring in search traffic over time." },
       { title: "Lead notifications", desc: "Every enquiry is emailed to you and saved in the admin panel." },
       { title: "Speed and SEO tuning", desc: "Image optimisation, schema markup and Core Web Vitals checks." },
@@ -101,7 +101,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       "Logo, brand colours and photos",
       "Page content, or bullet points we can write from",
       "Room types, tour packages or price list for the booking/quotation system",
-      "Your Cashfree account (we help you open one if needed)",
+      "Your online merchant payment account (we help you set this up if needed)",
       "One person who can approve designs quickly",
     ],
     timeline: [
@@ -170,7 +170,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 3–4", desc: "Front-end, back-end and admin panel" },
       { day: "Week 5", desc: "Testing, fixes and launch" },
     ],
-    integrations: ["Cashfree payments", "Google login", "WhatsApp Business API", "Email (SMTP / Zoho)", "Google Maps", "Analytics (GA4)"],
+    integrations: ["Online payments", "Google login", "WhatsApp Business API", "Email (SMTP / Zoho)", "Google Maps", "Analytics (GA4)"],
     priceDrivers: ["More than 8 pages or extra user roles", "Complex dashboards and reports", "Third-party API integrations", "Multi-language content", "Data migration from an old system"],
   },
   "hotel-website": {
@@ -194,7 +194,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 7–9", desc: "Your review and revisions" },
       { day: "Day 10", desc: "Website goes live" },
     ],
-    integrations: ["WhatsApp chat", "Google Maps", "Booking engines (on request)", "Google Reviews", "Cashfree advance payments"],
+    integrations: ["WhatsApp chat", "Google Maps", "Booking engines (on request)", "Google Reviews", "Online advance payments"],
     priceDrivers: ["Online room booking with live availability", "More than 5 pages", "Multiple properties", "Channel manager integration"],
   },
   "travel-agency-website": {
@@ -217,7 +217,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Days 9–12", desc: "Testing the calculator with real trips; revisions" },
       { day: "Day 14", desc: "Website goes live" },
     ],
-    integrations: ["WhatsApp lead capture", "Cashfree payments", "Google Maps", "Email enquiries"],
+    integrations: ["WhatsApp lead capture", "Online payments", "Google Maps", "Email enquiries"],
     priceDrivers: ["Live fare or hotel APIs", "More than 6 pages", "Customer login and booking history", "Multi-currency quotes"],
   },
   "software-development": {
@@ -241,7 +241,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 5", desc: "Testing with your real data" },
       { day: "Week 6", desc: "Training and go-live" },
     ],
-    integrations: ["Cashfree payments", "Email and SMS alerts", "Excel / CSV import-export", "REST APIs of your existing tools"],
+    integrations: ["Online payments", "Email and SMS alerts", "Excel / CSV import-export", "REST APIs of your existing tools"],
     priceDrivers: ["Additional modules", "More user roles", "Integrations with existing software", "Offline or desktop needs", "Data migration"],
   },
   "game-development": {
@@ -272,7 +272,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
     bestFor: "Shops and brands selling products online",
     inclusions: [
       { title: "Up to 50 products", desc: "Product pages with photos, variants, price and stock." },
-      { title: "Cart and Cashfree checkout", desc: "UPI, cards, netbanking and wallets, paid straight to your account." },
+      { title: "Cart and online checkout", desc: "UPI, cards, netbanking and wallets, paid straight to your account." },
       { title: "Order management", desc: "See, update and ship orders from the admin panel." },
       { title: "GST invoices", desc: "Automatic GST invoice for every order." },
       { title: "Customer accounts", desc: "Customers can sign in and see their orders." },
@@ -281,13 +281,13 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { title: "Basic SEO", desc: "Product and category pages set up for search." },
       warranty,
     ],
-    whatYouNeed: ["Product list with photos, prices and stock", "GSTIN for invoices", "Shipping and return policy", "Cashfree account (we help you open one)"],
+    whatYouNeed: ["Product list with photos, prices and stock", "GSTIN for invoices", "Shipping and return policy", "Online payment merchant account (we help you set it up)"],
     timeline: [
       { day: "Week 1", desc: "Store design and product upload format" },
       { day: "Week 2", desc: "Catalogue, cart, checkout and admin" },
       { day: "Week 3", desc: "Test orders, payments and go-live" },
     ],
-    integrations: ["Cashfree checkout", "Shiprocket / courier APIs", "WhatsApp order updates", "GST invoices", "Google Merchant feed"],
+    integrations: ["Online checkout", "Shiprocket / courier APIs", "WhatsApp order updates", "GST invoices", "Google Merchant feed"],
     priceDrivers: ["More than 50 products", "Product variants and bulk import", "Multi-vendor marketplace", "Loyalty, coupons and subscriptions"],
   },
   "mobile-app-development": {
@@ -310,7 +310,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 6–7", desc: "Testing on real devices" },
       { day: "Week 8", desc: "Play Store submission" },
     ],
-    integrations: ["Firebase push notifications", "Cashfree payments", "Google Maps", "Google / phone login"],
+    integrations: ["Firebase push notifications", "Online payments", "Google Maps", "Google / phone login"],
     priceDrivers: ["More than 6 screens", "iOS in addition to Android", "Offline sync", "Real-time chat or tracking"],
   },
   "seo-optimization": {
@@ -480,7 +480,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Week 5", desc: "Data import and testing" },
       { day: "Week 6", desc: "Staff training and go-live" },
     ],
-    integrations: ["SMS / WhatsApp alerts to parents", "Cashfree fee payments", "Excel import of students"],
+    integrations: ["SMS / WhatsApp alerts to parents", "Online fee payments", "Excel import of students"],
     priceDrivers: ["Exams and report cards", "Transport and hostel modules", "Parent and student mobile app", "Multiple branches"],
   },
   "billing-software": {
@@ -502,7 +502,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 2–3", desc: "Billing, ledger and reports built" },
       { day: "Week 4", desc: "Testing with real invoices and go-live" },
     ],
-    integrations: ["GST invoice format", "Cashfree payment links", "WhatsApp / email invoices", "Excel export for your accountant"],
+    integrations: ["GST invoice format", "Online payment links", "WhatsApp / email invoices", "Excel export for your accountant"],
     priceDrivers: ["Inventory and stock", "Multiple branches or GSTINs", "E-invoicing and e-way bill", "Tally export"],
   },
   "api-development": {
@@ -553,7 +553,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
     inclusions: [
       { title: "Multi-tenant MVP", desc: "Each customer company gets its own private workspace." },
       { title: "Sign-up and login", desc: "Email sign-up, team invites and roles." },
-      { title: "Subscription billing", desc: "Plans and recurring payments through Cashfree." },
+      { title: "Subscription billing", desc: "Plans and recurring online payments powered by Logic Intelligence Technologies." },
       { title: "Core product features", desc: "The 3–5 features that make your product worth paying for." },
       { title: "Admin console", desc: "See tenants, plans, usage and revenue." },
       { title: "Row-level security", desc: "Database rules so tenants can never see each other's data." },
@@ -568,7 +568,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Weeks 9–10", desc: "Billing, admin and security review" },
       { day: "Weeks 11–12", desc: "Beta testing and launch" },
     ],
-    integrations: ["Cashfree subscriptions", "Email and in-app notifications", "Role-based access", "Analytics"],
+    integrations: ["Online subscription billing", "Email and in-app notifications", "Role-based access", "Analytics"],
     priceDrivers: ["More modules and roles", "Usage-based billing", "White-label / custom domains per tenant", "Enterprise SSO"],
   },
   "ai-agents-automation": {

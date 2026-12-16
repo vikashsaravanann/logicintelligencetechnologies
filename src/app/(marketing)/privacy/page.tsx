@@ -47,8 +47,8 @@ const DATA_INVENTORY = [
   },
   {
     category: "Billing, Invoices & Online Payments",
-    elements: "Order references, invoice numbers, GST breakdowns, Cashfree order and payment IDs, payment method type, payer name and payment timestamps. Card numbers, UPI PINs and bank credentials are entered on Cashfree's pages and never reach or stay on LIT systems.",
-    purpose: "Confirming payments with Cashfree, issuing invoices and receipts, refunds, and Indian statutory tax accounting.",
+    elements: "Order references, invoice numbers, GST breakdowns, online payment order and transaction IDs, payment method type, payer name and payment timestamps. Card numbers, UPI PINs and bank credentials are entered strictly over encrypted checkout sessions and never reach or stay on LIT systems.",
+    purpose: "Confirming online payments for Logic Intelligence Technologies, issuing invoices and receipts, refunds, and Indian statutory tax accounting.",
     retention: "8 years under Indian GST and Income Tax record-keeping rules.",
   },
   {
@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
             <p className="text-xs sm:text-sm leading-relaxed">
               LIT hosts application workloads on <strong>Vercel</strong> (global edge compute) and persists relational
               data on <strong>Supabase</strong> (managed PostgreSQL with RLS and encrypted object storage). Online payments
-              are processed by <strong>Cashfree Payments India</strong>, an RBI-authorised payment aggregator; it receives
+              are processed through <strong>RBI-authorised payment gateway infrastructure</strong> integrated by Logic Intelligence Technologies; it receives
               your name, email, phone and the order amount to complete the payment. Emails are sent through{" "}
               <strong>Zoho Mail</strong> over authenticated SMTP with DKIM. Any cross-border processing adheres to DPDP Act 2023 statutory restrictions and contractual
               confidentiality bindings.

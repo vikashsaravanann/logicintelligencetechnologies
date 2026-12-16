@@ -43,7 +43,7 @@ const FAQS = [
   },
   {
     q: 'Can I pay online right away?',
-    a: 'Yes. If the baseline scope fits your needs, press “Pay” on any plan. You pay securely through Cashfree (UPI, cards, netbanking, wallets), and your invoice and receipt are emailed immediately.',
+    a: 'Yes. If the baseline scope fits your needs, press “Pay” on any plan. You pay securely through Logic Intelligence Technologies (UPI, cards, netbanking, wallets), and your invoice and receipt are emailed immediately.',
   },
   {
     q: 'What does the ₹49 consultation include?',
@@ -514,7 +514,7 @@ export default function PricingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { icon: Shield, title: 'Data Ownership', desc: 'Your business content and customer data stay under your control under the agreed processing terms.' },
-              { icon: Lock, title: 'Secure Payments', desc: 'Card and UPI details are entered on Cashfree’s secure page. LIT never sees or stores them.' },
+              { icon: Lock, title: 'Secure Payments', desc: 'Card and UPI details are processed over encrypted payment sessions handled by Logic Intelligence Technologies. We never see or store your card details.' },
               { icon: FileCheck, title: 'Invoices', desc: 'Every payment produces an invoice and receipt, emailed instantly and kept in your client portal.' },
             ].map((item) => (
               <div key={item.title} className="flex flex-col items-center text-center bg-white border border-[var(--lit-border-light,#DFE7EF)] p-8 rounded-2xl shadow-xs hover:border-[#1565C0]/40 transition-all duration-300 group">

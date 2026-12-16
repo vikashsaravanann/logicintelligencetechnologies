@@ -18,7 +18,7 @@ export const QUICK_ANSWERS: Array<{ q: string; a: string }> = [
   },
   {
     q: "How much does a project with LIT cost?",
-    a: `Every service has a published starting price, from ${formatPaise(Math.min(...SERVICE_STARTER_PLANS.map((p) => p.startingPricePaise)))}. There is no fixed upper price: the final quote depends on your requirements. A consultation costs ${formatPaise(CONSULTATION_FEE_PAISE)}, and there are no free demos or trials. Payments are made online through Cashfree.`,
+    a: `Every service has a published starting price, from ${formatPaise(Math.min(...SERVICE_STARTER_PLANS.map((p) => p.startingPricePaise)))}. There is no fixed upper price: the final quote depends on your requirements. A consultation costs ${formatPaise(CONSULTATION_FEE_PAISE)}, and there are no free demos or trials. Payments are made online through Logic Intelligence Technologies.`,
   },
   {
     q: "How do I start a project with LIT?",
