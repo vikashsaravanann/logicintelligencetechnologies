@@ -195,7 +195,7 @@ export function MessageActions({
         <div className="relative" ref={menuRef}>
           <Btn label="More" onClick={() => setMenu((v) => !v)} active={menu}><MoreHorizontal className="h-[18px] w-[18px]" /></Btn>
           {menu ? (
-            <div role="menu" className="lit-glass lit-pop absolute bottom-[calc(100%+6px)] left-0 z-40 w-[min(300px,calc(100vw-32px))] rounded-[26px] p-2">
+            <div role="menu" className="lit-popover lit-pop absolute bottom-[calc(100%+6px)] left-0 z-50 w-[min(300px,calc(100vw-32px))] rounded-[26px] p-2">
               <div className="px-3 pb-2 pt-2 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
                 <p>{timeLabel(msg.created_at)}</p>
                 <p>Used {msg.model && msg.model !== "Logic Super Intelligence" ? msg.model : "Logic Opus 0.1"}</p>

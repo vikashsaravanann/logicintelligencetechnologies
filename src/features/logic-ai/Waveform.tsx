@@ -3,43 +3,76 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 
-const BARS = 15;
-const DOTS = 6;
+const TOTAL_DOTS = 22;
+const ACTIVE_HEAD = 15; // Active speech wave zone sits around index 15; 16..21 are trailing cue dots.
+const BAR_MAX_PX = 38;
+const BAR_MIN_PX = 8;
 
-/** Colour along the bar row: faint lavender → violet → bright blue (as in the reference). */
-function barColor(i: number): string {
-  const t = i / (BARS - 1);
-  const from = [224, 222, 255];
-  const mid = [167, 139, 250];
-  const to = [59, 130, 246];
-  const mix = (a: number[], b: number[], k: number) => a.map((v, j) => Math.round(v + (b[j] - v) * k));
-  const c = t < 0.55 ? mix(from, mid, t / 0.55) : mix(mid, to, (t - 0.55) / 0.45);
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
 }
 
-/** Bars + tapering dots. `levels` are 0..1 per bar; when absent the bars pulse on their own. */
+/**
+ * Color & opacity along the 22-dot ChatGPT/Gemini-style voice strip:
+ * soft translucent lavender-blue on the far left -> vibrant royal blue at the active head ->
+ * small soft blue cue dots on the right.
+ */
+function dotVisual(i: number, level: number): { background: string; opacity: number; glow: boolean } {
+  if (i <= ACTIVE_HEAD) {
+    const t = i / ACTIVE_HEAD; // 0 (left) -> 1 (active head)
+    const r = Math.round(186 + (29 - 186) * t);
+    const g = Math.round(196 + (78 - 196) * t);
+    const b = Math.round(252 + (242 - 252) * t);
+    const baseOpacity = 0.22 + 0.78 * Math.pow(t, 0.85);
+    const boost = level > 0.15 ? Math.min(1, baseOpacity + level * 0.25) : baseOpacity;
+    return {
+      background: `rgb(${r},${g},${b})`,
+      opacity: boost,
+      glow: i >= ACTIVE_HEAD - 3 && level > 0.35,
+    };
+  }
+  // Trailing right cue dots (16..21)
+  const k = (i - ACTIVE_HEAD) / (TOTAL_DOTS - 1 - ACTIVE_HEAD);
+  return {
+    background: i === ACTIVE_HEAD + 1 ? "#2563EB" : "#93C5FD",
+    opacity: Math.max(0.28, 0.9 - k * 0.6),
+    glow: false,
+  };
+}
+
+/** Bars + trailing cue dots. When `levels` is omitted, animates gently (for read-aloud playback). */
 function Bars({ levels }: { levels?: number[] }) {
   return (
-    <div className="flex h-12 min-w-0 flex-1 items-center gap-[5px] overflow-hidden" aria-hidden>
-      {Array.from({ length: BARS }, (_, i) => {
-        const lvl = levels?.[i];
-        const h = lvl === undefined ? undefined : `${Math.max(28, Math.round(lvl * 100))}%`;
+    <div className="flex h-11 min-w-0 flex-1 items-center justify-between gap-1 px-0.5 sm:gap-1.5" aria-hidden>
+      {Array.from({ length: TOTAL_DOTS }, (_, i) => {
+        const raw = levels ? (levels[i] ?? 0) : i <= ACTIVE_HEAD ? 0.45 : 0;
+        const lvl = i <= ACTIVE_HEAD ? clamp01(raw) : 0;
+        const heightPx = levels
+          ? Math.round(BAR_MIN_PX + lvl * (BAR_MAX_PX - BAR_MIN_PX))
+          : i <= ACTIVE_HEAD
+            ? Math.round(BAR_MIN_PX + 18)
+            : BAR_MIN_PX;
+        const vis = dotVisual(i, lvl);
         return (
           <span
             key={i}
-            className={`w-[clamp(9px,2.6vw,13px)] shrink-0 rounded-full ${lvl === undefined ? "motion-safe:animate-[lit-ws-bar_1.1s_ease-in-out_infinite]" : "transition-[height] duration-75"}`}
+            className={`w-[7px] sm:w-[8.5px] shrink-0 rounded-full ${
+              levels
+                ? "transition-[height,opacity] duration-75 ease-out"
+                : i <= ACTIVE_HEAD
+                  ? "motion-safe:animate-[lit-ws-bar_1.1s_ease-in-out_infinite]"
+                  : ""
+            }`}
             style={{
-              height: h ?? "70%",
-              background: barColor(i),
-              opacity: 0.35 + (i / BARS) * 0.65,
-              animationDelay: lvl === undefined ? `${(i % 5) * 0.12}s` : undefined,
+              height: `${heightPx}px`,
+              background: vis.background,
+              opacity: vis.opacity,
+              boxShadow: vis.glow ? "0 0 10px rgba(37, 99, 235, 0.35)" : undefined,
+              animationDelay: !levels && i <= ACTIVE_HEAD ? `${(i % 5) * 0.12}s` : undefined,
             }}
           />
         );
       })}
-      {Array.from({ length: DOTS }, (_, i) => (
-        <span key={`d${i}`} className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: i === 0 ? "#3B82F6" : "#C7D2FE", opacity: 1 - i * 0.13 }} />
-      ))}
     </div>
   );
 }
@@ -47,24 +80,40 @@ function Bars({ levels }: { levels?: number[] }) {
 /** Shown under a reply while it is being read aloud. */
 export function SpeakingBar({ onStop }: { onStop: () => void }) {
   return (
-    <div className="flex max-w-md items-center gap-3 rounded-[28px] border border-black/10 bg-white px-5 py-2.5 shadow-[0_10px_30px_-18px_rgba(11,37,69,0.4)]" role="status" aria-label="Reading the reply aloud">
+    <div
+      className="lit-popover flex max-w-md items-center gap-3 rounded-[28px] px-5 py-2.5"
+      role="status"
+      aria-label="Reading the reply aloud"
+    >
       <Bars />
-      <button type="button" onClick={onStop} className="grid h-11 w-14 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-900 hover:bg-slate-200" aria-label="Stop reading">
+      <button
+        type="button"
+        onClick={onStop}
+        className="grid h-11 w-14 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-900 hover:bg-slate-200"
+        aria-label="Stop reading"
+      >
         <Square className="h-4 w-4 fill-current" />
       </button>
     </div>
   );
 }
 
+type SpeechResultItem = {
+  isFinal: boolean;
+  0: { transcript: string };
+};
+
 type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives?: number;
   start: () => void;
   stop: () => void;
-  onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null;
+  abort?: () => void;
+  onresult: ((e: { resultIndex: number; results: ArrayLike<SpeechResultItem> }) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
 };
 
 export function voiceInputSupported(): boolean {
@@ -73,14 +122,37 @@ export function voiceInputSupported(): boolean {
   return !!(w.SpeechRecognition || w.webkitSpeechRecognition);
 }
 
+function joinTranscript(a: string, b: string): string {
+  const left = a.trim();
+  const right = b.trim();
+  if (!left) return right;
+  if (!right) return left;
+  return `${left} ${right}`;
+}
+
 /**
- * Voice input: the live waveform from the microphone, with ■ Stop and ↑ Send.
- * Speech is turned into text by the browser.
+ * Voice input: real-time rolling speech waveform (dot-to-pill envelope) with
+ * duplicate-safe SpeechRecognition capture across desktop and mobile browsers.
  */
-export function VoiceInputBar({ lang, onText, onSend, onCancel }: { lang: string; onText: (t: string) => void; onSend: (t: string) => void; onCancel: () => void }) {
-  const [levels, setLevels] = useState<number[]>(() => Array(BARS).fill(0.3));
+export function VoiceInputBar({
+  lang,
+  onText,
+  onSend,
+  onCancel,
+}: {
+  lang: string;
+  onText: (t: string) => void;
+  onSend: (t: string) => void;
+  onCancel: () => void;
+}) {
+  const [levels, setLevels] = useState<number[]>(() => Array(TOTAL_DOTS).fill(0));
+  const [micError, setMicError] = useState<string | null>(null);
   const textRef = useRef("");
   const recRef = useRef<Recognition | null>(null);
+  const onTextRef = useRef(onText);
+  useEffect(() => {
+    onTextRef.current = onText;
+  }, [onText]);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -88,65 +160,175 @@ export function VoiceInputBar({ lang, onText, onSend, onCancel }: { lang: string
     let raf = 0;
     let stopped = false;
 
-    const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const committedRef = { current: "" };
+    const sessionFinalRef = { current: "" };
+    let errorRetries = 0;
+    let restartTimer: ReturnType<typeof setTimeout> | null = null;
+    let hasAcousticInput = false;
+    let speechPulse = 0;
+
+    const w = window as unknown as {
+      SpeechRecognition?: new () => Recognition;
+      webkitSpeechRecognition?: new () => Recognition;
+    };
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (Ctor) {
+
+    const startRecognition = () => {
+      if (stopped || !Ctor) return;
       const rec = new Ctor();
-      rec.lang = lang;
+      rec.lang = lang || "en-IN";
       rec.continuous = true;
       rec.interimResults = true;
-      let finalText = "";
+      rec.maxAlternatives = 1;
+      sessionFinalRef.current = "";
+
       rec.onresult = (e) => {
-        let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
+        errorRetries = 0;
+        speechPulse = 0.85;
+        let finalBuf = "";
+        let interimBuf = "";
+        for (let i = 0; i < e.results.length; i++) {
           const r = e.results[i];
-          if (r.isFinal) finalText += r[0].transcript + " ";
-          else interim += r[0].transcript;
+          const piece = r[0]?.transcript ?? "";
+          if (r.isFinal) finalBuf = joinTranscript(finalBuf, piece);
+          else interimBuf = joinTranscript(interimBuf, piece);
         }
-        textRef.current = (finalText + interim).trim();
-        onText(textRef.current);
+        sessionFinalRef.current = finalBuf;
+        const full = joinTranscript(committedRef.current, joinTranscript(finalBuf, interimBuf));
+        textRef.current = full;
+        onTextRef.current(full);
       };
+
+      rec.onerror = (e) => {
+        const code = e?.error ?? "";
+        if (code === "no-speech" || code === "aborted") return;
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          stopped = true;
+          setMicError("Microphone permission is blocked. Allow microphone access and try again.");
+          return;
+        }
+        if (code === "audio-capture" && stream) {
+          // On devices where WebAudio getUserMedia contends with SpeechRecognition, release WebAudio and retry speech capture.
+          stream.getTracks().forEach((t) => t.stop());
+          stream = null;
+          hasAcousticInput = false;
+          void ctx?.close().catch(() => undefined);
+          ctx = null;
+        }
+        errorRetries += 1;
+        if (errorRetries > 3) {
+          stopped = true;
+          setMicError("Voice recognition could not connect right now. Try again or type your message.");
+        }
+      };
+
       rec.onend = () => {
+        if (sessionFinalRef.current) {
+          committedRef.current = joinTranscript(committedRef.current, sessionFinalRef.current);
+          sessionFinalRef.current = "";
+          textRef.current = committedRef.current;
+          onTextRef.current(committedRef.current);
+        }
         if (!stopped) {
-          try {
-            rec.start();
-          } catch {
-            /* already running */
-          }
+          restartTimer = setTimeout(() => {
+            if (!stopped) startRecognition();
+          }, 120);
         }
       };
-      rec.onerror = () => undefined;
+
+      recRef.current = rec;
       try {
         rec.start();
       } catch {
-        /* ignore */
+        /* ignore concurrent start */
       }
-      recRef.current = rec;
+    };
+
+    if (Ctor) {
+      startRecognition();
+    } else {
+      setMicError("Voice input is not supported in this browser.");
     }
 
+    // Live audio waveform envelope (rolling left-to-right history matching the reference animation)
+    const history = Array(ACTIVE_HEAD + 1).fill(0);
+    let smoothEnv = 0;
+    let lastShift = performance.now();
+    let analyser: AnalyserNode | null = null;
+    let timeData: Uint8Array<ArrayBuffer> | null = null;
+
+    const tick = (now: number) => {
+      if (stopped) return;
+      let sample = 0;
+      if (hasAcousticInput && analyser && timeData) {
+        analyser.getByteTimeDomainData(timeData);
+        let sumSq = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const norm = (timeData[i] - 128) / 128;
+          sumSq += norm * norm;
+        }
+        const rms = Math.sqrt(sumSq / timeData.length);
+        sample = rms < 0.012 ? 0 : Math.min(1, Math.pow((rms - 0.012) / 0.16, 0.78));
+      } else {
+        // Fallback pulse driven by live speech recognition results (plus subtle idle shimmer)
+        speechPulse *= 0.88;
+        sample = speechPulse > 0.05 ? Math.min(1, speechPulse * (0.7 + 0.3 * Math.sin(now / 70))) : 0;
+      }
+
+      smoothEnv = sample > smoothEnv ? smoothEnv * 0.35 + sample * 0.65 : smoothEnv * 0.78 + sample * 0.22;
+
+      if (now - lastShift >= 58) {
+        lastShift = now;
+        history.shift();
+        history.push(smoothEnv);
+      } else {
+        history[ACTIVE_HEAD] = Math.max(history[ACTIVE_HEAD], smoothEnv);
+      }
+
+      const frame = Array(TOTAL_DOTS).fill(0);
+      for (let i = 0; i <= ACTIVE_HEAD; i++) {
+        frame[i] = i === ACTIVE_HEAD ? smoothEnv : history[i];
+      }
+      setLevels(frame);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
     void (async () => {
+      if (!navigator.mediaDevices?.getUserMedia) return;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        ctx = new AudioContext();
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx || stopped) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        ctx = new AudioCtx();
+        if (ctx.state === "suspended") {
+          await ctx.resume().catch(() => undefined);
+        }
         const src = ctx.createMediaStreamSource(stream);
         const an = ctx.createAnalyser();
-        an.fftSize = 64;
+        an.fftSize = 256;
+        an.smoothingTimeConstant = 0.55;
         src.connect(an);
-        const data = new Uint8Array(an.frequencyBinCount);
-        const tick = () => {
-          an.getByteFrequencyData(data);
-          const next = Array.from({ length: BARS }, (_, i) => Math.min(1, (data[Math.min(data.length - 1, i + 1)] ?? 0) / 200));
-          setLevels(next);
-          raf = requestAnimationFrame(tick);
-        };
-        tick();
+        analyser = an;
+        timeData = new Uint8Array(new ArrayBuffer(an.fftSize));
+        hasAcousticInput = true;
       } catch {
-        /* no mic permission: bars keep their gentle default */
+        // Keeps the speechPulse waveform active without blocking recognition.
       }
     })();
 
     return () => {
       stopped = true;
+      if (restartTimer) clearTimeout(restartTimer);
       cancelAnimationFrame(raf);
       try {
         recRef.current?.stop();
@@ -154,19 +336,34 @@ export function VoiceInputBar({ lang, onText, onSend, onCancel }: { lang: string
         /* ignore */
       }
       stream?.getTracks().forEach((t) => t.stop());
-      void ctx?.close();
+      void ctx?.close().catch(() => undefined);
     };
-  }, [lang, onText]);
+  }, [lang]);
 
   return (
-    <div className="lit-sheet rounded-[30px] border border-black/10 bg-white px-5 pb-3 pt-3 shadow-[0_10px_40px_-18px_rgba(11,37,69,0.45)]" role="group" aria-label="Voice input">
+    <div className="lit-popover lit-sheet rounded-[30px] px-4 pb-3 pt-3 sm:px-5" role="group" aria-label="Voice input">
       <Bars levels={levels} />
-      <div className="mt-2 flex items-center justify-end gap-3">
-        <button type="button" onClick={onCancel} className="grid h-12 w-[72px] place-items-center rounded-full bg-slate-100 text-slate-950 hover:bg-slate-200" aria-label="Stop listening">
-          <Square className="h-[18px] w-[18px] fill-current" />
+      {micError ? (
+        <p role="alert" className="mt-1.5 text-[12px] text-red-600">
+          {micError}
+        </p>
+      ) : null}
+      <div className="mt-2.5 flex items-center justify-end gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-slate-100 text-slate-950 hover:bg-slate-200"
+          aria-label="Stop listening"
+        >
+          <Square className="h-[17px] w-[17px] fill-current" />
         </button>
-        <button type="button" onClick={() => onSend(textRef.current)} className="grid h-12 w-[72px] place-items-center rounded-full bg-[#4472EE] text-white hover:bg-[#3A63D8]" aria-label="Send">
-          <ArrowUp className="h-6 w-6" />
+        <button
+          type="button"
+          onClick={() => onSend(textRef.current)}
+          className="grid h-11 w-[68px] sm:h-12 sm:w-[72px] place-items-center rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+          aria-label="Send"
+        >
+          <ArrowUp className="h-5 w-5 sm:h-6 sm:w-6" />
         </button>
       </div>
     </div>

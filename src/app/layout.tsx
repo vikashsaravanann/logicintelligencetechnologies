@@ -46,10 +46,8 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0B1628' },
-    { media: '(prefers-color-scheme: light)', color: '#F7F9FC' },
-  ],
+  interactiveWidget: 'resizes-content',
+  themeColor: '#FFFFFF',
 };
 
 export const metadata: Metadata = {
@@ -142,12 +140,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${lora.variable} ${jetbrainsMono.variable} overflow-x-hidden w-full max-w-[100vw]`}>
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="naver-site-verification" content="87bb7556d3074f2fdc46420853dc7856" />
-        <link rel="icon" href="/icon-48.png" type="image/png" sizes="48x48" />
-        <link rel="icon" href="/assets/logo-icon.jpg" type="image/jpeg" />
-        <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180" />
-        <link rel="shortcut icon" href="/favicon.ico" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

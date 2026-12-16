@@ -5,7 +5,7 @@ on:
     branches:
       - "**"
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -36,6 +36,13 @@ jobs:
         run: npm run lint
       - name: Brand wording check
         run: npm run check:brand
+
+      - name: Secret-leak scan on tracked source
+        run: |
+          if git grep -nE "(sk-ant-|lit_sk_[A-Za-z0-9]{16,}|SUPABASE_SERVICE_ROLE_KEY\s*=\s*['\"]eyJ|gsk_[A-Za-z0-9]{20,})" -- src/ public/; then
+            echo "::error::Potential hard-coded secret detected in source!"
+            exit 1
+          fi
 
       - name: Build
         run: npm run build

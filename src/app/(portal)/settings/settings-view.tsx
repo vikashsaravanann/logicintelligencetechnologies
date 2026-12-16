@@ -234,7 +234,7 @@ export async function TabContent({ tab, user, pro }: { tab: string; pro: boolean
     return (
       <div className="space-y-6">
         <Panel title="Theme"><ThemeRow initial={prefs.theme ?? "system"} /></Panel>
-        <AppearanceTab settings={settings} />
+        <AppearanceTab settings={settings} initialContextWindow={prefs.contextWindow === "1m" ? "1m" : "400k"} />
       </div>
     );
   }

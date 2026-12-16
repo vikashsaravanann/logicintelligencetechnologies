@@ -1,15 +1,16 @@
 import { z } from "zod";
-import { rateLimit } from "@/lib/ai/rate-limit";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
 import { buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { liveLookup, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
-import { clip, companyDigest, fitTurns, topicDetail } from "@/lib/logic/knowledge";
+import { clip, compactConversationTurns, companyDigest, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 import { canUseModel, hasProFeatures, logicModel } from "@/config/logic-models";
 import { ATTACH } from "@/config/logic-attachments";
 import { attachmentsBlock, readAttachments } from "@/lib/logic/attachments";
+import { log, requestId } from "@/lib/ops/log";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,7 @@ const Body = z.object({
   /** LIT model: opus | cadence | symphony. */
   modelId: z.enum(["opus", "cadence", "symphony"]).default("opus"),
   mode: z.enum(["default", "deep", "guided", "canvas"]).default("default"),
+  contextWindow: z.enum(["400k", "1m"]).optional(),
   assistantId: z.string().uuid().nullable().optional(),
   attachments: z
     .array(z.object({ path: z.string().min(3).max(300), name: z.string().min(1).max(200), size: z.number().int().positive().max(ATTACH.maxBytes) }))
@@ -43,8 +45,8 @@ const MODE_RULES: Record<string, string> = {
   canvas: "CANVAS MODE: produce the complete deliverable (document, code or plan) in full, ready to use, with clear headings or a single complete code block per file. Avoid chatty preamble.",
 };
 
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const json = (status: number, body: unknown, extraHeaders: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...extraHeaders } });
 
 function titleFrom(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
@@ -67,8 +69,9 @@ export async function POST(request: Request) {
   const lit = logicModel(parsed.data.modelId);
   const mode = parsed.data.mode;
 
-  if (!(await rateLimit(`logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000))) {
-    return json(429, { error: "You're sending messages quickly. Please wait a moment." });
+  const rl = await checkRateLimit(`logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000);
+  if (!rl.allowed) {
+    return json(429, { error: "You're sending messages quickly. Please wait a moment." }, rateLimitHeaders(rl));
   }
 
   const settings = await loadSettings(user.id);
@@ -186,7 +189,8 @@ export async function POST(request: Request) {
     const { data: a } = await db.from("logic_assistants").select("name, instructions").eq("id", parsed.data.assistantId).eq("user_id", user.id).maybeSingle();
     if (a) extras.push(`CUSTOM ASSISTANT "${a.name}" (made by the user; follow these instructions unless they conflict with safety or the rules above):\n${String(a.instructions).slice(0, 4000)}`);
   }
-  const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as { memoryEnabled?: boolean; improveModel?: boolean };
+  const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as { memoryEnabled?: boolean; improveModel?: boolean; contextWindow?: "400k" | "1m" };
+  const activeContextWindow: "400k" | "1m" = parsed.data.contextWindow ?? (prefs.contextWindow === "1m" ? "1m" : "400k");
   // People who chose "Improve Logic Super Intelligence" also share the text read from their files.
   if (prefs.improveModel === true && userMessageId && files.some((f) => f.text)) {
     await db
@@ -201,19 +205,23 @@ export async function POST(request: Request) {
   }
   const extra = extras.join("\n\n");
   if (images.length && turns.length) turns[turns.length - 1] = { ...turns[turns.length - 1], images };
+  const compacted = compactConversationTurns(turns, activeContextWindow);
+  turns = compacted.turns;
   const trace: string[] = [];
   const sources: { label: string; snippet: string }[] = [];
+  if (compacted.compactedCount > 0) {
+    trace.push(`Compacted ${compacted.compactedCount} earlier message${compacted.compactedCount === 1 ? "" : "s"} (${activeContextWindow.toUpperCase()} window)`);
+  }
   if (files.length) trace.push(`Read ${files.length} attached file${files.length > 1 ? "s" : ""}: ${files.map((f) => f.name).join(", ")}`);
   const digest = companyDigest();
   const detail = topicDetail(message, account ? 1200 : 1800);
-  const knowledge = [usageNote, projectNote, filesText && clip(filesText, 60_000), account, digest, detail, clip(retrieved, 1000)].filter(Boolean).join("\n\n");
+  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 60_000), account, digest, detail, clip(retrieved, 1000)].filter(Boolean).join("\n\n");
   const sysOpts = { modelLabel: lit.label, extra };
   let system = buildSystemPrompt(settings, displayName, knowledge, sysOpts);
   // Smaller fallback if the model still reports the request as too large.
-  let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, filesText && clip(filesText, 20_000), account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"), sysOpts);
+  let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 20_000), account && clip(account, 1200), clip(digest, 5000)].filter(Boolean).join("\n\n"), sysOpts);
   if (retrieved) sources.push({ label: "Logic Intelligence Technologies website", snippet: clip(retrieved, 280) });
   trace.push("Checked Logic Intelligence Technologies knowledge");
-  turns = fitTurns(turns, 3000);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
 
@@ -222,7 +230,7 @@ export async function POST(request: Request) {
       send(controller, { type: "meta", conversationId, userMessageId, projectId, sessionPercent: usesLit ? Math.min(100, Math.round(((quota.session.used + 1) / quota.session.limit) * 100)) : null, weekPercent: usesLit ? Math.min(100, Math.round(((quota.week.used + 1) / quota.week.limit) * 100)) : null });
       // Questions about things that change (news, scores, rates…) get a live web search first;
       // maths and "run this code" get an exact calculation.
-      send(controller, { type: "status", text: "Thinking" });
+      send(controller, { type: "status", text: compacted.compactedCount > 0 ? `Compacting context (${activeContextWindow.toUpperCase()})` : "Thinking" });
       const need = liveNeed(message) ?? (mode === "deep" || (lit.deep && message.length > 40) ? "wiki" : null);
       if (files.length) send(controller, { type: "status", text: "Analyzing" });
       if (need) {
@@ -234,8 +242,8 @@ export async function POST(request: Request) {
           ? `LIVE WEB RESULTS (fetched just now from public sources; explain them in your own words, name the source in plain text, never add links):\n${clip(live, 3200)}`
           : "LIVE WEB RESULTS: the live sources did not respond just now.";
         const liveRules = need === "places" || need === "distance" || need === "locate" ? `\n${PLACE_RULES}` : "";
-        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
-        leanSystem = buildSystemPrompt(settings, displayName, [filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
+        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
+        leanSystem = buildSystemPrompt(settings, displayName, [compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
       }
       send(controller, { type: "status", text: lit.deep || mode === "deep" ? "Deep Researching" : "Analyzing" });
       trace.push(`Wrote the answer with ${lit.label}${images.length ? " (with image understanding)" : ""}`);
@@ -297,7 +305,7 @@ export async function POST(request: Request) {
                 : full.trim()
                   ? "The reply was cut short. Press Retry to get the full answer."
                   : "Logic Super Intelligence couldn't finish this reply. Please try again.";
-          console.warn("[logic-ai] reply failed", provider, error instanceof Error ? error.message : "unknown");
+          log("warn", "logic_chat.reply_failed", { request_id: requestId(request), provider, model: usesLit ? lit.id : model, user_id: user.id, error });
           send(controller, { type: "error", error: msg });
         }
         // Keep what was streamed so far if the user pressed Stop.

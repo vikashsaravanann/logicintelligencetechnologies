@@ -23,9 +23,11 @@ import {
 } from "lucide-react";
 import { Panel, Row, Segmented, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 import { loadVoices, rankVoices, speak, speechSupported } from "@/features/logic-ai/speech";
+import { broadcastLogicPrefs, type ContextWindowMode, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
 
 export type LogicPrefs = {
-  theme?: "system" | "light" | "dark";
+  theme?: LogicThemeMode;
+  contextWindow?: ContextWindowMode;
   memoryEnabled?: boolean;
   voice?: { voiceName?: string; interrupt?: boolean; guidedVision?: boolean };
   browser?: { mode?: "auto" | "chrome" | "remote"; permissions?: "ask" | "allow" };
@@ -557,23 +559,30 @@ export function PublicLinksTab() {
 /* ─────────────────────────────── Theme ─────────────────────────────── */
 
 export function ThemeRow({ initial }: { initial: "system" | "light" | "dark" }) {
-  const [v, setV] = useState(initial === "dark" ? "system" : initial);
+  const [v, setV] = useState<LogicThemeMode>(initial);
+  const [msg, setMsg] = useState<string | null>(null);
   return (
-    <Row label="Theme" hint="Dark theme is on the way; System default follows the light design for now.">
-      <select
-        value={v}
-        onChange={(e) => {
-          const next = e.target.value as "system" | "light";
-          setV(next);
-          void patchPrefs({ theme: next });
-        }}
-        className="rounded-xl border border-[var(--lit-border-light)] bg-white px-3 py-2 text-[14px]"
-        aria-label="Theme"
-      >
-        <option value="system">System default</option>
-        <option value="light">Light</option>
-        <option value="dark" disabled>Dark (coming soon)</option>
-      </select>
+    <Row label="Theme" hint="Choose how Logic Super Intelligence and Settings look. System default follows your device.">
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented
+          label="Theme"
+          value={v}
+          onChange={(next) => {
+            setV(next);
+            broadcastLogicPrefs({ theme: next });
+            void patchPrefs({ theme: next }).then((e) => {
+              setMsg(e ?? "Saved");
+              setTimeout(() => setMsg(null), 1800);
+            });
+          }}
+          options={[
+            { value: "system", label: "System" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+        />
+        <Saved msg={msg} />
+      </div>
     </Row>
   );
 }

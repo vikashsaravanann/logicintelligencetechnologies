@@ -58,7 +58,7 @@ const components: Components = {
 /** Light-theme markdown for Logic Super Intelligence replies (raw HTML is never rendered). */
 export const LogicMarkdown = memo(function LogicMarkdown({ content }: { content: string }) {
   return (
-    <div className="min-w-0 break-words text-[var(--lit-ink,#121826)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+    <div className="min-w-0 break-words text-[1em] text-[var(--lit-ink,#121826)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} skipHtml>
         {content}
       </ReactMarkdown>

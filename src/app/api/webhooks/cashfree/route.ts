@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isCashfreeConfigured, verifyWebhookSignature, PaymentProviderUnavailableError, type CashfreeWebhookPayload } from "@/lib/payments/cashfree";
 import { findOrderByCashfreeId, settleCashfreePayment } from "@/lib/payments/checkout";
+import { log, requestId } from "@/lib/ops/log";
+import { recordApiMetric } from "@/lib/ops/metrics";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,8 +15,10 @@ export const runtime = "nodejs";
  * The webhook is only a trigger: settlement re-reads the order from Cashfree before anything is marked paid.
  */
 export async function POST(request: NextRequest) {
+  const started = Date.now();
+  const rid = requestId(request);
   if (!isCashfreeConfigured()) {
-    console.error("[cashfree-webhook] received but Cashfree keys are not set in this runtime");
+    log("error", "cashfree_webhook.unconfigured", { request_id: rid });
     return NextResponse.json({ ok: false, error: "Webhook not configured" }, { status: 503 });
   }
 
@@ -74,11 +78,14 @@ export async function POST(request: NextRequest) {
   try {
     const { outcome } = await settleCashfreePayment(order);
     await markDone(outcome === "review" ? "amount mismatch — needs review" : undefined);
+    void recordApiMetric("webhooks.cashfree", true, Date.now() - started);
+    log("info", "cashfree_webhook.settled", { request_id: rid, order_ref: order.order_reference, outcome });
     return NextResponse.json({ ok: true, outcome });
   } catch (err) {
     const message = err instanceof Error ? err.message : "settle failed";
     await markDone(message);
-    console.error("[cashfree-webhook] settle failed:", order.order_reference, message);
+    void recordApiMetric("webhooks.cashfree", false, Date.now() - started);
+    log("error", "cashfree_webhook.settle_failed", { request_id: rid, order_ref: order.order_reference, error: err });
     const retryable = err instanceof PaymentProviderUnavailableError;
     return NextResponse.json({ ok: false, error: message }, { status: retryable ? 500 : 200 });
   }

@@ -1,0 +1,19 @@
+{
+  "id": "/logic/new",
+  "name": "Logic Super Intelligence",
+  "short_name": "Logic SI",
+  "description": "Logic Super Intelligence, the assistant from Logic Intelligence Technologies.",
+  "start_url": "/logic/new?source=home-screen",
+  "scope": "/logic",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "/logic-app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/logic-app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/logic-app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

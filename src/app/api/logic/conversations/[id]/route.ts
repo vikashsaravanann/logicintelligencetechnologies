@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, getSignedInUser } from "@/lib/logic/server";
+import { limitByUser } from "@/lib/security/rate-limit-response";
 
 export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
@@ -14,6 +15,8 @@ async function owned(userId: string, id: string) {
 export async function GET(_req: Request, { params }: Ctx) {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const limited = await limitByUser(user.id, "logic:convo", 90);
+  if (limited) return limited;
   const { id } = await params;
   if (!Id.safeParse(id).success) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const convo = await owned(user.id, id);

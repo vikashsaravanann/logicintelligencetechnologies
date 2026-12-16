@@ -4,24 +4,41 @@ import { useState } from "react";
 import type { UserSettings } from "@/config/logic-ai";
 import { LANGUAGES, LOGIC_AI } from "@/config/logic-ai";
 import { Panel, Row, SaveStatus, Segmented, Toggle, buttonClass, inputClass, useSettingsSave } from "./settings-ui";
+import { broadcastLogicPrefs, type ContextWindowMode } from "@/features/logic-ai/logic-theme";
 
 type Props = { settings: UserSettings };
 
-export function AppearanceTab({ settings }: Props) {
+export function AppearanceTab({ settings, initialContextWindow = "400k" }: Props & { initialContextWindow?: ContextWindowMode }) {
   const [a, setA] = useState(settings.appearance);
+  const [ctx, setCtx] = useState<ContextWindowMode>(initialContextWindow);
+  const [ctxBusy, setCtxBusy] = useState(false);
   const { state, error, save } = useSettingsSave();
   const set = <K extends keyof UserSettings["appearance"]>(k: K, v: UserSettings["appearance"][K]) => {
     const next = { ...a, [k]: v };
     setA(next);
+    broadcastLogicPrefs({ appearance: { [k]: v } });
     void save({ appearance: { [k]: v } });
   };
+  const setContext = async (next: ContextWindowMode) => {
+    setCtx(next);
+    broadcastLogicPrefs({ contextWindow: next });
+    setCtxBusy(true);
+    try {
+      await fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contextWindow: next }) });
+    } finally {
+      setCtxBusy(false);
+    }
+  };
   return (
-    <Panel title="Appearance" description="How Logic Super Intelligence looks to you. The website's own fonts and colours stay the same." footer={<SaveStatus state={state} error={error} />}>
+    <Panel title="Appearance" description="How Logic Super Intelligence looks to you. The website's own fonts and colours stay the same." footer={<SaveStatus state={ctxBusy ? "saving" : state} error={error} />}>
       <Row label="Chat text size" hint="Size of messages in Logic Super Intelligence.">
         <Segmented label="Chat text size" value={a.textSize} onChange={(v) => set("textSize", v)} options={[{ value: "sm", label: "Small" }, { value: "md", label: "Default" }, { value: "lg", label: "Large" }]} />
       </Row>
       <Row label="Message spacing" hint="Compact fits more on screen.">
         <Segmented label="Message spacing" value={a.density} onChange={(v) => set("density", v)} options={[{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]} />
+      </Row>
+      <Row label="Context window" hint="400K compacts long chats earlier for faster replies; 1M keeps more history before compacting.">
+        <Segmented label="Context window" value={ctx} onChange={(v) => void setContext(v)} options={[{ value: "400k", label: "400K" }, { value: "1m", label: "1M" }]} />
       </Row>
       <Row label="Reduce motion" hint="Turns off animations in Logic Super Intelligence.">
         <Toggle label="Reduce motion" checked={a.reduceMotion} onChange={(v) => set("reduceMotion", v)} />

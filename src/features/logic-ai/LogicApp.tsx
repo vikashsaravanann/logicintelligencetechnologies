@@ -25,9 +25,19 @@ import {
   X,
 } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
-import { ATTACH, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
+import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
 import { canUseModel, type LogicModelId } from "@/config/logic-models";
 import type { LogicPlanId } from "@/config/logic-plans";
+import { readDraft, writeDraft } from "@/lib/logic/draft-db";
+import {
+  broadcastLogicPrefs,
+  readStoredAppearance,
+  readStoredContextWindow,
+  subscribeLogicPrefs,
+  useLogicTheme,
+  type ContextWindowMode,
+  type LogicThemeMode,
+} from "./logic-theme";
 import { MessageActions, type MsgSource } from "./MessageActions";
 import { ModelPicker } from "./ModelPicker";
 import { PlusSheet, type ComposeMode } from "./PlusSheet";
@@ -70,7 +80,7 @@ type Session = {
     blocked: { kind: "session" | "week"; resetsAt: string } | null;
     until?: string | null;
   };
-  prefs?: { planCelebrated: string | null; defaultModel: string | null; theme: string; memoryEnabled: boolean; improveModel?: boolean; improveAsked?: boolean };
+  prefs?: { planCelebrated: string | null; defaultModel: string | null; theme: string; memoryEnabled: boolean; improveModel?: boolean; improveAsked?: boolean; contextWindow?: ContextWindowMode };
   assistants?: { id: string; name: string; starter: string | null }[];
   wellbeing: { dailyLimit: number | null; breakReminderMinutes: number | null };
   appearance: { textSize: "sm" | "md" | "lg"; density: "comfortable" | "compact"; reduceMotion: boolean };
@@ -96,6 +106,52 @@ const CHIPS = [
 function greeting(): string {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
+/**
+ * Normalize mobile camera/photo picks (e.g., iOS HEIC/HEIF or oversized photos)
+ * into a standard JPEG under the attachment size limit whenever the browser can decode them.
+ */
+async function prepareAttachmentFile(file: File): Promise<{ file: File; error?: string }> {
+  const isHeic = /\.(heic|heif)$/i.test(file.name) || /^image\/hei[cf]/i.test(file.type);
+  const isLargeImage = /^image\//i.test(file.type) && file.size > ATTACH.maxBytes;
+  if (!isHeic && !isLargeImage) return { file };
+
+  try {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new window.Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("decode_failed"));
+        el.src = url;
+      });
+      const maxDim = 2048;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+      const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("no_ctx");
+      ctx.drawImage(img, 0, 0, w, h);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+      if (!blob) throw new Error("encode_failed");
+      const base = file.name.replace(/\.[^.]+$/, "") || "photo";
+      return { file: new File([blob], `${base}.jpg`, { type: "image/jpeg" }) };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch {
+    if (isHeic) {
+      return {
+        file,
+        error: `"${file.name}" is in HEIC format. Please convert it to JPG/PNG or switch iPhone Camera format to Most Compatible.`,
+      };
+    }
+    return { file };
+  }
 }
 
 async function* readEvents(res: Response): AsyncGenerator<Record<string, unknown>> {
@@ -155,15 +211,85 @@ export default function LogicApp({
   const [fileNote, setFileNote] = useState<string | null>(null);
   const [plusOpen, setPlusOpen] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceReady, setVoiceReady] = useState(false);
   const [celebrate, setCelebrate] = useState<string | null>(null);
   const [showDown, setShowDown] = useState(false);
   const [memoryOn, setMemoryOn] = useState(true);
   const [askImprove, setAskImprove] = useState(false);
+  const [contextWindow, setContextWindow] = useState<ContextWindowMode>(() => readStoredContextWindow() ?? "400k");
+  const { resolved: resolvedTheme, setMode: setThemeMode } = useLogicTheme((session?.prefs?.theme as LogicThemeMode | undefined) ?? "system");
+  const [vvHeight, setVvHeight] = useState<number | null>(null);
   const plusRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const stickRef = useRef(true);
+
+  // Keep Safari / mobile browser chrome, safe-area & keyboard backdrop synced with active theme (never dark navy in light mode).
+  useEffect(() => {
+    const bg = resolvedTheme === "dark" ? "#0F172A" : "#FFFFFF";
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
+    const prevColorScheme = document.documentElement.style.colorScheme;
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    document.documentElement.style.colorScheme = resolvedTheme;
+    const metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+    const prevContents = metas.map((m) => m.content);
+    for (const m of metas) m.content = bg;
+    return () => {
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
+      document.documentElement.style.colorScheme = prevColorScheme;
+      metas.forEach((m, i) => {
+        m.content = prevContents[i] ?? "#FFFFFF";
+      });
+    };
+  }, [resolvedTheme]);
+
+  // Fit the workspace cleanly to iOS/Android visualViewport when the software keyboard opens.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const sync = () => {
+      // Only lock height when keyboard shrinks visualViewport significantly; otherwise use 100dvh.
+      const shrunk = window.innerHeight - vv.height > 120;
+      setVvHeight(shrunk ? Math.round(vv.height) : null);
+      if (shrunk && window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+    };
+  }, []);
+
+  // Sync live changes made inside Settings (theme, text size, density, reduceMotion, contextWindow).
+  useEffect(() => {
+    setVoiceReady(voiceInputSupported());
+    return subscribeLogicPrefs((patch) => {
+      if (patch.theme) setThemeMode(patch.theme);
+      if (patch.contextWindow) setContextWindow(patch.contextWindow);
+      if (patch.appearance) {
+        setSession((prev) => (prev ? { ...prev, appearance: { ...prev.appearance, ...patch.appearance } } : prev));
+      }
+    });
+  }, [setThemeMode]);
+
+  const openChat = useCallback(async (id: string) => {
+    setDrawer(false);
+    setView("chat");
+    setActiveId(id);
+    setLoadingChat(true);
+    setBanner(null);
+    window.history.pushState(null, "", `/logic/chat/${id}`);
+    const res = await fetch(`/api/logic/conversations/${id}`, { cache: "no-store" });
+    setMessages(res.ok ? ((await res.json()) as { messages: Msg[] }).messages : []);
+    setLoadingChat(false);
+  }, []);
 
   // ── Load session, saved UI state and the conversation list ──
   const loadConvos = useCallback(async (q = "") => {
@@ -176,10 +302,22 @@ export default function LogicApp({
       const res = await fetch("/api/logic/session", { cache: "no-store" });
       if (res.ok) {
         const s = (await res.json()) as Session;
+        const storedApp = readStoredAppearance();
+        if (storedApp) s.appearance = { ...s.appearance, ...storedApp };
         setSession(s);
         const plan = s.usage.planId as LogicPlanId;
         setMemoryOn(s.prefs?.memoryEnabled !== false);
         setAskImprove(!!s.prefs && !s.prefs.improveAsked);
+        const serverTheme = s.prefs?.theme as LogicThemeMode | undefined;
+        if (serverTheme === "system" || serverTheme === "light" || serverTheme === "dark") {
+          setThemeMode(serverTheme);
+          broadcastLogicPrefs({ theme: serverTheme });
+        }
+        const cw = s.prefs?.contextWindow;
+        if (cw === "400k" || cw === "1m") {
+          setContextWindow(cw);
+          broadcastLogicPrefs({ contextWindow: cw });
+        }
         try {
           const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
           if (saved && canUseModel(plan, saved)) setModelId(saved);
@@ -202,7 +340,7 @@ export default function LogicApp({
         if (res.ok) {
           const { conversationId } = (await res.json()) as { conversationId: string };
           await loadConvos();
-          void openChatRef.current?.(conversationId);
+          void openChat(conversationId);
         } else setBanner("This shared chat is no longer available.");
       })();
     }
@@ -216,26 +354,24 @@ export default function LogicApp({
           setDraft(handed.slice(0, LOGIC_AI.maxMessageChars));
           setHandoff(true);
         } else {
-          setDraft(localStorage.getItem("logic:draft") ?? "");
+          void readDraft("new").then((d) => {
+            if (d) setDraft((cur) => cur || d);
+          });
         }
       }
     } catch {
       /* storage blocked */
     }
-  }, [initialConversationId, loadConvos]);
+  }, [initialConversationId, loadConvos, openChat, setThemeMode]);
 
 
   useEffect(() => {
+    const draftKey = activeId ?? "new";
     const t = setTimeout(() => {
-      try {
-        if (draft) localStorage.setItem("logic:draft", draft);
-        else localStorage.removeItem("logic:draft");
-      } catch {
-        /* ignore */
-      }
+      void writeDraft(draftKey, draft);
     }, 300);
     return () => clearTimeout(t);
-  }, [draft]);
+  }, [draft, activeId]);
 
   // Load an existing conversation.
   useEffect(() => {
@@ -321,22 +457,6 @@ export default function LogicApp({
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
-  const openChatRef = useRef<((id: string) => Promise<void>) | null>(null);
-  const openChat = async (id: string) => {
-    if (id === activeId && view === "chat") return setDrawer(false);
-    setDrawer(false);
-    setView("chat");
-    setActiveId(id);
-    setLoadingChat(true);
-    setBanner(null);
-    window.history.pushState(null, "", `/logic/chat/${id}`);
-    const res = await fetch(`/api/logic/conversations/${id}`, { cache: "no-store" });
-    setMessages(res.ok ? ((await res.json()) as { messages: Msg[] }).messages : []);
-    setLoadingChat(false);
-  };
-
-  openChatRef.current = openChat;
-
   // Browser back/forward between chats.
   useEffect(() => {
     const onPop = () => {
@@ -417,6 +537,7 @@ export default function LogicApp({
           history: session?.saveHistory === false ? (opts.regenerate ? history.slice(0, -1) : history) : undefined,
           modelId,
           mode,
+          contextWindow,
           attachments,
         }),
       });
@@ -495,7 +616,13 @@ export default function LogicApp({
     const room = ATTACH.maxFiles - files.length;
     if (room <= 0) return setFileNote(`You can attach up to ${ATTACH.maxFiles} files per message.`);
     const accepted: PendingFile[] = [];
-    for (const f of list.slice(0, room)) {
+    for (const rawFile of list.slice(0, room)) {
+      const prepared = await prepareAttachmentFile(rawFile);
+      if (prepared.error) {
+        setFileNote(prepared.error);
+        continue;
+      }
+      const f = prepared.file;
       const bad = checkAttachment(f.name, f.size, f.type);
       if (bad) {
         setFileNote(bad);
@@ -511,20 +638,26 @@ export default function LogicApp({
     await Promise.all(
       accepted.map(async (pf) => {
         try {
-          const res = await fetch("/api/logic/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: pf.name, size: pf.size, type: pf.file.type }) });
-          const body = (await res.json()) as { path?: string; token?: string; error?: string };
-          if (!res.ok || !body.path || !body.token) throw new Error(body.error ?? "Upload failed");
-          const { error } = await supabase.storage.from(ATTACH.bucket).uploadToSignedUrl(body.path, body.token, pf.file, { contentType: pf.file.type || undefined });
-          if (error) throw new Error("Upload failed");
+          const resolvedType = attachmentType(pf.name)?.mime ?? (pf.file.type || "application/octet-stream");
+          const res = await fetch("/api/logic/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: pf.name, size: pf.size, type: resolvedType }) });
+          const body = (await res.json().catch(() => ({}))) as { path?: string; token?: string; error?: string };
+          if (!res.ok || !body.path || !body.token) throw new Error(body.error ?? "Upload could not be prepared");
+          const { error } = await supabase.storage.from(ATTACH.bucket).uploadToSignedUrl(body.path, body.token, pf.file, { contentType: resolvedType });
+          if (error) throw new Error(error.message || "Storage rejected the upload");
           setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "ready", ref: { path: body.path!, name: pf.name, size: pf.size } } : x)));
         } catch (e) {
-          setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "error", error: e instanceof Error ? e.message : "Upload failed" } : x)));
+          const msg = e instanceof Error ? e.message : "Upload failed";
+          setFileNote(`Could not upload "${pf.name}": ${msg}`);
+          setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "error", error: msg } : x)));
         }
       }),
     );
   };
 
-  const removeFile = (key: string) => setFiles((prev) => prev.filter((f) => f.key !== key));
+  const removeFile = (key: string) => {
+    setFiles((prev) => prev.filter((f) => f.key !== key));
+    setFileNote(null);
+  };
 
   const onVoiceText = useCallback((t: string) => setDraft(t.slice(0, LOGIC_AI.maxMessageChars)), []);
 
@@ -592,7 +725,7 @@ export default function LogicApp({
   const resetText = blockedUntil
     ? new Date(blockedUntil.resetsAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", hour: "numeric", minute: "2-digit" })
     : "";
-  const textSize = session?.appearance.textSize === "sm" ? "text-[14.5px]" : session?.appearance.textSize === "lg" ? "text-[17.5px]" : "text-[15.5px]";
+  const textSize = session?.appearance.textSize === "sm" ? "text-[13.5px]" : session?.appearance.textSize === "lg" ? "text-[18px]" : "text-[15.5px]";
   const gap = session?.appearance.density === "compact" ? "gap-5" : "gap-8";
   const empty = !activeId && messages.length === 0;
   const lastAssistant = messages.length - 1;
@@ -679,7 +812,7 @@ export default function LogicApp({
                     </button>
                   ) : null}
                   {menuFor === c.id ? (
-                    <div className="absolute right-1 top-[calc(100%+2px)] z-20 w-44 rounded-xl border border-[var(--lit-border-light)] bg-white p-1 shadow-lg">
+                    <div className="lit-popover absolute right-1 top-[calc(100%+2px)] z-30 w-44 rounded-xl p-1">
                       {confirmDelete === c.id ? (
                         <div className="p-1.5">
                           <p className="px-1 pb-2 text-[12px] text-[var(--lit-ink)]">Delete this chat?</p>
@@ -825,10 +958,10 @@ export default function LogicApp({
               ))}
             </div>
           ) : null}
-          <div className="flex items-end gap-1">
+          <div className="flex items-end gap-0.5 sm:gap-1">
             <div className="relative shrink-0" ref={plusRef}>
-              <button type="button" onClick={() => setPlusOpen((v) => !v)} aria-expanded={plusOpen} className="grid h-11 w-11 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Add files and tools">
-                <Plus className={`h-6 w-6 transition-transform ${plusOpen ? "rotate-45" : ""}`} />
+              <button type="button" onClick={() => setPlusOpen((v) => !v)} aria-expanded={plusOpen} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Add files and tools">
+                <Plus className={`h-5 w-5 sm:h-6 sm:w-6 transition-transform ${plusOpen ? "rotate-45" : ""}`} />
               </button>
               {plusOpen ? (
                 <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} />
@@ -854,31 +987,33 @@ export default function LogicApp({
               rows={1}
               placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
               aria-label="Message Logic Super Intelligence"
-              className="block max-h-60 min-h-[44px] min-w-0 flex-1 resize-none bg-transparent px-1.5 py-[10px] text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[var(--lit-text-muted)]"
+              className={`block max-h-60 min-h-[44px] min-w-0 flex-1 resize-none bg-transparent px-1 sm:px-1.5 py-[10px] text-[16px] sm:text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[12.5px] xs:placeholder:text-[13.5px] sm:placeholder:text-[15.5px] placeholder:whitespace-nowrap placeholder:truncate placeholder:text-[var(--lit-text-muted)] ${draft ? "" : "overflow-hidden"}`}
             />
             <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
               <span className="hidden sm:block">
                 <ModelPicker value={modelId} onChange={chooseModel} planId={planId} />
               </span>
-              {voiceInputSupported() && !streaming ? (
-                <button type="button" onClick={() => setListening(true)} className="grid h-10 w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Speak your message">
-                  <Mic className="h-5 w-5" />
+              {voiceReady && !streaming ? (
+                <button type="button" onClick={() => setListening(true)} className="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Speak your message">
+                  <Mic className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
                 </button>
               ) : null}
               {streaming ? (
-                <button type="button" onClick={() => abortRef.current?.abort()} className="grid h-11 w-11 place-items-center rounded-full bg-[var(--lit-ink,#0F172A)] text-white hover:opacity-90" aria-label="Stop">
+                <button type="button" onClick={() => abortRef.current?.abort()} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-[var(--lit-ink,#0F172A)] text-[var(--lit-white,#FFFFFF)] hover:opacity-90" aria-label="Stop">
                   <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
               ) : (
-                <button type="submit" disabled={!canSend} className="grid h-11 w-11 place-items-center rounded-full bg-sky-100 text-sky-700 transition-colors enabled:bg-[#0EA5E9] enabled:text-white enabled:hover:bg-[#0284C7] disabled:opacity-60" aria-label="Send">
+                <button type="submit" disabled={!canSend} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-sky-100 text-sky-700 transition-colors enabled:bg-[#0EA5E9] enabled:text-white enabled:hover:bg-[#0284C7] disabled:opacity-60" aria-label="Send">
                   <ArrowUp className="h-5 w-5" />
                 </button>
               )}
             </div>
           </div>
-          <div className="flex items-center justify-between px-2 sm:hidden">
+          <div className="flex items-center justify-between gap-2 px-2 pt-0.5 sm:hidden">
+            <span className="min-w-0 truncate text-[11px] text-[var(--lit-text-muted)]">
+              {draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : contextWindow === "1m" ? "1M compact" : ""}
+            </span>
             <ModelPicker value={modelId} onChange={chooseModel} planId={planId} />
-            <span className="text-[11px] text-[var(--lit-text-muted)]">{draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : ""}</span>
           </div>
         </form>
       )}
@@ -888,7 +1023,11 @@ export default function LogicApp({
   );
 
   return (
-    <div className={`flex h-dvh w-full overflow-hidden bg-white ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}>
+    <div
+      data-logic-theme={resolvedTheme}
+      style={vvHeight ? { height: `${vvHeight}px` } : undefined}
+      className={`fixed inset-0 flex h-dvh w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
+    >
       {/* Desktop sidebar */}
       <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[288px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
 
@@ -1038,7 +1177,7 @@ export default function LogicApp({
                     const el = scrollRef.current;
                     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
                   }}
-                  className="lit-glass lit-pop absolute -top-14 left-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full text-[var(--lit-ink)]"
+                  className="lit-popover lit-pop absolute -top-14 left-1/2 z-10 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full text-[var(--lit-ink)]"
                   aria-label="Scroll to the latest message"
                 >
                   <ArrowDown className="h-5 w-5" />

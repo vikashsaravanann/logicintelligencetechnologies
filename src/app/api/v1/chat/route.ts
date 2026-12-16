@@ -7,6 +7,7 @@ import { clip, companyDigest } from "@/lib/logic/knowledge";
 import { hashApiKey, looksLikeApiKey } from "@/lib/logic/api-keys";
 import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
 import { attachmentsBlock, readFileBuffer, type ReadAttachment } from "@/lib/logic/attachments";
+import { log, requestId } from "@/lib/ops/log";
 import { LIVE_STATUS, PLACE_RULES, liveLookup, liveNeed } from "@/lib/logic/live-search";
 
 /**
@@ -52,7 +53,9 @@ type Msg = z.infer<typeof Body>["messages"][number];
 const textOf = (m: Msg) => (typeof m.content === "string" ? m.content : m.content.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
 
 function err(status: number, message: string, type = "invalid_request_error", extra: Record<string, unknown> = {}) {
-  return NextResponse.json({ error: { message, type, ...extra } }, { status, headers: { "Cache-Control": "no-store" } });
+  const headers: Record<string, string> = { "Cache-Control": "no-store" };
+  if (status === 429) Object.assign(headers, { "Retry-After": "60", "X-RateLimit-Limit": "30", "X-RateLimit-Remaining": "0" });
+  return NextResponse.json({ error: { message, type, ...extra } }, { status, headers });
 }
 
 export async function GET() {
@@ -158,7 +161,7 @@ export async function POST(request: Request) {
         { headers: { "Cache-Control": "no-store" } },
       );
     } catch (e) {
-      console.error("[logic-api] reply failed", e instanceof Error ? e.message : e);
+      log("error", "logic_api.reply_failed", { request_id: requestId(request), key_id: key.id, model: model.id, error: e });
       return err(503, "Logic Super Intelligence is busy right now. Please try again in a moment.", "api_error");
     }
   }
@@ -176,7 +179,8 @@ export async function POST(request: Request) {
         }
         send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], logic: { web_search: !!need, sources } });
         await finish(tokens);
-      } catch {
+      } catch (e) {
+        log("error", "logic_api.stream_failed", { request_id: requestId(request), key_id: key.id, model: model.id, error: e });
         send({ error: { message: "Logic Super Intelligence is busy right now. Please try again in a moment.", type: "api_error" } });
       }
       controller.enqueue(enc.encode("data: [DONE]\n\n"));

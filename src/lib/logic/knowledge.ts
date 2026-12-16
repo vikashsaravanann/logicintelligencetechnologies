@@ -131,23 +131,4 @@ export function clip(text: string, maxChars: number): string {
   return `${text.slice(0, cut > maxChars * 0.6 ? cut : maxChars).trimEnd()}\n…`;
 }
 
-/** Keep the most recent turns that fit in `maxChars`; always keeps the newest one (trimmed if needed). */
-export function fitTurns<T extends { content: string }>(turns: T[], maxChars: number): T[] {
-  const kept: T[] = [];
-  let used = 0;
-  for (let i = turns.length - 1; i >= 0; i--) {
-    const t = turns[i];
-    if (kept.length === 0) {
-      const content = t.content.length > maxChars ? t.content.slice(0, maxChars) : t.content;
-      kept.unshift({ ...t, content });
-      used += content.length;
-      continue;
-    }
-    if (used + t.content.length > maxChars) break;
-    kept.unshift(t);
-    used += t.content.length;
-  }
-  // Chat APIs expect the history to start with a user turn.
-  while (kept.length > 1 && (kept[0] as { role?: string }).role === "assistant") kept.shift();
-  return kept;
-}
+export { compactConversationTurns, fitTurns } from "./compaction";

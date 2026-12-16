@@ -4,12 +4,14 @@ import type { NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { isCompanyOnlyPath, isProtectedPath, isPublicPath } from "@/lib/routing/public-paths";
 
+const BLOCKED_PROBE_RE = /^\/(?:\.env(?:\.|$)|\.git(?:\/|$)|wp-(?:admin|login\.php|content|includes)|xmlrpc\.php|phpmyadmin|pma|cgi-bin|adminer\.php)/i;
+
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
   const path = req.nextUrl.pathname;
   const requested = `${path}${req.nextUrl.search}`;
 
-  if (path === "/checklist.pdf") {
+  if (path === "/checklist.pdf" || BLOCKED_PROBE_RE.test(path)) {
     return new NextResponse("Not Found", { status: 404 });
   }
 

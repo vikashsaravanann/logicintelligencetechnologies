@@ -39,12 +39,22 @@ const nextConfig: NextConfig = {
       // Restrict browser feature APIs not required by this application.
       {
         key: 'Permissions-Policy',
-        value: 'camera=(), microphone=(), geolocation=(), payment=()',
+        // Our own pages may use the camera (Groundline studio, /logic photo upload) and the
+        // microphone (/logic voice input); third-party frames may not.
+        value: 'camera=(self), microphone=(self), geolocation=(), payment=(self "https://sdk.cashfree.com" "https://api.cashfree.com")',
       },
       // HSTS: 1 year for production; includeSubDomains guards sub-portals.
       {
         key: 'Strict-Transport-Security',
         value: 'max-age=31536000; includeSubDomains',
+      },
+      {
+        key: 'Cross-Origin-Opener-Policy',
+        value: 'same-origin-allow-popups',
+      },
+      {
+        key: 'X-DNS-Prefetch-Control',
+        value: 'on',
       },
       // Report-Only CSP: covers Next.js, Supabase, Vercel Analytics,
       // Google Fonts, company CDN, and PDF/iframe preview.
@@ -161,6 +171,7 @@ const nextConfig: NextConfig = {
         '/profile', '/profile/:path*', '/engagement/:path*', '/quotation/:path*', '/payment/:path*',
         '/pay/:path*', '/handover/:path*', '/onboard', '/onboard/:path*', '/login', '/reset-password',
         '/support/:ticketId', '/enterprise-checklist/:path*', '/booking/:path*',
+        '/logic', '/logic/:path*', '/settings', '/settings/:path*', '/share/:path*',
       ].map((source) => ({
         source,
         headers: [

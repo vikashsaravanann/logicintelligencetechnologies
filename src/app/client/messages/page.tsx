@@ -43,6 +43,7 @@ export default async function ClientMessagesPage() {
       {/* Interactive Chat Stream */}
       <ClientMessagesView
         userEmail={portal.user.email || "Client Representative"}
+        threadId={thread.threadId}
         initialMessages={thread.messages}
       />
     </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, getSignedInUser, loadSettings, usageLimitsFor } from "@/lib/logic/server";
+import { limitByUser } from "@/lib/security/rate-limit-response";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ type BriefItem = { kind: "ticket" | "invoice" | "booking" | "quotation"; label: 
 export async function GET() {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const limited = await limitByUser(user.id, "logic:session", 60);
+  if (limited) return limited;
   const [settings, quota, keysRes, prefsRes, assistantsRes] = await Promise.all([
     loadSettings(user.id),
     usageLimitsFor(user),
@@ -23,7 +26,7 @@ export async function GET() {
     db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),
     db.from("logic_assistants").select("id, name, starter").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
   ]);
-  const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string };
+  const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; contextWindow?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string };
 
   const brief: BriefItem[] = [];
   if (settings.capabilities.morningBrief && user.email) {
@@ -63,7 +66,7 @@ export async function GET() {
         blocked: quota.blocked,
         until: quota.until,
       },
-      prefs: { planCelebrated: prefs.planCelebrated ?? null, defaultModel: prefs.defaultModel ?? null, theme: prefs.theme ?? "system", memoryEnabled: prefs.memoryEnabled !== false, improveModel: prefs.improveModel === true, improveAsked: !!prefs.improveAskedAt },
+      prefs: { planCelebrated: prefs.planCelebrated ?? null, defaultModel: prefs.defaultModel ?? null, theme: prefs.theme ?? "system", contextWindow: prefs.contextWindow === "1m" ? "1m" : "400k", memoryEnabled: prefs.memoryEnabled !== false, improveModel: prefs.improveModel === true, improveAsked: !!prefs.improveAskedAt },
       assistants: assistantsRes.data ?? [],
       wellbeing: settings.wellbeing,
       appearance: settings.appearance,

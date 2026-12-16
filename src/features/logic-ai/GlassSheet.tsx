@@ -34,18 +34,18 @@ export function GlassSheet({
   }, [onClose]);
 
   const close = (
-    <button type="button" onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/10 bg-white/80 text-[var(--lit-ink,#0F172A)] shadow-sm hover:bg-white" aria-label="Close">
+    <button type="button" onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/10 bg-white text-[var(--lit-ink,#0F172A)] shadow-sm hover:opacity-90" aria-label="Close">
       <X className="h-5 w-5" />
     </button>
   );
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="lit-fade absolute inset-0 bg-[#0B2545]/30" onClick={onClose} aria-label="Close" tabIndex={-1} />
+      <button type="button" className="lit-fade absolute inset-0 bg-[#0B2545]/40" onClick={onClose} aria-label="Close" tabIndex={-1} />
       <div
         ref={ref}
         tabIndex={-1}
-        className={`lit-glass lit-sheet relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[32px] outline-none sm:rounded-[28px] ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
+        className={`lit-popover lit-sheet relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[32px] outline-none sm:rounded-[28px] ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
       >
         <div className="mx-auto mt-2.5 h-1.5 w-12 shrink-0 rounded-full bg-black/15 sm:hidden" aria-hidden />
         <div className="flex shrink-0 items-center gap-3 px-5 pb-2 pt-3 sm:pt-5">

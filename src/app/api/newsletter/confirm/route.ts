@@ -12,12 +12,15 @@ import { isSupabaseLive } from "@/lib/email/config";
 import { sendEmail } from "@/lib/email/send-email";
 import NewsletterConfirmationEmail from "@/emails/newsletter-confirmation-email";
 import { buildUnsubscribeUrl } from "@/lib/email/unsubscribe";
+import { limitByIp } from "@/lib/security/rate-limit-response";
 import * as React from "react";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
+  const limited = await limitByIp(req, "newsletter:confirm", 20);
+  if (limited) return limited;
   const url = new URL(req.url);
   const token = url.searchParams.get("token") ?? "";
 

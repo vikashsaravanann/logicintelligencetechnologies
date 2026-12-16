@@ -1,6 +1,7 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
+import { ATTACH, attachmentType, checkAttachment, extOf, type AttachmentRef } from "@/config/logic-attachments";
+import { verifyMagicBytes } from "@/lib/storage/magic-bytes";
 
 const storage = supabaseAdmin.storage.from(ATTACH.bucket);
 
@@ -44,6 +45,8 @@ export async function readFileBuffer(name: string, buf: Buffer, budget: number =
   const bad = checkAttachment(name, buf.length);
   const type = attachmentType(name);
   if (bad || !type) return { name, kind: "unknown", error: bad ?? "unsupported" };
+  const magicErr = verifyMagicBytes(type.kind, buf, extOf(name));
+  if (magicErr) return { name, kind: type.kind, error: magicErr };
   try {
     if (type.kind === "image") return { name, kind: "image", image: `data:${type.mime};base64,${buf.toString("base64")}` };
     let text = "";
@@ -90,6 +93,11 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
     const buf = Buffer.from(await data.arrayBuffer());
     if (buf.length > ATTACH.maxBytes) {
       out.push({ name: ref.name, kind: type.kind, error: "larger than 10 MB" });
+      continue;
+    }
+    const magicErr = verifyMagicBytes(type.kind, buf, extOf(ref.name));
+    if (magicErr) {
+      out.push({ name: ref.name, kind: type.kind, error: magicErr });
       continue;
     }
     try {

@@ -18,6 +18,8 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { checkAllServices, overallState, type ServiceState } from "@/lib/status/service-checks";
 import { runConfigChecks, type CheckStatus } from "@/lib/status/config-checks";
 import { checkDatabase, type LiveState } from "@/lib/status/live-checks";
+import { getHourlyOpsSnapshot } from "@/lib/ops/metrics";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = {
   title: "System Status & Infrastructure Health | Admin",
@@ -61,7 +63,14 @@ function StatusIcon({ state }: { state: string }) {
 
 export default async function StatusPage() {
   await requireCapabilityPage("status.read", "/admin/status");
-  const [results, db] = await Promise.all([checkAllServices(), checkDatabase()]);
+  const [results, db, ops, deadOutboxRes, deadAutoRes] = await Promise.all([
+    checkAllServices(),
+    checkDatabase(),
+    getHourlyOpsSnapshot(),
+    supabaseAdmin.from("email_outbox").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
+    supabaseAdmin.from("automation_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
+  ]);
+  const deadCount = (deadOutboxRes.count ?? 0) + (deadAutoRes.count ?? 0);
   const overall = overallState(results);
   const config = runConfigChecks();
 
@@ -125,20 +134,20 @@ export default async function StatusPage() {
         {/* Card 3: Workers & Queues */}
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-            <span>Async Workers</span>
+            <span>Async Workers &amp; DLQ</span>
             <Server className="h-4 w-4 text-purple-600" />
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <div className="text-2xl font-bold font-mono text-purple-700">
-              Active
+              {deadCount === 0 ? "Active" : `${deadCount} DLQ`}
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold font-mono uppercase text-emerald-700">
-              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-              OPERATIONAL
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold font-mono uppercase ${deadCount === 0 ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>
+              <CheckCircle2 className={`h-3 w-3 ${deadCount === 0 ? "text-emerald-600" : "text-amber-600"}`} />
+              {deadCount === 0 ? "OPERATIONAL" : "ATTENTION"}
             </span>
           </div>
           <p className="mt-1.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Cron engine &amp; queue dispatch
+            {ops.redisConfigured ? `${ops.requestsLastHour} req / ${ops.errorsLastHour} err (this hr)` : "Cron engine & queue dispatch"}
           </p>
         </div>
 

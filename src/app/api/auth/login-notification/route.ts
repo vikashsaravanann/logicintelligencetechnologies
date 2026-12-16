@@ -3,11 +3,15 @@ import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { sendLoginNotification } from "@/lib/email/send-login-notification";
 import { env } from "@/config/env";
+import { limitByIp } from "@/lib/security/rate-limit-response";
+import { log, requestId } from "@/lib/ops/log";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const limited = await limitByIp(request, "auth:login-notify", 15);
+  if (limited) return limited;
   try {
     const cookieStore = await cookies();
     const supabase = createRouteHandlerClient(
@@ -26,13 +30,13 @@ export async function POST(request: Request) {
     const emailResult = await sendLoginNotification(session.user.email, request.headers, body);
     
     if (!emailResult.success) {
-      console.error("[Email Error] Login notification failed:", emailResult.message);
+      log("error", "auth.login_notification_failed", { request_id: requestId(request), user_id: session.user.id, detail: emailResult.message });
       return NextResponse.json({ error: "Failed to send email" }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("Login Notification API Error:", err);
+    log("error", "auth.login_notification_error", { request_id: requestId(request), error: err });
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

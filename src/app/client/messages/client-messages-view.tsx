@@ -1,8 +1,9 @@
 "use client";
 
 import { adminButton } from "@/components/portal/ui";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { getClientSupabase } from "@/lib/supabase/client";
 import {
   Send,
   Sparkles,
@@ -19,6 +20,7 @@ import type { ClientChatMessage } from "@/lib/client-portal/messages";
 
 interface Props {
   userEmail: string;
+  threadId?: string;
   initialMessages?: ClientChatMessage[];
 }
 
@@ -29,19 +31,20 @@ const PROMPT_SUGGESTIONS = [
   "Where can I review the database migration plan?",
 ];
 
-export default function ClientMessagesView({ userEmail, initialMessages = [] }: Props) {
+export default function ClientMessagesView({ userEmail, threadId, initialMessages = [] }: Props) {
   const [messages, setMessages] = useState<ClientChatMessage[]>(initialMessages);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [liveMode, setLiveMode] = useState<"realtime" | "fallback">("realtime");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const refreshMessages = async () => {
+  const refreshMessages = useCallback(async () => {
     setIsRefreshing(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/client/messages");
+      const res = await fetch("/api/client/messages", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.messages)) {
@@ -53,7 +56,62 @@ export default function ClientMessagesView({ userEmail, initialMessages = [] }: 
     } finally {
       setIsRefreshing(false);
     }
-  };
+  }, []);
+
+  // Subscribe to Supabase Realtime WebSockets; fall back to bounded exponential-backoff
+  // polling ONLY if the WebSocket channel drops or errors.
+  useEffect(() => {
+    if (!threadId) return;
+    const supabase = getClientSupabase();
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    let backoffMs = 15_000;
+    let cancelled = false;
+
+    const scheduleFallback = () => {
+      if (cancelled || fallbackTimer) return;
+      setLiveMode("fallback");
+      fallbackTimer = setTimeout(async () => {
+        fallbackTimer = null;
+        if (cancelled) return;
+        await refreshMessages();
+        backoffMs = Math.min(backoffMs * 2, 120_000);
+        scheduleFallback();
+      }, backoffMs);
+    };
+
+    const channel = supabase
+      .channel(`client-thread-${threadId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "conversation_messages",
+          filter: `thread_id=eq.${threadId}`,
+        },
+        () => {
+          void refreshMessages();
+        },
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          setLiveMode("realtime");
+          backoffMs = 15_000;
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          scheduleFallback();
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      void supabase.removeChannel(channel);
+    };
+  }, [threadId, refreshMessages]);
 
   const handleSend = async (textToSend?: string) => {
     const text = (textToSend || input).trim();
@@ -170,7 +228,7 @@ export default function ClientMessagesView({ userEmail, initialMessages = [] }: 
               <span className="hidden sm:inline">Refresh</span>
             </button>
             <span className="text-[11px] text-[var(--lit-text-muted,#52677C)] font-mono">
-              Asynchronous Channel
+              {liveMode === "realtime" ? "Live WebSocket" : "Reconnect Backoff"}
             </span>
           </div>
         </div>

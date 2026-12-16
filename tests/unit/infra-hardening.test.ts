@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { compactConversationTurns } from "../../src/lib/logic/compaction";
+import { verifyMagicBytes } from "../../src/lib/storage/magic-bytes";
+import { checkRateLimit, rateLimitHeaders } from "../../src/lib/ai/rate-limit";
+import { resolveLogicTheme } from "../../src/features/logic-ai/logic-theme";
+
+test("compaction: 400K compacts earlier than 1M and preserves summary of dropped turns", () => {
+  const turns = Array.from({ length: 12 }, (_, i) => ({
+    role: i % 2 === 0 ? ("user" as const) : ("assistant" as const),
+    content: `Turn ${i}: ` + "alpha ".repeat(110),
+  }));
+
+  const c400 = compactConversationTurns(turns, "400k");
+  const c1m = compactConversationTurns(turns, "1m");
+
+  assert.ok(c400.compactedCount > 0, "400K should compact long conversation");
+  assert.ok(c400.summary.includes("COMPACTED EARLIER CONVERSATION"));
+  assert.ok(c400.summary.includes("400K mode"));
+  assert.ok(c1m.turns.length >= c400.turns.length, "1M retains at least as many verbatim turns as 400K");
+});
+
+test("magic-bytes: validates genuine headers and rejects spoofed binaries", () => {
+  assert.equal(verifyMagicBytes("pdf", Buffer.from("%PDF-1.7\n"), "pdf"), null);
+  assert.ok(verifyMagicBytes("pdf", Buffer.from("MZ\x90\x00"), "pdf"));
+
+  assert.equal(verifyMagicBytes("docx", Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14]), "docx"), null);
+  assert.ok(verifyMagicBytes("docx", Buffer.from("not-a-zip"), "docx"));
+
+  assert.equal(verifyMagicBytes("image", Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), "png"), null);
+  assert.equal(verifyMagicBytes("image", Buffer.from([0xff, 0xd8, 0xff, 0xe0]), "jpg"), null);
+  assert.equal(verifyMagicBytes("image", Buffer.from("RIFF\x00\x00\x00\x00WEBP"), "webp"), null);
+  assert.ok(verifyMagicBytes("image", Buffer.from("<svg><script>alert(1)</script></svg>"), "png"));
+
+  assert.equal(verifyMagicBytes("text", Buffer.from("hello world"), "txt"), null);
+  assert.ok(verifyMagicBytes("text", Buffer.from([0x00, 0x01, 0x02]), "txt"));
+});
+
+test("rate-limit: emits Retry-After and X-RateLimit-* headers when exhausted", async () => {
+  const key = `test-rl-${Date.now()}`;
+  const first = await checkRateLimit(key, 2, 60_000);
+  const second = await checkRateLimit(key, 2, 60_000);
+  const third = await checkRateLimit(key, 2, 60_000);
+
+  assert.equal(first.allowed, true);
+  assert.equal(first.remaining, 1);
+  assert.equal(second.allowed, true);
+  assert.equal(second.remaining, 0);
+  assert.equal(third.allowed, false);
+
+  const hdrs = rateLimitHeaders(third);
+  assert.equal(hdrs["X-RateLimit-Limit"], "2");
+  assert.equal(hdrs["X-RateLimit-Remaining"], "0");
+  assert.ok(Number(hdrs["Retry-After"]) >= 1);
+});
+
+test("theme resolver: resolves system, light, and dark cleanly", () => {
+  assert.equal(resolveLogicTheme("light", true), "light");
+  assert.equal(resolveLogicTheme("dark", false), "dark");
+  assert.equal(resolveLogicTheme("system", true), "dark");
+  assert.equal(resolveLogicTheme("system", false), "light");
+});

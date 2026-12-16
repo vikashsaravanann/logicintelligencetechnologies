@@ -20,7 +20,7 @@ export const runtime = "nodejs";
 
 const ok = (body: unknown = { ok: true }) => NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) =>
-  NextResponse.json({ error, ...extra }, { status, headers: { "Cache-Control": "no-store" } });
+  NextResponse.json({ error, ...extra }, { status, headers: { "Cache-Control": "no-store", ...(status === 429 ? { "Retry-After": "60" } : {}) } });
 const uuid = z.string().uuid();
 
 type Ctx = { params: Promise<{ action: string[] }> };
@@ -95,6 +95,7 @@ const Branch = z.object({ conversationId: uuid, messageId: uuid });
 const Share = z.object({ conversationId: uuid });
 const Prefs = z.object({
   theme: z.enum(["system", "light", "dark"]).optional(),
+  contextWindow: z.enum(["400k", "1m"]).optional(),
   memoryEnabled: z.boolean().optional(),
   voice: z.object({ voiceName: z.string().max(120).optional(), interrupt: z.boolean().optional(), guidedVision: z.boolean().optional() }).optional(),
   browser: z.object({ mode: z.enum(["auto", "chrome", "remote"]).optional(), permissions: z.enum(["ask", "allow"]).optional() }).optional(),

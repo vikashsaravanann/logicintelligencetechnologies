@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, getSignedInUser } from "@/lib/logic/server";
+import { limitByUser } from "@/lib/security/rate-limit-response";
 
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -29,6 +30,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const limited = await limitByUser(user.id, "logic:projects", 30);
+  if (limited) return limited;
   const parsed = ProjectInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid project" }, { status: 422 });
   const { count } = await db.from("logic_projects").select("id", { count: "exact", head: true }).eq("user_id", user.id);
