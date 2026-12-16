@@ -222,6 +222,8 @@ export async function POST(request: Request) {
     const parts = [lastTurn.content];
     if (filesText) {
       parts.unshift(`[ATTACHED DOCUMENTS FOR THIS MESSAGE]\n${clip(filesText, 48_000)}`);
+    } else if (images.length) {
+      parts.unshift(`[ATTACHED IMAGE(S): ${images.length} uploaded image(s) attached to this turn. Carefully inspect and transcribe/answer all questions, text, equations, and details visible inside the image(s).]`);
     }
     if (mode !== "default" && MODE_RULES[mode]) {
       parts.push(`[ACTIVE MODE: ${mode.toUpperCase()} — follow the ${mode} response format.]`);
@@ -232,6 +234,7 @@ export async function POST(request: Request) {
       ...(images.length ? { images } : {}),
     };
   }
+  const isAcademicLong = files.length > 0 || /\b(question\s*paper|10th|11th|12th|class\s*\d+|board\s*exam|syllabus|marks?|ug|pg|college|semester|chapter|unit|mcq|shorten|condense)\b/i.test(message);
   const compacted = compactConversationTurns(turns, activeContextWindow);
   turns = compacted.turns;
   const trace: string[] = [];
@@ -291,7 +294,7 @@ export async function POST(request: Request) {
           signal: request.signal,
           engines: images.length ? [lit.visionEngine, "qwen/qwen3.6-27b"] : lit.engines,
           effort: lit.effort,
-          maxOutput: lit.deep || mode === "deep" || mode === "canvas" ? 8192 : undefined,
+          maxOutput: lit.deep || mode === "deep" || mode === "canvas" || isAcademicLong ? 8192 : undefined,
         })) {
           if (ev.type === "text") {
             if (firstText) {

@@ -74,6 +74,7 @@ export function MessageActions({
   onFeedback,
   onBranched,
   voiceName,
+  neuralTts = false,
 }: {
   msg: ActionMsg;
   conversationId: string | null;
@@ -82,6 +83,7 @@ export function MessageActions({
   onFeedback: (value: 1 | -1 | null) => void;
   onBranched: (conversationId: string) => void;
   voiceName?: string;
+  neuralTts?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -131,7 +133,7 @@ export function MessageActions({
       return;
     }
     setSpeaking(true);
-    void speak(msg.content, { voiceName, onEnd: () => setSpeaking(false) });
+    void speak(msg.content, { voiceName, neuralTts, onEnd: () => setSpeaking(false) });
   };
 
   const thumbs = (v: 1 | -1) => {

@@ -42,6 +42,7 @@ import { MessageActions, type MsgSource } from "./MessageActions";
 import { ModelPicker } from "./ModelPicker";
 import { PlusSheet, type ComposeMode } from "./PlusSheet";
 import { VoiceInputBar, voiceInputSupported } from "./Waveform";
+import { loadVoices } from "./speech";
 import { PlanUnlockedCelebration } from "./PlanUnlockedCelebration";
 import AuthNavControl from "@/components/layout/auth-nav-control";
 import LitFilm from "@/components/media/lit-film";
@@ -72,6 +73,7 @@ type Convo = { id: string; title: string; updated_at: string; project_id?: strin
 type View = "chat" | "projects" | "project";
 type Session = {
   name: string;
+  neuralTts?: boolean;
   usage: {
     tier: "account" | "client" | "plan";
     planId: string;
@@ -226,9 +228,9 @@ export default function LogicApp({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const stickRef = useRef(true);
 
-  // Keep Safari / mobile browser chrome, safe-area & keyboard backdrop synced with active theme (never dark navy in light mode).
+  // Keep Safari / mobile browser chrome, safe-area & keyboard backdrop synced with active theme (#000000 pitch black in dark mode).
   useEffect(() => {
-    const bg = resolvedTheme === "dark" ? "#0F172A" : "#FFFFFF";
+    const bg = resolvedTheme === "dark" ? "#000000" : "#FFFFFF";
     const prevHtmlBg = document.documentElement.style.backgroundColor;
     const prevBodyBg = document.body.style.backgroundColor;
     const prevColorScheme = document.documentElement.style.colorScheme;
@@ -299,6 +301,7 @@ export default function LogicApp({
   }, []);
 
   useEffect(() => {
+    void loadVoices();
     void (async () => {
       const res = await fetch("/api/logic/session", { cache: "no-store" });
       if (res.ok) {
@@ -1009,7 +1012,7 @@ export default function LogicApp({
               rows={1}
               placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
               aria-label="Message Logic Super Intelligence"
-              className={`block max-h-60 min-h-[44px] min-w-0 flex-1 resize-none bg-transparent px-1 sm:px-1.5 py-[10px] text-[16px] sm:text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[12.5px] xs:placeholder:text-[13.5px] sm:placeholder:text-[15.5px] placeholder:whitespace-nowrap placeholder:truncate placeholder:text-[var(--lit-text-muted)] ${draft ? "" : "overflow-hidden"}`}
+              className={`block max-h-60 min-h-[44px] min-w-0 flex-1 appearance-none resize-none border-0 bg-transparent px-1 sm:px-1.5 py-[10px] text-[16px] sm:text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[12.5px] xs:placeholder:text-[13.5px] sm:placeholder:text-[15.5px] placeholder:whitespace-nowrap placeholder:truncate placeholder:text-[var(--lit-text-muted)] ${draft ? "" : "overflow-hidden"}`}
             />
             <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
               <span className="hidden sm:block">
@@ -1177,6 +1180,7 @@ export default function LogicApp({
                           conversationId={activeId}
                           isLast={i === lastAssistant}
                           voiceName={session?.prefs?.voiceName ?? undefined}
+                          neuralTts={!!session?.neuralTts}
                           onRetry={retry}
                           onFeedback={(v) => setFeedback(i, v)}
                           onBranched={(id) => {

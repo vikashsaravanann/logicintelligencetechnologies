@@ -4,6 +4,32 @@ import { limitByUser } from "@/lib/security/rate-limit-response";
 
 export const dynamic = "force-dynamic";
 
+let orpheusState: { enabled: boolean; checkedAt: number } | null = null;
+
+async function isNeuralTtsReady(): Promise<boolean> {
+  if (orpheusState && Date.now() - orpheusState.checkedAt < 5 * 60_000) {
+    return orpheusState.enabled;
+  }
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) {
+    orpheusState = { enabled: false, checkedAt: Date.now() };
+    return false;
+  }
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/audio/speech", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "canopylabs/orpheus-v1-english", voice: "hannah", input: "Hi", response_format: "wav" }),
+      signal: AbortSignal.timeout(2500),
+    });
+    const ok = res.ok;
+    orpheusState = { enabled: ok, checkedAt: Date.now() };
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 function exactIlike(v: string): string {
   return v.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
@@ -19,12 +45,13 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const limited = await limitByUser(user.id, "logic:session", 60);
   if (limited) return limited;
-  const [settings, quota, keysRes, prefsRes, assistantsRes] = await Promise.all([
+  const [settings, quota, keysRes, prefsRes, assistantsRes, neuralTts] = await Promise.all([
     loadSettings(user.id),
     usageLimitsFor(user),
     db.from("user_provider_keys").select("provider, models, status").eq("user_id", user.id),
     db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),
     db.from("logic_assistants").select("id, name, starter").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
+    isNeuralTtsReady(),
   ]);
   const prefs = (prefsRes.data?.prefs ?? {}) as { planCelebrated?: string; defaultModel?: string; theme?: string; contextWindow?: string; memoryEnabled?: boolean; improveModel?: boolean; improveAskedAt?: string; voice?: { voiceName?: string } };
 
@@ -57,6 +84,7 @@ export async function GET() {
       name,
       email: user.email,
       avatarUrl: (meta.avatar_url as string | undefined) ?? null,
+      neuralTts,
       usage: {
         tier: quota.tier,
         planId: quota.planId,
