@@ -114,7 +114,7 @@ SELECT
   t.source,
   public.mask_email(t.requester_email) AS masked_requester_email,
   t.created_at,
-  t.updated_at
+  t.resolved_at
 FROM public.support_tickets t;
 
 REVOKE ALL ON public.v_staff_safe_support_tickets FROM PUBLIC, anon, authenticated;

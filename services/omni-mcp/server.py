@@ -123,11 +123,17 @@ def publish_discord_webhook(
         ).model_dump()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def publish_telegram_bot(
     text: str,
     chat_id: str | None = None,
-    bot_token: str | None = None,
     parse_mode: str = "HTML",
     photo_url: str | None = None,
 ) -> dict[str, Any]:
@@ -135,7 +141,7 @@ def publish_telegram_bot(
     Publish to Telegram via Bot API (sendMessage or sendPhoto).
     Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
     """
-    token = bot_token or os.environ.get("TELEGRAM_BOT_TOKEN")
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat = chat_id or os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
         return PublishResult(
@@ -180,7 +186,14 @@ def publish_telegram_bot(
         ).model_dump()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def publish_website_db(
     title: str,
     body_md: str,
@@ -223,7 +236,7 @@ def publish_website_db(
         "alt_text": alt_text,
         "seo": seo,
         "status": "published",
-        "published_at": datetime.now(tz=timezone.utc).isoformat(),
+        "published_at": datetime.now(tz=UTC).isoformat(),
         "source_omni_post_id": source_omni_post_id,
     }
 
@@ -261,20 +274,26 @@ def publish_website_db(
 # ---------------------------------------------------------------------------
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def publish_to_meta(
     platform: Literal["instagram", "facebook", "threads"],
     caption: str,
     image_url: str | None = None,
-    access_token: str | None = None,
     page_or_ig_user_id: str | None = None,
 ) -> dict[str, Any]:
     """
     Publish via Meta Graph API family (IG / FB Page / Threads).
-    Tokens should be injected by the orchestrator from the encrypted vault —
-    do not hardcode. Env fallbacks: META_ACCESS_TOKEN, META_PAGE_ID / IG_USER_ID.
+    Tokens are read strictly from server environment variables.
+    Env: META_ACCESS_TOKEN, META_PAGE_ID / IG_USER_ID.
     """
-    token = access_token or os.environ.get("META_ACCESS_TOKEN")
+    token = os.environ.get("META_ACCESS_TOKEN")
     target = page_or_ig_user_id or os.environ.get(
         "IG_USER_ID" if platform == "instagram" else "META_PAGE_ID"
     )
@@ -354,18 +373,24 @@ def publish_to_meta(
             ).model_dump()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def publish_linkedin(
     commentary: str,
     author_urn: str | None = None,
-    access_token: str | None = None,
     image_url: str | None = None,
 ) -> dict[str, Any]:
     """
     Publish a LinkedIn UGC post (text; image optional via separate asset flow).
     Env: LINKEDIN_ACCESS_TOKEN, LINKEDIN_AUTHOR_URN (urn:li:person:... or organization)
     """
-    token = access_token or os.environ.get("LINKEDIN_ACCESS_TOKEN")
+    token = os.environ.get("LINKEDIN_ACCESS_TOKEN")
     author = author_urn or os.environ.get("LINKEDIN_AUTHOR_URN")
     if not token or not author:
         return PublishResult(
@@ -413,17 +438,23 @@ def publish_linkedin(
         ).model_dump()
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        readOnlyHint=False,
+        destructiveHint=False,
+        idempotentHint=False,
+        openWorldHint=True,
+    )
+)
 def publish_x(
     text: str,
-    access_token: str | None = None,
     media_url: str | None = None,
 ) -> dict[str, Any]:
     """
     Post to X via API v2. Env: X_BEARER_TOKEN or X_USER_ACCESS_TOKEN.
     Media upload is a separate v1.1 flow; pass pre-uploaded media_id in future extension.
     """
-    token = access_token or os.environ.get("X_USER_ACCESS_TOKEN") or os.environ.get(
+    token = os.environ.get("X_USER_ACCESS_TOKEN") or os.environ.get(
         "X_BEARER_TOKEN"
     )
     if not token:
