@@ -92,7 +92,7 @@ export default async function OAuthAuthorizePage({
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-x-hidden overflow-y-auto bg-[#F8FAFC] px-3.5 py-6 text-[#121826] sm:px-6 sm:py-12 dark:bg-black dark:text-[#F8FAFC]">
       <SwirlingParticleBackdrop />
-      <div className="relative z-10 w-full max-w-[520px]">
+      <div className="relative z-10 w-full max-w-[880px]">
         <AuthorizeClient
           userEmail={user.email ?? "Authenticated User"}
           clientName={(client.client_name as string | undefined) || "Logic CLI"}

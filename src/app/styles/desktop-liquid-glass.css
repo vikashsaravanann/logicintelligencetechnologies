@@ -1,6 +1,9 @@
 /* Crisp White / Light Liquid Glass & Sunset Scroll Motion System for Logic Super Intelligence Desktop */
 
 :root {
+  --lg-surface: rgba(255, 255, 255, 0.82);
+  --lg-surface-inner: rgba(248, 250, 252, 0.78);
+  --lg-surface-ring: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 20px 50px -18px rgba(11, 37, 69, 0.14);
   --lit-lg-bg: #ffffff;
   --lit-lg-canvas-grad: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   --lit-lg-card: rgba(255, 255, 255, 0.9);
@@ -17,6 +20,9 @@
 }
 
 [data-logic-theme="dark"] {
+  --lg-surface: rgba(20, 22, 30, 0.78);
+  --lg-surface-inner: rgba(255, 255, 255, 0.06);
+  --lg-surface-ring: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 24px 60px -18px rgba(0, 0, 0, 0.88);
   --lit-lg-bg: #08080c;
   --lit-lg-canvas-grad: linear-gradient(180deg, #0b0d14 0%, #07080d 100%);
   --lit-lg-card: rgba(18, 18, 25, 0.84);
@@ -51,6 +57,62 @@
   box-shadow: var(--lit-lg-hairline);
   -webkit-backdrop-filter: blur(18px) saturate(175%);
   backdrop-filter: blur(18px) saturate(175%);
+}
+
+.lit-liquid-surface {
+  background: var(--lg-surface);
+  border: 1px solid var(--lit-lg-border);
+  box-shadow: var(--lg-surface-ring), 0 0 0 1px var(--lit-lg-ring);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+}
+
+.lit-liquid-inner {
+  background: var(--lg-surface-inner);
+  border: 1px solid var(--lit-lg-ring);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
+}
+
+.lit-liquid-circle {
+  background: var(--lg-surface);
+  border: 1px solid var(--lit-lg-border);
+  box-shadow: var(--lg-surface-ring);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.lit-liquid-circle:hover {
+  transform: translateY(-1px);
+}
+
+.lit-liquid-circle:active {
+  transform: scale(0.92);
+}
+
+.lit-liquid-circle:focus-visible {
+  outline: 2px solid var(--lit-blue, #1565C0);
+  outline-offset: 2px;
+}
+
+.lit-send-contrast {
+  background: #121826;
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(18, 24, 38, 0.45);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+[data-logic-theme="dark"] .lit-send-contrast {
+  background: #ffffff;
+  color: #0b2545;
+  box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.25);
+}
+
+.lit-send-contrast:active:not(:disabled) {
+  transform: scale(0.91);
 }
 
 /* Vikash-Portfolio-main inspired Floating Liquid Glass Bar with Specular Rim */

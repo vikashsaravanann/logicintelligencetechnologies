@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Check, ChevronDown, Lock, X } from "lucide-react";
 import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
 import type { LogicPlanId } from "@/config/logic-plans";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
 type PopStyle = { top?: number; bottom?: number; right?: number; left?: number; maxHeight: number; origin: string };
 
@@ -116,6 +117,7 @@ export function ModelPicker({
             role="menuitemradio"
             aria-checked={value === m.id}
             onClick={() => {
+              triggerSensory("model_switch");
               onChange(m.id);
               setOpen(false);
             }}
@@ -144,13 +146,16 @@ export function ModelPicker({
       <button
         ref={btnRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          triggerSensory("menu_toggle");
+          setOpen((v) => !v);
+        }}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-9 items-center gap-1 rounded-full px-2.5 text-[12.5px] font-semibold text-[var(--lit-text-muted,#52677C)] [-webkit-tap-highlight-color:transparent] hover:bg-black/[0.05] hover:text-[var(--lit-ink,#0F172A)]"
+        className="lit-liquid-inner flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-semibold text-[var(--lit-navy,#0B2545)] transition hover:-translate-y-0.5 active:scale-[0.97]"
       >
-        <span className="max-w-[9.5rem] truncate">{current.label}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+        <span className="max-w-[10.5rem] truncate">{current.label}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-75" />
       </button>
       {open && typeof document !== "undefined"
         ? createPortal(

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, Download, Eye, EyeOff, FileCode2, FileText, Loader2, Sparkles } from "lucide-react";
 import { LogicMarkdown } from "./LogicMarkdown";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
 export type ArtifactFormat = "md" | "docx" | "pdf";
 
@@ -89,13 +90,16 @@ export function DocumentArtifactCard({
     try {
       const res = await triggerServerDocumentDownload({ format: fmt, title, content });
       if (!res.ok) {
+        triggerSensory("error");
         setErr(res.error || "Could not create file. Try again.");
       } else {
+        triggerSensory("download_ready");
         setDownloaded(true);
         if (res.indicNotice) setIndicWarn(true);
         setTimeout(() => setDownloaded(false), 2200);
       }
     } catch {
+      triggerSensory("error");
       setErr("Network error while exporting file.");
     } finally {
       setDownloading(false);
@@ -104,6 +108,7 @@ export function DocumentArtifactCard({
 
   const handleCopy = () => {
     void navigator.clipboard.writeText(content).then(() => {
+      triggerSensory("copy_success");
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     });
@@ -114,7 +119,7 @@ export function DocumentArtifactCard({
       <div
         role="status"
         aria-live="polite"
-        className="my-3 overflow-hidden rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-ws-card,#FFFFFF)] p-4 shadow-sm"
+        className="lit-liquid-inner my-3 overflow-hidden rounded-2xl p-4"
       >
         <div className="flex items-center gap-3.5">
           <div className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${meta.accent} text-white shadow-sm`}>
@@ -136,7 +141,7 @@ export function DocumentArtifactCard({
   }
 
   return (
-    <div className="lit-share-reveal my-3 overflow-hidden rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-ws-card,#FFFFFF)] shadow-sm transition-all">
+    <div className="lit-share-reveal lit-liquid-inner my-3 overflow-hidden rounded-2xl transition-all">
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3.5">
           <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${meta.accent} text-white shadow-sm`}>

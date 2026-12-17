@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Check, Copy, Download, Laptop, Monitor, PlugZap, Smartphone, Sparkles, Terminal } from "lucide-react";
+import { Check, Copy, Download, Info, Laptop, Monitor, PlugZap, Smartphone, Sparkles, Terminal, X } from "lucide-react";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { StatusPill } from "@/features/groundline/components/design/StatusPill";
 import { Reveal } from "@/features/groundline/components/design/Reveal";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
-type PlatformTab = "macos" | "windows" | "cli" | "mcp";
+type PlatformTab = "macos" | "windows" | "mobile" | "cli" | "mcp";
 
 const UNIFORM_DOWNLOAD_BTN =
   "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-[13.5px] font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98]";
@@ -23,35 +24,85 @@ function AppleMark() {
 }
 
 export function DownloadsClient() {
-  const [detectedOs, setDetectedOs] = useState<"macOS" | "Windows" | "Linux">("macOS");
+  const [detectedOs, setDetectedOs] = useState<"macOS" | "Windows" | "Linux" | "iOS" | "Android">("macOS");
   const [tab, setTab] = useState<PlatformTab>("macos");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [betaTarget, setBetaTarget] = useState<BetaModalTarget | null>(null);
+  const [installGuide, setInstallGuide] = useState<"ios" | "android" | null>(null);
 
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
-    if (ua.includes("win")) {
-      setDetectedOs("Windows");
-      setTab("windows");
-    } else if (ua.includes("linux") && !ua.includes("android")) {
-      setDetectedOs("Linux");
-      setTab("cli");
+    const isIpadTouch = ua.includes("macintosh") && typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1;
+    if (/iphone|ipad|ipod/.test(ua) || isIpadTouch) {
+      queueMicrotask(() => {
+        setDetectedOs("iOS");
+        setTab("mobile");
+      });
+    } else if (ua.includes("android")) {
+      queueMicrotask(() => {
+        setDetectedOs("Android");
+        setTab("mobile");
+      });
+    } else if (ua.includes("win")) {
+      queueMicrotask(() => {
+        setDetectedOs("Windows");
+        setTab("windows");
+      });
+    } else if (ua.includes("linux")) {
+      queueMicrotask(() => {
+        setDetectedOs("Linux");
+        setTab("cli");
+      });
     } else {
-      setDetectedOs("macOS");
-      setTab("macos");
+      queueMicrotask(() => {
+        setDetectedOs("macOS");
+        setTab("macos");
+      });
     }
   }, []);
 
   function copy(id: string, text: string) {
     void navigator.clipboard.writeText(text);
+    triggerSensory("copy_success");
     setCopiedId(id);
     setTimeout(() => setCopiedId((c) => (c === id ? null : c)), 1500);
   }
 
   const primaryHref =
-    detectedOs === "Windows" ? "/api/downloads/desktop?platform=windows" : "/api/downloads/desktop?platform=macos";
+    detectedOs === "iOS"
+      ? "/api/downloads/ios-profile"
+      : detectedOs === "Android"
+        ? "/api/downloads/mobile?platform=android-apk"
+        : detectedOs === "Windows"
+          ? "/api/downloads/desktop?platform=windows"
+          : "/api/downloads/desktop?platform=macos";
+
   const primaryLabel =
-    detectedOs === "Windows" ? "Download for Windows" : "Download for macOS";
+    detectedOs === "iOS"
+      ? "Install iOS App (.mobileconfig)"
+      : detectedOs === "Android"
+        ? "Download Android (.apk)"
+        : detectedOs === "Windows"
+          ? "Download for Windows"
+          : "Download for macOS";
+
+  const secondaryHref =
+    detectedOs === "iOS"
+      ? "/api/downloads/mobile?platform=ios-ipa"
+      : detectedOs === "Android"
+        ? "/api/downloads/ios-profile"
+        : detectedOs === "Windows"
+          ? "/api/downloads/desktop?platform=macos"
+          : "/api/downloads/desktop?platform=windows";
+
+  const secondaryLabel =
+    detectedOs === "iOS"
+      ? "iOS Sideload (.ipa)"
+      : detectedOs === "Android"
+        ? "iOS (.mobileconfig)"
+        : detectedOs === "Windows"
+          ? "macOS (.dmg)"
+          : "Windows (.exe)";
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-10 px-4 pb-24 pt-28 text-[#121826] sm:space-y-12 sm:px-6 sm:pt-36 lg:px-8">
@@ -85,22 +136,34 @@ export function DownloadsClient() {
           <Link
             href={primaryHref}
             prefetch={false}
+            onClick={() => triggerSensory("download_ready")}
             className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#141413] text-white shadow-[0_12px_30px_rgba(18,24,38,0.22)] hover:-translate-y-0.5 hover:bg-black sm:w-auto sm:min-w-[224px]`}
           >
-            {detectedOs === "Windows" ? <Monitor className="h-4 w-4 shrink-0" /> : <AppleMark />}
+            {detectedOs === "Windows" ? (
+              <Monitor className="h-4 w-4 shrink-0" />
+            ) : detectedOs === "Android" ? (
+              <Smartphone className="h-4 w-4 shrink-0" />
+            ) : (
+              <AppleMark />
+            )}
             <span>{primaryLabel}</span>
           </Link>
           <Link
-            href={detectedOs === "Windows" ? "/api/downloads/desktop?platform=macos" : "/api/downloads/desktop?platform=windows"}
+            href={secondaryHref}
             prefetch={false}
+            onClick={() => triggerSensory("download_ready")}
             className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#141413] text-white shadow-[0_10px_24px_rgba(18,24,38,0.18)] hover:-translate-y-0.5 hover:bg-black sm:w-auto sm:min-w-[200px]`}
           >
-            {detectedOs === "Windows" ? <AppleMark /> : <Monitor className="h-4 w-4 shrink-0" />}
-            <span>{detectedOs === "Windows" ? "macOS (.dmg)" : "Windows (.exe)"}</span>
+            {detectedOs === "Windows" || detectedOs === "Android" || detectedOs === "iOS" ? (
+              detectedOs === "iOS" ? <Download className="h-4 w-4 shrink-0" /> : <AppleMark />
+            ) : (
+              <Monitor className="h-4 w-4 shrink-0" />
+            )}
+            <span>{secondaryLabel}</span>
           </Link>
         </div>
         <p className="mt-3 text-center text-xs text-[#64748B]">
-          Native Liquid Glass shell · Apple Silicon &amp; Intel Universal `.dmg` · Windows 10/11 `.exe`
+          macOS `.dmg` · Windows `.exe` · Android `.apk` · iOS 1-Tap `.mobileconfig` &amp; `.ipa`
         </p>
       </Reveal>
 
@@ -110,6 +173,7 @@ export function DownloadsClient() {
           {[
             { id: "macos" as const, label: "macOS Desktop (.dmg)", icon: Laptop },
             { id: "windows" as const, label: "Windows Desktop (.exe)", icon: Monitor },
+            { id: "mobile" as const, label: "iOS & Android Mobile", icon: Smartphone },
             { id: "cli" as const, label: "Logic CLI (Terminal)", icon: Terminal },
             { id: "mcp" as const, label: "Universal MCP Bridge", icon: PlugZap },
           ].map((item) => {
@@ -208,6 +272,78 @@ export function DownloadsClient() {
           </div>
         )}
 
+        {tab === "mobile" && (
+          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2">
+            <div className="flex flex-col justify-between space-y-3 text-center md:text-left">
+              <div className="space-y-2.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Google Play Store &amp; Apple App Store Beta</span>
+                </div>
+                <h2 className="text-xl font-bold text-[#0B2545]">Android (.apk) &amp; iOS (.mobileconfig / .ipa)</h2>
+                <p className="text-xs leading-relaxed text-[#475569]">
+                  Direct Capacitor v7 native Android build (`in.logicintelligencetechnologies.logicsi`), signed release APK/AAB, instant 1-tap iPhone/iPad Home Screen WebClip profile (`.mobileconfig`), and unsigned `.ipa` for AltStore, Sideloadly, or Xcode.
+                </p>
+              </div>
+              <div className="flex flex-col flex-wrap items-stretch gap-2.5 pt-2 sm:flex-row sm:justify-center md:justify-start">
+                <Link
+                  href="/api/downloads/mobile?platform=android-apk"
+                  prefetch={false}
+                  onClick={() => triggerSensory("download_ready")}
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#1D4ED8] text-white shadow-sm hover:brightness-110 sm:w-auto sm:min-w-[180px]`}
+                >
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>Android (.apk)</span>
+                </Link>
+                <Link
+                  href="/api/downloads/ios-profile"
+                  prefetch={false}
+                  onClick={() => triggerSensory("download_ready")}
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#141413] text-white shadow-sm hover:bg-black sm:w-auto sm:min-w-[188px]`}
+                >
+                  <AppleMark />
+                  <span>iOS (.mobileconfig)</span>
+                </Link>
+                <Link
+                  href="/api/downloads/mobile?platform=ios-ipa"
+                  prefetch={false}
+                  onClick={() => triggerSensory("download_ready")}
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full border border-[#DFE7EF] bg-white text-[#121826] shadow-2xs hover:bg-[#F7F9FC] sm:w-auto sm:min-w-[152px]`}
+                >
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>iOS (.ipa)</span>
+                </Link>
+              </div>
+            </div>
+            <div className="flex flex-col justify-center gap-3 rounded-[24px] border border-[#DFE7EF] bg-white/95 p-5 text-center text-xs shadow-2xs md:text-left">
+              <div className="font-bold text-[#0B2545]">Instant Install on Any Phone</div>
+              <p className="leading-relaxed text-[#475569]">
+                <strong className="text-[#121826]">iPhone / iPad:</strong> Tap <strong className="text-[#121826]">iOS (.mobileconfig)</strong> → Allow → open <strong className="text-[#121826]">Settings → Profile Downloaded → Install</strong>. Or sideload `.ipa` via AltStore / Sideloadly / Xcode.
+                <br />
+                <strong className="text-[#121826]">Android:</strong> Tap <strong className="text-[#121826]">Android (.apk)</strong> → Allow browser installs → Open to launch native Logic SI.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 md:justify-start">
+                <button
+                  type="button"
+                  onClick={() => setInstallGuide("ios")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#0B2545] hover:bg-slate-100"
+                >
+                  <Info className="h-3.5 w-3.5 text-[#1565C0]" />
+                  <span>iOS 3-Step Guide</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInstallGuide("android")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3.5 py-1.5 text-[11.5px] font-semibold text-[#0B2545] hover:bg-slate-100"
+                >
+                  <Info className="h-3.5 w-3.5 text-[#1565C0]" />
+                  <span>Android 3-Step Guide</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {tab === "cli" && (
           <div className="space-y-4">
             <div className="text-center md:text-left">
@@ -281,57 +417,160 @@ export function DownloadsClient() {
         )}
       </section>
 
-      {/* Mobile Early-Access Beta Cards — White Glassmorphism w/ Black Ink & Larger Request Beta CTA */}
-      <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {[
-          {
-            slug: "mobile-ios-beta",
-            name: "Logic iOS App",
-            subtitle: "iPhone & iPad App · Early Access Beta",
-            desc: "Try the dedicated iPhone and iPad app early before our public App Store launch, with hands-free voice workflows and synced Personal Intelligence.",
-            installHint: "Available right now on iPhone Safari: open /logic → tap Share → Add to Home Screen.",
-            platform: "iOS",
-          },
-          {
-            slug: "mobile-android-beta",
-            name: "Logic Android App",
-            subtitle: "Android App · Early Access Beta",
-            desc: "Try the native Android phone and tablet app before public Google Play release, with quick file sharing and synced workspaces.",
-            installHint: "Available right now on Android Chrome: open /logic → tap Menu → Install / Add to Home Screen.",
-            platform: "Android",
-          },
-        ].map((app) => (
-          <div
-            key={app.slug}
-            className="flex h-full flex-col items-center justify-between gap-5 rounded-[28px] border border-[#DFE7EF] bg-white/85 p-6 text-center text-[#121826] shadow-[0_18px_46px_rgba(11,37,69,0.07),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7 md:flex-row md:items-center md:text-left"
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#6D4AFF] md:justify-start">
-                <Smartphone className="h-4 w-4 shrink-0" />
-                <span>{app.subtitle}</span>
+      {/* Mobile Direct Install & Store Preview Cards */}
+      <section className="space-y-4">
+        <div className="flex justify-center md:justify-start">
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-50/90 px-4 py-1.5 text-xs font-semibold text-amber-900 shadow-2xs">
+            <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+            <span>Google Play Store &amp; Apple App Store Beta — direct installers live today</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {[
+            {
+              slug: "mobile-ios-beta",
+              key: "ios" as const,
+              name: "Logic iOS App",
+              subtitle: "iPhone & iPad · 1-Tap Profile & Native .ipa",
+              desc: "Install Logic Super Intelligence directly on iPhone or iPad with zero App Store delay — use the signed Apple WebClip (.mobileconfig) for instant standalone app mode, or download the native Capacitor .ipa package.",
+              primaryHref: "/api/downloads/ios-profile",
+              primaryLabel: "iOS (.mobileconfig)",
+              secondaryHref: "/api/downloads/mobile?platform=ios-ipa",
+              secondaryLabel: "iOS (.ipa)",
+              platform: "iOS",
+            },
+            {
+              slug: "mobile-android-beta",
+              key: "android" as const,
+              name: "Logic Android App",
+              subtitle: "Android Phone & Tablet · Signed .apk & .aab",
+              desc: "Install the native Android Capacitor app directly with haptic Taptic/vibrator feedback, Liquid Glass sheets, voice mode, camera analysis, and deep-link Google/GitHub sign-in.",
+              primaryHref: "/api/downloads/mobile?platform=android-apk",
+              primaryLabel: "Android (.apk)",
+              secondaryHref: "/api/downloads/mobile?platform=android-aab",
+              secondaryLabel: "Play Bundle (.aab)",
+              platform: "Android",
+            },
+          ].map((app) => (
+            <div
+              key={app.slug}
+              className="flex h-full flex-col justify-between gap-5 rounded-[28px] border border-[#DFE7EF] bg-white/85 p-6 text-center text-[#121826] shadow-[0_18px_46px_rgba(11,37,69,0.07),inset_0_1px_0_rgba(255,255,255,1)] backdrop-blur-2xl sm:p-7 md:text-left"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-center gap-2 text-xs font-semibold text-[#6D4AFF] md:justify-start">
+                  <Smartphone className="h-4 w-4 shrink-0" />
+                  <span>{app.subtitle}</span>
+                </div>
+                <h3 className="text-lg font-bold text-[#0B2545]">{app.name}</h3>
+                <p className="text-xs leading-relaxed text-[#475569]">{app.desc}</p>
               </div>
-              <h3 className="text-lg font-bold text-[#0B2545]">{app.name}</h3>
-              <p className="text-xs leading-relaxed text-[#475569]">{app.desc}</p>
-              <p className="text-[11px] leading-relaxed text-[#64748B]">{app.installHint}</p>
+              <div className="flex flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:justify-center md:justify-start">
+                <Link
+                  href={app.primaryHref}
+                  prefetch={false}
+                  onClick={() => triggerSensory("download_ready")}
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full bg-[#1D4ED8] text-white shadow-sm hover:brightness-110 sm:w-auto sm:min-w-[172px]`}
+                >
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>{app.primaryLabel}</span>
+                </Link>
+                <Link
+                  href={app.secondaryHref}
+                  prefetch={false}
+                  onClick={() => triggerSensory("download_ready")}
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full border border-[#DFE7EF] bg-white text-[#121826] shadow-2xs hover:bg-[#F7F9FC] sm:w-auto sm:min-w-[152px]`}
+                >
+                  <span>{app.secondaryLabel}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setInstallGuide(app.key)}
+                  className={`${UNIFORM_DOWNLOAD_BTN} w-full border border-[#DFE7EF] bg-[#F7F9FC] text-[#0B2545] hover:bg-slate-100 sm:w-auto`}
+                >
+                  <Info className="h-4 w-4 shrink-0 text-[#1565C0]" />
+                  <span>3-Step Guide</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBetaTarget({
+                      slug: app.slug,
+                      name: app.name,
+                      description: app.desc,
+                      platform: app.platform,
+                    })
+                  }
+                  className={`lit-specular-pill ${UNIFORM_DOWNLOAD_BTN} w-full shrink-0 border border-[#6D4AFF]/30 bg-white text-[#6D4AFF] shadow-[0_8px_22px_rgba(109,74,255,0.14)] backdrop-blur-md hover:-translate-y-0.5 hover:bg-[#F5F2FF] sm:w-auto`}
+                >
+                  <Sparkles className="h-4 w-4 shrink-0" />
+                  <span>Request Store Early Access</span>
+                </button>
+              </div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {installGuide ? (
+        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-[#0B2545]/45 p-4 backdrop-blur-sm">
+          <div className="lit-liquid-surface relative w-full max-w-[460px] rounded-[28px] p-6 text-[#121826] shadow-2xl">
             <button
               type="button"
-              onClick={() =>
-                setBetaTarget({
-                  slug: app.slug,
-                  name: app.name,
-                  description: app.desc,
-                  platform: app.platform,
-                })
-              }
-              className={`lit-specular-pill ${UNIFORM_DOWNLOAD_BTN} w-full shrink-0 border border-[#6D4AFF]/30 bg-white text-[#6D4AFF] shadow-[0_8px_22px_rgba(109,74,255,0.14)] backdrop-blur-md hover:-translate-y-0.5 hover:bg-[#F5F2FF] md:w-auto md:min-w-[176px]`}
+              onClick={() => setInstallGuide(null)}
+              aria-label="Close install guide"
+              className="lit-liquid-circle absolute right-4 top-4 grid h-9 w-9 place-items-center"
             >
-              <Sparkles className="h-4 w-4 shrink-0" />
-              <span>Request Beta</span>
+              <X className="h-4 w-4" />
             </button>
+            <h3 className="text-lg font-bold text-[#0B2545]">
+              {installGuide === "ios" ? "iPhone & iPad 3-Step Install" : "Android 3-Step Install"}
+            </h3>
+            <ol className="mt-4 space-y-3 text-xs leading-relaxed text-[#334155]">
+              {installGuide === "ios" ? (
+                <>
+                  <li>
+                    <strong className="text-[#0B2545]">1. Download Profile or IPA:</strong> Tap{" "}
+                    <strong>iOS (.mobileconfig)</strong> and choose <strong>Allow</strong> when Safari asks to download the configuration profile (or grab <strong>iOS (.ipa)</strong> for AltStore / Sideloadly).
+                  </li>
+                  <li>
+                    <strong className="text-[#0B2545]">2. Install in Settings:</strong> Open{" "}
+                    <strong>Settings → Profile Downloaded → Install</strong> on your iPhone or iPad.
+                  </li>
+                  <li>
+                    <strong className="text-[#0B2545]">3. Launch &amp; Sign In:</strong> Tap the{" "}
+                    <strong>Logic SI</strong> icon on your Home Screen and continue with Google, GitHub, or Email OTP.
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <strong className="text-[#0B2545]">1. Download APK:</strong> Tap{" "}
+                    <strong>Android (.apk)</strong> to save{" "}
+                    <code>Logic-Super-Intelligence-Android.apk</code>.
+                  </li>
+                  <li>
+                    <strong className="text-[#0B2545]">2. Allow Install:</strong> Open the downloaded file; if prompted, enable <strong>Allow from this source</strong> for your browser.
+                  </li>
+                  <li>
+                    <strong className="text-[#0B2545]">3. Launch &amp; Sign In:</strong> Open{" "}
+                    <strong>Logic SI</strong> and sign in cleanly with Google, GitHub, or Email OTP.
+                  </li>
+                </>
+              )}
+            </ol>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setInstallGuide(null)}
+                className={`${UNIFORM_DOWNLOAD_BTN} bg-[#0B2545] text-white`}
+              >
+                Got it
+              </button>
+            </div>
           </div>
-        ))}
-      </section>
+        </div>
+      ) : null}
 
       <BetaRequestModal target={betaTarget} onClose={() => setBetaTarget(null)} />
     </div>

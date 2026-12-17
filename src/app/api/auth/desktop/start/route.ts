@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   const portParam = url.searchParams.get("port");
   const port = portParam ? Number(portParam) : null;
   const state = url.searchParams.get("state");
+  const client = url.searchParams.get("client") === "mobile" ? "mobile" : "desktop";
 
   if (!provider || !isValidDesktopState(state) || (port !== null && !isValidDesktopLoopbackPort(port))) {
     return NextResponse.redirect(new URL("/login?error=Invalid+desktop+auth+request", url.origin));
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
     },
   );
 
-  const handoffQuery = new URLSearchParams({ state });
+  const handoffQuery = new URLSearchParams({ state, client });
   if (port) handoffQuery.set("port", String(port));
   const nextPath = `/auth/desktop-bridge?${handoffQuery.toString()}`;
   const redirectTo = `${url.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
@@ -51,7 +52,7 @@ export async function GET(request: Request) {
   const res = NextResponse.redirect(data.url);
   res.cookies.set(
     DESKTOP_OAUTH_COOKIE,
-    JSON.stringify({ port: port ?? null, state, provider }),
+    JSON.stringify({ port: port ?? null, state, provider, client }),
     {
       httpOnly: true,
       sameSite: "lax",

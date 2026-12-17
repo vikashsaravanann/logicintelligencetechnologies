@@ -1,0 +1,167 @@
+name: Build Logic Mobile Releases
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/logic-mobile/**"
+      - "public/logic-app/**"
+      - ".github/workflows/mobile-release.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "apps/logic-mobile/**"
+      - ".github/workflows/mobile-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Android APK & AAB (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor mobile deps & sync Android
+        working-directory: apps/logic-mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync android
+
+      - name: Prepare Android signing keystore
+        working-directory: apps/logic-mobile/android/app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > logic-release.keystore
+            echo "LOGIC_KEYSTORE_PATH=logic-release.keystore" >> "$GITHUB_ENV"
+            echo "LOGIC_KEYSTORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "LOGIC_KEY_ALIAS=${ANDROID_KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "LOGIC_KEY_PASSWORD=${ANDROID_KEY_PASSWORD}" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -v -keystore logic-release.keystore \
+              -alias logic-si-community -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "LogicSI2026!" -keypass "LogicSI2026!" \
+              -dname "CN=Logic Intelligence Technologies, O=Logic Intelligence Technologies, L=Coimbatore, ST=TN, C=IN"
+            echo "LOGIC_KEYSTORE_PATH=logic-release.keystore" >> "$GITHUB_ENV"
+            echo "LOGIC_KEYSTORE_PASSWORD=LogicSI2026!" >> "$GITHUB_ENV"
+            echo "LOGIC_KEY_ALIAS=logic-si-community" >> "$GITHUB_ENV"
+            echo "LOGIC_KEY_PASSWORD=LogicSI2026!" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build signed Release APK & AAB
+        working-directory: apps/logic-mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - name: Collect Android artifacts
+        run: |
+          mkdir -p mobile-artifacts
+          APK_PATH=$(find apps/logic-mobile/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          AAB_PATH=$(find apps/logic-mobile/android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          cp "$APK_PATH" mobile-artifacts/Logic-Super-Intelligence-Android.apk
+          cp "$AAB_PATH" mobile-artifacts/Logic-Super-Intelligence-Android.aab
+          ls -lh mobile-artifacts
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: mobile-artifacts/*
+
+  build-ios-ipa:
+    name: iOS Unsigned IPA & WebClip Profile (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Capacitor mobile deps & sync iOS
+        working-directory: apps/logic-mobile
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync ios
+
+      - name: Validate .mobileconfig plist
+        run: plutil -lint public/downloads/Logic-Super-Intelligence.mobileconfig
+
+      - name: Build unsigned iOS IPA (no Apple signing required)
+        working-directory: apps/logic-mobile
+        run: |
+          mkdir -p ../../mobile-artifacts
+          bash scripts/build-unsigned-ipa.sh ../../mobile-artifacts/Logic-Super-Intelligence-iOS-Unsigned.ipa
+          cp ../../public/downloads/Logic-Super-Intelligence.mobileconfig ../../mobile-artifacts/
+          ls -lh ../../mobile-artifacts
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release
+          path: mobile-artifacts/*
+
+  publish-mobile-release:
+    name: Publish Mobile Release (mobile-latest)
+    if: github.event_name != 'pull_request'
+    needs: [build-android, build-ios-ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-release
+          path: release-assets
+
+      - name: Download iOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-release
+          path: release-assets
+
+      - name: Create or update GitHub Release mobile-latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mobile-latest
+          name: Logic Super Intelligence Mobile (Latest)
+          prerelease: true
+          make_latest: "false"
+          overwrite_files: true
+          body: |
+            Automated mobile release for **Logic Super Intelligence (Logic SI)** by **Logic Intelligence Technologies**:
+            - `Logic-Super-Intelligence-Android.apk` (Android direct install)
+            - `Logic-Super-Intelligence-Android.aab` (Google Play Bundle)
+            - `Logic-Super-Intelligence.mobileconfig` (iOS 1-Tap Instant Home Screen App)
+            - `Logic-Super-Intelligence-iOS-Unsigned.ipa` (iOS AltStore / Sideloadly / Xcode package)
+          files: |
+            release-assets/Logic-Super-Intelligence-Android.apk
+            release-assets/Logic-Super-Intelligence-Android.aab
+            release-assets/Logic-Super-Intelligence.mobileconfig
+            release-assets/Logic-Super-Intelligence-iOS-Unsigned.ipa

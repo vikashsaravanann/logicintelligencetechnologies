@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Copy, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
-import { CliAuthorizationAnimation } from "@/components/animations/CliAuthAnimations";
-import { McpConnectAnimation } from "@/components/animations/McpConnectAnimation";
+import { LandscapeConnectStage } from "@/components/animations/LandscapeConnectStage";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
 type Props = {
   userEmail: string;
@@ -132,6 +132,7 @@ export function AuthorizeClient(props: Props) {
     if (!authCode) return;
     try {
       await navigator.clipboard.writeText(authCode);
+      triggerSensory("copy_success");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -139,13 +140,20 @@ export function AuthorizeClient(props: Props) {
     }
   }
 
-  // Liquid Glass copy-paste verification code screen + animated authorization confirmation
+  // Liquid Glass copy-paste verification code screen + landscape authorization confirmation
   if (authCode) {
     return (
-      <div className="mx-auto flex w-full max-w-[500px] flex-col items-center gap-4 text-center">
-        <CliAuthorizationAnimation clientName={props.clientName} mode="issued" compact />
+      <div className="mx-auto flex w-full max-w-[880px] flex-col items-center gap-5 text-center">
+        <LandscapeConnectStage
+          mode={isCliClient ? "cli" : "mcp"}
+          clientName={props.clientName}
+          state="connected"
+          subtitle="Authorization code minted via PKCE S256 — paste below to finish connecting."
+          badges={scopes}
+          className="text-left"
+        />
 
-        <div className="w-full rounded-[28px] border border-[#DFE7EF] bg-white/85 p-5 shadow-[0_24px_60px_rgba(11,37,69,0.14)] backdrop-blur-2xl sm:p-6 dark:border-[#27272D] dark:bg-[#121215]/90">
+        <div className="lit-liquid-surface w-full max-w-[680px] rounded-[28px] p-5 sm:p-7">
           <div className="mb-2.5 flex items-center justify-center gap-2.5">
             <Image
               src="/images/logos/circular/lit-company-uploaded.png"
@@ -195,22 +203,16 @@ export function AuthorizeClient(props: Props) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[500px] flex-col gap-4">
-      {isCliClient ? (
-        <CliAuthorizationAnimation
-          clientName={props.clientName}
-          mode={busy ? "authorizing" : "consent"}
-          compact
-        />
-      ) : (
-        <McpConnectAnimation
-          clientName={props.clientName}
-          variant={busy ? "authorizing" : "showcase"}
-          compact
-        />
-      )}
+    <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5">
+      <LandscapeConnectStage
+        mode={isCliClient ? "cli" : "mcp"}
+        clientName={props.clientName}
+        state={busy ? "authorizing" : "ready"}
+        subtitle={`Authorizing ${props.clientName} for ${props.userEmail}`}
+        badges={scopes}
+      />
 
-      <div className="w-full rounded-[28px] border border-[#DFE7EF] bg-white/85 p-5 text-[#121826] shadow-[0_24px_60px_rgba(11,37,69,0.14)] backdrop-blur-2xl sm:p-6 dark:border-[#27272D] dark:bg-[#121215]/92 dark:text-[#F8FAFC]">
+      <div className="lit-liquid-surface w-full rounded-[28px] p-5 text-[#121826] sm:p-7 dark:text-[#F8FAFC]">
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
           <ShieldCheck className="h-5 w-5" />

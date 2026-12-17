@@ -10,6 +10,7 @@ import { DesktopSplash } from "./DesktopSplash";
 import { FirstRunOnboarding } from "./FirstRunOnboarding";
 import { DesktopLogin } from "./DesktopLogin";
 import { LightPondRipple } from "./LightPondRipple";
+import { WorkspaceMorphTransition } from "./WorkspaceMorphTransition";
 import {
   markDesktopOnboarded,
   readDesktopOnboarded,
@@ -17,7 +18,7 @@ import {
   useDesktopOAuthDeepLink,
 } from "./useDesktopShell";
 
-type Stage = "splash" | "onboarding" | "login" | "workspace";
+type Stage = "splash" | "onboarding" | "login" | "morph" | "workspace";
 
 export function DesktopGate({
   initiallyAuthenticated,
@@ -55,19 +56,13 @@ export function DesktopGate({
     };
   }, []);
 
-  const handleAuthSuccess = useCallback(
-    (displayName: string) => {
-      oauthStateRef.current = null;
-      setOauthError(null);
-      markDesktopOnboarded(true);
-      setWelcomeName(displayName);
-      setTimeout(() => {
-        router.refresh();
-        setStage("workspace");
-      }, 650);
-    },
-    [router],
-  );
+  const handleAuthSuccess = useCallback((displayName: string) => {
+    oauthStateRef.current = null;
+    setOauthError(null);
+    markDesktopOnboarded(true);
+    setWelcomeName(displayName);
+    setStage("morph");
+  }, []);
 
   useDesktopOAuthDeepLink(handleAuthSuccess, {
     expectedStateRef: oauthStateRef,
@@ -75,8 +70,11 @@ export function DesktopGate({
   });
 
   const advanceFromSplash = useCallback(() => {
-    const onboarded = readDesktopOnboarded();
-    // Unauthenticated users always flow Splash -> 3-Slide Showcase -> Login Card;
+    const replay =
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("replay_welcome") === "1";
+    const onboarded = !replay && readDesktopOnboarded();
+    // Unauthenticated users always flow Splash -> 5-Slide Showcase -> Login Card;
     // signed-in users go straight to Workspace once v2 onboarding has been completed.
     const nextStage: Stage = initiallyAuthenticated
       ? onboarded
@@ -96,7 +94,9 @@ export function DesktopGate({
     <div
       data-logic-theme={resolved}
       data-desktop-ambient={ambientActive ? "running" : "paused"}
-      className="lit-desktop-stage relative min-h-screen w-full overflow-hidden text-[var(--lit-ink,#121826)]"
+      className={`lit-desktop-stage relative text-[var(--lit-ink,#121826)] ${
+        stage === "workspace" ? "min-h-dvh w-full overflow-x-hidden" : "h-dvh w-screen overflow-hidden overscroll-none"
+      }`}
     >
       {offline ? (
         <div role="status" className="fixed inset-x-4 top-3 z-[200] mx-auto max-w-md rounded-2xl border border-amber-300 bg-amber-50/95 px-4 py-2.5 text-center text-xs font-semibold text-amber-900 shadow-lg backdrop-blur-md">
@@ -138,11 +138,25 @@ export function DesktopGate({
         {stage === "login" && (
           <DesktopLogin
             key="login"
+            variant="desktop"
+            resolvedTheme={resolved}
+            onToggleTheme={setMode}
             welcomeName={welcomeName}
             oauthStateRef={oauthStateRef}
             externalError={oauthError}
             onClearExternalError={() => setOauthError(null)}
             onSignedIn={handleAuthSuccess}
+          />
+        )}
+
+        {stage === "morph" && (
+          <WorkspaceMorphTransition
+            key="morph"
+            displayName={welcomeName || ""}
+            onFinished={() => {
+              router.refresh();
+              setStage("workspace");
+            }}
           />
         )}
 

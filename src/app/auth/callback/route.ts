@@ -99,11 +99,13 @@ export async function GET(request: Request) {
           href: "/settings/login-history",
         }).catch(() => undefined);
 
-        // If OAuth started from Logic SI Desktop App, mint single-use 60s ticket and hand back cleanly
-        let desktopCookie: { port?: number | null; state?: string | null } | null = null;
+        // If OAuth started from Logic SI Desktop or Native Mobile App, mint single-use 60s ticket and hand back cleanly
+        let desktopCookie: { port?: number | null; state?: string | null; client?: string | null } | null = null;
         try {
           const rawDesktop = cookieStore.get(DESKTOP_OAUTH_COOKIE)?.value;
-          if (rawDesktop) desktopCookie = JSON.parse(rawDesktop) as { port?: number | null; state?: string | null };
+          if (rawDesktop) {
+            desktopCookie = JSON.parse(rawDesktop) as { port?: number | null; state?: string | null; client?: string | null };
+          }
         } catch {
           desktopCookie = null;
         }
@@ -119,8 +121,19 @@ export async function GET(request: Request) {
           const bridgeParams = new URLSearchParams({ ticket });
           const effectivePort = desktopCookie?.port;
           const effectiveState = desktopCookie?.state;
-          if (isValidDesktopLoopbackPort(effectivePort)) bridgeParams.set("port", String(effectivePort));
+          const isMobileClient =
+            desktopCookie?.client === "mobile" || next.includes("client=mobile");
           if (isValidDesktopState(effectiveState)) bridgeParams.set("state", effectiveState);
+
+          if (isMobileClient) {
+            const mobileRes = NextResponse.redirect(
+              `logic-si://auth/callback?${bridgeParams.toString()}`,
+            );
+            mobileRes.cookies.delete(DESKTOP_OAUTH_COOKIE);
+            return mobileRes;
+          }
+
+          if (isValidDesktopLoopbackPort(effectivePort)) bridgeParams.set("port", String(effectivePort));
           const handoffRes = NextResponse.redirect(
             new URL(`/auth/desktop-bridge?${bridgeParams.toString()}`, request.url),
           );

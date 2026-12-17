@@ -5,13 +5,36 @@ import type { UserSettings } from "@/config/logic-ai";
 import { LANGUAGES, LOGIC_AI } from "@/config/logic-ai";
 import { Panel, Row, SaveStatus, Segmented, Toggle, buttonClass, inputClass, useSettingsSave } from "./settings-ui";
 import { broadcastLogicPrefs, type ContextWindowMode } from "@/features/logic-ai/logic-theme";
+import {
+  getHapticsEnabled,
+  getStreamHapticsEnabled,
+  setHapticsEnabled,
+  setStreamHapticsEnabled,
+} from "@/lib/sensory/haptics";
+import { getSoundMode, setSoundMode, type SoundMode } from "@/lib/sensory/soundEngine";
 
 type Props = { settings: UserSettings };
+type DesktopSensoryPrefs = {
+  soundEffects?: SoundMode;
+  hapticFeedback?: boolean;
+  streamHaptic?: boolean;
+};
 
-export function AppearanceTab({ settings, initialContextWindow = "400k" }: Props & { initialContextWindow?: ContextWindowMode }) {
+export function AppearanceTab({
+  settings,
+  initialContextWindow = "400k",
+  initialDesktopPrefs,
+}: Props & { initialContextWindow?: ContextWindowMode; initialDesktopPrefs?: DesktopSensoryPrefs }) {
   const [a, setA] = useState(settings.appearance);
   const [ctx, setCtx] = useState<ContextWindowMode>(initialContextWindow);
   const [ctxBusy, setCtxBusy] = useState(false);
+  const [soundModeState, setSoundModeState] = useState<SoundMode>(() => initialDesktopPrefs?.soundEffects ?? getSoundMode());
+  const [hapticOn, setHapticOn] = useState<boolean>(() =>
+    typeof initialDesktopPrefs?.hapticFeedback === "boolean" ? initialDesktopPrefs.hapticFeedback : getHapticsEnabled(),
+  );
+  const [streamHapticOn, setStreamHapticOn] = useState<boolean>(() =>
+    typeof initialDesktopPrefs?.streamHaptic === "boolean" ? initialDesktopPrefs.streamHaptic : getStreamHapticsEnabled(),
+  );
   const { state, error, save } = useSettingsSave();
   const set = <K extends keyof UserSettings["appearance"]>(k: K, v: UserSettings["appearance"][K]) => {
     const next = { ...a, [k]: v };
@@ -29,21 +52,76 @@ export function AppearanceTab({ settings, initialContextWindow = "400k" }: Props
       setCtxBusy(false);
     }
   };
+  const saveSensory = async (patch: DesktopSensoryPrefs) => {
+    setCtxBusy(true);
+    try {
+      await fetch("/api/logic/prefs", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ desktop: patch }),
+      });
+    } finally {
+      setCtxBusy(false);
+    }
+  };
   return (
-    <Panel title="Appearance" description="How Logic Super Intelligence looks to you. The website's own fonts and colours stay the same." footer={<SaveStatus state={ctxBusy ? "saving" : state} error={error} />}>
-      <Row label="Chat text size" hint="Size of messages in Logic Super Intelligence.">
-        <Segmented label="Chat text size" value={a.textSize} onChange={(v) => set("textSize", v)} options={[{ value: "sm", label: "Small" }, { value: "md", label: "Default" }, { value: "lg", label: "Large" }]} />
-      </Row>
-      <Row label="Message spacing" hint="Compact fits more on screen.">
-        <Segmented label="Message spacing" value={a.density} onChange={(v) => set("density", v)} options={[{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]} />
-      </Row>
-      <Row label="Context window" hint="400K compacts long chats earlier for faster replies; 1M keeps more history before compacting.">
-        <Segmented label="Context window" value={ctx} onChange={(v) => void setContext(v)} options={[{ value: "400k", label: "400K" }, { value: "1m", label: "1M" }]} />
-      </Row>
-      <Row label="Reduce motion" hint="Turns off animations in Logic Super Intelligence.">
-        <Toggle label="Reduce motion" checked={a.reduceMotion} onChange={(v) => set("reduceMotion", v)} />
-      </Row>
-    </Panel>
+    <div className="space-y-6">
+      <Panel title="Appearance" description="How Logic Super Intelligence looks to you. The website's own fonts and colours stay the same." footer={<SaveStatus state={ctxBusy ? "saving" : state} error={error} />}>
+        <Row label="Chat text size" hint="Size of messages in Logic Super Intelligence.">
+          <Segmented label="Chat text size" value={a.textSize} onChange={(v) => set("textSize", v)} options={[{ value: "sm", label: "Small" }, { value: "md", label: "Default" }, { value: "lg", label: "Large" }]} />
+        </Row>
+        <Row label="Message spacing" hint="Compact fits more on screen.">
+          <Segmented label="Message spacing" value={a.density} onChange={(v) => set("density", v)} options={[{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }]} />
+        </Row>
+        <Row label="Context window" hint="400K compacts long chats earlier for faster replies; 1M keeps more history before compacting.">
+          <Segmented label="Context window" value={ctx} onChange={(v) => void setContext(v)} options={[{ value: "400k", label: "400K" }, { value: "1m", label: "1M" }]} />
+        </Row>
+        <Row label="Reduce motion" hint="Turns off animations in Logic Super Intelligence.">
+          <Toggle label="Reduce motion" checked={a.reduceMotion} onChange={(v) => set("reduceMotion", v)} />
+        </Row>
+      </Panel>
+
+      <Panel title="Haptics & Sound" description="Cross-device tactile feedback and Liquid Glass audio cues across Desktop, Mobile, Tablet, and Web.">
+        <Row label="Sound Effects" hint="Synthesized tones for taps, model changes, message sends, and completion.">
+          <Segmented
+            label="Sound Effects"
+            value={soundModeState}
+            onChange={(next) => {
+              setSoundModeState(next);
+              setSoundMode(next);
+              void saveSensory({ soundEffects: next });
+            }}
+            options={[
+              { value: "subtle", label: "Subtle" },
+              { value: "crisp", label: "Crisp" },
+              { value: "off", label: "Off" },
+            ]}
+          />
+        </Row>
+        <Row label="Haptic Feedback" hint="Tactile feedback via macOS Trackpad Taptic actuator, iOS switch bridge, and Android.">
+          <Toggle
+            label="Haptic Feedback"
+            checked={hapticOn}
+            onChange={(next) => {
+              setHapticOn(next);
+              setHapticsEnabled(next);
+              void saveSensory({ hapticFeedback: next });
+            }}
+          />
+        </Row>
+        <Row label="Streaming Haptic Pulse" hint="Gentle cadence pulse while responses stream on touch devices.">
+          <Toggle
+            label="Streaming Haptic Pulse"
+            checked={streamHapticOn}
+            onChange={(next) => {
+              setStreamHapticOn(next);
+              setStreamHapticsEnabled(next);
+              void saveSensory({ streamHaptic: next });
+            }}
+          />
+        </Row>
+      </Panel>
+    </div>
   );
 }
 

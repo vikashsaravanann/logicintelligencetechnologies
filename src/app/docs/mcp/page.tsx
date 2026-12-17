@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { McpConnectAnimation } from "@/components/animations/McpConnectAnimation";
+import { LandscapeConnectStage } from "@/components/animations/LandscapeConnectStage";
 import { DocsShell } from "../components/DocsShell";
 import { McpConfigCopy } from "./McpConfigCopy";
 
@@ -28,8 +28,14 @@ export default function McpDocsPage() {
       title="Universal Zero-Failure MCP Server"
       subtitle="Expose Logic Super Intelligence tools, verified company resources, and structured prompts to any MCP-compatible client."
     >
-      <section aria-label="Live MCP Connect Animation">
-        <McpConnectAnimation />
+      <section aria-label="Live MCP Connect Stage">
+        <LandscapeConnectStage
+          mode="mcp"
+          clientName="Claude · Cursor · Antigravity · VS Code"
+          state="connected"
+          subtitle="Streamable HTTP endpoint with OAuth 2.1 PKCE S256 & 7 verified tools"
+          badges={["mcp:read", "mcp:ask", "logic_web_research", "logic_analyze_document"]}
+        />
       </section>
 
       <section className="glass-panel grid grid-cols-1 gap-4 rounded-[28px] p-6 sm:grid-cols-2">

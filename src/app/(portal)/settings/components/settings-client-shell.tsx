@@ -23,7 +23,7 @@ import { NotificationsTab } from "./notifications-tab";
 import { CustomAssistantsStudioTab, TasksManagerTab } from "./tasks-and-assistants-tabs";
 import { LoginHistoryTab, PrivacyHelpHubTab, PublicLinksAndKeysTab, UserAndUsageIdTab } from "./login-history-privacy-tabs";
 import { AboutProductTab, HelpCentreTab, HelpHubTab, ReportProblemTab } from "./support-help-about-tabs";
-import { BrowserTab, ImproveModelPanel, LogicApiKeysPanel, PersonalIntelligenceTab, ThemeRow, VoiceTab, ImportMemoryTab } from "./logic-tabs";
+import { BrowserTab, ImproveModelPanel, LogicApiKeysPanel, PersonalIntelligenceTab, ThemeRow, VoiceTab, ImportMemoryTab, WelcomeTourRow } from "./logic-tabs";
 
 export function SettingsClientShell({
   initialTab,
@@ -99,7 +99,7 @@ export function SettingsClientShell({
           </aside>
 
           {showList ? (
-            <section className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F1F4F8)] px-3 py-5 md:hidden">
+            <section className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F1F4F8)]/70 px-3 py-5 backdrop-blur-md md:hidden">
               <SettingsList pro={initialBootstrap.pro} onSelect={(id) => selectTab(id)} />
             </section>
           ) : null}
@@ -216,10 +216,15 @@ function TabPanel({ activeTab, data }: { activeTab: string; data: SettingsBootst
     case "appearance":
       return (
         <div className="space-y-6">
-          <Panel title="Theme">
+          <Panel title="Theme & Welcome">
             <ThemeRow initial={data.prefs.theme ?? "system"} />
+            <WelcomeTourRow />
           </Panel>
-          <AppearanceTab settings={data.settings} initialContextWindow={data.prefs.contextWindow === "1m" ? "1m" : "400k"} />
+          <AppearanceTab
+            settings={data.settings}
+            initialContextWindow={data.prefs.contextWindow === "1m" ? "1m" : "400k"}
+            initialDesktopPrefs={data.prefs.desktop}
+          />
         </div>
       );
 

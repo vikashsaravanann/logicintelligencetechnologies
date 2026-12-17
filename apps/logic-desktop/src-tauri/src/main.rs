@@ -96,6 +96,36 @@ fn focus_main_window(app: tauri::AppHandle) {
     focus_window(&app);
 }
 
+fn is_valid_haptic_pattern(pattern: &str) -> bool {
+    matches!(pattern, "generic" | "alignment" | "level_change")
+}
+
+#[tauri::command]
+fn trigger_haptic(pattern: String) {
+    if !is_valid_haptic_pattern(&pattern) {
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::{
+            NSHapticFeedbackManager, NSHapticFeedbackPattern, NSHapticFeedbackPerformanceTime,
+            NSHapticFeedbackPerformer,
+        };
+
+        let resolved = match pattern.as_str() {
+            "alignment" => NSHapticFeedbackPattern::Alignment,
+            "level_change" => NSHapticFeedbackPattern::LevelChange,
+            _ => NSHapticFeedbackPattern::Generic,
+        };
+        let performer = NSHapticFeedbackManager::defaultPerformer();
+        performer
+            .performFeedbackPattern_performanceTime(resolved, NSHapticFeedbackPerformanceTime::Now);
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    let _ = pattern;
+}
+
 fn is_supported_deeplink(url: &str) -> bool {
     url.starts_with("logic-si://")
 }
@@ -268,6 +298,7 @@ fn main() {
         .manage(OAuthLoopbackState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             focus_main_window,
+            trigger_haptic,
             open_os_permission_settings,
             update_global_shortcut,
             start_oauth_loopback_listener,
@@ -430,5 +461,13 @@ mod tests {
         assert!(constant_time_eq("abc123", "abc123"));
         assert!(!constant_time_eq("abc123", "abc124"));
         assert!(!constant_time_eq("", ""));
+    }
+
+    #[test]
+    fn validates_macos_haptic_patterns() {
+        assert!(is_valid_haptic_pattern("generic"));
+        assert!(is_valid_haptic_pattern("alignment"));
+        assert!(is_valid_haptic_pattern("level_change"));
+        assert!(!is_valid_haptic_pattern("invalid"));
     }
 }

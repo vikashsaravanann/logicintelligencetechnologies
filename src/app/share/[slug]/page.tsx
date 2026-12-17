@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { COMPANY } from "@/config/company";
 import { SharedChat } from "./shared-chat";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,22 @@ export const metadata: Metadata = {
   title: "Shared chat · Logic Super Intelligence",
   description: "A conversation shared from Logic Super Intelligence by Logic Intelligence Technologies.",
   robots: { index: false, follow: false, nocache: true },
+  openGraph: {
+    type: "website",
+    siteName: COMPANY.displayName,
+    images: [
+      {
+        url: `${COMPANY.websiteUrl}/assets/logic-og-banner.jpg`,
+        width: 1200,
+        height: 630,
+        alt: "Logic Super Intelligence",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [`${COMPANY.websiteUrl}/assets/logic-og-banner.jpg`],
+  },
 };
 
 const db = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-explicit-any

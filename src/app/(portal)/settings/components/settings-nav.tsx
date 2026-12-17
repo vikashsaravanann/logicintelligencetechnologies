@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Lock, Search } from "lucide-react";
 import { SETTINGS_SECTIONS, SETTINGS_TABS } from "../settings-tabs";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
 const item = (active: boolean) =>
-  `flex w-full items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-left text-[13.5px] transition-colors ${
-    active ? "bg-[var(--lit-cloud,#EEF3F8)] font-semibold text-[var(--lit-navy,#0B2545)]" : "text-[var(--lit-ink,#121826)] hover:bg-[var(--lit-cloud,#F4F7FB)]"
+  `flex w-full items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-left text-[13.5px] transition-all ${
+    active ? "lit-liquid-inner font-semibold text-[var(--lit-navy,#0B2545)] shadow-2xs" : "text-[var(--lit-ink,#121826)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
   }`;
 
 /** Desktop: left navigation with search and labelled groups (0ms instant client switching). */
@@ -38,7 +39,10 @@ export function SettingsNav({
         {onSelect ? (
           <button
             type="button"
-            onClick={() => onSelect(t.id)}
+            onClick={() => {
+              triggerSensory("tab_switch");
+              onSelect(t.id);
+            }}
             aria-current={t.id === active ? "page" : undefined}
             className={item(t.id === active)}
           >
@@ -88,7 +92,7 @@ export function SettingsList({
       {SETTINGS_SECTIONS.map((s) => (
         <section key={s.title}>
           <h2 className="px-4 pb-2 text-[13.5px] font-medium text-[var(--lit-text-muted,#52677C)]">{s.title}</h2>
-          <ul className="overflow-hidden rounded-[26px] bg-white shadow-[0_1px_2px_rgba(11,37,69,0.05)]">
+          <ul className="lit-liquid-inner overflow-hidden rounded-[26px]">
             {s.tabs.map((t, i) => {
               const inner = (
                 <>

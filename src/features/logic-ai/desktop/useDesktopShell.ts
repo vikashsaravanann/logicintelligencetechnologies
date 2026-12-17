@@ -20,6 +20,7 @@ function invokeSafeUnsub(handle: TauriPluginUnsub | null | undefined) {
 
 const DESKTOP_FLAG_KEY = "logic_desktop_shell_v1";
 export const ONBOARDED_KEY = "logic_desktop_onboarded_v2";
+export const MOBILE_ONBOARDED_KEY = "logic_mobile_onboarded_v1";
 
 type TauriInternals = {
   invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -28,6 +29,38 @@ type TauriInternals = {
 export function hasTauriRuntime(): boolean {
   if (typeof window === "undefined") return false;
   return Boolean((window as unknown as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__);
+}
+
+export function isCapacitorNative(): boolean {
+  if (typeof window === "undefined") return false;
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return Boolean(cap?.isNativePlatform?.());
+}
+
+export function readMobileOnboarded(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(MOBILE_ONBOARDED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function markMobileOnboarded(value = true): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (value) localStorage.setItem(MOBILE_ONBOARDED_KEY, "true");
+    else localStorage.removeItem(MOBILE_ONBOARDED_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function triggerDesktopHaptic(pattern: "generic" | "alignment" | "level_change" = "generic"): Promise<void> {
+  const invoke = tauriInvoke();
+  if (invoke) {
+    await invoke("trigger_haptic", { pattern }).catch(() => undefined);
+  }
 }
 
 export function isDesktopClient(desktopParam = false): boolean {
@@ -65,9 +98,25 @@ export function markDesktopOnboarded(value = true): void {
   }
 }
 
-/** Open an OAuth URL securely in the system browser when inside Tauri, or redirect cleanly in web fallback. */
+/** Open an OAuth URL securely in the system browser (Tauri Shell / Capacitor Browser / Web redirect). */
 export async function openDesktopExternalUrl(url: string): Promise<void> {
   if (typeof window === "undefined") return;
+  const cap = (
+    window as unknown as {
+      Capacitor?: {
+        isNativePlatform?: () => boolean;
+        Plugins?: { Browser?: { open?: (opts: { url: string; presentationStyle?: string }) => Promise<void> } };
+      };
+    }
+  ).Capacitor;
+  if (cap?.isNativePlatform?.() && cap.Plugins?.Browser?.open) {
+    try {
+      await cap.Plugins.Browser.open({ url, presentationStyle: "popover" });
+      return;
+    } catch {
+      /* fallback below */
+    }
+  }
   const internals = (window as unknown as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__;
   if (internals?.invoke) {
     try {

@@ -1,0 +1,27 @@
+{
+  "name": "@logic-intelligence/mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Logic Super Intelligence (Logic SI) native Android & iOS shell powered by Capacitor v7",
+  "scripts": {
+    "cap:sync": "cap sync",
+    "build:android:apk": "cd android && ./gradlew assembleRelease",
+    "build:android:aab": "cd android && ./gradlew bundleRelease",
+    "build:ios:ipa": "bash scripts/build-unsigned-ipa.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.2.0",
+    "@capacitor/app": "^7.0.1",
+    "@capacitor/browser": "^7.0.1",
+    "@capacitor/core": "^7.2.0",
+    "@capacitor/filesystem": "^7.0.1",
+    "@capacitor/haptics": "^7.0.1",
+    "@capacitor/ios": "^7.2.0",
+    "@capacitor/local-notifications": "^7.0.1",
+    "@capacitor/share": "^7.0.1",
+    "@capacitor/status-bar": "^7.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.2.0"
+  }
+}

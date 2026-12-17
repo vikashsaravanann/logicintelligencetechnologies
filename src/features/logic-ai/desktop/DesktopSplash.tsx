@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { SPRING_GENTLE, SPRING_SNAPPY } from "./motion";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
 /**
  * Crisp White/Light Liquid Glass App Opening Animation:
@@ -18,6 +19,10 @@ export function DesktopSplash({
   onContinue?: () => void;
 }) {
   const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    triggerSensory("launch");
+  }, []);
 
   useEffect(() => {
     if (!onContinue) return;

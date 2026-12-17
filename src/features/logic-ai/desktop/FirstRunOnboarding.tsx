@@ -3,47 +3,37 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BellRing, Check, Monitor, Moon, Sun } from "lucide-react";
-import { SPRING_SHEET, SPRING_SNAPPY } from "./motion";
+import { SPRING_FLUID, SPRING_SNAPPY } from "@/lib/sensory/motionTokens";
+import { triggerSensory } from "@/lib/sensory/useSensory";
+import { AmbientMotionBackground, type AmbientPreset } from "@/components/motion/AmbientMotionBackground";
 import { LiquidGlassBar } from "./LiquidGlassBar";
-import { EcosystemHubStage, ModelsOrbitStage, ResearchCodeStage } from "./OnboardingSlideAnimations";
+import {
+  ChaosArcsStage,
+  ConvergingBeamsStage,
+  DotMatrixWaveStage,
+  EffortlessPillsStage,
+  ModelFanArcStage,
+} from "./OnboardingSlideAnimations";
 import {
   markDesktopOnboarded,
+  markMobileOnboarded,
   requestDesktopOrWebNotificationPermission,
 } from "./useDesktopShell";
 import type { LogicThemeMode } from "../logic-theme";
 
-const SLIDES = [
-  {
-    id: "1" as const,
-    pill: "Models",
-    eyebrow: "Slide 1 · Super Intelligence Architecture",
-    title: "Meet Logic Super Intelligence",
-    subtitle:
-      "Engineered by Logic Intelligence Technologies — switch fluidly across Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with fluent English, Tamil & Tanglish precision.",
-    bg: "radial-gradient(120% 80% at 50% 0%, rgba(191,227,245,0.42) 0%, rgba(255,255,255,0) 70%)",
-    Stage: ModelsOrbitStage,
-  },
-  {
-    id: "2" as const,
-    pill: "Research & Code",
-    eyebrow: "Slide 2 · Verified Grounding & Execution",
-    title: "Deep Research, Grounded Docs & Production Code",
-    subtitle:
-      "Every technical answer cites live verified web sources, extracts clean structured insights from PDFs & images, and builds clean TypeScript & Python code right in one workspace.",
-    bg: "radial-gradient(120% 80% at 62% 10%, rgba(255,217,160,0.38) 0%, rgba(255,255,255,0) 70%)",
-    Stage: ResearchCodeStage,
-  },
-  {
-    id: "3" as const,
-    pill: "MCP & Desktop",
-    eyebrow: "Slide 3 · Unified Developer Ecosystem",
-    title: "Connected Everywhere — MCP, CLI & Native Desktop",
-    subtitle:
-      "Link seamlessly to Universal MCP (/api/mcp), Logic CLI, and your editors with instant desktop launcher hotkeys (Cmd/Ctrl + Shift + L) and smart OS alerts.",
-    bg: "radial-gradient(120% 85% at 48% 10%, rgba(167,243,208,0.38) 0%, rgba(255,255,255,0) 72%)",
-    Stage: EcosystemHubStage,
-  },
-] as const;
+const SLIDES: ReadonlyArray<{
+  id: string;
+  pill: string;
+  preset: AmbientPreset;
+  ctaLabel: string;
+  Stage: React.ComponentType;
+}> = [
+  { id: "1", pill: "Overview", preset: "liquid-aurora", ctaLabel: "Next", Stage: ChaosArcsStage },
+  { id: "2", pill: "Tools", preset: "converging-mesh", ctaLabel: "Next", Stage: ConvergingBeamsStage },
+  { id: "3", pill: "Models", preset: "spatial-constellation", ctaLabel: "Next", Stage: ModelFanArcStage },
+  { id: "4", pill: "Connect", preset: "dot-matrix-field", ctaLabel: "Next", Stage: DotMatrixWaveStage },
+  { id: "5", pill: "Ready", preset: "liquid-aurora", ctaLabel: "Continue to Sign In", Stage: EffortlessPillsStage },
+];
 
 const THEME_PILLS: Array<{ id: LogicThemeMode; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Light", icon: Sun },
@@ -51,18 +41,25 @@ const THEME_PILLS: Array<{ id: LogicThemeMode; label: string; icon: typeof Sun }
   { id: "system", label: "System", icon: Monitor },
 ];
 
+/**
+ * Full-screen (`100vw x 100dvh`, zero scrollbar) 5-Slide Liquid Glass Showcase
+ * scaled seamlessly for Mobile, Tablet, Laptop, Desktop, Desktop App, and TV.
+ */
 export function FirstRunOnboarding({
   themeMode,
   resolvedTheme = "light",
   onThemeChange,
   onComplete,
+  modeTarget = "desktop",
 }: {
   themeMode: LogicThemeMode;
   resolvedTheme?: "light" | "dark";
   onThemeChange: (mode: LogicThemeMode) => void;
   onComplete: () => void;
+  modeTarget?: "desktop" | "mobile";
 }) {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [notifPerm, setNotifPerm] = useState<"idle" | "granted" | "denied">("idle");
   const dragStartX = useRef<number | null>(null);
 
@@ -70,21 +67,30 @@ export function FirstRunOnboarding({
   const StageComponent = current.Stage;
 
   const finish = useCallback(() => {
-    markDesktopOnboarded(true);
+    triggerSensory("tab_switch");
+    if (modeTarget === "mobile") markMobileOnboarded(true);
+    else markDesktopOnboarded(true);
     onComplete();
-  }, [onComplete]);
+  }, [modeTarget, onComplete]);
+
+  const goTo = useCallback(
+    (nextIdx: number) => {
+      if (nextIdx === index) return;
+      setDirection(nextIdx > index ? 1 : -1);
+      setIndex(nextIdx);
+      triggerSensory("slide_change");
+    },
+    [index],
+  );
 
   const goNext = useCallback(() => {
-    if (index < SLIDES.length - 1) {
-      setIndex((i) => i + 1);
-    } else {
-      finish();
-    }
-  }, [finish, index]);
+    if (index < SLIDES.length - 1) goTo(index + 1);
+    else finish();
+  }, [finish, goTo, index]);
 
   const goPrev = useCallback(() => {
-    setIndex((i) => Math.max(0, i - 1));
-  }, []);
+    if (index > 0) goTo(index - 1);
+  }, [goTo, index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -101,6 +107,7 @@ export function FirstRunOnboarding({
   }, [goNext, goPrev]);
 
   async function enableAlerts() {
+    triggerSensory("toggle_flip");
     const res = await requestDesktopOrWebNotificationPermission();
     setNotifPerm(res === "granted" ? "granted" : "denied");
     void fetch("/api/logic/notifications", {
@@ -122,27 +129,26 @@ export function FirstRunOnboarding({
         if (dragStartX.current === null) return;
         const dx = e.clientX - dragStartX.current;
         dragStartX.current = null;
-        if (dx < -60) goNext();
-        else if (dx > 60) goPrev();
+        if (dx < -55) goNext();
+        else if (dx > 55) goPrev();
       }}
-      className="relative z-10 flex h-dvh w-full flex-col items-center justify-between overflow-y-auto px-5 pb-7 pt-4 select-none"
+      className="relative z-10 flex h-dvh w-screen flex-col items-center justify-between overflow-hidden px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-[max(14px,env(safe-area-inset-top))] select-none sm:px-8"
     >
-      {/* Sunset Scroll horizon wash per slide in Light Mode */}
-      {resolvedTheme === "light" ? (
-        <div
-          aria-hidden="true"
-          style={{ background: current.bg }}
-          className="pointer-events-none fixed inset-0 z-0 transition-all duration-700"
-        />
-      ) : null}
+      <AmbientMotionBackground preset={current.preset} theme={resolvedTheme} />
 
-      {/* Top Bar: Liquid Glass Slide Pill Switcher + Skip (safe below macOS traffic lights) */}
-      <div data-tauri-drag-region className="relative z-30 flex w-full max-w-[840px] items-center justify-between gap-2 pt-8 sm:pt-9">
+      {/* Top Chrome: Safe below macOS traffic lights + Liquid Glass Bar + Skip */}
+      <div
+        data-tauri-drag-region
+        className="relative z-30 flex w-full max-w-5xl items-center justify-between gap-2 pt-7 sm:pt-8"
+      >
         <div className="hidden w-16 sm:block" />
         <LiquidGlassBar
           items={SLIDES.map((s) => ({ id: s.id, label: s.pill }))}
           activeId={current.id}
-          onSelect={(id) => setIndex(Math.max(0, SLIDES.findIndex((s) => s.id === id)))}
+          onSelect={(id) => {
+            const idx = SLIDES.findIndex((s) => s.id === id);
+            if (idx >= 0) goTo(idx);
+          }}
         />
         <button
           type="button"
@@ -153,122 +159,114 @@ export function FirstRunOnboarding({
         </button>
       </div>
 
-      {/* Centered Desktop-Scaled 3-Slide Showcase */}
-      <div className="relative z-10 my-auto flex w-full max-w-[840px] flex-col items-center py-4">
-        <AnimatePresence mode="wait">
+      {/* Center Full-Screen Slide Content (Zero Card Box Constraint) */}
+      <div className="relative z-10 my-auto flex w-full flex-1 items-center justify-center overflow-hidden">
+        <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, x: 24, scale: 0.985 }}
+            custom={direction}
+            initial={{ opacity: 0, x: direction > 0 ? 48 : -48, scale: 0.985 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -24, scale: 0.985 }}
-            transition={SPRING_SHEET}
-            className="lit-desktop-glass w-full overflow-hidden rounded-3xl p-4 sm:p-6"
+            exit={{ opacity: 0, x: direction > 0 ? -48 : 48, scale: 0.985 }}
+            transition={SPRING_FLUID}
+            className="flex w-full flex-col items-center justify-center"
           >
-            {/* Prominent Campus Drivers-inspired Top Live Animation Zone */}
             <StageComponent />
 
-            {/* Lower Copy, Quick Appearance + Alerts Row on Final Slide & Navigation Controls */}
-            <div className="px-2 pb-2 pt-6 text-center sm:px-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1565C0] dark:text-sky-400">
-                {current.eyebrow}
-              </p>
-              <h1 className="mt-2 font-poppins text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] sm:text-3xl">
-                {current.title}
-              </h1>
-              <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-                {current.subtitle}
-              </p>
-
-              {/* Final slide compact Appearance + Native Alerts quick toggles */}
-              {index === SLIDES.length - 1 && (
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                  <div className="inline-flex items-center gap-1 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-1">
-                    {THEME_PILLS.map((t) => {
-                      const Icon = t.icon;
-                      const active = themeMode === t.id;
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => onThemeChange(t.id)}
-                          aria-pressed={active}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                            active
-                              ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-xs"
-                              : "text-[var(--lit-text-muted,#52677C)]"
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                          <span>{t.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void enableAlerts()}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-                      notifPerm === "granted"
-                        ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                        : "border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] hover:bg-white"
-                    }`}
-                  >
-                    {notifPerm === "granted" ? <Check className="h-3.5 w-3.5" /> : <BellRing className="h-3.5 w-3.5" />}
-                    <span>{notifPerm === "granted" ? "Desktop Alerts Enabled" : "Enable Desktop Alerts"}</span>
-                  </button>
-                </div>
-              )}
-
-              {/* Bottom Progress Dots + Back / Next / Get Started Controls */}
-              <div className="mt-7 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2">
-                  {SLIDES.map((s, idx) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      aria-label={`Slide ${idx + 1}: ${s.pill}`}
-                      onClick={() => setIndex(idx)}
-                      className={`h-2 rounded-full transition-all duration-300 ${
-                        idx === index ? "w-7 bg-[#1565C0]" : "w-2 bg-slate-300/80 hover:bg-slate-400"
-                      }`}
-                    />
-                  ))}
+            {/* Compact Appearance + Alerts Controls on Slide 5 */}
+            {index === SLIDES.length - 1 ? (
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 px-4">
+                <div className="lit-liquid-surface inline-flex items-center gap-1 rounded-full p-1">
+                  {THEME_PILLS.map((t) => {
+                    const Icon = t.icon;
+                    const active = themeMode === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          triggerSensory("toggle_flip");
+                          onThemeChange(t.id);
+                        }}
+                        aria-pressed={active}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                          active
+                            ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-xs"
+                            : "text-[var(--lit-text-muted,#52677C)]"
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                  {index > 0 ? (
-                    <button
-                      type="button"
-                      onClick={goPrev}
-                      className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white/75 px-4 text-xs font-semibold text-[var(--lit-ink,#121826)] transition hover:bg-white dark:bg-white/10"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      <span>Back</span>
-                    </button>
-                  ) : null}
-
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    transition={SPRING_SNAPPY}
-                    onClick={goNext}
-                    className="lit-specular-pill inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-6 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
-                  >
-                    <span>{index === SLIDES.length - 1 ? "Get Started" : "Next"}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </motion.button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => void enableAlerts()}
+                  className={`lit-liquid-surface inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    notifPerm === "granted"
+                      ? "border-emerald-300 text-emerald-700 dark:text-emerald-300"
+                      : "text-[var(--lit-navy,#0B2545)]"
+                  }`}
+                >
+                  {notifPerm === "granted" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <BellRing className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {notifPerm === "granted" ? "Alerts Enabled" : "Enable Alerts"}
+                  </span>
+                </button>
               </div>
-            </div>
+            ) : null}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      <p className="relative z-10 text-center text-[11px] text-[var(--lit-text-muted,#52677C)]">
-        Use Left / Right arrow keys or click dots to explore · Logic Intelligence Technologies
-      </p>
+      {/* Bottom Controls Row: Dots + Back / Next */}
+      <div className="relative z-20 flex w-full max-w-4xl items-center justify-between gap-4 pb-1">
+        <div className="flex items-center gap-2">
+          {SLIDES.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-label={`Slide ${idx + 1}: ${s.pill}`}
+              onClick={() => goTo(idx)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                idx === index ? "w-7 bg-[#1565C0] dark:bg-sky-400" : "w-2 bg-slate-300/80 dark:bg-slate-700"
+              }`}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {index > 0 ? (
+            <button
+              type="button"
+              onClick={goPrev}
+              className="lit-liquid-surface inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[var(--lit-ink,#121826)] transition hover:-translate-y-0.5"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </button>
+          ) : null}
+
+          <motion.button
+            type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
+            onClick={goNext}
+            className="lit-specular-pill lit-send-contrast inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold shadow-lg"
+          >
+            <span>{current.ctaLabel}</span>
+            <ArrowRight className="h-4 w-4" />
+          </motion.button>
+        </div>
+      </div>
     </div>
   );
 }

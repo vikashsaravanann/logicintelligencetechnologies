@@ -15,7 +15,6 @@ import {
   Mic,
   MoreHorizontal,
   PanelLeftClose,
-  PanelLeftOpen,
   Pencil,
   Plus,
   Sparkles,
@@ -29,6 +28,7 @@ import { getClientSupabase } from "@/lib/supabase/client";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { SPRING_GENTLE } from "./desktop/motion";
 import { isDesktopClient } from "./desktop/useDesktopShell";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 import { prefetchSettingsBootstrap } from "@/app/(portal)/settings/components/settings-store";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
 import { canUseModel, type LogicModelId } from "@/config/logic-models";
@@ -487,7 +487,8 @@ export default function LogicApp({
     el.style.height = `${Math.min(el.scrollHeight, 240)}px`;
   }, [draft]);
 
-  const toggleSidebar = () => {
+  const toggleSidebar = useCallback(() => {
+    triggerSensory("menu_toggle");
     setSidebarOpen((v) => {
       try {
         localStorage.setItem("logic:sidebar", v ? "closed" : "open");
@@ -496,9 +497,10 @@ export default function LogicApp({
       }
       return !v;
     });
-  };
+  }, []);
 
-  const newChat = () => {
+  const newChat = useCallback(() => {
+    triggerSensory("new_chat");
     abortRef.current?.abort();
     setActiveId(null);
     setMessages([]);
@@ -509,7 +511,24 @@ export default function LogicApp({
     setProject(null);
     window.history.pushState(null, "", "/logic/new");
     setTimeout(() => inputRef.current?.focus(), 30);
-  };
+  }, []);
+
+  // Desktop & TV keyboard shortcuts: Cmd/Ctrl + B (sidebar), Cmd/Ctrl + N (new chat)
+  useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      } else if (k === "n") {
+        e.preventDefault();
+        newChat();
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [newChat, toggleSidebar]);
 
   const openProjects = () => {
     abortRef.current?.abort();
@@ -666,6 +685,7 @@ export default function LogicApp({
         } else if (ev.type === "status") {
           patchLast((m) => ({ ...m, status: String(ev.text) }));
         } else if (ev.type === "delta") {
+          triggerSensory("stream_tick");
           patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
         } else if (ev.type === "done") {
           patchLast((m) => ({
@@ -679,6 +699,7 @@ export default function LogicApp({
             created_at: (ev.createdAt as string | undefined) ?? new Date().toISOString(),
           }));
         } else if (ev.type === "error") {
+          triggerSensory("error");
           patchLast((m) => ({ ...m, pending: false, error: String(ev.error) }));
         }
       }
@@ -865,9 +886,9 @@ export default function LogicApp({
     return out;
   }, [convos]);
 
-  // ── Sidebar ──
+  // ── Sidebar (Liquid Glass Interior + Full-Screen on Mobile/Tablet + Collapsible Rail on Desktop/TV) ──
   const sidebar = (
-    <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)] pt-[env(safe-area-inset-top)]">
+    <div className="lit-liquid-surface flex h-full w-full flex-col rounded-none border-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:rounded-2xl lg:border">
       {inDesktop ? (
         <div
           data-tauri-drag-region=""
@@ -875,30 +896,45 @@ export default function LogicApp({
         >
           <button
             type="button"
-            onClick={() => (drawer ? setDrawer(false) : toggleSidebar())}
-            className="grid h-8 w-8 place-items-center rounded-lg text-[var(--lit-text-muted)] transition hover:bg-white hover:text-[var(--lit-navy)]"
+            onClick={() => {
+              if (drawer) {
+                triggerSensory("drawer_close");
+                setDrawer(false);
+              } else toggleSidebar();
+            }}
+            className="lit-liquid-circle grid h-8 w-8 place-items-center rounded-full text-[var(--lit-navy)]"
             aria-label={drawer ? "Close menu" : "Collapse sidebar"}
           >
-            {drawer ? <X className="h-[17px] w-[17px]" /> : <PanelLeftClose className="h-[17px] w-[17px]" />}
+            {drawer ? <X className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </button>
         </div>
       ) : null}
-      <div className={`flex items-center justify-between gap-2 px-3 ${inDesktop ? "pt-1 pb-2.5" : "pt-3 pb-2"}`}>
-        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Super Intelligence — Logic Intelligence Technologies home">
-          <Image src="/images/logos/products/logic-voice.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
-          <span className="whitespace-nowrap text-[14px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Super Intelligence</span>
+      <div className={`flex items-center justify-between gap-2 px-3.5 ${inDesktop ? "pt-1 pb-2.5" : "pt-3.5 pb-2.5"}`}>
+        <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-xl px-1 py-1" aria-label="Logic Super Intelligence — Logic Intelligence Technologies home">
+          <Image src="/images/logos/products/logic-voice.webp" alt="" width={30} height={30} className="h-7 w-7 shrink-0 rounded-full object-cover" />
+          <span className="whitespace-nowrap text-[14.5px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Super Intelligence</span>
         </Link>
         {!inDesktop ? (
-          <button type="button" onClick={() => (drawer ? setDrawer(false) : toggleSidebar())} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label={drawer ? "Close menu" : "Collapse sidebar"}>
-            {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
+          <button
+            type="button"
+            onClick={() => {
+              if (drawer) {
+                triggerSensory("drawer_close");
+                setDrawer(false);
+              } else toggleSidebar();
+            }}
+            className="lit-liquid-circle grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--lit-navy)] lg:h-9 lg:w-9"
+            aria-label={drawer ? "Close menu" : "Collapse sidebar"}
+          >
+            {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[17px] w-[17px]" />}
           </button>
         ) : null}
       </div>
-      <div className="space-y-1.5 px-3">
-        <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-white">
+      <div className="lit-liquid-inner mx-3 space-y-1 rounded-2xl p-1.5">
+        <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] transition hover:bg-white/60 dark:hover:bg-white/10">
           <SquarePen className="h-[18px] w-[18px] text-[var(--lit-blue)]" /> New chat
         </button>
-        <button type="button" onClick={openProjects} aria-current={view !== "chat" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] hover:bg-white ${view !== "chat" ? "bg-white shadow-2xs" : ""}`}>
+        <button type="button" onClick={() => { triggerSensory("row_select"); openProjects(); }} aria-current={view !== "chat" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] transition hover:bg-white/60 dark:hover:bg-white/10 ${view !== "chat" ? "lit-liquid-surface" : ""}`}>
           <FolderOpen className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Projects
         </button>
       </div>
@@ -907,10 +943,10 @@ export default function LogicApp({
           <p className="px-2.5 py-2 text-[12.5px] text-[var(--lit-text-muted)]">{session?.saveHistory === false ? "Chat history is off in Settings › Privacy." : "Your chats will appear here."}</p>
         ) : (
           groups.map((g) => (
-            <div key={g.label} className="mb-3">
-              <p className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted)]">{g.label}</p>
+            <div key={g.label} className="lit-liquid-inner mb-3 rounded-2xl p-1.5">
+              <p className="px-2.5 pb-1 pt-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">{g.label}</p>
               {g.items.map((c) => (
-                <div key={c.id} className={`group relative flex items-center rounded-lg ${c.id === activeId ? "bg-white shadow-2xs" : "hover:bg-white/70"}`}>
+                <div key={c.id} className={`group relative flex items-center rounded-xl transition ${c.id === activeId ? "lit-liquid-surface" : "hover:bg-white/50 dark:hover:bg-white/5"}`}>
                   {renaming?.id === c.id ? (
                     <input
                       autoFocus
@@ -1009,12 +1045,13 @@ export default function LogicApp({
             onPointerEnter={() => void prefetchSettingsBootstrap()}
             onFocus={() => void prefetchSettingsBootstrap()}
             onClick={() => {
+              triggerSensory("tab_switch");
               void prefetchSettingsBootstrap();
               if (typeof window !== "undefined") {
                 window.sessionStorage.setItem("lit:settings-return", window.location.pathname + window.location.search);
               }
             }}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]"
+            className="lit-liquid-circle grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--lit-navy)]"
             aria-label="Settings"
             title="Settings"
           >
@@ -1139,15 +1176,8 @@ export default function LogicApp({
               ))}
             </div>
           ) : null}
-          <div className="flex items-end gap-0.5 sm:gap-1">
-            <div className="relative shrink-0" ref={setPlusAnchor}>
-              <button type="button" onClick={() => setPlusOpen((v) => !v)} aria-expanded={plusOpen} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Add files and tools">
-                <Plus className={`h-5 w-5 sm:h-6 sm:w-6 transition-transform ${plusOpen ? "rotate-45" : ""}`} />
-              </button>
-              {plusOpen ? (
-                <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} anchorEl={plusAnchor} theme={resolvedTheme} />
-              ) : null}
-            </div>
+          {/* Row 1: Clean Full-Width Prompt Input */}
+          <div className="px-2 pt-1">
             <textarea
               ref={inputRef}
               value={draft}
@@ -1155,46 +1185,89 @@ export default function LogicApp({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  if (canSend) void send(draft);
+                  if (canSend) {
+                    triggerSensory("send");
+                    void send(draft);
+                  }
                 }
               }}
               onPaste={(e) => {
                 const pasted = Array.from(e.clipboardData.files ?? []);
                 if (pasted.length) {
                   e.preventDefault();
+                  triggerSensory("plus_toggle");
                   void addFiles(pasted);
                 }
               }}
               rows={1}
               placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
               aria-label="Message Logic Super Intelligence"
-              className={`lit-composer-input block max-h-60 min-h-[44px] min-w-0 flex-1 appearance-none resize-none border-0 bg-transparent px-1 sm:px-1.5 py-[10px] text-[16px] sm:text-[15.5px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[12.5px] xs:placeholder:text-[13.5px] sm:placeholder:text-[15.5px] placeholder:whitespace-nowrap placeholder:truncate placeholder:text-[var(--lit-text-muted)] ${draft ? "" : "overflow-hidden"}`}
+              className={`lit-composer-input block max-h-60 min-h-[44px] w-full appearance-none resize-none border-0 bg-transparent px-1 py-2 text-[16px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[14.5px] placeholder:text-[var(--lit-text-muted)] sm:text-[15.5px] ${draft ? "" : "overflow-hidden"}`}
             />
-            <div className="flex shrink-0 items-center gap-0.5 pb-0.5">
-              <span className="hidden sm:block">
-                <ModelPicker value={modelId} onChange={chooseModel} planId={planId} theme={resolvedTheme} />
-              </span>
+          </div>
+          {/* Row 2: Exact Reference Controls — Left (+ & Model Pill) | Right (Mic & Contrast ↑ Send) */}
+          <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1.5">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="relative shrink-0" ref={setPlusAnchor}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerSensory("plus_toggle");
+                    setPlusOpen((v) => !v);
+                  }}
+                  aria-expanded={plusOpen}
+                  className="lit-liquid-circle grid h-10 w-10 place-items-center rounded-full text-[var(--lit-ink)]"
+                  aria-label="Add files and tools"
+                >
+                  <Plus className={`h-5 w-5 transition-transform duration-200 ${plusOpen ? "rotate-45" : ""}`} />
+                </button>
+                {plusOpen ? (
+                  <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} anchorEl={plusAnchor} theme={resolvedTheme} />
+                ) : null}
+              </div>
+              <ModelPicker value={modelId} onChange={chooseModel} planId={planId} theme={resolvedTheme} />
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
               {voiceReady && !streaming ? (
-                <button type="button" onClick={() => setListening(true)} className="grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-black/[0.05]" aria-label="Speak your message">
-                  <Mic className="h-[18px] w-[18px] sm:h-5 sm:w-5" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerSensory("voice_start");
+                    setListening(true);
+                  }}
+                  className="lit-liquid-circle grid h-10 w-10 place-items-center rounded-full text-[var(--lit-ink)]"
+                  aria-label="Speak your message"
+                >
+                  <Mic className="h-[18px] w-[18px]" />
                 </button>
               ) : null}
               {streaming ? (
-                <button type="button" onClick={() => abortRef.current?.abort()} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-[var(--lit-ink,#0F172A)] text-[var(--lit-white,#FFFFFF)] hover:opacity-90" aria-label="Stop">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerSensory("stop");
+                    abortRef.current?.abort();
+                  }}
+                  className="lit-send-contrast grid h-10 w-10 place-items-center rounded-full hover:opacity-90"
+                  aria-label="Stop"
+                >
                   <Square className="h-3.5 w-3.5 fill-current" />
                 </button>
               ) : (
-                <button type="submit" disabled={!canSend} className="grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-sky-100 text-sky-700 transition-colors enabled:bg-[#0EA5E9] enabled:text-white enabled:hover:bg-[#0284C7] disabled:opacity-60" aria-label="Send">
+                <button
+                  type="submit"
+                  disabled={!canSend}
+                  onClick={() => {
+                    if (canSend) triggerSensory("send");
+                  }}
+                  className="lit-send-contrast grid h-10 w-10 place-items-center rounded-full disabled:opacity-35"
+                  aria-label="Send"
+                >
                   <ArrowUp className="h-5 w-5" />
                 </button>
               )}
             </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 px-2 pt-0.5 sm:hidden">
-            <span className="min-w-0 truncate text-[11px] text-[var(--lit-text-muted)]">
-              {draft.length > LOGIC_AI.maxMessageChars * 0.8 ? `${draft.length} / ${LOGIC_AI.maxMessageChars}` : contextWindow === "1m" ? "1M compact" : ""}
-            </span>
-            <ModelPicker value={modelId} onChange={chooseModel} planId={planId} theme={resolvedTheme} />
           </div>
         </form>
       )}
@@ -1234,43 +1307,76 @@ export default function LogicApp({
           </div>
         </div>
       )}
-      {/* Desktop sidebar */}
-      <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] transition-[width] duration-200 lg:block ${sidebarOpen ? "w-[288px] xl:w-[300px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
+      {/* Desktop / TV Collapsible Floating Liquid Glass Sidebar */}
+      <aside
+        className={`hidden shrink-0 transition-[width,padding,opacity] duration-200 lg:block ${
+          sidebarOpen ? "w-[288px] xl:w-[308px] 2xl:w-[344px] p-2 pr-0" : "w-0 overflow-hidden p-0 opacity-0"
+        }`}
+      >
+        {sidebarOpen ? sidebar : null}
+      </aside>
 
-      {/* Mobile drawer */}
+      {/* Mobile & Tablet 100% Full-Screen Liquid Glass Sidebar Overlay */}
       {drawer ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Chats">
-          <button type="button" className="absolute inset-0 bg-[#0B2545]/40" onClick={() => setDrawer(false)} aria-label="Close menu" />
-          <div className="absolute inset-y-0 left-0 w-[max(50vw,288px)] max-w-[340px] overflow-x-hidden shadow-2xl">{sidebar}</div>
+        <div
+          className="fixed inset-0 z-50 h-dvh w-screen overflow-hidden lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chats"
+        >
+          <div className="h-full w-full overflow-x-hidden backdrop-blur-2xl">{sidebar}</div>
         </div>
       ) : null}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar */}
+        {/* Top bar: Floating Circular Liquid Glass 3-Dash (Left) & New Chat (Right) */}
         <header
           data-tauri-drag-region={inDesktop ? "" : undefined}
-          className="shrink-0 bg-[var(--lit-white,#FFFFFF)] pt-[env(safe-area-inset-top)]"
+          className="shrink-0 bg-transparent pt-[env(safe-area-inset-top)]"
         >
-          <div className={`flex h-12 items-center gap-1 px-2 sm:px-3 ${inDesktop && !sidebarOpen ? "pl-[76px] sm:pl-[76px]" : ""}`}>
-            <button type="button" onClick={() => setDrawer(true)} className={`grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden ${inDesktop ? "ml-[68px]" : ""}`} aria-label="Open chats">
-              <Menu className="h-5 w-5" />
-            </button>
-            {!sidebarOpen ? (
-              <button type="button" onClick={toggleSidebar} className="hidden h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:grid" aria-label="Open sidebar">
-                <PanelLeftOpen className="h-5 w-5" />
+          <div className={`flex h-14 items-center justify-between gap-2 px-3 sm:px-4 ${inDesktop && !sidebarOpen ? "pl-[76px] sm:pl-[76px]" : ""}`}>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerSensory("menu_toggle");
+                  setDrawer(true);
+                }}
+                className={`lit-liquid-circle grid h-11 w-11 place-items-center rounded-full text-[var(--lit-navy)] lg:hidden ${inDesktop ? "ml-[68px]" : ""}`}
+                aria-label="Open chats"
+              >
+                <Menu className="h-5 w-5" />
               </button>
-            ) : null}
-            <p className="min-w-0 flex-1 truncate px-1 text-[14px] font-semibold text-[var(--lit-navy)]">
+              {!sidebarOpen ? (
+                <button
+                  type="button"
+                  onClick={toggleSidebar}
+                  className="lit-liquid-circle hidden h-11 w-11 place-items-center rounded-full text-[var(--lit-navy)] 2xl:h-12 2xl:w-12 lg:grid"
+                  aria-label="Open sidebar"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+              ) : null}
+            </div>
+
+            <p className="min-w-0 flex-1 truncate text-center text-[14px] font-semibold text-[var(--lit-navy)]">
               {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : view === "project" ? project?.name ?? "" : ""}
             </p>
-            <button type="button" onClick={newChat} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="New chat">
-              <SquarePen className="h-5 w-5" />
+
+            <button
+              type="button"
+              onClick={newChat}
+              className="lit-liquid-circle grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--lit-navy)] 2xl:h-12 2xl:w-12"
+              aria-label="New chat"
+              title="New chat (Cmd/Ctrl+N)"
+            >
+              <SquarePen className="h-[19px] w-[19px]" />
             </button>
           </div>
         </header>
 
         {banner || breakNote ? (
-          <div className="mx-auto mb-2 flex w-full max-w-3xl items-start gap-2 px-4">
+          <div className="mx-auto mb-2 flex w-full max-w-[760px] items-start gap-2 px-4 xl:max-w-[840px] 2xl:max-w-[980px]">
             <p role="status" className="flex-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
               {banner ?? `You've been chatting for ${session?.wellbeing.breakReminderMinutes} minutes. A short break might help.`}
             </p>
@@ -1294,7 +1400,7 @@ export default function LogicApp({
               initial={skipWorkspaceMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={skipWorkspaceMotion ? { duration: 0 } : SPRING_GENTLE}
-              className="w-full max-w-3xl xl:max-w-[54rem] 2xl:max-w-[58rem]"
+              className="w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[980px]"
             >
               <motion.div
                 initial={skipWorkspaceMotion ? false : { opacity: 0, scale: 0.92 }}
@@ -1337,7 +1443,7 @@ export default function LogicApp({
               }}
               className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
             >
-              <div className={`mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6 2xl:max-w-[52rem] ${loadingChat && messages.length === 0 ? "items-center justify-center" : ""} ${gap} ${textSize}`}>
+              <div className={`mx-auto flex min-h-full w-full max-w-[760px] flex-col px-4 py-6 xl:max-w-[840px] 2xl:max-w-[980px] ${loadingChat && messages.length === 0 ? "items-center justify-center" : ""} ${gap} ${textSize}`}>
                 {loadingChat ? <LogicLoader compact label="Loading your chat" /> : null}
                 {messages.map((m, i) =>
                   m.role === "user" ? (
@@ -1398,7 +1504,7 @@ export default function LogicApp({
                   <ArrowDown className="h-5 w-5" />
                 </button>
               ) : null}
-              <div className="mx-auto w-full max-w-3xl 2xl:max-w-[52rem]">{composer}</div>
+              <div className="mx-auto w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[980px]">{composer}</div>
             </div>
           </>
         )}

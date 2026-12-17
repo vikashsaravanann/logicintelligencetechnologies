@@ -156,6 +156,9 @@ const Prefs = z.object({
     .object({
       keepInTray: z.boolean().optional(),
       globalShortcut: z.string().max(40).optional(),
+      soundEffects: z.enum(["subtle", "crisp", "off"]).optional(),
+      hapticFeedback: z.boolean().optional(),
+      streamHaptic: z.boolean().optional(),
     })
     .optional(),
   improveModel: z.boolean().optional(),

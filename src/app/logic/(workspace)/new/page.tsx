@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import LogicApp from "@/features/logic-ai/LogicApp";
+import { getSignedInUser } from "@/lib/logic/server";
+import { MobileWelcomeGate } from "@/features/logic-ai/mobile/MobileWelcomeGate";
 
 export const metadata: Metadata = { title: "New chat" };
 
-export default function NewChatPage() {
-  return <LogicApp />;
+export default async function NewChatPage() {
+  const user = await getSignedInUser();
+  return <MobileWelcomeGate initiallyAuthenticated={Boolean(user)} />;
 }

@@ -29,6 +29,7 @@ import { RatingSheet } from "./RatingSheet";
 import { triggerServerDocumentDownload } from "./DocumentArtifactCard";
 import { speak, speechSupported, stopSpeaking } from "./speech";
 import { SpeakingBar } from "./Waveform";
+import { triggerSensory } from "@/lib/sensory/useSensory";
 
 export type MsgSource = { label: string; snippet: string; url?: string };
 export type ActionMsg = {
@@ -126,6 +127,7 @@ export function MessageActions({
 
   const copy = () => {
     void navigator.clipboard.writeText(msg.content).then(() => {
+      triggerSensory("copy_success");
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });
@@ -133,17 +135,20 @@ export function MessageActions({
 
   const toggleSpeak = () => {
     if (speaking) {
+      triggerSensory("voice_end");
       stopSpeaking();
       setSpeaking(false);
       setRemainingSec(0);
       return;
     }
+    triggerSensory("voice_start");
     setSpeaking(true);
     void speak(msg.content, {
       voiceName,
       neuralTts,
       onProgress: (p) => setRemainingSec(p.remainingSec),
       onEnd: () => {
+        triggerSensory("voice_end");
         setSpeaking(false);
         setRemainingSec(0);
       },
@@ -152,6 +157,7 @@ export function MessageActions({
 
   const thumbs = (v: 1 | -1) => {
     if (!msg.id) return;
+    triggerSensory("reaction");
     if (msg.feedback === v) {
       onFeedback(null);
       void fetch(`/api/logic/messages/${msg.id}/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value: null }) });
@@ -163,7 +169,8 @@ export function MessageActions({
   const exportDoc = async (format: "docx" | "pdf" | "md" = "docx") => {
     setMenu(false);
     const title = (msg.content.split("\n").find((l) => l.trim()) ?? "Logic Super Intelligence").replace(/^#+\s*/, "").slice(0, 80);
-    await triggerServerDocumentDownload({ format, title, content: msg.content });
+    const res = await triggerServerDocumentDownload({ format, title, content: msg.content });
+    if (res.ok) triggerSensory("download_ready");
   };
 
   const draftGmail = () => {

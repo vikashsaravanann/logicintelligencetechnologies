@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield, Terminal } from "lucide-react";
-import { CliAuthorizationAnimation, CliLoginAnimation } from "@/components/animations/CliAuthAnimations";
-import { McpConnectAnimation } from "@/components/animations/McpConnectAnimation";
+import { LandscapeConnectStage } from "@/components/animations/LandscapeConnectStage";
 import { DocsShell } from "../components/DocsShell";
 
 export const metadata: Metadata = {
@@ -39,13 +38,14 @@ export default function CliDocsPage() {
       title="Logic CLI (`logic`) Reference"
       subtitle="Run interactive multi-turn sessions, headless CI prompts (`logic -p`), local stdio MCP bridges, and Progressive Disclosure SKILL.md workflows safely inside your terminal."
     >
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="CLI Login and Authorization Flows">
-        <CliLoginAnimation />
-        <CliAuthorizationAnimation />
-      </section>
-
-      <section aria-label="CLI Local MCP Bridge Connection">
-        <McpConnectAnimation clientName="logic mcp serve" compact />
+      <section aria-label="CLI Login and Local MCP Bridge">
+        <LandscapeConnectStage
+          mode="cli"
+          clientName="logic login · logic mcp serve"
+          state="connected"
+          subtitle="OAuth 2.1 PKCE browser consent or manual copy-paste code -> ~/.logic/credentials.json"
+          badges={["logic -p", "logic mcp serve", "allow / ask / deny"]}
+        />
       </section>
 
       <section className="glass-panel rounded-[28px] p-6 sm:p-8">
@@ -89,15 +89,6 @@ logic mcp serve            # Pure JSON-RPC stdio MCP bridge`}
           </section>
         ))}
       </div>
-
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="CLI Login and Authorization Flows">
-        <CliLoginAnimation />
-        <CliAuthorizationAnimation />
-      </section>
-
-      <section aria-label="CLI Local MCP Bridge Connection">
-        <McpConnectAnimation clientName="logic mcp serve" compact />
-      </section>
 
       <section className="glass-panel rounded-[28px] p-6 sm:p-8">
         <div className="mb-2 flex items-center gap-2">

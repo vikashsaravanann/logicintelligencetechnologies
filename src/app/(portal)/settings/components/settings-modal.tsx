@@ -70,7 +70,7 @@ export function SettingsModal({ children, initialTheme = "system" }: { children:
   return (
     <div data-logic-theme={resolved} className="fixed inset-0 z-[120] flex items-stretch justify-center sm:items-center sm:p-6">
       <button type="button" aria-label="Close settings" tabIndex={-1} onClick={() => closeSettings(router, true)} className="absolute inset-0 cursor-default bg-[#0B2545]/45 backdrop-blur-[2px]" />
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Settings" className="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] shadow-2xl outline-none sm:h-[min(820px,92dvh)] sm:max-w-[1040px] sm:rounded-2xl 2xl:max-w-[1180px]">
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Settings" className="lit-liquid-surface relative flex h-dvh w-full flex-col overflow-hidden text-[var(--lit-ink,#121826)] outline-none sm:h-[min(820px,92dvh)] sm:max-w-[1040px] sm:rounded-[28px] 2xl:max-w-[1180px]">
         {children}
       </div>
     </div>

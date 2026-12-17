@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { clearDesktopOnboardedForReplay } from "./desktop-replay-helper";
+import { isDesktopReplayViewport, replayWelcomeForViewport } from "./desktop-replay-helper";
 import {
   Bot,
   Check,
@@ -55,7 +55,13 @@ export type LogicPrefs = {
   task?: { enabled?: boolean; network?: boolean };
   avatarStyle?: string;
   avatar?: AvatarConfig;
-  desktop?: { keepInTray?: boolean; globalShortcut?: string };
+  desktop?: {
+    keepInTray?: boolean;
+    globalShortcut?: string;
+    soundEffects?: "subtle" | "crisp" | "off";
+    hapticFeedback?: boolean;
+    streamHaptic?: boolean;
+  };
   improveModel?: boolean;
   improveAskedAt?: string;
 };
@@ -842,17 +848,33 @@ export function ThemeRow({ initial }: { initial: "system" | "light" | "dark" }) 
           ]}
         />
         <Saved msg={msg} />
-        <button
-          type="button"
-          onClick={() => {
-            clearDesktopOnboardedForReplay();
-            window.location.href = "/logic?desktop=1";
-          }}
-          className="rounded-lg border border-[var(--lit-border-light,#DFE7EF)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--lit-text-muted)] transition hover:text-[var(--lit-ink)]"
-        >
-          Replay Desktop Welcome
-        </button>
       </div>
+    </Row>
+  );
+}
+
+export function WelcomeTourRow() {
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    const sync = () => setIsDesktop(isDesktopReplayViewport());
+    queueMicrotask(sync);
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  return (
+    <Row
+      label="Welcome tour"
+      hint="Replay the Liquid Glass opening and onboarding experience tailored to your device."
+    >
+      <button
+        type="button"
+        onClick={() => replayWelcomeForViewport()}
+        className={ghostButtonClass}
+      >
+        {isDesktop ? "Replay Desktop Welcome" : "Replay Mobile Welcome"}
+      </button>
     </Row>
   );
 }
