@@ -4,6 +4,8 @@
 node_modules
 coverage
 .vercel
+apps/logic-desktop
+apps/logic-mobile
 .env
 .env.*
 !.env.example
