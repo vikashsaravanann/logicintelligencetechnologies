@@ -28,7 +28,24 @@ export default function InvoiceEmail({
   paymentLink,
 }: InvoiceEmailProps) {
   return (
-    <EmailLayout design="payment" preview={`Invoice ${invoiceNumber} from Logic Intelligence Technologies`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="payment"
+      preview={`Invoice ${invoiceNumber} from Logic Intelligence Technologies`}
+      heroHeadline="INVOICE ISSUED"
+      heroScriptLine="GST Billing Notice"
+      heroCtaLabel="PAY INVOICE"
+      heroCtaHref={paymentLink || EMAIL.siteUrl}
+      sectionScriptHeading="Invoice Summary"
+      envelopeSlip={{
+        title: "OFFICIAL INVOICE SLIP",
+        rows: [
+          { leftLabel: "Invoice No.", leftValue: invoiceNumber, rightLabel: "Amount Due", rightValue: amount },
+          { leftLabel: "Due Date", leftValue: dueDate, rightLabel: "Client", rightValue: fullName },
+        ],
+      }}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Invoice {invoiceNumber}</EmailTitle>

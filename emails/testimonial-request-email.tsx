@@ -22,7 +22,16 @@ export default function TestimonialRequestEmail({
   reviewLink,
 }: TestimonialRequestEmailProps) {
   return (
-    <EmailLayout design="support" preview="How did we do? We would value your feedback">
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="support"
+      preview="How did we do? We would value your feedback"
+      eyebrow="Client Feedback · Logic Intelligence Technologies"
+      heroTitle="How did we do on your build?"
+      photoOverlayCtaLabel="SHARE FEEDBACK"
+      photoOverlayCtaHref={reviewLink || `${EMAIL.siteUrl}/contact`}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>We would value your feedback</EmailTitle>

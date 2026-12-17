@@ -40,7 +40,24 @@ export default function StageSubmissionAdminAlertEmail({
   adminPortalUrl,
 }: StageSubmissionAdminAlertEmailProps) {
   return (
-    <EmailLayout design="notification" preview={`Action Required: Stage ${stageOrdinal} (${stageTitle}) submitted by ${companyName}`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="notification"
+      preview={`Action Required: Stage ${stageOrdinal} (${stageTitle}) submitted by ${companyName}`}
+      heroHeadline={`STAGE ${stageOrdinal} REVIEW`}
+      heroScriptLine="Admin Action Required"
+      heroCtaLabel="REVIEW IN ADMIN"
+      heroCtaHref={adminPortalUrl}
+      sectionScriptHeading="Client Intake"
+      envelopeSlip={{
+        title: "SUBMISSION ALERT",
+        rows: [
+          { leftLabel: "Engagement Ref", leftValue: engagementRef, rightLabel: "Company", rightValue: companyName },
+          { leftLabel: "Stage", leftValue: `Stage ${stageOrdinal}: ${stageTitle}`, rightLabel: "Contact", rightValue: contactName },
+        ],
+      }}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>New Client Submission · Action Required</EmailTitle>

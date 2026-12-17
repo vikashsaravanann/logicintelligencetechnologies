@@ -8,7 +8,9 @@ import {
   EmailTitle,
   EmailBody,
   EmailMuted,
+  TemplateAHighlightCard,
 } from "./components/email-content";
+import { EMAIL } from "./components/email-styles";
 
 interface BroadcastEmailProps {
   fullName?: string;
@@ -25,20 +27,33 @@ export const BroadcastEmail = ({
   const body = (messageBody || "").slice(0, 8000);
   const title = (subjectLine || "Message from Logic Intelligence Technologies").slice(0, 200);
   return (
-    <EmailLayout design="transactional" preview={title}>
+    <EmailLayout
+      template="A"
+      brandLogo="logic-si"
+      design="transactional"
+      preview={title}
+      eyebrow="Platform Dispatch · Logic Super Intelligence"
+      heroTitle={title}
+      photoOverlayTitle="Explore Logic SI"
+      photoOverlaySubtitle="Opus 0.1 · Cadence 0.1 · Symphony 0.1"
+      photoOverlayCopy="Open your Logic Super Intelligence workspace anytime across Web, Desktop & Mobile."
+      photoOverlayCtaLabel="OPEN LOGIC SI"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/logic`}
+    >
       <EmailHeader />
       <EmailContent>
-        <EmailTitle>{title}</EmailTitle>
         <EmailGreeting name={fullName} />
-        <EmailBody>
-          {body.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              <br />
-            </React.Fragment>
-          ))}
-        </EmailBody>
-        <EmailMuted>— Logic Intelligence Technologies</EmailMuted>
+        <TemplateAHighlightCard cardTitle="Announcement">
+          <EmailBody>
+            {body.split("\n").map((line, i) => (
+              <React.Fragment key={i}>
+                {line}
+                <br />
+              </React.Fragment>
+            ))}
+          </EmailBody>
+        </TemplateAHighlightCard>
+        <EmailMuted center>— Logic Intelligence Technologies</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

@@ -23,7 +23,23 @@ export default function NewsletterDoubleOptinEmail({
   requestedAt,
 }: Props) {
   return (
-    <EmailLayout design="verification" preview="Confirm your subscription">
+    <EmailLayout
+      template="B"
+      brandLogo="logic-si"
+      design="verification"
+      preview="Confirm your subscription"
+      heroHeadline="CONFIRM SUBSCRIPTION"
+      heroScriptLine="Logic Super Intelligence"
+      heroCtaLabel="CONFIRM EMAIL"
+      heroCtaHref={confirmUrl || EMAIL.siteUrl}
+      sectionScriptHeading="Opt-In Verification"
+      envelopeSlip={{
+        title: "SUBSCRIPTION OPT-IN",
+        rows: [
+          { leftLabel: "Subscriber", leftValue: email || "Your Email", rightLabel: "Requested", rightValue: requestedAt || "Today" },
+        ],
+      }}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Confirm your subscription</EmailTitle>

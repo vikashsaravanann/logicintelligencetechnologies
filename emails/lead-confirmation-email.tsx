@@ -5,10 +5,11 @@ import { EmailFooter } from "./components/email-footer";
 import {
   EmailContent,
   EmailGreeting,
-  EmailTitle,
   EmailBody,
   EmailMuted,
+  TemplateAHighlightCard,
 } from "./components/email-content";
+import { EMAIL } from "./components/email-styles";
 
 interface LeadConfirmationEmailProps {
   fullName?: string;
@@ -20,20 +21,29 @@ export const LeadConfirmationEmail = ({
   service = "your enquiry",
 }: LeadConfirmationEmailProps) => {
   return (
-    <EmailLayout design="transactional" preview="We've received your request — Logic Intelligence Technologies">
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="transactional"
+      preview="We've received your request — Logic Intelligence Technologies"
+      eyebrow="Engineering Desk · Intake Logged"
+      heroTitle="We've received your request."
+      photoOverlayCtaLabel="VIEW PRICING & SERVICES"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/pricing`}
+    >
       <EmailHeader />
       <EmailContent>
-        <EmailTitle>We've received your request</EmailTitle>
         <EmailGreeting name={fullName} />
-        <EmailBody>
-          Thank you for contacting Logic Intelligence Technologies. Your request
-          regarding <strong>{service}</strong> is with our team.
-        </EmailBody>
-        <EmailBody>
-          We'll review the details and follow up by email. You can reply to this
-          message if you'd like to add more information.
-        </EmailBody>
-        <EmailMuted>— Logic Intelligence Technologies</EmailMuted>
+        <TemplateAHighlightCard cardTitle="Enquiry Logged">
+          <EmailBody>
+            Thank you for contacting Logic Intelligence Technologies. Your request
+            regarding <strong>{service}</strong> is now with our engineering team.
+          </EmailBody>
+          <EmailBody>
+            We&apos;ll review your scope and follow up directly by email. Reply anytime if you&apos;d like to share additional documents.
+          </EmailBody>
+        </TemplateAHighlightCard>
+        <EmailMuted center>— Logic Intelligence Technologies</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

@@ -41,7 +41,20 @@ export default function StageApprovedClientEmail({
     : `Stage ${approvedStageOrdinal} Approved! Proceed to Stage ${nextStageOrdinal}: ${nextStageTitle}`;
 
   return (
-    <EmailLayout design="milestone" preview={previewText}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="milestone"
+      preview={previewText}
+      eyebrow={`Milestone Progress · ${engagementRef}`}
+      heroTitle={
+        isFinalCompletion
+          ? "Final Milestone Approved · Handover Active"
+          : `Stage ${approvedStageOrdinal} Approved · Stage ${nextStageOrdinal} Unlocked`
+      }
+      photoOverlayCtaLabel="OPEN NEXT STAGE"
+      photoOverlayCtaHref={nextStageUrl}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>

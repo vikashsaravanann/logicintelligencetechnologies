@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Copy, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { Check, Copy, Loader2, RefreshCw, X } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { LandscapeConnectStage } from "@/components/animations/LandscapeConnectStage";
 import { triggerSensory } from "@/lib/sensory/useSensory";
@@ -156,11 +156,11 @@ export function AuthorizeClient(props: Props) {
         <div className="lit-liquid-surface w-full max-w-[680px] rounded-[28px] p-5 sm:p-7">
           <div className="mb-2.5 flex items-center justify-center gap-2.5">
             <Image
-              src="/images/logos/circular/lit-company-uploaded.png"
-              alt="Logic Intelligence Technologies"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-full object-cover shadow-sm"
+              src="/images/logos/circular/lit-logic-voice-256.png"
+              alt="Logic Super Intelligence"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-full object-cover shadow-sm"
             />
             <span className="text-lg font-semibold tracking-tight text-[#121826] sm:text-xl dark:text-white">
               Logic Super Intelligence
@@ -214,14 +214,18 @@ export function AuthorizeClient(props: Props) {
 
       <div className="lit-liquid-surface w-full rounded-[28px] p-5 text-[#121826] sm:p-7 dark:text-[#F8FAFC]">
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
-          <ShieldCheck className="h-5 w-5" />
-        </div>
+        <Image
+          src="/images/logos/circular/lit-logic-voice-256.png"
+          alt="Logic Super Intelligence"
+          width={42}
+          height={42}
+          className="h-[42px] w-[42px] shrink-0 rounded-full object-cover shadow-sm"
+        />
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Logic Super Intelligence · OAuth 2.1
+            Logic Super Intelligence · {isCliClient ? "CLI OAuth 2.1" : "MCP OAuth 2.1"}
           </p>
-          <h1 className="truncate text-lg font-semibold">Authorize {props.clientName}</h1>
+          <h1 className="truncate text-lg font-semibold">Connect {props.clientName}</h1>
         </div>
       </div>
 

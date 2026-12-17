@@ -21,7 +21,24 @@ export const PasswordResetEmail = ({
   resetLink,
 }: PasswordResetEmailProps) => {
   return (
-    <EmailLayout design="security" preview="Reset your password — Logic Intelligence Technologies">
+    <EmailLayout
+      template="B"
+      brandLogo="logic-si"
+      design="security"
+      preview="Reset your password — Logic Intelligence Technologies"
+      heroHeadline="RESET YOUR PASSWORD"
+      heroScriptLine="Secure Account Recovery"
+      heroCtaLabel="RESET PASSWORD"
+      heroCtaHref={resetLink}
+      sectionScriptHeading="Account Recovery"
+      envelopeSlip={{
+        title: "PASSWORD RESET REQUEST",
+        rows: [
+          { leftLabel: "Account Holder", leftValue: fullName, rightLabel: "Link Validity", rightValue: "Single-use token" },
+        ],
+      }}
+      envelopeFootnote="If you did not request a password reset, you can safely ignore this email."
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Reset your password</EmailTitle>

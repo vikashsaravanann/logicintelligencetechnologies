@@ -24,7 +24,16 @@ export default function ProjectDeliveredEmail({
   liveUrl,
 }: ProjectDeliveredEmailProps) {
   return (
-    <EmailLayout design="milestone" preview={`Project delivered: ${projectName}`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="milestone"
+      preview={`Project delivered: ${projectName}`}
+      eyebrow="Production Delivery Complete"
+      heroTitle={`${projectName} Is Live.`}
+      photoOverlayCtaLabel="VIEW LIVE PROJECT"
+      photoOverlayCtaHref={liveUrl || EMAIL.siteUrl}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Project delivered</EmailTitle>

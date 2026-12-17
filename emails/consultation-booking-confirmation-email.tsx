@@ -48,7 +48,25 @@ export const ConsultationBookingConfirmationEmail = ({
     : bookingRef;
 
   return (
-    <EmailLayout design="transactional" preview={`Consultation Confirmed: ${consultationType} on ${slotFormatted}`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="transactional"
+      preview={`Consultation Confirmed: ${consultationType} on ${slotFormatted}`}
+      heroHeadline="CONSULTATION CONFIRMED"
+      heroScriptLine="Engineering Technical Briefing"
+      heroCtaLabel="JOIN GOOGLE MEET"
+      heroCtaHref={meetingUrl}
+      sectionScriptHeading="Briefing Pass"
+      envelopeSlip={{
+        title: "CONFIRMED RESERVATION",
+        rows: [
+          { leftLabel: "Scheduled Slot", leftValue: slotFormatted, rightLabel: "Reference ID", rightValue: `#${shortRef}` },
+          { leftLabel: "Session Format", leftValue: consultationType, rightLabel: "Duration", rightValue: duration },
+        ],
+      }}
+      envelopeFootnote={`Timezone: ${timezone}`}
+    >
       <EmailHeader subBrand="Engineering Consultation & Technical Briefing" />
       <EmailContent>
         <EmailTitle>Your Technical Consultation is Confirmed</EmailTitle>

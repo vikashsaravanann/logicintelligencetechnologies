@@ -46,6 +46,9 @@ export default async function EmailPreviewPage() {
     html: rendered.html,
     plainText: rendered.plainText,
     links: rendered.links,
+    templateVariant: rendered.templateVariant,
+    brandLogo: rendered.brandLogo,
+    htmlBytes: rendered.htmlBytes,
   };
 
   return (

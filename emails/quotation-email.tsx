@@ -36,7 +36,24 @@ export default function QuotationEmail({
   customMessage,
 }: QuotationEmailProps) {
   return (
-    <EmailLayout design="documents" preview={`Project quotation ${quotationRef} for ${projectTitle} from Logic Intelligence Technologies`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="documents"
+      preview={`Project quotation ${quotationRef} for ${projectTitle} from Logic Intelligence Technologies`}
+      heroHeadline="QUOTATION READY"
+      heroScriptLine="Commercial Engineering"
+      heroCtaLabel="REVIEW QUOTATION"
+      heroCtaHref={quotationUrl}
+      sectionScriptHeading="Quotation Slip"
+      envelopeSlip={{
+        title: "OFFICIAL QUOTATION",
+        rows: [
+          { leftLabel: "Reference", leftValue: quotationRef, rightLabel: "Total Estimate", rightValue: totalFormatted || "View Inside" },
+          { leftLabel: "Organization", leftValue: companyName, rightLabel: "Valid Until", rightValue: validUntil },
+        ],
+      }}
+    >
       <EmailHeader subBrand="Commercial Engineering & Quotations" />
       <EmailContent>
         <EmailTitle>Your Project Quotation is Ready</EmailTitle>

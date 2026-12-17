@@ -22,7 +22,17 @@ export default function ProposalSentEmail({
   proposalUrl,
 }: ProposalSentEmailProps) {
   return (
-    <EmailLayout design="documents" preview="Project proposal from Logic Intelligence Technologies">
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="documents"
+      preview="Project proposal from Logic Intelligence Technologies"
+      heroHeadline="PROPOSAL READY"
+      heroScriptLine="Architecture & Investment"
+      heroCtaLabel="VIEW PROPOSAL"
+      heroCtaHref={proposalUrl || EMAIL.siteUrl}
+      sectionScriptHeading="Proposal Brief"
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Your proposal is ready</EmailTitle>

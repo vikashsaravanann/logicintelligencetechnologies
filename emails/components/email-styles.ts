@@ -1,26 +1,21 @@
 import { COMPANY } from "@/config/company";
 
 /**
- * Logic Intelligence Technologies email design system ("Sky Editorial").
- * Light-sky canvas, centred logo with the company name in capitals, warm
- * cream content sections, sky-blue bands and buttons, black round bullets,
- * and a light-blue footer with the product family strip. Calibri everywhere.
- * Built with tables + inline styles so Gmail, Outlook, Zoho, Apple Mail
- * and Yahoo render it the same; 560 px wide, full-width on phones.
- * No ink / dark blue anywhere: text is near-black (#111827), accents are sky.
+ * Dual-Template Design Tokens (Template A: IMG_7350 Coral & Cream | Template B: IMG_7351 Blush, Ivory & Espresso).
+ * All assets hosted as lightweight HTTPS PNGs/JPEGs under /email-assets/ & /images/logos/email/.
  */
-const SKY = "#0EA5E9";
-const SKY_DEEP = "#0284C7";
-const LIGHT = "#E0F2FE";
-const BORDER = "#BAE6FD";
-const TEXT = "#111827";
-const CREAM = "#FDF3EC";
-const BLACK = "#000000";
-const FONT = "Calibri, Candara, 'Segoe UI', Arial, sans-serif";
+const CORAL = "#E26045";
+const ESPRESSO = "#3B251B";
+const BLUSH_CANVAS = "#F5D5D9";
+const IVORY = "#FAF7F3";
+const INK = "#1A1A1A";
+const SANS = "'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
+const SERIF = "'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 
 export const EMAIL = {
-  width: 560,
-  logoUrl: `${COMPANY.websiteUrl}/images/logos/email/lit.png`,
+  width: 600,
+  logoUrl: `${COMPANY.websiteUrl}/email-assets/logos/lit-logo.png`,
+  logicSiLogoUrl: `${COMPANY.websiteUrl}/email-assets/logos/logic-si-logo.png`,
   assetUrl: `${COMPANY.websiteUrl}/images/logos/email`,
   siteUrl: COMPANY.websiteUrl,
   company: COMPANY.displayName,
@@ -31,76 +26,76 @@ export const EMAIL = {
   products: [
     { name: "Logic Voice", logo: "logic-voice.png", href: `${COMPANY.websiteUrl}/logicvoice` },
     { name: "Groundline", logo: "groundline.png", href: `${COMPANY.websiteUrl}/groundline` },
-    { name: "Campus Drivers", logo: "campus-drivers.png", href: `${COMPANY.websiteUrl}/products` },
-    { name: "Health Care", logo: "health-care.png", href: `${COMPANY.websiteUrl}/products` },
+    { name: "Campus Drivers", logo: "campus-drivers.png", href: `${COMPANY.websiteUrl}/products/campus-drivers` },
+    { name: "Health Care", logo: "health-care.png", href: `${COMPANY.websiteUrl}/healthcare` },
   ],
   colors: {
-    canvas: LIGHT,
-    pageBg: LIGHT,
+    canvas: BLUSH_CANVAS,
+    pageBg: "#FFFFFF",
     cardBg: "#FFFFFF",
-    cream: CREAM,
-    band: SKY,
-    bandText: "#FFFFFF",
-    bandMuted: "#F0F9FF",
-    lavender: BORDER,
-    lime: "#DDF15B",
-    coral: BLACK,
-    cardBorder: BORDER,
-    border: "#EADBCF",
-    surfaceMuted: "#FFFFFF",
-    surfaceBorder: "#F1E1D6",
-    divider: "#EFDDD0",
+    cream: IVORY,
+    band: ESPRESSO,
+    bandText: "#F5EDE4",
+    bandMuted: "#F6DCE0",
+    lavender: "#F2CBD1",
+    lime: "#FEF1A8",
+    coral: CORAL,
+    cardBorder: "#D8C7C9",
+    border: "#D8C7C9",
+    surfaceMuted: "#FEF1A8",
+    surfaceBorder: "#E26045",
+    divider: "#D8C7C9",
 
-    inkPrimary: TEXT,
-    text: TEXT,
-    body: "#1F2937",
-    muted: "#4B5563",
-    faint: "#6B7280",
-    bullet: BLACK,
-    heading: SKY_DEEP,
+    inkPrimary: INK,
+    text: INK,
+    body: "#2E2E2E",
+    muted: "#555555",
+    faint: "#6B4E42",
+    bullet: CORAL,
+    heading: INK,
 
-    orange: SKY,
-    orangeHero: SKY,
-    yellow: "#F59E0B",
-    softYellow: "#FFE7DE",
-    blue: SKY,
-    sky: SKY,
-    purple: SKY,
-    navy: TEXT,
-    charcoal: TEXT,
+    orange: CORAL,
+    orangeHero: CORAL,
+    yellow: "#FEF1A8",
+    softYellow: "#FEF1A8",
+    blue: CORAL,
+    sky: CORAL,
+    purple: ESPRESSO,
+    navy: ESPRESSO,
+    charcoal: ESPRESSO,
 
-    primary: SKY,
-    ctaBg: SKY,
+    primary: CORAL,
+    ctaBg: "#1A1A1A",
     ctaText: "#FFFFFF",
     ctaSecondaryBg: "#FFFFFF",
-    ctaSecondaryText: SKY_DEEP,
-    ctaSecondaryBorder: SKY,
+    ctaSecondaryText: INK,
+    ctaSecondaryBorder: CORAL,
 
-    link: SKY_DEEP,
-    linkAccent: SKY_DEEP,
-    accent: SKY,
-    softBg: CREAM,
-    tintBg: CREAM,
+    link: ESPRESSO,
+    linkAccent: CORAL,
+    accent: CORAL,
+    softBg: IVORY,
+    tintBg: "#FEF1A8",
 
     successBg: "#E9F8EF",
     successText: "#13603A",
     successBorder: "#B9E8CB",
-    warningBg: "#FFF4E2",
-    warningText: "#8A4B00",
-    warningBorder: "#FFD9A3",
+    warningBg: "#FEF1A8",
+    warningText: "#5C3D00",
+    warningBorder: "#E26045",
     alertBg: "#FFECE7",
-    alertText: "#A12B12",
-    alertBorder: "#FFC2B3",
+    alertText: "#9E2A15",
+    alertBorder: "#E26045",
 
-    footerBg: LIGHT,
-    footerText: "#1F2937",
-    footerHeading: TEXT,
-    footerBorder: BORDER,
-    footerLink: SKY_DEEP,
+    footerBg: "#F8FAFC",
+    footerText: "#121826",
+    footerHeading: "#121826",
+    footerBorder: "#DFE7EF",
+    footerLink: "#121826",
   },
-  fontSerif: FONT,
-  fontSans: FONT,
-  font: FONT,
+  fontSerif: SERIF,
+  fontSans: SANS,
+  font: SANS,
   fontMono: "'Courier New', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
   socials: [
     { name: "LinkedIn", icon: "linkedin", href: COMPANY.linkedinUrl },

@@ -7,11 +7,15 @@ import { EmailButton } from "./components/email-button";
 import { EMAIL } from "./components/email-styles";
 import type { EmailDesign } from "./components/email-design";
 
+import type { EmailBrandLogo, EmailTemplateKind } from "@/lib/email/components/WebsiteEmailFooter";
+
 export interface OperationalNoticeEmailProps {
   title: string;
   text: string;
   preview?: string;
   design?: EmailDesign;
+  template?: EmailTemplateKind;
+  brandLogo?: EmailBrandLogo;
   actionUrl?: string;
   actionLabel?: string;
 }
@@ -35,6 +39,8 @@ export function OperationalNoticeEmail({
   text,
   preview,
   design = "notification",
+  template = "A",
+  brandLogo = "logic-si",
   actionUrl,
   actionLabel,
 }: OperationalNoticeEmailProps) {
@@ -42,7 +48,17 @@ export function OperationalNoticeEmail({
   const label = actionLabel?.trim();
 
   return (
-    <EmailLayout design={design} preview={preview ?? title}>
+    <EmailLayout
+      template={template}
+      brandLogo={brandLogo}
+      design={design}
+      preview={preview ?? title}
+      eyebrow={brandLogo === "logic-si" ? "Logic Super Intelligence · Alert" : "Logic Intelligence Technologies · Notice"}
+      heroTitle={title}
+      heroHeadline={title}
+      photoOverlayCtaLabel={href && label ? label : "OPEN LOGIC SI"}
+      photoOverlayCtaHref={href || `${EMAIL.siteUrl}/logic`}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>{title}</EmailTitle>

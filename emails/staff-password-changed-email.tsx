@@ -42,8 +42,23 @@ export default function StaffPasswordChangedEmail({
 
   return (
     <EmailLayout
+      template="B"
+      brandLogo="lit"
       design="workspace"
       preview="Security alert: your LIT Staff account password was changed."
+      heroHeadline="PASSWORD UPDATED"
+      heroScriptLine="Staff Security Alert"
+      heroCtaLabel="OPEN STAFF LOGIN"
+      heroCtaHref={supportUrl}
+      sectionScriptHeading="Security Audit"
+      envelopeSlip={{
+        title: "STAFF PASSWORD AUDIT",
+        rows: [
+          { leftLabel: "Account", leftValue: recipientEmail, rightLabel: "Event Ref", rightValue: eventReference },
+          { leftLabel: "Changed At", leftValue: `${when} IST`, rightLabel: "Employee", rightValue: employeeCode || "Verified" },
+        ],
+      }}
+      envelopeFootnote="Contact engineering leadership immediately if you did not authorize this change."
     >
       <EmailHeader subBrand="Account Security Notification" />
       <EmailContent>

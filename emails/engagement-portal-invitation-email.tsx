@@ -32,7 +32,16 @@ export default function EngagementPortalInvitationEmail({
   customMessage,
 }: EngagementPortalInvitationEmailProps) {
   return (
-    <EmailLayout design="workspace" preview={`Your confidential client portal for ${projectTitle} is ready.`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="workspace"
+      preview={`Your confidential client portal for ${projectTitle} is ready.`}
+      eyebrow={`Client Lifecycle Portal · ${engagementRef}`}
+      heroTitle="Your Dedicated Project Portal Is Ready."
+      photoOverlayCtaLabel="OPEN CLIENT PORTAL"
+      photoOverlayCtaHref={portalUrl}
+    >
       <EmailHeader subBrand="Client Lifecycle Portal" />
       <EmailContent>
         <EmailTitle>Your Client Lifecycle & Project Portal</EmailTitle>

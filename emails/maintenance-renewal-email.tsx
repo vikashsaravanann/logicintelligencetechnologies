@@ -24,7 +24,16 @@ export default function MaintenanceRenewalEmail({
   renewLink,
 }: MaintenanceRenewalEmailProps) {
   return (
-    <EmailLayout design="maintenance" preview="Maintenance and support plan renewal">
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="maintenance"
+      preview="Maintenance and support plan renewal"
+      eyebrow="SLA & Reliability · Maintenance"
+      heroTitle="Keep your production workspace supported."
+      photoOverlayCtaLabel="RENEW MAINTENANCE"
+      photoOverlayCtaHref={renewLink || `${EMAIL.siteUrl}/dashboard`}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Maintenance renewal</EmailTitle>

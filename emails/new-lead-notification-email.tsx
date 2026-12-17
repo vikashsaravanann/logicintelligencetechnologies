@@ -49,8 +49,14 @@ export const NewLeadNotificationEmail = ({
 
   return (
     <EmailLayout
+      template="A"
+      brandLogo="lit"
       design="notification"
       preview={`${isCareers ? "New Careers Application" : "New lead"}: ${fullName || "unknown"}${service ? ` — ${service}` : ""}`}
+      eyebrow={isCareers ? "Careers & Talent Intake" : "Internal Lead Intake"}
+      heroTitle={isCareers ? "New Careers Application" : "New Website Enquiry"}
+      photoOverlayCtaLabel="OPEN COMMAND CENTER"
+      photoOverlayCtaHref={adminDashboardUrl}
     >
       <EmailHeader subBrand={isCareers ? "Careers & Talent Intake" : undefined} />
       <EmailContent>

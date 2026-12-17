@@ -41,7 +41,24 @@ export default function StageSubmissionClientReceiptEmail({
   nextStageTitle,
 }: StageSubmissionClientReceiptEmailProps) {
   return (
-    <EmailLayout design="transactional" preview={`Submission Confirmed: Stage ${stageOrdinal} (${stageTitle}) - ${engagementRef}`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="transactional"
+      preview={`Submission Confirmed: Stage ${stageOrdinal} (${stageTitle}) - ${engagementRef}`}
+      heroHeadline={`STAGE ${stageOrdinal} RECEIPT`}
+      heroScriptLine={stageTitle}
+      heroCtaLabel="VIEW PORTAL"
+      heroCtaHref={portalUrl}
+      sectionScriptHeading="Submission Record"
+      envelopeSlip={{
+        title: "ENGAGEMENT AUDIT SLIP",
+        rows: [
+          { leftLabel: "Engagement Ref", leftValue: engagementRef, rightLabel: "Stage", rightValue: `Stage ${stageOrdinal}` },
+          { leftLabel: "Organization", leftValue: companyName, rightLabel: "Next Step", rightValue: nextStageTitle || "Under Review" },
+        ],
+      }}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Submission Confirmed · Stage {stageOrdinal}</EmailTitle>

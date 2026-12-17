@@ -49,12 +49,27 @@ export default function DigitalAgreementSignedEmail({
 
   return (
     <EmailLayout
+      template="B"
+      brandLogo="lit"
       design="documents"
       preview={
         isInternal
           ? `${signedName} digitally signed ${agreementTitle} (${referenceCode}).`
           : `Your electronic signature on ${agreementTitle} (${referenceCode}) is confirmed and SHA-256 sealed.`
       }
+      heroHeadline={isInternal ? "AGREEMENT EXECUTED" : "SIGNATURE CONFIRMED"}
+      heroScriptLine="SHA-256 Tamper-Evident Seal"
+      heroCtaLabel={isInternal ? "OPEN AGREEMENTS ADMIN" : "VIEW SIGNED AGREEMENT"}
+      heroCtaHref={resolvedActionUrl}
+      sectionScriptHeading="Certificate Slip"
+      envelopeSlip={{
+        title: "EXECUTION CERTIFICATE",
+        rows: [
+          { leftLabel: "Reference Code", leftValue: referenceCode, rightLabel: "Signatory", rightValue: signedName },
+          { leftLabel: "Organization", leftValue: signedOrg, rightLabel: "Integrity", rightValue: sha256Hash.slice(0, 16) },
+        ],
+      }}
+      envelopeFootnote={`Recorded UTC: ${signedAtUtc}`}
     >
       <EmailHeader
         subBrand={

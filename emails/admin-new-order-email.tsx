@@ -32,7 +32,24 @@ export default function AdminNewOrderEmail({
   adminUrl = "https://www.logicintelligencetechnologies.in/admin/orders",
 }: AdminNewOrderEmailProps) {
   return (
-    <EmailLayout design="payment" preview={`New paid order ${orderReference} — ${amountPaid}`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="payment"
+      preview={`New paid order ${orderReference} — ${amountPaid}`}
+      heroHeadline="NEW PAID ORDER"
+      heroScriptLine="Cashfree Settlement"
+      heroCtaLabel="OPEN IN ADMIN"
+      heroCtaHref={adminUrl}
+      sectionScriptHeading="Order Ledger"
+      envelopeSlip={{
+        title: "ADMIN ORDER ALERT",
+        rows: [
+          { leftLabel: "Order Ref", leftValue: orderReference, rightLabel: "Amount Paid", rightValue: amountPaid },
+          { leftLabel: "Customer", leftValue: customerName, rightLabel: "Purpose", rightValue: purposeLabel },
+        ],
+      }}
+    >
       <EmailHeader subBrand="New paid order" />
       <EmailContent>
         <EmailTitle>New paid order</EmailTitle>

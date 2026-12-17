@@ -16,7 +16,16 @@ interface Props {
 
 export default function ChecklistSubmissionEmail({ email, type, answers, submissionDate }: Props) {
   return (
-    <EmailLayout design="notification" preview={`Checklist request: ${email}`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="notification"
+      preview={`Checklist request: ${email}`}
+      eyebrow="Public Checklist Intake"
+      heroTitle="New Checklist Request Logged."
+      photoOverlayCtaLabel="OPEN ADMIN LEADS"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/admin/leads`}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>New checklist request</EmailTitle>

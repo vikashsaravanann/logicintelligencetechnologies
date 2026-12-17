@@ -46,11 +46,31 @@ import OrderPaidEmail from "@/emails/order-paid-email";
 import PaymentIncompleteEmail from "@/emails/payment-incomplete-email";
 import AdminNewOrderEmail from "@/emails/admin-new-order-email";
 import EmailVerificationCodeEmail from "@/emails/email-verification-code-email";
+import McpConnectedEmail from "@/emails/mcp-connected-email";
+import DesktopAppDownloadedEmail from "@/emails/desktop-app-downloaded-email";
+import MobileAppInstalledEmail from "@/emails/mobile-app-installed-email";
+import PlanUpgradedEmail from "@/emails/plan-upgraded-email";
+import BetaAccessApprovedEmail from "@/emails/beta-access-approved-email";
+import CliSessionAuthorizedEmail from "@/emails/cli-session-authorized-email";
+import ApiKeyCreatedEmail from "@/emails/api-key-created-email";
+import ApiKeyRevokedEmail from "@/emails/api-key-revoked-email";
+import UsageThresholdAlertEmail from "@/emails/usage-threshold-alert-email";
+import DataExportReadyEmail from "@/emails/data-export-ready-email";
+import BetaRequestReceivedEmail from "@/emails/beta-request-received-email";
+import SupportTicketResolvedEmail from "@/emails/support-ticket-resolved-email";
+import ConnectorEnabledEmail from "@/emails/connector-enabled-email";
+import CareerInterviewInvitationEmail from "@/emails/career-interview-invitation-email";
+import ProductOnboardingEmail from "@/emails/product-onboarding-email";
+import ProblemReportReceivedEmail from "@/emails/problem-report-received-email";
+import MemoryImportCompletedEmail from "@/emails/memory-import-completed-email";
+import InvoicePaymentReminderEmail from "@/emails/invoice-payment-reminder-email";
+import SubscriptionCancelledEmail from "@/emails/subscription-cancelled-email";
+import ConsultationRescheduledEmail from "@/emails/consultation-rescheduled-email";
 
 export interface TemplateDefinition {
   key: string;
   name: string;
-  category: "commercial" | "transactional" | "lifecycle" | "security" | "billing" | "operational" | "marketing" | "hr";
+  category: "commercial" | "transactional" | "lifecycle" | "onboarding" | "security" | "billing" | "operational" | "marketing" | "hr";
   description: string;
   defaultSender: string;
   replyTo: string;
@@ -799,6 +819,206 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       />
     ),
   },
+  "mcp-connected": {
+    key: "mcp-connected",
+    name: "MCP Client Connected (Logic SI)",
+    category: "security",
+    description: "Confirms which app (Claude, Cursor, ChatGPT, VS Code) connected via Universal MCP OAuth 2.1.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Claude Desktop connected to Logic Super Intelligence (MCP)",
+    getElement: () => <McpConnectedEmail />,
+  },
+  "desktop-app-downloaded": {
+    key: "desktop-app-downloaded",
+    name: "Desktop App Downloaded Guide",
+    category: "onboarding" as TemplateDefinition["category"],
+    description: "Step-by-step macOS (.dmg) and Windows (.exe/.msi) install & Gatekeeper activation guide.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Your Logic Super Intelligence Desktop App installer is ready",
+    getElement: () => <DesktopAppDownloadedEmail />,
+  },
+  "mobile-app-installed": {
+    key: "mobile-app-installed",
+    name: "Mobile App Installation Guide (iOS & Android)",
+    category: "transactional",
+    description: "Activation instructions for iOS (.mobileconfig / IPA) and Android (.apk) installers.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Activate Logic Super Intelligence on iPhone & Android",
+    getElement: () => <MobileAppInstalledEmail />,
+  },
+  "plan-upgraded": {
+    key: "plan-upgraded",
+    name: "Logic SI Plan Upgraded",
+    category: "billing",
+    description: "Confirms upgrade to Plus, Pro, Max, or Enterprise and newly unlocked models/tools.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Welcome to Logic Super Intelligence Pro",
+    getElement: () => <PlanUpgradedEmail />,
+  },
+  "beta-access-approved": {
+    key: "beta-access-approved",
+    name: "Beta Early Access Approved",
+    category: "lifecycle",
+    description: "Sent when a user's Beta, TestFlight, or Connector early-access seat is approved.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Your Beta Access is approved — Logic Super Intelligence",
+    getElement: () => <BetaAccessApprovedEmail />,
+  },
+  "cli-session-authorized": {
+    key: "cli-session-authorized",
+    name: "CLI Session Authorized (PKCE)",
+    category: "security",
+    description: "Security confirmation when `logic login` completes OAuth 2.1 browser consent.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Security alert: Logic CLI terminal session authorized",
+    getElement: () => <CliSessionAuthorizedEmail />,
+  },
+  "api-key-created": {
+    key: "api-key-created",
+    name: "Developer API Key Created",
+    category: "security",
+    description: "Alerts developer account owners whenever a new `lit_sk_` secret key is created.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "New Logic Super Intelligence API key generated",
+    getElement: () => <ApiKeyCreatedEmail />,
+  },
+  "api-key-revoked": {
+    key: "api-key-revoked",
+    name: "Developer API Key Revoked",
+    category: "security",
+    description: "Confirms permanent deactivation of a developer `lit_sk_` credential.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "API key revoked — Logic Super Intelligence",
+    getElement: () => <ApiKeyRevokedEmail />,
+  },
+  "usage-threshold-alert": {
+    key: "usage-threshold-alert",
+    name: "Token Quota Threshold Alert",
+    category: "billing",
+    description: "Notifies workspace owners when token usage crosses 85% / 100% of current cycle.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Heads up: Logic SI token usage is at 85%",
+    getElement: () => <UsageThresholdAlertEmail />,
+  },
+  "data-export-ready": {
+    key: "data-export-ready",
+    name: "Privacy Hub Data Export Ready",
+    category: "transactional",
+    description: "Confirms GDPR / Privacy Hub conversation & memory export archive is ready.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Your Privacy Hub data export is ready",
+    getElement: () => <DataExportReadyEmail />,
+  },
+  "beta-request-received": {
+    key: "beta-request-received",
+    name: "Beta Request Confirmation",
+    category: "lifecycle",
+    description: "Immediate confirmation sent when a user submits a Beta or Connector waitlist form.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "You have been requested for beta — Logic Intelligence Technologies",
+    getElement: () => <BetaRequestReceivedEmail />,
+  },
+  "support-ticket-resolved": {
+    key: "support-ticket-resolved",
+    name: "Support Ticket Resolved",
+    category: "operational",
+    description: "Notifies clients when staff marks their Support Ticket as resolved with notes.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Support ticket resolved — Logic Intelligence Technologies",
+    getElement: () => <SupportTicketResolvedEmail />,
+  },
+  "connector-enabled": {
+    key: "connector-enabled",
+    name: "Connector / Plugin Enabled",
+    category: "lifecycle",
+    description: "Confirms activation of GitHub, Slack, WhatsApp, or workspace Beta connectors.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Connector enabled in Logic Super Intelligence",
+    getElement: () => <ConnectorEnabledEmail />,
+  },
+  "career-interview-invitation": {
+    key: "career-interview-invitation",
+    name: "Careers Interview Invitation",
+    category: "hr",
+    description: "Shortlisted engineering/design applicant interview invitation from LIT Coimbatore.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Interview Invitation — Logic Intelligence Technologies Careers",
+    getElement: () => <CareerInterviewInvitationEmail />,
+  },
+  "product-onboarding": {
+    key: "product-onboarding",
+    name: "LIT Suite Product Onboarding",
+    category: "commercial",
+    description: "Environment provisioning notice for Logic Voice, Groundline, Campus Drivers, or Health Care.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Your Logic Voice environment is provisioned",
+    getElement: () => <ProductOnboardingEmail />,
+  },
+  "problem-report-received": {
+    key: "problem-report-received",
+    name: "Problem Report Diagnostic Receipt",
+    category: "operational",
+    description: "Confirms bug/UI diagnostic submission from `/logic` Settings > Report a Problem.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Problem report logged — LIT Engineering",
+    getElement: () => <ProblemReportReceivedEmail />,
+  },
+  "memory-import-completed": {
+    key: "memory-import-completed",
+    name: "Personal Intelligence Memory Imported",
+    category: "lifecycle",
+    description: "Confirms sanitized fact import into user-scoped Personal Intelligence memory.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Personal Intelligence memory import complete",
+    getElement: () => <MemoryImportCompletedEmail />,
+  },
+  "invoice-payment-reminder": {
+    key: "invoice-payment-reminder",
+    name: "Invoice Settlement Reminder",
+    category: "billing",
+    description: "Friendly Cashfree settlement reminder before an invoice milestone due date.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Invoice payment reminder — Logic Intelligence Technologies",
+    getElement: () => <InvoicePaymentReminderEmail />,
+  },
+  "subscription-cancelled": {
+    key: "subscription-cancelled",
+    name: "Subscription Cancellation Confirmation",
+    category: "billing",
+    description: "Graceful cancellation confirmation outlining end-of-cycle access and data safety.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Subscription cancelled — Logic Super Intelligence",
+    getElement: () => <SubscriptionCancelledEmail />,
+  },
+  "consultation-rescheduled": {
+    key: "consultation-rescheduled",
+    name: "Engineering Consultation Rescheduled",
+    category: "transactional",
+    description: "Updated date/time confirmation for an existing ₹49 Engineering Consultation.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Your ₹49 Consultation slot has been updated",
+    getElement: () => <ConsultationRescheduledEmail />,
+  },
 };
 
 export async function renderTemplatePreview(key: string) {
@@ -811,16 +1031,22 @@ export async function renderTemplatePreview(key: string) {
   const html = await render(el);
   const plainText = await render(el, { plainText: true });
 
-  // Extract all hrefs for link audit
   const linkMatches = html.match(/href="([^"]+)"/g) || [];
   const links = linkMatches
     .map((m) => m.replace(/^href="/, "").replace(/"$/, ""))
     .filter((href) => !href.startsWith("mailto:") && !href.startsWith("#"));
+
+  const templateVariant: "A" | "B" = html.includes("lit-b-canvas") ? "B" : "A";
+  const brandLogo: "lit" | "logic-si" = html.includes("logic-si-logo.png") ? "logic-si" : "lit";
+  const htmlBytes = Buffer.byteLength(html, "utf8");
 
   return {
     ...def,
     html,
     plainText,
     links: Array.from(new Set(links)),
+    templateVariant,
+    brandLogo,
+    htmlBytes,
   };
 }

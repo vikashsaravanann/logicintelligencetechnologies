@@ -35,7 +35,16 @@ export default function StaffWorkspaceInvitationEmail({
 }: StaffWorkspaceInvitationEmailProps) {
   const primaryActionUrl = verificationUrl || workspaceUrl;
   return (
-    <EmailLayout design="workspace" preview={`Your private LIT Staff Workspace (${jobTitle}) is ready.`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="workspace"
+      preview={`Your private LIT Staff Workspace (${jobTitle}) is ready.`}
+      eyebrow="Staff Identity & Provisioning"
+      heroTitle={`Welcome to Your LIT Staff Workspace`}
+      photoOverlayCtaLabel="ACCESS STAFF WORKSPACE"
+      photoOverlayCtaHref={primaryActionUrl}
+    >
       <EmailHeader subBrand="Staff Identity & Workspace Provisioning" />
       <EmailContent>
         <EmailTitle>Your Staff Workspace Is Ready</EmailTitle>

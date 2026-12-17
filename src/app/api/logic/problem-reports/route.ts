@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, getSignedInUser } from "@/lib/logic/server";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
+import { notifyProblemReportLogged } from "@/lib/email/send-ecosystem-email";
 
 export const runtime = "nodejs";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -82,6 +83,17 @@ export async function POST(request: Request) {
     body: `Our engineering team received "${parsed.data.summary}" and is reviewing it.`,
     href: "/settings/report",
   });
+
+  if (user.email) {
+    void notifyProblemReportLogged({
+      email: user.email,
+      name: (user.user_metadata?.full_name as string | undefined) ?? null,
+      reportRef: report_ref,
+      category: parsed.data.category,
+      summary: parsed.data.summary,
+      hasScreenshot: Boolean(parsed.data.screenshot_path),
+    }).catch(() => {});
+  }
 
   return NextResponse.json({ report: data }, { status: 201, headers: noStore });
 }

@@ -32,7 +32,16 @@ export default function ProjectInvitationEmail({
   expiresInDays = 7,
 }: ProjectInvitationEmailProps) {
   return (
-    <EmailLayout design="workspace" preview={`You have been invited to collaborate on ${projectTitle} (${requestedRole}).`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="workspace"
+      preview={`You have been invited to collaborate on ${projectTitle} (${requestedRole}).`}
+      eyebrow="Project Engineering & Delivery"
+      heroTitle={`Collaborate on ${projectTitle}`}
+      photoOverlayCtaLabel="ACCEPT INVITATION"
+      photoOverlayCtaHref={invitationUrl}
+    >
       <EmailHeader subBrand="Project Engineering & Delivery" />
       <EmailContent>
         <EmailTitle>Project Collaboration Invitation</EmailTitle>

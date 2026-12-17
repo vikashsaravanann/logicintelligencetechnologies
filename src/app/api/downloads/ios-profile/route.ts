@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { getSignedInUser } from "@/lib/logic/server";
+import { notifyMobileDownloadByUser } from "@/lib/email/send-ecosystem-email";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function buildMobileConfigXml(iconBase64: string): string {
@@ -72,6 +75,19 @@ export async function GET() {
   const iconPath = path.join(process.cwd(), "public", "logic-app", "apple-touch-icon.png");
   const iconBase64 = fs.readFileSync(iconPath).toString("base64");
   const xml = buildMobileConfigXml(iconBase64);
+
+  void getSignedInUser()
+    .then((u) =>
+      u?.email
+        ? notifyMobileDownloadByUser({
+            userId: u.id,
+            email: u.email,
+            fullName: (u.user_metadata?.full_name as string | undefined) ?? null,
+            devicePlatform: "iOS (.mobileconfig Profile)",
+          })
+        : undefined
+    )
+    .catch(() => {});
 
   return new NextResponse(xml, {
     status: 200,

@@ -31,7 +31,23 @@ export default function EnterpriseChecklistSubmissionReceiptEmail({
   selectedPoints = [],
 }: EnterpriseChecklistSubmissionReceiptEmailProps) {
   return (
-    <EmailLayout design="transactional" preview={`Receipt: ${selectedCount} checkpoints submitted [${confirmationReference}]`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="transactional"
+      preview={`Receipt: ${selectedCount} checkpoints submitted [${confirmationReference}]`}
+      heroHeadline="SUBMISSION RECEIPT"
+      heroScriptLine="50-Point Deployment Audit"
+      heroCtaLabel="OPEN LOGIC PORTAL"
+      heroCtaHref={`${EMAIL.siteUrl}/checklist`}
+      sectionScriptHeading="Audit Slip"
+      envelopeSlip={{
+        title: "CHECKLIST CONFIRMATION",
+        rows: [
+          { leftLabel: "Confirmation Ref", leftValue: confirmationReference, rightLabel: "Checkpoints", rightValue: `${selectedCount} of 50` },
+        ],
+      }}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Checklist Selection Received</EmailTitle>

@@ -63,7 +63,25 @@ export default function PaymentVerifiedDualDocumentEmail({
   const targetNextStageUrl = nextStageUrl || defaultNextStageUrl;
 
   return (
-    <EmailLayout design="payment" preview="Payment Verified & Official Financial Documents Issued">
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="payment"
+      preview="Payment Verified & Official Financial Documents Issued"
+      heroHeadline="LEDGER RECONCILED"
+      heroScriptLine="Dual Financial Documents"
+      heroCtaLabel="PROCEED TO NEXT STAGE"
+      heroCtaHref={targetNextStageUrl}
+      sectionScriptHeading="Verified Payment"
+      envelopeSlip={{
+        title: "RECONCILIATION SLIP",
+        rows: [
+          { leftLabel: "Milestone", leftValue: milestoneTitle, rightLabel: "Amount Paid", rightValue: formattedAmount },
+          { leftLabel: "Stage", leftValue: `Stage ${stageNumber}`, rightLabel: "Ref / UTR", rightValue: utrReference || bankCreditReference || "Verified" },
+        ],
+      }}
+      envelopeFootnote="Official GST Invoice & Single-Page A4 Receipt attached."
+    >
       <EmailHeader subBrand="Financial Operations & Ledger Reconciliation" />
 
       <EmailContent>

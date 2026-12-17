@@ -40,6 +40,7 @@
     "scripts",
     "ml-from-scratch",
     "lit-smart-hospital-platform",
+    "apps/logic-mobile",
     ".next"
   ]
 }

@@ -46,19 +46,19 @@ test("models only use engines the Groq account allows", () => {
 
 const OLD_DARK_BLUES = /#(16134A|3A2BDF|1E40AF|0B2545|3B82F6|1E1B72|2E2B5C|5A4DF0)\b/i;
 
-test("every email: Calibri, centred capitals header, sky palette, product strip and footer", async () => {
+test("every email: Dual-Template A/B palette, typography, website footer product strip and zero forbidden branding", async () => {
   const keys = Object.keys(EMAIL_TEMPLATE_REGISTRY);
   assert.ok(keys.length >= 40, `expected the full registry, got ${keys.length}`);
   for (const key of keys) {
     const html = await render(EMAIL_TEMPLATE_REGISTRY[key].getElement());
-    assert.ok(!OLD_DARK_BLUES.test(html), `${key} still uses an ink / dark-blue colour`);
-    assert.ok(/Calibri/.test(html), `${key} is missing Calibri`);
-    assert.ok(!/Poppins/.test(html), `${key} still loads Poppins`);
+    assert.ok(!OLD_DARK_BLUES.test(html), `${key} still uses an old dark-blue colour`);
+    assert.ok(/Playfair Display|Oswald|Great Vibes|Inter/.test(html), `${key} is missing Dual-Template typography`);
+    assert.ok(/#E26045|#F5D5D9|#3B251B/i.test(html), `${key} is missing Template A coral or Template B blush/espresso palette`);
     assert.ok(html.includes("LOGIC INTELLIGENCE TECHNOLOGIES"), `${key} is missing the capitals company name`);
     assert.ok(html.includes("From the Logic Intelligence Technologies family"), `${key} is missing the product strip`);
     for (const p of ["Logic Voice", "Groundline", "Campus Drivers", "Health Care"]) assert.ok(html.includes(p), `${key} is missing ${p}`);
     assert.ok(/All rights reserved/.test(html), `${key} is missing the footer`);
-    assert.ok(!/Private Limited|Pvt\.? Ltd/i.test(html), `${key} adds Private Limited`);
+    assert.ok(!/Private Limited|Pvt\.? Ltd|VoiceShield/i.test(html), `${key} contains forbidden brand text`);
   }
 });
 

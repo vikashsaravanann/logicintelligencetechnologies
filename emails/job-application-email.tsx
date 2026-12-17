@@ -36,8 +36,14 @@ export default function JobApplicationEmail({
 
   return (
     <EmailLayout
+      template="A"
+      brandLogo="lit"
       design="transactional"
       preview={`Application received for ${appliedRole} — Logic Intelligence Technologies`}
+      eyebrow="Careers & Engineering Talent"
+      heroTitle={`Application Received for ${appliedRole}`}
+      photoOverlayCtaLabel="VIEW OPEN ROLES"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/jobs`}
     >
       <EmailHeader subBrand="Careers & Engineering Talent" />
       <EmailContent>

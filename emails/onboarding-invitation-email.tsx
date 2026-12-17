@@ -37,7 +37,16 @@ export default function OnboardingInvitationEmail({
     : "14 days from issuance";
 
   return (
-    <EmailLayout design="onboarding" preview={`Complete technical onboarding for ${companyName} (${projectTitle})`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="onboarding"
+      preview={`Complete technical onboarding for ${companyName} (${projectTitle})`}
+      eyebrow="Client Technical Onboarding"
+      heroTitle={`Technical Onboarding for ${projectTitle}`}
+      photoOverlayCtaLabel="START TECHNICAL ONBOARDING"
+      photoOverlayCtaHref={onboardingUrl}
+    >
       <EmailHeader subBrand="Client Technical Onboarding" />
       <EmailContent>
         <EmailTitle>Client Technical Onboarding & Systems Setup</EmailTitle>

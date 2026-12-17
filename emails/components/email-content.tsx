@@ -1,151 +1,197 @@
 import { Section, Text, Hr, Img } from "@react-email/components";
 import * as React from "react";
 import { EMAIL } from "./email-styles";
+import { useEmailTemplate } from "./email-design";
+import { TEMPLATE_A, TemplateAHighlightCard } from "@/lib/email/templates/templateA";
+import { TEMPLATE_B } from "@/lib/email/templates/templateB";
 
-export const contentPad = { padding: "36px 36px 16px 36px", backgroundColor: EMAIL.colors.cream };
+export { TemplateAHighlightCard };
+
+export const contentPad = { padding: "4px 0 8px 0" };
+export const softBoxStyle = {
+  backgroundColor: "#FAF7F3",
+  border: "1px solid #D8C7C9",
+  borderRadius: "10px",
+  padding: "14px 16px",
+  margin: "12px 0",
+};
 
 export const titleStyle = {
-  color: EMAIL.colors.heading,
-  fontSize: "30px",
-  fontWeight: "700" as const,
-  lineHeight: "37px",
-  margin: "0 0 18px 0",
-  fontFamily: EMAIL.fontSans,
-  letterSpacing: "-0.015em",
-  overflowWrap: "anywhere" as const,
-  wordBreak: "break-word" as const,
-  textAlign: "left" as const,
+  color: TEMPLATE_A.ink,
+  fontSize: "26px",
+  fontWeight: "400" as const,
+  lineHeight: "32px",
+  margin: "0 0 12px 0",
+  fontFamily: TEMPLATE_A.fontSerif,
+  textAlign: "center" as const,
 };
 
 export const greetingStyle = {
-  color: EMAIL.colors.inkPrimary,
-  fontSize: "16px",
+  color: TEMPLATE_A.ink,
+  fontSize: "15px",
   fontWeight: "600" as const,
-  lineHeight: "26px",
-  margin: "0 0 12px 0",
-  fontFamily: EMAIL.fontSans,
+  lineHeight: "24px",
+  margin: "0 0 10px 0",
+  fontFamily: TEMPLATE_A.fontSans,
   textAlign: "left" as const,
 };
 
 export const bodyStyle = {
-  color: EMAIL.colors.body,
-  fontSize: "15px",
-  lineHeight: "25px",
-  margin: "0 0 16px 0",
-  fontFamily: EMAIL.fontSans,
-  overflowWrap: "anywhere" as const,
-  wordBreak: "break-word" as const,
+  color: TEMPLATE_A.bodyInk,
+  fontSize: "13.5px",
+  lineHeight: "22px",
+  margin: "0 0 14px 0",
+  fontFamily: TEMPLATE_A.fontSans,
   textAlign: "left" as const,
 };
 
 export const mutedStyle = {
-  color: EMAIL.colors.muted,
+  color: TEMPLATE_A.mutedInk,
   fontSize: "12px",
   lineHeight: "19px",
-  margin: "0 0 12px 0",
-  fontFamily: EMAIL.fontSans,
+  margin: "0 0 10px 0",
+  fontFamily: TEMPLATE_A.fontSans,
   textAlign: "left" as const,
 };
 
-export const dividerStyle = {
-  borderColor: EMAIL.colors.divider,
-  borderTop: `1px solid ${EMAIL.colors.divider}`,
-  margin: "24px 0",
-};
-
-export const softBoxStyle = {
-  backgroundColor: EMAIL.colors.surfaceMuted,
-  border: `1px solid ${EMAIL.colors.surfaceBorder}`,
-  borderRadius: "20px",
-  padding: "20px 22px",
-  margin: "0 0 20px 0",
-};
-
 export function EmailTitle({ children }: { children: React.ReactNode }) {
-  return <Text className="ref-heading" style={titleStyle}>{children}</Text>;
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
+  return (
+    <Text
+      style={{
+        margin: "0 0 14px 0",
+        fontFamily: isB ? TEMPLATE_B.fontCondensed : TEMPLATE_A.fontSerif,
+        fontSize: isB ? "24px" : "28px",
+        lineHeight: isB ? "28px" : "34px",
+        fontWeight: isB ? 500 : 400,
+        textTransform: isB ? "uppercase" : "none",
+        letterSpacing: isB ? "0.04em" : "-0.01em",
+        color: isB ? TEMPLATE_B.ink : TEMPLATE_A.ink,
+        textAlign: "center",
+      }}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export function EmailGreeting({ name }: { name?: string }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   const text = name && name.trim() ? `Hi ${name.trim()},` : "Hello,";
-  return <Text style={greetingStyle}>{text}</Text>;
+  return (
+    <Text
+      style={{
+        ...greetingStyle,
+        color: isB ? TEMPLATE_B.ink : TEMPLATE_A.ink,
+        fontFamily: isB ? TEMPLATE_B.fontSans : TEMPLATE_A.fontSans,
+      }}
+    >
+      {text}
+    </Text>
+  );
 }
 
 export function EmailHighlight({ children }: { children: React.ReactNode }) {
+  const { template } = useEmailTemplate();
   return (
-    <span
-      style={{
-        color: EMAIL.colors.blue,
-        fontWeight: 600,
-      }}
-    >
+    <span style={{ color: template === "B" ? TEMPLATE_B.ink : TEMPLATE_A.accent, fontWeight: 700 }}>
       {children}
     </span>
   );
 }
 
 export function EmailBody({ children }: { children: React.ReactNode }) {
-  return <Text style={bodyStyle}>{children}</Text>;
+  const { template } = useEmailTemplate();
+  return (
+    <Text
+      style={{
+        ...bodyStyle,
+        color: template === "B" ? TEMPLATE_B.ink : TEMPLATE_A.bodyInk,
+        fontFamily: template === "B" ? TEMPLATE_B.fontSans : TEMPLATE_A.fontSans,
+      }}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export function EmailMuted({ children, center = false }: { children: React.ReactNode; center?: boolean }) {
-  return <Text style={{ ...mutedStyle, textAlign: center ? "center" : "left" }}>{children}</Text>;
+  const { template } = useEmailTemplate();
+  return (
+    <Text
+      style={{
+        ...mutedStyle,
+        color: template === "B" ? "#6B4E42" : TEMPLATE_A.mutedInk,
+        textAlign: center ? "center" : "left",
+      }}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export function EmailDivider() {
-  return <Hr style={dividerStyle} />;
+  const { template } = useEmailTemplate();
+  return (
+    <Hr
+      style={{
+        border: "none",
+        borderTop: `1px solid ${template === "B" ? TEMPLATE_B.divider : "#EEDBD5"}`,
+        margin: "20px 0",
+      }}
+    />
+  );
 }
 
 export function EmailContent({ children }: { children: React.ReactNode }) {
-  return <Section className="ref-content" style={contentPad}>{children}</Section>;
+  return <div style={contentPad}>{children}</div>;
 }
 
 export function EmailNotice({
   children,
+  title,
   variant = "info",
 }: {
   children: React.ReactNode;
+  title?: string;
   variant?: "info" | "success" | "warning" | "alert";
 }) {
-  let bg: string = EMAIL.colors.surfaceMuted;
-  let border: string = EMAIL.colors.surfaceBorder;
-  let text: string = EMAIL.colors.inkPrimary;
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
+  const bg = isB
+    ? "#FFFFFF"
+    : variant === "alert"
+      ? "#FFECE7"
+      : variant === "success"
+        ? "#E9F8EF"
+        : TEMPLATE_A.yellowCard;
+  const border = isB ? TEMPLATE_B.divider : TEMPLATE_A.accent;
+  const textColor = variant === "alert" ? "#9E2A15" : isB ? TEMPLATE_B.ink : TEMPLATE_A.ink;
 
-  if (variant === "success") {
-    bg = EMAIL.colors.successBg;
-    border = EMAIL.colors.successBorder;
-    text = EMAIL.colors.successText;
-  } else if (variant === "warning") {
-    bg = EMAIL.colors.warningBg;
-    border = EMAIL.colors.warningBorder;
-    text = EMAIL.colors.warningText;
-  } else if (variant === "alert") {
-    bg = EMAIL.colors.alertBg;
-    border = EMAIL.colors.alertBorder;
-    text = EMAIL.colors.alertText;
-  }
-
-  void bg;
-  void border;
-  const dot =
-    variant === "success" ? "#22A06B" : variant === "warning" ? "#F5A524" : variant === "alert" ? "#E5484D" : EMAIL.colors.coral;
   return (
-    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "4px 0 18px 0" }}>
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        margin: "10px 0 18px 0",
+        backgroundColor: bg,
+        borderLeft: `3px solid ${border}`,
+        borderRadius: "8px",
+      }}
+    >
       <tbody>
         <tr>
-          <td style={{ width: "26px", verticalAlign: "top", paddingTop: "6px" }}>
-            <div style={{ width: "12px", height: "12px", borderRadius: "6px", backgroundColor: dot, lineHeight: "12px", fontSize: "1px" }}>&nbsp;</div>
-          </td>
-          <td style={{ verticalAlign: "top" }}>
-            <Text
-              style={{
-                color: variant === "info" ? EMAIL.colors.body : text,
-                fontSize: "14px",
-                lineHeight: "22px",
-                margin: 0,
-                fontFamily: EMAIL.fontSans,
-                textAlign: "left",
-              }}
-            >
+          <td style={{ padding: "12px 16px" }}>
+            {title ? (
+              <Text style={{ margin: "0 0 4px 0", fontSize: "12px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: textColor }}>
+                {title}
+              </Text>
+            ) : null}
+            <Text style={{ margin: 0, fontSize: "13px", lineHeight: "20px", color: textColor }}>
               {children}
             </Text>
           </td>
@@ -155,8 +201,10 @@ export function EmailNotice({
   );
 }
 
-/** Details card: white, one large rounded corner, label above value (no table columns). */
+/** Stacked Cream / Blush Card for Structured Attributes. */
 export function EmailInfoGrid({ children }: { children: React.ReactNode }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   return (
     <table
       role="presentation"
@@ -164,14 +212,15 @@ export function EmailInfoGrid({ children }: { children: React.ReactNode }) {
       cellPadding={0}
       cellSpacing={0}
       style={{
-        backgroundColor: "#FFFFFF",
-        borderRadius: "0 56px 0 0",
-        margin: "8px 0 24px 0",
+        backgroundColor: isB ? "#FFFFFF" : TEMPLATE_A.yellowCard,
+        border: isB ? `1px solid ${TEMPLATE_B.divider}` : `1px solid ${TEMPLATE_A.accent}`,
+        borderRadius: "14px",
+        margin: "12px 0 20px 0",
       }}
     >
       <tbody>
         <tr>
-          <td className="ref-card-pad" style={{ padding: "26px 28px 12px 28px" }}>
+          <td style={{ padding: "18px 20px 8px 20px" }}>
             <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
               <tbody>{children}</tbody>
             </table>
@@ -190,22 +239,30 @@ export function EmailInfoRow({
   value: React.ReactNode;
   isLast?: boolean;
 }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   return (
     <tr>
-      <td style={{ padding: "0 0 14px 0", verticalAlign: "top" }}>
+      <td style={{ padding: "0 0 12px 0", verticalAlign: "top" }}>
         <Text
-          className="ref-info-label"
-          style={{ margin: "0 0 2px 0", color: EMAIL.colors.blue, fontSize: "12px", lineHeight: "18px", fontWeight: 600, fontFamily: EMAIL.fontSans }}
+          style={{
+            margin: "0 0 2px 0",
+            color: isB ? "#6B4E42" : TEMPLATE_A.accent,
+            fontSize: "11px",
+            lineHeight: "16px",
+            fontWeight: 700,
+            textTransform: "uppercase",
+            letterSpacing: "0.05em",
+          }}
         >
           {label}
         </Text>
         <div
           style={{
-            color: EMAIL.colors.inkPrimary,
-            fontSize: "15px",
-            lineHeight: "22px",
-            fontWeight: 500,
-            fontFamily: EMAIL.fontSans,
+            color: isB ? TEMPLATE_B.ink : TEMPLATE_A.ink,
+            fontSize: "14px",
+            lineHeight: "20px",
+            fontWeight: 600,
             wordBreak: "break-word",
             overflowWrap: "anywhere",
           }}
@@ -217,27 +274,39 @@ export function EmailInfoRow({
   );
 }
 
-/** Numbered steps: big blue numbers beside a bold blue title and body text. */
 export function EmailStepList({
   steps,
 }: {
   steps: Array<{ title: string; desc: string }>;
 }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   return (
-    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "16px 0 20px 0" }}>
+    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "14px 0 18px 0" }}>
       <tbody>
         {steps.map((s, idx) => (
           <tr key={idx}>
-            <td style={{ width: "34px", verticalAlign: "top", paddingBottom: idx === steps.length - 1 ? 0 : "16px" }}>
-              <Text style={{ margin: 0, fontSize: "22px", lineHeight: "26px", fontWeight: 600, color: EMAIL.colors.blue, fontFamily: EMAIL.fontSans }}>
-                {idx + 1}.
+            <td style={{ width: "36px", verticalAlign: "top", paddingBottom: idx === steps.length - 1 ? 0 : "14px" }}>
+              <Text
+                style={{
+                  margin: 0,
+                  fontFamily: isB ? TEMPLATE_B.fontCondensed : TEMPLATE_A.fontSerif,
+                  fontSize: "18px",
+                  lineHeight: "24px",
+                  fontWeight: 600,
+                  color: isB ? TEMPLATE_B.ink : TEMPLATE_A.accent,
+                }}
+              >
+                0{idx + 1}
               </Text>
             </td>
-            <td style={{ verticalAlign: "top", paddingBottom: idx === steps.length - 1 ? 0 : "16px" }}>
-              <Text style={{ margin: "2px 0 2px 0", fontSize: "15px", lineHeight: "22px", fontWeight: 600, color: EMAIL.colors.blue, fontFamily: EMAIL.fontSans }}>
+            <td style={{ verticalAlign: "top", paddingBottom: idx === steps.length - 1 ? 0 : "14px" }}>
+              <Text style={{ margin: "0 0 2px 0", fontSize: "14px", lineHeight: "20px", fontWeight: 700, color: isB ? TEMPLATE_B.ink : TEMPLATE_A.ink }}>
                 {s.title}
               </Text>
-              <Text style={{ margin: 0, fontSize: "14px", lineHeight: "22px", color: EMAIL.colors.body, fontFamily: EMAIL.fontSans }}>{s.desc}</Text>
+              <Text style={{ margin: 0, fontSize: "13px", lineHeight: "20px", color: isB ? "#6B4E42" : TEMPLATE_A.bodyInk }}>
+                {s.desc}
+              </Text>
             </td>
           </tr>
         ))}
@@ -246,18 +315,31 @@ export function EmailStepList({
   );
 }
 
-/** Black round bullets with black text. Pass onBand for white bullets and text on the sky band. */
 export function EmailBulletList({ items, onBand = false }: { items: string[]; onBand?: boolean }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   return (
-    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "12px 0 18px 0" }}>
+    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "10px 0 16px 0" }}>
       <tbody>
         {items.map((it, idx) => (
           <tr key={idx}>
-            <td style={{ width: "26px", verticalAlign: "top", paddingTop: "6px", paddingBottom: "10px" }}>
-              <div style={{ width: "10px", height: "10px", borderRadius: "5px", backgroundColor: onBand ? "#FFFFFF" : EMAIL.colors.bullet, lineHeight: "10px", fontSize: "1px" }}>&nbsp;</div>
+            <td style={{ width: "22px", verticalAlign: "top", paddingTop: "7px", paddingBottom: "8px" }}>
+              <div
+                style={{
+                  width: "7px",
+                  height: "7px",
+                  borderRadius: "4px",
+                  backgroundColor: onBand ? "#FFFFFF" : isB ? TEMPLATE_B.ink : TEMPLATE_A.accent,
+                  fontSize: "1px",
+                }}
+              >
+                &nbsp;
+              </div>
             </td>
-            <td style={{ verticalAlign: "top", paddingBottom: "10px" }}>
-              <Text style={{ margin: 0, fontSize: "14.5px", lineHeight: "22px", color: onBand ? EMAIL.colors.bandText : EMAIL.colors.bullet, fontFamily: EMAIL.fontSans }}>{it}</Text>
+            <td style={{ verticalAlign: "top", paddingBottom: "8px" }}>
+              <Text style={{ margin: 0, fontSize: "13.5px", lineHeight: "20px", color: onBand ? "#FFFFFF" : isB ? TEMPLATE_B.ink : TEMPLATE_A.bodyInk }}>
+                {it}
+              </Text>
             </td>
           </tr>
         ))}
@@ -266,30 +348,50 @@ export function EmailBulletList({ items, onBand = false }: { items: string[]; on
   );
 }
 
-/** Royal-blue band with white text (the bold middle section of the design). */
 export function EmailBand({ title, children }: { title?: React.ReactNode; children: React.ReactNode }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   return (
-    <Section className="ref-content" style={{ backgroundColor: EMAIL.colors.band, padding: "40px 36px 28px 36px" }}>
+    <Section
+      style={{
+        backgroundColor: isB ? TEMPLATE_B.espressoBg : TEMPLATE_A.accent,
+        borderRadius: "14px",
+        padding: "22px 20px",
+        margin: "12px 0",
+        color: "#FFFFFF",
+      }}
+    >
       {title ? (
-        <Text className="ref-heading" style={{ ...titleStyle, color: "#FFFFFF", fontSize: "26px", lineHeight: "33px", fontWeight: "500" as const }}>
+        <Text
+          style={{
+            margin: "0 0 8px 0",
+            fontFamily: isB ? TEMPLATE_B.fontScript : TEMPLATE_A.fontSerif,
+            fontSize: "24px",
+            lineHeight: "30px",
+            color: "#FFFFFF",
+          }}
+        >
           {title}
         </Text>
       ) : null}
-      <div style={{ color: EMAIL.colors.bandText, fontFamily: EMAIL.fontSans, fontSize: "15px", lineHeight: "24px" }}>{children}</div>
+      <div style={{ color: "#FFFFFF", fontSize: "13.5px", lineHeight: "21px" }}>{children}</div>
     </Section>
   );
 }
 
-/** Full-width picture, edge to edge, like the reference heroes. */
-export function EmailHeroImage({ src, alt, background }: { src: string; alt: string; background?: string }) {
+export function EmailHeroImage({ src, alt }: { src: string; alt: string; background?: string }) {
   return (
-    <Section className="ref-hero" style={{ backgroundColor: background || EMAIL.colors.cream, padding: 0 }}>
-      <Img src={src} alt={alt} width="560" style={{ display: "block", width: "100%", maxWidth: "560px", height: "auto", border: 0 }} />
+    <Section style={{ padding: "8px 0 12px 0", textAlign: "center" }}>
+      <Img
+        src={src}
+        alt={alt}
+        width={480}
+        style={{ display: "block", margin: "0 auto", width: "100%", maxWidth: "480px", height: "auto", borderRadius: "14px", border: 0 }}
+      />
     </Section>
   );
 }
 
-/** A full-width section: white (default), cream or lavender. Optional centred title. */
 export function EmailSection({
   title,
   children,
@@ -301,11 +403,28 @@ export function EmailSection({
   tone?: "white" | "cream" | "lavender";
   center?: boolean;
 }) {
-  const bg = tone === "cream" ? EMAIL.colors.cream : tone === "lavender" ? EMAIL.colors.lavender : "#FFFFFF";
+  const { template } = useEmailTemplate();
+  const bg =
+    tone === "cream"
+      ? template === "B"
+        ? TEMPLATE_B.ivoryBg
+        : TEMPLATE_A.yellowCard
+      : tone === "lavender"
+        ? TEMPLATE_B.envelopeBg
+        : "#FFFFFF";
   return (
-    <Section className="ref-content" style={{ backgroundColor: bg, padding: "40px 36px 28px 36px", textAlign: center ? "center" : "left" }}>
+    <Section style={{ backgroundColor: bg, borderRadius: "14px", padding: "18px 20px", margin: "10px 0", textAlign: center ? "center" : "left" }}>
       {title ? (
-        <Text className="ref-heading" style={{ ...titleStyle, fontSize: "26px", lineHeight: "33px", textAlign: center ? "center" : "left" }}>
+        <Text
+          style={{
+            margin: "0 0 10px 0",
+            fontFamily: template === "B" ? TEMPLATE_B.fontScript : TEMPLATE_A.fontSerif,
+            fontSize: "24px",
+            lineHeight: "30px",
+            color: template === "B" ? TEMPLATE_B.ink : TEMPLATE_A.ink,
+            textAlign: center ? "center" : "left",
+          }}
+        >
           {title}
         </Text>
       ) : null}
@@ -314,13 +433,25 @@ export function EmailSection({
   );
 }
 
-/** Cream card with one large rounded corner (for white sections). */
 export function EmailCard({ children }: { children: React.ReactNode }) {
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
   return (
-    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ backgroundColor: EMAIL.colors.cream, borderRadius: "0 56px 0 0", margin: "8px 0 24px 0", textAlign: "left" }}>
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        backgroundColor: isB ? TEMPLATE_B.envelopeBg : TEMPLATE_A.yellowCard,
+        borderRadius: "14px",
+        margin: "10px 0 18px 0",
+        textAlign: "left",
+      }}
+    >
       <tbody>
         <tr>
-          <td className="ref-card-pad" style={{ padding: "28px 28px 14px 22px" }}>{children}</td>
+          <td style={{ padding: "18px 20px" }}>{children}</td>
         </tr>
       </tbody>
     </table>

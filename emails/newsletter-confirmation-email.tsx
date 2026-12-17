@@ -2,7 +2,8 @@ import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
-import { EmailContent, EmailTitle, EmailBody, EmailMuted } from "./components/email-content";
+import { EmailContent, EmailBody, EmailMuted, TemplateAHighlightCard } from "./components/email-content";
+import { EMAIL } from "./components/email-styles";
 
 interface Props {
   email?: string;
@@ -14,16 +15,27 @@ export default function NewsletterConfirmationEmail({
   unsubscribeUrl,
 }: Props) {
   return (
-    <EmailLayout design="welcome" preview="You're subscribed to Logic Intelligence Technologies">
+    <EmailLayout
+      template="A"
+      brandLogo="logic-si"
+      design="welcome"
+      preview="You're subscribed to Logic Intelligence Technologies"
+      eyebrow="Newsletter & Product Releases"
+      heroTitle="Subscription Confirmed."
+      photoOverlayTitle="Product Releases"
+      photoOverlaySubtitle="Logic Voice · Groundline · Campus Drivers · Health Care"
+      photoOverlayCtaLabel="OPEN LOGIC SI"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/logic`}
+    >
       <EmailHeader />
       <EmailContent>
-        <EmailTitle>Subscription confirmed</EmailTitle>
-        <EmailBody>
-          You're on the list for updates from Logic Intelligence Technologies
-          {email ? <> ({email})</> : null}. We'll only send relevant product and
-          company news.
-        </EmailBody>
-        <EmailMuted>You can unsubscribe at any time using the link below.</EmailMuted>
+        <TemplateAHighlightCard cardTitle="Active Subscription">
+          <EmailBody>
+            You&apos;re on the list for updates from Logic Intelligence Technologies
+            {email ? <> ({email})</> : null}. We&apos;ll only send relevant product and engineering news.
+          </EmailBody>
+        </TemplateAHighlightCard>
+        <EmailMuted center>You can unsubscribe at any time using the link below.</EmailMuted>
       </EmailContent>
       <EmailFooter unsubscribeUrl={unsubscribeUrl} />
     </EmailLayout>

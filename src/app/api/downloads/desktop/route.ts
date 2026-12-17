@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getSignedInUser } from "@/lib/logic/server";
+import { notifyDesktopDownloadByUser } from "@/lib/email/send-ecosystem-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +28,26 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const rawPlatform = (url.searchParams.get("platform") || "macos").toLowerCase();
   const asset = ASSET_BY_PLATFORM[rawPlatform] ?? ASSET_BY_PLATFORM.macos;
+  const label: "macOS (Universal .dmg)" | "Windows (Setup .exe)" | "Windows (.msi)" =
+    rawPlatform === "windows"
+      ? "Windows (Setup .exe)"
+      : rawPlatform === "windows-msi"
+        ? "Windows (.msi)"
+        : "macOS (Universal .dmg)";
+
+  void getSignedInUser()
+    .then((u) =>
+      u?.email
+        ? notifyDesktopDownloadByUser({
+            userId: u.id,
+            email: u.email,
+            fullName: (u.user_metadata?.full_name as string | undefined) ?? null,
+            platform: label,
+            fileName: asset.filename,
+          })
+        : undefined
+    )
+    .catch(() => {});
 
   try {
     const head = await fetch(asset.url, { method: "HEAD", redirect: "manual" });

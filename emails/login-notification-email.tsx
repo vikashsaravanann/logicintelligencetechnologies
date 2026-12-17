@@ -39,7 +39,25 @@ export default function LoginNotificationEmail({
   const tz = timezone || timeZone;
 
   return (
-    <EmailLayout design="security" preview="Login activity notification">
+    <EmailLayout
+      template="B"
+      brandLogo="logic-si"
+      design="security"
+      preview="Login activity notification"
+      heroHeadline="NEW SIGN-IN DETECTED"
+      heroScriptLine="Account Security Alert"
+      heroCtaLabel="OPEN LOGIN HISTORY"
+      heroCtaHref={`${EMAIL.siteUrl}/settings/login-history`}
+      sectionScriptHeading="Session Details"
+      envelopeSlip={{
+        title: "AUTHENTICATION LOG",
+        rows: [
+          { leftLabel: "Account", leftValue: email, rightLabel: "IP Address", rightValue: ipVal },
+          { leftLabel: "Device", leftValue: deviceVal, rightLabel: "Timestamp", rightValue: whenVal || "Just now" },
+        ],
+      }}
+      envelopeFootnote="If this was not you, update your password and active sessions immediately."
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Login activity</EmailTitle>

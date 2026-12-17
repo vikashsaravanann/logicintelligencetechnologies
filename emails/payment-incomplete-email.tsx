@@ -24,7 +24,24 @@ export default function PaymentIncompleteEmail({
   resumeUrl = "https://www.logicintelligencetechnologies.in/pay/LIT-ORD-20261213-ABCD1234",
 }: PaymentIncompleteEmailProps) {
   return (
-    <EmailLayout design="payment" preview={`Your payment for ${itemName} did not go through`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="payment"
+      preview={`Your payment for ${itemName} did not go through`}
+      heroHeadline="PAYMENT INCOMPLETE"
+      heroScriptLine="Resume Secure Checkout"
+      heroCtaLabel="TRY PAYMENT AGAIN"
+      heroCtaHref={resumeUrl}
+      sectionScriptHeading="Attempt Summary"
+      envelopeSlip={{
+        title: "UNCOMPLETED ORDER",
+        rows: [
+          { leftLabel: "Order Ref", leftValue: orderReference, rightLabel: "Amount", rightValue: amount },
+        ],
+      }}
+      envelopeFootnote="No money was taken; any bank hold reverses automatically within 5–7 working days."
+    >
       <EmailHeader subBrand="Payment not completed" />
       <EmailContent>
         <EmailTitle>Your payment did not go through</EmailTitle>

@@ -57,8 +57,23 @@ export default function DigitalAgreementDispatchEmail({
 }: DigitalAgreementDispatchEmailProps) {
   return (
     <EmailLayout
+      template="B"
+      brandLogo="lit"
       design="documents"
       preview={`Your agreement is ready to sign: ${agreementTitle} (${referenceCode})`}
+      heroHeadline="SIGNATURE REQUEST"
+      heroScriptLine="Digital Agreement Ready"
+      heroCtaLabel="REVIEW & SIGN"
+      heroCtaHref={signUrl}
+      sectionScriptHeading="Agreement Terms"
+      envelopeSlip={{
+        title: "DIGITAL AGREEMENT SLIP",
+        rows: [
+          { leftLabel: "Reference", leftValue: referenceCode, rightLabel: "Effective", rightValue: effectiveDate },
+          { leftLabel: "Signatory", leftValue: recipientName, rightLabel: "Organization", rightValue: recipientOrg },
+        ],
+      }}
+      envelopeFootnote="Review online and sign cleanly from any phone or computer with SHA-256 verification."
     >
       <EmailHeader />
 

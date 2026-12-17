@@ -10,7 +10,17 @@ export interface AdminGenericEmailProps {
 
 export default function AdminGenericEmail({ message }: AdminGenericEmailProps) {
   return (
-    <EmailLayout design="notification" preview="Message from Logic Intelligence Technologies">
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="notification"
+      preview="Message from Logic Intelligence Technologies"
+      heroHeadline="OFFICIAL NOTICE"
+      heroScriptLine="Administration Desk"
+      heroCtaLabel="OPEN COMMAND CENTER"
+      heroCtaHref="https://www.logicintelligencetechnologies.in/admin"
+      sectionScriptHeading="Message"
+    >
       <EmailHeader />
       <EmailContent>
         <EmailBody>

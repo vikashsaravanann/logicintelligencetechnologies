@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { generateOAuthToken, pkceChallengeS256, sha256Hex } from "@/lib/mcp/auth";
+import { notifyOAuthClientConnected } from "@/lib/email/send-ecosystem-email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -80,13 +81,32 @@ export async function POST(req: Request) {
       refresh_expires_at: refreshExpiresAt,
     });
 
+    const scopes = Array.isArray(row.scopes) ? (row.scopes as string[]) : ["mcp:read", "mcp:ask"];
+    void (async () => {
+      try {
+        const { data: client } = await db
+          .from("oauth_clients")
+          .select("client_name")
+          .eq("client_id", row.client_id)
+          .maybeSingle();
+        await notifyOAuthClientConnected({
+          userId: row.user_id,
+          clientId: row.client_id,
+          clientName: client?.client_name || row.client_id,
+          scopes,
+        });
+      } catch {
+        /* never fail OAuth token grant on email */
+      }
+    })();
+
     return NextResponse.json(
       {
         access_token: access.raw,
         token_type: "Bearer",
         expires_in: ttlSec,
         refresh_token: refresh.raw,
-        scope: Array.isArray(row.scopes) ? row.scopes.join(" ") : "mcp:read mcp:ask",
+        scope: scopes.join(" "),
       },
       { headers: HEADERS },
     );

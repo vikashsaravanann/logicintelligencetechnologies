@@ -24,7 +24,23 @@ export default function PaymentReceivedEmail({
   invoiceNumber = "—",
 }: PaymentReceivedEmailProps) {
   return (
-    <EmailLayout design="payment" preview="Payment received — thank you">
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="payment"
+      preview="Payment received — thank you"
+      heroHeadline="PAYMENT RECEIVED"
+      heroScriptLine="Thank You"
+      heroCtaLabel="VIEW DASHBOARD"
+      heroCtaHref={`${EMAIL.siteUrl}/dashboard`}
+      sectionScriptHeading="Transaction"
+      envelopeSlip={{
+        title: "PAYMENT SLIP",
+        rows: [
+          { leftLabel: "Amount Received", leftValue: amount, rightLabel: "Invoice Ref", rightValue: invoiceNumber },
+        ],
+      }}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Payment received</EmailTitle>

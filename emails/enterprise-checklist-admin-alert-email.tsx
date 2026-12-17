@@ -31,7 +31,16 @@ export default function EnterpriseChecklistAdminAlertEmail({
   clientNotes = "None",
 }: EnterpriseChecklistAdminAlertEmailProps) {
   return (
-    <EmailLayout design="notification" preview={`New Checklist Selection: ${company} (${selectedCount} points)`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="notification"
+      preview={`New Checklist Selection: ${company} (${selectedCount} points)`}
+      eyebrow="Internal Admin Intake"
+      heroTitle={`Enterprise Checklist: ${selectedCount} of 50 Checkpoints`}
+      photoOverlayCtaLabel="OPEN ADMIN CONSOLE"
+      photoOverlayCtaHref={adminUrl}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>New Enterprise Checklist Submission</EmailTitle>

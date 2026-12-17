@@ -1,11 +1,12 @@
 import { Link, Section, Text } from "@react-email/components";
 import * as React from "react";
-import { EMAIL } from "./email-styles";
+import { useEmailTemplate } from "./email-design";
+import { TEMPLATE_A } from "@/lib/email/templates/templateA";
+import { TEMPLATE_B } from "@/lib/email/templates/templateB";
 
 interface EmailButtonProps {
   href: string;
   children: React.ReactNode;
-  /** primary/blue/teal = royal-blue pill; secondary = white pill with blue outline; light = white pill for blue bands; charcoal = ink pill */
   variant?: "primary" | "secondary" | "teal" | "blue" | "charcoal" | "light";
   align?: "left" | "center";
   showFallbackUrl?: boolean;
@@ -16,100 +17,70 @@ export const EmailButton = ({
   children,
   variant = "primary",
   showFallbackUrl = false,
-  align = "left",
+  align = "center",
 }: EmailButtonProps) => {
-  let btnStyle: React.CSSProperties = btnPrimary;
+  const { template } = useEmailTemplate();
+  const isB = template === "B";
+
+  let backgroundColor: string = isB ? TEMPLATE_B.espressoBg : TEMPLATE_A.accent;
+  let color: string = "#FFFFFF";
+  let border = "none";
+
   if (variant === "secondary") {
-    btnStyle = btnSecondary;
-  } else if (variant === "teal" || variant === "blue") {
-    btnStyle = btnBlue;
-  } else if (variant === "charcoal") {
-    btnStyle = btnCharcoal;
+    backgroundColor = isB ? TEMPLATE_B.pillBlush : "#FFFFFF";
+    color = isB ? TEMPLATE_B.ink : TEMPLATE_A.ink;
+    border = isB ? `1px solid ${TEMPLATE_B.ink}` : `1px solid ${TEMPLATE_A.accent}`;
   } else if (variant === "light") {
-    btnStyle = btnLight;
+    backgroundColor = isB ? TEMPLATE_B.pillIvory : "#FFFFFF";
+    color = isB ? TEMPLATE_B.ink : TEMPLATE_A.ink;
+  } else if (variant === "charcoal") {
+    backgroundColor = isB ? TEMPLATE_B.espressoBg : TEMPLATE_A.ink;
+    color = "#FFFFFF";
   }
 
   return (
-    <Section style={{ ...wrap, textAlign: align }}>
-      <Link href={href} className="ref-cta" style={btnStyle}>
+    <Section style={{ margin: "20px 0 22px 0", textAlign: align }}>
+      <Link
+        href={href}
+        style={{
+          display: "inline-block",
+          backgroundColor,
+          color,
+          border,
+          fontSize: "11px",
+          fontWeight: 700,
+          lineHeight: "18px",
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          padding: "12px 28px",
+          borderRadius: "999px",
+          textDecoration: "none",
+          fontFamily: isB ? TEMPLATE_B.fontSans : TEMPLATE_A.fontSans,
+          textAlign: "center",
+          maxWidth: "100%",
+        }}
+      >
         {children}
       </Link>
       {showFallbackUrl ? (
-        <Text style={fallbackText}>
-          If the button above does not work, copy and paste this link into your browser:
-          <br />
-          <Link href={href} style={fallbackLink}>
+        <Text
+          style={{
+            margin: "12px auto 0 auto",
+            maxWidth: "440px",
+            color: isB ? "#6B4E42" : TEMPLATE_A.mutedInk,
+            fontSize: "11.5px",
+            lineHeight: "17px",
+            textAlign: align,
+          }}
+        >
+          If the button above does not open, copy this link:{" "}
+          <Link href={href} style={{ color: isB ? TEMPLATE_B.ink : TEMPLATE_A.accent, wordBreak: "break-all" }}>
             {href}
           </Link>
         </Text>
       ) : null}
     </Section>
   );
-};
-
-const wrap = { margin: "24px 0 24px 0" };
-
-const baseBtn: React.CSSProperties = {
-  display: "inline-block",
-  fontSize: "15px",
-  fontWeight: "600" as const,
-  lineHeight: "22px",
-  padding: "12px 28px",
-  borderRadius: "9999px",
-  textDecoration: "none",
-  fontFamily: EMAIL.fontSans,
-  textAlign: "center" as const,
-  letterSpacing: "0",
-  boxSizing: "border-box",
-  maxWidth: "100%",
-};
-
-const btnPrimary: React.CSSProperties = {
-  ...baseBtn,
-  backgroundColor: EMAIL.colors.primary,
-  color: EMAIL.colors.ctaText,
-};
-
-const btnBlue: React.CSSProperties = {
-  ...baseBtn,
-  backgroundColor: EMAIL.colors.blue,
-  color: "#FFFFFF",
-};
-
-const btnCharcoal: React.CSSProperties = {
-  ...baseBtn,
-  backgroundColor: EMAIL.colors.charcoal,
-  color: "#FFFFFF",
-};
-
-const btnSecondary: React.CSSProperties = {
-  ...baseBtn,
-  backgroundColor: "#FFFFFF",
-  color: EMAIL.colors.blue,
-  border: `2px solid ${EMAIL.colors.blue}`,
-  padding: "10px 26px",
-};
-
-const btnLight: React.CSSProperties = {
-  ...baseBtn,
-  backgroundColor: "#FFFFFF",
-  color: EMAIL.colors.blue,
-};
-
-const fallbackText = {
-  color: EMAIL.colors.muted,
-  fontSize: "12px",
-  lineHeight: "18px",
-  margin: "16px 0 0 0",
-  fontFamily: EMAIL.fontSans,
-  textAlign: "left" as const,
-};
-
-const fallbackLink = {
-  color: EMAIL.colors.link,
-  wordBreak: "break-all" as const,
-  overflowWrap: "anywhere" as const,
-  textDecoration: "underline",
 };
 
 export default EmailButton;

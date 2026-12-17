@@ -22,7 +22,16 @@ export default function ProjectKickoffEmail({
   projectName = "Your Project",
 }: ProjectKickoffEmailProps) {
   return (
-    <EmailLayout design="onboarding" preview={`Project kickoff: ${projectName}`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="onboarding"
+      preview={`Project kickoff: ${projectName}`}
+      eyebrow="Engineering Build Kickoff"
+      heroTitle={`${projectName} Is Underway.`}
+      photoOverlayCtaLabel="OPEN DASHBOARD"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/dashboard`}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Project kickoff</EmailTitle>

@@ -3,13 +3,8 @@ import { EmailLayout } from "./components/email-layout";
 import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailTitle, EmailBody, EmailMuted } from "./components/email-content";
+import { EMAIL } from "./components/email-styles";
 
 interface Props {
   fullName?: string;
@@ -21,7 +16,16 @@ export default function ChecklistDownloadEmail({
   downloadUrl = "https://www.logicintelligencetechnologies.in/checklist",
 }: Props) {
   return (
-    <EmailLayout design="documents" preview="Your 50-point enterprise deployment checklist is ready">
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="documents"
+      preview="Your 50-point enterprise deployment checklist is ready"
+      eyebrow="Enterprise Readiness SOP"
+      heroTitle="Your 50-Point Deployment Checklist is Ready."
+      photoOverlayCtaLabel="DOWNLOAD CHECKLIST PDF"
+      photoOverlayCtaHref={downloadUrl}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Your 50-Point Enterprise Deployment Checklist is Ready</EmailTitle>

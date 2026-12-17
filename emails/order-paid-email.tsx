@@ -47,7 +47,25 @@ export default function OrderPaidEmail({
   actionUrl,
 }: OrderPaidEmailProps) {
   return (
-    <EmailLayout design="payment" preview={`Payment received — ${itemName}`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="payment"
+      preview={`Payment received — ${itemName}`}
+      heroHeadline="PAYMENT CONFIRMED"
+      heroScriptLine="Cashfree Verified Receipt"
+      heroCtaLabel={actionLabel || "OPEN ACCOUNT"}
+      heroCtaHref={actionUrl || "https://www.logicintelligencetechnologies.in/logic"}
+      sectionScriptHeading="Receipt & Invoice"
+      envelopeSlip={{
+        title: "PAYMENT VERIFIED",
+        rows: [
+          { leftLabel: "Order Ref", leftValue: orderReference, rightLabel: "Total Paid", rightValue: amountPaid },
+          { leftLabel: "Invoice No.", leftValue: invoiceNumber, rightLabel: "Receipt No.", rightValue: receiptNumber },
+        ],
+      }}
+      envelopeFootnote={`Paid on ${paymentDate} · ${paymentReference}`}
+    >
       <EmailHeader subBrand="Payment received" />
       <EmailContent>
         <EmailTitle>Payment received</EmailTitle>

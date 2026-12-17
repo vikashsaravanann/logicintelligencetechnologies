@@ -11,25 +11,33 @@ interface Props {
   bodyHtml: string;
 }
 
-export default function OutreachSequenceEmail({ bodyHtml }: Props) {
+export default function OutreachSequenceEmail({ subject, bodyHtml }: Props) {
   return (
-    <EmailLayout design="campaign" preview="Message from Logic Intelligence Technologies">
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="campaign"
+      preview={subject || "Message from Logic Intelligence Technologies"}
+      eyebrow="Logic Intelligence Technologies · Brief"
+      heroTitle={subject || "Engineering systems tailored for your team."}
+      photoOverlayCtaLabel="BOOK ₹49 CONSULTATION"
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/book-consultation`}
+    >
       <EmailHeader />
       <EmailContent>
         <Section
           style={{
             color: EMAIL.colors.text,
-            fontSize: "16px",
-            lineHeight: "28px",
+            fontSize: "14px",
+            lineHeight: "23px",
             fontFamily: EMAIL.fontSans,
           }}
         >
           <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
         </Section>
-        <EmailMuted>
+        <EmailMuted center>
           You received this because you contacted Logic Intelligence Technologies
-          or are part of an authorized outreach sequence. Unsubscribe links are
-          included for marketing messages.
+          or are part of an authorized outreach sequence.
         </EmailMuted>
       </EmailContent>
       <EmailFooter />

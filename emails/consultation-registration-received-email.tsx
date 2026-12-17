@@ -42,7 +42,25 @@ export const ConsultationRegistrationReceivedEmail = ({
     : bookingRef;
 
   return (
-    <EmailLayout design="transactional" preview={`Consultation Request Received: ${consultationType} on ${slotFormatted}`}>
+    <EmailLayout
+      template="B"
+      brandLogo="lit"
+      design="transactional"
+      preview={`Consultation Request Received: ${consultationType} on ${slotFormatted}`}
+      heroHeadline="REQUEST RECEIVED"
+      heroScriptLine="Engineering Advisory"
+      heroCtaLabel="VIEW PRICING"
+      heroCtaHref={`${EMAIL.siteUrl}/pricing`}
+      sectionScriptHeading="Booking Summary"
+      envelopeSlip={{
+        title: "CONSULTATION INTAKE",
+        rows: [
+          { leftLabel: "Requested Slot", leftValue: slotFormatted, rightLabel: "Reference ID", rightValue: `#${shortRef}` },
+          { leftLabel: "Format", leftValue: consultationType, rightLabel: "Duration", rightValue: duration },
+        ],
+      }}
+      envelopeFootnote={`Timezone: ${timezone}`}
+    >
       <EmailHeader subBrand="Engineering Consultation & Technical Briefing" />
       <EmailContent>
         <EmailTitle>We Have Received Your Consultation Request</EmailTitle>

@@ -28,7 +28,16 @@ export default function ClientRequestRoutedEmail({
   actionUrl = "https://www.logicintelligencetechnologies.in/admin/command-center",
 }: ClientRequestRoutedEmailProps) {
   return (
-    <EmailLayout design="support" preview={`[Action Required] New ${requestType} from ${clientEmail}`}>
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="support"
+      preview={`[Action Required] New ${requestType} from ${clientEmail}`}
+      eyebrow="Client Request Operations"
+      heroTitle="New Client Request Assigned to You"
+      photoOverlayCtaLabel="VIEW IN COMMAND CENTER"
+      photoOverlayCtaHref={actionUrl}
+    >
       <EmailHeader subBrand="Client Request Operations" />
       <EmailContent>
         <EmailTitle>New Client Request Assigned to You</EmailTitle>

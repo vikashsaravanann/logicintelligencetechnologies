@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
+import { getSignedInUser } from "@/lib/logic/server";
+import { notifyMobileDownloadByUser } from "@/lib/email/send-ecosystem-email";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const RELEASE_BASE =
@@ -20,6 +23,20 @@ export async function GET(request: Request) {
   }
 
   const target = TARGETS[platform as keyof typeof TARGETS] ?? TARGETS["android-apk"];
+  const devicePlatform = platform === "ios-ipa" ? "iOS (.mobileconfig Profile)" : "Android (.apk)";
+
+  void getSignedInUser()
+    .then((u) =>
+      u?.email
+        ? notifyMobileDownloadByUser({
+            userId: u.id,
+            email: u.email,
+            fullName: (u.user_metadata?.full_name as string | undefined) ?? null,
+            devicePlatform,
+          })
+        : undefined
+    )
+    .catch(() => {});
 
   try {
     const check = await fetch(target, { method: "HEAD", redirect: "follow", cache: "no-store" });

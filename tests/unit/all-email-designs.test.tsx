@@ -19,32 +19,43 @@ test("every root email is represented in the redesigned preview registry", () =>
   }
 });
 
-test("every registered email renders the unified CSC Editorial design with existing business content", async () => {
+test("every registered email renders Dual-Template A/B design with replicated website footer and existing business content", async () => {
+  let templateACount = 0;
+  let templateBCount = 0;
   for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY)) {
     const html = await render(definition.getElement());
+    if (html.includes("lit-a-canvas")) templateACount += 1;
+    if (html.includes("lit-b-canvas")) templateBCount += 1;
     assert.match(html, /LOGIC INTELLIGENCE TECHNOLOGIES/, key);
     assert.match(html, /white-space:nowrap/, key);
     if (!key.startsWith("reference-")) {
-      assert.match(html, /lit-company-uploaded\.png/, `${key}: missing unified circular LIT logo`);
+      assert.match(html, /\/email-assets\/logos\/(lit-logo|logic-si-logo)\.png/, `${key}: missing dynamic LIT/Logic SI header logo`);
+      assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, `${key}: missing website footer circular LIT mark`);
       assert.match(html, /UDYAM-TN-03-0345274/, `${key}: missing unified MSME UDYAM governance footer`);
+      assert.match(html, /https:\/\/www\.logicintelligencetechnologies\.in\/privacy/, `${key}: missing replicated website footer privacy link`);
+      assert.match(html, /https:\/\/www\.logicintelligencetechnologies\.in\/book-consultation/, `${key}: missing replicated website footer consultation CTA`);
     }
-    assert.doesNotMatch(html, /Headspace|lorem ipsum|undefined|\[object Object\]/i, key);
-    assert.ok(Buffer.byteLength(html) < 90_000, `${key}: email clipping risk`);
+    assert.doesNotMatch(html, /<svg\b/i, `${key}: raw SVG tags must not be emitted in email HTML`);
+    assert.doesNotMatch(html, /Headspace|lorem ipsum|undefined|\[object Object\]|vladaremizova|zinzindesign|zinamia|VoiceShield|Private Limited/i, key);
+    assert.ok(Buffer.byteLength(html) < 90_000, `${key}: email clipping risk (${Buffer.byteLength(html)} bytes)`);
     assert.ok(toPlainText(html).length > 120, `${key}: missing plain-text content`);
     for (const match of html.matchAll(/src="https:\/\/www\.logicintelligencetechnologies\.in([^"?]+)(?:\?[^"<]*)?"/g)) {
       assert.ok(existsSync(path.join(root, "public", match[1])), `${key}: missing local image ${match[1]}`);
     }
   }
+  assert.ok(templateACount >= 20, `Expected >= 20 Template A emails, got ${templateACount}`);
+  assert.ok(templateBCount >= 20, `Expected >= 20 Template B emails, got ${templateBCount}`);
 });
 
-test("all four native authentication templates use the unified CSC Editorial design and preserve provider placeholders", () => {
+test("all four native authentication templates use Dual-Template design and preserve provider placeholders", () => {
   for (const name of ["confirmation", "recovery", "invite", "magic_link"]) {
     const html = readFileSync(path.join(root, `supabase/templates/${name}.html`), "utf8");
     assert.match(html, /LOGIC INTELLIGENCE TECHNOLOGIES/, name);
-    assert.match(html, /lit-company-uploaded\.png/, name);
+    assert.match(html, /\/email-assets\/logos\/logic-si-logo\.png/, name);
+    assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, name);
     assert.match(html, /UDYAM-TN-03-0345274/, name);
     assert.match(html, /href="\{\{ \.ConfirmationURL \}\}"/, name);
-    assert.doesNotMatch(html, /sentinel|example\.com|Headspace|javascript:/i, name);
+    assert.doesNotMatch(html, /<svg\b|sentinel|example\.com|Headspace|javascript:|vladaremizova|zinzindesign|zinamia|Private Limited/i, name);
     assert.ok((html.match(/\{\{\s*\.ConfirmationURL\s*\}\}/g) ?? []).length >= 2, name);
     assert.ok(Buffer.byteLength(html) < 90_000, name);
   }

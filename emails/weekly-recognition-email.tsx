@@ -3,7 +3,7 @@ import { EmailLayout } from "./components/email-layout";
 import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import { EmailContent, EmailGreeting, EmailTitle, EmailBody, EmailMuted } from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailMuted, TemplateAHighlightCard } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 interface Props {
@@ -21,18 +21,34 @@ export function WeeklyRecognitionEmail({
   unsubscribeUrl,
   detail,
 }: Props) {
+  const target = dashboardUrl || actionUrl || EMAIL.siteUrl;
   return (
-    <EmailLayout design="milestone" preview="Weekly recognition">
+    <EmailLayout
+      template="A"
+      brandLogo="logic-si"
+      design="milestone"
+      preview="Weekly recognition — Logic Intelligence Technologies"
+      eyebrow="Weekly Workspace Highlight"
+      heroTitle="Celebrating momentum across your workspace."
+      photoOverlayCtaLabel="VIEW DETAILS"
+      photoOverlayCtaHref={target}
+    >
       <EmailHeader />
       <EmailContent>
-        <EmailTitle>Weekly recognition</EmailTitle>
         <EmailGreeting name={fullName} />
-        <EmailBody>A short note of recognition from the team.</EmailBody>
-        {detail ? <EmailBody>{detail}</EmailBody> : null}
-        <EmailButton href={dashboardUrl || actionUrl || EMAIL.siteUrl}>
+        <TemplateAHighlightCard
+          headingAbove="Our"
+          cardTitle="Weekly Recognition"
+          accentWordLeft="Team"
+          accentWordRight="Impact"
+        >
+          <EmailBody>A short note of recognition from the engineering team.</EmailBody>
+          {detail ? <EmailBody>{detail}</EmailBody> : null}
+        </TemplateAHighlightCard>
+        <EmailButton href={target}>
           View details
         </EmailButton>
-        <EmailMuted>— Logic Intelligence Technologies</EmailMuted>
+        <EmailMuted center>— Logic Intelligence Technologies</EmailMuted>
       </EmailContent>
       <EmailFooter unsubscribeUrl={unsubscribeUrl} />
     </EmailLayout>

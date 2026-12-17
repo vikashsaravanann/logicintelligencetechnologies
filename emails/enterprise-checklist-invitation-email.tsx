@@ -34,7 +34,16 @@ export default function EnterpriseChecklistInvitationEmail({
     : null;
 
   return (
-    <EmailLayout design="onboarding" preview="Review the technical checklist and select the areas for your project.">
+    <EmailLayout
+      template="A"
+      brandLogo="lit"
+      design="onboarding"
+      preview="Review the technical checklist and select the areas for your project."
+      eyebrow="Enterprise Deployment Checklist"
+      heroTitle="50-Point Enterprise Deployment Specification."
+      photoOverlayCtaLabel="REVIEW CHECKLIST"
+      photoOverlayCtaHref={inviteUrl}
+    >
       <EmailHeader />
       <EmailContent>
         <EmailTitle>Your 50-Point Enterprise Deployment Checklist</EmailTitle>
