@@ -286,8 +286,8 @@ export function CodeTab({ settings }: Props) {
           <Toggle label="Auto review checks" checked={c.autoReviewChecks} onChange={(v) => setC({ ...c, autoReviewChecks: v })} />
         </Row>
         <Row label="Sync with Logic CLI" hint="Install & sign in on macOS, Windows, or Linux to share this profile.">
-          <code className="rounded-lg bg-[var(--lit-cloud,#F1F4F8)] px-3 py-1.5 font-mono text-[12px] text-[var(--lit-navy,#0B2545)]">
-            npx @logic-intelligence/cli login
+          <code className="block max-w-full overflow-x-auto rounded-lg bg-[var(--lit-cloud,#F1F4F8)] px-3 py-1.5 font-mono text-[12px] text-[var(--lit-navy,#0B2545)]">
+            npx -y https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz login
           </code>
         </Row>
       </Panel>

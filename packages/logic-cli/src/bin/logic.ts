@@ -1,7 +1,25 @@
 #!/usr/bin/env node
 import { createInterface } from "node:readline";
 import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { clearCredentials, loginViaOAuthPkce, resolveBearerToken, saveCredentials, SITE_BASE } from "../auth.js";
+
+function readCliVersion(): string {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    for (const rel of ["../../package.json", "../package.json"]) {
+      const candidate = join(here, rel);
+      if (existsSync(candidate)) {
+        const parsed = JSON.parse(readFileSync(candidate, "utf8")) as { version?: string };
+        if (parsed.version) return parsed.version;
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return "1.0.0";
+}
 import { createInitialSession, runSlashCommand, type CliSessionState } from "../commands.js";
 import { discoverSkills } from "../skills.js";
 import { playFirstRunAnimation } from "../startup-animation.js";
@@ -57,24 +75,44 @@ async function main() {
   const args = process.argv.slice(2);
   const sub = args[0];
 
+  if (sub === "--version" || sub === "-v") {
+    console.log(`@logic-intelligence/cli ${readCliVersion()}`);
+    return;
+  }
+
   if (sub === "--help" || sub === "-h") {
     console.log(
       [
-        "Logic CLI (`logic`) — Logic Intelligence Technologies",
+        `Logic CLI (\`logic\`) v${readCliVersion()} — Logic Intelligence Technologies`,
         "",
         "Usage:",
         "  logic                     Start interactive terminal session",
         "  logic -p \"<prompt>\"       One-shot headless prompt (also reads stdin pipe)",
-        "  logic login [--api-key k] Sign in via OAuth 2.1 PKCE (Antigravity code or --loopback / --switch-account)",
+        "  logic login [--api-key k] Sign in via OAuth 2.1 PKCE (code paste, --loopback, or --switch-account)",
         "  logic logout              Clear local ~/.logic/credentials.json",
         "  logic mcp serve           Start zero-stdout local stdio MCP bridge",
         "  logic skills list         List discovered SKILL.md extensions",
+        "  logic --version           Print installed CLI version",
       ].join("\n"),
     );
     return;
   }
 
   if (sub === "login") {
+    if (args.includes("--help") || args.includes("-h")) {
+      console.log(
+        [
+          "Usage: logic login [options]",
+          "",
+          "Options:",
+          "  --api-key <key>    Save a Developer Console key (lit_sk_...)",
+          "  --loopback         Start a local loopback HTTP listener for OAuth callback",
+          "  --no-browser       Print URL cleanly without opening system browser",
+          "  --switch-account   Prompt account selection cleanly",
+        ].join("\n"),
+      );
+      return;
+    }
     const keyIdx = args.indexOf("--api-key");
     if (keyIdx !== -1 && args[keyIdx + 1]) {
       saveCredentials({
@@ -113,12 +151,35 @@ async function main() {
   }
 
   if (sub === "mcp" && args[1] === "serve") {
-    console.error("Starting stdio MCP bridge via @logic-intelligence/mcp...");
+    console.error(`Starting stdio MCP bridge (${SITE_BASE}/api/mcp)...`);
     const { createInterface: rlCreate } = await import("node:readline");
     const rl = rlCreate({ input: process.stdin, crlfDelay: Infinity });
     rl.on("line", async (line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      let msgId: unknown = null;
+      try {
+        msgId = (JSON.parse(trimmed) as { id?: unknown }).id ?? null;
+      } catch {
+        process.stderr.write("[logic mcp serve] Received invalid JSON on stdin\n");
+        return;
+      }
       const token = resolveBearerToken();
-      if (!token || !line.trim()) return;
+      if (!token) {
+        if (msgId !== null) {
+          process.stdout.write(
+            `${JSON.stringify({
+              jsonrpc: "2.0",
+              id: msgId,
+              error: {
+                code: -32001,
+                message: "Missing LOGIC_API_KEY or ~/.logic/credentials.json. Run `logic login` or create a key at /console.",
+              },
+            })}\n`,
+          );
+        }
+        return;
+      }
       try {
         const res = await fetch(`${SITE_BASE}/api/mcp`, {
           method: "POST",
@@ -127,13 +188,14 @@ async function main() {
             Accept: "application/json, text/event-stream",
             Authorization: `Bearer ${token}`,
           },
-          body: line,
+          body: trimmed,
         });
         process.stdout.write(`${(await res.text()).trim()}\n`);
       } catch (e) {
-        console.error(`[logic mcp serve] error: ${e instanceof Error ? e.message : String(e)}`);
+        process.stderr.write(`[logic mcp serve] error: ${e instanceof Error ? e.message : String(e)}\n`);
       }
     });
+    rl.on("close", () => process.exit(0));
     return;
   }
 

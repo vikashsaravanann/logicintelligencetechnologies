@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "minNodeVersion": ">=20",
+  "updatedAt": "2026-12-17T00:10:32.059Z",
+  "packages": {
+    "cli": {
+      "name": "@logic-intelligence/cli",
+      "version": "1.0.0",
+      "tarball": "logic-cli.tgz",
+      "url": "https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz",
+      "sha256": "bbf6816e44621877d51b9b456f9a52a1d19f6d78626145a07e60ea9465b5936e",
+      "files": 21,
+      "minNodeVersion": ">=20"
+    },
+    "mcp": {
+      "name": "@logic-intelligence/mcp",
+      "version": "1.0.0",
+      "tarball": "logic-mcp.tgz",
+      "url": "https://www.logicintelligencetechnologies.in/downloads/logic-mcp.tgz",
+      "sha256": "3bfa4dabead32b735acfdf0eb278942fca97f6051cabe543d78d2f691e26279a",
+      "files": 2,
+      "minNodeVersion": ">=20"
+    }
+  }
+}

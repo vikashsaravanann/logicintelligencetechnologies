@@ -32,7 +32,9 @@
     "backfill:embeddings": "node scripts/backfill-embeddings.mjs",
     "prebuild": "node scripts/decode-founder-images.cjs",
     "test:db": "bash scripts/db-test.sh",
-    "emails:auth": "tsx scripts/render-auth-email-templates.tsx"
+    "emails:auth": "tsx scripts/render-auth-email-templates.tsx",
+    "pack:cli": "node scripts/pack-cli.mjs",
+    "publish:cli": "npm run pack:cli && npm publish --access public ./packages/logic-cli && npm publish --access public ./packages/logic-mcp"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

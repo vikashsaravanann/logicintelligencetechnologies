@@ -68,7 +68,8 @@ export function isPublicPath(path: string): boolean {
   if (p.startsWith("/_next/")) return true;
   if (p.startsWith("/assets/")) return true;
   if (p.startsWith("/images/")) return true;
-  if (p.startsWith("/favicon")) return true;
+  if (p === "/favicon" || p.startsWith("/favicon")) return true;
+  if (p === "/install.sh" || p === "/install.ps1") return true;
   if (p.startsWith("/icon")) return true;
   if (p.startsWith("/apple-")) return true;
   if (p.startsWith("/sitemap")) return true;

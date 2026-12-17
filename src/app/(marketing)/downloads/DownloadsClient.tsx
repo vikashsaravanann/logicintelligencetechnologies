@@ -219,18 +219,23 @@ export function DownloadsClient() {
             {[
               {
                 id: "curl",
-                label: "Shell Installer (macOS / Linux)",
+                label: "Shell Installer (macOS / Linux / WSL)",
                 cmd: "curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash",
               },
               {
+                id: "ps1",
+                label: "PowerShell Installer (Windows 10/11)",
+                cmd: "irm https://www.logicintelligencetechnologies.in/install.ps1 | iex",
+              },
+              {
                 id: "npm",
-                label: "npm Global Install",
-                cmd: "npm install -g @logic-intelligence/cli && logic login",
+                label: "Direct npm Global Install (Zero E404)",
+                cmd: "npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz && logic login",
               },
               {
                 id: "npx",
                 label: "Zero-Install via npx",
-                cmd: "npx -y @logic-intelligence/cli login",
+                cmd: "npx -y https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz login",
               },
             ].map((row) => (
               <div key={row.id}>
@@ -255,9 +260,9 @@ export function DownloadsClient() {
 
         {tab === "mcp" && (
           <div className="space-y-3 text-center md:text-left">
-            <h2 className="text-xl font-bold text-[#0B2545]">Universal MCP Bridge (`npx @logic-intelligence/mcp`)</h2>
+            <h2 className="text-xl font-bold text-[#0B2545]">Universal MCP Bridge (`logic mcp serve`)</h2>
             <p className="text-xs leading-relaxed text-[#475569]">
-              Connect Claude Desktop, Claude Code, Codex CLI, Cursor, Antigravity, or VS Code directly to Logic Super Intelligence.
+              Connect Claude Desktop, Claude Code, Codex CLI, Cursor, Antigravity, or VS Code directly via Streamable HTTP or self-hosted stdio (`npx -y https://www.logicintelligencetechnologies.in/downloads/logic-mcp.tgz`).
             </p>
             <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#0F172A] p-3.5 text-left font-mono text-xs text-white">
               <span className="overflow-x-auto">https://www.logicintelligencetechnologies.in/api/mcp</span>

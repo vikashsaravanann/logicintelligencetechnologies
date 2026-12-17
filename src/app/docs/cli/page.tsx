@@ -49,8 +49,10 @@ export default function CliDocsPage() {
         </div>
         <pre className="max-w-full overflow-x-auto rounded-2xl bg-neutral-950 p-4 font-mono text-xs leading-relaxed text-neutral-100">
 {`curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash
-# or
-npm install -g @logic-intelligence/cli
+# Windows PowerShell:
+irm https://www.logicintelligencetechnologies.in/install.ps1 | iex
+# or direct npm tarball install (zero E404):
+npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz
 
 logic login                # OAuth 2.1 PKCE browser sign-in
 logic                      # Interactive agent shell w/ first-run reveal

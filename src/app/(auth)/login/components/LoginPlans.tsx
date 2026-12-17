@@ -83,7 +83,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How do I download and install the desktop app or connect MCP?",
-    a: "Open Downloads (/downloads) to grab our macOS (.dmg) or Windows (.exe) installer, or run `npm install -g @logic-intelligence/cli && logic login` for terminal workflows. To connect MCP inside Claude Code, Codex, Cursor, Antigravity, or VS Code, authenticate via OAuth 2.1 or create a scoped `lit_sk_` key in Developer Console (/console) and add `https://www.logicintelligencetechnologies.in/api/mcp`.",
+    a: "Open Downloads (/downloads) to grab our macOS (.dmg) or Windows (.exe) installer, or run `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash` (or `npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz && logic login`) for terminal workflows. To connect MCP inside Claude Code, Codex, Cursor, Antigravity, or VS Code, authenticate via OAuth 2.1 or create a scoped `lit_sk_` key in Developer Console (/console) and add `https://www.logicintelligencetechnologies.in/api/mcp`.",
   },
   {
     q: "Which AI models power Logic Super Intelligence and how do they differ?",

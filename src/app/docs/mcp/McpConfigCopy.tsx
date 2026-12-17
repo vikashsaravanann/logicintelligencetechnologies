@@ -12,7 +12,7 @@ const CLIENT_CONFIGS = [
   "mcpServers": {
     "logic-super-intelligence": {
       "command": "npx",
-      "args": ["-y", "@logic-intelligence/mcp"],
+      "args": ["-y", "https://www.logicintelligencetechnologies.in/downloads/logic-mcp.tgz"],
       "env": {
         "LOGIC_API_KEY": "lit_sk_your_api_key"
       }

@@ -220,5 +220,5 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
   const llmsSrc = readFileSync(join(ROOT, "src/lib/seo/llms.ts"), "utf8");
   assert.match(llmsSrc, /"developer"/);
   assert.match(llmsSrc, /lit_sk_/);
-  assert.match(llmsSrc, /@logic-intelligence\/cli/);
+  assert.match(llmsSrc, /downloads\/logic-cli\.tgz/);
 });

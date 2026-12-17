@@ -211,7 +211,7 @@ export async function runSlashCommand(
         handled: true,
         output: [
           `Universal MCP Endpoint: ${SITE_BASE}/api/mcp`,
-          `Local Stdio Command:    npx -y @logic-intelligence/mcp`,
+          `Local Stdio Command:    logic mcp serve (or npx -y ${SITE_BASE}/downloads/logic-mcp.tgz)`,
           `Registered Tools:       logic_ask, logic_web_research, logic_search_lit, logic_analyze_document, logic_list_models, logic_memory_read, logic_memory_save`,
           `Docs:                   ${SITE_BASE}/docs/mcp`,
         ].join("\n"),

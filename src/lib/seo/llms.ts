@@ -132,7 +132,7 @@ function logicDoc(): string {
     `- Documentation Hub: ${u("/docs")} · Quickstart: ${u("/docs/quickstart")} · Cookbook: ${u("/docs/cookbook")}`,
     `- Universal Streamable HTTP MCP Endpoint (OAuth 2.1 + PKCE): ${u("/api/mcp")} (${u("/docs/mcp")})`,
     `- REST API v1 (/api/v1/messages, /chat, /models, /files, /sessions): ${u("/docs/api")}`,
-    `- CLI (` + "`npx @logic-intelligence/cli`" + `) & Desktop Apps: ${u("/downloads")}`,
+    `- CLI (` + "`npx -y https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz`" + `) & Desktop Apps: ${u("/downloads")}`,
   ].join("\n");
 }
 
@@ -249,7 +249,7 @@ function developerDoc(): string {
     "5. Permission scopes: `messages` (/api/v1/messages & /chat), `files` (/api/v1/files), `mcp:read` (catalog & hybrid RAG), `mcp:ask` (`logic_ask` & `logic_web_research`), `mcp:memory:read`, `mcp:memory:write`.",
     "",
     "## Step-by-Step: Installing & Activating Logic CLI (`logic`)",
-    "1. Install: `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash` OR `npm install -g @logic-intelligence/cli` (Node.js 20+).",
+    "1. Install: `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash` OR `npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz` (or Windows `irm https://www.logicintelligencetechnologies.in/install.ps1 | iex`; Node.js 20+).",
     "2. Sign in via OAuth 2.1 PKCE: run `logic login` (opens browser at `/oauth/authorize` and shows the copy-paste verification code; use `logic login --manual` or `--no-browser` over SSH, `logic login --loopback` for localhost callback, or `logic login --switch-account` to change account).",
     "3. Or authenticate headlessly with an API key: `export LOGIC_API_KEY=\"lit_sk_your_key_here\"`.",
     "4. Interactive mode: run `logic`. Headless CI mode: `logic -p \"Review src/api\"`. Local stdio MCP bridge: `logic mcp serve`.",

@@ -10,7 +10,7 @@ const TABS = [
     steps: [
       {
         title: "1. Install Logic CLI globally (or run via npx)",
-        code: "curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash\n# or\nnpm install -g @logic-intelligence/cli",
+        code: "curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash\n# or\nnpm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz\n# Windows PowerShell:\nirm https://www.logicintelligencetechnologies.in/install.ps1 | iex",
       },
       {
         title: "2. Authenticate using OAuth 2.1 PKCE",

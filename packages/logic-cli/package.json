@@ -1,7 +1,7 @@
 {
   "name": "@logic-intelligence/cli",
   "version": "1.0.0",
-  "description": "Official terminal agent, OAuth 2.1 CLI, Progressive Skill loader, and MCP bridge for Logic Super Intelligence.",
+  "description": "Official terminal agent, OAuth 2.1 CLI, Progressive Skill loader, and MCP bridge for Logic Super Intelligence (Logic Intelligence Technologies).",
   "type": "module",
   "bin": {
     "logic": "./dist/bin/logic.js"
@@ -9,7 +9,8 @@
   "main": "./dist/bin/logic.js",
   "files": [
     "dist",
-    "skills"
+    "skills",
+    "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json"

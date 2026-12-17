@@ -103,7 +103,7 @@ export function companyDigest(): string {
     ...LOGIC_PLANS.map((x) => `- ${x.name}: ${x.priceLabel}${x.period ? ` ${x.period}` : ""} — ${x.usageLine}. ${x.features.slice(0, 3).join("; ")}`),
     "## Developer Platform (/docs, /console, /downloads, /api/mcp)",
     "- Docs (/docs, /docs/quickstart, /docs/auth, /docs/api, /docs/mcp, /docs/cli, /docs/cookbook); API keys (lit_sk_..., SHA-256 hashed, scopes: messages, files, mcp:read, mcp:ask, mcp:memory:read, mcp:memory:write) created in /console.",
-    "- Logic CLI (@logic-intelligence/cli): `npm install -g @logic-intelligence/cli` or `/install.sh`, `logic login` (`--manual` copy-paste OAuth 2.1 code, `--loopback`, `--switch-account`), slash commands (`/help`, `/model`, `/plan`, `/skills`, `/mcp`, `/usage`), `logic -p`, `logic mcp serve`.",
+    "- Logic CLI (`logic`): `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash`, `npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz`, or Windows `irm https://www.logicintelligencetechnologies.in/install.ps1 | iex`, `logic login` (`--manual` copy-paste OAuth 2.1 code, `--loopback`, `--switch-account`), slash commands (`/help`, `/model`, `/plan`, `/skills`, `/mcp`, `/usage`), `logic -p`, `logic mcp serve`.",
     "- Universal MCP endpoint /api/mcp (OAuth 2.1 PKCE discovery /.well-known/oauth-protected-resource), SDKs `npm i @lit-ai/sdk` & `pip install lit-ai-sdk`, Desktop downloads macOS .dmg (`Cmd+Shift+L`, Gatekeeper: right-click Open) & Windows .exe/.msi (`Ctrl+Shift+L`, SmartScreen: More info -> Run anyway) at /downloads, iOS Safari/Android Chrome Add to Home Screen & Early Access Beta.",
   ];
   digestCache = lines.join("\n");
