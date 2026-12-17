@@ -10,7 +10,7 @@ import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cas
 import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { useLogicTheme } from "../logic-theme";
-import { openWebsitePlans } from "../desktop/useDesktopShell";
+import { useOpenWebsitePlans } from "../desktop/useDesktopShell";
 
 type Prefill = { name: string; email: string; phone: string };
 
@@ -34,6 +34,7 @@ export function InAppPlansCheckout({
   onClose: () => void;
   onActivated: (newPlanId: LogicPlanId) => void;
 }) {
+  const openWebsitePlans = useOpenWebsitePlans();
   const reduce = useReducedMotion();
   const { resolved: portalTheme } = useLogicTheme("system");
   const [mounted, setMounted] = useState(false);

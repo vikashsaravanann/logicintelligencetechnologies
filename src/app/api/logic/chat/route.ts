@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { after } from "next/server";
 import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
-import { buildPromptParts, buildSystemPrompt, db, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
+import { buildPromptParts, buildSystemPrompt, db, logicQuotaHeaders, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
 import { getAiKillSwitchStatus } from "@/lib/governance/kill-switch";
 import { gradeCragRelevance, rerankChunks, resolvePreRetrievalScope, transformSearchQuery } from "@/lib/ai/crag-and-rerank";
 import { getPublicFaqCache, isCacheablePublicFaq, setPublicFaqCache } from "@/lib/ai/faq-cache";
@@ -23,8 +24,9 @@ import { SupabaseCheckpointSaver } from "@/lib/lang/checkpointer";
 import { runLogicWorkflow } from "@/lib/lang/agent-graph";
 import { startLogicTrace } from "@/lib/lang/observability";
 import { log, requestId } from "@/lib/ops/log";
-import { dispatchUserNotification } from "@/lib/notifications/dispatch";
+import { notifyConversationReplyReady } from "@/lib/notifications/response-ready";
 import { assembleProjectContext, updateConversationProjectMemory } from "@/lib/projects/contextAssembler";
+import { log as appLog } from "@/lib/ops/log";
 
 export const runtime = "nodejs";
 
@@ -61,6 +63,72 @@ const MODE_RULES: Record<string, string> = {
 
 const json = (status: number, body: unknown, extraHeaders: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...extraHeaders } });
+
+function dispatchProjectMemoryUpdate(input: {
+  userId: string;
+  projectId: string;
+  conversationId: string;
+  userMessage: string;
+  assistantReply: string;
+}): void {
+  void import("@/lib/qstash/client")
+    .then(async ({ isQStashPublishConfigured, publishJsonJob }) => {
+      if (isQStashPublishConfigured()) {
+        await publishJsonJob("/api/jobs/project-memory", {
+          userId: input.userId,
+          projectId: input.projectId,
+          conversationId: input.conversationId,
+        });
+        return;
+      }
+      await updateConversationProjectMemory(input);
+    })
+    .catch(() => {
+      appLog("warn", "project_memory.qstash_dispatch_failed", {
+        user_id: input.userId,
+        project_id: input.projectId,
+        conversation_id: input.conversationId,
+      });
+      void updateConversationProjectMemory(input);
+    });
+}
+
+function scheduleResponseReady(input: {
+    userId: string;
+    email: string | null;
+    conversationId: string;
+    completionId: string;
+}): void {
+    after(async () => {
+      try {
+        const { isQStashPublishConfigured, publishJsonJob } = await import("@/lib/qstash/client");
+        if (isQStashPublishConfigured()) {
+          await publishJsonJob("/api/jobs/response-ready", {
+            userId: input.userId,
+            conversationId: input.conversationId,
+            completionId: input.completionId,
+          }, {
+            deduplicationId: `response-ready-${input.completionId}`,
+          });
+          return;
+        }
+        await notifyConversationReplyReady(input);
+      } catch {
+        appLog("warn", "response_ready.qstash_dispatch_failed", {
+          user_id: input.userId,
+          conversation_id: input.conversationId,
+        });
+        try {
+          await notifyConversationReplyReady(input);
+        } catch {
+          appLog("error", "response_ready.dispatch_failed", {
+            user_id: input.userId,
+            conversation_id: input.conversationId,
+          });
+        }
+      }
+    });
+}
 
 function titleFrom(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
@@ -111,6 +179,9 @@ export async function POST(request: Request) {
 
   const settings = await loadSettings(user.id);
   const [usage, quota] = await Promise.all([usageToday(user.id), usageLimitsFor(user)]);
+  if (!quota.quotaStoreAvailable) {
+    return json(503, { error: "Usage protection is temporarily unavailable. Please try again shortly." });
+  }
   const usedToday = usage.messages + usage.byok;
   if (settings.wellbeing.dailyLimit && usedToday >= settings.wellbeing.dailyLimit) {
     return json(429, { error: `You've reached the daily limit you set in Well-being (${settings.wellbeing.dailyLimit} messages). You can change it in Settings.`, code: "wellbeing" });
@@ -139,12 +210,7 @@ export async function POST(request: Request) {
           resetsAt: quota.blocked.resetsAt,
         },
       },
-      {
-        "X-Logic-Plan-Id": quota.planId,
-        "X-Logic-Quota-Used-Pct": String(Math.max(quota.session.percent, quota.week.percent)),
-        "X-Logic-Quota-Week-Pct": String(quota.week.percent),
-        "X-Logic-Quota-Reset": quota.blocked.resetsAt,
-      },
+      logicQuotaHeaders(quota),
     );
   }
 
@@ -155,6 +221,9 @@ export async function POST(request: Request) {
     feature: featureKind,
     isComplimentary: quota.planId === "max" || quota.planId === "enterprise",
   });
+  if (process.env.NODE_ENV === "production" && !featureBudget.allowed && featureBudget.usedTokens === 0) {
+    return json(503, { error: "Usage protection is temporarily unavailable. Please try again shortly." });
+  }
   if (!featureBudget.allowed) {
     return json(429, { error: `Daily ${featureKind} token budget reached cleanly for your plan tier. Resets tomorrow IST.`, code: "quota" });
   }
@@ -474,6 +543,14 @@ export async function POST(request: Request) {
           messageId = saved?.id ?? null;
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
         }
+        if (saving && conversationId && messageId) {
+          scheduleResponseReady({
+            userId: user.id,
+            email: user.email ?? null,
+            conversationId,
+            completionId: messageId,
+          });
+        }
         send(controller, { type: "delta", text: comingSoon.reply });
         send(controller, { type: "done", messageId, model: lit.label, sources, trace, createdAt: new Date().toISOString() });
         controller.close();
@@ -589,9 +666,6 @@ export async function POST(request: Request) {
           recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn, tokensOut: tokens }),
           faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
           memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
-          projectId && conversationId && saving
-            ? updateConversationProjectMemory({ userId: user.id, projectId, conversationId, userMessage: message, assistantReply: finalText })
-            : Promise.resolve(),
           traceHandle.finish({
             runId,
             userId: user.id,
@@ -609,16 +683,23 @@ export async function POST(request: Request) {
             traceSteps: [...trace, ...(ttftMs ? [`TTFT ${ttftMs}ms, cached ${cachedTokens} tok`] : [])],
           }),
         ]);
-        if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
-        if (conversationId) {
-          void dispatchUserNotification({
+        if (projectId && conversationId && saving) {
+          dispatchProjectMemoryUpdate({
             userId: user.id,
-            email: user.email,
-            category: "ai_completion",
-            title: mode === "deep" ? "Deep Research complete" : "Response ready · Logic SI",
-            body: `Finished answering "${titleFrom(message)}".`,
-            href: `/logic?chat=${conversationId}`,
-          }).catch(() => undefined);
+            projectId,
+            conversationId,
+            userMessage: message,
+            assistantReply: finalText,
+          });
+        }
+        if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
+        if (conversationId && saving && messageId) {
+          scheduleResponseReady({
+            userId: user.id,
+            email: user.email ?? null,
+            conversationId,
+            completionId: messageId,
+          });
         }
         const updatedQuota = usesLit ? await usageLimitsFor(user).catch(() => quota) : quota;
         send(controller, {
@@ -695,10 +776,7 @@ export async function POST(request: Request) {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-store, no-transform",
       "X-Accel-Buffering": "no",
-      "X-Logic-Plan-Id": quota.planId,
-      "X-Logic-Quota-Used-Pct": String(Math.max(quota.session.percent, quota.week.percent)),
-      "X-Logic-Quota-Week-Pct": String(quota.week.percent),
-      "X-Logic-Quota-Reset": quota.session.resetsAt ?? quota.week.resetsAt,
+      ...logicQuotaHeaders(quota),
     },
   });
 }

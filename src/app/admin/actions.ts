@@ -19,6 +19,8 @@ import { isValidEmail } from "@/lib/email/validation";
 import { COMPANY } from "@/config/company";
 import { z } from "zod";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
+import * as Sentry from "@sentry/nextjs";
+import { scheduleConsultationReminders } from "@/lib/qstash/client";
 
 const actorOf = (s: { userId: string; email: string | null; role: string }): StaffActor => ({
   userId: s.userId,
@@ -305,6 +307,19 @@ export async function sendConsultationConfirmationAction(
     throw new Error(emailRes.message || "Could not dispatch consultation confirmation email.");
   }
 
+  let remindersScheduled = false;
+  try {
+    remindersScheduled = await scheduleConsultationReminders({
+      bookingId: booking.id,
+      slotTime,
+    });
+  } catch {
+    Sentry.captureMessage("Could not schedule consultation reminder jobs", {
+      level: "error",
+      tags: { feature: "email-outbox", surface: "web" },
+    });
+  }
+
   await recordAdminAction({
     actor,
     action: "booking.send_confirmation",
@@ -314,12 +329,13 @@ export async function sendConsultationConfirmationAction(
     metadata: {
       recipient: booking.email,
       messageId: emailRes.messageId,
-      delivered: true,
+      delivered: emailRes.status === "sent",
+      remindersScheduled,
     },
   });
 
   revalidatePath("/admin/bookings");
-  return { success: true, messageId: emailRes.messageId, recipient: booking.email };
+  return { success: true, messageId: emailRes.messageId, recipient: booking.email, remindersScheduled };
 }
 
 export async function sendAdminEmail(to: string, subject: string, message: string) {

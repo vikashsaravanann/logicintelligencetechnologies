@@ -6,7 +6,7 @@
  * (`chat`, `deep`, `canvas`, `parse`), and surfaces hourly global cost anomalies.
  */
 
-import { redis } from "@/lib/ai/redis";
+import { redis, withRedisTimeout } from "@/lib/ai/redis";
 import { estimateRequestCostUsd } from "@/config/model-registry";
 
 export type CostFeature = "chat" | "deep" | "canvas" | "parse";
@@ -37,14 +37,21 @@ export async function checkFeatureBudget(opts: {
 }): Promise<{ allowed: boolean; usedTokens: number; limitTokens: number }> {
   const tier = DAILY_FEATURE_TOKEN_CAPS[opts.planId] ?? DAILY_FEATURE_TOKEN_CAPS.included;
   const limitTokens = tier[opts.feature] ?? tier.chat;
-  if (opts.isComplimentary || !redis) return { allowed: true, usedTokens: 0, limitTokens };
+  if (opts.isComplimentary) return { allowed: true, usedTokens: 0, limitTokens };
+  if (!redis) {
+    return {
+      allowed: process.env.NODE_ENV !== "production",
+      usedTokens: 0,
+      limitTokens,
+    };
+  }
 
   try {
     const key = `user:${opts.userId}:ai_budget:${todayKeyIST()}:${opts.feature}`;
-    const used = Number((await redis.get<number>(key)) ?? 0);
+    const used = Number((await withRedisTimeout(redis.get<number>(key))) ?? 0);
     return { allowed: used < limitTokens, usedTokens: used, limitTokens };
   } catch {
-    return { allowed: true, usedTokens: 0, limitTokens };
+    return { allowed: process.env.NODE_ENV !== "production", usedTokens: 0, limitTokens };
   }
 }
 
@@ -57,22 +64,33 @@ export async function recordFeatureCost(opts: {
 }): Promise<{ costUsd: number; hourlyAnomaly: boolean }> {
   const costUsd = estimateRequestCostUsd(opts.modelId, opts.tokensIn, opts.tokensOut);
   const totalTokens = Math.max(0, opts.tokensIn) + Math.max(0, opts.tokensOut);
-  if (!redis) return { costUsd, hourlyAnomaly: false };
+  const redisClient = redis;
+  if (!redisClient) return { costUsd, hourlyAnomaly: false };
 
   try {
     const userKey = `user:${opts.userId}:ai_budget:${todayKeyIST()}:${opts.feature}`;
     const hourKey = `lit:ai_spend_hour:${hourKeyUTC()}`;
+    const incrementWithTtl = (key: string, amount: number, ttl: number) =>
+      withRedisTimeout(
+        redisClient.eval(
+          `
+            local amount = tonumber(ARGV[1])
+            local total = redis.call('INCRBY', KEYS[1], amount)
+            if total == amount then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2])) end
+            return total
+          `,
+          [key],
+          [amount, ttl],
+        ),
+      );
     const [_, hourlyMicroUsd] = await Promise.all([
-      redis.incrby(userKey, totalTokens).then(() => redis!.expire(userKey, 60 * 60 * 36)),
-      redis.incrby(hourKey, Math.round(costUsd * 1_000_000)).then(async (v) => {
-        await redis!.expire(hourKey, 60 * 60 * 48);
-        return v;
-      }),
+      incrementWithTtl(userKey, totalTokens, 36 * 60 * 60),
+      incrementWithTtl(hourKey, Math.round(costUsd * 1_000_000), 48 * 60 * 60),
     ]);
     const hourlyUsd = Number(hourlyMicroUsd) / 1_000_000;
     const hourlyAnomaly = hourlyUsd >= HOURLY_ANOMALY_USD;
     if (hourlyAnomaly) {
-      await redis.set("lit:ai_hourly_alert", { hour: hourKeyUTC(), hourlyUsd, at: new Date().toISOString() }, { ex: 7200 });
+      await redisClient.set("lit:ai_hourly_alert", { hour: hourKeyUTC(), hourlyUsd, at: new Date().toISOString() }, { ex: 7200 });
     }
     return { costUsd, hourlyAnomaly };
   } catch {

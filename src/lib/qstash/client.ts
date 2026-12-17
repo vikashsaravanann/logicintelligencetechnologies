@@ -1,0 +1,173 @@
+import "server-only";
+
+import { Client } from "@upstash/qstash";
+import { createQStashVerifiedHandler } from "./signature";
+
+const qstashUrl = process.env.QSTASH_URL || process.env.EMAIL_QSTASH_URL;
+const qstashToken = process.env.QSTASH_TOKEN || process.env.EMAIL_QSTASH_TOKEN;
+const currentSigningKey =
+  process.env.QSTASH_CURRENT_SIGNING_KEY || process.env.EMAIL_QSTASH_CURRENT_SIGNING_KEY;
+const nextSigningKey =
+  process.env.QSTASH_NEXT_SIGNING_KEY || process.env.EMAIL_QSTASH_NEXT_SIGNING_KEY;
+const callbackBaseUrl =
+  process.env.QSTASH_CALLBACK_BASE_URL ||
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://www.logicintelligencetechnologies.in";
+
+let client: Client | null = null;
+try {
+  if (qstashUrl && qstashToken) client = new Client({ baseUrl: qstashUrl, token: qstashToken });
+} catch {
+  console.error("[qstash] Client initialization failed");
+}
+
+export function isQStashConfigured(): boolean {
+  return Boolean(client && currentSigningKey && nextSigningKey);
+}
+
+export function isQStashPublishConfigured(): boolean {
+  return isQStashConfigured();
+}
+
+export function qstashJobUrl(path: string): string {
+  return new URL(path, callbackBaseUrl).toString();
+}
+
+export async function publishJsonJob(
+  path: string,
+  body: Record<string, unknown>,
+  options: { notBefore?: number; retries?: number; deduplicationId?: string } = {},
+): Promise<string> {
+  if (!isQStashConfigured() || !client) throw new Error("QStash publishing is not configured");
+  const result = await client.publishJSON({
+    url: qstashJobUrl(path),
+    body,
+    retries: options.retries ?? 5,
+    retryDelay: "1000 * (2 ** retried)",
+    ...(options.deduplicationId ? { deduplicationId: options.deduplicationId } : {}),
+    ...(options.notBefore ? { notBefore: options.notBefore } : {}),
+  });
+  return result.messageId;
+}
+
+export async function scheduleConsultationReminders(input: {
+  bookingId: string;
+  slotTime: string;
+}): Promise<boolean> {
+  if (!isQStashConfigured()) return false;
+  const slot = new Date(input.slotTime).getTime();
+  if (!Number.isFinite(slot)) throw new Error("Invalid consultation slot time");
+  const reminders = [
+    { window: "24h", offsetMs: 24 * 60 * 60_000 },
+    { window: "1h", offsetMs: 60 * 60_000 },
+  ].filter((reminder) => slot - reminder.offsetMs > Date.now());
+  await Promise.all(
+    reminders.map((reminder) =>
+      publishJsonJob(
+        "/api/jobs/consultation-reminder",
+        { bookingId: input.bookingId, window: reminder.window },
+        {
+          notBefore: slot - reminder.offsetMs,
+          deduplicationId: `consultation-reminder-${input.bookingId}-${reminder.window}`,
+        },
+      ),
+    ),
+  );
+  return true;
+}
+
+export async function syncScheduledTask(task: {
+  id: string;
+  userId: string;
+  schedule: "manual" | "daily" | "weekly";
+  status: "active" | "paused";
+}): Promise<void> {
+  if (!isQStashConfigured() || !client) {
+    if (task.schedule === "manual" || task.status !== "active") return;
+    throw new Error("QStash publishing and signing keys are not configured");
+  }
+  const scheduleId = `lit-task-${task.id}`;
+  if (task.schedule === "manual" || task.status !== "active") {
+    const schedules = await client.schedules.list();
+    if (schedules.some((schedule) => schedule.scheduleId === scheduleId)) {
+      await client.schedules.delete(scheduleId);
+    }
+    return;
+  }
+
+  const schedules = await client.schedules.list();
+  if (schedules.some((schedule) => schedule.scheduleId === scheduleId)) {
+    await client.schedules.delete(scheduleId);
+  }
+  await client.schedules.create({
+    scheduleId,
+    destination: qstashJobUrl("/api/jobs/scheduled-runner"),
+    cron:
+      task.schedule === "daily"
+        ? "CRON_TZ=Asia/Kolkata 0 9 * * *"
+        : "CRON_TZ=Asia/Kolkata 0 9 * * 1",
+    body: JSON.stringify({ taskId: task.id, userId: task.userId }),
+    headers: { "Content-Type": "application/json" },
+    retries: 5,
+    timeout: 120,
+  });
+}
+
+export async function getQStashHealth(): Promise<{
+  status: "HEALTHY" | "DEGRADED" | "NOT_CONFIGURED";
+  signingKeysConfigured: boolean;
+  schedules: number | null;
+  deadLetterCount: number | null;
+  latencyMs: number | null;
+}> {
+  if (!client) {
+    return {
+      status: "NOT_CONFIGURED",
+      signingKeysConfigured: Boolean(currentSigningKey && nextSigningKey),
+      schedules: null,
+      deadLetterCount: null,
+      latencyMs: null,
+    };
+  }
+
+  const started = Date.now();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const remoteCheck = Promise.all([
+      client.schedules.list(),
+      client.dlq.listMessages({ count: 100 }),
+    ]);
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("QStash health check timed out")), 2500);
+    });
+    const [schedules, deadLetter] = await Promise.race([remoteCheck, timeout]);
+    return {
+      status: currentSigningKey && nextSigningKey ? "HEALTHY" : "DEGRADED",
+      signingKeysConfigured: Boolean(currentSigningKey && nextSigningKey),
+      schedules: schedules.length,
+      deadLetterCount: deadLetter.messages.length,
+      latencyMs: Date.now() - started,
+    };
+  } catch {
+    return {
+      status: "DEGRADED",
+      signingKeysConfigured: Boolean(currentSigningKey && nextSigningKey),
+      schedules: null,
+      deadLetterCount: null,
+      latencyMs: Date.now() - started,
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export function withQStashSignature(
+  path: string,
+  handler: (request: Request) => Promise<Response>,
+): (request: Request) => Promise<Response> {
+  return createQStashVerifiedHandler(path, callbackBaseUrl, {
+    currentSigningKey,
+    nextSigningKey,
+    devMode: false,
+  }, handler);
+}

@@ -275,7 +275,7 @@ describe('Milestone 1 (AUTH01 - AUTH16) Auth & Database Hardening Behavioral Tes
   describe('AUTH13: Command Center Financial Scoping for Non-Superadmin Staff', () => {
     test('Dashboard (Command Center) is reachable only by super admins', () => {
       const layout = fs.readFileSync(path.join(process.cwd(), 'src/app/admin/layout.tsx'), 'utf8');
-      const mw = fs.readFileSync(path.join(process.cwd(), 'src/middleware.ts'), 'utf8');
+      const mw = fs.readFileSync(path.join(process.cwd(), 'src/proxy.ts'), 'utf8');
       const page = fs.readFileSync(path.join(process.cwd(), 'src/app/admin/command-center/page.tsx'), 'utf8');
       assert.ok(layout.includes('requireSuperAdminPage('));
       assert.ok(mw.includes('profile?.role !== "super_admin"'));

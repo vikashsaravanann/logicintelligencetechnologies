@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, getSignedInUser } from "@/lib/logic/server";
 import { rateLimit } from "@/lib/ai/rate-limit";
+import { isQStashConfigured, syncScheduledTask } from "@/lib/qstash/client";
 
 export const runtime = "nodejs";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -45,6 +46,11 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid task fields" }, { status: 422 });
   }
+  if (parsed.data.schedule !== "manual") {
+    if (!isQStashConfigured()) {
+      return NextResponse.json({ error: "Scheduled tasks are not configured yet" }, { status: 503 });
+    }
+  }
 
   const { data, error } = await db
     .from("user_tasks")
@@ -53,6 +59,14 @@ export async function POST(request: Request) {
     .single();
   if (error || !data) return NextResponse.json({ error: "Could not save task" }, { status: 500 });
 
+  if (data.schedule !== "manual" && data.status === "active") {
+    try {
+      await syncScheduledTask({ id: data.id, userId: user.id, schedule: data.schedule, status: data.status });
+    } catch {
+      await db.from("user_tasks").delete().eq("id", data.id).eq("user_id", user.id);
+      return NextResponse.json({ error: "Could not configure scheduled task" }, { status: 503 });
+    }
+  }
   return NextResponse.json({ task: data }, { status: 201, headers: noStore });
 }
 
@@ -66,6 +80,14 @@ export async function PATCH(request: Request) {
   }
 
   const { id, mark_run, ...rest } = parsed.data;
+  const { data: previous } = await db
+    .from("user_tasks")
+    .select("id, user_id, schedule, status")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!previous) return NextResponse.json({ error: "Task not found" }, { status: 404 });
+
   const update = {
     ...rest,
     ...(mark_run ? { last_run_at: new Date().toISOString() } : {}),
@@ -81,6 +103,28 @@ export async function PATCH(request: Request) {
     .maybeSingle();
   if (error || !data) return NextResponse.json({ error: "Task not found" }, { status: 404 });
 
+  if (rest.schedule !== undefined || rest.status !== undefined) {
+    try {
+      await syncScheduledTask({ id, userId: user.id, schedule: data.schedule, status: data.status });
+    } catch {
+      await db.from("user_tasks").update({
+        schedule: previous.schedule,
+        status: previous.status,
+        updated_at: new Date().toISOString(),
+      }).eq("id", id).eq("user_id", user.id);
+      try {
+        await syncScheduledTask({
+          id,
+          userId: user.id,
+          schedule: previous.schedule,
+          status: previous.status,
+        });
+      } catch {
+        console.error("[logic-tasks] QStash schedule rollback failed");
+      }
+      return NextResponse.json({ error: "Could not update scheduled task" }, { status: 503 });
+    }
+  }
   return NextResponse.json({ task: data }, { headers: noStore });
 }
 
@@ -93,6 +137,11 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Valid task id required" }, { status: 422 });
   }
 
+  try {
+    await syncScheduledTask({ id, userId: user.id, schedule: "manual", status: "paused" });
+  } catch {
+    return NextResponse.json({ error: "Could not cancel scheduled task" }, { status: 503 });
+  }
   await db.from("user_tasks").delete().eq("id", id).eq("user_id", user.id);
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

@@ -14,9 +14,9 @@ import {
 } from "./desktop/useDesktopShell";
 
 /**
- * Unified Liquid Glass "Enable Notifications" button shared across Web (/logic),
- * Desktop App (macOS/Windows), iOS App, Android App & Settings.
- * Matches the exact pill scale and alignment of "Launch Workspace" / "Enter Workspace".
+ * Unified Liquid Glass notification permission control for Settings across Web,
+ * Desktop App (macOS/Windows), iOS App and Android App.
+ * Uses the shared Logic SI Liquid Glass pill treatment.
  */
 export function NotificationEnableButton({
   size = "hero",

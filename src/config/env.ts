@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const optionalUrl = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().url().optional(),
+);
+
 // ---------------------------------------------------------------------------
 // Schema
 // ---------------------------------------------------------------------------
@@ -41,6 +46,54 @@ const envSchema = z.object({
     .default("support@logicintelligencetechnologies.in"),
   UPSTASH_REDIS_REST_URL: z.string().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+  KV_REST_API_URL: z.string().url().optional(),
+  KV_REST_API_TOKEN: z.string().optional(),
+  QSTASH_URL: optionalUrl,
+  EMAIL_QSTASH_URL: optionalUrl,
+  QSTASH_TOKEN: z.string().optional(),
+  EMAIL_QSTASH_TOKEN: z.string().optional(),
+  QSTASH_CURRENT_SIGNING_KEY: z.string().optional(),
+  EMAIL_QSTASH_CURRENT_SIGNING_KEY: z.string().optional(),
+  QSTASH_NEXT_SIGNING_KEY: z.string().optional(),
+  EMAIL_QSTASH_NEXT_SIGNING_KEY: z.string().optional(),
+  QSTASH_CALLBACK_BASE_URL: optionalUrl,
+  SENTRY_DSN: optionalUrl,
+  NEXT_PUBLIC_SENTRY_DSN: optionalUrl,
+  SENTRY_AUTH_TOKEN: z.string().optional(),
+  SENTRY_ORG: z.string().optional(),
+  SENTRY_PROJECT: z.string().optional(),
+}).superRefine((value, ctx) => {
+  const redisPairs = [
+    ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
+    ["KV_REST_API_URL", "KV_REST_API_TOKEN"],
+  ] as const;
+  for (const [url, token] of redisPairs) {
+    if (Boolean(value[url]) !== Boolean(value[token])) {
+      ctx.addIssue({
+        code: "custom",
+        path: [url],
+        message: `${url} and ${token} must be configured together`,
+      });
+    }
+  }
+  const qstashUrl = value.QSTASH_URL || value.EMAIL_QSTASH_URL;
+  const qstashToken = value.QSTASH_TOKEN || value.EMAIL_QSTASH_TOKEN;
+  if (Boolean(qstashUrl) !== Boolean(qstashToken)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["QSTASH_TOKEN"],
+      message: "A QStash URL and token must be configured together",
+    });
+  }
+  const currentSigningKey = value.QSTASH_CURRENT_SIGNING_KEY || value.EMAIL_QSTASH_CURRENT_SIGNING_KEY;
+  const nextSigningKey = value.QSTASH_NEXT_SIGNING_KEY || value.EMAIL_QSTASH_NEXT_SIGNING_KEY;
+  if (Boolean(currentSigningKey) !== Boolean(nextSigningKey)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["QSTASH_CURRENT_SIGNING_KEY"],
+      message: "QStash current and next signing keys must be configured together",
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -55,6 +108,22 @@ const parsed = envSchema.safeParse({
   LEAD_NOTIFICATION_EMAIL: process.env.LEAD_NOTIFICATION_EMAIL,
   UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
   UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+  KV_REST_API_URL: process.env.KV_REST_API_URL,
+  KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN,
+  QSTASH_URL: process.env.QSTASH_URL,
+  EMAIL_QSTASH_URL: process.env.EMAIL_QSTASH_URL,
+  QSTASH_TOKEN: process.env.QSTASH_TOKEN,
+  EMAIL_QSTASH_TOKEN: process.env.EMAIL_QSTASH_TOKEN,
+  QSTASH_CURRENT_SIGNING_KEY: process.env.QSTASH_CURRENT_SIGNING_KEY,
+  EMAIL_QSTASH_CURRENT_SIGNING_KEY: process.env.EMAIL_QSTASH_CURRENT_SIGNING_KEY,
+  QSTASH_NEXT_SIGNING_KEY: process.env.QSTASH_NEXT_SIGNING_KEY,
+  EMAIL_QSTASH_NEXT_SIGNING_KEY: process.env.EMAIL_QSTASH_NEXT_SIGNING_KEY,
+  QSTASH_CALLBACK_BASE_URL: process.env.QSTASH_CALLBACK_BASE_URL,
+  SENTRY_DSN: process.env.SENTRY_DSN,
+  NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+  SENTRY_ORG: process.env.SENTRY_ORG,
+  SENTRY_PROJECT: process.env.SENTRY_PROJECT,
 });
 
 if (!parsed.success) {
@@ -98,6 +167,22 @@ export const env = parsed.success
         "support@logicintelligencetechnologies.in",
       UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
       UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+      KV_REST_API_URL: process.env.KV_REST_API_URL,
+      KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN,
+      QSTASH_URL: process.env.QSTASH_URL,
+      EMAIL_QSTASH_URL: process.env.EMAIL_QSTASH_URL,
+      QSTASH_TOKEN: process.env.QSTASH_TOKEN,
+      EMAIL_QSTASH_TOKEN: process.env.EMAIL_QSTASH_TOKEN,
+      QSTASH_CURRENT_SIGNING_KEY: process.env.QSTASH_CURRENT_SIGNING_KEY,
+      EMAIL_QSTASH_CURRENT_SIGNING_KEY: process.env.EMAIL_QSTASH_CURRENT_SIGNING_KEY,
+      QSTASH_NEXT_SIGNING_KEY: process.env.QSTASH_NEXT_SIGNING_KEY,
+      EMAIL_QSTASH_NEXT_SIGNING_KEY: process.env.EMAIL_QSTASH_NEXT_SIGNING_KEY,
+      QSTASH_CALLBACK_BASE_URL: process.env.QSTASH_CALLBACK_BASE_URL,
+      SENTRY_DSN: process.env.SENTRY_DSN,
+      NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+      SENTRY_ORG: process.env.SENTRY_ORG,
+      SENTRY_PROJECT: process.env.SENTRY_PROJECT,
     };
 
 export function isPublicEnvLive(): boolean {

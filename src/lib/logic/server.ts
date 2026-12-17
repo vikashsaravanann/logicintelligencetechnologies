@@ -60,7 +60,7 @@ function exactIlike(v: string): string {
 export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const { activeLogicPlan } = await import("./plans");
   const email = exactIlike((user.email ?? "").trim().toLowerCase());
-  const { redis } = await import("@/lib/ai/redis");
+  const { redis, withRedisTimeout } = await import("@/lib/ai/redis");
   const [plan, client, windowRow, weekUsage] = await Promise.all([
     activeLogicPlan(user.id, user.email),
     (async () => {
@@ -93,12 +93,19 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const sessionActive = !!windowRow && now < sessionEnds;
   const sessionUsed = sessionActive ? windowRow!.window_count : 0;
   let sessionTokensUsed = 0;
+  let quotaStoreAvailable = true;
   if (sessionActive && redis && windowRow?.window_started_at) {
     try {
-      sessionTokensUsed = Number((await redis.get<number>(`user:${user.id}:session_tokens:${windowRow.window_started_at}`)) ?? 0);
+      sessionTokensUsed = Number(
+        (await withRedisTimeout(
+          redis.get<number>(`user:${user.id}:session_tokens:${windowRow.window_started_at}`),
+        )) ?? 0,
+      );
     } catch {
-      sessionTokensUsed = 0;
+      quotaStoreAvailable = process.env.NODE_ENV !== "production";
     }
+  } else if (sessionActive && process.env.NODE_ENV === "production") {
+    quotaStoreAvailable = false;
   }
   const weekUsed = weekUsage.messages;
   const weekTokensUsed = weekUsage.tokens;
@@ -113,6 +120,7 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
 
   return {
     tier,
+    quotaStoreAvailable,
     planId: plan.id,
     planName,
     until: plan.until,
@@ -125,6 +133,7 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
 
 export type UsageLimits = {
   tier: "account" | "client" | "plan";
+  quotaStoreAvailable: boolean;
   planId: LogicPlanId;
   planName: string;
   until: string | null;
@@ -152,19 +161,61 @@ export async function recordSessionUse(userId: string, sessionHours: number, tot
   if (error) console.warn("[logic-ai] session count failed", error.message);
   if (totalTokens > 0) {
     try {
-      const [{ data: win }, { redis }] = await Promise.all([
+      const [{ data: win }, { redis, withRedisTimeout }] = await Promise.all([
         db.from("logic_usage_windows").select("window_started_at").eq("user_id", userId).maybeSingle(),
         import("@/lib/ai/redis"),
       ]);
       if (redis && win?.window_started_at) {
         const key = `user:${userId}:session_tokens:${win.window_started_at}`;
-        await redis.incrby(key, Math.round(totalTokens));
-        await redis.expire(key, Math.max(3600, Math.round(sessionHours * 3600) + 600));
+        const ttl = Math.max(
+          1,
+          Math.ceil(
+            (new Date(win.window_started_at).getTime() + sessionHours * 3600_000 - Date.now()) /
+              1000,
+          ),
+        );
+        await withRedisTimeout(
+          redis.eval(
+            `
+              local amount = tonumber(ARGV[1])
+              local total = redis.call('INCRBY', KEYS[1], amount)
+              if total == amount then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2])) end
+              return total
+            `,
+            [key],
+            [Math.round(totalTokens), ttl],
+          ),
+        );
       }
     } catch {
       /* session token Redis cache is best-effort alongside DB usage_daily tokens */
     }
   }
+}
+
+export function logicQuotaHeaders(quota: UsageLimits): Record<string, string> {
+  const useWeek =
+    quota.blocked?.kind === "week" ||
+    (!quota.blocked && quota.week.percent >= quota.session.percent);
+  const window = useWeek ? quota.week : quota.session;
+  const useTokens = useWeek
+    ? quota.week.tokensUsed / Math.max(1, quota.week.tokensLimit) >=
+      quota.week.used / Math.max(1, quota.week.limit)
+    : quota.session.tokensUsed / Math.max(1, quota.session.tokensLimit) >=
+      quota.session.used / Math.max(1, quota.session.limit);
+  const used = useTokens ? window.tokensUsed : window.used;
+  const limit = useTokens ? window.tokensLimit : window.limit;
+  return {
+    "X-Logic-Plan-Id": quota.planId,
+    "X-Logic-Quota-Used": String(used),
+    "X-Logic-Quota-Limit": String(limit),
+    "X-Logic-Quota-Used-Pct": String(Math.max(quota.session.percent, quota.week.percent)),
+    "X-Logic-Quota-Week-Pct": String(quota.week.percent),
+    "X-Logic-Quota-Reset":
+      quota.blocked?.resetsAt ??
+      (useWeek ? quota.week.resetsAt : quota.session.resetsAt ?? quota.week.resetsAt),
+    "X-Logic-Quota-Window": useWeek ? "week" : "session",
+  };
 }
 
 /** Plain-English time until a reset, e.g. "3 hr 12 min" or "Mon 16 Dec, 12:00 am". */

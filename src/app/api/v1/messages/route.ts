@@ -76,6 +76,9 @@ export async function POST(req: Request) {
   if (!hasDeveloperScope(auth, "messages")) {
     return apiErr(403, "permission_error", "This token does not carry the `messages` scope.");
   }
+  if (!auth.quota.quotaStoreAvailable) {
+    return apiErr(503, "api_error", "Usage protection is temporarily unavailable. Please try again shortly.");
+  }
 
   const rl = await checkRateLimit(`api:v1:messages:${auth.userId}`, 30, 60_000);
   if (!rl.allowed) {

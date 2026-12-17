@@ -1,4 +1,4 @@
-import { redis } from './redis';
+import { redis, withRedisTimeout } from './redis';
 
 const buckets = new Map<string, number[]>();
 
@@ -11,6 +11,7 @@ export type RateLimitStatus = {
   allowed: boolean;
   limit: number;
   remaining: number;
+  resetAt: number;
   resetSeconds: number;
 };
 
@@ -18,7 +19,7 @@ export function rateLimitHeaders(status: RateLimitStatus): Record<string, string
   const headers: Record<string, string> = {
     "X-RateLimit-Limit": String(status.limit),
     "X-RateLimit-Remaining": String(Math.max(0, status.remaining)),
-    "X-RateLimit-Reset": String(status.resetSeconds),
+    "X-RateLimit-Reset": String(Math.ceil(status.resetAt / 1000)),
   };
   if (!status.allowed) {
     headers["Retry-After"] = String(Math.max(1, status.resetSeconds));
@@ -36,42 +37,50 @@ export async function checkRateLimit(key: string, limit: number, windowMs: numbe
 
   if (redis) {
     try {
-      const res = await redis.eval(`
-        redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1] - ARGV[2])
+      const res = await withRedisTimeout(redis.eval(`
+        local now = tonumber(ARGV[1])
+        local window = tonumber(ARGV[2])
+        local limit = tonumber(ARGV[3])
+        redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - window)
         local count = redis.call('ZCARD', KEYS[1])
-        if count >= tonumber(ARGV[3]) then return {0, 0} end
-        redis.call('ZADD', KEYS[1], ARGV[1], ARGV[4])
-        redis.call('PEXPIRE', KEYS[1], ARGV[2])
-        return {1, tonumber(ARGV[3]) - (count + 1)}
-      `, [key], [now, windowMs, limit, crypto.randomUUID()]) as [number, number] | number;
+        local first = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
+        local resetAt = now + window
+        if #first > 1 then resetAt = tonumber(first[2]) + window end
+        if count >= limit then return {0, 0, resetAt} end
+        redis.call('ZADD', KEYS[1], now, ARGV[4])
+        redis.call('PEXPIRE', KEYS[1], window)
+        return {1, limit - (count + 1), resetAt}
+      `, [key], [now, windowMs, limit, crypto.randomUUID()]));
       if (Array.isArray(res)) {
+        const resetAt = Number(res[2] ?? now + windowMs);
         return {
           allowed: Number(res[0]) === 1,
           limit,
           remaining: Math.max(0, Number(res[1] ?? 0)),
-          resetSeconds,
+          resetAt,
+          resetSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
         };
       }
-      const allowed = Number(res) === 1;
-      return { allowed, limit, remaining: allowed ? Math.max(0, limit - 1) : 0, resetSeconds };
+      return { allowed: false, limit, remaining: 0, resetAt: now + windowMs, resetSeconds };
     } catch {
       console.warn("Redis rate limit unavailable");
-      return { allowed: false, limit, remaining: 0, resetSeconds };
+      return { allowed: false, limit, remaining: 0, resetAt: now + windowMs, resetSeconds };
     }
   }
 
   if (process.env.NODE_ENV === "production") {
-    return { allowed: false, limit, remaining: 0, resetSeconds };
+    return { allowed: false, limit, remaining: 0, resetAt: now + windowMs, resetSeconds };
   }
   if (buckets.size > 10000) buckets.clear();
   const next = (buckets.get(key) || []).filter((t) => now - t < windowMs);
+  const resetAt = (next[0] ?? now) + windowMs;
   if (next.length >= limit) {
     buckets.set(key, next);
-    return { allowed: false, limit, remaining: 0, resetSeconds };
+    return { allowed: false, limit, remaining: 0, resetAt, resetSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)) };
   }
   next.push(now);
   buckets.set(key, next);
-  return { allowed: true, limit, remaining: Math.max(0, limit - next.length), resetSeconds };
+  return { allowed: true, limit, remaining: Math.max(0, limit - next.length), resetAt, resetSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)) };
 }
 
 /**

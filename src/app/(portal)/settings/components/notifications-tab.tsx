@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BellOff, BellRing, Check, Laptop, MoonStar, Send, ShieldCheck, Trash2, Volume2 } from "lucide-react";
+import { BellRing, Check, MoonStar, Send, ShieldCheck, Volume2 } from "lucide-react";
 import { Panel, Row, Toggle, ghostButtonClass, inputClass } from "./settings-ui";
 import { NotificationEnableButton } from "@/features/logic-ai/NotificationEnableButton";
 import {
@@ -37,16 +37,6 @@ export type NotificationPrefsState = {
   hide_lockscreen_preview?: boolean;
 };
 
-type InboxItem = {
-  id: string;
-  category: string;
-  title: string;
-  body: string;
-  href: string | null;
-  read_at: string | null;
-  created_at: string;
-};
-
 const SHORTCUT_CHOICES = [
   { id: "CommandOrControl+Shift+L", label: "Cmd / Ctrl + Shift + L (Default)" },
   { id: "CommandOrControl+Alt+L", label: "Cmd / Ctrl + Option / Alt + L" },
@@ -62,8 +52,6 @@ export function NotificationsTab({
   const [prefs, setPrefs] = useState<NotificationPrefsState | null>(
     () => store?.data.notifications.preferences ?? null,
   );
-  const [inbox, setInbox] = useState<InboxItem[]>(() => store?.data.notifications.items ?? []);
-  const [unreadCount, setUnreadCount] = useState(() => store?.data.notifications.unreadCount ?? 0);
   const [perm, setPerm] = useState<PermissionStatusState>("default");
   const [isDesktop, setIsDesktop] = useState(false);
   const [autostart, setAutostart] = useState(false);
@@ -72,35 +60,30 @@ export function NotificationsTab({
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
 
-  const loadAll = useCallback(async () => {
+  const loadPreferences = useCallback(async () => {
     const res = await fetch("/api/logic/notifications", { cache: "no-store" });
     if (res.ok) {
       const json = (await res.json()) as {
         preferences: NotificationPrefsState;
-        notifications: InboxItem[];
-        unreadCount: number;
       };
       setPrefs(json.preferences);
-      setInbox(json.notifications);
-      setUnreadCount(json.unreadCount);
       store?.patchLocal((cur) => ({
         ...cur,
         notifications: {
+          ...cur.notifications,
           preferences: { ...cur.notifications.preferences, ...json.preferences },
-          items: json.notifications,
-          unreadCount: json.unreadCount,
         },
       }));
     }
   }, [store]);
 
   useEffect(() => {
-    if (!store?.data.notifications.preferences) void loadAll();
+    if (!store?.data.notifications.preferences) void loadPreferences();
     const desk = hasTauriRuntime();
     setIsDesktop(desk);
     void queryNotificationPermission().then(setPerm);
     if (desk) void getDesktopAutostart().then(setAutostart);
-  }, [loadAll, store?.data.notifications.preferences]);
+  }, [loadPreferences, store?.data.notifications.preferences]);
 
   const patch = async (nextPatch: Partial<NotificationPrefsState>) => {
     setPrefs((cur) => (cur ? { ...cur, ...nextPatch } : cur));
@@ -135,10 +118,9 @@ export function NotificationsTab({
         fired
           ? "Test notification delivered to your screen!"
           : res.ok
-            ? "Test alert recorded in your in-app inbox (allow OS notifications above for banner popups)."
+            ? "Test alert recorded but not displayed. Allow notifications in your OS or browser settings."
             : "Could not dispatch test notification",
       );
-      void loadAll();
     } finally {
       setTesting(false);
       setTimeout(() => setStatusMsg(null), 3500);
@@ -178,7 +160,7 @@ export function NotificationsTab({
               size="hero"
               onStatusChange={(res) => {
                 setPerm(res);
-                void loadAll();
+                void loadPreferences();
               }}
             />
             {perm === "denied" && isDesktop ? (
@@ -401,80 +383,6 @@ export function NotificationsTab({
             </Row>
           </Panel>
 
-          {/* Recent Notifications Inbox */}
-          <Panel
-            title={`Recent alerts (${unreadCount} unread)`}
-            footer={
-              inbox.length > 0 ? (
-                <div className="flex flex-wrap justify-end gap-2">
-                  {unreadCount > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void fetch("/api/logic/notifications", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ action: "mark_read" }),
-                        }).then(() => void loadAll());
-                      }}
-                      className={ghostButtonClass}
-                    >
-                      Mark all read
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void fetch("/api/logic/notifications?all=1", {
-                        method: "DELETE",
-                      }).then(() => void loadAll());
-                    }}
-                    className={`${ghostButtonClass} text-red-600 dark:text-red-400`}
-                  >
-                    <Trash2 className="mr-1 inline h-3.5 w-3.5" />
-                    Delete all
-                  </button>
-                </div>
-              ) : undefined
-            }
-          >
-            {inbox.length === 0 ? (
-              <div className="flex items-center gap-2.5 px-5 py-5 text-[13.5px] text-[var(--lit-text-muted,#52677C)] sm:px-6">
-                <BellOff className="h-4 w-4 shrink-0" />
-                <span>No alerts yet. Click Send Test Notification above to verify live delivery.</span>
-              </div>
-            ) : (
-              inbox.slice(0, 8).map((n) => (
-                <div key={n.id} className="flex items-start justify-between gap-3 px-5 py-3.5 sm:px-6">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      {!n.read_at ? <span className="h-2 w-2 shrink-0 rounded-full bg-[#1565C0]" /> : null}
-                      <p className="truncate text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{n.title}</p>
-                    </div>
-                    <p className="mt-0.5 text-[12.5px] text-[var(--lit-text-muted,#52677C)]">{n.body}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]">
-                      <Laptop className="h-3 w-3" />
-                      {new Date(n.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void fetch(`/api/logic/notifications?id=${encodeURIComponent(n.id)}`, {
-                          method: "DELETE",
-                        }).then(() => void loadAll());
-                      }}
-                      aria-label={`Delete notification ${n.title}`}
-                      className="grid h-7 w-7 place-items-center rounded-full text-[var(--lit-text-muted)] hover:bg-red-500/15 hover:text-red-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </Panel>
         </>
       ) : null}
     </div>

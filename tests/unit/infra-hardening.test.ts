@@ -4,6 +4,8 @@ import { compactConversationTurns } from "../../src/lib/logic/compaction";
 import { verifyMagicBytes } from "../../src/lib/storage/magic-bytes";
 import { checkRateLimit, rateLimitHeaders } from "../../src/lib/ai/rate-limit";
 import { resolveLogicTheme } from "../../src/features/logic-ai/logic-theme";
+import { scrubSentryEvent } from "../../src/lib/observability/sentry-scrub";
+import { createQStashVerifiedHandler } from "../../src/lib/qstash/signature";
 
 test("compaction: 400K compacts earlier than 1M and preserves summary of dropped turns", () => {
   const turns = Array.from({ length: 12 }, (_, i) => ({
@@ -59,4 +61,58 @@ test("theme resolver: resolves system, light, and dark cleanly", () => {
   assert.equal(resolveLogicTheme("dark", false), "dark");
   assert.equal(resolveLogicTheme("system", true), "dark");
   assert.equal(resolveLogicTheme("system", false), "light");
+});
+
+test("Sentry scrubber removes request PII and message contents while keeping safe identifiers", () => {
+  const event = scrubSentryEvent({
+    request: {
+      url: "https://example.test/api/logic/chat?token=private",
+      headers: {
+        authorization: "Bearer secret",
+        cookie: "session=secret",
+        "x-api-key": "private",
+        "x-request-id": "req_123",
+        "user-agent": "Tauri/2.0 (Macintosh; Intel Mac OS X)",
+      },
+      data: { message: "private user prompt", otp: "123456" },
+      query_string: "token=private",
+      cookies: { session: "secret" },
+    },
+    user: { id: "user_123", email: "private@example.test" },
+    tags: { plan_tier: "max", arbitrary: "private" },
+    message: "private error",
+    extra: { paymentSignature: "private" },
+    exception: { values: [{ type: "Error", value: "private provider response" }] },
+    breadcrumbs: [{ message: "private crumb", data: { prompt: "private" } }],
+  });
+
+  assert.equal(event.request?.url, "/api/logic/chat");
+  assert.deepEqual(event.request?.headers, { "x-request-id": "req_123" });
+  assert.equal(event.request?.data, undefined);
+  assert.equal(event.request?.query_string, undefined);
+  assert.deepEqual(event.user, { id: "user_123" });
+  assert.deepEqual(event.tags, {
+    plan_tier: "max",
+    feature: "logic-chat",
+    surface: "web",
+    route: "/api/logic/chat",
+    platform: "macos-dmg",
+    request_id: "req_123",
+  });
+  assert.equal(event.message, undefined);
+  assert.deepEqual(event.extra, {});
+  assert.equal(event.exception?.values?.[0]?.value, "[redacted]");
+  assert.deepEqual(event.breadcrumbs?.[0]?.data, {});
+});
+
+test("QStash job handler rejects unsigned direct requests", async () => {
+  const handler = createQStashVerifiedHandler(
+    "/api/jobs/test",
+    "https://www.logicintelligencetechnologies.in",
+    { devMode: false },
+    async () => new Response("executed"),
+  );
+  const response = await handler(new Request("https://attacker.invalid/api/jobs/test", { method: "POST" }));
+  assert.equal(response.status, 401);
+  assert.equal(await response.text(), "Unauthorized");
 });

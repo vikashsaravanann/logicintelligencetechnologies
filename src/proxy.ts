@@ -6,7 +6,7 @@ import { isCompanyOnlyPath, isProtectedPath, isPublicPath } from "@/lib/routing/
 
 const BLOCKED_PROBE_RE = /^\/(?:\.env(?:\.|$)|\.git(?:\/|$)|wp-(?:admin|login\.php|content|includes)|xmlrpc\.php|phpmyadmin|pma|cgi-bin|adminer\.php)/i;
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const res = NextResponse.next();
   const path = req.nextUrl.pathname;
   const requested = `${path}${req.nextUrl.search}`;
@@ -14,6 +14,9 @@ export async function middleware(req: NextRequest) {
   if (path === "/checklist.pdf" || BLOCKED_PROBE_RE.test(path)) {
     return new NextResponse("Not Found", { status: 404 });
   }
+
+  // QStash routes enforce signed, URL-bound requests in their route handlers.
+  if (path.startsWith("/api/jobs/") || path === "/monitoring") return res;
 
   if (isPublicPath(path)) {
     if (path === "/login" || path === "/reset-password") {

@@ -11,6 +11,7 @@
 
 import { createHash } from "node:crypto";
 import { redis } from "@/lib/ai/redis";
+import { getRedisCache, setRedisCache } from "@/lib/redis/cache";
 
 export type CachedFaqPayload = {
   text: string;
@@ -53,7 +54,7 @@ function cacheKey(modelId: string, query: string): string {
 export async function getPublicFaqCache(modelId: string, query: string): Promise<CachedFaqPayload | null> {
   if (!redis) return null;
   try {
-    const raw = await redis.get<CachedFaqPayload>(cacheKey(modelId, query));
+    const raw = await getRedisCache<CachedFaqPayload>(cacheKey(modelId, query).replace(/^lit:faq_cache:v1:/, "faq:"));
     if (raw?.text) {
       await redis.hincrby(STATS_PREFIX, "hits", 1).catch(() => undefined);
       return raw;
@@ -67,9 +68,5 @@ export async function getPublicFaqCache(modelId: string, query: string): Promise
 
 export async function setPublicFaqCache(modelId: string, query: string, payload: CachedFaqPayload): Promise<void> {
   if (!redis) return;
-  try {
-    await redis.set(cacheKey(modelId, query), payload, { ex: FAQ_CACHE_TTL_SEC });
-  } catch {
-    /* non-fatal cache write */
-  }
+  await setRedisCache(cacheKey(modelId, query).replace(/^lit:faq_cache:v1:/, "faq:"), payload, FAQ_CACHE_TTL_SEC);
 }

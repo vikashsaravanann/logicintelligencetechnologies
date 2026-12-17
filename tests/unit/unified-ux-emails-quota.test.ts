@@ -35,12 +35,11 @@ test("All 14 newly added lifecycle emails render cleanly with pure-white rounded
   }
 });
 
-test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree checkout & 14-event notifications are wired", () => {
+test("Logic SI overview, /pricing, quota modals, website checkout, and notification settings are wired", () => {
   const overview = readFileSync(join(ROOT, "src/features/logic-ai/LogicPublicMotion.tsx"), "utf8");
   assert.match(overview, /Launch Workspace/);
   assert.match(overview, /Explore Plans/);
   assert.match(overview, /href="\/logic\/plans"/);
-  assert.match(overview, /NotificationEnableButton/);
   assert.doesNotMatch(overview, /View Token Plans/);
 
   const pricing = readFileSync(join(ROOT, "src/app/(marketing)/pricing/page.tsx"), "utf8");
@@ -51,10 +50,14 @@ test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree che
   const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
   assert.match(logicApp, /UpgradeLimitModal/);
   assert.match(logicApp, /InAppPlansCheckout/);
-  assert.match(logicApp, /NotificationBellDrawer/);
+  assert.doesNotMatch(logicApp, /NotificationBellDrawer/);
+  assert.match(logicApp, /useLogicNotificationDelivery/);
   assert.match(logicApp, /logic_plan_subscriptions/);
   assert.match(logicApp, /useVisualViewportLock/);
   assert.match(logicApp, /openWebsitePlans/);
+
+  const notificationSettings = readFileSync(join(ROOT, "src/app/(portal)/settings/components/notifications-tab.tsx"), "utf8");
+  assert.match(notificationSettings, /NotificationEnableButton/);
 
   const inAppPlans = readFileSync(join(ROOT, "src/features/logic-ai/billing/InAppPlansCheckout.tsx"), "utf8");
   assert.match(inAppPlans, /lit-liquid-circle[^\n"]*rounded-full/);

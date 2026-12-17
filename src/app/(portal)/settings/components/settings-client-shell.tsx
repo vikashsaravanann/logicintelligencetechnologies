@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import type { SettingsBootstrapPayload } from "@/lib/logic/settings-bootstrap";
 import { resolveTab, SETTINGS_TABS } from "../settings-tabs";
 import { SettingsClose } from "./settings-modal";
 import { SettingsList, SettingsNav } from "./settings-nav";
 import { SettingsStoreProvider } from "./settings-store";
-import { openWebsitePlans } from "@/features/logic-ai/desktop/useDesktopShell";
+import { useOpenWebsitePlans } from "@/features/logic-ai/desktop/useDesktopShell";
 import { Panel } from "./settings-ui";
 import { AccountTab } from "./account-tab";
 import { BillingTab } from "./billing-tab";
@@ -124,6 +123,7 @@ export function SettingsClientShell({
 }
 
 function TabPanel({ activeTab, data }: { activeTab: string; data: SettingsBootstrapPayload }) {
+  const openWebsitePlans = useOpenWebsitePlans();
   switch (activeTab) {
     case "account":
       return (

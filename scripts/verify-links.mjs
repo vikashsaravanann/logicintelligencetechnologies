@@ -58,7 +58,33 @@ const KNOWN_REDIRECTS = new Map([
   ['/client/profile', '/profile'],
   ['/client/login', '/login'],
   ['/admin', '/admin/command-center'],
+  ['/profile', '/settings'],
+  ['/admin/leads', '/admin/intake'],
+  ['/admin/ai-leads', '/admin/intake'],
+  ['/admin/outreach', '/admin/emails'],
+  ['/admin/outreach/studio', '/admin/emails'],
+  ['/admin/outreach/queue', '/admin/emails'],
+  ['/admin/outreach/suppression', '/admin/emails'],
+  ['/admin/outreach/analytics', '/admin/emails'],
+  ['/admin/outreach/playbook', '/admin/emails'],
+  ['/admin/outreach/compliance', '/admin/emails'],
 ]);
+
+function isResolvableRoute(target) {
+  return discoveredRoutes.some((route) => {
+    if (route.route === target) return true;
+    if (!route.isDynamic) return false;
+    const regex = new RegExp(
+      '^' +
+        route.route
+          .replace(/\/\[\[\.\.\.[^\]]+\]\]/g, '(?:/.*)?')
+          .replace(/\/\[\.\.\.[^\]]+\]/g, '/.*')
+          .replace(/\[[^\]]+\]/g, '[^/]+') +
+        '$',
+    );
+    return regex.test(target);
+  });
+}
 
 // 1. Audit all discovered page routes
 for (const item of discoveredRoutes) {
@@ -147,20 +173,13 @@ for (const target of CANONICAL_LINKS_TO_CHECK) {
     // Valid direct route
   } else if (redirectMatch) {
     const dest = KNOWN_REDIRECTS.get(target);
-    const destMatch = discoveredRoutes.some((r) => r.route === dest);
+    const destMatch = isResolvableRoute(dest);
     if (!destMatch) {
       console.error(`[FAIL] Redirect target for ${target} -> ${dest} does not exist!`);
       errorCount++;
     }
   } else {
-    // Check if covered by dynamic pattern
-    const isCovered = discoveredRoutes.some((r) => {
-      if (!r.isDynamic) return false;
-      const regex = new RegExp('^' + r.route.replace(/\[\.\.\.[^\]]+\]/g, '.*').replace(/\[[^\]]+\]/g, '[^/]+') + '$');
-      return regex.test(target);
-    });
-
-    if (!isCovered) {
+    if (!isResolvableRoute(target)) {
       console.error(`[FAIL] Broken navigation destination: ${target} is not resolvable to any route or redirect!`);
       errorCount++;
     }

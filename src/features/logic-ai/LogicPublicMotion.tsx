@@ -4,7 +4,6 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2, FileText, Globe, Mic, ShieldCheck, Sparkles } from "lucide-react";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
-import { NotificationEnableButton } from "./NotificationEnableButton";
 import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
 import type { LogicModelId } from "@/config/logic-models";
 
@@ -14,7 +13,7 @@ type PlanInfo = { id: string; name: string; priceLabel: string; period: string; 
 /**
  * Super-animated /logic Hero, 3-Model Orbital Showcase & Capabilities Grid.
  * Features rotating LogicOrbLogo emblems, equal-height Liquid Glass CTAs
- * (Launch Workspace, Explore Plans & Token Limits -> /logic/plans, Enable Notifications),
+ * (Launch Workspace and Explore Plans & Token Limits -> /logic/plans),
  * and refined "Built for Real-World Study, Research & Engineering" cards.
  */
 export function LogicPublicMotion({
@@ -115,7 +114,6 @@ export function LogicPublicMotion({
               </Link>
             </motion.div>
 
-            <NotificationEnableButton size="hero" />
           </div>
         </div>
       </section>

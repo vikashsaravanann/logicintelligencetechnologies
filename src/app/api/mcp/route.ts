@@ -53,6 +53,17 @@ async function handleMcpRequest(req: Request): Promise<Response> {
       );
     }
 
+    if (!auth.quota.quotaStoreAvailable) {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32003, message: "Usage protection is temporarily unavailable." },
+          id: null,
+        }),
+        { status: 503, headers: { "Content-Type": "application/json", ...CORS_HEADERS } },
+      );
+    }
+
     const rl = await checkRateLimit(`mcp:user:${auth.userId}`, 60, 60_000);
     if (!rl.allowed) {
       return new Response(

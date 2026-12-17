@@ -9,6 +9,7 @@ import { listAllEngagements } from "@/lib/engagements/db";
 import { ENGAGEMENT_STEPS, stepForStage, type StageKey } from "@/lib/engagements/types";
 import { formatPaise } from "@/config/catalog";
 import { IssueEngagementModal } from "@/app/admin/engagements/components/IssueEngagementModal";
+import { IntegrationHealthPanel } from "./IntegrationHealthPanel";
 import {
   CommandCenterCharts,
   type CategoryBreakdownPoint,
@@ -181,6 +182,8 @@ export default async function AdminDashboardPage() {
           </>
         }
       />
+
+      <IntegrationHealthPanel />
 
       {loadErrors ? (
         <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">

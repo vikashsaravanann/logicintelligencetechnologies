@@ -30,6 +30,7 @@ export async function dispatchUserNotification(input: {
   title: string;
   body: string;
   href?: string | null;
+  idempotencyKey?: string;
 }): Promise<{ dispatched: boolean; silent: boolean; channels: string[]; id?: string }> {
   const prefs = await getUserNotificationPrefs(input.userId);
   if (input.category !== "system" && input.category !== "security_alerts" && !prefs[input.category]) {
@@ -44,10 +45,11 @@ export async function dispatchUserNotification(input: {
     channels.push("email");
   }
 
-  const { data } = await db
+  const { data, error } = await db
     .from("user_notifications")
     .insert({
       user_id: input.userId,
+      dedupe_key: input.idempotencyKey ?? null,
       category: input.category,
       title: input.title.slice(0, 140),
       body: input.body.slice(0, 500),
@@ -56,6 +58,10 @@ export async function dispatchUserNotification(input: {
     })
     .select("id")
     .maybeSingle();
+  if (error?.code === "23505" && input.idempotencyKey) {
+    return { dispatched: false, silent: true, channels: [] };
+  }
+  if (error) throw new Error("Could not persist user notification");
 
   if (channels.includes("email") && input.email) {
     void sendEmail({
