@@ -274,12 +274,114 @@ export function useDesktopEventBridge(handlers: {
   }, [handlers]);
 }
 
+export function generateOAuthState(): string {
+  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`.padEnd(24, "0");
+}
+
+export async function startDesktopLoopbackOAuthListener(state: string): Promise<number | null> {
+  const invoke = tauriInvoke();
+  if (!invoke) return null;
+  try {
+    const port = await invoke("start_oauth_loopback_listener", { state });
+    return typeof port === "number" && port >= 1024 ? port : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function cancelDesktopLoopbackOAuthListener(): Promise<void> {
+  const invoke = tauriInvoke();
+  if (invoke) {
+    await invoke("cancel_oauth_loopback_listener").catch(() => undefined);
+  }
+}
+
+export async function exchangeDesktopTicketAndHydrateSession(ticket: string): Promise<{
+  ok: boolean;
+  displayName?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch("/api/auth/desktop/exchange", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket }),
+    });
+    const json = (await res.json().catch(() => null)) as {
+      access_token?: string;
+      refresh_token?: string;
+      user?: { full_name?: string; email?: string };
+      error?: string;
+    } | null;
+
+    if (!res.ok || !json?.access_token || !json?.refresh_token) {
+      return { ok: false, error: json?.error || "Could not complete desktop sign-in." };
+    }
+
+    const supabase = getClientSupabase();
+    const { data, error } = await supabase.auth.setSession({
+      access_token: json.access_token,
+      refresh_token: json.refresh_token,
+    });
+    if (error || !data.session?.user) {
+      return { ok: false, error: error?.message || "Failed to store session." };
+    }
+
+    // Explicitly verify WebView session persistence before entering workspace
+    const { data: verified } = await supabase.auth.getSession();
+    if (!verified.session?.user) {
+      return { ok: false, error: "Desktop session could not be persisted. Please retry." };
+    }
+
+    const displayName =
+      json.user?.full_name ||
+      (verified.session.user.user_metadata?.full_name as string | undefined) ||
+      verified.session.user.email?.split("@")[0] ||
+      "there";
+    return { ok: true, displayName };
+  } catch {
+    return { ok: false, error: "Network error completing sign-in." };
+  }
+}
+
 /**
- * Listen for `logic-si://auth/callback?access_token=...&refresh_token=...` or `?code=...`
- * deep-link deliveries forwarded from Tauri Rust (`desktop://deep-link`).
+ * Listen for RFC 8252 loopback OAuth tickets (`desktop://oauth-ticket`) and `logic-si://`
+ * deep-link callbacks (`?ticket=...` or legacy token/code) forwarded from Tauri Rust.
  */
-export function useDesktopOAuthDeepLink(onAuthenticated: (name: string) => void) {
+export function useDesktopOAuthDeepLink(
+  onAuthenticated: (name: string) => void,
+  opts?: {
+    expectedStateRef?: React.MutableRefObject<string | null>;
+    onError?: (message: string) => void;
+  },
+) {
   const [deepLinkBusy, setDeepLinkBusy] = useState(false);
+
+  const completeWithTicket = useCallback(
+    async (ticket: string, state?: string | null) => {
+      if (opts?.expectedStateRef?.current && state && state !== opts.expectedStateRef.current) {
+        opts?.onError?.("OAuth state verification failed. Please retry.");
+        return;
+      }
+      setDeepLinkBusy(true);
+      try {
+        const result = await exchangeDesktopTicketAndHydrateSession(ticket);
+        if (result.ok && result.displayName) {
+          onAuthenticated(result.displayName);
+        } else {
+          opts?.onError?.(result.error || "Sign-in could not be verified.");
+        }
+      } finally {
+        setDeepLinkBusy(false);
+      }
+    },
+    [onAuthenticated, opts],
+  );
 
   const handleDeepLinkUrl = useCallback(
     async (rawUrl: string) => {
@@ -289,6 +391,14 @@ export function useDesktopOAuthDeepLink(onAuthenticated: (name: string) => void)
         const normalized = rawUrl.replace(/^logic-si:\/\//, "https://desktop.local/");
         const parsed = new URL(normalized);
         const hashParams = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+        const ticket = parsed.searchParams.get("ticket");
+        const state = parsed.searchParams.get("state");
+
+        if (ticket) {
+          await completeWithTicket(ticket, state);
+          return;
+        }
+
         const accessToken = parsed.searchParams.get("access_token") || hashParams.get("access_token");
         const refreshToken = parsed.searchParams.get("refresh_token") || hashParams.get("refresh_token");
         const code = parsed.searchParams.get("code");
@@ -300,12 +410,15 @@ export function useDesktopOAuthDeepLink(onAuthenticated: (name: string) => void)
             refresh_token: refreshToken,
           });
           if (!error && data.session?.user) {
-            const name =
-              (data.session.user.user_metadata?.full_name as string | undefined) ||
-              data.session.user.email?.split("@")[0] ||
-              "there";
-            onAuthenticated(name);
-            return;
+            const { data: verified } = await supabase.auth.getSession();
+            if (verified.session?.user) {
+              const name =
+                (verified.session.user.user_metadata?.full_name as string | undefined) ||
+                verified.session.user.email?.split("@")[0] ||
+                "there";
+              onAuthenticated(name);
+              return;
+            }
           }
         } else if (code) {
           const { data, error } = await supabase.auth.exchangeCodeForSession(code);
@@ -321,7 +434,7 @@ export function useDesktopOAuthDeepLink(onAuthenticated: (name: string) => void)
         setDeepLinkBusy(false);
       }
     },
-    [onAuthenticated],
+    [completeWithTicket, onAuthenticated],
   );
 
   useEffect(() => {
@@ -332,33 +445,40 @@ export function useDesktopOAuthDeepLink(onAuthenticated: (name: string) => void)
     };
     window.addEventListener("desktop://deep-link", onCustom);
 
-    let unlisten: (() => void) | undefined;
+    const cleanups: Array<() => void> = [];
     const tauriEvent = (
       window as unknown as {
-        __TAURI_INTERNALS__?: {
-          metadata?: unknown;
-        };
         __TAURI__?: {
           event?: {
-            listen: (name: string, cb: (e: { payload: string }) => void) => Promise<() => void>;
+            listen: <T = unknown>(name: string, cb: (e: { payload: T }) => void) => Promise<() => void>;
           };
         };
       }
     ).__TAURI__?.event;
 
     if (tauriEvent?.listen) {
-      void tauriEvent.listen("desktop://deep-link", (ev) => {
-        if (typeof ev.payload === "string") void handleDeepLinkUrl(ev.payload);
-      }).then((fn) => {
-        unlisten = fn;
-      });
+      void tauriEvent
+        .listen<string>("desktop://deep-link", (ev) => {
+          if (typeof ev.payload === "string") void handleDeepLinkUrl(ev.payload);
+        })
+        .then((fn) => cleanups.push(fn))
+        .catch(() => undefined);
+
+      void tauriEvent
+        .listen<{ ticket?: string; state?: string }>("desktop://oauth-ticket", (ev) => {
+          if (ev.payload?.ticket) {
+            void completeWithTicket(ev.payload.ticket, ev.payload.state ?? null);
+          }
+        })
+        .then((fn) => cleanups.push(fn))
+        .catch(() => undefined);
     }
 
     return () => {
       window.removeEventListener("desktop://deep-link", onCustom);
-      if (unlisten) unlisten();
+      for (const fn of cleanups) fn();
     };
-  }, [handleDeepLinkUrl]);
+  }, [completeWithTicket, handleDeepLinkUrl]);
 
   return { deepLinkBusy };
 }

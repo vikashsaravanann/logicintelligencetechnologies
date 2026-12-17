@@ -1,56 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, BellRing, Check, Cpu, Laptop, Monitor, Moon, PlugZap, ShieldCheck, Sun } from "lucide-react";
-import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
-import { SPRING_GENTLE, SPRING_SHEET, SPRING_SNAPPY } from "./motion";
+import { ArrowLeft, ArrowRight, BellRing, Check, Monitor, Moon, Sun } from "lucide-react";
+import { SPRING_SHEET, SPRING_SNAPPY } from "./motion";
 import { LiquidGlassBar } from "./LiquidGlassBar";
+import { EcosystemHubStage, ModelsOrbitStage, ResearchCodeStage } from "./OnboardingSlideAnimations";
 import {
   markDesktopOnboarded,
-  markNotificationSoftDismissed,
   requestDesktopOrWebNotificationPermission,
 } from "./useDesktopShell";
 import type { LogicThemeMode } from "../logic-theme";
 
-const HIGHLIGHTS = [
+const SLIDES = [
   {
-    icon: Cpu,
-    title: "3 Progressive Models",
-    body: "Switch effortlessly between Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1.",
+    id: "1" as const,
+    pill: "Models",
+    eyebrow: "Slide 1 · Super Intelligence Architecture",
+    title: "Meet Logic Super Intelligence",
+    subtitle:
+      "Engineered by Logic Intelligence Technologies — switch fluidly across Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with fluent English, Tamil & Tanglish precision.",
+    bg: "radial-gradient(120% 80% at 50% 0%, rgba(191,227,245,0.42) 0%, rgba(255,255,255,0) 70%)",
+    Stage: ModelsOrbitStage,
   },
   {
-    icon: Laptop,
-    title: "Instant Desktop Flow",
-    body: "Global quick launch (Cmd/Ctrl + Shift + L), drag-and-drop PDF/OCR & full code analysis.",
+    id: "2" as const,
+    pill: "Research & Code",
+    eyebrow: "Slide 2 · Verified Grounding & Execution",
+    title: "Deep Research, Grounded Docs & Production Code",
+    subtitle:
+      "Every technical answer cites live verified web sources, extracts clean structured insights from PDFs & images, and builds clean TypeScript & Python code right in one workspace.",
+    bg: "radial-gradient(120% 80% at 62% 10%, rgba(255,217,160,0.38) 0%, rgba(255,255,255,0) 70%)",
+    Stage: ResearchCodeStage,
   },
   {
-    icon: PlugZap,
-    title: "Connected Everywhere",
-    body: "Built-in Universal MCP tools and Logic CLI credentials synced with your LIT account.",
+    id: "3" as const,
+    pill: "MCP & Desktop",
+    eyebrow: "Slide 3 · Unified Developer Ecosystem",
+    title: "Connected Everywhere — MCP, CLI & Native Desktop",
+    subtitle:
+      "Link seamlessly to Universal MCP (/api/mcp), Logic CLI, and your editors with instant desktop launcher hotkeys (Cmd/Ctrl + Shift + L) and smart OS alerts.",
+    bg: "radial-gradient(120% 85% at 48% 10%, rgba(167,243,208,0.38) 0%, rgba(255,255,255,0) 72%)",
+    Stage: EcosystemHubStage,
   },
 ] as const;
 
-const THEME_CHOICES: Array<{ id: LogicThemeMode; label: string; desc: string; icon: typeof Sun }> = [
-  { id: "light", label: "Light", desc: "Crisp luminous white glass", icon: Sun },
-  { id: "dark", label: "Dark", desc: "Exact-opposite midnight glass", icon: Moon },
-  { id: "system", label: "System", desc: "Matches macOS / Windows look", icon: Monitor },
+const THEME_PILLS: Array<{ id: LogicThemeMode; label: string; icon: typeof Sun }> = [
+  { id: "light", label: "Light", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+  { id: "system", label: "System", icon: Monitor },
 ];
-
-const STEP_PILLS = [
-  { id: "1", label: "Welcome" },
-  { id: "2", label: "Workspace" },
-  { id: "3", label: "Appearance" },
-  { id: "4", label: "Alerts" },
-] as const;
-
-/** Sunset Scroll inspired pastel atmospheric sky progression per onboarding stage (Light default). */
-const SUNSET_GRADIENT_BY_STEP: Record<1 | 2 | 3 | 4, string> = {
-  1: "radial-gradient(120% 80% at 50% 0%, rgba(191,227,245,0.42) 0%, rgba(255,255,255,0) 68%)",
-  2: "radial-gradient(120% 80% at 62% 10%, rgba(255,217,160,0.42) 0%, rgba(255,255,255,0) 70%)",
-  3: "radial-gradient(120% 85% at 42% 12%, rgba(199,210,254,0.45) 0%, rgba(255,255,255,0) 72%)",
-  4: "radial-gradient(120% 85% at 55% 8%, rgba(167,243,208,0.40) 0%, rgba(255,255,255,0) 70%)",
-};
 
 export function FirstRunOnboarding({
   themeMode,
@@ -63,10 +62,45 @@ export function FirstRunOnboarding({
   onThemeChange: (mode: LogicThemeMode) => void;
   onComplete: () => void;
 }) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [index, setIndex] = useState(0);
   const [notifPerm, setNotifPerm] = useState<"idle" | "granted" | "denied">("idle");
+  const dragStartX = useRef<number | null>(null);
 
-  async function acceptNotifications() {
+  const current = SLIDES[index];
+  const StageComponent = current.Stage;
+
+  const finish = useCallback(() => {
+    markDesktopOnboarded(true);
+    onComplete();
+  }, [onComplete]);
+
+  const goNext = useCallback(() => {
+    if (index < SLIDES.length - 1) {
+      setIndex((i) => i + 1);
+    } else {
+      finish();
+    }
+  }, [finish, index]);
+
+  const goPrev = useCallback(() => {
+    setIndex((i) => Math.max(0, i - 1));
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === "Enter") {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goPrev();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goNext, goPrev]);
+
+  async function enableAlerts() {
     const res = await requestDesktopOrWebNotificationPermission();
     setNotifPerm(res === "granted" ? "granted" : "denied");
     void fetch("/api/logic/notifications", {
@@ -77,40 +111,38 @@ export function FirstRunOnboarding({
         desktop_permission: res,
       }),
     }).catch(() => undefined);
-    setTimeout(finish, 350);
-  }
-
-  function skipNotifications() {
-    markNotificationSoftDismissed(true);
-    finish();
-  }
-
-  function finish() {
-    markDesktopOnboarded(true);
-    onComplete();
   }
 
   return (
-    <div className="relative z-10 flex h-dvh w-full flex-col items-center justify-between overflow-y-auto px-5 pb-8 pt-4 select-none">
-      {/* Sunset Scroll atmospheric sky stratum shifting across steps */}
+    <div
+      onPointerDown={(e) => {
+        dragStartX.current = e.clientX;
+      }}
+      onPointerUp={(e) => {
+        if (dragStartX.current === null) return;
+        const dx = e.clientX - dragStartX.current;
+        dragStartX.current = null;
+        if (dx < -60) goNext();
+        else if (dx > 60) goPrev();
+      }}
+      className="relative z-10 flex h-dvh w-full flex-col items-center justify-between overflow-y-auto px-5 pb-7 pt-4 select-none"
+    >
+      {/* Sunset Scroll horizon wash per slide in Light Mode */}
       {resolvedTheme === "light" ? (
-        <motion.div
+        <div
           aria-hidden="true"
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7 }}
-          style={{ background: SUNSET_GRADIENT_BY_STEP[step] }}
+          style={{ background: current.bg }}
           className="pointer-events-none fixed inset-0 z-0 transition-all duration-700"
         />
       ) : null}
 
-      {/* Draggable header safe area + Floating Liquid Glass Step Bar + Skip button */}
-      <div data-tauri-drag-region className="relative z-30 flex w-full max-w-2xl items-center justify-between gap-2 pt-2">
+      {/* Top Bar: Liquid Glass Slide Pill Switcher + Skip */}
+      <div data-tauri-drag-region className="relative z-30 flex w-full max-w-[840px] items-center justify-between gap-2 pt-2">
         <div className="hidden w-16 sm:block" />
         <LiquidGlassBar
-          items={STEP_PILLS}
-          activeId={String(step) as "1" | "2" | "3" | "4"}
-          onSelect={(id) => setStep(Number(id) as 1 | 2 | 3 | 4)}
-          className="mx-auto"
+          items={SLIDES.map((s) => ({ id: s.id, label: s.pill }))}
+          activeId={current.id}
+          onSelect={(id) => setIndex(Math.max(0, SLIDES.findIndex((s) => s.id === id)))}
         />
         <button
           type="button"
@@ -121,265 +153,122 @@ export function FirstRunOnboarding({
         </button>
       </div>
 
-      {/* Main animated step stage */}
-      <div className="relative z-10 my-auto flex w-full items-center justify-center py-6">
+      {/* Centered Desktop-Scaled 3-Slide Showcase */}
+      <div className="relative z-10 my-auto flex w-full max-w-[840px] flex-col items-center py-4">
         <AnimatePresence mode="wait">
-          {step === 1 && (
-            <motion.div
-              key="onboard-step-1"
-              initial={{ opacity: 0, y: 18, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -14, scale: 0.97 }}
-              transition={SPRING_GENTLE}
-              className="lit-desktop-glass w-full max-w-md rounded-3xl p-8 text-center"
-            >
-              <div className="mx-auto mb-5 flex justify-center">
-                <LogicOrbLogo size={68} />
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1565C0]">
-                Logic Super Intelligence Desktop
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0, x: 24, scale: 0.985 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -24, scale: 0.985 }}
+            transition={SPRING_SHEET}
+            className="lit-desktop-glass w-full overflow-hidden rounded-3xl p-4 sm:p-6"
+          >
+            {/* Prominent Campus Drivers-inspired Top Live Animation Zone */}
+            <StageComponent />
+
+            {/* Lower Copy, Quick Appearance + Alerts Row on Final Slide & Navigation Controls */}
+            <div className="px-2 pb-2 pt-6 text-center sm:px-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#1565C0] dark:text-sky-400">
+                {current.eyebrow}
               </p>
               <h1 className="mt-2 font-poppins text-2xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] sm:text-3xl">
-                Meet Logic Super Intelligence
+                {current.title}
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-                Fast reasoning, scanned PDF reading, Tamil &amp; Tanglish fluency, voice workflows, and Universal MCP — tuned natively for your desktop.
+              <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">
+                {current.subtitle}
               </p>
-              <motion.button
-                type="button"
-                whileHover={{ y: -1.5 }}
-                whileTap={{ scale: 0.98 }}
-                transition={SPRING_SNAPPY}
-                onClick={() => setStep(2)}
-                className="lit-specular-pill mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-3 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
-              >
-                <span>Get Started</span>
-                <ArrowRight className="h-4 w-4" />
-              </motion.button>
-            </motion.div>
-          )}
 
-          {step === 2 && (
-            <motion.div
-              key="onboard-step-2"
-              initial={{ opacity: 0, x: 26 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -26 }}
-              transition={SPRING_SHEET}
-              className="lit-desktop-glass w-full max-w-xl rounded-3xl p-7 sm:p-8"
-            >
-              <div className="text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1565C0]">
-                  Built for Speed &amp; Focus
-                </p>
-                <h2 className="mt-1.5 font-poppins text-2xl font-bold text-[var(--lit-navy,#0B2545)]">
-                  Everything You Need, Right on Glass
-                </h2>
-              </div>
+              {/* Final slide compact Appearance + Native Alerts quick toggles */}
+              {index === SLIDES.length - 1 && (
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                  <div className="inline-flex items-center gap-1 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-1">
+                    {THEME_PILLS.map((t) => {
+                      const Icon = t.icon;
+                      const active = themeMode === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => onThemeChange(t.id)}
+                          aria-pressed={active}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                            active
+                              ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-xs"
+                              : "text-[var(--lit-text-muted,#52677C)]"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{t.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-              <motion.div
-                initial="hidden"
-                animate="show"
-                variants={{
-                  hidden: {},
-                  show: { transition: { staggerChildren: 0.08 } },
-                }}
-                className="mt-6 space-y-3"
-              >
-                {HIGHLIGHTS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <motion.div
-                      key={item.title}
-                      variants={{
-                        hidden: { opacity: 0, y: 12 },
-                        show: { opacity: 1, y: 0, transition: SPRING_GENTLE },
-                      }}
-                      className="lit-desktop-glass-tile flex items-start gap-3.5 rounded-2xl p-4"
-                    >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 text-[#1565C0]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-[var(--lit-ink,#121826)]">{item.title}</h3>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{item.body}</p>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
+                  <button
+                    type="button"
+                    onClick={() => void enableAlerts()}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                      notifPerm === "granted"
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                        : "border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[var(--lit-navy,#0B2545)] hover:bg-white"
+                    }`}
+                  >
+                    {notifPerm === "granted" ? <Check className="h-3.5 w-3.5" /> : <BellRing className="h-3.5 w-3.5" />}
+                    <span>{notifPerm === "granted" ? "Desktop Alerts Enabled" : "Enable Desktop Alerts"}</span>
+                  </button>
+                </div>
+              )}
 
-              <div className="mt-6 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="rounded-xl px-4 py-2 text-xs font-medium text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
-                >
-                  Back
-                </button>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1.5 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={SPRING_SNAPPY}
-                  onClick={() => setStep(3)}
-                  className="lit-specular-pill inline-flex items-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)]"
-                >
-                  <span>Choose Appearance</span>
-                  <ArrowRight className="h-4 w-4" />
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 3 && (
-            <motion.div
-              key="onboard-step-3"
-              initial={{ opacity: 0, x: 26 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={SPRING_SHEET}
-              className="lit-desktop-glass w-full max-w-lg rounded-3xl p-7 sm:p-8"
-            >
-              <div className="text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1565C0]">
-                  Live Liquid Glass Preview
-                </p>
-                <h2 className="mt-1.5 font-poppins text-2xl font-bold text-[var(--lit-navy,#0B2545)]">
-                  Choose Your Look
-                </h2>
-                <p className="mt-1.5 text-xs text-[var(--lit-text-muted,#52677C)]">
-                  Light Mode is enabled by default for clean porcelain clarity. Click Dark or System any time.
-                </p>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {THEME_CHOICES.map((choice) => {
-                  const Icon = choice.icon;
-                  const active = themeMode === choice.id;
-                  return (
-                    <motion.button
-                      key={choice.id}
+              {/* Bottom Progress Dots + Back / Next / Get Started Controls */}
+              <div className="mt-7 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  {SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
                       type="button"
-                      whileTap={{ scale: 0.97 }}
-                      transition={SPRING_SNAPPY}
-                      onClick={() => onThemeChange(choice.id)}
-                      aria-pressed={active}
-                      className={`lit-desktop-glass-tile relative flex flex-col items-center rounded-2xl p-4 text-center transition ${
-                        active ? "ring-2 ring-[#1565C0]" : "opacity-85 hover:opacity-100"
+                      aria-label={`Slide ${idx + 1}: ${s.pill}`}
+                      onClick={() => setIndex(idx)}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        idx === index ? "w-7 bg-[#1565C0]" : "w-2 bg-slate-300/80 hover:bg-slate-400"
                       }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  {index > 0 ? (
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white/75 px-4 text-xs font-semibold text-[var(--lit-ink,#121826)] transition hover:bg-white dark:bg-white/10"
                     >
-                      {active && (
-                        <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1565C0] text-white">
-                          <Check className="h-3 w-3" />
-                        </span>
-                      )}
-                      <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/12 text-[#1565C0]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="text-sm font-semibold text-[var(--lit-ink,#121826)]">{choice.label}</span>
-                      <span className="mt-0.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">{choice.desc}</span>
-                    </motion.button>
-                  );
-                })}
-              </div>
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>Back</span>
+                    </button>
+                  ) : null}
 
-              <div className="mt-7 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="rounded-xl px-4 py-2 text-xs font-medium text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
-                >
-                  Back
-                </button>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1.5 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={SPRING_SNAPPY}
-                  onClick={() => setStep(4)}
-                  className="lit-specular-pill inline-flex items-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
-                >
-                  <span>Next: Notifications</span>
-                  <ArrowRight className="h-4 w-4" />
-                </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={SPRING_SNAPPY}
+                    onClick={goNext}
+                    className="lit-specular-pill inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-6 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg"
+                  >
+                    <span>{index === SLIDES.length - 1 ? "Get Started" : "Next"}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </motion.button>
+                </div>
               </div>
-            </motion.div>
-          )}
-
-          {step === 4 && (
-            <motion.div
-              key="onboard-step-4"
-              initial={{ opacity: 0, x: 26 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={SPRING_SHEET}
-              className="lit-desktop-glass w-full max-w-lg rounded-3xl p-7 text-center sm:p-8"
-            >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/12 text-[#1565C0]">
-                <BellRing className="h-7 w-7" />
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1565C0]">
-                Stay Effortlessly Informed
-              </p>
-              <h2 className="mt-1.5 font-poppins text-2xl font-bold text-[var(--lit-navy,#0B2545)]">
-                Enable Desktop Alerts?
-              </h2>
-              <p className="mt-2.5 text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-                Get instant macOS / Windows alerts when Deep Research reports complete, Scheduled Tasks finish, support replies arrive, or new logins occur. Microphone stays off until you tap Voice.
-              </p>
-
-              <div className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-4 py-2.5 text-xs text-[var(--lit-text-muted,#52677C)]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
-                <span>Respects Quiet Hours &amp; toggleable anytime in Settings → Notifications.</span>
-              </div>
-
-              {notifPerm === "granted" && (
-                <p className="mt-3 text-xs font-semibold text-emerald-600">Notifications enabled cleanly!</p>
-              )}
-              {notifPerm === "denied" && (
-                <p className="mt-3 text-xs text-amber-700">Notification permission was dismissed. You can enable it later in Settings.</p>
-              )}
-
-              <div className="mt-7 flex flex-col-reverse items-center justify-between gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={skipNotifications}
-                  className="w-full rounded-2xl px-4 py-2.5 text-xs font-semibold text-[var(--lit-text-muted,#52677C)] transition hover:bg-black/5 hover:text-[var(--lit-ink,#121826)] sm:w-auto"
-                >
-                  Not Now
-                </button>
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -1.5 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={SPRING_SNAPPY}
-                  onClick={() => void acceptNotifications()}
-                  className="lit-specular-pill inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-6 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-lg sm:w-auto"
-                >
-                  <BellRing className="h-4 w-4" />
-                  <span>Allow Notifications</span>
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
+            </div>
+          </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Campus Drivers inspired bottom pill indicator */}
-      <div className="relative z-10 flex items-center gap-2 pb-1">
-        {([1, 2, 3, 4] as const).map((idx) => (
-          <button
-            key={idx}
-            type="button"
-            aria-label={`Go to onboarding step ${idx}`}
-            onClick={() => setStep(idx)}
-            className={`h-2 rounded-full transition-all duration-300 ${
-              idx === step ? "w-7 bg-[#1565C0]" : "w-2 bg-slate-300/80 hover:bg-slate-400"
-            }`}
-          />
-        ))}
-      </div>
+      <p className="relative z-10 text-center text-[11px] text-[var(--lit-text-muted,#52677C)]">
+        Use Left / Right arrow keys or click dots to explore · Logic Intelligence Technologies
+      </p>
     </div>
   );
 }

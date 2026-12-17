@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
+import { SPRING_GENTLE } from "./desktop/motion";
 import { prefetchSettingsBootstrap } from "@/app/(portal)/settings/components/settings-store";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
 import { canUseModel, type LogicModelId } from "@/config/logic-models";
@@ -200,6 +202,8 @@ export default function LogicApp({
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [breakNote, setBreakNote] = useState(false);
   const [handoff, setHandoff] = useState(false);
+  const osReducedMotion = useReducedMotion();
+  const skipWorkspaceMotion = Boolean(osReducedMotion || session?.appearance.reduceMotion);
   const [modelId, setModelId] = useState<LogicModelId>("opus");
   const [assistantId, setAssistantId] = useState<string | null>(null);
   const [mode, setMode] = useState<ComposeMode>("default");
@@ -1205,7 +1209,7 @@ export default function LogicApp({
         </div>
       )}
       {/* Desktop sidebar */}
-      <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] lg:block ${sidebarOpen ? "w-[288px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
+      <aside className={`hidden shrink-0 border-r border-[var(--lit-border-light)] transition-[width] duration-200 lg:block ${sidebarOpen ? "w-[288px] xl:w-[300px]" : "w-0 overflow-hidden border-r-0"}`}>{sidebarOpen ? sidebar : null}</aside>
 
       {/* Mobile drawer */}
       {drawer ? (
@@ -1256,9 +1260,20 @@ export default function LogicApp({
             <ProjectDetail key={projectId} id={projectId} composer={composer} onBack={openProjects} onOpenChat={(id) => void openChat(id)} onDeleted={() => { openProjects(); void loadConvos(); }} onLoaded={setProject} />
           </div>
         ) : empty ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:pb-16">
-            <div className="w-full max-w-3xl 2xl:max-w-[52rem]">
-              <LogicOrbLogo size={54} className="mb-4" />
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:px-6 sm:pb-16 lg:px-10">
+            <motion.div
+              initial={skipWorkspaceMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={skipWorkspaceMotion ? { duration: 0 } : SPRING_GENTLE}
+              className="w-full max-w-3xl xl:max-w-[54rem] 2xl:max-w-[58rem]"
+            >
+              <motion.div
+                initial={skipWorkspaceMotion ? false : { opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={skipWorkspaceMotion ? { duration: 0 } : { ...SPRING_GENTLE, delay: 0.04 }}
+              >
+                <LogicOrbLogo size={54} className="mb-4" />
+              </motion.div>
               <h1 suppressHydrationWarning className="mb-7 text-center text-[clamp(1.65rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
                 {greeting()}
                 {session?.name ? `, ${session.name}` : ""}
@@ -1279,7 +1294,7 @@ export default function LogicApp({
                   </ul>
                 </section>
               ) : null}
-            </div>
+            </motion.div>
           </div>
         ) : (
           <>

@@ -1,13 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Loader2, Mail } from "lucide-react";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { SPRING_GENTLE, SPRING_SHEET, SPRING_SNAPPY } from "./motion";
-import { hasTauriRuntime, openDesktopExternalUrl } from "./useDesktopShell";
+import {
+  cancelDesktopLoopbackOAuthListener,
+  generateOAuthState,
+  hasTauriRuntime,
+  openDesktopExternalUrl,
+  startDesktopLoopbackOAuthListener,
+} from "./useDesktopShell";
 
 function GoogleGlyph() {
   return (
@@ -46,12 +52,19 @@ function GitHubGlyph() {
 
 export function DesktopLogin({
   welcomeName,
+  oauthStateRef,
+  externalError,
+  onClearExternalError,
   onSignedIn,
 }: {
   welcomeName?: string | null;
+  oauthStateRef?: React.MutableRefObject<string | null>;
+  externalError?: string | null;
+  onClearExternalError?: () => void;
   onSignedIn: (displayName: string) => void;
 }) {
   const [oauthWaiting, setOauthWaiting] = useState<"google" | "github" | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -59,41 +72,68 @@ export function DesktopLogin({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const visibleError = error || externalError || null;
+
+  useEffect(() => {
+    if (!oauthWaiting) {
+      setTimedOut(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setTimedOut(true);
+    }, 90_000);
+    return () => clearTimeout(timer);
+  }, [oauthWaiting]);
+
+  useEffect(() => {
+    if (externalError) {
+      setOauthWaiting(null);
+      setTimedOut(false);
+    }
+  }, [externalError]);
+
   async function startOAuth(provider: "google" | "github") {
     setError(null);
+    onClearExternalError?.();
+    setTimedOut(false);
     setOauthWaiting(provider);
+
     try {
-      const supabase = getClientSupabase();
-      const origin = typeof window !== "undefined" ? window.location.origin : "https://www.logicintelligencetechnologies.in";
+      const origin =
+        typeof window !== "undefined" ? window.location.origin : "https://www.logicintelligencetechnologies.in";
       const inTauri = hasTauriRuntime();
-      const nextTarget = inTauri ? "/auth/desktop-bridge" : "/logic?desktop=1";
-      const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(nextTarget)}`;
 
       if (inTauri) {
-        const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
-          provider,
-          options: { redirectTo, skipBrowserRedirect: true },
-        });
-        if (oauthErr || !data?.url) {
-          setError(oauthErr?.message || `Could not start ${provider} sign-in.`);
-          setOauthWaiting(null);
-          return;
-        }
-        await openDesktopExternalUrl(data.url);
-      } else {
-        const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-          provider,
-          options: { redirectTo },
-        });
-        if (oauthErr) {
-          setError(oauthErr.message);
-          setOauthWaiting(null);
-        }
+        const state = generateOAuthState();
+        if (oauthStateRef) oauthStateRef.current = state;
+        const port = await startDesktopLoopbackOAuthListener(state);
+        const params = new URLSearchParams({ provider, state });
+        if (port) params.set("port", String(port));
+        const startUrl = `${origin}/api/auth/desktop/start?${params.toString()}`;
+        await openDesktopExternalUrl(startUrl);
+        return;
+      }
+
+      const supabase = getClientSupabase();
+      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/logic?desktop=1")}` },
+      });
+      if (oauthErr) {
+        setError(oauthErr.message);
+        setOauthWaiting(null);
       }
     } catch {
-      setError("Network error starting OAuth flow. Please try again.");
+      setError("Network error starting sign-in. Please try again.");
       setOauthWaiting(null);
     }
+  }
+
+  function cancelOAuth() {
+    if (oauthStateRef) oauthStateRef.current = null;
+    void cancelDesktopLoopbackOAuthListener();
+    setOauthWaiting(null);
+    setTimedOut(false);
   }
 
   async function sendEmailOtp(e: React.FormEvent) {
@@ -105,6 +145,7 @@ export function DesktopLogin({
     }
     setBusy(true);
     setError(null);
+    onClearExternalError?.();
     try {
       const supabase = getClientSupabase();
       const { error: otpErr } = await supabase.auth.signInWithOtp({
@@ -145,9 +186,15 @@ export function DesktopLogin({
         setBusy(false);
         return;
       }
+      const { data: verified } = await supabase.auth.getSession();
+      if (!verified.session?.user) {
+        setError("Session could not be stored cleanly. Please retry.");
+        setBusy(false);
+        return;
+      }
       const name =
-        (data.session.user.user_metadata?.full_name as string | undefined) ||
-        data.session.user.email?.split("@")[0] ||
+        (verified.session.user.user_metadata?.full_name as string | undefined) ||
+        verified.session.user.email?.split("@")[0] ||
         "there";
       onSignedIn(name);
     } catch {
@@ -160,17 +207,18 @@ export function DesktopLogin({
     <div className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-5 py-12 select-none">
       <div data-tauri-drag-region className="fixed inset-x-0 top-0 z-30 h-10" />
 
+      {/* Symmetrical Rectangle Liquid Glass Login Card */}
       <motion.div
         layout
         initial={{ opacity: 0, y: 18, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, scale: 1.03 }}
+        exit={{ opacity: 0, scale: 1.02 }}
         transition={SPRING_GENTLE}
-        className="lit-desktop-glass w-full max-w-[420px] rounded-3xl p-7 sm:p-8"
+        className="lit-desktop-glass w-full max-w-[432px] rounded-2xl p-8"
       >
         {/* Top Logic SI Orb */}
         <div className="flex flex-col items-center text-center">
-          <div className="relative flex h-16 w-16 items-center justify-center">
+          <div className="relative flex h-14 w-14 items-center justify-center">
             <AnimatePresence mode="wait">
               {welcomeName ? (
                 <motion.div
@@ -178,21 +226,21 @@ export function DesktopLogin({
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={SPRING_SNAPPY}
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-md"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-md"
                 >
                   <CheckCircle2 className="h-7 w-7" />
                 </motion.div>
               ) : (
-                <LogicOrbLogo size={54} />
+                <LogicOrbLogo size={52} />
               )}
             </AnimatePresence>
           </div>
 
           <h1 className="mt-4 font-poppins text-xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            {welcomeName ? `Welcome back, ${welcomeName}` : "Sign in to Logic Super Intelligence"}
+            {welcomeName ? `Hello, ${welcomeName}` : "Sign in to Logic Super Intelligence"}
           </h1>
           <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">
-            {welcomeName ? "Opening your Logic SI workspace..." : "Logic Intelligence Technologies"}
+            {welcomeName ? "Opening your Logic SI workspace…" : "Logic Intelligence Technologies"}
           </p>
         </div>
 
@@ -201,28 +249,39 @@ export function DesktopLogin({
           <div className="mt-6">
             {oauthWaiting ? (
               <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={SPRING_SHEET}
-                className="flex flex-col items-center space-y-4 py-6 text-center"
+                className="flex flex-col items-center space-y-4 py-5 text-center"
               >
-                <div className="lit-desktop-glass-tile flex h-12 w-12 items-center justify-center rounded-2xl">
-                  <Loader2 className="h-6 w-6 animate-spin text-sky-500" />
+                <div className="lit-desktop-glass-tile flex h-12 w-12 items-center justify-center rounded-xl">
+                  <Loader2 className="h-5 w-5 animate-spin text-[#1565C0]" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[var(--lit-ink,#121826)]">
-                    Signing you in with {oauthWaiting === "github" ? "GitHub" : "Google"}…
+                  <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)]">
+                    Waiting for browser sign-in…
                   </p>
                   <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">
                     Complete authorization in your browser to return automatically.
                   </p>
                 </div>
+
+                {timedOut && (
+                  <button
+                    type="button"
+                    onClick={() => void startOAuth(oauthWaiting)}
+                    className="lit-specular-pill inline-flex h-10 items-center justify-center rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-5 text-xs font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] shadow-sm"
+                  >
+                    Try again
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setOauthWaiting(null)}
-                  className="rounded-xl border border-[var(--lit-lg-ring)] px-3.5 py-1.5 text-xs font-medium text-[var(--lit-ink,#121826)] hover:bg-black/5 dark:hover:bg-white/10"
+                  onClick={cancelOAuth}
+                  className="text-xs font-medium text-[var(--lit-text-muted,#52677C)] underline-offset-4 transition hover:text-[var(--lit-ink,#121826)] hover:underline"
                 >
-                  Cancel / Try again
+                  Cancel
                 </button>
               </motion.div>
             ) : (
@@ -233,27 +292,27 @@ export function DesktopLogin({
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.985 }}
                   transition={SPRING_SNAPPY}
-                  onClick={() => startOAuth("google")}
-                  className="lit-desktop-glass-tile flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--lit-ink,#121826)]"
+                  onClick={() => void startOAuth("google")}
+                  className="lit-desktop-glass-tile flex h-11 w-full items-center justify-center gap-2.5 rounded-xl px-4 text-sm font-semibold text-[var(--lit-ink,#121826)]"
                 >
                   <GoogleGlyph />
                   <span>Continue with Google</span>
                 </motion.button>
 
-                {/* 2. Continue with GitHub (live second OAuth provider; Apple Sign-In intentionally omitted) */}
+                {/* 2. Continue with GitHub */}
                 <motion.button
                   type="button"
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.985 }}
                   transition={SPRING_SNAPPY}
-                  onClick={() => startOAuth("github")}
-                  className="lit-desktop-glass-tile flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-[var(--lit-ink,#121826)]"
+                  onClick={() => void startOAuth("github")}
+                  className="lit-desktop-glass-tile flex h-11 w-full items-center justify-center gap-2.5 rounded-xl px-4 text-sm font-semibold text-[var(--lit-ink,#121826)]"
                 >
                   <GitHubGlyph />
                   <span>Continue with GitHub</span>
                 </motion.button>
 
-                {/* Clean divider */}
+                {/* Clean symmetrical divider */}
                 <div className="flex items-center gap-3 py-1.5">
                   <span className="h-px flex-1 bg-[var(--lit-lg-ring)]" />
                   <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
@@ -272,8 +331,9 @@ export function DesktopLogin({
                     onClick={() => {
                       setEmailOpen(true);
                       setError(null);
+                      onClearExternalError?.();
                     }}
-                    className="lit-specular-pill flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 py-3 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)]"
+                    className="lit-specular-pill flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)]"
                   >
                     <Mail className="h-4 w-4" />
                     <span>Continue with Email</span>
@@ -283,7 +343,7 @@ export function DesktopLogin({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     transition={SPRING_SHEET}
-                    className="overflow-hidden pt-1"
+                    className="overflow-hidden pt-0.5"
                   >
                     {!otpSent ? (
                       <form onSubmit={sendEmailOtp} className="space-y-2.5">
@@ -294,12 +354,12 @@ export function DesktopLogin({
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="name@company.com"
-                          className="lit-desktop-input w-full rounded-2xl px-4 py-2.5 text-sm"
+                          className="lit-desktop-input h-11 w-full rounded-xl px-4 text-sm"
                         />
                         <button
                           type="submit"
                           disabled={busy}
-                          className="lit-specular-pill inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] disabled:opacity-60"
+                          className="lit-specular-pill inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] disabled:opacity-60"
                         >
                           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                           <span>{busy ? "Sending code..." : "Send 6-digit OTP"}</span>
@@ -318,12 +378,12 @@ export function DesktopLogin({
                           value={otp}
                           onChange={(e) => setOtp(e.target.value.replace(/\D+/g, ""))}
                           placeholder="6-digit OTP code"
-                          className="lit-desktop-input w-full rounded-2xl px-4 py-2.5 text-center font-mono text-base tracking-[0.35em]"
+                          className="lit-desktop-input h-11 w-full rounded-xl px-4 text-center font-mono text-base tracking-[0.35em]"
                         />
                         <button
                           type="submit"
                           disabled={busy}
-                          className="lit-specular-pill inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 py-2.5 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] disabled:opacity-60"
+                          className="lit-specular-pill inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-4 text-sm font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] disabled:opacity-60"
                         >
                           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
                           <span>{busy ? "Verifying..." : "Verify & Sign In"}</span>
@@ -344,10 +404,12 @@ export function DesktopLogin({
                   </motion.div>
                 )}
 
-                {error && (
-                  <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-300">
-                    {error}
-                  </p>
+                {visibleError && (
+                  <div className="space-y-2 pt-1">
+                    <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+                      {visibleError}
+                    </p>
+                  </div>
                 )}
               </div>
             )}

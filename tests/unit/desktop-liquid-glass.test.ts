@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import {
+  hashDesktopTicket,
+  isValidDesktopLoopbackPort,
+  isValidDesktopState,
+  isValidDesktopTicket,
+} from "../../src/lib/auth/desktop-ticket-utils";
 
 const ROOT = process.cwd();
 
@@ -108,4 +114,92 @@ test("Settings switches tabs client-side without server reload via SettingsClien
 
   const popupLoading = readFileSync(join(ROOT, "src/app/@modal/(.)settings/[[...tab]]/loading.tsx"), "utf8");
   assert.match(popupLoading, /max-w-\[1040px\]/);
+});
+
+test("Desktop ticket helpers validate loopback ports, state, ticket tokens, and SHA-256 digests", () => {
+  assert.equal(isValidDesktopLoopbackPort(1024), true);
+  assert.equal(isValidDesktopLoopbackPort(54321), true);
+  assert.equal(isValidDesktopLoopbackPort(65535), true);
+  assert.equal(isValidDesktopLoopbackPort(80), false);
+  assert.equal(isValidDesktopLoopbackPort(70000), false);
+  assert.equal(isValidDesktopLoopbackPort(12.5), false);
+
+  assert.equal(isValidDesktopState("state_token_1234567890"), true);
+  assert.equal(isValidDesktopState("short"), false);
+  assert.equal(isValidDesktopState("bad/state?chars=12345"), false);
+
+  assert.equal(isValidDesktopTicket("ticket_value_1234567890_abcdef"), true);
+  assert.equal(isValidDesktopTicket("too_short_ticket"), false);
+
+  const hashA = hashDesktopTicket("sample_desktop_ticket_1234567890");
+  const hashB = hashDesktopTicket("sample_desktop_ticket_1234567890");
+  assert.equal(hashA, hashB);
+  assert.match(hashA, /^[a-f0-9]{64}$/);
+});
+
+test("Desktop OAuth RFC 8252 loopback handoff spans Rust listener, browser PKCE routes, and WebView session hydration", () => {
+  const mainRs = readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/src/main.rs"), "utf8");
+  assert.match(mainRs, /start_oauth_loopback_listener/);
+  assert.match(mainRs, /cancel_oauth_loopback_listener/);
+  assert.match(mainRs, /127\.0\.0\.1/);
+  assert.match(mainRs, /desktop:\/\/oauth-ticket/);
+  assert.match(mainRs, /parse_loopback_callback_query/);
+
+  const startRoute = readFileSync(join(ROOT, "src/app/api/auth/desktop/start/route.ts"), "utf8");
+  assert.match(startRoute, /lit_desktop_oauth/);
+  assert.match(startRoute, /signInWithOAuth/);
+  assert.match(startRoute, /redirectTo/);
+
+  const exchangeRoute = readFileSync(join(ROOT, "src/app/api/auth/desktop/exchange/route.ts"), "utf8");
+  assert.match(exchangeRoute, /consumeDesktopAuthTicket/);
+  assert.match(exchangeRoute, /access_token/);
+  assert.match(exchangeRoute, /refresh_token/);
+
+  const callbackRoute = readFileSync(join(ROOT, "src/app/auth/callback/route.ts"), "utf8");
+  assert.match(callbackRoute, /lit_desktop_oauth/);
+  assert.match(callbackRoute, /mintDesktopAuthTicket/);
+  assert.match(callbackRoute, /desktop-bridge/);
+
+  const useShell = readFileSync(join(ROOT, "src/features/logic-ai/desktop/useDesktopShell.ts"), "utf8");
+  assert.match(useShell, /exchangeDesktopTicketAndHydrateSession/);
+  assert.match(useShell, /supabase\.auth\.setSession/);
+  assert.match(useShell, /supabase\.auth\.getSession/);
+  assert.match(useShell, /desktop:\/\/oauth-ticket/);
+});
+
+test("3-slide top-animated onboarding and symmetrical rectangle Liquid Glass login are configured for Laptop & Desktop", () => {
+  const onboarding = readFileSync(join(ROOT, "src/features/logic-ai/desktop/FirstRunOnboarding.tsx"), "utf8");
+  assert.match(onboarding, /ModelsOrbitStage/);
+  assert.match(onboarding, /ResearchCodeStage/);
+  assert.match(onboarding, /EcosystemHubStage/);
+  assert.match(onboarding, /max-w-\[840px\]/);
+  assert.match(onboarding, /ArrowRight/);
+  assert.match(onboarding, /ArrowLeft/);
+  assert.match(onboarding, /Get Started/);
+
+  const stages = readFileSync(join(ROOT, "src/features/logic-ai/desktop/OnboardingSlideAnimations.tsx"), "utf8");
+  assert.match(stages, /export function ModelsOrbitStage/);
+  assert.match(stages, /export function ResearchCodeStage/);
+  assert.match(stages, /export function EcosystemHubStage/);
+  assert.match(stages, /useReducedMotion/);
+
+  const login = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopLogin.tsx"), "utf8");
+  assert.match(login, /max-w-\[432px\]/);
+  assert.match(login, /rounded-2xl/);
+  assert.match(login, /timedOut/);
+  assert.match(login, /Waiting for browser sign-in/);
+  assert.match(login, /Try again/);
+
+  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
+  assert.match(logicApp, /xl:max-w-\[54rem\]/);
+  assert.match(logicApp, /SPRING_GENTLE/);
+
+  const splash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");
+  assert.doesNotMatch(splash, /Opus 0\.1|Cadence 0\.1|Symphony 0\.1/);
+  assert.match(splash, /Click anywhere to continue/);
+  assert.match(splash, /onContinue/);
+
+  const gate = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopGate.tsx"), "utf8");
+  assert.match(gate, /10_000/);
+  assert.match(gate, /advanceFromSplash/);
 });

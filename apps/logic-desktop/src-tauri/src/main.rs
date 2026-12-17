@@ -1,5 +1,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::{
+    io::{Read, Write},
+    net::TcpListener,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
+    time::{Duration, Instant},
+};
+
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
@@ -9,6 +19,62 @@ use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_deep_link::DeepLinkExt;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 use tauri_plugin_shell::ShellExt;
+
+struct OAuthLoopbackState(Mutex<Option<Arc<AtomicBool>>>);
+
+fn constant_time_eq(a: &str, b: &str) -> bool {
+    let ab = a.as_bytes();
+    let bb = b.as_bytes();
+    if ab.len() != bb.len() || ab.is_empty() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (&x, &y) in ab.iter().zip(bb.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+fn percent_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let (Some(h), Some(l)) = (
+                (bytes[i + 1] as char).to_digit(16),
+                (bytes[i + 2] as char).to_digit(16),
+            ) {
+                out.push((h * 16 + l) as u8);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(if bytes[i] == b'+' { b' ' } else { bytes[i] });
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn parse_loopback_callback_query(target: &str) -> Option<(String, String)> {
+    let (path, query) = target.split_once('?')?;
+    if path != "/auth/callback" {
+        return None;
+    }
+    let mut ticket = None;
+    let mut state = None;
+    for pair in query.split('&') {
+        if let Some((k, v)) = pair.split_once('=') {
+            let val = percent_decode(v);
+            if k == "ticket" && !val.is_empty() {
+                ticket = Some(val);
+            } else if k == "state" && !val.is_empty() {
+                state = Some(val);
+            }
+        }
+    }
+    Some((ticket?, state?))
+}
 
 fn focus_window(app: &tauri::AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
@@ -99,12 +165,113 @@ fn update_global_shortcut(app: tauri::AppHandle, shortcut: String) -> Result<(),
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn cancel_oauth_loopback_listener(loopback: tauri::State<'_, OAuthLoopbackState>) {
+    if let Ok(mut guard) = loopback.0.lock() {
+        if let Some(prev) = guard.take() {
+            prev.store(true, Ordering::Relaxed);
+        }
+    }
+}
+
+#[tauri::command]
+fn start_oauth_loopback_listener(
+    app: tauri::AppHandle,
+    loopback: tauri::State<'_, OAuthLoopbackState>,
+    state: String,
+) -> Result<u16, String> {
+    if state.len() < 16 || state.len() > 200 {
+        return Err("Invalid OAuth state parameter".into());
+    }
+
+    let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|e| e.to_string())?;
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+
+    let cancelled = Arc::new(AtomicBool::new(false));
+    if let Ok(mut guard) = loopback.0.lock() {
+        if let Some(prev) = guard.take() {
+            prev.store(true, Ordering::Relaxed);
+        }
+        *guard = Some(Arc::clone(&cancelled));
+    }
+
+    std::thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_secs(300);
+        let ok_html = concat!(
+            "<!doctype html><html><head><meta charset='utf-8'><title>Signed in</title></head>",
+            "<body style='margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;",
+            "background:#fff;color:#121826;display:grid;place-items:center;min-height:100vh'>",
+            "<div style='text-align:center;padding:32px;border:1px solid #DFE7EF;border-radius:20px;",
+            "box-shadow:0 20px 50px rgba(11,37,69,.1);max-width:400px'>",
+            "<h1 style='margin:0 0 8px;font-size:20px;color:#0B2545'>Signed in cleanly</h1>",
+            "<p style='margin:0;font-size:13px;color:#52677C'>",
+            "Returning to Logic Super Intelligence. You may close this browser tab.</p>",
+            "<script>setTimeout(function(){try{window.close()}catch(e){}},450)</script>",
+            "</div></body></html>"
+        );
+
+        while !cancelled.load(Ordering::Relaxed) && Instant::now() < deadline {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                    let mut buf = [0u8; 4096];
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let first_line = req.lines().next().unwrap_or("");
+                    let target = first_line.split_whitespace().nth(1).unwrap_or("");
+
+                    if let Some((ticket, cb_state)) = parse_loopback_callback_query(target) {
+                        if constant_time_eq(&cb_state, &state) {
+                            let resp = format!(
+                                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{}",
+                                ok_html.len(),
+                                ok_html
+                            );
+                            let _ = stream.write_all(resp.as_bytes());
+                            let _ = stream.flush();
+                            focus_window(&app);
+                            if let Some(win) = app.get_webview_window("main") {
+                                let _ = win.emit(
+                                    "desktop://oauth-ticket",
+                                    serde_json::json!({ "ticket": ticket, "state": cb_state }),
+                                );
+                            }
+                            break;
+                        } else {
+                            let body = "State mismatch";
+                            let resp = format!(
+                                "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                                body.len(),
+                                body
+                            );
+                            let _ = stream.write_all(resp.as_bytes());
+                        }
+                    } else {
+                        let _ = stream
+                            .write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n");
+                    }
+                }
+                Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(25));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+
+    Ok(port)
+}
+
 fn main() {
     tauri::Builder::default()
+        .manage(OAuthLoopbackState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             focus_main_window,
             open_os_permission_settings,
-            update_global_shortcut
+            update_global_shortcut,
+            start_oauth_loopback_listener,
+            cancel_oauth_loopback_listener
         ])
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             if let Some(url) = argv.iter().find(|arg| is_supported_deeplink(arg)) {
@@ -252,5 +419,16 @@ mod tests {
         assert!(is_tray_forward_action("check_updates"));
         assert!(!is_tray_forward_action("quit"));
         assert!(!is_tray_forward_action("unknown"));
+    }
+
+    #[test]
+    fn parses_loopback_callback_and_checks_state() {
+        let parsed =
+            parse_loopback_callback_query("/auth/callback?ticket=tok_123%2Babc&state=st_999");
+        assert_eq!(parsed, Some(("tok_123+abc".into(), "st_999".into())));
+        assert_eq!(parse_loopback_callback_query("/favicon.ico"), None);
+        assert!(constant_time_eq("abc123", "abc123"));
+        assert!(!constant_time_eq("abc123", "abc124"));
+        assert!(!constant_time_eq("", ""));
     }
 }

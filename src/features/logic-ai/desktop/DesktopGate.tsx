@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import LogicApp from "@/features/logic-ai/LogicApp";
@@ -24,8 +24,10 @@ export function DesktopGate({
   const ambientActive = useDesktopAmbientActive();
   const [stage, setStage] = useState<Stage>("splash");
   const [welcomeName, setWelcomeName] = useState<string | null>(null);
+  const [oauthError, setOauthError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [fastTrack] = useState(() => initiallyAuthenticated && readDesktopOnboarded());
+  const oauthStateRef = useRef<string | null>(null);
 
   useDesktopEventBridge({
     onNavigate: (href) => router.push(href),
@@ -50,6 +52,8 @@ export function DesktopGate({
 
   const handleAuthSuccess = useCallback(
     (displayName: string) => {
+      oauthStateRef.current = null;
+      setOauthError(null);
       setWelcomeName(displayName);
       setTimeout(() => {
         router.refresh();
@@ -59,20 +63,28 @@ export function DesktopGate({
     [router],
   );
 
-  useDesktopOAuthDeepLink(handleAuthSuccess);
+  useDesktopOAuthDeepLink(handleAuthSuccess, {
+    expectedStateRef: oauthStateRef,
+    onError: (msg) => setOauthError(msg),
+  });
+
+  const advanceFromSplash = useCallback(() => {
+    const onboarded = readDesktopOnboarded();
+    const nextStage: Stage = initiallyAuthenticated
+      ? onboarded
+        ? "workspace"
+        : "onboarding"
+      : onboarded
+        ? "login"
+        : "onboarding";
+    setStage((prev) => (prev === "splash" ? nextStage : prev));
+  }, [initiallyAuthenticated]);
 
   useEffect(() => {
-    const onboarded = readDesktopOnboarded();
-    const delayMs = fastTrack ? 480 : 1150;
-    const timer = setTimeout(() => {
-      if (initiallyAuthenticated) {
-        setStage(onboarded ? "workspace" : "onboarding");
-      } else {
-        setStage(onboarded ? "login" : "onboarding");
-      }
-    }, delayMs);
+    if (stage !== "splash") return;
+    const timer = setTimeout(advanceFromSplash, 10_000);
     return () => clearTimeout(timer);
-  }, [fastTrack, initiallyAuthenticated]);
+  }, [advanceFromSplash, stage]);
 
   return (
     <div
@@ -103,7 +115,9 @@ export function DesktopGate({
       )}
 
       <AnimatePresence mode="wait">
-        {stage === "splash" && <DesktopSplash key="splash" fastTrack={fastTrack} />}
+        {stage === "splash" && (
+          <DesktopSplash key="splash" fastTrack={fastTrack} onContinue={advanceFromSplash} />
+        )}
 
         {stage === "onboarding" && (
           <FirstRunOnboarding
@@ -116,7 +130,14 @@ export function DesktopGate({
         )}
 
         {stage === "login" && (
-          <DesktopLogin key="login" welcomeName={welcomeName} onSignedIn={handleAuthSuccess} />
+          <DesktopLogin
+            key="login"
+            welcomeName={welcomeName}
+            oauthStateRef={oauthStateRef}
+            externalError={oauthError}
+            onClearExternalError={() => setOauthError(null)}
+            onSignedIn={handleAuthSuccess}
+          />
         )}
 
         {stage === "workspace" && (

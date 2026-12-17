@@ -9,6 +9,13 @@ import { env } from "@/config/env";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { recordUserLoginEvent } from "@/lib/auth/login-history";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
+import {
+  isValidDesktopLoopbackPort,
+  isValidDesktopState,
+  mintDesktopAuthTicket,
+} from "@/lib/auth/desktop-tickets";
+
+const DESKTOP_OAUTH_COOKIE = "lit_desktop_oauth";
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
@@ -91,6 +98,35 @@ export async function GET(request: Request) {
           body: `Signed in via ${providerName} on ${new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST.`,
           href: "/settings/login-history",
         }).catch(() => undefined);
+
+        // If OAuth started from Logic SI Desktop App, mint single-use 60s ticket and hand back cleanly
+        let desktopCookie: { port?: number | null; state?: string | null } | null = null;
+        try {
+          const rawDesktop = cookieStore.get(DESKTOP_OAUTH_COOKIE)?.value;
+          if (rawDesktop) desktopCookie = JSON.parse(rawDesktop) as { port?: number | null; state?: string | null };
+        } catch {
+          desktopCookie = null;
+        }
+
+        const isDesktopNext = next.startsWith("/auth/desktop-bridge");
+        if ((desktopCookie && isValidDesktopState(desktopCookie.state)) || isDesktopNext) {
+          const ticket = await mintDesktopAuthTicket({
+            userId: session.user.id,
+            provider: providerName,
+            accessToken: session.access_token,
+            refreshToken: session.refresh_token,
+          });
+          const bridgeParams = new URLSearchParams({ ticket });
+          const effectivePort = desktopCookie?.port;
+          const effectiveState = desktopCookie?.state;
+          if (isValidDesktopLoopbackPort(effectivePort)) bridgeParams.set("port", String(effectivePort));
+          if (isValidDesktopState(effectiveState)) bridgeParams.set("state", effectiveState);
+          const handoffRes = NextResponse.redirect(
+            new URL(`/auth/desktop-bridge?${bridgeParams.toString()}`, request.url),
+          );
+          handoffRes.cookies.delete(DESKTOP_OAUTH_COOKIE);
+          return handoffRes;
+        }
 
         return NextResponse.redirect(new URL(next, request.url));
       }
