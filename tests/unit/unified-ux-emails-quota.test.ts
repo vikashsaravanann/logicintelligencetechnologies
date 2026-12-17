@@ -78,5 +78,16 @@ test("Logic SI overview, /pricing, quota modals, website checkout, and notificat
   assert.equal(existsSync(join(ROOT, "src/app/logic/(workspace)/plan/page.tsx")), true);
   assert.equal(existsSync(join(ROOT, "src/app/api/logic/notifications/push-subscribe/route.ts")), true);
   assert.equal(existsSync(join(ROOT, "src/app/api/logic/notifications/quota-reminder/route.ts")), true);
+});
+
+test("Chat throttling keeps the unsent prompt and only replaces history after a reply is saved", () => {
+  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
+  const chatRoute = readFileSync(join(ROOT, "src/app/api/logic/chat/route.ts"), "utf8");
+
+  assert.match(logicApp, /body\.code === "rate_limit"[\s\S]*?setMessages\(previousMessages\)/);
+  assert.match(logicApp, /if \(!opts\.regenerate\) setDraft\(\(current\) => current \|\| message\)/);
+  assert.match(chatRoute, /code: "rate_limit"/);
+  assert.doesNotMatch(chatRoute, /sending messages quickly/i);
+  assert.match(chatRoute, /if \(messageId\) await finalizeReplacedHistory\(\)/);
   assert.equal(existsSync(join(ROOT, "supabase/migrations/20261217120000_notifications_push_quotas.sql")), true);
 });

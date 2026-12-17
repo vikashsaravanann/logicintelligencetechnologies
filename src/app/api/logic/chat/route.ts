@@ -174,7 +174,7 @@ export async function POST(request: Request) {
 
   const rl = await checkRateLimit(`logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000);
   if (!rl.allowed) {
-    return json(429, { error: "You're sending messages quickly. Please wait a moment." }, rateLimitHeaders(rl));
+    return json(429, { error: "Please wait before retrying your message.", code: "rate_limit" }, rateLimitHeaders(rl));
   }
 
   const settings = await loadSettings(user.id);
@@ -240,25 +240,56 @@ export async function POST(request: Request) {
 
   // Build the conversation context.
   let turns: ChatTurn[] = [];
+  let replaceMessageIds: string[] = [];
+  let editBefore: string | null = null;
   const saving = settings.save_history;
   if (saving && conversationId) {
     const { data: convo } = await db.from("logic_conversations").select("id, project_id").eq("id", conversationId).eq("user_id", user.id).maybeSingle();
     if (!convo) return json(404, { error: "Conversation not found." });
     projectId = (convo.project_id as string | null) ?? null;
     if (editFrom && !regenerate) {
-      // Editing a sent message: remove it and every message after it, then continue as a new message.
-      const { data: from } = await db.from("logic_messages").select("created_at").eq("id", editFrom).eq("conversation_id", conversationId).eq("user_id", user.id).eq("role", "user").maybeSingle();
-      if (from) await db.from("logic_messages").delete().eq("conversation_id", conversationId).eq("user_id", user.id).gte("created_at", from.created_at);
+      const { data: from, error: fromError } = await db
+        .from("logic_messages")
+        .select("created_at")
+        .eq("id", editFrom)
+        .eq("conversation_id", conversationId)
+        .eq("user_id", user.id)
+        .eq("role", "user")
+        .maybeSingle();
+      if (fromError) return json(503, { error: "Could not prepare this chat edit. Your history is unchanged." });
+      if (from) {
+        editBefore = from.created_at;
+        const { data: replaced, error: replacedError } = await db
+          .from("logic_messages")
+          .select("id")
+          .eq("conversation_id", conversationId)
+          .eq("user_id", user.id)
+          .gte("created_at", from.created_at);
+        if (replacedError) return json(503, { error: "Could not prepare this chat edit. Your history is unchanged." });
+        replaceMessageIds = ((replaced ?? []) as { id: string }[]).map((row) => row.id);
+      }
     }
-    if (regenerate) {
-      const { data: last } = await db
-        .from("logic_messages").select("id, role").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-      if (last?.role === "assistant") await db.from("logic_messages").delete().eq("id", last.id).eq("user_id", user.id);
+    let historyQuery = db
+      .from("logic_messages")
+      .select("id, role, content, attachments")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", user.id);
+    if (editBefore) historyQuery = historyQuery.lt("created_at", editBefore);
+    const { data: rows, error: historyError } = await historyQuery
+      .order("created_at", { ascending: false })
+      .limit(LOGIC_AI.historyTurns * 2);
+    if (historyError) return json(503, { error: "Could not load this conversation. Your history is unchanged." });
+    const historyRows = ((rows ?? []) as {
+      id: string;
+      role: "user" | "assistant";
+      content: string;
+      attachments?: { name?: string; excerpt?: string; text?: string }[] | null;
+    }[]);
+    if (regenerate && historyRows[0]?.role === "assistant") {
+      replaceMessageIds.push(historyRows[0].id);
+      historyRows.shift();
     }
-    const { data: rows } = await db
-      .from("logic_messages").select("role, content, attachments").eq("conversation_id", conversationId)
-      .order("created_at", { ascending: false }).limit(LOGIC_AI.historyTurns * 2);
-    turns = ((rows ?? []) as { role: "user" | "assistant"; content: string; attachments?: { name?: string; excerpt?: string; text?: string }[] | null }[])
+    turns = historyRows
       .reverse()
       .map((r) => {
         const excerpts = (r.attachments ?? [])
@@ -286,6 +317,22 @@ export async function POST(request: Request) {
     if (error || !created) return json(500, { error: "Could not start a conversation." });
     conversationId = created.id as string;
   }
+  const finalizeReplacedHistory = async () => {
+    if (!saving || !conversationId || replaceMessageIds.length === 0) return;
+    const { error } = await db
+      .from("logic_messages")
+      .delete()
+      .eq("conversation_id", conversationId)
+      .eq("user_id", user.id)
+      .in("id", [...new Set(replaceMessageIds)]);
+    if (error) {
+      log("error", "logic_chat.replace_history_failed", {
+        request_id: requestId(request),
+        conversation_id: conversationId,
+        message_count: replaceMessageIds.length,
+      });
+    }
+  };
   const displayName = (user.user_metadata?.full_name as string | undefined) ?? "";
   // Pre-Retrieval Permission Filter strictly BEFORE querying knowledge, accounts or files.
   const preScope = resolvePreRetrievalScope({
@@ -542,6 +589,7 @@ export async function POST(request: Request) {
             .single();
           messageId = saved?.id ?? null;
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+          if (messageId) await finalizeReplacedHistory();
         }
         if (saving && conversationId && messageId) {
           scheduleResponseReady({
@@ -658,6 +706,7 @@ export async function POST(request: Request) {
             .select("id").single();
           messageId = saved?.id ?? null;
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+          if (messageId) await finalizeReplacedHistory();
         }
         const consumedTokens = Math.max(1, tokensIn + tokens);
         await Promise.all([

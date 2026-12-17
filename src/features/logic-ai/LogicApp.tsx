@@ -741,6 +741,7 @@ export default function LogicApp({
     const ready = files.filter((f) => f.state === "ready" && f.ref);
     const message = text.trim() || (ready.length ? `Please read the attached file${ready.length > 1 ? "s" : ""}.` : "");
     if (!message || streaming) return;
+    const previousMessages = messages;
     if (files.some((f) => f.state === "uploading")) {
       setFileNote("Please wait: your files are still uploading.");
       return;
@@ -803,6 +804,11 @@ export default function LogicApp({
       });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
+        if (body.code === "rate_limit") {
+          setMessages(previousMessages);
+          if (!opts.regenerate) setDraft((current) => current || message);
+          return;
+        }
         if (body.code === "upgrade") {
           setModelId("opus");
           openWebsitePlans("pro");
