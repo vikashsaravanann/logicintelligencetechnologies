@@ -10,7 +10,12 @@ import { DesktopSplash } from "./DesktopSplash";
 import { FirstRunOnboarding } from "./FirstRunOnboarding";
 import { DesktopLogin } from "./DesktopLogin";
 import { LightPondRipple } from "./LightPondRipple";
-import { readDesktopOnboarded, useDesktopEventBridge, useDesktopOAuthDeepLink } from "./useDesktopShell";
+import {
+  markDesktopOnboarded,
+  readDesktopOnboarded,
+  useDesktopEventBridge,
+  useDesktopOAuthDeepLink,
+} from "./useDesktopShell";
 
 type Stage = "splash" | "onboarding" | "login" | "workspace";
 
@@ -54,6 +59,7 @@ export function DesktopGate({
     (displayName: string) => {
       oauthStateRef.current = null;
       setOauthError(null);
+      markDesktopOnboarded(true);
       setWelcomeName(displayName);
       setTimeout(() => {
         router.refresh();
@@ -70,13 +76,13 @@ export function DesktopGate({
 
   const advanceFromSplash = useCallback(() => {
     const onboarded = readDesktopOnboarded();
+    // Unauthenticated users always flow Splash -> 3-Slide Showcase -> Login Card;
+    // signed-in users go straight to Workspace once v2 onboarding has been completed.
     const nextStage: Stage = initiallyAuthenticated
       ? onboarded
         ? "workspace"
         : "onboarding"
-      : onboarded
-        ? "login"
-        : "onboarding";
+      : "onboarding";
     setStage((prev) => (prev === "splash" ? nextStage : prev));
   }, [initiallyAuthenticated]);
 
@@ -148,7 +154,7 @@ export function DesktopGate({
             transition={SPRING_GENTLE}
             className="min-h-screen w-full"
           >
-            <LogicApp />
+            <LogicApp desktopShell />
           </motion.div>
         )}
       </AnimatePresence>

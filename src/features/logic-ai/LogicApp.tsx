@@ -28,6 +28,7 @@ import {
 import { getClientSupabase } from "@/lib/supabase/client";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { SPRING_GENTLE } from "./desktop/motion";
+import { isDesktopClient } from "./desktop/useDesktopShell";
 import { prefetchSettingsBootstrap } from "@/app/(portal)/settings/components/settings-store";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
 import { canUseModel, type LogicModelId } from "@/config/logic-models";
@@ -177,11 +178,19 @@ export default function LogicApp({
   initialConversationId = null,
   initialView = "chat",
   initialProjectId = null,
+  desktopShell = false,
 }: {
   initialConversationId?: string | null;
   initialView?: View;
   initialProjectId?: string | null;
+  desktopShell?: boolean;
 }) {
+  const [inDesktop, setInDesktop] = useState(desktopShell);
+  useEffect(() => {
+    if (!desktopShell && isDesktopClient()) {
+      queueMicrotask(() => setInDesktop(true));
+    }
+  }, [desktopShell]);
   const [view, setView] = useState<View>(initialView);
   const [projectId, setProjectId] = useState<string | null>(initialProjectId);
   const [project, setProject] = useState<Project | null>(null);
@@ -859,14 +868,31 @@ export default function LogicApp({
   // ── Sidebar ──
   const sidebar = (
     <div className="flex h-full w-full flex-col bg-[var(--lit-cloud,#F7F9FC)] pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+      {inDesktop ? (
+        <div
+          data-tauri-drag-region=""
+          className="flex h-10 shrink-0 items-center justify-end pl-[76px] pr-2.5"
+        >
+          <button
+            type="button"
+            onClick={() => (drawer ? setDrawer(false) : toggleSidebar())}
+            className="grid h-8 w-8 place-items-center rounded-lg text-[var(--lit-text-muted)] transition hover:bg-white hover:text-[var(--lit-navy)]"
+            aria-label={drawer ? "Close menu" : "Collapse sidebar"}
+          >
+            {drawer ? <X className="h-[17px] w-[17px]" /> : <PanelLeftClose className="h-[17px] w-[17px]" />}
+          </button>
+        </div>
+      ) : null}
+      <div className={`flex items-center justify-between gap-2 px-3 ${inDesktop ? "pt-1 pb-2.5" : "pt-3 pb-2"}`}>
         <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg px-1 py-1" aria-label="Logic Super Intelligence — Logic Intelligence Technologies home">
           <Image src="/images/logos/products/logic-voice.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
           <span className="whitespace-nowrap text-[14px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Super Intelligence</span>
         </Link>
-        <button type="button" onClick={() => (drawer ? setDrawer(false) : toggleSidebar())} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label={drawer ? "Close menu" : "Collapse sidebar"}>
-          {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
-        </button>
+        {!inDesktop ? (
+          <button type="button" onClick={() => (drawer ? setDrawer(false) : toggleSidebar())} className="grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-white hover:text-[var(--lit-navy)]" aria-label={drawer ? "Close menu" : "Collapse sidebar"}>
+            {drawer ? <X className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
+          </button>
+        ) : null}
       </div>
       <div className="space-y-1.5 px-3">
         <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] hover:bg-white">
@@ -1221,13 +1247,16 @@ export default function LogicApp({
 
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="shrink-0 bg-[var(--lit-white,#FFFFFF)] pt-[env(safe-area-inset-top)]">
-          <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
-            <button type="button" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden" aria-label="Open chats">
+        <header
+          data-tauri-drag-region={inDesktop ? "" : undefined}
+          className="shrink-0 bg-[var(--lit-white,#FFFFFF)] pt-[env(safe-area-inset-top)]"
+        >
+          <div className={`flex h-12 items-center gap-1 px-2 sm:px-3 ${inDesktop && !sidebarOpen ? "pl-[76px] sm:pl-[76px]" : ""}`}>
+            <button type="button" onClick={() => setDrawer(true)} className={`grid h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:hidden ${inDesktop ? "ml-[68px]" : ""}`} aria-label="Open chats">
               <Menu className="h-5 w-5" />
             </button>
             {!sidebarOpen ? (
-              <button type="button" onClick={toggleSidebar} className="hidden h-10 w-10 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:grid" aria-label="Open sidebar">
+              <button type="button" onClick={toggleSidebar} className="hidden h-9 w-9 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] lg:grid" aria-label="Open sidebar">
                 <PanelLeftOpen className="h-5 w-5" />
               </button>
             ) : null}

@@ -19,7 +19,7 @@ function invokeSafeUnsub(handle: TauriPluginUnsub | null | undefined) {
 }
 
 const DESKTOP_FLAG_KEY = "logic_desktop_shell_v1";
-export const ONBOARDED_KEY = "logic_desktop_onboarded_v1";
+export const ONBOARDED_KEY = "logic_desktop_onboarded_v2";
 
 type TauriInternals = {
   invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;

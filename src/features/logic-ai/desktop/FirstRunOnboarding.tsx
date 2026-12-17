@@ -136,8 +136,8 @@ export function FirstRunOnboarding({
         />
       ) : null}
 
-      {/* Top Bar: Liquid Glass Slide Pill Switcher + Skip */}
-      <div data-tauri-drag-region className="relative z-30 flex w-full max-w-[840px] items-center justify-between gap-2 pt-2">
+      {/* Top Bar: Liquid Glass Slide Pill Switcher + Skip (safe below macOS traffic lights) */}
+      <div data-tauri-drag-region className="relative z-30 flex w-full max-w-[840px] items-center justify-between gap-2 pt-8 sm:pt-9">
         <div className="hidden w-16 sm:block" />
         <LiquidGlassBar
           items={SLIDES.map((s) => ({ id: s.id, label: s.pill }))}

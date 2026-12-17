@@ -56,9 +56,12 @@ test("Desktop & web login offer Google, GitHub, and Email OTP cleanly without an
   assert.doesNotMatch(webLogin, /Continue with Apple|Sign in with Apple/i);
 });
 
-test("First-run onboarding persists logic_desktop_onboarded_v1, offers Skip, and previews System/Light/Dark live", () => {
+test("First-run onboarding persists logic_desktop_onboarded_v2, offers Skip, and previews System/Light/Dark live", () => {
   const useShell = readFileSync(join(ROOT, "src/features/logic-ai/desktop/useDesktopShell.ts"), "utf8");
-  assert.match(useShell, /logic_desktop_onboarded_v1/);
+  assert.match(useShell, /logic_desktop_onboarded_v2/);
+
+  const gate = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopGate.tsx"), "utf8");
+  assert.match(gate, /initiallyAuthenticated\s*\?\s*onboarded\s*\?\s*"workspace"\s*:\s*"onboarding"\s*:\s*"onboarding"/);
 
   const onboarding = readFileSync(join(ROOT, "src/features/logic-ai/desktop/FirstRunOnboarding.tsx"), "utf8");
   assert.match(onboarding, /Meet Logic Super Intelligence/);
@@ -193,6 +196,8 @@ test("3-slide top-animated onboarding and symmetrical rectangle Liquid Glass log
   const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
   assert.match(logicApp, /xl:max-w-\[54rem\]/);
   assert.match(logicApp, /SPRING_GENTLE/);
+  assert.match(logicApp, /pl-\[76px\]/);
+  assert.match(logicApp, /desktopShell/);
 
   const splash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");
   assert.doesNotMatch(splash, /Opus 0\.1|Cadence 0\.1|Symphony 0\.1/);
