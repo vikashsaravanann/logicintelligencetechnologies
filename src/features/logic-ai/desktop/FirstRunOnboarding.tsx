@@ -7,7 +7,6 @@ import { SPRING_FLUID, SPRING_SNAPPY } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { AmbientMotionBackground, type AmbientPreset } from "@/components/motion/AmbientMotionBackground";
 import { NotificationEnableButton } from "../NotificationEnableButton";
-import { LiquidGlassBar } from "./LiquidGlassBar";
 import {
   ChaosArcsStage,
   ConvergingBeamsStage,
@@ -15,19 +14,26 @@ import {
   EffortlessPillsStage,
   ModelFanArcStage,
 } from "./OnboardingSlideAnimations";
-import {
-  markDesktopOnboarded,
-  markMobileOnboarded,
-} from "./useDesktopShell";
+import { markDesktopOnboarded, markMobileOnboarded } from "./useDesktopShell";
 import type { LogicThemeMode } from "../logic-theme";
 
-const SLIDES: ReadonlyArray<{
+type SlideItem = {
   id: string;
   pill: string;
   preset: AmbientPreset;
   ctaLabel: string;
   Stage: React.ComponentType;
-}> = [
+};
+
+/** Strictly 3 slides for Mobile Apps: Tools -> Connect -> Ready */
+const MOBILE_SLIDES: ReadonlyArray<SlideItem> = [
+  { id: "1", pill: "Tools", preset: "converging-mesh", ctaLabel: "Next", Stage: ConvergingBeamsStage },
+  { id: "2", pill: "Connect", preset: "dot-matrix-field", ctaLabel: "Next", Stage: DotMatrixWaveStage },
+  { id: "3", pill: "Ready", preset: "water-ripple", ctaLabel: "Enter Workspace", Stage: EffortlessPillsStage },
+];
+
+/** Laptop & Desktop App showcase flow (no top pill bar) */
+const DESKTOP_SLIDES: ReadonlyArray<SlideItem> = [
   { id: "1", pill: "Overview", preset: "water-ripple", ctaLabel: "Next", Stage: ChaosArcsStage },
   { id: "2", pill: "Tools", preset: "converging-mesh", ctaLabel: "Next", Stage: ConvergingBeamsStage },
   { id: "3", pill: "Models", preset: "water-ripple", ctaLabel: "Next", Stage: ModelFanArcStage },
@@ -42,8 +48,10 @@ const THEME_PILLS: Array<{ id: LogicThemeMode; label: string; icon: typeof Sun }
 ];
 
 /**
- * Full-screen (`100vw x 100dvh`, zero scrollbar) 5-Slide Liquid Glass Showcase
- * scaled seamlessly for Mobile, Tablet, Laptop, Desktop, Desktop App, and TV.
+ * Full-screen (`100vw x 100dvh`) Installed-App First-Run Onboarding.
+ * - Top step-header pill bar (`Overview | Tools | Models | Connect | Ready`) removed globally.
+ * - Mobile runs strictly 3 slides (`Tools -> Connect -> Ready`), zero Back, zero Skip, single-line `Enter Workspace`.
+ * - Dark / Light contrast explicitly paired with `.dark` + `--lit-pill-active-fg`.
  */
 export function FirstRunOnboarding({
   themeMode,
@@ -58,55 +66,61 @@ export function FirstRunOnboarding({
   onComplete: () => void;
   modeTarget?: "desktop" | "mobile";
 }) {
+  const isMobile = modeTarget === "mobile";
+  const slides = isMobile ? MOBILE_SLIDES : DESKTOP_SLIDES;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const dragStartX = useRef<number | null>(null);
 
-  const current = SLIDES[index];
+  const safeIndex = Math.min(index, slides.length - 1);
+  const current = slides[safeIndex];
   const StageComponent = current.Stage;
 
   const finish = useCallback(() => {
     triggerSensory("tab_switch");
-    if (modeTarget === "mobile") markMobileOnboarded(true);
+    if (isMobile) markMobileOnboarded(true);
     else markDesktopOnboarded(true);
     onComplete();
-  }, [modeTarget, onComplete]);
+  }, [isMobile, onComplete]);
 
   const goTo = useCallback(
     (nextIdx: number) => {
-      if (nextIdx === index) return;
-      setDirection(nextIdx > index ? 1 : -1);
+      if (nextIdx === safeIndex) return;
+      setDirection(nextIdx > safeIndex ? 1 : -1);
       setIndex(nextIdx);
       triggerSensory("slide_change");
     },
-    [index],
+    [safeIndex],
   );
 
   const goNext = useCallback(() => {
-    if (index < SLIDES.length - 1) goTo(index + 1);
+    if (safeIndex < slides.length - 1) goTo(safeIndex + 1);
     else finish();
-  }, [finish, goTo, index]);
+  }, [finish, goTo, safeIndex, slides.length]);
 
   const goPrev = useCallback(() => {
-    if (index > 0) goTo(index - 1);
-  }, [goTo, index]);
+    if (!isMobile && safeIndex > 0) goTo(safeIndex - 1);
+  }, [goTo, isMobile, safeIndex]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight" || e.key === "Enter") {
         e.preventDefault();
         goNext();
-      } else if (e.key === "ArrowLeft") {
+      } else if (e.key === "ArrowLeft" && !isMobile) {
         e.preventDefault();
         goPrev();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goNext, goPrev]);
+  }, [goNext, goPrev, isMobile]);
+
+  const isDark = resolvedTheme === "dark";
 
   return (
     <div
+      data-logic-theme={resolvedTheme}
       onPointerDown={(e) => {
         dragStartX.current = e.clientX;
       }}
@@ -115,53 +129,49 @@ export function FirstRunOnboarding({
         const dx = e.clientX - dragStartX.current;
         dragStartX.current = null;
         if (dx < -55) goNext();
-        else if (dx > 55) goPrev();
+        else if (dx > 55 && !isMobile) goPrev();
       }}
-      className="relative z-10 flex h-dvh w-screen flex-col items-center justify-between overflow-hidden px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-[max(14px,env(safe-area-inset-top))] select-none sm:px-8"
+      className={`relative z-10 flex h-dvh w-screen flex-col items-center justify-between overflow-hidden px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(20px,env(safe-area-inset-top))] select-none sm:px-8 ${
+        isDark ? "dark text-white" : "text-[#0A0A0C]"
+      }`}
     >
       <AmbientMotionBackground preset={current.preset} theme={resolvedTheme} />
 
-      {/* Top Chrome: Safe below macOS traffic lights; hide pill labels on mobile/tablet so users naturally tap Next */}
-      <div
-        data-tauri-drag-region
-        className="relative z-30 flex w-full max-w-5xl items-center justify-between gap-2 pt-7 sm:pt-8"
-      >
-        <div className="w-16" />
-        <LiquidGlassBar
-          className="hidden lg:inline-flex"
-          items={SLIDES.map((s) => ({ id: s.id, label: s.pill }))}
-          activeId={current.id}
-          onSelect={(id) => {
-            const idx = SLIDES.findIndex((s) => s.id === id);
-            if (idx >= 0) goTo(idx);
-          }}
-        />
-        <button
-          type="button"
-          onClick={finish}
-          className="lit-glass-bar px-3.5 py-1.5 text-xs font-semibold text-[var(--lit-text-muted,#52677C)] transition hover:text-[var(--lit-navy,#0B2545)]"
+      {/* Draggable macOS titlebar space cleanly without step pills or square close button */}
+      {!isMobile ? (
+        <div
+          data-tauri-drag-region
+          className="relative z-30 flex w-full max-w-5xl items-center justify-end pt-6"
         >
-          Skip
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={finish}
+            className="lit-glass-bar rounded-full px-4 py-1.5 text-xs font-semibold text-[#475569] transition hover:text-[#0A0A0C] dark:text-zinc-300 dark:hover:text-white"
+          >
+            Skip
+          </button>
+        </div>
+      ) : (
+        <div className="h-3 shrink-0" />
+      )}
 
-      {/* Center Full-Screen Slide Content (Zero Card Box Constraint) */}
+      {/* Center Full-Screen Slide Content */}
       <div className="relative z-10 my-auto flex w-full flex-1 items-center justify-center overflow-hidden">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
-            key={current.id}
+            key={`${modeTarget}-${current.id}`}
             custom={direction}
-            initial={{ opacity: 0, x: direction > 0 ? 48 : -48, scale: 0.985 }}
+            initial={{ opacity: 0, x: direction > 0 ? 44 : -44, scale: 0.985 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: direction > 0 ? -48 : 48, scale: 0.985 }}
+            exit={{ opacity: 0, x: direction > 0 ? -44 : 44, scale: 0.985 }}
             transition={SPRING_FLUID}
             className="flex w-full flex-col items-center justify-center"
           >
             <StageComponent />
 
-            {/* Compact Appearance + Equal-Size Liquid Glass Notification CTA on Slide 5 */}
-            {index === SLIDES.length - 1 ? (
-              <div className="mt-6 flex flex-col items-center justify-center gap-3 px-4">
+            {/* Light / Dark / System Switcher & Liquid Glass Notifications CTA on Final Ready Slide */}
+            {safeIndex === slides.length - 1 ? (
+              <div className="mt-6 flex flex-col items-center justify-center gap-3.5 px-4">
                 <div className="lit-liquid-surface inline-flex items-center gap-1 rounded-full p-1">
                   {THEME_PILLS.map((t) => {
                     const Icon = t.icon;
@@ -175,13 +185,13 @@ export function FirstRunOnboarding({
                           onThemeChange(t.id);
                         }}
                         aria-pressed={active}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                        className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                           active
-                            ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-xs"
-                            : "text-[var(--lit-text-muted,#52677C)]"
+                            ? "bg-[var(--lit-pill-active-bg,#0A0A0C)] text-[var(--lit-pill-active-fg,#FFFFFF)] shadow-xs"
+                            : "text-[#475569] hover:text-[#0A0A0C] dark:text-zinc-300 dark:hover:text-white"
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
                         <span>{t.label}</span>
                       </button>
                     );
@@ -195,30 +205,30 @@ export function FirstRunOnboarding({
         </AnimatePresence>
       </div>
 
-      {/* Bottom Controls Row: Dots + Back / Next */}
-      <div className="relative z-20 flex w-full max-w-4xl items-center justify-between gap-4 pb-1">
-        <div className="flex items-center gap-2">
-          {SLIDES.map((s, idx) => (
+      {/* Bottom Controls Row: Pagination Dots + Single-Line Action CTA (with generous breathing space) */}
+      <div className="relative z-20 mt-4 flex w-full max-w-4xl items-center justify-between gap-4 pt-2 pb-1">
+        <div className="flex shrink-0 items-center gap-2">
+          {slides.map((s, idx) => (
             <button
               key={s.id}
               type="button"
               aria-label={`Slide ${idx + 1}: ${s.pill}`}
               onClick={() => goTo(idx)}
               className={`h-2 rounded-full transition-all duration-300 ${
-                idx === index ? "w-7 bg-[#1565C0] dark:bg-sky-400" : "w-2 bg-slate-300/80 dark:bg-slate-700"
+                idx === safeIndex ? "w-7 bg-[#1565C0] dark:bg-sky-400" : "w-2 bg-slate-300/85 dark:bg-zinc-700"
               }`}
             />
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {index > 0 ? (
+        <div className="flex shrink-0 items-center gap-2.5">
+          {!isMobile && safeIndex > 0 ? (
             <button
               type="button"
               onClick={goPrev}
-              className="lit-liquid-surface inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[var(--lit-ink,#121826)] transition hover:-translate-y-0.5"
+              className="lit-liquid-surface inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap rounded-full px-5 text-xs font-semibold text-[#0A0A0C] transition hover:-translate-y-0.5 dark:text-white"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
               <span>Back</span>
             </button>
           ) : null}
@@ -229,10 +239,10 @@ export function FirstRunOnboarding({
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
             onClick={goNext}
-            className="lit-specular-pill lit-send-contrast inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold shadow-lg"
+            className="lit-specular-pill lit-send-contrast inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold shadow-lg sm:px-7"
           >
-            <span>{current.ctaLabel}</span>
-            <ArrowRight className="h-4 w-4" />
+            <span className="whitespace-nowrap">{current.ctaLabel}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
           </motion.button>
         </div>
       </div>

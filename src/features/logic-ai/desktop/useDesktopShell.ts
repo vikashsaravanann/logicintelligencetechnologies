@@ -19,6 +19,7 @@ function invokeSafeUnsub(handle: TauriPluginUnsub | null | undefined) {
 }
 
 const DESKTOP_FLAG_KEY = "logic_desktop_shell_v1";
+const APP_FLAG_KEY = "logic_installed_app_v1";
 export const ONBOARDED_KEY = "logic_desktop_onboarded_v2";
 export const MOBILE_ONBOARDED_KEY = "logic_mobile_onboarded_v1";
 
@@ -28,13 +29,44 @@ type TauriInternals = {
 
 export function hasTauriRuntime(): boolean {
   if (typeof window === "undefined") return false;
-  return Boolean((window as unknown as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__);
+  return Boolean(
+    (window as unknown as { __TAURI_INTERNALS__?: TauriInternals; __TAURI__?: unknown }).__TAURI_INTERNALS__ ||
+      (window as unknown as { __TAURI__?: unknown }).__TAURI__,
+  );
 }
 
 export function isCapacitorNative(): boolean {
   if (typeof window === "undefined") return false;
   const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
   return Boolean(cap?.isNativePlatform?.());
+}
+
+/**
+ * Single source of truth for Installed App detection.
+ * Returns TRUE strictly only for installed Desktop (.dmg/.exe), Capacitor Mobile (.apk/.ipa),
+ * or installed Standalone Home-Screen Apps. Strictly FALSE for regular web browsers.
+ */
+export function isInstalledAppRuntime(): boolean {
+  if (typeof window === "undefined") return false;
+  if (hasTauriRuntime() || isCapacitorNative()) return true;
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (
+      sp.get("desktop") === "1" ||
+      sp.get("mobile_app") === "1" ||
+      sp.get("source") === "ios-app" ||
+      sp.get("source") === "ios-profile" ||
+      sp.get("source") === "home-screen"
+    ) {
+      sessionStorage.setItem(APP_FLAG_KEY, "1");
+      return true;
+    }
+    if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
+    if (Boolean((window.navigator as unknown as { standalone?: boolean }).standalone)) return true;
+    return sessionStorage.getItem(APP_FLAG_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 export function readMobileOnboarded(): boolean {
@@ -49,8 +81,16 @@ export function readMobileOnboarded(): boolean {
 export function markMobileOnboarded(value = true): void {
   if (typeof window === "undefined") return;
   try {
-    if (value) localStorage.setItem(MOBILE_ONBOARDED_KEY, "true");
-    else localStorage.removeItem(MOBILE_ONBOARDED_KEY);
+    if (value) {
+      localStorage.setItem(MOBILE_ONBOARDED_KEY, "true");
+      void fetch("/api/logic/prefs", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appOnboardedAt: new Date().toISOString() }),
+      }).catch(() => undefined);
+    } else {
+      localStorage.removeItem(MOBILE_ONBOARDED_KEY);
+    }
   } catch {
     /* ignore */
   }
@@ -91,8 +131,16 @@ export function readDesktopOnboarded(): boolean {
 export function markDesktopOnboarded(value = true): void {
   if (typeof window === "undefined") return;
   try {
-    if (value) localStorage.setItem(ONBOARDED_KEY, "true");
-    else localStorage.removeItem(ONBOARDED_KEY);
+    if (value) {
+      localStorage.setItem(ONBOARDED_KEY, "true");
+      void fetch("/api/logic/prefs", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appOnboardedAt: new Date().toISOString() }),
+      }).catch(() => undefined);
+    } else {
+      localStorage.removeItem(ONBOARDED_KEY);
+    }
   } catch {
     /* ignore storage failures */
   }
@@ -127,6 +175,27 @@ export async function openDesktopExternalUrl(url: string): Promise<void> {
     }
   }
   window.location.href = url;
+}
+
+/**
+ * Canonical Website-Only Subscription & Plans router:
+ * - Inside native Desktop (.dmg/.exe) & Mobile (iOS/Android) shells, launches the canonical
+ *   Website Plans page in the system browser so Cashfree & Billing always run exclusively on Web.
+ * - On Web browsers, navigates directly on the Website platform.
+ */
+export function openWebsitePlans(planId?: string | null): void {
+  if (typeof window === "undefined") return;
+  const suffix = planId ? `?plan=${encodeURIComponent(planId)}` : "";
+  const relativePath = `/logic/plans${suffix}`;
+  const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const websiteOrigin = isLocalHost
+    ? window.location.origin
+    : "https://www.logicintelligencetechnologies.in";
+  if (hasTauriRuntime() || isCapacitorNative()) {
+    void openDesktopExternalUrl(`${websiteOrigin}${relativePath}`);
+    return;
+  }
+  window.location.assign(relativePath);
 }
 
 export type PermissionStatusState = "granted" | "denied" | "default";
@@ -644,6 +713,37 @@ export function useDesktopOAuthDeepLink(
         .then((handle) => {
           if (disposed) invokeSafeUnsub(handle);
           else cleanups.push(() => invokeSafeUnsub(handle));
+        })
+        .catch(() => undefined);
+    }
+
+    // Native Mobile (Capacitor iOS/Android) custom-scheme OAuth deep-link listener
+    const cap = (
+      window as unknown as {
+        Capacitor?: {
+          isNativePlatform?: () => boolean;
+          Plugins?: {
+            App?: {
+              addListener?: (
+                ev: "appUrlOpen",
+                cb: (data: { url: string }) => void,
+              ) => Promise<{ remove: () => Promise<void> }>;
+            };
+            Browser?: { close?: () => Promise<void> };
+          };
+        };
+      }
+    ).Capacitor;
+    if (cap?.isNativePlatform?.() && cap.Plugins?.App?.addListener) {
+      void cap.Plugins.App.addListener("appUrlOpen", (data) => {
+        if (data?.url && data.url.startsWith("logic-si://")) {
+          void cap.Plugins?.Browser?.close?.().catch(() => undefined);
+          void handleDeepLinkUrl(data.url);
+        }
+      })
+        .then((listener) => {
+          if (disposed) void listener.remove().catch(() => undefined);
+          else cleanups.push(() => void listener.remove().catch(() => undefined));
         })
         .catch(() => undefined);
     }

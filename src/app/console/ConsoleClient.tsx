@@ -209,7 +209,7 @@ export function ConsoleClient({
   }
 
   async function revokeKey(id: string) {
-    const res = await fetch(`/api/logic/api-keys?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    const res = await fetch(`/api/logic/api-keys/${encodeURIComponent(id)}`, { method: "DELETE" });
     if (res.ok) setKeys((prev) => prev.filter((k) => k.id !== id));
   }
 

@@ -24,6 +24,7 @@ import { runLogicWorkflow } from "@/lib/lang/agent-graph";
 import { startLogicTrace } from "@/lib/lang/observability";
 import { log, requestId } from "@/lib/ops/log";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
+import { assembleProjectContext, updateConversationProjectMemory } from "@/lib/projects/contextAssembler";
 
 export const runtime = "nodejs";
 
@@ -278,13 +279,15 @@ export async function POST(request: Request) {
     const last = turns[turns.length - 1];
     if (!(regenerate && last?.role === "user" && last.content === message)) turns.push({ role: "user", content: message });
   }
-  let projectNote = "";
-  if (projectId) {
-    const { data: project } = await db.from("logic_projects").select("name, description, instructions").eq("id", projectId).eq("user_id", user.id).maybeSingle();
-    if (project) {
-      projectNote = [`THIS CHAT IS IN THE USER'S PROJECT "${project.name}".`, project.description ? `About the project: ${project.description}` : "", project.instructions ? `Project instructions from the user (follow them unless they conflict with the rules above):\n${project.instructions}` : ""].filter(Boolean).join("\n");
-    }
-  }
+  const projectCtx = projectId
+    ? await assembleProjectContext({
+        userId: user.id,
+        projectId,
+        conversationId,
+        query: message,
+      })
+    : null;
+  const projectNote = projectCtx?.contextBlock ?? "";
   // Near the limit: the reply ends with one friendly line about upgrading (like Claude).
   const nextSessionPct = Math.round(((quota.session.used + 1) / quota.session.limit) * 100);
   const nextWeekPct = Math.round(((quota.week.used + 1) / quota.week.limit) * 100);
@@ -381,6 +384,11 @@ export async function POST(request: Request) {
   const compacted = compactConversationTurns(turns, activeContextWindow);
   turns = compacted.turns;
   const trace: string[] = [...(wfResult?.traceSteps ?? [])];
+  if (projectCtx?.hasKnowledgeOrMemory) {
+    trace.push(
+      `Loaded Project Workspace "${projectCtx.project.name}" (${projectCtx.fileCount} file(s), ${projectCtx.siblingChatCount} sibling chat memory record(s))`,
+    );
+  }
   const sources: { label: string; snippet: string; url?: string }[] = [...(wfResult?.sources ?? [])];
   for (const f of files) {
     if (f.grounded?.length) {
@@ -491,9 +499,12 @@ export async function POST(request: Request) {
       if (compacted.compactedCount > 0) {
         send(controller, { type: "status", text: `Compacting context (${activeContextWindow.toUpperCase()})` });
       }
-      if (files.length) send(controller, { type: "status", text: "Analyzing document" });
+      if (projectCtx?.hasKnowledgeOrMemory) {
+        send(controller, { type: "status", text: "Reading project context" });
+      }
+      if (files.length) send(controller, { type: "status", text: lit.deep ? "Deep analyzing" : "Analyzing" });
       if (need) {
-        send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
+        send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep researching" : LIVE_STATUS[need] });
         const rich = await liveLookupRich(message, need);
         const live = rich.text;
         trace.push(live ? `${LIVE_STATUS[need]} (live sources)` : `${LIVE_STATUS[need]}: sources did not respond`);
@@ -504,15 +515,20 @@ export async function POST(request: Request) {
         } else if (live) {
           sources.push({ label: LIVE_STATUS[need].replace(/^(Searching|Checking|Finding|Looking up)\s+/i, "").replace(/^./, (c) => c.toUpperCase()), snippet: clip(live, 400) });
         }
+        send(controller, { type: "status", text: "Synthesizing sources" });
         const liveBlock = live
           ? `LIVE WEB RESULTS (fetched just now from public sources; explain them in your own words, name the source in plain text, never add links):\n${clip(live, 3200)}`
           : "LIVE WEB RESULTS: the live sources did not respond just now.";
         const liveRules = need === "places" || need === "distance" || need === "locate" ? `\n${PLACE_RULES}` : "";
         system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
-        leanSystem = buildSystemPrompt(settings, displayName, [compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
+        leanSystem = buildSystemPrompt(settings, displayName, [projectNote && clip(projectNote, 6000), compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
       }
-      if (!lightweight && !files.length && !need && (lit.deep || mode === "deep")) {
-        send(controller, { type: "status", text: "Deep reasoning" });
+      if (!files.length && !need) {
+        if (lit.deep || mode === "deep") {
+          send(controller, { type: "status", text: projectCtx ? "Deep analyzing" : "Deep thinking" });
+        } else {
+          send(controller, { type: "status", text: lightweight ? "Thinking" : "Analyzing" });
+        }
       }
       trace.push(`Wrote the answer with ${lit.label}${images.length ? " (with image understanding)" : ""}`);
       let full = "";
@@ -573,6 +589,9 @@ export async function POST(request: Request) {
           recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn, tokensOut: tokens }),
           faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
           memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
+          projectId && conversationId && saving
+            ? updateConversationProjectMemory({ userId: user.id, projectId, conversationId, userMessage: message, assistantReply: finalText })
+            : Promise.resolve(),
           traceHandle.finish({
             runId,
             userId: user.id,
@@ -612,6 +631,8 @@ export async function POST(request: Request) {
           createdAt: new Date().toISOString(),
           quota: {
             planId: updatedQuota.planId,
+            sessionPercent: updatedQuota.session.percent,
+            weekPercent: updatedQuota.week.percent,
             sessionPct: updatedQuota.session.percent,
             weekPct: updatedQuota.week.percent,
             resetsAt: updatedQuota.session.resetsAt ?? updatedQuota.week.resetsAt,

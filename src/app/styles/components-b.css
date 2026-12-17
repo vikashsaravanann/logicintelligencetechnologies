@@ -52,6 +52,7 @@
   border-radius: 12px;
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   letter-spacing: 0;
   text-transform: none;
   color: #FFFFFF;
@@ -79,6 +80,7 @@
   border-radius: 12px;
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   letter-spacing: 0;
   text-transform: none;
   text-align: center;

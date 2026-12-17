@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BellOff, BellRing, Check, Laptop, MoonStar, Send, ShieldCheck, Volume2 } from "lucide-react";
+import { BellOff, BellRing, Check, Laptop, MoonStar, Send, ShieldCheck, Trash2, Volume2 } from "lucide-react";
 import { Panel, Row, Toggle, ghostButtonClass, inputClass } from "./settings-ui";
 import { NotificationEnableButton } from "@/features/logic-ai/NotificationEnableButton";
 import {
@@ -356,6 +356,11 @@ export function NotificationsTab({
                 onChange={(v) => {
                   setAutostart(v);
                   if (isDesktop) void setDesktopAutostart(v);
+                  void fetch("/api/logic/prefs", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ desktop: { launchAtLogin: v } }),
+                  });
                 }}
               />
             </Row>
@@ -400,20 +405,34 @@ export function NotificationsTab({
           <Panel
             title={`Recent alerts (${unreadCount} unread)`}
             footer={
-              unreadCount > 0 ? (
-                <div className="flex justify-end">
+              inbox.length > 0 ? (
+                <div className="flex flex-wrap justify-end gap-2">
+                  {unreadCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void fetch("/api/logic/notifications", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ action: "mark_read" }),
+                        }).then(() => void loadAll());
+                      }}
+                      className={ghostButtonClass}
+                    >
+                      Mark all read
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {
-                      void fetch("/api/logic/notifications", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ action: "mark_read" }),
+                      void fetch("/api/logic/notifications?all=1", {
+                        method: "DELETE",
                       }).then(() => void loadAll());
                     }}
-                    className={ghostButtonClass}
+                    className={`${ghostButtonClass} text-red-600 dark:text-red-400`}
                   >
-                    Mark all read
+                    <Trash2 className="mr-1 inline h-3.5 w-3.5" />
+                    Delete all
                   </button>
                 </div>
               ) : undefined
@@ -434,10 +453,24 @@ export function NotificationsTab({
                     </div>
                     <p className="mt-0.5 text-[12.5px] text-[var(--lit-text-muted,#52677C)]">{n.body}</p>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]">
-                    <Laptop className="h-3 w-3" />
-                    {new Date(n.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]">
+                      <Laptop className="h-3 w-3" />
+                      {new Date(n.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void fetch(`/api/logic/notifications?id=${encodeURIComponent(n.id)}`, {
+                          method: "DELETE",
+                        }).then(() => void loadAll());
+                      }}
+                      aria-label={`Delete notification ${n.title}`}
+                      className="grid h-7 w-7 place-items-center rounded-full text-[var(--lit-text-muted)] hover:bg-red-500/15 hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               ))
             )}

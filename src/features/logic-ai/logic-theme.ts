@@ -105,16 +105,67 @@ export function useLogicTheme(initialMode: LogicThemeMode = "system"): {
     };
   }, []);
 
-  const updateMode = useCallback((next: LogicThemeMode) => {
-    setMode(next);
-    broadcastLogicPrefs({ theme: next });
+  const resolved = resolveLogicTheme(mode, systemDark);
+  const updateMode = useCallback((m: LogicThemeMode) => {
+    setMode(m);
+    broadcastLogicPrefs({ theme: m });
   }, []);
 
-  return {
-    mode,
-    resolved: resolveLogicTheme(mode, systemDark),
-    setMode: updateMode,
-  };
+  return { mode, resolved, setMode: updateMode };
+}
+
+/**
+ * Synchronizes <html>, <body>, <meta name="theme-color">, Tailwind `.dark`,
+ * and native Capacitor StatusBar so the iOS notch / Dynamic Island strip and
+ * system chrome match Light (#FFFFFF) or Dark (#000000) seamlessly everywhere.
+ */
+export function useSyncDocumentTheme(resolved: "light" | "dark"): void {
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const isDark = resolved === "dark";
+    const bg = isDark ? "#000000" : "#FFFFFF";
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
+    const prevScheme = document.documentElement.style.colorScheme;
+    const hadDarkClass = document.documentElement.classList.contains("dark");
+
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    document.documentElement.style.colorScheme = resolved;
+
+    const metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+    const prevContents = metas.map((m) => m.content);
+    for (const m of metas) m.content = bg;
+
+    const cap = (
+      window as unknown as {
+        Capacitor?: {
+          isNativePlatform?: () => boolean;
+          Plugins?: {
+            StatusBar?: {
+              setStyle?: (opts: { style: "DARK" | "LIGHT" }) => Promise<void>;
+              setBackgroundColor?: (opts: { color: string }) => Promise<void>;
+            };
+          };
+        };
+      }
+    ).Capacitor;
+    if (cap?.isNativePlatform?.() && cap.Plugins?.StatusBar) {
+      void cap.Plugins.StatusBar.setStyle?.({ style: isDark ? "DARK" : "LIGHT" }).catch(() => undefined);
+      void cap.Plugins.StatusBar.setBackgroundColor?.({ color: bg }).catch(() => undefined);
+    }
+
+    return () => {
+      document.documentElement.classList.toggle("dark", hadDarkClass);
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
+      document.documentElement.style.colorScheme = prevScheme;
+      metas.forEach((m, i) => {
+        m.content = prevContents[i] ?? "#FFFFFF";
+      });
+    };
+  }, [resolved]);
 }
 
 export function subscribeLogicPrefs(cb: (patch: SyncedPrefs) => void): () => void {

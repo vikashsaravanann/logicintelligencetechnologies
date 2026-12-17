@@ -105,8 +105,9 @@ test("5-slide full-screen onboarding, preserved splash + launch cue, and 3-beat 
   assert.match(onboarding, /ModelFanArcStage/);
   assert.match(onboarding, /DotMatrixWaveStage/);
   assert.match(onboarding, /EffortlessPillsStage/);
+  assert.match(onboarding, /MOBILE_SLIDES/);
+  assert.doesNotMatch(onboarding, /LiquidGlassBar/);
   assert.match(onboarding, /100dvh/);
-  assert.match(onboarding, /Skip/);
   assert.match(onboarding, /Enter Workspace/);
   assert.match(onboarding, /NotificationEnableButton/);
   assert.match(onboarding, /water-ripple/);
@@ -123,8 +124,8 @@ test("5-slide full-screen onboarding, preserved splash + launch cue, and 3-beat 
   assert.match(gate, /10_000/);
 
   const mobileGate = readFileSync(join(ROOT, "src/features/logic-ai/mobile/MobileWelcomeGate.tsx"), "utf8");
-  assert.match(mobileGate, /isStandalonePwa/);
-  assert.match(mobileGate, /Add to Home Screen/);
+  assert.match(mobileGate, /isInstalledAppRuntime/);
+  assert.match(mobileGate, /Home-Screen App/);
 });
 
 test("Liquid Glass tokens, AmbientMotionBackground, and 4K/Full-Screen LogicApp workspace styling are wired", () => {

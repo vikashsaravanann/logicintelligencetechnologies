@@ -29,65 +29,86 @@ function mergeHeaders(res: Response, extra: Record<string, string>): Response {
 }
 
 async function handleMcpRequest(req: Request): Promise<Response> {
-  const auth = await authenticateDeveloperBearer(req.headers.get("authorization"));
-  if (!auth) {
+  try {
+    const auth = await authenticateDeveloperBearer(req.headers.get("authorization"));
+    if (!auth) {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: {
+            code: -32001,
+            message:
+              "Unauthorized. Complete OAuth 2.1 authorization or pass `Authorization: Bearer lit_sk_...` from /console.",
+          },
+          id: null,
+        }),
+        {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            ...CORS_HEADERS,
+            ...unauthorizedMcpHeaders(),
+          },
+        },
+      );
+    }
+
+    const rl = await checkRateLimit(`mcp:user:${auth.userId}`, 60, 60_000);
+    if (!rl.allowed) {
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: { code: -32002, message: "MCP rate limit exceeded (60 requests/min)." },
+          id: null,
+        }),
+        {
+          status: 429,
+          headers: {
+            "Content-Type": "application/json",
+            ...CORS_HEADERS,
+            ...rateLimitHeaders(rl),
+          },
+        },
+      );
+    }
+
+    const server = createLogicMcpServer(auth);
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    });
+
+    try {
+      await server.connect(transport);
+      const response = await transport.handleRequest(req, {
+        authInfo: {
+          token: auth.authKind,
+          clientId: auth.userId,
+          scopes: auth.scopes,
+        },
+      });
+      return mergeHeaders(response, { ...CORS_HEADERS, ...rateLimitHeaders(rl) });
+    } finally {
+      await server.close().catch(() => {});
+    }
+  } catch (err) {
     return new Response(
       JSON.stringify({
         jsonrpc: "2.0",
         error: {
-          code: -32001,
-          message:
-            "Unauthorized. Complete OAuth 2.1 authorization or pass `Authorization: Bearer lit_sk_...` from /console.",
+          code: -32603,
+          message: err instanceof Error ? err.message : "Internal MCP server error",
         },
         id: null,
       }),
       {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-          ...unauthorizedMcpHeaders(),
-        },
-      },
-    );
-  }
-
-  const rl = await checkRateLimit(`mcp:user:${auth.userId}`, 60, 60_000);
-  if (!rl.allowed) {
-    return new Response(
-      JSON.stringify({
-        jsonrpc: "2.0",
-        error: { code: -32002, message: "MCP rate limit exceeded (60 requests/min)." },
-        id: null,
-      }),
-      {
-        status: 429,
+        status: 500,
         headers: {
           "Content-Type": "application/json",
           ...CORS_HEADERS,
-          ...rateLimitHeaders(rl),
         },
       },
     );
-  }
-
-  const server = createLogicMcpServer(auth);
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true,
-  });
-
-  await server.connect(transport);
-  try {
-    const response = await transport.handleRequest(req, {
-      authInfo: {
-        token: auth.authKind,
-        clientId: auth.userId,
-        scopes: auth.scopes,
-      },
-    });
-    return mergeHeaders(response, { ...CORS_HEADERS, ...rateLimitHeaders(rl) });
-  } finally {
-    await server.close().catch(() => {});
   }
 }
 

@@ -90,8 +90,8 @@ export default function DigitalAgreementDispatchEmail({
       </EmailContent>
 
       <EmailHeroImage
-        src={heroSrc || `${EMAIL.siteUrl}/images/email/hero-documents.jpg`}
-        alt={`${agreementTitle} shown on a phone`}
+        src={heroSrc || `${EMAIL.siteUrl}/images/email/hero-documents.jpg?v=20261218`}
+        alt={`${agreementTitle} overview`}
       />
 
       {highlights && highlights.length ? (

@@ -15,6 +15,7 @@ import {
   type PurchasePurpose,
 } from "@/config/catalog";
 import { isInAppBrowser, openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
+import { useLogicTheme } from "@/features/logic-ai/logic-theme";
 
 export interface CheckoutItem {
   purpose: Exclude<PurchasePurpose, "consultation">;
@@ -48,6 +49,7 @@ const labelClass = "block text-xs font-semibold text-slate-700";
  * client is buying and their details; the server sets the price.
  */
 export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
+  const { resolved: portalTheme } = useLogicTheme("system");
   const [mounted, setMounted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -159,10 +161,13 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
 
   return createPortal(
     <div
+      data-logic-theme={portalTheme}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[100] flex flex-col bg-[#F7F9FC] overscroll-contain"
+      className={`fixed inset-0 z-[100] flex flex-col overscroll-contain ${
+        portalTheme === "dark" ? "dark bg-[#050608] text-white" : "bg-[#F7F9FC]"
+      }`}
     >
       {/* Header: back, brand, secure badge. Stays visible while the form scrolls. */}
       <header className="shrink-0 border-b border-[var(--lit-border-light,#DFE7EF)] bg-white pt-[env(safe-area-inset-top)]">
@@ -436,14 +441,14 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
             <button
               type="submit"
               disabled={busy}
-              className="lit-btn-pay w-full"
+              className="lit-btn-pay w-full whitespace-nowrap"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
-              {busy ? "Opening secure payment…" : `Pay ${money(totals.total)} Securely with Logic Intelligence Technologies`}
+              {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden /> : <Lock className="h-4 w-4 shrink-0" aria-hidden />}
+              <span className="whitespace-nowrap">{busy ? "Opening secure payment…" : `Pay ${money(totals.total)} securely`}</span>
             </button>
             <Link
               href={`/book-consultation?topic=${encodeURIComponent(item.title)}`}
-              className="lit-btn-consult w-full"
+              className="lit-btn-consult w-full whitespace-nowrap"
             >
               Need something custom? Book Consultation — ₹49
             </Link>

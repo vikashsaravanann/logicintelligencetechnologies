@@ -513,7 +513,22 @@ export function DownloadsClient() {
       </section>
 
       {installGuide ? (
-        <div className="fixed inset-0 z-[130] flex items-center justify-center bg-[#0B2545]/45 p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile app installation guide"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setInstallGuide(null);
+          }}
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-[#0B2545]/45 p-4 backdrop-blur-sm"
+        >
+          <button
+            type="button"
+            aria-label="Close install guide backdrop"
+            tabIndex={-1}
+            onClick={() => setInstallGuide(null)}
+            className="fixed inset-0 cursor-default"
+          />
           <div className="lit-liquid-surface relative w-full max-w-[460px] rounded-[28px] p-6 text-[#121826] shadow-2xl">
             <button
               type="button"

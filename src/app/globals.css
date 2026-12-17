@@ -76,6 +76,12 @@ textarea {
   box-shadow: 0 20px 50px -12px rgba(11, 37, 69, 0.25), 0 4px 16px -4px rgba(11, 37, 69, 0.08);
 }
 /* Semantic input/textarea surface that avoids matching [class*="bg-black"] dark-widget overrides in components-a.css. */
+.lit-composer-input {
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+  background-color: transparent !important;
+}
 .lit-field {
   background-color: rgba(15, 23, 42, 0.05);
   color: #0F172A !important;
@@ -98,8 +104,8 @@ textarea {
   --lit-field-focus: #FFFFFF;
   --lit-btn-solid-bg: #0B2545;
   --lit-btn-solid-fg: #FFFFFF;
-  --lit-pill-active-bg: #FFFFFF;
-  --lit-pill-active-fg: #0B2545;
+  --lit-pill-active-bg: #0A0A0C;
+  --lit-pill-active-fg: #FFFFFF;
 }
 
 /* Scoped true-black dark theme for /logic and /settings (website pages stay light). */
@@ -348,10 +354,13 @@ textarea {
 [data-logic-theme="dark"].lit-portal-shell .text-\[\#64748B\] {
   color: #A1A1AA !important;
 }
+[data-logic-theme="dark"] .text-\[\#1565C0\],
 [data-logic-theme="dark"].lit-portal-shell .text-slate-800,
-[data-logic-theme="dark"].lit-portal-shell .text-neutral-900,
-[data-logic-theme="dark"].lit-portal-shell .text-\[\#1565C0\] {
+[data-logic-theme="dark"].lit-portal-shell .text-neutral-900 {
   color: #7DD3FC !important;
+}
+[data-logic-theme="dark"] .bg-\[var\(--lit-light-blue\,\#E7F3FF\)\] {
+  background-color: rgba(56, 189, 248, 0.16) !important;
 }
 [data-logic-theme="dark"].lit-portal-shell .hover\:bg-slate-50:hover,
 [data-logic-theme="dark"].lit-portal-shell .hover\:bg-slate-100:hover,
@@ -407,6 +416,31 @@ textarea {
 @keyframes lit-plan-sheen { 0% { transform: translateX(-140%) skewX(-18deg); } 45%, 100% { transform: translateX(240%) skewX(-18deg); } }
 .lit-pop { animation: lit-ws-pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; transform-origin: bottom left; }
 .lit-sheet { animation: lit-ws-sheet 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.lit-shimmer-text {
+  background: linear-gradient(90deg, rgba(10, 10, 12, 0.62) 0%, #0A0A0C 42%, #0284C7 52%, rgba(10, 10, 12, 0.62) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lit-ws-shimmer 2.1s linear infinite;
+}
+[data-logic-theme="dark"] .lit-shimmer-text {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.62) 0%, #FFFFFF 42%, #7DD3FC 52%, rgba(255, 255, 255, 0.62) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-shimmer-text {
+    animation: none !important;
+    background: none;
+    color: var(--lit-ink, #0A0A0C);
+  }
+  [data-logic-theme="dark"] .lit-shimmer-text {
+    color: #FFFFFF;
+  }
+}
 .lit-fade { animation: lit-ws-fade 180ms ease-out both; }
 .lit-share-orb { animation: lit-share-pulse 2.2s ease-in-out infinite; }
 .lit-share-reveal { animation: lit-share-pop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }

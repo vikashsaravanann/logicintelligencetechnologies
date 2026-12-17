@@ -3,7 +3,7 @@ import LogicApp from "@/features/logic-ai/LogicApp";
 import LogicPublicOverview from "@/features/logic-ai/LogicPublicOverview";
 import { DesktopGate } from "@/features/logic-ai/desktop/DesktopGate";
 import { MobileWelcomeGate } from "@/features/logic-ai/mobile/MobileWelcomeGate";
-import { getSignedInUser } from "@/lib/logic/server";
+import { db, getSignedInUser } from "@/lib/logic/server";
 import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
@@ -77,8 +77,20 @@ export default async function LogicHome({
     getSignedInUser(),
     searchParams ? searchParams : Promise.resolve({} as { desktop?: string; mobile_app?: string; source?: string; replay_welcome?: string }),
   ]);
+
+  let initialAppOnboarded = false;
+  if (user) {
+    const { data: settingsRow } = await db
+      .from("user_settings")
+      .select("prefs")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const prefs = (settingsRow?.prefs ?? {}) as { appOnboardedAt?: string | null };
+    initialAppOnboarded = Boolean(prefs.appOnboardedAt);
+  }
+
   if (sp?.desktop === "1") {
-    return <DesktopGate initiallyAuthenticated={Boolean(user)} />;
+    return <DesktopGate initiallyAuthenticated={Boolean(user)} initialAppOnboarded={initialAppOnboarded} />;
   }
   if (
     sp?.mobile_app === "1" ||
@@ -87,8 +99,8 @@ export default async function LogicHome({
     sp?.source === "home-screen" ||
     sp?.replay_welcome === "1"
   ) {
-    return <MobileWelcomeGate initiallyAuthenticated={Boolean(user)} />;
+    return <MobileWelcomeGate initiallyAuthenticated={Boolean(user)} initialAppOnboarded={initialAppOnboarded} />;
   }
-  if (user) return <MobileWelcomeGate initiallyAuthenticated />;
+  if (user) return <MobileWelcomeGate initiallyAuthenticated initialAppOnboarded={initialAppOnboarded} />;
   return <LogicPublicOverview />;
 }

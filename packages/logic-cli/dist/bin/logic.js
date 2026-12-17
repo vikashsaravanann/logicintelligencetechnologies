@@ -174,10 +174,48 @@ async function main() {
                     },
                     body: trimmed,
                 });
-                process.stdout.write(`${(await res.text()).trim()}\n`);
+                const raw = await res.text();
+                const ctype = res.headers.get("content-type") ?? "";
+                if (!res.ok) {
+                    if (msgId !== null) {
+                        let errMsg = `MCP HTTP ${res.status}`;
+                        try {
+                            const parsed = JSON.parse(raw);
+                            if (parsed.error?.message)
+                                errMsg = parsed.error.message;
+                        }
+                        catch {
+                            /* non-JSON upstream error (e.g. HTML gateway page) stays out of stdout */
+                        }
+                        process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: msgId, error: { code: -32603, message: errMsg } })}\n`);
+                    }
+                    return;
+                }
+                if (ctype.includes("text/event-stream")) {
+                    for (const sseLine of raw.split(/\r?\n/)) {
+                        if (sseLine.startsWith("data:")) {
+                            const payload = sseLine.slice(5).trim();
+                            if (payload && payload !== "[DONE]") {
+                                process.stdout.write(`${payload}\n`);
+                            }
+                        }
+                    }
+                    return;
+                }
+                const trimmedOut = raw.trim();
+                if (trimmedOut.startsWith("{") || trimmedOut.startsWith("[")) {
+                    process.stdout.write(`${trimmedOut}\n`);
+                }
+                else if (msgId !== null) {
+                    process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: msgId, error: { code: -32603, message: "Unexpected non-JSON MCP response." } })}\n`);
+                }
             }
             catch (e) {
-                process.stderr.write(`[logic mcp serve] error: ${e instanceof Error ? e.message : String(e)}\n`);
+                const msg = e instanceof Error ? e.message : String(e);
+                process.stderr.write(`[logic mcp serve] error: ${msg}\n`);
+                if (msgId !== null) {
+                    process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", id: msgId, error: { code: -32603, message: msg } })}\n`);
+                }
             }
         });
         rl.on("close", () => process.exit(0));
@@ -229,8 +267,11 @@ async function main() {
                         return;
                     }
                     if (res.runPrompt) {
-                        const reply = await askLogic(res.runPrompt, state);
-                        console.log(`\n${reply}\n`);
+                        const loops = Math.min(3, Math.max(1, res.repeatCount ?? 1));
+                        for (let i = 0; i < loops; i++) {
+                            const reply = await askLogic(res.runPrompt, state);
+                            console.log(`\n${reply}\n`);
+                        }
                     }
                 }
             }

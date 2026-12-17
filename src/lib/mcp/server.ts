@@ -152,7 +152,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
           p_byok_messages: 0,
           p_tokens: tokens,
         }),
-        recordSessionUse(ctx.userId, ctx.quota.limits.sessionHours),
+        recordSessionUse(ctx.userId, ctx.quota.limits.sessionHours, tokens),
         recordDeveloperUsage({
           userId: ctx.userId,
           apiKeyId: ctx.apiKeyId,

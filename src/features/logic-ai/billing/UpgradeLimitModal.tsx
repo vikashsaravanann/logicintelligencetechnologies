@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BellRing, Check, Clock, Sparkles, X } from "lucide-react";
 import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
+import { useLogicTheme } from "../logic-theme";
 import type { LogicPlanId } from "@/config/logic-plans";
 
 export interface QuotaModalState {
@@ -65,6 +66,7 @@ export function UpgradeLimitModal({
   onUpgrade: (suggestedPlan: "plus" | "pro" | "max") => void;
 }) {
   const reduce = useReducedMotion();
+  const { resolved: portalTheme } = useLogicTheme("system");
   const [mounted, setMounted] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [remindOnReset, setRemindOnReset] = useState(false);
@@ -112,10 +114,11 @@ export function UpgradeLimitModal({
   return createPortal(
     <AnimatePresence>
       <div
+        data-logic-theme={portalTheme}
         role="dialog"
         aria-modal="true"
         aria-labelledby="lit-quota-title"
-        className="fixed inset-0 z-[140] flex items-center justify-center bg-[#0A0A0C]/40 p-4 backdrop-blur-md"
+        className={`fixed inset-0 z-[140] flex items-center justify-center bg-[#0A0A0C]/40 p-4 backdrop-blur-md ${portalTheme === "dark" ? "dark" : ""}`}
       >
         <motion.div
           initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 12 }}

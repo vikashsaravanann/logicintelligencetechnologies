@@ -8,11 +8,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
+  ChevronDown,
+  ChevronRight,
   FileText,
+  FolderInput,
   FolderOpen,
   ImageIcon,
   Loader2,
   Menu,
+  MessageSquare,
   Mic,
   MoreHorizontal,
   PanelLeftClose,
@@ -28,7 +32,7 @@ import {
 import { getClientSupabase } from "@/lib/supabase/client";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { SPRING_GENTLE } from "./desktop/motion";
-import { isDesktopClient } from "./desktop/useDesktopShell";
+import { isDesktopClient, openWebsitePlans } from "./desktop/useDesktopShell";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { prefetchSettingsBootstrap } from "@/app/(portal)/settings/components/settings-store";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
@@ -41,6 +45,7 @@ import {
   readStoredContextWindow,
   subscribeLogicPrefs,
   useLogicTheme,
+  useSyncDocumentTheme,
   type ContextWindowMode,
   type LogicThemeMode,
 } from "./logic-theme";
@@ -58,6 +63,7 @@ import { useVisualViewportLock } from "./useVisualViewportLock";
 import LogicLoader from "@/components/shared/logic-loader";
 import { UserMessage } from "./UserMessage";
 import { ProjectDetail, ProjectsList, type Project } from "./ProjectsPanel";
+import { ProjectBadgeIcon, ProjectCreateModal } from "./ProjectCreateModal";
 import { NotificationBellDrawer } from "./NotificationBellDrawer";
 import type { QuotaModalState } from "./billing/UpgradeLimitModal";
 
@@ -213,6 +219,10 @@ export default function LogicApp({
   const [project, setProject] = useState<Project | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [convos, setConvos] = useState<Convo[]>([]);
+  const [sidebarProjects, setSidebarProjects] = useState<Project[]>([]);
+  const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+  const [projectCreateOpen, setProjectCreateOpen] = useState(false);
+  const [moveMenuFor, setMoveMenuFor] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(initialConversationId);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loadingChat, setLoadingChat] = useState(!!initialConversationId);
@@ -262,26 +272,7 @@ export default function LogicApp({
   const stickRef = useRef(true);
 
   // Keep Safari / mobile browser chrome, safe-area & keyboard backdrop synced with active theme (#000000 pitch black in dark mode).
-  useEffect(() => {
-    const bg = resolvedTheme === "dark" ? "#000000" : "#FFFFFF";
-    const prevHtmlBg = document.documentElement.style.backgroundColor;
-    const prevBodyBg = document.body.style.backgroundColor;
-    const prevColorScheme = document.documentElement.style.colorScheme;
-    document.documentElement.style.backgroundColor = bg;
-    document.body.style.backgroundColor = bg;
-    document.documentElement.style.colorScheme = resolvedTheme;
-    const metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
-    const prevContents = metas.map((m) => m.content);
-    for (const m of metas) m.content = bg;
-    return () => {
-      document.documentElement.style.backgroundColor = prevHtmlBg;
-      document.body.style.backgroundColor = prevBodyBg;
-      document.documentElement.style.colorScheme = prevColorScheme;
-      metas.forEach((m, i) => {
-        m.content = prevContents[i] ?? "#FFFFFF";
-      });
-    };
-  }, [resolvedTheme]);
+  useSyncDocumentTheme(resolvedTheme);
 
   // Lock outer body scroll while /logic fullscreen workspace is mounted so iOS keyboard never pans header off-screen.
   useEffect(() => {
@@ -304,6 +295,18 @@ export default function LogicApp({
     });
   }, [setThemeMode]);
 
+  const loadSidebarProjects = useCallback(async () => {
+    try {
+      const res = await fetch("/api/logic/projects", { cache: "no-store" });
+      if (res.ok) {
+        const list = ((await res.json()) as { projects?: Project[] }).projects ?? [];
+        setSidebarProjects(list);
+      }
+    } catch {
+      /* ignore transient background refresh error */
+    }
+  }, []);
+
   const openChat = useCallback(async (id: string) => {
     setDrawer(false);
     setView("chat");
@@ -317,7 +320,14 @@ export default function LogicApp({
         setMessages([]);
         setBanner("Could not load this chat. Please try again.");
       } else {
-        setMessages(((await res.json()) as { messages: Msg[] }).messages ?? []);
+        const json = (await res.json()) as { conversation?: { project_id?: string | null }; messages: Msg[] };
+        setMessages(json.messages ?? []);
+        const nextPid = json.conversation?.project_id ?? null;
+        setProjectId(nextPid);
+        if (!nextPid) setProject(null);
+        else {
+          setExpandedProjects((prev) => ({ ...prev, [nextPid]: true }));
+        }
       }
     } catch {
       setMessages([]);
@@ -336,6 +346,33 @@ export default function LogicApp({
       /* ignore transient background refresh error */
     }
   }, []);
+
+  const moveChatToProject = useCallback(
+    async (chatId: string, targetProjectId: string | null) => {
+      triggerSensory("row_select");
+      setMoveMenuFor(null);
+      setMenuFor(null);
+      setConvos((prev) => prev.map((c) => (c.id === chatId ? { ...c, project_id: targetProjectId } : c)));
+      if (chatId === activeId) {
+        setProjectId(targetProjectId);
+        if (!targetProjectId) setProject(null);
+      }
+      try {
+        await fetch(`/api/logic/conversations/${chatId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ project_id: targetProjectId }),
+        });
+        if (targetProjectId) {
+          setExpandedProjects((prev) => ({ ...prev, [targetProjectId]: true }));
+        }
+        await Promise.all([loadConvos(), loadSidebarProjects()]);
+      } catch {
+        void loadConvos();
+      }
+    },
+    [activeId, loadConvos, loadSidebarProjects],
+  );
 
   useEffect(() => {
     void loadVoices();
@@ -440,6 +477,7 @@ export default function LogicApp({
       }
     })();
     void loadConvos();
+    void loadSidebarProjects();
     const cont = new URLSearchParams(window.location.search).get("continue");
     if (cont) {
       void (async () => {
@@ -505,8 +543,9 @@ export default function LogicApp({
           filter: `user_id=eq.${session.userId}`,
         },
         (payload) => {
-          const row = (payload.new ?? {}) as { status?: string; plan_id?: string };
-          if (row.status === "active" && row.plan_id) {
+          const row = (payload.new ?? {}) as { expires_at?: string | null; plan_id?: string };
+          const active = row.expires_at ? new Date(row.expires_at).getTime() > Date.now() : false;
+          if (active && row.plan_id) {
             void refreshSession().then((s) => {
               if (s) {
                 setQuotaModal(null);
@@ -543,7 +582,13 @@ export default function LogicApp({
           setActiveId(null);
           window.history.replaceState(null, "", "/logic/new");
         } else {
-          setMessages(((await res.json()) as { messages: Msg[] }).messages ?? []);
+          const json = (await res.json()) as { conversation?: { project_id?: string | null }; messages: Msg[] };
+          setMessages(json.messages ?? []);
+          const nextPid = json.conversation?.project_id ?? null;
+          setProjectId(nextPid);
+          if (nextPid) {
+            setExpandedProjects((prev) => ({ ...prev, [nextPid]: true }));
+          }
         }
       } catch {
         if (active) setBanner("Could not load this conversation right now.");
@@ -637,13 +682,15 @@ export default function LogicApp({
     setDrawer(false);
     setActiveId(null);
     setMessages([]);
+    setProject(null);
     setView("project");
     setProjectId(id);
+    setExpandedProjects((prev) => ({ ...prev, [id]: true }));
     window.history.pushState(null, "", `/logic/project/${id}`);
-    setTimeout(() => inputRef.current?.focus(), 50);
+    setTimeout(() => inputRef.current?.focus(), 140);
   };
 
-  // Browser back/forward between chats.
+  // Browser back/forward between chats and projects.
   useEffect(() => {
     const onPop = () => {
       const path = window.location.pathname;
@@ -654,22 +701,26 @@ export default function LogicApp({
       else if (p) {
         setActiveId(null);
         setMessages([]);
+        setProject(null);
         setView("project");
         setProjectId(p[1]);
       } else if (path.startsWith("/logic/projects")) {
         setActiveId(null);
         setMessages([]);
+        setProjectId(null);
+        setProject(null);
         setView("projects");
       } else {
         setActiveId(null);
         setMessages([]);
         setView("chat");
         setProjectId(null);
+        setProject(null);
       }
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  });
+  }, [openChat]);
 
   const send = async (text: string, opts: { regenerate?: boolean; editIndex?: number } = {}) => {
     const ready = files.filter((f) => f.state === "ready" && f.ref);
@@ -739,7 +790,7 @@ export default function LogicApp({
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
         if (body.code === "upgrade") {
           setModelId("opus");
-          window.location.assign("/logic/plans?plan=pro");
+          openWebsitePlans("pro");
         }
         const err = body.error ?? "Something went wrong. Please try again.";
         if (body.killSwitch) setKillSwitchMsg(err);
@@ -790,10 +841,22 @@ export default function LogicApp({
           triggerSensory("stream_tick");
           patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
         } else if (ev.type === "done") {
-          const evQuota = ev.quota as { sessionPercent?: number; weekPercent?: number; resetsAt?: string | null; planId?: string } | undefined;
-          if (evQuota && typeof evQuota.sessionPercent === "number") {
-            const sPct = evQuota.sessionPercent;
-            const wPct = typeof evQuota.weekPercent === "number" ? evQuota.weekPercent : sPct;
+          if (startInProject || projectId) {
+            void loadSidebarProjects();
+          }
+          const evQuota = ev.quota as {
+            sessionPercent?: number;
+            weekPercent?: number;
+            sessionPct?: number;
+            weekPct?: number;
+            resetsAt?: string | null;
+            planId?: string;
+          } | undefined;
+          const rawSPct = evQuota?.sessionPercent ?? evQuota?.sessionPct;
+          const rawWPct = evQuota?.weekPercent ?? evQuota?.weekPct;
+          if (evQuota && typeof rawSPct === "number") {
+            const sPct = rawSPct;
+            const wPct = typeof rawWPct === "number" ? rawWPct : sPct;
             setSession((s) =>
               s
                 ? {
@@ -1050,7 +1113,7 @@ export default function LogicApp({
       <div className={`flex items-center justify-between gap-2 px-3.5 ${inDesktop ? "pt-1 pb-2.5" : "pt-3.5 pb-2.5"}`}>
         <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-xl px-1 py-1" aria-label="Logic Super Intelligence — Logic Intelligence Technologies home">
           <Image src="/images/logos/products/logic-voice.webp" alt="" width={30} height={30} className="h-7 w-7 shrink-0 rounded-full object-cover" />
-          <span className="whitespace-nowrap text-[14.5px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Super Intelligence</span>
+          <span className="min-w-0 truncate text-[14.5px] font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">Logic Super Intelligence</span>
         </Link>
         {!inDesktop ? (
           <button
@@ -1072,18 +1135,123 @@ export default function LogicApp({
         <button type="button" onClick={newChat} className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-[var(--lit-navy)] transition hover:bg-white/60 dark:hover:bg-white/10">
           <SquarePen className="h-[18px] w-[18px] text-[var(--lit-blue)]" /> New chat
         </button>
-        <button type="button" onClick={() => { triggerSensory("row_select"); openProjects(); }} aria-current={view !== "chat" ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] transition hover:bg-white/60 dark:hover:bg-white/10 ${view !== "chat" ? "lit-liquid-surface" : ""}`}>
-          <FolderOpen className="h-[18px] w-[18px] text-[var(--lit-text-muted)]" /> Projects
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              triggerSensory("row_select");
+              openProjects();
+            }}
+            aria-current={view !== "chat" ? "page" : undefined}
+            className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[var(--lit-ink)] transition hover:bg-white/60 dark:hover:bg-white/10 ${view !== "chat" ? "lit-liquid-surface" : ""}`}
+          >
+            <FolderOpen className="h-[18px] w-[18px] shrink-0 text-[var(--lit-text-muted)]" />
+            <span className="truncate">Projects</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              triggerSensory("menu_toggle");
+              setProjectCreateOpen(true);
+            }}
+            aria-label="New project"
+            title="New project"
+            className="lit-liquid-circle grid h-8 w-8 shrink-0 place-items-center rounded-full text-[var(--lit-navy)]"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+        </div>
       </div>
-      <nav aria-label="Recent chats" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <nav aria-label="Projects and chats" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        {sidebarProjects.length > 0 ? (
+          <div className="lit-liquid-inner mb-3 rounded-2xl p-1.5">
+            <div className="flex items-center justify-between px-2.5 pb-1 pt-0.5">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Projects</p>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerSensory("menu_toggle");
+                  setProjectCreateOpen(true);
+                }}
+                className="text-[10.5px] font-semibold text-[#1565C0] hover:underline dark:text-sky-300"
+              >
+                + New
+              </button>
+            </div>
+            <div className="space-y-0.5">
+              {sidebarProjects.map((p) => {
+                const nestedChats = convos.filter((c) => c.project_id === p.id);
+                const expanded = Boolean(expandedProjects[p.id] || projectId === p.id);
+                const activeProj = view === "project" && projectId === p.id;
+                return (
+                  <div key={p.id}>
+                    <div className={`flex items-center gap-1 rounded-xl transition ${activeProj ? "lit-liquid-surface" : "hover:bg-white/50 dark:hover:bg-white/5"}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerSensory("row_select");
+                          setExpandedProjects((prev) => ({ ...prev, [p.id]: !expanded }));
+                        }}
+                        aria-label={expanded ? `Collapse ${p.name}` : `Expand ${p.name}`}
+                        className="grid h-7 w-6 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:text-[var(--lit-navy)]"
+                      >
+                        {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerSensory("row_select");
+                          openProject(p.id);
+                        }}
+                        className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 text-left text-[13px] font-semibold text-[var(--lit-ink)]"
+                        title={p.name}
+                      >
+                        <ProjectBadgeIcon icon={p.icon} className="h-3.5 w-3.5 shrink-0 text-[#1565C0] dark:text-sky-300" />
+                        <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                        <span className="shrink-0 text-[10.5px] font-medium text-[var(--lit-text-muted)]">
+                          {nestedChats.length || p.chats || 0}
+                        </span>
+                      </button>
+                    </div>
+                    {expanded && nestedChats.length > 0 ? (
+                      <div className="ml-4 mt-0.5 space-y-0.5 border-l border-black/10 pl-2 dark:border-white/15">
+                        {nestedChats.map((nc) => (
+                          <button
+                            key={nc.id}
+                            type="button"
+                            onClick={() => {
+                              abortRef.current?.abort();
+                              void openChat(nc.id);
+                            }}
+                            className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] transition ${
+                              nc.id === activeId
+                                ? "lit-liquid-surface font-semibold text-[var(--lit-navy)]"
+                                : "text-[var(--lit-ink)]/85 hover:bg-white/50 dark:hover:bg-white/5"
+                            }`}
+                            title={nc.title}
+                          >
+                            <MessageSquare className="h-3 w-3 shrink-0 text-[var(--lit-text-muted)]" />
+                            <span className="min-w-0 flex-1 truncate">{nc.title}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
         {groups.length === 0 ? (
           <p className="px-2.5 py-2 text-[12.5px] text-[var(--lit-text-muted)]">{session?.saveHistory === false ? "Chat history is off in Settings › Privacy." : "Your chats will appear here."}</p>
         ) : (
-          groups.map((g) => (
+          groups.map((g) => {
+            const recentItems = g.items.filter((c) => !c.project_id || !sidebarProjects.some((p) => p.id === c.project_id));
+            if (recentItems.length === 0) return null;
+            return (
             <div key={g.label} className="lit-liquid-inner mb-3 rounded-2xl p-1.5">
               <p className="px-2.5 pb-1 pt-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">{g.label}</p>
-              {g.items.map((c) => (
+              {recentItems.map((c) => (
                 <div key={c.id} className={`group relative flex items-center rounded-xl transition ${c.id === activeId ? "lit-liquid-surface" : "hover:bg-white/50 dark:hover:bg-white/5"}`}>
                   {renaming?.id === c.id ? (
                     <input
@@ -1112,6 +1280,7 @@ export default function LogicApp({
                       type="button"
                       onClick={() => {
                         setMenuFor(menuFor === c.id ? null : c.id);
+                        setMoveMenuFor(null);
                         setConfirmDelete(null);
                       }}
                       className={`mr-1 grid h-7 w-7 shrink-0 place-items-center rounded-md text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)] hover:text-[var(--lit-navy)] ${menuFor === c.id || c.id === activeId ? "opacity-100" : "opacity-100 lg:opacity-0 lg:group-hover:opacity-100"}`}
@@ -1121,7 +1290,7 @@ export default function LogicApp({
                     </button>
                   ) : null}
                   {menuFor === c.id ? (
-                    <div className="lit-popover absolute right-1 top-[calc(100%+2px)] z-30 w-44 rounded-xl p-1">
+                    <div className="lit-popover absolute right-1 top-[calc(100%+2px)] z-30 w-48 rounded-xl p-1">
                       {confirmDelete === c.id ? (
                         <div className="p-1.5">
                           <p className="px-1 pb-2 text-[12px] text-[var(--lit-ink)]">Delete this chat?</p>
@@ -1130,12 +1299,46 @@ export default function LogicApp({
                             <button type="button" onClick={() => setConfirmDelete(null)} className="flex-1 rounded-md border border-[var(--lit-border-light)] px-2 py-1.5 text-[12px] font-semibold">Cancel</button>
                           </div>
                         </div>
+                      ) : moveMenuFor === c.id ? (
+                        <div className="p-1">
+                          <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Move to project</p>
+                          {sidebarProjects.length === 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMenuFor(null);
+                                setMoveMenuFor(null);
+                                setProjectCreateOpen(true);
+                              }}
+                              className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] font-semibold text-[#1565C0] hover:bg-[var(--lit-cloud)]"
+                            >
+                              <Plus className="h-3.5 w-3.5" /> New project
+                            </button>
+                          ) : (
+                            <div className="max-h-40 space-y-0.5 overflow-y-auto">
+                              {sidebarProjects.map((p) => (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={() => void moveChatToProject(c.id, p.id)}
+                                  className="flex w-full items-center gap-2 truncate rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-[var(--lit-cloud)]"
+                                >
+                                  <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#1565C0] dark:text-sky-300" />
+                                  <span className="truncate">{p.name}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       ) : (
                         <>
                           <button type="button" onClick={() => { setRenaming({ id: c.id, title: c.title }); setMenuFor(null); }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] hover:bg-[var(--lit-cloud)]">
                             <Pencil className="h-3.5 w-3.5" /> Rename
                           </button>
-                          <button type="button" onClick={() => setConfirmDelete(c.id)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-red-600 hover:bg-red-50">
+                          <button type="button" onClick={() => setMoveMenuFor(c.id)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] hover:bg-[var(--lit-cloud)]">
+                            <FolderInput className="h-3.5 w-3.5" /> Move to project
+                          </button>
+                          <button type="button" onClick={() => setConfirmDelete(c.id)} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10">
                             <Trash2 className="h-3.5 w-3.5" /> Delete
                           </button>
                         </>
@@ -1145,7 +1348,8 @@ export default function LogicApp({
                 </div>
               ))}
             </div>
-          ))
+            );
+          })
         )}
       </nav>
       <div className="border-t border-[var(--lit-border-light)] p-2.5">
@@ -1155,10 +1359,10 @@ export default function LogicApp({
               type="button"
               onClick={() => {
                 triggerSensory("menu_toggle");
-                setInAppPlans({ open: true, preselect: null });
+                openWebsitePlans();
               }}
               className="lit-plan-card mb-2 flex w-full items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left text-[13px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
-              title={`${usage.planName} plan`}
+              title={`${usage.planName} plan — Manage on Website`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 <Sparkles className="h-4 w-4 shrink-0 text-sky-300" />
@@ -1171,9 +1375,9 @@ export default function LogicApp({
               type="button"
               onClick={() => {
                 triggerSensory("menu_toggle");
-                window.location.assign("/logic/plans");
+                openWebsitePlans();
               }}
-              className="mb-2 flex w-full items-center justify-between gap-2 rounded-xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-3 py-2 text-left text-[12.5px] font-semibold text-[#4B2FD6] hover:border-[#6D4AFF]/50"
+              className="mb-2 flex w-full items-center justify-between gap-2 rounded-xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-3 py-2 text-left text-[12.5px] font-semibold text-[#4B2FD6] hover:border-[#6D4AFF]/50 dark:bg-[#6D4AFF]/15 dark:text-violet-200"
               title="Upgrade your plan"
             >
               <span className="truncate">Upgrade to Plus, Pro or Max</span>
@@ -1222,9 +1426,9 @@ export default function LogicApp({
           type="button"
           onClick={() => {
             triggerSensory("menu_toggle");
-            window.location.assign(`/logic/plans?plan=${nextPlan.name === "Max" ? "max" : "pro"}`);
+            openWebsitePlans(nextPlan.name === "Max" ? "max" : "pro");
           }}
-          className="lit-btn-pay !h-9 !min-h-0 shrink-0 !px-4 !text-[13px]"
+          className="lit-btn-pay !h-9 !min-h-0 shrink-0 whitespace-nowrap !px-4 !text-[13px]"
         >
           Upgrade to {nextPlan.name}
         </button>
@@ -1237,7 +1441,7 @@ export default function LogicApp({
         type="button"
         onClick={() => {
           triggerSensory("menu_toggle");
-          window.location.assign(`/logic/plans?plan=${nextPlan.name === "Max" ? "max" : "pro"}`);
+          openWebsitePlans(nextPlan.name === "Max" ? "max" : "pro");
         }}
         className="font-semibold text-[#6D4AFF] hover:underline"
       >
@@ -1311,6 +1515,12 @@ export default function LogicApp({
         />
       ) : (
         <form
+          onClick={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target && !target.closest("button, a, select, input, label, textarea")) {
+              inputRef.current?.focus();
+            }
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             if (canSend) void send(draft);
@@ -1366,7 +1576,13 @@ export default function LogicApp({
               }}
               rows={1}
               enterKeyHint="send"
-              placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
+              placeholder={
+                limitReached
+                  ? `Limit reached. It resets ${resetText} IST.`
+                  : view === "project" && project
+                    ? `Ask inside ${project.name}...`
+                    : "Ask Logic Super Intelligence"
+              }
               aria-label="Message Logic Super Intelligence"
               className={`lit-composer-input block max-h-60 min-h-[44px] w-full appearance-none resize-none border-0 bg-transparent px-1 py-2 text-[16px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[14.5px] placeholder:text-[var(--lit-text-muted)] sm:text-[15.5px] ${draft ? "" : "overflow-hidden"}`}
             />
@@ -1396,7 +1612,7 @@ export default function LogicApp({
                 onChange={chooseModel}
                 planId={planId}
                 theme={resolvedTheme}
-                onUpgrade={(suggested) => window.location.assign(`/logic/plans?plan=${encodeURIComponent(suggested)}`)}
+                onUpgrade={(suggested) => openWebsitePlans(suggested)}
               />
             </div>
 
@@ -1475,7 +1691,7 @@ export default function LogicApp({
           ? { height: `${vvHeight}px`, top: `${vvOffsetTop}px`, bottom: "auto" }
           : undefined
       }
-      className={`fixed inset-0 flex h-full w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${dragFilesOver ? "ring-2 ring-inset ring-sky-400/80" : ""} ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
+      className={`fixed inset-0 flex h-full w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${resolvedTheme === "dark" ? "dark" : ""} ${dragFilesOver ? "ring-2 ring-inset ring-sky-400/80" : ""} ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
     >
       {dragFilesOver && (
         <div className="pointer-events-none fixed inset-4 z-[90] flex items-center justify-center rounded-3xl border-2 border-dashed border-sky-400/70 bg-sky-500/10 backdrop-blur-md">
@@ -1520,7 +1736,7 @@ export default function LogicApp({
                   triggerSensory("menu_toggle");
                   setDrawer(true);
                 }}
-                className={`lit-liquid-circle grid h-11 w-11 place-items-center rounded-full text-[var(--lit-navy)] lg:hidden ${inDesktop ? "ml-[68px]" : ""}`}
+                className="lit-liquid-circle grid h-11 w-11 place-items-center rounded-full text-[var(--lit-navy)] lg:hidden"
                 aria-label="Open chats"
               >
                 <Menu className="h-5 w-5" />
@@ -1551,7 +1767,7 @@ export default function LogicApp({
                   if (chatMatch) {
                     void openChat(chatMatch[1]);
                   } else if (href.includes("upgrade=1")) {
-                    setInAppPlans({ open: true, preselect: "pro" });
+                    openWebsitePlans("pro");
                   } else {
                     window.location.href = href;
                   }
@@ -1570,12 +1786,27 @@ export default function LogicApp({
           </div>
         </header>
 
+        {view === "chat" && projectId ? (
+          <div className="mx-auto mb-1 flex w-full max-w-[760px] items-center justify-center px-4 xl:max-w-[840px] 2xl:max-w-[980px]">
+            <button
+              type="button"
+              onClick={() => openProject(projectId)}
+              className="lit-liquid-inner inline-flex max-w-full items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-[#1565C0] transition hover:opacity-85 dark:text-sky-300"
+            >
+              <FolderOpen className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {project?.name || sidebarProjects.find((p) => p.id === projectId)?.name || "Project Workspace"}
+              </span>
+            </button>
+          </div>
+        ) : null}
+
         {banner || breakNote ? (
           <div className="mx-auto mb-2 flex w-full max-w-[760px] items-start gap-2 px-4 xl:max-w-[840px] 2xl:max-w-[980px]">
             <p role="status" className="flex-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
               {banner ?? `You've been chatting for ${session?.wellbeing.breakReminderMinutes} minutes. A short break might help.`}
             </p>
-            <button type="button" onClick={() => { setBanner(null); setBreakNote(false); }} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)]" aria-label="Dismiss">
+            <button type="button" onClick={() => { setBanner(null); setBreakNote(false); }} className="lit-liquid-circle grid h-9 w-9 shrink-0 place-items-center rounded-full text-[var(--lit-text-muted)]" aria-label="Dismiss">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -1583,11 +1814,23 @@ export default function LogicApp({
 
         {view === "projects" ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <ProjectsList onOpen={openProject} />
+            <ProjectsList theme={resolvedTheme} onOpen={openProject} onProjectsChanged={() => void loadSidebarProjects()} />
           </div>
         ) : view === "project" && projectId ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <ProjectDetail key={projectId} id={projectId} composer={composer} onBack={openProjects} onOpenChat={(id) => void openChat(id)} onDeleted={() => { openProjects(); void loadConvos(); }} onLoaded={setProject} />
+            <ProjectDetail
+              key={projectId}
+              id={projectId}
+              composer={composer}
+              onBack={openProjects}
+              onOpenChat={(id) => void openChat(id)}
+              onDeleted={() => {
+                openProjects();
+                void Promise.all([loadConvos(), loadSidebarProjects()]);
+              }}
+              onLoaded={setProject}
+              onProjectsChanged={() => void Promise.all([loadConvos(), loadSidebarProjects()])}
+            />
           </div>
         ) : empty ? (
           <div
@@ -1721,10 +1964,21 @@ export default function LogicApp({
           onClose={() => setQuotaModal(null)}
           onUpgrade={(suggestedPlan) => {
             setQuotaModal(null);
-            window.location.assign(`/logic/plans?plan=${encodeURIComponent(suggestedPlan)}`);
+            openWebsitePlans(suggestedPlan);
           }}
         />
       ) : null}
+      <ProjectCreateModal
+        open={projectCreateOpen}
+        theme={resolvedTheme}
+        onClose={() => setProjectCreateOpen(false)}
+        onCreated={(proj) => {
+          setProjectCreateOpen(false);
+          setSidebarProjects((prev) => [proj, ...prev]);
+          setExpandedProjects((prev) => ({ ...prev, [proj.id]: true }));
+          openProject(proj.id);
+        }}
+      />
       {inAppPlans.open ? (
         <InAppPlansCheckout
           open={inAppPlans.open}

@@ -62,6 +62,7 @@ export async function GET() {
     memoryEnabled?: boolean;
     improveModel?: boolean;
     improveAskedAt?: string;
+    appOnboardedAt?: string | null;
     voice?: { voiceName?: string; rate?: number; autoRead?: boolean; preferredLang?: string };
     browser?: { webSearchDefault?: boolean; autoExpandSources?: boolean; citationStyle?: string };
     avatar?: Record<string, unknown>;
@@ -119,6 +120,7 @@ export async function GET() {
         memoryEnabled: prefs.memoryEnabled !== false,
         improveModel: prefs.improveModel === true,
         improveAsked: !!prefs.improveAskedAt,
+        appOnboardedAt: prefs.appOnboardedAt ?? null,
         voiceName: prefs.voice?.voiceName ?? null,
         voice: prefs.voice ?? null,
         browser: prefs.browser ?? null,

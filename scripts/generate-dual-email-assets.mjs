@@ -80,23 +80,21 @@ const espressoStripeSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" he
 </svg>`;
 await sharp(Buffer.from(espressoStripeSvg)).png({ compressionLevel: 9 }).toFile(path.join(OUT, "template-b/espresso-stripe.png"));
 
-// 4. Optimize photographic hero & editorial shots (< 45 KB each)
+// 4. Optimize editorial artwork shots (re-uses updated modern artwork — never overwrites with founder portraits)
 const photos = [
-  ["public/images/founder/founder-hero-portrait.jpg", "template-a/hero-workspace.jpg", 900, 620],
-  ["public/assets/jobs/studio-hero.jpg", "template-a/card-build.jpg", 960, 560],
-  ["public/assets/jobs/ai-lab.jpg", "template-a/card-ai.jpg", 960, 560],
-  ["public/assets/jobs/ceo-desk.jpg", "template-a/closing-desk.jpg", 900, 540],
-  ["public/images/home-editorial-portrait.png", "template-b/hero-portrait.jpg", 960, 680],
-  ["public/assets/jobs/eng-desk.jpg", "template-b/strip-1.jpg", 420, 420],
-  ["public/images/company/company-story-01.jpg", "template-b/strip-2.jpg", 420, 420],
-  ["public/images/company/company-story-02.jpg", "template-b/strip-3.jpg", 420, 420],
+  ["public/email-assets/template-a/hero-workspace.jpg", "public/images/email/hero-team.jpg", 960, 620],
+  ["public/email-assets/template-a/card-build.jpg", "public/images/email/hero-website.jpg", 960, 620],
+  ["public/email-assets/template-a/card-ai.jpg", "public/images/email/hero-services.jpg", 960, 620],
+  ["public/email-assets/template-a/closing-desk.jpg", "public/images/email/hero-pricing.jpg", 960, 620],
+  ["public/email-assets/template-b/hero-portrait.jpg", "public/images/email/hero-csc-agreement.jpg", 960, 620],
+  ["public/email-assets/template-b/strip-3.jpg", "public/images/email/hero-documents.jpg", 960, 620],
 ];
 
 for (const [srcRel, destRel, w, h] of photos) {
   await sharp(path.join(ROOT, srcRel))
     .resize(w, h, { fit: "cover", position: "attention" })
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toFile(path.join(OUT, destRel));
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(path.join(ROOT, destRel));
 }
 
 console.log("Generated dual-template logos, decorative PNGs, and optimized editorial photography under public/email-assets/");

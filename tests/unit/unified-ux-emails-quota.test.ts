@@ -54,15 +54,15 @@ test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree che
   assert.match(logicApp, /NotificationBellDrawer/);
   assert.match(logicApp, /logic_plan_subscriptions/);
   assert.match(logicApp, /useVisualViewportLock/);
-  assert.match(logicApp, /\/logic\/plans\?plan=/);
+  assert.match(logicApp, /openWebsitePlans/);
 
   const inAppPlans = readFileSync(join(ROOT, "src/features/logic-ai/billing/InAppPlansCheckout.tsx"), "utf8");
   assert.match(inAppPlans, /lit-liquid-circle[^\n"]*rounded-full/);
-  assert.match(inAppPlans, /window\.location\.assign\(`\/logic\/plans\?plan=/);
+  assert.match(inAppPlans, /openWebsitePlans\(plan\.id\)/);
   assert.doesNotMatch(inAppPlans, /Pay .* with Cashfree|Opening Cashfree|via Cashfree|for Cashfree UPI/i);
 
   const checkoutDialog = readFileSync(join(ROOT, "src/components/checkout/checkout-dialog.tsx"), "utf8");
-  assert.match(checkoutDialog, /Pay \$\{money\(totals\.total\)\} Securely with Logic Intelligence Technologies/);
+  assert.match(checkoutDialog, /Pay \$\{money\(totals\.total\)\} securely/);
 
   const previewGallery = readFileSync(join(ROOT, "src/app/admin/email-preview/EmailPreviewGallery.tsx"), "utf8");
   assert.match(previewGallery, /syncIframeHeight/);

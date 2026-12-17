@@ -164,6 +164,7 @@ const Prefs = z.object({
     .optional(),
   improveModel: z.boolean().optional(),
   improveAskedAt: z.string().max(40).optional(),
+  appOnboardedAt: z.string().max(40).nullable().optional(),
 });
 const ImportChats = z.object({
   conversations: z

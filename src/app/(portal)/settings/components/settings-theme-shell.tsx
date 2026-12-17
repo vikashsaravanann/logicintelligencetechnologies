@@ -1,6 +1,6 @@
 "use client";
 
-import { useLogicTheme, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
+import { useLogicTheme, useSyncDocumentTheme, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
 
 export function SettingsThemeShell({
   initialTheme = "system",
@@ -12,8 +12,9 @@ export function SettingsThemeShell({
   children: React.ReactNode;
 }) {
   const { resolved } = useLogicTheme(initialTheme);
+  useSyncDocumentTheme(resolved);
   return (
-    <div data-logic-theme={resolved} className={className}>
+    <div data-logic-theme={resolved} className={`${resolved === "dark" ? "dark" : ""} ${className}`}>
       {children}
     </div>
   );

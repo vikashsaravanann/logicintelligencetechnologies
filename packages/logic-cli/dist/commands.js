@@ -1,4 +1,4 @@
-import { execSync, execFile } from "node:child_process";
+import { execSync, execFileSync, execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { clearCredentials, loadCredentials, loginViaOAuthPkce, logicDir, resolveBearerToken, SITE_BASE } from "./auth.js";
@@ -256,7 +256,7 @@ export async function runSlashCommand(rawLine, state, cwd = process.cwd()) {
             if (!arg)
                 return { handled: true, output: "Usage: /code-search <pattern>" };
             try {
-                const out = execSync(`rg -n --max-count 20 ${JSON.stringify(arg)} .`, { cwd, encoding: "utf8" });
+                const out = execFileSync("rg", ["-n", "--max-count", "20", arg, "."], { cwd, encoding: "utf8" });
                 return { handled: true, output: out.trim() || "No matches found." };
             }
             catch {
@@ -301,6 +301,7 @@ export async function runSlashCommand(rawLine, state, cwd = process.cwd()) {
                 handled: true,
                 output: `Bounded loop capped at ${count} iterations (max 3). Executing...`,
                 runPrompt: m[2],
+                repeatCount: count,
             };
         }
         case "/projects":

@@ -212,7 +212,8 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
   assert.match(navbarSrc, /isSuperAdmin/);
 
   const themeSrc = readFileSync(join(ROOT, "src/features/logic-ai/logic-theme.ts"), "utf8");
-  assert.match(themeSrc, /broadcastLogicPrefs\(\{ theme: next \}\)/);
+  assert.match(themeSrc, /broadcastLogicPrefs\(\{ theme: m \}\)/);
+  assert.match(themeSrc, /useSyncDocumentTheme/);
 
   const footerSrc = readFileSync(join(ROOT, "src/components/layout/footer.tsx"), "utf8");
   assert.match(footerSrc, /"\/settings"/);

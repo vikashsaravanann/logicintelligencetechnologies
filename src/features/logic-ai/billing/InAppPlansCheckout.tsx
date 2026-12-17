@@ -9,6 +9,8 @@ import { formatPaise, withGst } from "@/config/catalog";
 import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
+import { useLogicTheme } from "../logic-theme";
+import { openWebsitePlans } from "../desktop/useDesktopShell";
 
 type Prefill = { name: string; email: string; phone: string };
 
@@ -33,6 +35,7 @@ export function InAppPlansCheckout({
   onActivated: (newPlanId: LogicPlanId) => void;
 }) {
   const reduce = useReducedMotion();
+  const { resolved: portalTheme } = useLogicTheme("system");
   const [mounted, setMounted] = useState(false);
   const [selectedPlanId, setSelectedPlanId] = useState<"plus" | "pro" | "max" | null>(
     initialSelectedPlan ?? null,
@@ -146,16 +149,17 @@ export function InAppPlansCheckout({
 
   return createPortal(
     <div
+      data-logic-theme={portalTheme}
       role="dialog"
       aria-modal="true"
       aria-label="Logic Super Intelligence Subscription Plans"
-      className="fixed inset-0 z-[145] flex items-center justify-center overflow-y-auto bg-[#0A0A0C]/45 p-3 backdrop-blur-md sm:p-6"
+      className={`fixed inset-0 z-[145] flex items-start justify-center overflow-y-auto bg-[#0A0A0C]/45 p-3 backdrop-blur-md sm:items-center sm:p-6 ${portalTheme === "dark" ? "dark" : ""}`}
     >
       <motion.div
         initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 0.95, y: 14 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={SPRING_FLUID}
-        className="lit-liquid-surface relative w-full max-w-[920px] rounded-[28px] p-5 text-[#0A0A0C] shadow-2xl sm:p-7 dark:text-white"
+        className="lit-liquid-surface relative my-auto w-full max-w-[920px] rounded-[28px] p-5 text-[#0A0A0C] shadow-2xl sm:p-7 dark:text-white"
       >
         {/* Top In-App Modal Controls */}
         <div className="mb-5 flex items-center justify-between gap-3">
@@ -272,7 +276,7 @@ export function InAppPlansCheckout({
                       onClick={() => {
                         triggerSensory("tab_switch");
                         onClose();
-                        window.location.assign(`/logic/plans?plan=${encodeURIComponent(plan.id)}`);
+                        openWebsitePlans(plan.id);
                       }}
                       className={`mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 text-xs font-bold transition ${
                         featured
@@ -359,18 +363,18 @@ export function InAppPlansCheckout({
             <button
               type="submit"
               disabled={busy || verifying || !priceBreakdown}
-              className="lit-send-contrast inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-5 text-xs font-bold disabled:opacity-50"
+              className="lit-send-contrast inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-xs font-bold disabled:opacity-50"
             >
               {busy || verifying ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{verifying ? "Activating plan live…" : "Opening secure checkout…"}</span>
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                  <span className="whitespace-nowrap">{verifying ? "Activating plan live…" : "Opening secure checkout…"}</span>
                 </>
               ) : (
                 <>
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>
-                    Pay {priceBreakdown ? formatPaise(priceBreakdown.totalPaise, { decimals: true }) : ""} Securely with Logic Intelligence Technologies
+                  <Lock className="h-3.5 w-3.5 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    Pay {priceBreakdown ? formatPaise(priceBreakdown.totalPaise, { decimals: true }) : ""} securely
                   </span>
                 </>
               )}

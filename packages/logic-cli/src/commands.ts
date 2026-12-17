@@ -1,4 +1,4 @@
-import { execSync, execFile } from "node:child_process";
+import { execSync, execFileSync, execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { clearCredentials, loadCredentials, loginViaOAuthPkce, logicDir, resolveBearerToken, SITE_BASE } from "./auth.js";
@@ -86,7 +86,7 @@ export async function runSlashCommand(
   rawLine: string,
   state: CliSessionState,
   cwd = process.cwd(),
-): Promise<{ handled: true; exit?: boolean; output: string; runPrompt?: string } | { handled: false }> {
+): Promise<{ handled: true; exit?: boolean; output: string; runPrompt?: string; repeatCount?: number } | { handled: false }> {
   const line = rawLine.trim();
   if (!line.startsWith("/")) return { handled: false };
 
@@ -292,7 +292,7 @@ export async function runSlashCommand(
     case "/code-search": {
       if (!arg) return { handled: true, output: "Usage: /code-search <pattern>" };
       try {
-        const out = execSync(`rg -n --max-count 20 ${JSON.stringify(arg)} .`, { cwd, encoding: "utf8" });
+        const out = execFileSync("rg", ["-n", "--max-count", "20", arg, "."], { cwd, encoding: "utf8" });
         return { handled: true, output: out.trim() || "No matches found." };
       } catch {
         return { handled: true, output: "No matches found (or `rg` unavailable)." };
@@ -338,6 +338,7 @@ export async function runSlashCommand(
         handled: true,
         output: `Bounded loop capped at ${count} iterations (max 3). Executing...`,
         runPrompt: m[2],
+        repeatCount: count,
       };
     }
 

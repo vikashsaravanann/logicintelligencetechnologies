@@ -215,13 +215,23 @@ export function triggerHaptic(pattern: HapticPattern, opts?: { force?: boolean }
     }
   }
 
-  // 4) iOS 17.4+ Safari / PWA Home Screen Taptic Bridge (user-gesture safe)
+  // 4) iOS 17.4+ Safari / PWA Home Screen Taptic Bridge (strictly guarded against stealing input focus)
+  if (typeof document !== "undefined") {
+    const active = document.activeElement;
+    if (active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT" || (active as HTMLElement).isContentEditable)) {
+      return;
+    }
+  }
   const label = ensureIosTapticBridge();
   if (label && pattern !== "streamPulse") {
     try {
       label.click();
       if (pattern === "success") {
-        setTimeout(() => label.click(), 65);
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (active && (active.tagName === "TEXTAREA" || active.tagName === "INPUT")) return;
+          label.click();
+        }, 65);
       }
     } catch {
       /* ignore */

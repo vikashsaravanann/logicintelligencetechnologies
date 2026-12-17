@@ -113,12 +113,14 @@ export async function PATCH(request: Request) {
 const PostAction = z.discriminatedUnion("action", [
   z.object({ action: z.literal("test") }),
   z.object({ action: z.literal("mark_read"), id: z.string().uuid().optional() }),
+  z.object({ action: z.literal("delete"), id: z.string().uuid() }),
+  z.object({ action: z.literal("delete_all") }),
 ]);
 
 export async function POST(request: Request) {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  if (!(await rateLimit(`logic:notif:${user.id}`, 20, 60_000))) {
+  if (!(await rateLimit(`logic:notif:${user.id}`, 40, 60_000))) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
@@ -137,9 +139,63 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ...res }, { headers: noStore });
   }
 
+  if (parsed.data.action === "delete") {
+    await db.from("user_notifications").delete().eq("user_id", user.id).eq("id", parsed.data.id);
+    return NextResponse.json({ ok: true }, { headers: noStore });
+  }
+
+  if (parsed.data.action === "delete_all") {
+    await db.from("user_notifications").delete().eq("user_id", user.id);
+    return NextResponse.json({ ok: true }, { headers: noStore });
+  }
+
   const now = new Date().toISOString();
   const q = db.from("user_notifications").update({ read_at: now }).eq("user_id", user.id);
   if (parsed.data.id) await q.eq("id", parsed.data.id);
   else await q.is("read_at", null);
+  return NextResponse.json({ ok: true }, { headers: noStore });
+}
+
+/** Delete one notification (`?id=<uuid>`) or clear all (`?all=1`). Scoped strictly by `user_id`. */
+export async function DELETE(request: Request) {
+  const user = await getSignedInUser();
+  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+
+  const url = new URL(request.url);
+  const queryId = url.searchParams.get("id");
+  const allFlag = url.searchParams.get("all") === "1" || url.searchParams.get("all") === "true";
+
+  if (allFlag) {
+    const { error } = await db.from("user_notifications").delete().eq("user_id", user.id);
+    if (error) return NextResponse.json({ error: "Could not clear notifications" }, { status: 500 });
+    return NextResponse.json({ ok: true, unreadCount: 0 }, { headers: noStore });
+  }
+
+  let rawId = queryId;
+  let bodyAll = false;
+  if (!rawId) {
+    const body = (await request.json().catch(() => null)) as { id?: string; all?: boolean } | null;
+    rawId = body?.id ?? null;
+    bodyAll = body?.all === true;
+  }
+
+  if (bodyAll) {
+    const { error } = await db.from("user_notifications").delete().eq("user_id", user.id);
+    if (error) return NextResponse.json({ error: "Could not clear notifications" }, { status: 500 });
+    return NextResponse.json({ ok: true, unreadCount: 0 }, { headers: noStore });
+  }
+
+  const parsedId = z.string().uuid().safeParse(rawId);
+  if (!parsedId.success) {
+    return NextResponse.json({ error: "Valid notification id or all=1 required" }, { status: 422 });
+  }
+
+  const { error } = await db
+    .from("user_notifications")
+    .delete()
+    .eq("user_id", user.id)
+    .eq("id", parsedId.data);
+
+  if (error) return NextResponse.json({ error: "Could not delete notification" }, { status: 500 });
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

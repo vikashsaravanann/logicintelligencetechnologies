@@ -1,3 +1,5 @@
+import { isInstalledAppRuntime } from "@/features/logic-ai/desktop/useDesktopShell";
+
 export function clearDesktopOnboardedForReplay(): void {
   if (typeof window === "undefined") return;
   try {
@@ -24,6 +26,11 @@ export function isDesktopReplayViewport(): boolean {
 
 export function replayWelcomeForViewport(): void {
   if (typeof window === "undefined") return;
+  // Strictly allow welcome/onboarding replay inside installed apps only; web browsers route to /downloads.
+  if (!isInstalledAppRuntime()) {
+    window.location.href = "/downloads";
+    return;
+  }
   if (isDesktopReplayViewport()) {
     clearDesktopOnboardedForReplay();
     window.location.href = "/logic?desktop=1";

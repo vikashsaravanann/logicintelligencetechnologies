@@ -8,6 +8,7 @@ import { resolveTab, SETTINGS_TABS } from "../settings-tabs";
 import { SettingsClose } from "./settings-modal";
 import { SettingsList, SettingsNav } from "./settings-nav";
 import { SettingsStoreProvider } from "./settings-store";
+import { openWebsitePlans } from "@/features/logic-ai/desktop/useDesktopShell";
 import { Panel } from "./settings-ui";
 import { AccountTab } from "./account-tab";
 import { BillingTab } from "./billing-tab";
@@ -163,12 +164,13 @@ function TabPanel({ activeTab, data }: { activeTab: string; data: SettingsBootst
                   {` · usage resets every ${data.quota.sessionHours} hours`}
                 </p>
               </div>
-              <Link
-                href="/logic/plans"
+              <button
+                type="button"
+                onClick={() => openWebsitePlans()}
                 className="shrink-0 rounded-lg bg-[var(--lit-btn-solid-bg,#0B2545)] px-3.5 py-2 text-[13px] font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] hover:opacity-90"
               >
                 {data.quota.tier === "plan" ? "Manage plan" : "Upgrade"}
-              </Link>
+              </button>
             </div>
           </Panel>
           <BillingTab payments={data.portal.payments} bookings={data.portal.bookings} invoices={data.portal.invoices} />

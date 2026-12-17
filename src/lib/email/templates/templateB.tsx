@@ -21,13 +21,13 @@ export const TEMPLATE_B = {
   fontScript: "'Great Vibes', 'Alex Brush', 'Cormorant Garamond', Georgia, cursive",
   fontSans: "'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif",
   assets: {
-    polkaTile: `${ASSET}/template-b/polka-tile.png`,
-    heroPortrait: `${ASSET}/template-b/hero-portrait.jpg`,
-    scallopDivider: `${ASSET}/template-b/scallop-divider.png`,
-    espressoStripe: `${ASSET}/template-b/espresso-stripe.png`,
-    strip1: `${ASSET}/template-b/strip-1.jpg`,
-    strip2: `${ASSET}/template-b/strip-2.jpg`,
-    strip3: `${ASSET}/template-b/strip-3.jpg`,
+    polkaTile: `${ASSET}/template-b/polka-tile.png?v=20261218`,
+    heroPortrait: `${ASSET}/template-b/hero-portrait.jpg?v=20261218`,
+    scallopDivider: `${ASSET}/template-b/scallop-divider.png?v=20261218`,
+    espressoStripe: `${ASSET}/template-b/espresso-stripe.png?v=20261218`,
+    strip1: `${ASSET}/template-b/strip-1.jpg?v=20261218`,
+    strip2: `${ASSET}/template-b/strip-2.jpg?v=20261218`,
+    strip3: `${ASSET}/template-b/strip-3.jpg?v=20261218`,
   },
 } as const;
 

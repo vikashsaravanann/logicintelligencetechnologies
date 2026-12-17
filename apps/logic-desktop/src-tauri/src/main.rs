@@ -182,7 +182,10 @@ fn update_global_shortcut(app: tauri::AppHandle, shortcut: String) -> Result<(),
     let _ = app.global_shortcut().unregister_all();
     let handle = app.clone();
     app.global_shortcut()
-        .on_shortcut(shortcut.as_str(), move |_app, _sc, _ev| {
+        .on_shortcut(shortcut.as_str(), move |_app, _sc, ev| {
+            if ev.state() != tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                return;
+            }
             if let Some(win) = handle.get_webview_window("main") {
                 match win.is_visible() {
                     Ok(true) if win.is_focused().unwrap_or(false) => {
@@ -404,7 +407,10 @@ fn main() {
             let shortcut_handle = app.handle().clone();
             let _ = app.global_shortcut().on_shortcut(
                 "CommandOrControl+Shift+L",
-                move |_app, _shortcut, _event| {
+                move |_app, _shortcut, event| {
+                    if event.state() != tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        return;
+                    }
                     if let Some(win) = shortcut_handle.get_webview_window("main") {
                         match win.is_visible() {
                             Ok(true) if win.is_focused().unwrap_or(false) => {

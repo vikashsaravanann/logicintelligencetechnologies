@@ -1,61 +1,60 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import LogicApp from "@/features/logic-ai/LogicApp";
-import { useLogicTheme } from "@/features/logic-ai/logic-theme";
-import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
+import { useLogicTheme, useSyncDocumentTheme } from "@/features/logic-ai/logic-theme";
 import { DesktopSplash } from "@/features/logic-ai/desktop/DesktopSplash";
 import { FirstRunOnboarding } from "@/features/logic-ai/desktop/FirstRunOnboarding";
 import { DesktopLogin } from "@/features/logic-ai/desktop/DesktopLogin";
 import { WorkspaceMorphTransition } from "@/features/logic-ai/desktop/WorkspaceMorphTransition";
 import {
+  isInstalledAppRuntime,
   markMobileOnboarded,
   readMobileOnboarded,
   useDesktopOAuthDeepLink,
 } from "@/features/logic-ai/desktop/useDesktopShell";
 
-type MobileStage = "boot" | "splash" | "onboarding" | "login" | "morph" | "workspace";
+type MobileStage = "splash" | "onboarding" | "login" | "morph" | "workspace";
 
 /**
- * Coordinates Mobile, Tablet & PWA ("Add to Home Screen") Opening Animation ->
- * Full-Screen 5-Slide Swipe Onboarding -> Mobile Liquid Glass Login ->
- * 3-Beat Workspace Morph cleanly on first visit or `?replay_welcome=1`.
+ * Coordinates Mobile App / Standalone Home-Screen App launch flow cleanly.
+ * Strictly bypassed on normal public web browsers (goes straight to <LogicApp />
+ * with zero opening animation, zero onboarding slides, and zero transform wrapper).
  */
 export function MobileWelcomeGate({
   initiallyAuthenticated,
+  initialAppOnboarded = false,
   initialConversationId = null,
 }: {
   initiallyAuthenticated: boolean;
+  initialAppOnboarded?: boolean;
   initialConversationId?: string | null;
 }) {
   const router = useRouter();
   const { mode, resolved, setMode } = useLogicTheme("light");
-  const [stage, setStage] = useState<MobileStage>("boot");
+  useSyncDocumentTheme(resolved);
+
+  const [stage, setStage] = useState<MobileStage>(() =>
+    initiallyAuthenticated ? "workspace" : "login",
+  );
   const [welcomeName, setWelcomeName] = useState<string>("");
   const [oauthError, setOauthError] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const w = window.innerWidth;
+    const inInstalledApp = isInstalledAppRuntime();
+    if (!inInstalledApp) {
+      // Strictly NO opening animation or onboarding on regular web browsers
+      setStage(initiallyAuthenticated ? "workspace" : "login");
+      return;
+    }
+
     const sp = new URLSearchParams(window.location.search);
     const replay = sp.get("replay_welcome") === "1";
-    const isStandalonePwa =
-      window.matchMedia?.("(display-mode: standalone)").matches ||
-      Boolean((window.navigator as unknown as { standalone?: boolean }).standalone) ||
-      sp.get("source") === "home-screen" ||
-      sp.get("source") === "ios-app" ||
-      sp.get("source") === "ios-profile" ||
-      sp.get("mobile_app") === "1";
-    const isMobileOrTab = w < 1024 || isStandalonePwa;
 
     queueMicrotask(() => {
-      if (!isMobileOrTab && !replay) {
-        setStage(initiallyAuthenticated ? "workspace" : "login");
-        return;
-      }
-
       if (replay) {
         markMobileOnboarded(false);
         setStage("splash");
@@ -67,15 +66,17 @@ export function MobileWelcomeGate({
         return;
       }
 
-      const onboarded = readMobileOnboarded();
+      const onboarded = initialAppOnboarded || readMobileOnboarded();
       if (onboarded) {
+        // Persist local flag if synced from Supabase and enter workspace cleanly without onboarding slides
+        if (!readMobileOnboarded()) markMobileOnboarded(true);
         setStage("workspace");
         return;
       }
 
       setStage("splash");
     });
-  }, [initiallyAuthenticated]);
+  }, [initiallyAuthenticated, initialAppOnboarded]);
 
   const advanceFromSplash = useCallback(() => {
     setStage((prev) => (prev === "splash" ? "onboarding" : prev));
@@ -91,34 +92,75 @@ export function MobileWelcomeGate({
     (name: string) => {
       setOauthError(null);
       setWelcomeName(name);
-      if (readMobileOnboarded()) {
+      if (!isInstalledAppRuntime()) {
+        setStage("workspace");
+        return;
+      }
+      if (initialAppOnboarded || readMobileOnboarded()) {
         setStage("morph");
       } else {
         setStage("splash");
       }
     },
-    [],
+    [initialAppOnboarded],
   );
 
   useDesktopOAuthDeepLink(handleSignedIn, {
     onError: (m) => setOauthError(m),
   });
 
-  if (stage === "boot") {
-    return (
-      <div
-        data-logic-theme={resolved}
-        className="flex h-dvh w-screen items-center justify-center bg-[var(--lit-white,#FFFFFF)]"
-      />
-    );
+  // Android hardware Back button handler inside Capacitor native app
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const cap = (
+      window as unknown as {
+        Capacitor?: {
+          isNativePlatform?: () => boolean;
+          Plugins?: {
+            App?: {
+              addListener?: (
+                ev: "backButton",
+                cb: (d: { canGoBack?: boolean }) => void,
+              ) => Promise<{ remove: () => Promise<void> }>;
+              exitApp?: () => Promise<void>;
+            };
+          };
+        };
+      }
+    ).Capacitor;
+    if (!cap?.isNativePlatform?.() || !cap.Plugins?.App?.addListener) return;
+    let disposed = false;
+    let removeFn: (() => void) | null = null;
+    void cap.Plugins.App.addListener("backButton", ({ canGoBack }) => {
+      const openDialog = document.querySelector('[role="dialog"] button[aria-label*="Close"]');
+      if (openDialog instanceof HTMLElement) {
+        openDialog.click();
+        return;
+      }
+      if (canGoBack && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      void cap.Plugins?.App?.exitApp?.();
+    }).then((l) => {
+      if (disposed) void l.remove().catch(() => undefined);
+      else removeFn = () => void l.remove().catch(() => undefined);
+    });
+    return () => {
+      disposed = true;
+      removeFn?.();
+    };
+  }, []);
+
+  if (stage === "workspace") {
+    // Unwrapped direct workspace mount guarantees zero CSS transform interference on iOS position:fixed & keyboard
+    return <LogicApp initialConversationId={initialConversationId} />;
   }
 
   return (
     <div
       data-logic-theme={resolved}
-      className={`lit-desktop-stage relative text-[var(--lit-ink,#121826)] ${
-        stage === "workspace" ? "min-h-dvh w-full overflow-x-hidden" : "h-dvh w-screen overflow-hidden overscroll-none"
-      }`}
+      className={`lit-desktop-stage ${resolved === "dark" ? "dark" : ""} relative h-dvh w-screen overflow-hidden overscroll-none text-[var(--lit-ink,#121826)]`}
     >
       <AnimatePresence mode="wait">
         {stage === "splash" && (
@@ -161,18 +203,6 @@ export function MobileWelcomeGate({
               setStage("workspace");
             }}
           />
-        )}
-
-        {stage === "workspace" && (
-          <motion.div
-            key="mobile-workspace"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_FLUID}
-            className="min-h-dvh w-full"
-          >
-            <LogicApp initialConversationId={initialConversationId} />
-          </motion.div>
         )}
       </AnimatePresence>
     </div>

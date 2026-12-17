@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       // Direct shortlink & gateway aliases
       { source: '/company', destination: '/company/facts', permanent: true },
       { source: '/download', destination: '/downloads', permanent: true },
+      { source: '/plans', destination: '/logic/plans', permanent: false },
       { source: '/client', destination: '/client/dashboard', permanent: false },
       { source: '/auth', destination: '/login', permanent: false },
       { source: '/onboarding/:token', destination: '/onboard?token=:token', permanent: true },
