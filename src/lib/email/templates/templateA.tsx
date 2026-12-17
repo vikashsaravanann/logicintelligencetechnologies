@@ -6,12 +6,12 @@ import { WebsiteEmailFooter, type EmailBrandLogo } from "../components/WebsiteEm
 const ASSET = `${COMPANY.websiteUrl}/email-assets`;
 
 export const TEMPLATE_A = {
-  backdrop: "#E26045",
+  backdrop: "#FFFFFF",
   sheetBg: "#FFFFFF",
-  accent: "#E26045",
-  yellowCard: "#FEF1A8",
-  starburst: "#FCECA3",
-  ink: "#1A1A1A",
+  accent: "#0A0A0C",
+  yellowCard: "#FEF9E7",
+  starburst: "#E0F2FE",
+  ink: "#0A0A0C",
   bodyInk: "#2E2E2E",
   mutedInk: "#555555",
   fontSerif: "'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif",
@@ -119,18 +119,19 @@ export function TemplateAShell({
         className="lit-a-canvas"
         style={{
           margin: 0,
-          padding: "24px 12px",
-          backgroundColor: TEMPLATE_A.backdrop,
+          padding: "8px 0",
+          backgroundColor: "#FFFFFF",
           fontFamily: TEMPLATE_A.fontSans,
         }}
       >
         <Container
           style={{
-            maxWidth: "600px",
+            maxWidth: "640px",
             width: "100%",
             margin: "0 auto",
-            backgroundColor: TEMPLATE_A.sheetBg,
-            borderRadius: "4px",
+            backgroundColor: "#FFFFFF",
+            borderRadius: "24px",
+            border: "1px solid #E5E7EB",
             overflow: "hidden",
           }}
         >
@@ -298,7 +299,7 @@ export function TemplateAShell({
                             margin: "0 0 10px 0",
                             fontSize: "13px",
                             fontWeight: 600,
-                            color: "#FCECA3",
+                            color: "#BAE6FD",
                           }}
                         >
                           {photoOverlaySubtitle}
@@ -433,14 +434,14 @@ export function TemplateAHighlightCard({
         width="100%"
         cellPadding={0}
         cellSpacing={0}
-        style={{ maxWidth: "430px", margin: "0 auto", backgroundColor: TEMPLATE_A.accent, borderRadius: "14px", padding: "0 0 6px 6px" }}
+        style={{ maxWidth: "430px", margin: "0 auto", backgroundColor: "#FFFFFF", border: "1px solid #E5E7EB", borderRadius: "20px" }}
       >
         <tbody>
           <tr>
             <td
               style={{
-                backgroundColor: TEMPLATE_A.yellowCard,
-                borderRadius: "14px",
+                backgroundColor: "#F8FAFC",
+                borderRadius: "20px",
                 padding: "20px 22px",
                 textAlign: "center",
               }}

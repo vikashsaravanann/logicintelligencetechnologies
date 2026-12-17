@@ -22,6 +22,7 @@ import { emailLog, maskEmail } from "@/lib/email/logger";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { AttachmentRef, EmailAttachment, SenderKey } from "@/lib/email/types";
 import { resolveAndVerifyAttachments } from "@/lib/email/attachments";
+import { processDueQuotaResetReminders } from "@/lib/notifications/quota-reminders";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -239,9 +240,12 @@ export async function GET(request: Request) {
     }
   }
 
+  const quotaRemindersProcessed = await processDueQuotaResetReminders().catch(() => 0);
+
   return NextResponse.json({
     success: true,
     recovered,
+    quotaRemindersProcessed,
     processed: processed.length,
     results: processed,
   });

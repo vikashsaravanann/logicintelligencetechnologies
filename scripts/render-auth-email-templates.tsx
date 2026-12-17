@@ -94,7 +94,7 @@ const TEMPLATES: readonly AuthTemplate[] = [
 
 function AuthCtaBlock({ template }: { template: AuthTemplate }) {
   const isB = template.template === "B";
-  const btnBg = isB ? "#3B251B" : "#E26045";
+  const btnBg = isB ? "#3B251B" : "#0A0A0C";
   const ink = isB ? "#3B251B" : "#1A1A1A";
   const muted = isB ? "#6B4E42" : "#555555";
   const vml = `<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${SENTINEL_URL}" style="height:44px;v-text-anchor:middle;width:240px;" arcsize="50%" strokecolor="${btnBg}" fillcolor="${btnBg}"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:1px;">${template.buttonLabel}</center></v:roundrect><![endif]-->`;

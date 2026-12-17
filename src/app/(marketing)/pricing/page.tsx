@@ -24,8 +24,10 @@ import {
   withGst,
   type RecurringPlan,
 } from '@/config/catalog';
+import { LOGIC_PLANS } from '@/config/logic-plans';
 
 const SECTIONS = [
+  { id: 'logic-si', label: 'Logic Super Intelligence' },
   { id: 'consultation', label: 'Consultation' },
   { id: 'packages', label: 'Packages' },
   { id: 'ai-agents', label: 'AI Agents' },
@@ -207,6 +209,72 @@ export default function PricingPage() {
             </a>
           ))}
         </nav>
+
+        {/* Logic Super Intelligence Plans */}
+        <section id="logic-si" className="scroll-mt-32 mb-24">
+          <SectionHeading
+            id="logic-si-heading"
+            eyebrow="Logic Super Intelligence"
+            title="AI Workspace Subscriptions (Free, Plus, Pro, Max & Enterprise)"
+            body="Uniting Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with scanned PDF/exam solving, Tamil & English voice, API access, and transparent token budgets."
+          />
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            {LOGIC_PLANS.slice(0, 4).map((p) => {
+              const isPopular = Boolean(p.highlight);
+              return (
+                <article
+                  key={p.id}
+                  className={`relative flex flex-col justify-between rounded-2xl border bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 ${
+                    isPopular
+                      ? 'border-[#0A0A0C] ring-2 ring-[#0A0A0C]/15 shadow-md'
+                      : 'border-[var(--lit-border-light,#DFE7EF)] hover:border-[#1565C0]/40'
+                  }`}
+                >
+                  {p.highlight ? (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0A0A0C] px-3 py-1 text-[10.5px] font-bold uppercase tracking-wider text-white">
+                      {p.highlight}
+                    </span>
+                  ) : null}
+                  <div>
+                    <h3 className="text-lg font-bold font-poppins text-[#0A0A0C] text-center">{p.name}</h3>
+                    <p className="mt-3 text-center">
+                      <span className="text-3xl font-bold font-poppins text-[#0A0A0C]">{p.priceLabel}</span>
+                      <span className="block text-[11px] text-slate-500 mt-1">{p.period}</span>
+                    </p>
+                    <p className="mt-2 text-center text-xs font-semibold text-[#1565C0]">{p.usageLine}</p>
+                    <ul className="mt-5 space-y-2">
+                      {p.features.slice(0, 4).map((f) => (
+                        <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                          <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <Link
+                    href="/logic/plans"
+                    className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-semibold transition ${
+                      isPopular
+                        ? 'bg-[#0A0A0C] text-white hover:bg-[#1E293B]'
+                        : 'border border-[#CBD5E1] bg-[#F8FAFC] text-[#0A0A0C] hover:bg-[#0A0A0C] hover:text-white'
+                    }`}
+                  >
+                    {p.id === 'included' ? 'Start Free in /logic' : `Choose ${p.name}`}
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+          <div className="mt-5 flex justify-center">
+            <Link
+              href="/logic/plans"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1565C0] hover:underline"
+            >
+              <span>Compare all Logic SI plans &amp; Enterprise quotas</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
 
         {/* ₹49 consultation */}
         <section id="consultation" className="scroll-mt-32 mb-24">

@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   description:
     "Build with Logic Super Intelligence using Universal MCP (OAuth 2.1 + Streamable HTTP), Logic CLI, TypeScript & Python SDKs, and REST /api/v1 endpoints.",
   alternates: { canonical: "/docs" },
+  openGraph: {
+    type: "website",
+    title: "Developer Platform & Documentation | Logic Intelligence Technologies",
+    description: "Build with Universal MCP, Logic CLI, SDKs & REST APIs.",
+    images: [{ url: "/og/docs.jpg", width: 1200, height: 630, alt: "Logic Developer Documentation" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/docs.jpg"] },
 };
 
 const CARDS = [

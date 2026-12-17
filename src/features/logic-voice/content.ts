@@ -23,8 +23,8 @@ export function lvMetadata(path: string, title: string, description: string): Me
       description,
       url: path,
       siteName: "Logic Intelligence Technologies",
-      images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "Logic Voice" }],
+      images: [{ url: "/og/logicvoice.jpg", width: 1200, height: 630, alt: "Logic Voice" }],
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/assets/og-banner.jpg"] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: ["/og/logicvoice.jpg"] },
   };
 }

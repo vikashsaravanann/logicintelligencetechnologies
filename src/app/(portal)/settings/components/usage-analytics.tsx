@@ -37,6 +37,7 @@ export type UsageAnalyticsProps = {
   };
   days: UsageDayPoint[];
   canUpgrade: boolean;
+  userEmail?: string | null;
 };
 
 function fmtCount(n: number): string {
@@ -45,7 +46,7 @@ function fmtCount(n: number): string {
   return String(n);
 }
 
-export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade }: UsageAnalyticsProps) {
+export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade, userEmail }: UsageAnalyticsProps) {
   const [mounted, setMounted] = useState(false);
   const [metric, setMetric] = useState<"tokens" | "messages">("tokens");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -284,6 +285,34 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade 
           </div>
         </div>
       </Panel>
+
+      {userEmail?.toLowerCase() === "createwithvikash@gmail.com" ? (
+        <Panel
+          title="Founder Quota & Checkout Preview"
+          description="Your founder account always remains on unlimited Max access. Use these shortcuts to inspect the 80%, 100%, and Pure In-App Cashfree modals in /logic."
+        >
+          <div className="flex flex-wrap gap-2.5 px-5 py-4 sm:px-6">
+            <Link
+              href="/logic/new?preview_quota=80"
+              className="rounded-full border border-[var(--lit-border-light,#DFE7EF)] px-4 py-2 text-xs font-semibold text-[var(--lit-ink,#121826)] hover:bg-black/[0.04]"
+            >
+              Preview 80% Soft Pop-Up
+            </Link>
+            <Link
+              href="/logic/new?preview_quota=100"
+              className="rounded-full border border-[var(--lit-border-light,#DFE7EF)] px-4 py-2 text-xs font-semibold text-[var(--lit-ink,#121826)] hover:bg-black/[0.04]"
+            >
+              Preview 100% Hard Gate
+            </Link>
+            <Link
+              href="/logic/new?upgrade=1"
+              className="rounded-full bg-[#0A0A0C] px-4 py-2 text-xs font-bold text-white hover:opacity-90"
+            >
+              Open Pure In-App Plans
+            </Link>
+          </div>
+        </Panel>
+      ) : null}
     </div>
   );
 }

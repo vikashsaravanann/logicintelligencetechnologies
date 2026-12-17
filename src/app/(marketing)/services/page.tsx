@@ -51,7 +51,7 @@ export const metadata: Metadata = {
       "Custom web development, AI solutions, e-commerce, and enterprise software engineered for production scale.",
     images: [
       {
-        url: "/assets/og-banner.jpg",
+        url: "/og/services.jpg",
         width: 1200,
         height: 630,
         alt: "LIT Services",

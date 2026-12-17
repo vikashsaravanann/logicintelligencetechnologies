@@ -292,9 +292,38 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
     case "logic_plan": {
       const { activateLogicPlan } = await import("@/lib/logic/plans");
       const until = await activateLogicPlan(order);
+      const userId = (order.item_options as { userId?: string } | null)?.userId;
+      if (userId) {
+        void (async () => {
+          try {
+            const { redis } = await import("@/lib/ai/redis");
+            if (redis) {
+              const keys = await redis.keys(`user:${userId}:session_tokens:*`);
+              if (keys.length) await redis.del(...keys);
+            }
+          } catch {
+            /* non-blocking quota clear */
+          }
+          try {
+            const { dispatchUserNotification } = await import("@/lib/notifications/dispatch");
+            await dispatchUserNotification({
+              userId,
+              email: order.customer_email,
+              category: "billing_quota",
+              title: `${order.item_name} Plan Activated`,
+              body: until
+                ? `Welcome to ${order.item_name}. Expanded limits and Logic Symphony 0.1 are active until ${until}.`
+                : `Welcome to ${order.item_name}. Your expanded limits are now live.`,
+              href: "/logic/new?activated=1",
+            });
+          } catch {
+            /* ignore notification dispatch failure */
+          }
+        })();
+      }
       return {
         nextSteps: until
-          ? `Your Logic Super Intelligence plan is active until ${until}. Your higher daily message limit applies straight away.`
+          ? `Your Logic Super Intelligence plan is active until ${until}. Your expanded token limits and models apply straight away.`
           : "Your Logic Super Intelligence plan payment is recorded. We will activate it shortly; reply to this email if it is not active within an hour.",
         actionLabel: "Open Logic Super Intelligence",
         actionUrl: `${base}/logic/new?activated=1`,

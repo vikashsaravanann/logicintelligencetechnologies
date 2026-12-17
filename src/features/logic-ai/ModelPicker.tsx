@@ -20,11 +20,13 @@ export function ModelPicker({
   onChange,
   planId,
   theme = "light",
+  onUpgrade,
 }: {
   value: LogicModelId;
   onChange: (m: LogicModelId) => void;
   planId: LogicPlanId;
   theme?: "light" | "dark";
+  onUpgrade?: (suggestedPlan: "plus" | "pro" | "max") => void;
 }) {
   const [open, setOpen] = useState(false);
   const [popStyle, setPopStyle] = useState<PopStyle | null>(null);
@@ -120,6 +122,20 @@ export function ModelPicker({
               triggerSensory("model_switch");
               onChange(m.id);
               setOpen(false);
+            }}
+            className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left [-webkit-tap-highlight-color:transparent] hover:bg-black/[0.05]"
+          >
+            {inner}
+          </button>
+        ) : onUpgrade ? (
+          <button
+            key={m.id}
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              triggerSensory("menu_toggle");
+              setOpen(false);
+              onUpgrade(m.minPlan === "pro" ? "pro" : "plus");
             }}
             className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left [-webkit-tap-highlight-color:transparent] hover:bg-black/[0.05]"
           >

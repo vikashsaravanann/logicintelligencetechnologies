@@ -53,7 +53,8 @@ test("every email: Dual-Template A/B palette, typography, website footer product
     const html = await render(EMAIL_TEMPLATE_REGISTRY[key].getElement());
     assert.ok(!OLD_DARK_BLUES.test(html), `${key} still uses an old dark-blue colour`);
     assert.ok(/Playfair Display|Oswald|Great Vibes|Inter/.test(html), `${key} is missing Dual-Template typography`);
-    assert.ok(/#E26045|#F5D5D9|#3B251B/i.test(html), `${key} is missing Template A coral or Template B blush/espresso palette`);
+    assert.ok(!/#E26045/i.test(html), `${key} still contains removed orange #E26045 outline/fill`);
+    assert.ok(/#0A0A0C|#FFFFFF|#F5D5D9|#3B251B/i.test(html), `${key} is missing Template A white/black or Template B blush/espresso palette`);
     assert.ok(html.includes("LOGIC INTELLIGENCE TECHNOLOGIES"), `${key} is missing the capitals company name`);
     assert.ok(html.includes("From the Logic Intelligence Technologies family"), `${key} is missing the product strip`);
     for (const p of ["Logic Voice", "Groundline", "Campus Drivers", "Health Care"]) assert.ok(html.includes(p), `${key} is missing ${p}`);

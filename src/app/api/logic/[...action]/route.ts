@@ -11,6 +11,7 @@ import { apiKeyLimit, generateApiKey, VALID_KEY_SCOPES } from "@/lib/logic/api-k
 import { isRouteCallerSuperAdmin } from "@/lib/auth/is-super-admin";
 import { buildTrainingExport } from "@/lib/logic/training";
 import { classifyMemoryType, loadUserLangMemories } from "@/lib/lang/memory";
+import { notifyApiKeyCreated } from "@/lib/notifications/orchestrator";
 
 /**
  * One route for the smaller Logic Super Intelligence actions (keeps the
@@ -414,6 +415,11 @@ export async function POST(request: Request, { params }: Ctx) {
         .select("id, name, prefix, last4, requests, scopes, expires_at, source_label, created_at, last_used_at")
         .single();
       if (error || !data) return fail(500, "Could not create the key");
+      void notifyApiKeyCreated({
+        userId: user.id,
+        email: user.email,
+        keyName: b.name,
+      }).catch(() => undefined);
       // The full key is returned once and never stored.
       return ok({ key: k.key, record: data });
     }

@@ -38,9 +38,9 @@ export default function McpDocsPage() {
         />
       </section>
 
-      <section className="glass-panel grid grid-cols-1 gap-4 rounded-[28px] p-6 sm:grid-cols-2">
+      <section className="glass-panel grid grid-cols-1 gap-4 rounded-[28px] p-6 sm:grid-cols-3">
         <div>
-          <div className="text-xs font-semibold text-gl-muted">Streamable HTTP Endpoint</div>
+          <div className="text-xs font-semibold text-gl-muted">Logic SI Streamable HTTP</div>
           <code className="mt-1 block break-all font-mono text-xs font-semibold text-gl-navy">
             https://www.logicintelligencetechnologies.in/api/mcp
           </code>
@@ -49,6 +49,12 @@ export default function McpDocsPage() {
           <div className="text-xs font-semibold text-gl-muted">OAuth 2.1 Discovery (RFC 9728 / 8414)</div>
           <code className="mt-1 block break-all font-mono text-xs font-semibold text-gl-purple-accent">
             /.well-known/oauth-protected-resource
+          </code>
+        </div>
+        <div>
+          <div className="text-xs font-semibold text-gl-muted">Cashfree Official Remote MCP</div>
+          <code className="mt-1 block break-all font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            https://mcp.cashfree.com/mcp
           </code>
         </div>
       </section>

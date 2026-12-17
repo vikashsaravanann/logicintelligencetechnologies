@@ -33,13 +33,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Logic Intelligence Technologies",
     url: "/groundline",
-    images: [{ url: "/groundline/groundline-approved-original.png", width: 1254, height: 1254, alt: "Groundline" }],
+    images: [{ url: "/og/groundline.jpg", width: 1200, height: 630, alt: "Groundline" }],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/groundline/groundline-approved-original.png"],
+    images: ["/og/groundline.jpg"],
   },
   icons: { icon: "/groundline/groundline-symbol-32.png", apple: "/groundline/groundline-symbol-180.png" },
 };

@@ -166,8 +166,9 @@ export function EmailNotice({
       ? "#FFECE7"
       : variant === "success"
         ? "#E9F8EF"
-        : TEMPLATE_A.yellowCard;
-  const border = isB ? TEMPLATE_B.divider : TEMPLATE_A.accent;
+        : "#F8FAFC";
+  const border = isB ? TEMPLATE_B.divider : "#E5E7EB";
+  const leftAccent = isB ? TEMPLATE_B.ink : "#0A0A0C";
   const textColor = variant === "alert" ? "#9E2A15" : isB ? TEMPLATE_B.ink : TEMPLATE_A.ink;
 
   return (
@@ -179,8 +180,9 @@ export function EmailNotice({
       style={{
         margin: "10px 0 18px 0",
         backgroundColor: bg,
-        borderLeft: `3px solid ${border}`,
-        borderRadius: "8px",
+        border: `1px solid ${border}`,
+        borderLeft: `3px solid ${leftAccent}`,
+        borderRadius: "14px",
       }}
     >
       <tbody>
@@ -212,9 +214,9 @@ export function EmailInfoGrid({ children }: { children: React.ReactNode }) {
       cellPadding={0}
       cellSpacing={0}
       style={{
-        backgroundColor: isB ? "#FFFFFF" : TEMPLATE_A.yellowCard,
-        border: isB ? `1px solid ${TEMPLATE_B.divider}` : `1px solid ${TEMPLATE_A.accent}`,
-        borderRadius: "14px",
+        backgroundColor: isB ? "#FFFFFF" : "#F8FAFC",
+        border: isB ? `1px solid ${TEMPLATE_B.divider}` : "1px solid #E5E7EB",
+        borderRadius: "18px",
         margin: "12px 0 20px 0",
       }}
     >

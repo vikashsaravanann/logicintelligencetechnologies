@@ -94,6 +94,7 @@ export async function GET() {
   const name = settings.ai_profile.callMe || String(meta.full_name ?? meta.name ?? "").split(" ")[0] || "";
   return NextResponse.json(
     {
+      userId: user.id,
       name,
       email: user.email,
       avatarUrl: profileRes.data?.avatar_url ?? (meta.avatar_url as string | undefined) ?? null,
@@ -105,6 +106,8 @@ export async function GET() {
         planName: quota.planName,
         sessionPercent: quota.session.percent,
         weekPercent: quota.week.percent,
+        sessionResetsAt: quota.session.resetsAt,
+        weekResetsAt: quota.week.resetsAt,
         blocked: quota.blocked,
         until: quota.until,
       },

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { createElement } from "react";
 import { z } from "zod";
-import OperationalNoticeEmail from "../../../../../emails/operational-notice-email";
-import { sendEmail } from "@/lib/email/send-email";
+import { sendAccountDeletionRequestedEmail } from "@/lib/email/send-ecosystem-email";
+import { notifyAccountLifecycle } from "@/lib/notifications/orchestrator";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { db, getSignedInUser, loadSettings } from "@/lib/logic/server";
 import { COMPANY } from "@/config/company";
@@ -72,16 +71,19 @@ export async function POST(request: Request) {
   const { error } = await db.from("data_requests").insert({ user_id: user.id, email: user.email, type: "delete_account", status: "open", note: parsed.data.reason || null });
   if (error) return NextResponse.json({ error: "Could not record your request." }, { status: 500 });
 
-  const text = `We received your request to delete your ${COMPANY.displayName} account (${user.email}). We will delete your account and personal data within 30 days and email you when it is done. Records we must keep by law, such as payment invoices, are kept only for the period the law requires. If you did not make this request, reply to this email straight away.`;
-  await sendEmail({
-    to: user.email,
-    from: "noReply",
-    subject: "We received your account deletion request",
-    react: createElement(OperationalNoticeEmail, { title: "Account deletion request received", text, preview: "Your account will be deleted within 30 days." }),
-    category: "transactional",
-    eventType: "transactional",
-    templateKey: "account_deletion_request",
-    idempotencyKey: `delete-request:${user.id}:${new Date().toISOString().slice(0, 10)}`,
+  const requestId = `DEL-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${user.id.slice(0, 4).toUpperCase()}`;
+  const fullName = (user.user_metadata?.full_name as string | undefined) ?? null;
+  await sendAccountDeletionRequestedEmail({
+    email: user.email,
+    name: fullName,
+    graceUntil: "Within 14–30 days",
+    requestId,
   });
+  void notifyAccountLifecycle({
+    userId: user.id,
+    email: user.email,
+    title: "Account deletion request scheduled",
+    body: "You can cancel inside Settings › Privacy Hub before erasure executes.",
+  }).catch(() => undefined);
   return NextResponse.json({ ok: true });
 }

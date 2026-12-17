@@ -29,6 +29,7 @@ const PatchPrefs = z
     quiet_start: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),
     quiet_end: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),
     timezone: z.string().trim().min(1).max(64),
+    hide_lockscreen_preview: z.boolean(),
     desktop_permission: z.enum(["default", "granted", "denied"]),
     web_permission: z.enum(["default", "granted", "denied"]),
   })

@@ -4,11 +4,11 @@ import { COMPANY } from "@/config/company";
  * Dual-Template Design Tokens (Template A: IMG_7350 Coral & Cream | Template B: IMG_7351 Blush, Ivory & Espresso).
  * All assets hosted as lightweight HTTPS PNGs/JPEGs under /email-assets/ & /images/logos/email/.
  */
-const CORAL = "#E26045";
+const CORAL = "#0A0A0C";
 const ESPRESSO = "#3B251B";
-const BLUSH_CANVAS = "#F5D5D9";
+const BLUSH_CANVAS = "#FFFFFF";
 const IVORY = "#FAF7F3";
-const INK = "#1A1A1A";
+const INK = "#0A0A0C";
 const SANS = "'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
 const SERIF = "'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";
 
@@ -38,13 +38,13 @@ export const EMAIL = {
     bandText: "#F5EDE4",
     bandMuted: "#F6DCE0",
     lavender: "#F2CBD1",
-    lime: "#FEF1A8",
+    lime: "#F8FAFC",
     coral: CORAL,
-    cardBorder: "#D8C7C9",
-    border: "#D8C7C9",
-    surfaceMuted: "#FEF1A8",
-    surfaceBorder: "#E26045",
-    divider: "#D8C7C9",
+    cardBorder: "#E5E7EB",
+    border: "#E5E7EB",
+    surfaceMuted: "#F8FAFC",
+    surfaceBorder: "#E5E7EB",
+    divider: "#E5E7EB",
 
     inkPrimary: INK,
     text: INK,
@@ -56,8 +56,8 @@ export const EMAIL = {
 
     orange: CORAL,
     orangeHero: CORAL,
-    yellow: "#FEF1A8",
-    softYellow: "#FEF1A8",
+    yellow: "#F8FAFC",
+    softYellow: "#F8FAFC",
     blue: CORAL,
     sky: CORAL,
     purple: ESPRESSO,
@@ -65,7 +65,7 @@ export const EMAIL = {
     charcoal: ESPRESSO,
 
     primary: CORAL,
-    ctaBg: "#1A1A1A",
+    ctaBg: "#0A0A0C",
     ctaText: "#FFFFFF",
     ctaSecondaryBg: "#FFFFFF",
     ctaSecondaryText: INK,
@@ -75,17 +75,17 @@ export const EMAIL = {
     linkAccent: CORAL,
     accent: CORAL,
     softBg: IVORY,
-    tintBg: "#FEF1A8",
+    tintBg: "#F8FAFC",
 
     successBg: "#E9F8EF",
     successText: "#13603A",
     successBorder: "#B9E8CB",
-    warningBg: "#FEF1A8",
-    warningText: "#5C3D00",
-    warningBorder: "#E26045",
+    warningBg: "#F8FAFC",
+    warningText: "#1E293B",
+    warningBorder: "#CBD5E1",
     alertBg: "#FFECE7",
     alertText: "#9E2A15",
-    alertBorder: "#E26045",
+    alertBorder: "#9E2A15",
 
     footerBg: "#F8FAFC",
     footerText: "#121826",

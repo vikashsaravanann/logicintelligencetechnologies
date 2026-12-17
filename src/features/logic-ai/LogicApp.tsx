@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
@@ -53,9 +54,21 @@ import AuthNavControl from "@/components/layout/auth-nav-control";
 import { LOGIC_AI } from "@/config/logic-ai";
 import { LogicMarkdown } from "./LogicMarkdown";
 import { ThinkingIndicator } from "./ThinkingIndicator";
+import { useVisualViewportLock } from "./useVisualViewportLock";
 import LogicLoader from "@/components/shared/logic-loader";
 import { UserMessage } from "./UserMessage";
 import { ProjectDetail, ProjectsList, type Project } from "./ProjectsPanel";
+import { NotificationBellDrawer } from "./NotificationBellDrawer";
+import type { QuotaModalState } from "./billing/UpgradeLimitModal";
+
+const UpgradeLimitModal = dynamic(
+  () => import("./billing/UpgradeLimitModal").then((m) => m.UpgradeLimitModal),
+  { ssr: false },
+);
+const InAppPlansCheckout = dynamic(
+  () => import("./billing/InAppPlansCheckout").then((m) => m.InAppPlansCheckout),
+  { ssr: false },
+);
 
 type Msg = {
   id?: string | null;
@@ -76,6 +89,8 @@ type PendingFile = { key: string; file: File; name: string; size: number; image:
 type Convo = { id: string; title: string; updated_at: string; project_id?: string | null };
 type View = "chat" | "projects" | "project";
 type Session = {
+  userId?: string;
+  email?: string | null;
   name: string;
   neuralTts?: boolean;
   usage: {
@@ -84,6 +99,8 @@ type Session = {
     planName: string;
     sessionPercent: number;
     weekPercent: number;
+    sessionResetsAt?: string;
+    weekResetsAt?: string;
     blocked: { kind: "session" | "week"; resetsAt: string } | null;
     until?: string | null;
   };
@@ -227,7 +244,7 @@ export default function LogicApp({
   const [askImprove, setAskImprove] = useState(false);
   const [contextWindow, setContextWindow] = useState<ContextWindowMode>("400k");
   const { resolved: resolvedTheme, setMode: setThemeMode } = useLogicTheme((session?.prefs?.theme as LogicThemeMode | undefined) ?? "system");
-  const [vvHeight, setVvHeight] = useState<number | null>(null);
+  const { height: vvHeight, offsetTop: vvOffsetTop, keyboardOpen } = useVisualViewportLock();
   const [plusAnchor, setPlusAnchor] = useState<HTMLDivElement | null>(null);
   const [hitlPending, setHitlPending] = useState<{
     action: string;
@@ -235,6 +252,8 @@ export default function LogicApp({
     parametersSummary: string;
     expiresAt: string;
   } | null>(null);
+  const [quotaModal, setQuotaModal] = useState<QuotaModalState | null>(null);
+  const [inAppPlans, setInAppPlans] = useState<{ open: boolean; preselect?: "plus" | "pro" | "max" | null }>({ open: false, preselect: null });
   const [killSwitchMsg, setKillSwitchMsg] = useState<string | null>(null);
   const lastEscRef = useRef<number>(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -264,23 +283,12 @@ export default function LogicApp({
     };
   }, [resolvedTheme]);
 
-  // Fit the workspace cleanly to iOS/Android visualViewport when the software keyboard opens.
+  // Lock outer body scroll while /logic fullscreen workspace is mounted so iOS keyboard never pans header off-screen.
   useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const sync = () => {
-      // Only lock height when keyboard shrinks visualViewport significantly; otherwise use 100dvh.
-      const shrunk = window.innerHeight - vv.height > 120;
-      setVvHeight(shrunk ? Math.round(vv.height) : null);
-      if (shrunk && window.scrollY !== 0) {
-        window.scrollTo(0, 0);
-      }
-    };
-    vv.addEventListener("resize", sync);
-    vv.addEventListener("scroll", sync);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      vv.removeEventListener("resize", sync);
-      vv.removeEventListener("scroll", sync);
+      document.body.style.overflow = prevOverflow;
     };
   }, []);
 
@@ -389,6 +397,43 @@ export default function LogicApp({
             const key = `${plan}:${(s.usage.until ?? "").slice(0, 10)}`;
             if (s.prefs?.planCelebrated !== key) setCelebrate(plan);
           }
+
+          // Founder & QA preview triggers + automatic 80% / 100% quota pop-ups
+          const spQuota = new URLSearchParams(window.location.search);
+          const pq = spQuota.get("preview_quota");
+          const wantUpgrade = spQuota.get("upgrade") === "1";
+          if (wantUpgrade) {
+            setInAppPlans({ open: true, preselect: "pro" });
+          } else if (pq === "80" || pq === "100") {
+            setQuotaModal({
+              kind: pq,
+              usedPct: pq === "100" ? 100 : 84,
+              resetsAt: s.usage.sessionResetsAt ?? new Date(Date.now() + 4 * 3600_000).toISOString(),
+              currentPlanId: plan,
+            });
+          } else if (s.email?.toLowerCase() !== "createwithvikash@gmail.com") {
+            const pct = Math.max(s.usage.sessionPercent ?? 0, s.usage.weekPercent ?? 0);
+            const resetIso = s.usage.blocked?.resetsAt ?? s.usage.sessionResetsAt ?? s.usage.weekResetsAt ?? null;
+            if (s.usage.blocked || pct >= 100) {
+              setQuotaModal({
+                kind: "100",
+                usedPct: 100,
+                resetsAt: resetIso,
+                currentPlanId: plan,
+              });
+            } else if (pct >= 80 && plan !== "max") {
+              const ackKey = `lit_q80_${resetIso ?? "win"}`;
+              if (!localStorage.getItem(ackKey)) {
+                localStorage.setItem(ackKey, "1");
+                setQuotaModal({
+                  kind: "80",
+                  usedPct: pct,
+                  resetsAt: resetIso,
+                  currentPlanId: plan,
+                });
+              }
+            }
+          }
         }
       } catch {
         setBanner("Could not reach Logic Super Intelligence. Please refresh and try again.");
@@ -430,6 +475,52 @@ export default function LogicApp({
     }
   }, [initialConversationId, loadConvos, openChat, setThemeMode]);
 
+
+  const refreshSession = useCallback(async () => {
+    try {
+      const res = await fetch("/api/logic/session", { cache: "no-store" });
+      if (res.ok) {
+        const s = (await res.json()) as Session;
+        setSession(s);
+        return s;
+      }
+    } catch {
+      /* ignore transient refresh failure */
+    }
+    return null;
+  }, []);
+
+  // Zero-reload Supabase Realtime plan unlock when payment webhook or return API activates a plan
+  useEffect(() => {
+    if (!session?.userId) return;
+    const supabase = getClientSupabase();
+    const channel = supabase
+      .channel(`plan-unlock-${session.userId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "logic_plan_subscriptions",
+          filter: `user_id=eq.${session.userId}`,
+        },
+        (payload) => {
+          const row = (payload.new ?? {}) as { status?: string; plan_id?: string };
+          if (row.status === "active" && row.plan_id) {
+            void refreshSession().then((s) => {
+              if (s) {
+                setQuotaModal(null);
+                setCelebrate(row.plan_id ?? null);
+              }
+            });
+          }
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [session?.userId, refreshSession]);
 
   useEffect(() => {
     const draftKey = activeId ?? "new";
@@ -646,12 +737,23 @@ export default function LogicApp({
       });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
-        if (body.code === "upgrade") setModelId("opus");
+        if (body.code === "upgrade") {
+          setModelId("opus");
+          setInAppPlans({ open: true, preselect: "pro" });
+        }
         const err = body.error ?? "Something went wrong. Please try again.";
         if (body.killSwitch) setKillSwitchMsg(err);
-        if (body.code === "quota" && body.resetsAt) {
-          const resetsAt = body.resetsAt;
-          setSession((s) => (s ? { ...s, usage: { ...s.usage, blocked: { kind: /weekly/.test(err) ? "week" : "session", resetsAt } } } : s));
+        if (body.code === "quota") {
+          // Preserve drafted prompt in composer on 100% hard limit so nothing typed is lost
+          if (!opts.regenerate) setDraft((cur) => cur || message);
+          const resetsAt = body.resetsAt ?? session?.usage?.sessionResetsAt ?? null;
+          setSession((s) => (s && resetsAt ? { ...s, usage: { ...s.usage, blocked: { kind: /weekly/.test(err) ? "week" : "session", resetsAt } } } : s));
+          setQuotaModal({
+            kind: "100",
+            usedPct: 100,
+            resetsAt,
+            currentPlanId: (session?.usage?.planId ?? "included") as LogicPlanId,
+          });
         }
         patchLast((m) => ({ ...m, pending: false, error: err }));
         return;
@@ -688,6 +790,42 @@ export default function LogicApp({
           triggerSensory("stream_tick");
           patchLast((m) => ({ ...m, pending: false, content: m.content + String(ev.text) }));
         } else if (ev.type === "done") {
+          const evQuota = ev.quota as { sessionPercent?: number; weekPercent?: number; resetsAt?: string | null; planId?: string } | undefined;
+          if (evQuota && typeof evQuota.sessionPercent === "number") {
+            const sPct = evQuota.sessionPercent;
+            const wPct = typeof evQuota.weekPercent === "number" ? evQuota.weekPercent : sPct;
+            setSession((s) =>
+              s
+                ? {
+                    ...s,
+                    usage: {
+                      ...s.usage,
+                      sessionPercent: sPct,
+                      weekPercent: wPct,
+                    },
+                  }
+                : s,
+            );
+            const topPct = Math.max(sPct, wPct);
+            const activePlan = (evQuota.planId ?? session?.usage?.planId ?? "included") as LogicPlanId;
+            if (
+              session?.email?.toLowerCase() !== "createwithvikash@gmail.com" &&
+              activePlan !== "max" &&
+              topPct >= 80 &&
+              topPct < 100
+            ) {
+              const ackKey = `lit_q80_${evQuota.resetsAt ?? "win"}`;
+              if (!localStorage.getItem(ackKey)) {
+                localStorage.setItem(ackKey, "1");
+                setQuotaModal({
+                  kind: "80",
+                  usedPct: topPct,
+                  resetsAt: evQuota.resetsAt ?? null,
+                  currentPlanId: activePlan,
+                });
+              }
+            }
+          }
           patchLast((m) => ({
             ...m,
             pending: false,
@@ -1013,9 +1151,13 @@ export default function LogicApp({
       <div className="border-t border-[var(--lit-border-light)] p-2.5">
         {usage ? (
           usage.tier === "plan" ? (
-            <Link
-              href="/logic/plans"
-              className="lit-plan-card mb-2 flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
+            <button
+              type="button"
+              onClick={() => {
+                triggerSensory("menu_toggle");
+                setInAppPlans({ open: true, preselect: null });
+              }}
+              className="lit-plan-card mb-2 flex w-full items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left text-[13px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.99]"
               title={`${usage.planName} plan`}
             >
               <span className="flex min-w-0 items-center gap-2">
@@ -1023,16 +1165,20 @@ export default function LogicApp({
                 <span className="truncate">{usage.planName} plan</span>
               </span>
               <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-xs">Manage</span>
-            </Link>
+            </button>
           ) : (
-            <Link
-              href="/logic/plans"
-              className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-3 py-2 text-[12.5px] font-semibold text-[#4B2FD6] hover:border-[#6D4AFF]/50"
+            <button
+              type="button"
+              onClick={() => {
+                triggerSensory("menu_toggle");
+                setInAppPlans({ open: true, preselect: "pro" });
+              }}
+              className="mb-2 flex w-full items-center justify-between gap-2 rounded-xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-3 py-2 text-left text-[12.5px] font-semibold text-[#4B2FD6] hover:border-[#6D4AFF]/50"
               title="Upgrade your plan"
             >
               <span className="truncate">Upgrade to Plus, Pro or Max</span>
               <span className="shrink-0 rounded-full bg-[#6D4AFF] px-2 py-0.5 text-[10.5px] font-bold text-white">Upgrade</span>
-            </Link>
+            </button>
           )
         ) : null}
         <div className="flex items-center gap-1">
@@ -1072,13 +1218,32 @@ export default function LogicApp({
         {nextPlan ? ` Upgrade to ${nextPlan.name} for ${nextPlan.gain} and keep chatting.` : ""}
       </p>
       {nextPlan ? (
-        <Link href="/logic/plans" className="lit-btn-pay !h-9 !min-h-0 shrink-0 !px-4 !text-[13px]">Upgrade to {nextPlan.name}</Link>
+        <button
+          type="button"
+          onClick={() => {
+            triggerSensory("menu_toggle");
+            setInAppPlans({ open: true, preselect: nextPlan.name === "Max" ? "max" : "pro" });
+          }}
+          className="lit-btn-pay !h-9 !min-h-0 shrink-0 !px-4 !text-[13px]"
+        >
+          Upgrade to {nextPlan.name}
+        </button>
       ) : null}
     </div>
   ) : usage && nextPlan && nearPercent >= 80 ? (
     <p className="mb-2 text-center text-[12.5px] text-[var(--lit-text-muted)]">
       You&apos;ve used {nearPercent}% of your {usage.weekPercent >= usage.sessionPercent ? "weekly" : "session"} limit.{" "}
-      <Link href="/logic/plans" className="font-semibold text-[#6D4AFF] hover:underline">Upgrade to {nextPlan.name}</Link> for {nextPlan.gain}.
+      <button
+        type="button"
+        onClick={() => {
+          triggerSensory("menu_toggle");
+          setInAppPlans({ open: true, preselect: nextPlan.name === "Max" ? "max" : "pro" });
+        }}
+        className="font-semibold text-[#6D4AFF] hover:underline"
+      >
+        Upgrade to {nextPlan.name}
+      </button>{" "}
+      for {nextPlan.gain}.
     </p>
   ) : usage && nearPercent >= 50 ? (
     <p className="mb-2 text-center text-[12px] text-[var(--lit-text-muted)]">
@@ -1200,6 +1365,7 @@ export default function LogicApp({
                 }
               }}
               rows={1}
+              enterKeyHint="send"
               placeholder={limitReached ? `Limit reached. It resets ${resetText} IST.` : "Ask Logic Super Intelligence"}
               aria-label="Message Logic Super Intelligence"
               className={`lit-composer-input block max-h-60 min-h-[44px] w-full appearance-none resize-none border-0 bg-transparent px-1 py-2 text-[16px] leading-relaxed text-[var(--lit-ink)] outline-none placeholder:text-[14.5px] placeholder:text-[var(--lit-text-muted)] sm:text-[15.5px] ${draft ? "" : "overflow-hidden"}`}
@@ -1225,7 +1391,13 @@ export default function LogicApp({
                   <PlusSheet mode={mode} onMode={setMode} onFiles={(l) => void addFiles(l)} onClose={() => setPlusOpen(false)} pro={proFeatures} memoryOn={memoryOn} onMemory={toggleMemory} anchorEl={plusAnchor} theme={resolvedTheme} />
                 ) : null}
               </div>
-              <ModelPicker value={modelId} onChange={chooseModel} planId={planId} theme={resolvedTheme} />
+              <ModelPicker
+                value={modelId}
+                onChange={chooseModel}
+                planId={planId}
+                theme={resolvedTheme}
+                onUpgrade={(suggested) => setInAppPlans({ open: true, preselect: suggested })}
+              />
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
@@ -1272,7 +1444,9 @@ export default function LogicApp({
         </form>
       )}
       {fileNote ? <p className="mt-2 text-center text-[12.5px] text-red-700" role="alert">{fileNote}</p> : null}
-      <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Super Intelligence can make mistakes.</p>
+      {!keyboardOpen ? (
+        <p className="mt-2 text-center text-[11.5px] leading-snug text-[var(--lit-text-muted)]">Logic Super Intelligence can make mistakes.</p>
+      ) : null}
     </div>
   );
 
@@ -1296,7 +1470,11 @@ export default function LogicApp({
           void addFiles(Array.from(e.dataTransfer.files));
         }
       }}
-      style={vvHeight ? { height: `${vvHeight}px` } : undefined}
+      style={
+        vvHeight
+          ? { height: `${vvHeight}px`, top: `${vvOffsetTop}px`, bottom: "auto" }
+          : undefined
+      }
       className={`fixed inset-0 flex h-full w-full overflow-hidden bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] ${dragFilesOver ? "ring-2 ring-inset ring-sky-400/80" : ""} ${session?.appearance.reduceMotion ? "[&_*]:!transition-none [&_*]:!animate-none" : ""}`}
     >
       {dragFilesOver && (
@@ -1363,15 +1541,32 @@ export default function LogicApp({
               {activeId ? convos.find((c) => c.id === activeId)?.title ?? "" : view === "project" ? project?.name ?? "" : ""}
             </p>
 
-            <button
-              type="button"
-              onClick={newChat}
-              className="lit-liquid-circle grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--lit-navy)] 2xl:h-12 2xl:w-12"
-              aria-label="New chat"
-              title="New chat (Cmd/Ctrl+N)"
-            >
-              <SquarePen className="h-[19px] w-[19px]" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <NotificationBellDrawer
+                userId={session?.userId}
+                activeConversationId={activeId}
+                theme={resolvedTheme}
+                onNavigate={(href) => {
+                  const chatMatch = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(href);
+                  if (chatMatch) {
+                    void openChat(chatMatch[1]);
+                  } else if (href.includes("upgrade=1")) {
+                    setInAppPlans({ open: true, preselect: "pro" });
+                  } else {
+                    window.location.href = href;
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={newChat}
+                className="lit-liquid-circle grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--lit-navy)] 2xl:h-12 2xl:w-12"
+                aria-label="New chat"
+                title="New chat (Cmd/Ctrl+N)"
+              >
+                <SquarePen className="h-[19px] w-[19px]" />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -1395,42 +1590,59 @@ export default function LogicApp({
             <ProjectDetail key={projectId} id={projectId} composer={composer} onBack={openProjects} onOpenChat={(id) => void openChat(id)} onDeleted={() => { openProjects(); void loadConvos(); }} onLoaded={setProject} />
           </div>
         ) : empty ? (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:px-6 sm:pb-16 lg:px-10">
-            <motion.div
-              initial={skipWorkspaceMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={skipWorkspaceMotion ? { duration: 0 } : SPRING_GENTLE}
-              className="w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[980px]"
-            >
+          keyboardOpen ? (
+            <>
+              <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-2">
+                <div className="flex flex-col items-center text-center">
+                  <LogicOrbLogo size={42} className="mb-2.5" />
+                  <h1 suppressHydrationWarning className="text-center text-[1.45rem] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
+                    {greeting()}
+                    {session?.name ? `, ${session.name}` : ""}
+                  </h1>
+                </div>
+              </div>
+              <div className="relative shrink-0 px-3 pb-2 pt-1">
+                <div className="mx-auto w-full max-w-[760px]">{composer}</div>
+              </div>
+            </>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:px-6 sm:pb-16 lg:px-10">
               <motion.div
-                initial={skipWorkspaceMotion ? false : { opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={skipWorkspaceMotion ? { duration: 0 } : { ...SPRING_GENTLE, delay: 0.04 }}
+                initial={skipWorkspaceMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={skipWorkspaceMotion ? { duration: 0 } : SPRING_GENTLE}
+                className="w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[980px]"
               >
-                <LogicOrbLogo size={54} className="mb-4" />
+                <motion.div
+                  initial={skipWorkspaceMotion ? false : { opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={skipWorkspaceMotion ? { duration: 0 } : { ...SPRING_GENTLE, delay: 0.04 }}
+                >
+                  <LogicOrbLogo size={54} className="mb-4" />
+                </motion.div>
+                <h1 suppressHydrationWarning className="mb-7 text-center text-[clamp(1.65rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
+                  {greeting()}
+                  {session?.name ? `, ${session.name}` : ""}
+                </h1>
+                {composer}
+                {session?.brief.length ? (
+                  <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
+                    <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
+                    <ul className="space-y-1.5">
+                      {session.brief.map((b, i) => (
+                        <li key={i}>
+                          <Link href={b.href} className="flex items-start gap-2 rounded-lg px-1 py-1 text-[13.5px] text-[var(--lit-ink)] hover:text-[var(--lit-blue)]">
+                            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
+                            <span>{b.label}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
               </motion.div>
-              <h1 suppressHydrationWarning className="mb-7 text-center text-[clamp(1.65rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-                {greeting()}
-                {session?.name ? `, ${session.name}` : ""}
-              </h1>
-              {composer}
-              {session?.brief.length ? (
-                <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
-                  <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
-                  <ul className="space-y-1.5">
-                    {session.brief.map((b, i) => (
-                      <li key={i}>
-                        <Link href={b.href} className="flex items-start gap-2 rounded-lg px-1 py-1 text-[13.5px] text-[var(--lit-ink)] hover:text-[var(--lit-blue)]">
-                          <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
-                          <span>{b.label}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-            </motion.div>
-          </div>
+            </div>
+          )
         ) : (
           <>
             <div
@@ -1510,6 +1722,35 @@ export default function LogicApp({
         )}
       </main>
       {celebrate ? <PlanUnlockedCelebration planId={celebrate} onDone={finishCelebration} /> : null}
+      {quotaModal ? (
+        <UpgradeLimitModal
+          state={quotaModal}
+          onClose={() => setQuotaModal(null)}
+          onUpgrade={(suggestedPlan) => {
+            setQuotaModal(null);
+            setInAppPlans({ open: true, preselect: suggestedPlan });
+          }}
+        />
+      ) : null}
+      {inAppPlans.open ? (
+        <InAppPlansCheckout
+          open={inAppPlans.open}
+          currentPlanId={planId}
+          initialSelectedPlan={inAppPlans.preselect ?? null}
+          prefill={{
+            name: session?.name ?? "",
+            email: session?.email ?? "",
+            phone: "",
+          }}
+          onClose={() => setInAppPlans({ open: false, preselect: null })}
+          onActivated={(newPlanId) => {
+            setInAppPlans({ open: false, preselect: null });
+            setQuotaModal(null);
+            void refreshSession();
+            setCelebrate(newPlanId);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -24,6 +24,7 @@ export type NotificationPrefsRow = {
   quiet_start: string;
   quiet_end: string;
   timezone: string;
+  hide_lockscreen_preview?: boolean;
   desktop_permission: "default" | "granted" | "denied";
   web_permission: "default" | "granted" | "denied";
 };
@@ -44,6 +45,7 @@ export const DEFAULT_NOTIFICATION_PREFS: Omit<NotificationPrefsRow, "user_id"> =
   quiet_start: "22:00",
   quiet_end: "08:00",
   timezone: "Asia/Kolkata",
+  hide_lockscreen_preview: false,
   desktop_permission: "default",
   web_permission: "default",
 };

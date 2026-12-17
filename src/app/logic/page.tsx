@@ -83,6 +83,7 @@ export default async function LogicHome({
   if (
     sp?.mobile_app === "1" ||
     sp?.source === "ios-app" ||
+    sp?.source === "ios-profile" ||
     sp?.source === "home-screen" ||
     sp?.replay_welcome === "1"
   ) {

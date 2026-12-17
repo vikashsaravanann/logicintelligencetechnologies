@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/og-banner.jpg",
+        url: "/og/jobs.jpg",
         width: 1200,
         height: 630,
         alt: "Logic Intelligence Technologies Careers & Leadership",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Careers at Logic Intelligence Technologies",
     description: "24 hybrid roles across 5 teams. Open to applicants across India and worldwide.",
-    images: ["/assets/og-banner.jpg"],
+    images: ["/og/jobs.jpg"],
   },
 };
 

@@ -7,16 +7,16 @@ import { getLogoForBrand } from "./templateA";
 const ASSET = `${COMPANY.websiteUrl}/email-assets`;
 
 export const TEMPLATE_B = {
-  backdrop: "#F5D5D9",
-  navBg: "#F6DCE0",
-  ivoryBg: "#FAF7F3",
-  envelopeBg: "#F2CBD1",
-  espressoBg: "#3B251B",
-  espressoText: "#F5EDE4",
-  ink: "#3B251B",
-  divider: "#D8C7C9",
-  pillIvory: "#FAF6F1",
-  pillBlush: "#F3CFD5",
+  backdrop: "#FFFFFF",
+  navBg: "#FFFFFF",
+  ivoryBg: "#FFFFFF",
+  envelopeBg: "#F8FAFC",
+  espressoBg: "#0A0A0C",
+  espressoText: "#F8FAFC",
+  ink: "#0A0A0C",
+  divider: "#E5E7EB",
+  pillIvory: "#FFFFFF",
+  pillBlush: "#F1F5F9",
   fontCondensed: "'Oswald', 'Bebas Neue', 'Arial Narrow', Arial, sans-serif",
   fontScript: "'Great Vibes', 'Alex Brush', 'Cormorant Garamond', Georgia, cursive",
   fontSans: "'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif",
@@ -130,28 +130,28 @@ export function TemplateBShell({
         className="lit-b-canvas"
         style={{
           margin: 0,
-          padding: "24px 12px",
-          backgroundColor: TEMPLATE_B.backdrop,
-          backgroundImage: `url(${TEMPLATE_B.assets.polkaTile})`,
+          padding: "8px 0",
+          backgroundColor: "#FFFFFF",
           fontFamily: TEMPLATE_B.fontSans,
         }}
       >
         <Container
           style={{
-            maxWidth: "600px",
+            maxWidth: "640px",
             width: "100%",
             margin: "0 auto",
-            border: `1px solid ${TEMPLATE_B.espressoBg}`,
-            backgroundColor: TEMPLATE_B.ivoryBg,
+            borderRadius: "24px",
+            border: "1px solid #E5E7EB",
+            backgroundColor: "#FFFFFF",
             overflow: "hidden",
           }}
         >
-          {/* Top Blush Utility Header Strip */}
+          {/* Clean Pure-White Utility Header Strip */}
           <Section
             style={{
-              backgroundColor: TEMPLATE_B.navBg,
-              borderBottom: `1px solid ${TEMPLATE_B.espressoBg}`,
-              padding: "10px 18px",
+              backgroundColor: "#FFFFFF",
+              borderBottom: "1px solid #E5E7EB",
+              padding: "12px 18px",
             }}
           >
             <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
@@ -229,9 +229,9 @@ export function TemplateBShell({
                       <Text
                         className="lit-b-hero-ink"
                         style={{
-                          margin: "-4px 0 92px 0",
+                          margin: "8px 0 64px 0",
                           fontFamily: TEMPLATE_B.fontScript,
-                          fontSize: "29px",
+                          fontSize: "26px",
                           lineHeight: "32px",
                           fontStyle: "italic",
                           color: "#FFFFFF",

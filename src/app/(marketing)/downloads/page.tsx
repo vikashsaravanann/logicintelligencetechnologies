@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   description:
     "Download Logic Super Intelligence for macOS (.dmg) and Windows (.exe), install Logic CLI, connect Universal MCP, or request iOS & Android Beta.",
   alternates: { canonical: "/downloads" },
+  openGraph: {
+    type: "website",
+    title: "Download Logic Super Intelligence — Desktop, Mobile, CLI & MCP",
+    description: "Download Logic SI for macOS, Windows, iOS, Android, Logic CLI & Universal MCP.",
+    images: [{ url: "/og/downloads.jpg", width: 1200, height: 630, alt: "Download Logic Super Intelligence" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/downloads.jpg"] },
 };
 
 export default function DownloadsPage() {

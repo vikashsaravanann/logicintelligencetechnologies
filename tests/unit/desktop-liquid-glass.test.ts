@@ -107,7 +107,9 @@ test("5-slide full-screen onboarding, preserved splash + launch cue, and 3-beat 
   assert.match(onboarding, /EffortlessPillsStage/);
   assert.match(onboarding, /100dvh/);
   assert.match(onboarding, /Skip/);
-  assert.match(onboarding, /Continue to Sign In/);
+  assert.match(onboarding, /Enter Workspace/);
+  assert.match(onboarding, /NotificationEnableButton/);
+  assert.match(onboarding, /water-ripple/);
 
   const splash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");
   assert.doesNotMatch(splash, /Opus 0\.1|Cadence 0\.1|Symphony 0\.1/);

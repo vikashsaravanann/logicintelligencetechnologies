@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Bell, BellOff, BellRing, Check, Laptop, MoonStar, Send, ShieldCheck, Volume2 } from "lucide-react";
-import { Panel, Row, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
+import { BellOff, BellRing, Check, Laptop, MoonStar, Send, ShieldCheck, Volume2 } from "lucide-react";
+import { Panel, Row, Toggle, ghostButtonClass, inputClass } from "./settings-ui";
+import { NotificationEnableButton } from "@/features/logic-ai/NotificationEnableButton";
 import {
   fireDesktopOrWebNotification,
   getDesktopAutostart,
@@ -33,6 +34,7 @@ export type NotificationPrefsState = {
   quiet_start: string;
   quiet_end: string;
   timezone: string;
+  hide_lockscreen_preview?: boolean;
 };
 
 type InboxItem = {
@@ -111,24 +113,6 @@ export function NotificationsTab({
     setTimeout(() => setStatusMsg(null), 1800);
   };
 
-  const askPermission = async () => {
-    const res = await requestDesktopOrWebNotificationPermission();
-    setPerm(res);
-    await fetch("/api/logic/notifications", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        isDesktop
-          ? { desktop_permission: res, desktop_enabled: res === "granted" }
-          : { web_permission: res, web_push_enabled: res === "granted" },
-      ),
-    });
-    if (res === "granted") {
-      setStatusMsg("OS notification permission granted");
-      setTimeout(() => setStatusMsg(null), 2000);
-    }
-  };
-
   const sendTest = async () => {
     setTesting(true);
     try {
@@ -189,12 +173,14 @@ export function NotificationsTab({
               Receive instant native notifications when Deep Research finishes, Scheduled Tasks complete, support engineers reply, or new sign-ins occur.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {perm !== "granted" ? (
-              <button type="button" onClick={() => void askPermission()} className={buttonClass}>
-                <Bell className="h-4 w-4" /> Enable Notifications
-              </button>
-            ) : null}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <NotificationEnableButton
+              size="hero"
+              onStatusChange={(res) => {
+                setPerm(res);
+                void loadAll();
+              }}
+            />
             {perm === "denied" && isDesktop ? (
               <button type="button" onClick={() => void openOsPermissionSettings("notifications")} className={ghostButtonClass}>
                 Open OS Settings
@@ -257,6 +243,16 @@ export function NotificationsTab({
                 label="Badge counter"
                 checked={prefs.badge_enabled}
                 onChange={(v) => void patch({ badge_enabled: v })}
+              />
+            </Row>
+            <Row
+              label="Hide message preview on lock screen"
+              hint="Mask chat titles & response snippets on OS banners and push alerts so only private badges appear."
+            >
+              <Toggle
+                label="Hide message preview on lock screen"
+                checked={Boolean(prefs.hide_lockscreen_preview)}
+                onChange={(v) => void patch({ hide_lockscreen_preview: v })}
               />
             </Row>
           </Panel>

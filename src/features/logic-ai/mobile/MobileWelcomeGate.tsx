@@ -46,6 +46,7 @@ export function MobileWelcomeGate({
       Boolean((window.navigator as unknown as { standalone?: boolean }).standalone) ||
       sp.get("source") === "home-screen" ||
       sp.get("source") === "ios-app" ||
+      sp.get("source") === "ios-profile" ||
       sp.get("mobile_app") === "1";
     const isMobileOrTab = w < 1024 || isStandalonePwa;
 
@@ -57,10 +58,17 @@ export function MobileWelcomeGate({
 
       if (replay) {
         markMobileOnboarded(false);
+        setStage("splash");
+        return;
+      }
+
+      if (!initiallyAuthenticated) {
+        setStage("login");
+        return;
       }
 
       const onboarded = readMobileOnboarded();
-      if (!replay && onboarded && initiallyAuthenticated) {
+      if (onboarded) {
         setStage("workspace");
         return;
       }
@@ -81,10 +89,13 @@ export function MobileWelcomeGate({
 
   const handleSignedIn = useCallback(
     (name: string) => {
-      markMobileOnboarded(true);
       setOauthError(null);
       setWelcomeName(name);
-      setStage("morph");
+      if (readMobileOnboarded()) {
+        setStage("morph");
+      } else {
+        setStage("splash");
+      }
     },
     [],
   );
@@ -121,7 +132,11 @@ export function MobileWelcomeGate({
             themeMode={mode}
             resolvedTheme={resolved}
             onThemeChange={setMode}
-            onComplete={() => setStage(initiallyAuthenticated ? "workspace" : "login")}
+            onComplete={() => {
+              markMobileOnboarded(true);
+              router.refresh();
+              setStage("morph");
+            }}
           />
         )}
 

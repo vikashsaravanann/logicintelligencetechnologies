@@ -8,13 +8,15 @@ export type AmbientPreset =
   | "liquid-aurora"
   | "dot-matrix-field"
   | "spatial-constellation"
-  | "converging-mesh";
+  | "converging-mesh"
+  | "water-ripple";
 
 const PRESET_VIDEOS: Record<AmbientPreset, string | undefined> = {
   "liquid-aurora": "/videos/ambient/ambient-peach-rose.mp4",
   "dot-matrix-field": undefined,
   "spatial-constellation": "/videos/ambient/ambient-orange-magenta.mp4",
   "converging-mesh": "/videos/ambient/ambient-lavender.mp4",
+  "water-ripple": undefined,
 };
 
 /**
@@ -52,7 +54,7 @@ export function AmbientMotionBackground({
   }, [running, resolvedVideo]);
 
   useEffect(() => {
-    if (preset !== "dot-matrix-field") return;
+    if (preset !== "dot-matrix-field" && preset !== "water-ripple") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -75,8 +77,37 @@ export function AmbientMotionBackground({
 
     const draw = (ms: number) => {
       ctx.clearRect(0, 0, w, h);
-      const spacing = w >= 2560 ? 28 : w >= 1280 ? 22 : 18;
       const t = running ? ms * 0.0014 : 0;
+
+      if (preset === "water-ripple") {
+        const cx = w * 0.5;
+        const cy = h * 0.42;
+        const maxR = Math.hypot(w, h) * 0.62;
+        const rings = 6;
+        for (let i = 0; i < rings; i++) {
+          const progress = ((t * 0.14 + i / rings) % 1);
+          const r = 42 + progress * maxR;
+          const alpha = Math.sin(progress * Math.PI) * (theme === "dark" ? 0.22 : 0.26);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle =
+            i % 2 === 0
+              ? `rgba(125, 211, 252, ${alpha.toFixed(3)})`
+              : `rgba(249, 168, 212, ${(alpha * 0.72).toFixed(3)})`;
+          ctx.lineWidth = i % 2 === 0 ? 1.6 : 1.1;
+          ctx.stroke();
+        }
+        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR * 0.75);
+        grad.addColorStop(0, theme === "dark" ? "rgba(125, 211, 252, 0.10)" : "rgba(186, 230, 253, 0.28)");
+        grad.addColorStop(0.55, theme === "dark" ? "rgba(249, 168, 212, 0.05)" : "rgba(249, 168, 212, 0.12)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        if (running) raf = window.requestAnimationFrame(draw);
+        return;
+      }
+
+      const spacing = w >= 2560 ? 28 : w >= 1280 ? 22 : 18;
       const dotColor = theme === "dark" ? "rgba(148, 163, 184, 0.32)" : "rgba(15, 23, 42, 0.24)";
       ctx.fillStyle = dotColor;
 

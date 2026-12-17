@@ -66,6 +66,20 @@ import MemoryImportCompletedEmail from "@/emails/memory-import-completed-email";
 import InvoicePaymentReminderEmail from "@/emails/invoice-payment-reminder-email";
 import SubscriptionCancelledEmail from "@/emails/subscription-cancelled-email";
 import ConsultationRescheduledEmail from "@/emails/consultation-rescheduled-email";
+import PaymentRefundProcessedEmail from "@/emails/payment-refund-processed-email";
+import AccountDeletionRequestedEmail from "@/emails/account-deletion-requested-email";
+import AccountDeletedConfirmationEmail from "@/emails/account-deleted-confirmation-email";
+import ScheduledTaskCompletedEmail from "@/emails/scheduled-task-completed-email";
+import DeepResearchReportReadyEmail from "@/emails/deep-research-report-ready-email";
+import EmailChangeConfirmationEmail from "@/emails/email-change-confirmation-email";
+import PublicLinkSharedEmail from "@/emails/public-link-shared-email";
+import ConsultationReminderEmail from "@/emails/consultation-reminder-email";
+import QuotationReminderEmail from "@/emails/quotation-reminder-email";
+import QuotationApprovedEmail from "@/emails/quotation-approved-email";
+import AgreementReminderEmail from "@/emails/agreement-reminder-email";
+import AdminDlqCircuitAlertEmail from "@/emails/admin-dlq-circuit-alert-email";
+import CareerApplicationUpdateEmail from "@/emails/career-application-update-email";
+import NewDeviceSigninEmail from "@/emails/new-device-signin-email";
 
 export interface TemplateDefinition {
   key: string;
@@ -1018,6 +1032,146 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     replyTo: "hello@logicintelligencetechnologies.in",
     subject: "Your ₹49 Consultation slot has been updated",
     getElement: () => <ConsultationRescheduledEmail />,
+  },
+  "payment-refund-processed": {
+    key: "payment-refund-processed",
+    name: "Refund Processed Notice",
+    category: "billing",
+    description: "Sent when a Cashfree refund is initiated back to the customer's source instrument.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Refund processed — Logic Intelligence Technologies",
+    getElement: () => <PaymentRefundProcessedEmail />,
+  },
+  "account-deletion-requested": {
+    key: "account-deletion-requested",
+    name: "Account Deletion Scheduled",
+    category: "security",
+    description: "Confirms irreversible deletion scheduling with a 14-day safety cancellation hold.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Account deletion scheduled — 14-day grace window active",
+    getElement: () => <AccountDeletionRequestedEmail />,
+  },
+  "account-deleted-confirmation": {
+    key: "account-deleted-confirmation",
+    name: "Account Permanent Erasure Certificate",
+    category: "security",
+    description: "Final confirmation sent once chats, memories, and credentials are erased.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Account erasure completed — Logic Intelligence Technologies",
+    getElement: () => <AccountDeletedConfirmationEmail />,
+  },
+  "scheduled-task-completed": {
+    key: "scheduled-task-completed",
+    name: "Scheduled Task Completion Notice",
+    category: "lifecycle",
+    description: "Sent when an autonomous scheduled Logic SI assistant run completes.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Your Logic Super Intelligence scheduled task completed",
+    getElement: () => <ScheduledTaskCompletedEmail />,
+  },
+  "deep-research-report-ready": {
+    key: "deep-research-report-ready",
+    name: "Deep Research Report Ready",
+    category: "lifecycle",
+    description: "Sent when a multi-step Logic Symphony Deep Research brief finishes synthesizing citations.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Deep Research report ready — Logic Super Intelligence",
+    getElement: () => <DeepResearchReportReadyEmail />,
+  },
+  "email-change-confirmation": {
+    key: "email-change-confirmation",
+    name: "Email Address Change Confirmation",
+    category: "security",
+    description: "Security verification email sent during primary account email updates.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Confirm your new Logic account email address",
+    getElement: () => <EmailChangeConfirmationEmail />,
+  },
+  "public-link-shared": {
+    key: "public-link-shared",
+    name: "Public Conversation Link Created",
+    category: "security",
+    description: "Receipt sent when a read-only shared /logic snapshot link is published.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Shared snapshot published — Logic Super Intelligence",
+    getElement: () => <PublicLinkSharedEmail />,
+  },
+  "consultation-reminder": {
+    key: "consultation-reminder",
+    name: "Engineering Consultation Reminder",
+    category: "transactional",
+    description: "Upcoming slot reminder for a confirmed ₹49 Architecture Consultation.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Reminder: Your LIT Engineering Consultation starts soon",
+    getElement: () => <ConsultationReminderEmail />,
+  },
+  "quotation-reminder": {
+    key: "quotation-reminder",
+    name: "Quotation Review Follow-Up",
+    category: "commercial",
+    description: "Friendly follow-up on pending project quotations before validity expiry.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Reminder: Your project quotation awaits review",
+    getElement: () => <QuotationReminderEmail />,
+  },
+  "quotation-approved": {
+    key: "quotation-approved",
+    name: "Quotation Approval Confirmation",
+    category: "commercial",
+    description: "Confirms client quotation sign-off and triggers agreement onboarding.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Quotation approved — preparing your agreement",
+    getElement: () => <QuotationApprovedEmail />,
+  },
+  "agreement-reminder": {
+    key: "agreement-reminder",
+    name: "Digital Agreement Signature Reminder",
+    category: "commercial",
+    description: "Reminds client contacts to complete e-signature on pending service agreements.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Signature reminder: Your LIT service agreement is ready",
+    getElement: () => <AgreementReminderEmail />,
+  },
+  "admin-dlq-circuit-alert": {
+    key: "admin-dlq-circuit-alert",
+    name: "Admin Dead-Letter Circuit Alert",
+    category: "operational",
+    description: "Internal operations alert when outbox or webhook circuit thresholds trip.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Operational Alert: Dead-letter circuit threshold reached",
+    getElement: () => <AdminDlqCircuitAlertEmail />,
+  },
+  "career-application-update": {
+    key: "career-application-update",
+    name: "Career Application Status Update",
+    category: "hr",
+    description: "Status update email sent as engineering applicants progress between review stages.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Update on your application — Logic Intelligence Technologies",
+    getElement: () => <CareerApplicationUpdateEmail />,
+  },
+  "new-device-signin": {
+    key: "new-device-signin",
+    name: "New Device Sign-In Security Alert",
+    category: "security",
+    description: "Alert sent when a fresh browser, mobile, or Desktop App session authenticates.",
+    defaultSender: "no-reply@logicintelligencetechnologies.in",
+    replyTo: "support@logicintelligencetechnologies.in",
+    subject: "Security notice: New device sign-in on Logic SI",
+    getElement: () => <NewDeviceSigninEmail />,
   },
 };
 

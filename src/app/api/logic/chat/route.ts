@@ -66,6 +66,22 @@ function titleFrom(text: string): string {
   return t.length > 60 ? `${t.slice(0, 57).trimEnd()}…` : t || "New chat";
 }
 
+function isLightweightConversationalPrompt(
+  message: string,
+  hasFiles: boolean,
+  mode: string,
+  hasLiveNeed: boolean,
+): boolean {
+  if (hasFiles || hasLiveNeed || mode === "deep" || mode === "canvas") return false;
+  const trimmed = message.trim().toLowerCase();
+  if (trimmed.length <= 42 && !/(explain|compare|architect|write a detailed|analyze|step by step|code|debug|build)/i.test(trimmed)) {
+    return true;
+  }
+  return /^(hi|hello|hey|good morning|good evening|good afternoon|vanakkam|thanks|thank you|ok|okay|cool|nice|who are you|what is your name|how are you)[!.?\s]*$/i.test(
+    trimmed,
+  );
+}
+
 export async function POST(request: Request) {
   const user = await getSignedInUser();
   if (!user) return json(401, { error: "Please sign in to use Logic Super Intelligence." });
@@ -105,14 +121,30 @@ export async function POST(request: Request) {
   if (usesLit && quota.blocked) {
     const when = resetLabel(quota.blocked.resetsAt);
     const upgrade = quota.planId === "max" ? "" : " You can upgrade for more usage at /logic/plans.";
-    return json(429, {
-      error:
-        quota.blocked.kind === "week"
-          ? `You've reached your weekly limit. It resets ${when}.${upgrade}`
-          : `You've reached your usage limit for this session. It resets ${when}.${upgrade}`,
-      code: "quota",
-      resetsAt: quota.blocked.resetsAt,
-    });
+    return json(
+      429,
+      {
+        error:
+          quota.blocked.kind === "week"
+            ? `You've reached your weekly limit. It resets ${when}.${upgrade}`
+            : `You've reached your usage limit for this session. It resets ${when}.${upgrade}`,
+        code: "quota",
+        resetsAt: quota.blocked.resetsAt,
+        planId: quota.planId,
+        quota: {
+          planId: quota.planId,
+          sessionPct: quota.session.percent,
+          weekPct: quota.week.percent,
+          resetsAt: quota.blocked.resetsAt,
+        },
+      },
+      {
+        "X-Logic-Plan-Id": quota.planId,
+        "X-Logic-Quota-Used-Pct": String(Math.max(quota.session.percent, quota.week.percent)),
+        "X-Logic-Quota-Week-Pct": String(quota.week.percent),
+        "X-Logic-Quota-Reset": quota.blocked.resetsAt,
+      },
+    );
   }
 
   const featureKind: CostFeature = parsed.data.attachments.length ? "parse" : mode === "deep" ? "deep" : mode === "canvas" ? "canvas" : "chat";
@@ -451,13 +483,15 @@ export async function POST(request: Request) {
         }
       }
 
-      // Questions about things that change (news, scores, exam papers…) or CRAG INCORRECT/AMBIGUOUS get a live web search even when PDFs/files are attached.
-      send(controller, { type: "status", text: compacted.compactedCount > 0 ? `Compacting context (${activeContextWindow.toUpperCase()})` : "Thinking" });
       const allowPassiveWeb = prefs.browser?.webSearchDefault !== false;
       const need =
         liveNeed(message) ??
         (mode === "deep" || (allowPassiveWeb && ((lit.deep && message.length > 40) || (!files.length && cragFallbackNeeded))) ? "web" : null);
-      if (files.length) send(controller, { type: "status", text: "Analyzing" });
+      const lightweight = isLightweightConversationalPrompt(message, files.length > 0, mode, Boolean(need));
+      if (compacted.compactedCount > 0) {
+        send(controller, { type: "status", text: `Compacting context (${activeContextWindow.toUpperCase()})` });
+      }
+      if (files.length) send(controller, { type: "status", text: "Analyzing document" });
       if (need) {
         send(controller, { type: "status", text: mode === "deep" || lit.deep ? "Deep Researching" : LIVE_STATUS[need] });
         const rich = await liveLookupRich(message, need);
@@ -477,7 +511,9 @@ export async function POST(request: Request) {
         system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
         leanSystem = buildSystemPrompt(settings, displayName, [compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
       }
-      send(controller, { type: "status", text: lit.deep || mode === "deep" ? "Deep Researching" : "Analyzing" });
+      if (!lightweight && !files.length && !need && (lit.deep || mode === "deep")) {
+        send(controller, { type: "status", text: "Deep reasoning" });
+      }
       trace.push(`Wrote the answer with ${lit.label}${images.length ? " (with image understanding)" : ""}`);
       let full = "";
       let tokens = 0;
@@ -555,17 +591,32 @@ export async function POST(request: Request) {
           }),
         ]);
         if (!usesLit) await db.from("user_provider_keys").update({ last_used_at: new Date().toISOString() }).eq("user_id", user.id).eq("provider", provider);
-        if ((lit.deep || mode === "deep") && conversationId) {
+        if (conversationId) {
           void dispatchUserNotification({
             userId: user.id,
             email: user.email,
             category: "ai_completion",
-            title: mode === "deep" ? "Deep Research completed" : "Logic Symphony 0.1 reply ready",
+            title: mode === "deep" ? "Deep Research complete" : "Response ready · Logic SI",
             body: `Finished answering "${titleFrom(message)}".`,
-            href: `/logic/chat/${conversationId}`,
+            href: `/logic?chat=${conversationId}`,
           }).catch(() => undefined);
         }
-        send(controller, { type: "done", messageId, model: servedBy, sources, trace, createdAt: new Date().toISOString() });
+        const updatedQuota = usesLit ? await usageLimitsFor(user).catch(() => quota) : quota;
+        send(controller, {
+          type: "done",
+          messageId,
+          conversationId,
+          model: servedBy,
+          sources,
+          trace,
+          createdAt: new Date().toISOString(),
+          quota: {
+            planId: updatedQuota.planId,
+            sessionPct: updatedQuota.session.percent,
+            weekPct: updatedQuota.week.percent,
+            resetsAt: updatedQuota.session.resetsAt ?? updatedQuota.week.resetsAt,
+          },
+        });
       } catch (error) {
         const aborted = request.signal.aborted;
         void traceHandle.finish({
@@ -619,6 +670,14 @@ export async function POST(request: Request) {
   });
 
   return new Response(stream, {
-    headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-store, no-transform", "X-Accel-Buffering": "no" },
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-store, no-transform",
+      "X-Accel-Buffering": "no",
+      "X-Logic-Plan-Id": quota.planId,
+      "X-Logic-Quota-Used-Pct": String(Math.max(quota.session.percent, quota.week.percent)),
+      "X-Logic-Quota-Week-Pct": String(quota.week.percent),
+      "X-Logic-Quota-Reset": quota.session.resetsAt ?? quota.week.resetsAt,
+    },
   });
 }

@@ -1,59 +1,103 @@
-import { chromium } from '@playwright/test';
-import { execSync } from 'child_process';
-import path from 'path';
+import { chromium } from "@playwright/test";
+import sharp from "sharp";
+import fs from "node:fs";
+import path from "node:path";
+
+const BASE_URL = (process.env.OG_BASE_URL || "http://localhost:3042").replace(/\/+$/, "");
+
+const ROUTES = [
+  { slug: "home", path: "/" },
+  { slug: "logic", path: "/logic" },
+  { slug: "logicvoice", path: "/logicvoice" },
+  { slug: "groundline", path: "/groundline" },
+  { slug: "pricing", path: "/pricing" },
+  { slug: "downloads", path: "/downloads" },
+  { slug: "docs", path: "/docs" },
+  { slug: "console", path: "/console" },
+  { slug: "about", path: "/about" },
+  { slug: "services", path: "/services" },
+  { slug: "contact", path: "/contact" },
+  { slug: "jobs", path: "/jobs" },
+];
 
 async function main() {
+  const ogDir = path.resolve("public/og");
+  fs.mkdirSync(ogDir, { recursive: true });
+
+  const chromePath = fs.existsSync("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    : undefined;
+
   const browser = await chromium.launch({
-    executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    ...(chromePath ? { executablePath: chromePath } : {}),
     headless: true,
   });
 
   const context = await browser.newContext({
     viewport: { width: 1200, height: 630 },
-    deviceScaleFactor: 2, // 2x device scale -> 2400x1260
+    deviceScaleFactor: 2,
+    colorScheme: "light",
   });
 
   const page = await context.newPage();
-  console.log('Navigating to http://localhost:3042...');
-  await page.goto('http://localhost:3042', { waitUntil: 'networkidle', timeout: 60000 });
 
-  // Wait for loader to dismiss and fonts to stabilize
-  console.log('Waiting for loader to dismiss and fonts to stabilize...');
-  await page.waitForTimeout(3500);
+  for (const r of ROUTES) {
+    const url = `${BASE_URL}${r.path}`;
+    console.log(`Capturing ${r.slug} -> ${url}`);
+    try {
+      await page.goto(url, { waitUntil: "networkidle", timeout: 45000 });
+    } catch {
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+    }
+    await page.waitForTimeout(2600);
 
-  // Remove any Next.js development badges or overlays
-  await page.evaluate(() => {
-    document.querySelectorAll('*').forEach((el) => {
-      const tag = el.tagName ? el.tagName.toLowerCase() : '';
-      if (tag.includes('nextjs') || tag.includes('next-route') || el.id?.includes('next')) {
-        el.remove();
-      }
+    await page.evaluate(() => {
+      document.querySelectorAll("*").forEach((el) => {
+        const tag = el.tagName ? el.tagName.toLowerCase() : "";
+        if (tag.includes("nextjs") || tag.includes("next-route")) {
+          el.remove();
+        }
+      });
     });
-  });
-  await page.waitForTimeout(500);
 
-  const targetPng = path.resolve('public/assets/og-banner.png');
-  const targetJpg = path.resolve('public/assets/og-banner.jpg');
-  const ogImgPng = path.resolve('public/og-image.png');
-  const ogImgJpg = path.resolve('public/og-image.jpg');
+    const rawPng = await page.screenshot({ type: "png" });
+    const outJpg = path.join(ogDir, `${r.slug}.jpg`);
 
-  await page.screenshot({ path: targetPng });
-  console.log('Captured 2400x1260 PNG:', targetPng);
+    // Resize cleanly to 1200x630 and ensure output < 280 KB
+    let quality = 86;
+    let jpgBuf = await sharp(rawPng)
+      .resize(1200, 630, { fit: "cover" })
+      .jpeg({ quality, mozjpeg: true })
+      .toBuffer();
+
+    while (jpgBuf.byteLength > 280 * 1024 && quality > 55) {
+      quality -= 6;
+      jpgBuf = await sharp(rawPng)
+        .resize(1200, 630, { fit: "cover" })
+        .jpeg({ quality, mozjpeg: true })
+        .toBuffer();
+    }
+
+    fs.writeFileSync(outJpg, jpgBuf);
+    console.log(`  Saved ${outJpg} (${Math.round(jpgBuf.byteLength / 1024)} KB)`);
+
+    if (r.slug === "home") {
+      fs.writeFileSync(path.resolve("public/assets/og-banner.jpg"), jpgBuf);
+      fs.writeFileSync(path.resolve("public/og-image.jpg"), jpgBuf);
+      const hiPng = await sharp(rawPng).resize(1200, 630).png({ compressionLevel: 9 }).toBuffer();
+      fs.writeFileSync(path.resolve("public/assets/og-banner.png"), hiPng);
+      fs.writeFileSync(path.resolve("public/og-image.png"), hiPng);
+    }
+
+    if (r.slug === "logic") {
+      fs.writeFileSync(path.resolve("public/assets/logic-og-banner.jpg"), jpgBuf);
+      const hiPng = await sharp(rawPng).resize(1200, 630).png({ compressionLevel: 9 }).toBuffer();
+      fs.writeFileSync(path.resolve("public/assets/logic-og-banner.png"), hiPng);
+    }
+  }
 
   await browser.close();
-
-  // Copy to public/og-image.png
-  execSync(`cp "${targetPng}" "${ogImgPng}"`);
-
-  // Convert to JPEG
-  execSync(`sips -s format jpeg -s formatOptions 92 "${targetPng}" --out "${targetJpg}"`);
-  execSync(`sips -s format jpeg -s formatOptions 92 -z 630 1200 "${targetPng}" --out "${ogImgJpg}"`);
-
-  console.log('Successfully generated updated OG banners:');
-  console.log('- public/assets/og-banner.png (2400x1260)');
-  console.log('- public/assets/og-banner.jpg (2400x1260)');
-  console.log('- public/og-image.png (2400x1260)');
-  console.log('- public/og-image.jpg (1200x630)');
+  console.log("Captured all per-page 1200x630 OG banners under public/og/.");
 }
 
 main().catch((err) => {

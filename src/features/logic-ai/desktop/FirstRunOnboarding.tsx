@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, BellRing, Check, Monitor, Moon, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, Monitor, Moon, Sun } from "lucide-react";
 import { SPRING_FLUID, SPRING_SNAPPY } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { AmbientMotionBackground, type AmbientPreset } from "@/components/motion/AmbientMotionBackground";
+import { NotificationEnableButton } from "../NotificationEnableButton";
 import { LiquidGlassBar } from "./LiquidGlassBar";
 import {
   ChaosArcsStage,
@@ -17,7 +18,6 @@ import {
 import {
   markDesktopOnboarded,
   markMobileOnboarded,
-  requestDesktopOrWebNotificationPermission,
 } from "./useDesktopShell";
 import type { LogicThemeMode } from "../logic-theme";
 
@@ -28,11 +28,11 @@ const SLIDES: ReadonlyArray<{
   ctaLabel: string;
   Stage: React.ComponentType;
 }> = [
-  { id: "1", pill: "Overview", preset: "liquid-aurora", ctaLabel: "Next", Stage: ChaosArcsStage },
+  { id: "1", pill: "Overview", preset: "water-ripple", ctaLabel: "Next", Stage: ChaosArcsStage },
   { id: "2", pill: "Tools", preset: "converging-mesh", ctaLabel: "Next", Stage: ConvergingBeamsStage },
-  { id: "3", pill: "Models", preset: "spatial-constellation", ctaLabel: "Next", Stage: ModelFanArcStage },
+  { id: "3", pill: "Models", preset: "water-ripple", ctaLabel: "Next", Stage: ModelFanArcStage },
   { id: "4", pill: "Connect", preset: "dot-matrix-field", ctaLabel: "Next", Stage: DotMatrixWaveStage },
-  { id: "5", pill: "Ready", preset: "liquid-aurora", ctaLabel: "Continue to Sign In", Stage: EffortlessPillsStage },
+  { id: "5", pill: "Ready", preset: "water-ripple", ctaLabel: "Enter Workspace", Stage: EffortlessPillsStage },
 ];
 
 const THEME_PILLS: Array<{ id: LogicThemeMode; label: string; icon: typeof Sun }> = [
@@ -60,7 +60,6 @@ export function FirstRunOnboarding({
 }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [notifPerm, setNotifPerm] = useState<"idle" | "granted" | "denied">("idle");
   const dragStartX = useRef<number | null>(null);
 
   const current = SLIDES[index];
@@ -106,20 +105,6 @@ export function FirstRunOnboarding({
     return () => window.removeEventListener("keydown", onKey);
   }, [goNext, goPrev]);
 
-  async function enableAlerts() {
-    triggerSensory("toggle_flip");
-    const res = await requestDesktopOrWebNotificationPermission();
-    setNotifPerm(res === "granted" ? "granted" : "denied");
-    void fetch("/api/logic/notifications", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        desktop_enabled: res === "granted",
-        desktop_permission: res,
-      }),
-    }).catch(() => undefined);
-  }
-
   return (
     <div
       onPointerDown={(e) => {
@@ -136,13 +121,14 @@ export function FirstRunOnboarding({
     >
       <AmbientMotionBackground preset={current.preset} theme={resolvedTheme} />
 
-      {/* Top Chrome: Safe below macOS traffic lights + Liquid Glass Bar + Skip */}
+      {/* Top Chrome: Safe below macOS traffic lights; hide pill labels on mobile/tablet so users naturally tap Next */}
       <div
         data-tauri-drag-region
         className="relative z-30 flex w-full max-w-5xl items-center justify-between gap-2 pt-7 sm:pt-8"
       >
-        <div className="hidden w-16 sm:block" />
+        <div className="w-16" />
         <LiquidGlassBar
+          className="hidden lg:inline-flex"
           items={SLIDES.map((s) => ({ id: s.id, label: s.pill }))}
           activeId={current.id}
           onSelect={(id) => {
@@ -173,9 +159,9 @@ export function FirstRunOnboarding({
           >
             <StageComponent />
 
-            {/* Compact Appearance + Alerts Controls on Slide 5 */}
+            {/* Compact Appearance + Equal-Size Liquid Glass Notification CTA on Slide 5 */}
             {index === SLIDES.length - 1 ? (
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 px-4">
+              <div className="mt-6 flex flex-col items-center justify-center gap-3 px-4">
                 <div className="lit-liquid-surface inline-flex items-center gap-1 rounded-full p-1">
                   {THEME_PILLS.map((t) => {
                     const Icon = t.icon;
@@ -202,24 +188,7 @@ export function FirstRunOnboarding({
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void enableAlerts()}
-                  className={`lit-liquid-surface inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    notifPerm === "granted"
-                      ? "border-emerald-300 text-emerald-700 dark:text-emerald-300"
-                      : "text-[var(--lit-navy,#0B2545)]"
-                  }`}
-                >
-                  {notifPerm === "granted" ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <BellRing className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {notifPerm === "granted" ? "Alerts Enabled" : "Enable Alerts"}
-                  </span>
-                </button>
+                <NotificationEnableButton size="hero" />
               </div>
             ) : null}
           </motion.div>
@@ -260,7 +229,7 @@ export function FirstRunOnboarding({
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
             onClick={goNext}
-            className="lit-specular-pill lit-send-contrast inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold shadow-lg"
+            className="lit-specular-pill lit-send-contrast inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold shadow-lg"
           >
             <span>{current.ctaLabel}</span>
             <ArrowRight className="h-4 w-4" />

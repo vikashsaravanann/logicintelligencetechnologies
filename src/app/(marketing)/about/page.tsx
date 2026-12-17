@@ -30,6 +30,13 @@ export const metadata: Metadata = {
   title: "About Us | Logic Intelligence Technologies",
   description:
     "Logic Intelligence Technologies in Coimbatore builds AI agents, custom SaaS, web platforms, and Health Care software.",
+  openGraph: {
+    type: "website",
+    title: "About Logic Intelligence Technologies",
+    description: "Engineering AI platforms, Logic Super Intelligence, Logic Voice, Groundline & custom enterprise systems.",
+    images: [{ url: "/og/about.jpg", width: 1200, height: 630, alt: "About Logic Intelligence Technologies" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/about.jpg"] },
 };
 
 const values = [

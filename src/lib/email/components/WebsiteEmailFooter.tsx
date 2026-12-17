@@ -78,12 +78,12 @@ export function WebsiteEmailFooter({
   registeredAddress = `${COMPANY.location.addressLine}, ${COMPANY.location.city}, ${COMPANY.location.state} ${COMPANY.location.postalCode}, ${COMPANY.location.country}`,
 }: WebsiteEmailFooterProps) {
   const isB = template === "B";
-  const bg = isB ? "#FAF7F3" : "#F8FAFC";
-  const border = isB ? "#D8C7C9" : "#DFE7EF";
-  const ink = isB ? "#3B251B" : "#121826";
+  const bg = isB ? "#FAF7F3" : "#FFFFFF";
+  const border = isB ? "#D8C7C9" : "#E5E7EB";
+  const ink = isB ? "#3B251B" : "#0A0A0C";
   const muted = isB ? "#6B4E42" : "#52677C";
-  const accent = isB ? "#3B251B" : "#E26045";
-  const ctaBg = isB ? "#3B251B" : "#1A1A1A";
+  const accent = isB ? "#3B251B" : "#0A0A0C";
+  const ctaBg = isB ? "#3B251B" : "#0A0A0C";
   const cardBg = "#FFFFFF";
   const year = new Date().getFullYear();
 

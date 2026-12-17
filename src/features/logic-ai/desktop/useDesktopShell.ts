@@ -240,6 +240,37 @@ export async function fireDesktopOrWebNotification(opts: {
       /* fallback to web notification */
     }
   }
+  const cap = (
+    window as unknown as {
+      Capacitor?: {
+        isNativePlatform?: () => boolean;
+        Plugins?: {
+          LocalNotifications?: {
+            schedule?: (opts: {
+              notifications: Array<{ id: number; title: string; body: string; extra?: Record<string, unknown> }>;
+            }) => Promise<unknown>;
+          };
+        };
+      };
+    }
+  ).Capacitor;
+  if (cap?.isNativePlatform?.() && cap.Plugins?.LocalNotifications?.schedule) {
+    try {
+      await cap.Plugins.LocalNotifications.schedule({
+        notifications: [
+          {
+            id: Math.floor(Date.now() % 1_000_000),
+            title: opts.title,
+            body: opts.body,
+            extra: opts.href ? { href: opts.href } : undefined,
+          },
+        ],
+      });
+      return true;
+    } catch {
+      /* fallback to web notification */
+    }
+  }
   if ("Notification" in window && Notification.permission === "granted") {
     try {
       const n = new Notification(opts.title, {
@@ -258,6 +289,56 @@ export async function fireDesktopOrWebNotification(opts: {
     }
   }
   return false;
+}
+
+export async function registerServiceWorkerPush(): Promise<{ ok: boolean; reason?: string }> {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return { ok: false, reason: "unsupported" };
+  }
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    const res = await fetch("/api/logic/notifications/push-subscribe", { cache: "no-store" });
+    if (!res.ok) return { ok: false, reason: "auth" };
+    const { vapidPublicKey } = (await res.json()) as { vapidPublicKey?: string | null };
+    if (!vapidPublicKey) return { ok: false, reason: "no_vapid" };
+
+    const padded = vapidPublicKey.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (vapidPublicKey.length % 4)) % 4);
+    const raw = atob(padded);
+    const appKey = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) appKey[i] = raw.charCodeAt(i);
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+    }
+    const json = sub.toJSON();
+    await fetch("/api/logic/notifications/push-subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        platform: "web_push",
+        endpointOrToken: sub.endpoint,
+        subscription: json,
+        deviceLabel: navigator.platform || "Web Browser",
+      }),
+    });
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+export function setAppBadgeCount(count: number): void {
+  if (typeof navigator === "undefined") return;
+  const nav = navigator as Navigator & {
+    setAppBadge?: (contents?: number) => Promise<void>;
+    clearAppBadge?: () => Promise<void>;
+  };
+  if (count > 0 && nav.setAppBadge) {
+    void nav.setAppBadge(count).catch(() => undefined);
+  } else if (count <= 0 && nav.clearAppBadge) {
+    void nav.clearAppBadge().catch(() => undefined);
+  }
 }
 
 export async function getDesktopAutostart(): Promise<boolean> {

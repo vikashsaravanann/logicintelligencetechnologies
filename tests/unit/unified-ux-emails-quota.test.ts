@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { EMAIL_TEMPLATE_REGISTRY, renderTemplatePreview } from "../../src/lib/email/template-registry";
+
+const ROOT = process.cwd();
+
+test("All 14 newly added lifecycle emails render cleanly with pure-white rounded cards and zero orange outlines", async () => {
+  const keys = [
+    "payment-refund-processed",
+    "account-deletion-requested",
+    "account-deleted-confirmation",
+    "scheduled-task-completed",
+    "deep-research-report-ready",
+    "email-change-confirmation",
+    "public-link-shared",
+    "consultation-reminder",
+    "quotation-reminder",
+    "quotation-approved",
+    "agreement-reminder",
+    "admin-dlq-circuit-alert",
+    "career-application-update",
+    "new-device-signin",
+  ];
+
+  for (const k of keys) {
+    assert.ok(EMAIL_TEMPLATE_REGISTRY[k], `Missing template key: ${k}`);
+    const rendered = await renderTemplatePreview(k);
+    assert.ok(rendered.html.length > 1000, `${k} rendered empty HTML`);
+    assert.doesNotMatch(rendered.html, /<svg\b/i, `${k} contains disallowed SVG`);
+    assert.doesNotMatch(rendered.html, /#E26045/i, `${k} contains disallowed orange outline`);
+    assert.doesNotMatch(rendered.html, /Private Limited|Pvt\.?\s*Ltd\.?|VoiceShield/i, `${k} contains disallowed brand words`);
+    assert.ok(rendered.htmlBytes < 90 * 1024, `${k} exceeded 90 KB limit`);
+  }
+});
+
+test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree checkout & 14-event notifications are wired", () => {
+  const overview = readFileSync(join(ROOT, "src/features/logic-ai/LogicPublicMotion.tsx"), "utf8");
+  assert.match(overview, /Launch Workspace/);
+  assert.match(overview, /Explore Plans/);
+  assert.match(overview, /href="\/logic\/plans"/);
+  assert.match(overview, /NotificationEnableButton/);
+  assert.doesNotMatch(overview, /View Token Plans/);
+
+  const pricing = readFileSync(join(ROOT, "src/app/(marketing)/pricing/page.tsx"), "utf8");
+  assert.match(pricing, /Logic Super Intelligence/);
+  assert.match(pricing, /LOGIC_PLANS/);
+  assert.match(pricing, /href="\/logic\/plans"/);
+
+  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
+  assert.match(logicApp, /UpgradeLimitModal/);
+  assert.match(logicApp, /InAppPlansCheckout/);
+  assert.match(logicApp, /NotificationBellDrawer/);
+  assert.match(logicApp, /logic_plan_subscriptions/);
+  assert.match(logicApp, /useVisualViewportLock/);
+
+  assert.equal(existsSync(join(ROOT, "public/sw.js")), true);
+  assert.equal(existsSync(join(ROOT, "src/app/logic/(workspace)/plan/page.tsx")), true);
+  assert.equal(existsSync(join(ROOT, "src/app/api/logic/notifications/push-subscribe/route.ts")), true);
+  assert.equal(existsSync(join(ROOT, "src/app/api/logic/notifications/quota-reminder/route.ts")), true);
+  assert.equal(existsSync(join(ROOT, "supabase/migrations/20261217120000_notifications_push_quotas.sql")), true);
+});

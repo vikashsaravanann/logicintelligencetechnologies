@@ -11,6 +11,13 @@ export const metadata: Metadata = {
   title: "Logic Console — Developer Platform & Telemetry | Logic Intelligence Technologies",
   description:
     "Manage scoped API keys, monitor real-time token & latency graphs, test models in Workbench, and verify Universal MCP connections.",
+  openGraph: {
+    type: "website",
+    title: "Logic Console — Developer Platform & Telemetry",
+    description: "Manage scoped API keys, Workbench & Universal MCP telemetry.",
+    images: [{ url: "/og/console.jpg", width: 1200, height: 630, alt: "Logic Console" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/console.jpg"] },
 };
 
 export default async function ConsolePage() {

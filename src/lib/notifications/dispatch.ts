@@ -2,6 +2,7 @@ import "server-only";
 import { createElement } from "react";
 import { db } from "@/lib/logic/server";
 import { sendEmail } from "@/lib/email/send-email";
+import { sendWebPushMessage, type PushSubscriptionInput } from "./web-push";
 import OperationalNoticeEmail from "../../../emails/operational-notice-email";
 import {
   DEFAULT_NOTIFICATION_PREFS,
@@ -70,6 +71,35 @@ export async function dispatchUserNotification(input: {
       eventType: "transactional",
       templateKey: `notification_${input.category}`,
     }).catch(() => undefined);
+  }
+
+  if (channels.includes("web_push")) {
+    void (async () => {
+      const { data: tokens } = await db
+        .from("user_push_tokens")
+        .select("id, endpoint_or_token, subscription_json")
+        .eq("user_id", input.userId)
+        .eq("platform", "web_push");
+      if (!tokens?.length) return;
+      const masked = Boolean(prefs.hide_lockscreen_preview);
+      await Promise.all(
+        tokens.map(async (row: { id: string; endpoint_or_token: string; subscription_json: unknown }) => {
+          const sub = (row.subscription_json ?? { endpoint: row.endpoint_or_token }) as PushSubscriptionInput;
+          const res = await sendWebPushMessage(sub, {
+            title: masked ? "Logic Super Intelligence" : input.title.slice(0, 140),
+            body: masked
+              ? "You have a new update — open to view securely."
+              : input.body.slice(0, 260),
+            href: input.href ?? "/logic/new",
+            tag: `lit-${input.category}`,
+            masked,
+          }).catch(() => ({ ok: false, status: 0, expired: false }));
+          if (res.expired) {
+            await db.from("user_push_tokens").delete().eq("id", row.id);
+          }
+        }),
+      );
+    })().catch(() => undefined);
   }
 
   return { dispatched: true, silent: quiet, channels, id: data?.id };
