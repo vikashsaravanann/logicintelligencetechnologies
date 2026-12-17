@@ -103,11 +103,7 @@ export function TemplateBShell({
         <style>{`
           body, table, td, p, a { font-family: ${TEMPLATE_B.fontSans}; box-sizing: border-box; }
           img { max-width: 100%; border: 0; outline: none; text-decoration: none; }
-          @keyframes litSoftReveal {
-            from { opacity: 0.92; transform: translateY(3px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-          .lit-b-motion { animation: litSoftReveal 0.45s ease-out both; }
+          .lit-b-motion { opacity: 1; }
           @media (prefers-color-scheme: dark) {
             .lit-b-hero-ink { color: #FFFFFF !important; }
             .lit-b-espresso-ink { color: #F5EDE4 !important; }

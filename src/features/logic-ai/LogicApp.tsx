@@ -739,7 +739,7 @@ export default function LogicApp({
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
         if (body.code === "upgrade") {
           setModelId("opus");
-          setInAppPlans({ open: true, preselect: "pro" });
+          window.location.assign("/logic/plans?plan=pro");
         }
         const err = body.error ?? "Something went wrong. Please try again.";
         if (body.killSwitch) setKillSwitchMsg(err);
@@ -1171,7 +1171,7 @@ export default function LogicApp({
               type="button"
               onClick={() => {
                 triggerSensory("menu_toggle");
-                setInAppPlans({ open: true, preselect: "pro" });
+                window.location.assign("/logic/plans");
               }}
               className="mb-2 flex w-full items-center justify-between gap-2 rounded-xl border border-[#6D4AFF]/25 bg-[#F4F1FF] px-3 py-2 text-left text-[12.5px] font-semibold text-[#4B2FD6] hover:border-[#6D4AFF]/50"
               title="Upgrade your plan"
@@ -1222,7 +1222,7 @@ export default function LogicApp({
           type="button"
           onClick={() => {
             triggerSensory("menu_toggle");
-            setInAppPlans({ open: true, preselect: nextPlan.name === "Max" ? "max" : "pro" });
+            window.location.assign(`/logic/plans?plan=${nextPlan.name === "Max" ? "max" : "pro"}`);
           }}
           className="lit-btn-pay !h-9 !min-h-0 shrink-0 !px-4 !text-[13px]"
         >
@@ -1237,7 +1237,7 @@ export default function LogicApp({
         type="button"
         onClick={() => {
           triggerSensory("menu_toggle");
-          setInAppPlans({ open: true, preselect: nextPlan.name === "Max" ? "max" : "pro" });
+          window.location.assign(`/logic/plans?plan=${nextPlan.name === "Max" ? "max" : "pro"}`);
         }}
         className="font-semibold text-[#6D4AFF] hover:underline"
       >
@@ -1396,7 +1396,7 @@ export default function LogicApp({
                 onChange={chooseModel}
                 planId={planId}
                 theme={resolvedTheme}
-                onUpgrade={(suggested) => setInAppPlans({ open: true, preselect: suggested })}
+                onUpgrade={(suggested) => window.location.assign(`/logic/plans?plan=${encodeURIComponent(suggested)}`)}
               />
             </div>
 
@@ -1590,59 +1590,52 @@ export default function LogicApp({
             <ProjectDetail key={projectId} id={projectId} composer={composer} onBack={openProjects} onOpenChat={(id) => void openChat(id)} onDeleted={() => { openProjects(); void loadConvos(); }} onLoaded={setProject} />
           </div>
         ) : empty ? (
-          keyboardOpen ? (
-            <>
-              <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-2">
-                <div className="flex flex-col items-center text-center">
-                  <LogicOrbLogo size={42} className="mb-2.5" />
-                  <h1 suppressHydrationWarning className="text-center text-[1.45rem] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-                    {greeting()}
-                    {session?.name ? `, ${session.name}` : ""}
-                  </h1>
-                </div>
-              </div>
-              <div className="relative shrink-0 px-3 pb-2 pt-1">
-                <div className="mx-auto w-full max-w-[760px]">{composer}</div>
-              </div>
-            </>
-          ) : (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10 pt-6 sm:px-6 sm:pb-16 lg:px-10">
-              <motion.div
-                initial={skipWorkspaceMotion ? false : { opacity: 0, y: 14, scale: 0.99 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={skipWorkspaceMotion ? { duration: 0 } : SPRING_GENTLE}
-                className="w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[980px]"
+          <div
+            className={`flex min-h-0 flex-1 flex-col items-center px-4 sm:px-6 lg:px-10 ${
+              keyboardOpen ? "justify-between pb-2 pt-2" : "justify-center overflow-y-auto pb-10 pt-6 sm:pb-16"
+            }`}
+          >
+            <motion.div
+              initial={skipWorkspaceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={skipWorkspaceMotion ? { duration: 0 } : SPRING_GENTLE}
+              className={`flex w-full max-w-[760px] flex-col items-center text-center xl:max-w-[840px] 2xl:max-w-[980px] ${
+                keyboardOpen ? "my-auto" : ""
+              }`}
+            >
+              <LogicOrbLogo size={keyboardOpen ? 42 : 54} className={keyboardOpen ? "mb-2.5" : "mb-4"} />
+              <h1
+                suppressHydrationWarning
+                className={`text-center font-semibold tracking-tight text-[var(--lit-navy,#0B2545)] ${
+                  keyboardOpen ? "mb-2 text-[1.45rem]" : "mb-7 text-[clamp(1.65rem,3.4vw,2.6rem)]"
+                }`}
               >
-                <motion.div
-                  initial={skipWorkspaceMotion ? false : { opacity: 0, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={skipWorkspaceMotion ? { duration: 0 } : { ...SPRING_GENTLE, delay: 0.04 }}
-                >
-                  <LogicOrbLogo size={54} className="mb-4" />
-                </motion.div>
-                <h1 suppressHydrationWarning className="mb-7 text-center text-[clamp(1.65rem,3.4vw,2.6rem)] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-                  {greeting()}
-                  {session?.name ? `, ${session.name}` : ""}
-                </h1>
-                {composer}
-                {session?.brief.length ? (
-                  <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
-                    <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
-                    <ul className="space-y-1.5">
-                      {session.brief.map((b, i) => (
-                        <li key={i}>
-                          <Link href={b.href} className="flex items-start gap-2 rounded-lg px-1 py-1 text-[13.5px] text-[var(--lit-ink)] hover:text-[var(--lit-blue)]">
-                            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
-                            <span>{b.label}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
-              </motion.div>
+                {greeting()}
+                {session?.name ? `, ${session.name}` : ""}
+              </h1>
+            </motion.div>
+
+            {/* Keep composer mounted in a stable unwrapped node so focusing never blurs or dismisses mobile keyboard */}
+            <div className={`w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[980px] ${keyboardOpen ? "shrink-0" : ""}`}>
+              {composer}
             </div>
-          )
+
+            {!keyboardOpen && session?.brief.length ? (
+              <section aria-label="Your brief" className="mx-auto mt-8 w-full max-w-2xl rounded-2xl border border-[var(--lit-border-light)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
+                <p className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[var(--lit-text-muted)]">Your brief</p>
+                <ul className="space-y-1.5">
+                  {session.brief.map((b, i) => (
+                    <li key={i}>
+                      <Link href={b.href} className="flex items-start gap-2 rounded-lg px-1 py-1 text-[13.5px] text-[var(--lit-ink)] hover:text-[var(--lit-blue)]">
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--lit-teal,#1FA9A2)]" />
+                        <span>{b.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
         ) : (
           <>
             <div
@@ -1728,7 +1721,7 @@ export default function LogicApp({
           onClose={() => setQuotaModal(null)}
           onUpgrade={(suggestedPlan) => {
             setQuotaModal(null);
-            setInAppPlans({ open: true, preselect: suggestedPlan });
+            window.location.assign(`/logic/plans?plan=${encodeURIComponent(suggestedPlan)}`);
           }}
         />
       ) : null}

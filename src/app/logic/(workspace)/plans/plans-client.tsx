@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Building2, Check, ChevronDown, Clock, CreditCard, FileCheck, HelpCircle, Lock, MessageSquare, RefreshCw, Shield, Sparkles } from "lucide-react";
@@ -168,6 +168,17 @@ export default function PlansClient({ current, prefill }: Props) {
       prefill: { name: prefill.name, email: prefill.email, phone: prefill.phone, company: prefill.company },
     });
   };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const qp = new URLSearchParams(window.location.search).get("plan")?.toLowerCase();
+    if (!qp || qp === "included" || qp === "enterprise") return;
+    const match = LOGIC_PLANS.find((p) => p.id === qp && p.pricePaise !== null);
+    if (match) {
+      queueMicrotask(() => buy(match));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <main className="min-h-dvh bg-white text-[var(--lit-ink,#121826)] selection:bg-[#E7F3FF] selection:text-[#1565C0] pb-20 overflow-x-hidden">

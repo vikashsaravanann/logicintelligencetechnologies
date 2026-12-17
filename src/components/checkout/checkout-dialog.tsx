@@ -439,7 +439,7 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
               className="lit-btn-pay w-full"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
-              {busy ? "Opening secure payment…" : `Continue to pay ${money(totals.total)}`}
+              {busy ? "Opening secure payment…" : `Pay ${money(totals.total)} Securely with Logic Intelligence Technologies`}
             </button>
             <Link
               href={`/book-consultation?topic=${encodeURIComponent(item.title)}`}

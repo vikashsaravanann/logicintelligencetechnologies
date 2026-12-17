@@ -28,10 +28,10 @@ textarea.chat-widget-input,
   background-color: transparent !important;
 }
 
-/* Light surface inputs, selects, dropdowns and options (never override dark theme containers) */
-:not([data-logic-theme="dark"]) .bg-white input:not([data-logic-theme="dark"] *),
-:not([data-logic-theme="dark"]) .bg-white textarea:not([data-logic-theme="dark"] *),
-:not([data-logic-theme="dark"]) .bg-white select:not([data-logic-theme="dark"] *),
+/* Light surface inputs, selects, dropdowns and options (never override transparent/bare inputs or dark theme containers) */
+:not([data-logic-theme="dark"]) .bg-white input:not(.bg-transparent):not(.lit-search-bare):not([data-logic-theme="dark"] *),
+:not([data-logic-theme="dark"]) .bg-white textarea:not(.bg-transparent):not(.lit-composer-input):not([data-logic-theme="dark"] *),
+:not([data-logic-theme="dark"]) .bg-white select:not(.bg-transparent):not([data-logic-theme="dark"] *),
 input.bg-white:not([data-logic-theme="dark"] *),
 textarea.bg-white:not([data-logic-theme="dark"] *),
 select.bg-white:not([data-logic-theme="dark"] *),
@@ -48,6 +48,15 @@ select[class*="bg-slate-"]:not([data-logic-theme="dark"] *) {
   -webkit-text-fill-color: #000000 !important;
   caret-color: #000000 !important;
   background-color: #FFFFFF;
+}
+
+input.lit-search-bare,
+input.bg-transparent,
+textarea.lit-composer-input,
+textarea.bg-transparent {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 /* Select option tags display black text on white background in Light mode */

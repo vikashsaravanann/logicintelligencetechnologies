@@ -95,11 +95,7 @@ export function TemplateAShell({
           body, table, td, p, a { font-family: ${TEMPLATE_A.fontSans}; box-sizing: border-box; }
           h1, h2, .lit-a-serif { font-family: ${TEMPLATE_A.fontSerif}; }
           img { max-width: 100%; border: 0; outline: none; text-decoration: none; }
-          @keyframes litFadeSlide {
-            from { opacity: 0.9; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-          }
-          .lit-a-motion { animation: litFadeSlide 0.5s ease-out both; }
+          .lit-a-motion { opacity: 1; }
           .lit-a-pill { transition: opacity 0.2s ease; }
           .lit-a-pill:hover { opacity: 0.9; }
           @media (prefers-color-scheme: dark) {

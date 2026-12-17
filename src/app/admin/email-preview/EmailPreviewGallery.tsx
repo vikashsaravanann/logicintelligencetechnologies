@@ -44,6 +44,30 @@ export function EmailPreviewGallery({ initialTemplates, initialPreview }: Props)
   const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
   const [viewTab, setViewTab] = useState<"rendered" | "text" | "links">("rendered");
   const [loading, setLoading] = useState<boolean>(false);
+  const [frameHeight, setFrameHeight] = useState<number>(1100);
+  const iframeRef = React.useRef<HTMLIFrameElement>(null);
+
+  const syncIframeHeight = React.useCallback(() => {
+    const frame = iframeRef.current;
+    if (!frame) return;
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      const h = Math.max(
+        doc.documentElement?.scrollHeight ?? 0,
+        doc.body?.scrollHeight ?? 0,
+        900,
+      );
+      setFrameHeight(h + 40);
+    } catch {
+      /* ignore cross-origin guard */
+    }
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(syncIframeHeight, 120);
+    return () => clearTimeout(t);
+  }, [preview.html, deviceMode, syncIframeHeight]);
 
   useEffect(() => {
     if (selectedKey === initialPreview.key) {
@@ -225,9 +249,12 @@ export function EmailPreviewGallery({ initialTemplates, initialPreview }: Props)
               </span>
             </div>
             <iframe
+              ref={iframeRef}
               srcDoc={preview.html}
               title="Email Render"
-              className="w-full h-[720px] border-none bg-[#F7F9FC]"
+              onLoad={syncIframeHeight}
+              style={{ height: `${frameHeight}px`, minHeight: "900px" }}
+              className="block w-full border-none bg-white"
               sandbox="allow-same-origin"
             />
           </div>

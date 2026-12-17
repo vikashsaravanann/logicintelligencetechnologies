@@ -81,6 +81,7 @@
 }
 
 .lit-liquid-circle {
+  border-radius: 9999px;
   background: var(--lg-surface);
   border: 1px solid var(--lit-lg-border);
   box-shadow: var(--lg-surface-ring);

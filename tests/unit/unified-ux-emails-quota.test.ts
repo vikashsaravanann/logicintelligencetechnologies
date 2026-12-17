@@ -54,6 +54,22 @@ test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree che
   assert.match(logicApp, /NotificationBellDrawer/);
   assert.match(logicApp, /logic_plan_subscriptions/);
   assert.match(logicApp, /useVisualViewportLock/);
+  assert.match(logicApp, /\/logic\/plans\?plan=/);
+
+  const inAppPlans = readFileSync(join(ROOT, "src/features/logic-ai/billing/InAppPlansCheckout.tsx"), "utf8");
+  assert.match(inAppPlans, /lit-liquid-circle[^\n"]*rounded-full/);
+  assert.match(inAppPlans, /window\.location\.assign\(`\/logic\/plans\?plan=/);
+  assert.doesNotMatch(inAppPlans, /Pay .* with Cashfree|Opening Cashfree|via Cashfree|for Cashfree UPI/i);
+
+  const checkoutDialog = readFileSync(join(ROOT, "src/components/checkout/checkout-dialog.tsx"), "utf8");
+  assert.match(checkoutDialog, /Pay \$\{money\(totals\.total\)\} Securely with Logic Intelligence Technologies/);
+
+  const previewGallery = readFileSync(join(ROOT, "src/app/admin/email-preview/EmailPreviewGallery.tsx"), "utf8");
+  assert.match(previewGallery, /syncIframeHeight/);
+  assert.match(previewGallery, /scrollHeight/);
+
+  const plansClient = readFileSync(join(ROOT, "src/app/logic/(workspace)/plans/plans-client.tsx"), "utf8");
+  assert.match(plansClient, /URLSearchParams\(window\.location\.search\)\.get\("plan"\)/);
 
   assert.equal(existsSync(join(ROOT, "public/sw.js")), true);
   assert.equal(existsSync(join(ROOT, "src/app/logic/(workspace)/plan/page.tsx")), true);

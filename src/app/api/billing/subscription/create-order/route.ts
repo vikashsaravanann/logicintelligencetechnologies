@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof CheckoutError) return NextResponse.json({ ok: false, error: err.message }, { status: err.status });
     if (err instanceof PaymentProviderUnavailableError) return NextResponse.json({ ok: false, error: err.message }, { status: 503 });
     if (err instanceof CashfreeApiError) {
-      return NextResponse.json({ ok: false, error: "Cashfree could not start payment. Please check your phone number." }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Could not start payment with Logic Intelligence Technologies. Please check your phone number." }, { status: 400 });
     }
     return NextResponse.json({ ok: false, error: "Could not start subscription checkout right now." }, { status: 500 });
   }

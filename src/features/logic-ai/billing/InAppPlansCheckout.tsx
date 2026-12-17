@@ -186,7 +186,7 @@ export function InAppPlansCheckout({
               onClose();
             }}
             aria-label="Close"
-            className="lit-liquid-circle grid h-9 w-9 place-items-center"
+            className="lit-liquid-circle grid h-10 w-10 shrink-0 place-items-center rounded-full"
           >
             <X className="h-4 w-4" />
           </button>
@@ -218,7 +218,7 @@ export function InAppPlansCheckout({
                 Upgrade your workspace
               </h2>
               <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] sm:text-sm">
-                Instant 30-day access via Cashfree · Auto-activates without reloading.
+                Instant 30-day access via Logic Intelligence Technologies · Opens full-screen checkout.
               </p>
             </div>
 
@@ -271,7 +271,8 @@ export function InAppPlansCheckout({
                       type="button"
                       onClick={() => {
                         triggerSensory("tab_switch");
-                        setSelectedPlanId(plan.id as "plus" | "pro" | "max");
+                        onClose();
+                        window.location.assign(`/logic/plans?plan=${encodeURIComponent(plan.id)}`);
                       }}
                       className={`mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 text-xs font-bold transition ${
                         featured
@@ -307,7 +308,7 @@ export function InAppPlansCheckout({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">Phone Number (for Cashfree UPI / SMS Receipt)</label>
+                <label className="mb-1 block text-xs font-semibold">Phone Number (for UPI / SMS Receipt)</label>
                 <input
                   type="tel"
                   required
@@ -363,13 +364,13 @@ export function InAppPlansCheckout({
               {busy || verifying ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{verifying ? "Activating plan live…" : "Opening Cashfree…"}</span>
+                  <span>{verifying ? "Activating plan live…" : "Opening secure checkout…"}</span>
                 </>
               ) : (
                 <>
                   <Lock className="h-3.5 w-3.5" />
                   <span>
-                    Pay {priceBreakdown ? formatPaise(priceBreakdown.totalPaise, { decimals: true }) : ""} Securely with Cashfree
+                    Pay {priceBreakdown ? formatPaise(priceBreakdown.totalPaise, { decimals: true }) : ""} Securely with Logic Intelligence Technologies
                   </span>
                 </>
               )}
