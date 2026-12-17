@@ -3,7 +3,7 @@ class Logic < Formula
   homepage "https://www.logicintelligencetechnologies.in/downloads"
   url "https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz"
   version "1.0.0"
-  sha256 "bbf6816e44621877d51b9b456f9a52a1d19f6d78626145a07e60ea9465b5936e"
+  sha256 "8a9155b2d53563f83b1c603a397a7b3698e1abaa43a9d04a7ad1036b56328aa8"
   license "MIT"
 
   depends_on "node"

@@ -22,7 +22,12 @@ function readCliVersion(): string {
 }
 import { createInitialSession, runSlashCommand, type CliSessionState } from "../commands.js";
 import { discoverSkills } from "../skills.js";
-import { playFirstRunAnimation } from "../startup-animation.js";
+import {
+  playCliAuthorizationAnimation,
+  playCliLoginAnimation,
+  playFirstRunAnimation,
+  playMcpConnectAnimation,
+} from "../startup-animation.js";
 
 async function askLogic(prompt: string, state: CliSessionState, pipedContext = ""): Promise<string> {
   const token = resolveBearerToken();
@@ -124,8 +129,10 @@ async function main() {
       console.log("Saved API key securely to ~/.logic/credentials.json (0600).");
       return;
     }
+    const useLoopback = args.includes("--loopback") && !args.includes("--manual") && !args.includes("--no-browser");
+    await playCliLoginAnimation(useLoopback ? "loopback" : "manual");
     const res = await loginViaOAuthPkce({
-      loopback: args.includes("--loopback") && !args.includes("--manual") && !args.includes("--no-browser"),
+      loopback: useLoopback,
       noBrowser: args.includes("--no-browser"),
       switchAccount: args.includes("--switch-account") || args.includes("--force"),
     });
@@ -133,6 +140,7 @@ async function main() {
       console.error(`Login failed: ${res.error}`);
       process.exit(1);
     }
+    await playCliAuthorizationAnimation(res.expiresAt);
     console.log("Successfully authenticated with Logic Super Intelligence.");
     return;
   }
@@ -151,6 +159,7 @@ async function main() {
   }
 
   if (sub === "mcp" && args[1] === "serve") {
+    await playMcpConnectAnimation(`${SITE_BASE}/api/mcp`);
     console.error(`Starting stdio MCP bridge (${SITE_BASE}/api/mcp)...`);
     const { createInterface: rlCreate } = await import("node:readline");
     const rl = rlCreate({ input: process.stdin, crlfDelay: Infinity });

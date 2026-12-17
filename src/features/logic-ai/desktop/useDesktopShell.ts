@@ -1,7 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getClientSupabase } from "@/lib/supabase/client";
+
+type TauriPluginUnsub = (() => unknown) | { unregister?: () => unknown };
+
+function invokeSafeUnsub(handle: TauriPluginUnsub | null | undefined) {
+  if (!handle) return;
+  try {
+    if (typeof handle === "function") {
+      void handle();
+    } else if (typeof handle === "object" && typeof handle.unregister === "function") {
+      void handle.unregister();
+    }
+  } catch {
+    /* ignore teardown errors in WebView */
+  }
+}
 
 const DESKTOP_FLAG_KEY = "logic_desktop_shell_v1";
 export const ONBOARDED_KEY = "logic_desktop_onboarded_v1";
@@ -233,45 +248,60 @@ export function useDesktopEventBridge(handlers: {
   onNavigate?: (href: string) => void;
   onTrayAction?: (action: string) => void;
 }) {
+  const handlersRef = useRef(handlers);
+  useEffect(() => {
+    handlersRef.current = handlers;
+  });
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let disposed = false;
     const tauri = (
       window as unknown as {
         __TAURI__?: {
           event?: {
-            listen: (name: string, cb: (e: { payload: unknown }) => void) => Promise<() => void>;
+            listen: (name: string, cb: (e: { payload: unknown }) => void) => Promise<TauriPluginUnsub>;
           };
           notification?: {
-            onAction?: (cb: (event: { notification?: { extra?: { href?: string } } }) => void) => Promise<() => void>;
+            onAction?: (
+              cb: (event: { notification?: { extra?: { href?: string } } }) => void,
+            ) => Promise<TauriPluginUnsub>;
           };
         };
       }
     ).__TAURI__;
 
     const cleanups: Array<() => void> = [];
-    if (tauri?.event?.listen && handlers.onTrayAction) {
+    if (tauri?.event?.listen) {
       void tauri.event
         .listen("desktop://tray-action", (ev) => {
-          if (typeof ev.payload === "string") handlers.onTrayAction?.(ev.payload);
+          if (typeof ev.payload === "string") handlersRef.current.onTrayAction?.(ev.payload);
         })
-        .then((fn) => cleanups.push(fn))
+        .then((handle) => {
+          if (disposed) invokeSafeUnsub(handle);
+          else cleanups.push(() => invokeSafeUnsub(handle));
+        })
         .catch(() => undefined);
     }
-    if (tauri?.notification?.onAction && handlers.onNavigate) {
+    if (tauri?.notification?.onAction) {
       void tauri.notification
         .onAction((ev) => {
           void focusDesktopWindow();
           const href = ev?.notification?.extra?.href;
-          if (href) handlers.onNavigate?.(href);
+          if (href) handlersRef.current.onNavigate?.(href);
         })
-        .then((fn) => cleanups.push(fn))
+        .then((handle) => {
+          if (disposed) invokeSafeUnsub(handle);
+          else cleanups.push(() => invokeSafeUnsub(handle));
+        })
         .catch(() => undefined);
     }
 
     return () => {
+      disposed = true;
       for (const fn of cleanups) fn();
     };
-  }, [handlers]);
+  }, []);
 }
 
 export function generateOAuthState(): string {
@@ -361,27 +391,31 @@ export function useDesktopOAuthDeepLink(
   },
 ) {
   const [deepLinkBusy, setDeepLinkBusy] = useState(false);
+  const onAuthRef = useRef(onAuthenticated);
+  const optsRef = useRef(opts);
+  useEffect(() => {
+    onAuthRef.current = onAuthenticated;
+    optsRef.current = opts;
+  });
 
-  const completeWithTicket = useCallback(
-    async (ticket: string, state?: string | null) => {
-      if (opts?.expectedStateRef?.current && state && state !== opts.expectedStateRef.current) {
-        opts?.onError?.("OAuth state verification failed. Please retry.");
-        return;
+  const completeWithTicket = useCallback(async (ticket: string, state?: string | null) => {
+    const currentOpts = optsRef.current;
+    if (currentOpts?.expectedStateRef?.current && state && state !== currentOpts.expectedStateRef.current) {
+      currentOpts.onError?.("OAuth state verification failed. Please retry.");
+      return;
+    }
+    setDeepLinkBusy(true);
+    try {
+      const result = await exchangeDesktopTicketAndHydrateSession(ticket);
+      if (result.ok && result.displayName) {
+        onAuthRef.current(result.displayName);
+      } else {
+        optsRef.current?.onError?.(result.error || "Sign-in could not be verified.");
       }
-      setDeepLinkBusy(true);
-      try {
-        const result = await exchangeDesktopTicketAndHydrateSession(ticket);
-        if (result.ok && result.displayName) {
-          onAuthenticated(result.displayName);
-        } else {
-          opts?.onError?.(result.error || "Sign-in could not be verified.");
-        }
-      } finally {
-        setDeepLinkBusy(false);
-      }
-    },
-    [onAuthenticated, opts],
-  );
+    } finally {
+      setDeepLinkBusy(false);
+    }
+  }, []);
 
   const handleDeepLinkUrl = useCallback(
     async (rawUrl: string) => {
@@ -416,7 +450,7 @@ export function useDesktopOAuthDeepLink(
                 (verified.session.user.user_metadata?.full_name as string | undefined) ||
                 verified.session.user.email?.split("@")[0] ||
                 "there";
-              onAuthenticated(name);
+              onAuthRef.current(name);
               return;
             }
           }
@@ -427,14 +461,14 @@ export function useDesktopOAuthDeepLink(
               (data.session.user.user_metadata?.full_name as string | undefined) ||
               data.session.user.email?.split("@")[0] ||
               "there";
-            onAuthenticated(name);
+            onAuthRef.current(name);
           }
         }
       } finally {
         setDeepLinkBusy(false);
       }
     },
-    [completeWithTicket, onAuthenticated],
+    [completeWithTicket],
   );
 
   useEffect(() => {
@@ -445,12 +479,16 @@ export function useDesktopOAuthDeepLink(
     };
     window.addEventListener("desktop://deep-link", onCustom);
 
+    let disposed = false;
     const cleanups: Array<() => void> = [];
     const tauriEvent = (
       window as unknown as {
         __TAURI__?: {
           event?: {
-            listen: <T = unknown>(name: string, cb: (e: { payload: T }) => void) => Promise<() => void>;
+            listen: <T = unknown>(
+              name: string,
+              cb: (e: { payload: T }) => void,
+            ) => Promise<TauriPluginUnsub>;
           };
         };
       }
@@ -461,7 +499,10 @@ export function useDesktopOAuthDeepLink(
         .listen<string>("desktop://deep-link", (ev) => {
           if (typeof ev.payload === "string") void handleDeepLinkUrl(ev.payload);
         })
-        .then((fn) => cleanups.push(fn))
+        .then((handle) => {
+          if (disposed) invokeSafeUnsub(handle);
+          else cleanups.push(() => invokeSafeUnsub(handle));
+        })
         .catch(() => undefined);
 
       void tauriEvent
@@ -470,11 +511,15 @@ export function useDesktopOAuthDeepLink(
             void completeWithTicket(ev.payload.ticket, ev.payload.state ?? null);
           }
         })
-        .then((fn) => cleanups.push(fn))
+        .then((handle) => {
+          if (disposed) invokeSafeUnsub(handle);
+          else cleanups.push(() => invokeSafeUnsub(handle));
+        })
         .catch(() => undefined);
     }
 
     return () => {
+      disposed = true;
       window.removeEventListener("desktop://deep-link", onCustom);
       for (const fn of cleanups) fn();
     };

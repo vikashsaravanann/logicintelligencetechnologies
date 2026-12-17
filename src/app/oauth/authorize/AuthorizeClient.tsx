@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Copy, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
+import { CliAuthorizationAnimation } from "@/components/animations/CliAuthAnimations";
+import { McpConnectAnimation } from "@/components/animations/McpConnectAnimation";
 
 type Props = {
   userEmail: string;
@@ -36,6 +38,7 @@ export function AuthorizeClient(props: Props) {
   const [authCode, setAuthCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const scopes = (props.scope || "mcp:read mcp:ask").split(/\s+/).filter(Boolean);
+  const isCliClient = /\bcli\b/i.test(props.clientName) || props.redirectUri === "urn:ietf:wg:oauth:2.0:oob";
 
   async function switchGoogleAccount() {
     try {
@@ -136,68 +139,87 @@ export function AuthorizeClient(props: Props) {
     }
   }
 
-  // Exact Google Antigravity-style copy-paste code screen over the swirling radial canvas
+  // Liquid Glass copy-paste verification code screen + animated authorization confirmation
   if (authCode) {
     return (
-      <div className="mx-auto flex w-full max-w-[460px] flex-col items-center text-center">
-        <div className="mb-3 flex items-center justify-center gap-3">
-          <Image
-            src="/images/logos/circular/lit-company-uploaded.png"
-            alt="Logic Intelligence Technologies"
-            width={34}
-            height={34}
-            className="h-8 w-8 rounded-full object-cover shadow-sm"
-          />
-          <span className="text-[24px] font-semibold tracking-tight text-[#121826] dark:text-white">
-            Logic Super Intelligence
-          </span>
-        </div>
+      <div className="mx-auto flex w-full max-w-[500px] flex-col items-center gap-4 text-center">
+        <CliAuthorizationAnimation clientName={props.clientName} mode="issued" compact />
 
-        <p className="mb-4 text-[13.5px] font-medium text-[#475569] dark:text-[#94A3B8]">
-          Paste this code into your application to complete authentication:
-        </p>
+        <div className="w-full rounded-[28px] border border-[#DFE7EF] bg-white/85 p-5 shadow-[0_24px_60px_rgba(11,37,69,0.14)] backdrop-blur-2xl sm:p-6 dark:border-[#27272D] dark:bg-[#121215]/90">
+          <div className="mb-2.5 flex items-center justify-center gap-2.5">
+            <Image
+              src="/images/logos/circular/lit-company-uploaded.png"
+              alt="Logic Intelligence Technologies"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-full object-cover shadow-sm"
+            />
+            <span className="text-lg font-semibold tracking-tight text-[#121826] sm:text-xl dark:text-white">
+              Logic Super Intelligence
+            </span>
+          </div>
 
-        <div className="mb-5 w-full rounded-2xl border border-[#DFE7EF] bg-[#EEF1F5]/95 px-5 py-3.5 shadow-[0_8px_24px_rgba(11,37,69,0.08)] backdrop-blur-md dark:border-[#27272D] dark:bg-[#16171E]/95">
-          <code className="block break-all font-mono text-[13px] leading-relaxed text-[#111827] select-all dark:text-[#F8FAFC]">
-            {authCode}
-          </code>
-        </div>
+          <p className="mb-4 text-[13px] font-medium text-[#475569] sm:text-[13.5px] dark:text-[#94A3B8]">
+            Paste this code into your application to complete authentication:
+          </p>
 
-        <button
-          type="button"
-          onClick={copyCode}
-          className="inline-flex min-w-[170px] items-center justify-center gap-2 rounded-full bg-[#1C1D22] px-6 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-black active:scale-[0.98] dark:bg-white dark:text-[#0B2545] dark:hover:bg-slate-100"
-        >
-          {copied ? <Check className="h-4 w-4 text-emerald-400 dark:text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? "Copied to clipboard" : "Copy to clipboard"}</span>
-        </button>
+          <div className="mb-5 w-full rounded-2xl border border-[#DFE7EF] bg-[#EEF1F5]/95 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md dark:border-[#27272D] dark:bg-[#16171E]/95">
+            <code className="block break-all font-mono text-[12.5px] leading-relaxed text-[#111827] select-all sm:text-[13px] dark:text-[#F8FAFC]">
+              {authCode}
+            </code>
+          </div>
 
-        <div className="mt-5 flex items-center justify-center gap-3 text-[12px] font-medium text-[#2563EB] dark:text-[#60A5FA]">
-          <Link href="/docs/cli" className="hover:underline">
-            Docs
-          </Link>
-          <span className="text-[#94A3B8]" aria-hidden>
-            |
-          </span>
-          <Link href="/support" className="hover:underline">
-            Support
-          </Link>
+          <button
+            type="button"
+            onClick={copyCode}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1C1D22] px-6 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_24px_rgba(0,0,0,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-black active:scale-[0.98] sm:w-auto sm:min-w-[190px] dark:bg-white dark:text-[#0B2545] dark:hover:bg-slate-100"
+          >
+            {copied ? <Check className="h-4 w-4 text-emerald-400 dark:text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+            <span>{copied ? "Copied to clipboard" : "Copy to clipboard"}</span>
+          </button>
+
+          <div className="mt-5 flex items-center justify-center gap-3 text-[12px] font-medium text-[#2563EB] dark:text-[#60A5FA]">
+            <Link href="/docs/cli" className="hover:underline">
+              Docs
+            </Link>
+            <span className="text-[#94A3B8]" aria-hidden>
+              |
+            </span>
+            <Link href="/support" className="hover:underline">
+              Support
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-3xl border border-[#DFE7EF] bg-white/90 p-6 text-[#121826] shadow-[0_24px_60px_rgba(11,37,69,0.14)] backdrop-blur-xl dark:border-[#27272D] dark:bg-[#121215]/92 dark:text-[#F8FAFC]">
+    <div className="mx-auto flex w-full max-w-[500px] flex-col gap-4">
+      {isCliClient ? (
+        <CliAuthorizationAnimation
+          clientName={props.clientName}
+          mode={busy ? "authorizing" : "consent"}
+          compact
+        />
+      ) : (
+        <McpConnectAnimation
+          clientName={props.clientName}
+          variant={busy ? "authorizing" : "showcase"}
+          compact
+        />
+      )}
+
+      <div className="w-full rounded-[28px] border border-[#DFE7EF] bg-white/85 p-5 text-[#121826] shadow-[0_24px_60px_rgba(11,37,69,0.14)] backdrop-blur-2xl sm:p-6 dark:border-[#27272D] dark:bg-[#121215]/92 dark:text-[#F8FAFC]">
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
           <ShieldCheck className="h-5 w-5" />
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
             Logic Super Intelligence · OAuth 2.1
           </p>
-          <h1 className="text-lg font-semibold">Authorize {props.clientName}</h1>
+          <h1 className="truncate text-lg font-semibold">Authorize {props.clientName}</h1>
         </div>
       </div>
 
@@ -287,6 +309,7 @@ export function AuthorizeClient(props: Props) {
           Or generate a manual copy-paste code instead
         </button>
       )}
+      </div>
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { SPRING_GENTLE, SPRING_SNAPPY } from "./motion";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 
@@ -37,7 +36,7 @@ export function DesktopSplash({
       key="desktop-splash"
       role={onContinue ? "button" : undefined}
       tabIndex={onContinue ? 0 : undefined}
-      aria-label={onContinue ? "Click anywhere to continue to Logic Super Intelligence" : undefined}
+      aria-label={onContinue ? "Continue to Logic Super Intelligence" : undefined}
       onClick={onContinue}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -159,7 +158,7 @@ export function DesktopSplash({
           initial={prefersReduced ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_SNAPPY, delay: 0.24 }}
-          className="mt-6 flex flex-col items-center gap-3.5"
+          className="mt-6 flex flex-col items-center"
         >
           <div className="relative h-1.5 w-52 overflow-hidden rounded-full bg-sky-500/12 ring-1 ring-black/[0.04] dark:ring-white/10">
             <motion.div
@@ -171,19 +170,10 @@ export function DesktopSplash({
             />
             <div className="lit-shimmer-slide pointer-events-none absolute inset-y-0 w-16 rounded-full bg-white/45 blur-[2px]" />
           </div>
-
-          <motion.span
-            animate={prefersReduced ? undefined : { opacity: [0.72, 1, 0.72] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            className="lit-desktop-glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-[var(--lit-ink,#121826)] shadow-sm"
-          >
-            <span>Click anywhere to continue</span>
-            <ArrowRight className="h-3.5 w-3.5 text-[#1565C0]" />
-          </motion.span>
         </motion.div>
       </div>
 
-      {/* Serene Minimal Company Footer */}
+      {/* Serene Minimal Company Footer (First Line Only) */}
       <motion.div
         initial={prefersReduced ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -192,9 +182,6 @@ export function DesktopSplash({
       >
         <p className="text-xs font-semibold text-[var(--lit-ink,#121826)]">
           Engineered by Logic Intelligence Technologies
-        </p>
-        <p className="mt-0.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-          Coimbatore · Light Liquid Glass Desktop Shell
         </p>
       </motion.div>
     </motion.div>

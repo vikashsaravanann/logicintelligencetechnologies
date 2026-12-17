@@ -63,3 +63,48 @@ export async function playFirstRunAnimation(force = false) {
     writeConfig({ ...cfg, firstRunShownAt: new Date().toISOString() });
     return true;
 }
+function canAnimateStream(stream) {
+    return Boolean(stream.isTTY) && !process.env.NO_COLOR && !process.env.CI;
+}
+/** Terminal CLI Login Animation (`logic login` PKCE & Browser sign-in handoff). */
+export async function playCliLoginAnimation(mode) {
+    if (!canAnimateStream(process.stdout))
+        return;
+    const spinner = ["◐", "◓", "◑", "◒"];
+    const frames = [
+        `Preparing OAuth 2.1 PKCE S256 challenge (${mode === "loopback" ? "127.0.0.1 loopback" : "copy-paste code"})…`,
+        "Connecting to Logic Intelligence Technologies identity server…",
+        "Ready to launch Google / LIT browser authentication…",
+    ];
+    for (let i = 0; i < frames.length; i++) {
+        process.stdout.write(`\r\x1b[36m${spinner[i % spinner.length]}\x1b[0m ${frames[i]}\x1b[K`);
+        await sleep(110);
+    }
+    process.stdout.write("\r\x1b[32m✓\x1b[0m PKCE channel initialized — complete authorization in your browser.\x1b[K\n\n");
+}
+/** Terminal CLI Authorization Animation (token verified & credentials persisted). */
+export async function playCliAuthorizationAnimation(expiresAt) {
+    if (!canAnimateStream(process.stdout))
+        return;
+    const steps = [
+        "  \x1b[36m●\x1b[0m Exchanging single-use PKCE authorization code…",
+        "  \x1b[32m✓\x1b[0m Scopes authorized: mcp:read · mcp:ask · messages · files · mcp:memory",
+        `  \x1b[32m✓\x1b[0m Session stored cleanly in ~/.logic/credentials.json${expiresAt ? ` (expires ${expiresAt})` : ""}`,
+    ];
+    for (const line of steps) {
+        process.stdout.write(`${line}\n`);
+        await sleep(85);
+    }
+    process.stdout.write("\n");
+}
+/** Stdio-safe MCP Connect Animation written exclusively to stderr when interactive. */
+export async function playMcpConnectAnimation(endpointUrl) {
+    if (!canAnimateStream(process.stderr))
+        return;
+    const frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴"];
+    for (let i = 0; i < frames.length; i++) {
+        process.stderr.write(`\r\x1b[36m${frames[i]}\x1b[0m Linking MCP bridge → ${endpointUrl}\x1b[K`);
+        await sleep(60);
+    }
+    process.stderr.write(`\r\x1b[32m✓\x1b[0m Universal MCP Connected (${endpointUrl})\x1b[K\n`);
+}

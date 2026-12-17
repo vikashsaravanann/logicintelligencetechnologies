@@ -196,10 +196,49 @@ test("3-slide top-animated onboarding and symmetrical rectangle Liquid Glass log
 
   const splash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");
   assert.doesNotMatch(splash, /Opus 0\.1|Cadence 0\.1|Symphony 0\.1/);
-  assert.match(splash, /Click anywhere to continue/);
+  assert.doesNotMatch(splash, />Click anywhere to continue</);
+  assert.doesNotMatch(splash, /Coimbatore|Light Liquid Glass Desktop Shell/);
+  assert.match(splash, /Engineered by Logic Intelligence Technologies/);
   assert.match(splash, /onContinue/);
+
+  const useShell = readFileSync(join(ROOT, "src/features/logic-ai/desktop/useDesktopShell.ts"), "utf8");
+  assert.match(useShell, /invokeSafeUnsub/);
+  assert.match(useShell, /unregister/);
 
   const gate = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopGate.tsx"), "utf8");
   assert.match(gate, /10_000/);
   assert.match(gate, /advanceFromSplash/);
+});
+
+test("Universal MCP Connect, CLI Login, and CLI Authorization Liquid Glass animations are wired across Docs, OAuth & CLI binary", () => {
+  const mcpAnim = readFileSync(join(ROOT, "src/components/animations/McpConnectAnimation.tsx"), "utf8");
+  assert.match(mcpAnim, /export function McpConnectAnimation/);
+  assert.match(mcpAnim, /backdrop-blur-2xl/);
+
+  const cliAnim = readFileSync(join(ROOT, "src/components/animations/CliAuthAnimations.tsx"), "utf8");
+  assert.match(cliAnim, /export function CliLoginAnimation/);
+  assert.match(cliAnim, /export function CliAuthorizationAnimation/);
+
+  const mcpDocs = readFileSync(join(ROOT, "src/app/docs/mcp/page.tsx"), "utf8");
+  assert.match(mcpDocs, /McpConnectAnimation/);
+
+  const cliDocs = readFileSync(join(ROOT, "src/app/docs/cli/page.tsx"), "utf8");
+  assert.match(cliDocs, /CliLoginAnimation/);
+  assert.match(cliDocs, /CliAuthorizationAnimation/);
+  assert.match(cliDocs, /McpConnectAnimation/);
+
+  const oauthClient = readFileSync(join(ROOT, "src/app/oauth/authorize/AuthorizeClient.tsx"), "utf8");
+  assert.match(oauthClient, /CliAuthorizationAnimation/);
+  assert.match(oauthClient, /McpConnectAnimation/);
+  assert.match(oauthClient, /max-w-\[500px\]/);
+
+  const cliStartup = readFileSync(join(ROOT, "packages/logic-cli/src/startup-animation.ts"), "utf8");
+  assert.match(cliStartup, /export async function playCliLoginAnimation/);
+  assert.match(cliStartup, /export async function playCliAuthorizationAnimation/);
+  assert.match(cliStartup, /export async function playMcpConnectAnimation/);
+
+  const cliBin = readFileSync(join(ROOT, "packages/logic-cli/src/bin/logic.ts"), "utf8");
+  assert.match(cliBin, /playCliLoginAnimation/);
+  assert.match(cliBin, /playCliAuthorizationAnimation/);
+  assert.match(cliBin, /playMcpConnectAnimation/);
 });

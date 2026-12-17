@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { McpConnectAnimation } from "@/components/animations/McpConnectAnimation";
 import { DocsShell } from "../components/DocsShell";
 import { McpConfigCopy } from "./McpConfigCopy";
 
@@ -27,6 +28,10 @@ export default function McpDocsPage() {
       title="Universal Zero-Failure MCP Server"
       subtitle="Expose Logic Super Intelligence tools, verified company resources, and structured prompts to any MCP-compatible client."
     >
+      <section aria-label="Live MCP Connect Animation">
+        <McpConnectAnimation />
+      </section>
+
       <section className="glass-panel grid grid-cols-1 gap-4 rounded-[28px] p-6 sm:grid-cols-2">
         <div>
           <div className="text-xs font-semibold text-gl-muted">Streamable HTTP Endpoint</div>
