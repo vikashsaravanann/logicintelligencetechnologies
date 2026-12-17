@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bot, Check, Edit3, Loader2, Pause, Play, Plus, Rocket, Trash2 } from "lucide-react";
 import { Panel, Row, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 import { LockedBanner, type LogicPrefs } from "./logic-tabs";
+import { useOptionalSettingsStore } from "./settings-store";
 
 export type UserTaskRow = {
   id: string;
@@ -18,7 +19,8 @@ export type UserTaskRow = {
 };
 
 export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPrefs }) {
-  const [tasks, setTasks] = useState<UserTaskRow[] | null>(null);
+  const store = useOptionalSettingsStore();
+  const [tasks, setTasks] = useState<UserTaskRow[] | null>(() => store?.data.tasks ?? null);
   const [enabled, setEnabled] = useState(pro && initial.task?.enabled !== false);
   const [network, setNetwork] = useState(pro && !!initial.task?.network);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -34,12 +36,14 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
 
   const load = useCallback(async () => {
     const res = await fetch("/api/logic/tasks", { cache: "no-store" });
-    setTasks(res.ok ? ((await res.json()) as { tasks: UserTaskRow[] }).tasks : []);
-  }, []);
+    const next = res.ok ? ((await res.json()) as { tasks: UserTaskRow[] }).tasks : [];
+    setTasks(next);
+    store?.patchLocal((cur) => ({ ...cur, tasks: next }));
+  }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (tasks === null) void load();
+  }, [load, tasks]);
 
   const saveGlobal = async (patch: { enabled?: boolean; network?: boolean }) => {
     const res = await fetch("/api/logic/prefs", {
@@ -275,7 +279,8 @@ type AssistantRow = {
 };
 
 export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
-  const [list, setList] = useState<AssistantRow[] | null>(null);
+  const store = useOptionalSettingsStore();
+  const [list, setList] = useState<AssistantRow[] | null>(() => store?.data.assistants ?? null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<{
     name: string;
@@ -289,12 +294,14 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
 
   const load = useCallback(async () => {
     const res = await fetch("/api/logic/assistants", { cache: "no-store" });
-    setList(res.ok ? ((await res.json()) as { assistants: AssistantRow[] }).assistants : []);
-  }, []);
+    const next = res.ok ? ((await res.json()) as { assistants: AssistantRow[] }).assistants : [];
+    setList(next);
+    store?.patchLocal((cur) => ({ ...cur, assistants: next }));
+  }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (list === null) void load();
+  }, [load, list]);
 
   const submit = async () => {
     setBusy(true);

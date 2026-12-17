@@ -67,4 +67,45 @@ test("Liquid Glass stylesheet includes exact Dark Mode tokens and battery/reduce
   assert.match(css, /\[data-logic-theme="dark"\]/);
   assert.match(css, /\[data-desktop-ambient="paused"\]/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /\.lit-glass-bar/);
+  assert.match(css, /\.lit-splash-zoom/);
+});
+
+test("Desktop Tauri v2 enables withGlobalTauri and remote IPC capabilities on Light default canvas", () => {
+  const conf = JSON.parse(readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/tauri.conf.json"), "utf8")) as {
+    app: { withGlobalTauri: boolean; windows: Array<{ backgroundColor: string }> };
+  };
+  assert.equal(conf.app.withGlobalTauri, true);
+  assert.equal(conf.app.windows[0].backgroundColor, "#FFFFFF");
+
+  const caps = JSON.parse(readFileSync(join(ROOT, "apps/logic-desktop/src-tauri/capabilities/default.json"), "utf8")) as {
+    remote?: { urls?: string[] };
+  };
+  assert.ok(caps.remote?.urls?.includes("https://www.logicintelligencetechnologies.in/*"));
+
+  const gate = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopGate.tsx"), "utf8");
+  assert.match(gate, /useLogicTheme\("light"\)/);
+  assert.match(gate, /LightPondRipple/);
+
+  const dl = readFileSync(join(ROOT, "src/app/(marketing)/downloads/DownloadsClient.tsx"), "utf8");
+  assert.match(dl, /Open Anyway/);
+  assert.match(dl, /xattr -cr/);
+});
+
+test("Settings switches tabs client-side without server reload via SettingsClientShell & SettingsStoreProvider", () => {
+  const shell = readFileSync(join(ROOT, "src/app/(portal)/settings/components/settings-client-shell.tsx"), "utf8");
+  assert.match(shell, /window\.history\.replaceState/);
+  assert.match(shell, /SettingsStoreProvider/);
+
+  const nav = readFileSync(join(ROOT, "src/app/(portal)/settings/components/settings-nav.tsx"), "utf8");
+  assert.match(nav, /onSelect\(t\.id\)/);
+
+  const bootstrapApi = readFileSync(join(ROOT, "src/app/api/settings/bootstrap/route.ts"), "utf8");
+  assert.match(bootstrapApi, /loadSettingsBootstrap/);
+
+  const routeTransition = readFileSync(join(ROOT, "src/components/motion/route-transition.tsx"), "utf8");
+  assert.match(routeTransition, /pathname\?\.startsWith\("\/settings\/"\)/);
+
+  const popupLoading = readFileSync(join(ROOT, "src/app/@modal/(.)settings/[[...tab]]/loading.tsx"), "utf8");
+  assert.match(popupLoading, /max-w-\[1040px\]/);
 });

@@ -1,8 +1,14 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "identifier": "default",
-  "description": "Capabilities for Logic Super Intelligence desktop window",
+  "description": "Capabilities for Logic Super Intelligence desktop window and live remote web origin",
   "windows": ["main"],
+  "remote": {
+    "urls": [
+      "https://www.logicintelligencetechnologies.in/*",
+      "https://logicintelligencetechnologies.in/*"
+    ]
+  },
   "permissions": [
     "core:default",
     "core:window:allow-show",

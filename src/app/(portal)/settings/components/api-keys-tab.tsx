@@ -5,7 +5,7 @@ import { ExternalLink, KeyRound, Loader2, RefreshCw, Trash2 } from "lucide-react
 import { BYOK_PROVIDERS, type ByokProviderId } from "@/config/logic-ai";
 import { Panel, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 
-type SavedKey = { provider: ByokProviderId; last4: string; status: string; models: string[]; last_used_at: string | null };
+export type SavedKey = { provider: ByokProviderId; last4: string; status: string; models: string[]; last_used_at: string | null };
 
 export function ApiKeysTab({ initialKeys, configured }: { initialKeys: SavedKey[]; configured: boolean }) {
   const [keys, setKeys] = useState<SavedKey[]>(initialKeys);

@@ -7,6 +7,7 @@ import { Panel, buttonClass, ghostButtonClass, inputClass } from "./settings-ui"
 import { LOGIC_MODELS } from "@/config/logic-models";
 import { COMPANY, whatsappChatUrl } from "@/config/company";
 import { hasTauriRuntime } from "@/features/logic-ai/desktop/useDesktopShell";
+import { useOptionalSettingsStore } from "./settings-store";
 
 type ReportRow = {
   id: string;
@@ -19,24 +20,27 @@ type ReportRow = {
 };
 
 export function ReportProblemTab() {
+  const store = useOptionalSettingsStore();
   const [category, setCategory] = useState("ui_dark_mode");
   const [summary, setSummary] = useState("");
   const [details, setDetails] = useState("");
   const [screenshotPath, setScreenshotPath] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [reports, setReports] = useState<ReportRow[] | null>(null);
+  const [reports, setReports] = useState<ReportRow[] | null>(() => store?.data.problemReports ?? null);
   const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/logic/problem-reports", { cache: "no-store" });
-    setReports(res.ok ? ((await res.json()) as { reports: ReportRow[] }).reports : []);
-  }, []);
+    const next = res.ok ? ((await res.json()) as { reports: ReportRow[] }).reports : [];
+    setReports(next);
+    store?.patchLocal((cur) => ({ ...cur, problemReports: next }));
+  }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (reports === null) void load();
+  }, [load, reports]);
 
   const diagnostics =
     typeof window !== "undefined"

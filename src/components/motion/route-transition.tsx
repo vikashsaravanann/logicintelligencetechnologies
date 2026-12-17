@@ -47,6 +47,15 @@ export default function RouteTransition() {
       return;
     }
 
+    // Settings opens inside a centered popup over /logic on Laptop/Desktop/TV and switches tabs in-memory;
+    // never cover the entire screen with a full-screen route loader for /settings transitions.
+    if (pathname === "/settings" || pathname?.startsWith("/settings/")) {
+      clearTimers();
+      setActive(false);
+      setProgress(0);
+      return;
+    }
+
     clearTimers();
     setActive(true);
     setProgress(16);

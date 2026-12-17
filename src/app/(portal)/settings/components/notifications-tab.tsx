@@ -15,6 +15,7 @@ import {
   type PermissionStatusState,
 } from "@/features/logic-ai/desktop/useDesktopShell";
 import type { LogicPrefs } from "./logic-tabs";
+import { useOptionalSettingsStore } from "./settings-store";
 
 export type NotificationPrefsState = {
   desktop_enabled: boolean;
@@ -55,9 +56,12 @@ export function NotificationsTab({
 }: {
   initialDesktopPrefs?: LogicPrefs["desktop"];
 }) {
-  const [prefs, setPrefs] = useState<NotificationPrefsState | null>(null);
-  const [inbox, setInbox] = useState<InboxItem[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const store = useOptionalSettingsStore();
+  const [prefs, setPrefs] = useState<NotificationPrefsState | null>(
+    () => store?.data.notifications.preferences ?? null,
+  );
+  const [inbox, setInbox] = useState<InboxItem[]>(() => store?.data.notifications.items ?? []);
+  const [unreadCount, setUnreadCount] = useState(() => store?.data.notifications.unreadCount ?? 0);
   const [perm, setPerm] = useState<PermissionStatusState>("default");
   const [isDesktop, setIsDesktop] = useState(false);
   const [autostart, setAutostart] = useState(false);
@@ -77,16 +81,24 @@ export function NotificationsTab({
       setPrefs(json.preferences);
       setInbox(json.notifications);
       setUnreadCount(json.unreadCount);
+      store?.patchLocal((cur) => ({
+        ...cur,
+        notifications: {
+          preferences: { ...cur.notifications.preferences, ...json.preferences },
+          items: json.notifications,
+          unreadCount: json.unreadCount,
+        },
+      }));
     }
-  }, []);
+  }, [store]);
 
   useEffect(() => {
-    void loadAll();
+    if (!store?.data.notifications.preferences) void loadAll();
     const desk = hasTauriRuntime();
     setIsDesktop(desk);
     void queryNotificationPermission().then(setPerm);
     if (desk) void getDesktopAutostart().then(setAutostart);
-  }, [loadAll]);
+  }, [loadAll, store?.data.notifications.preferences]);
 
   const patch = async (nextPatch: Partial<NotificationPrefsState>) => {
     setPrefs((cur) => (cur ? { ...cur, ...nextPatch } : cur));

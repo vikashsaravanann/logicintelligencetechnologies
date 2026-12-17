@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardCopy, Download, KeyRound, Laptop, Loader2, LogOut, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Panel, Row, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
+import { useOptionalSettingsStore } from "./settings-store";
 
 type LoginRow = {
   id: string;
@@ -17,7 +18,8 @@ type LoginRow = {
 };
 
 export function LoginHistoryTab() {
-  const [rows, setRows] = useState<LoginRow[] | null>(null);
+  const store = useOptionalSettingsStore();
+  const [rows, setRows] = useState<LoginRow[] | null>(() => store?.data.loginHistory ?? null);
   const [currentDevice, setCurrentDevice] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -28,14 +30,15 @@ export function LoginHistoryTab() {
       const json = (await res.json()) as { history: LoginRow[]; currentDevice: string };
       setRows(json.history);
       setCurrentDevice(json.currentDevice);
+      store?.patchLocal((cur) => ({ ...cur, loginHistory: json.history }));
     } else {
       setRows([]);
     }
-  }, []);
+  }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (rows === null) void load();
+  }, [load, rows]);
 
   const signOutOthers = async () => {
     setBusy(true);
@@ -113,8 +116,9 @@ type ShareRow = { slug: string; title: string | null; created_at: string };
 type PublicKeyRow = { id: string; label: string; key_type: "ed25519" | "rsa" | "ecdsa" | "webhook_pem"; fingerprint_sha256: string; created_at: string };
 
 export function PublicLinksAndKeysTab() {
-  const [shares, setShares] = useState<ShareRow[] | null>(null);
-  const [keys, setKeys] = useState<PublicKeyRow[] | null>(null);
+  const store = useOptionalSettingsStore();
+  const [shares, setShares] = useState<ShareRow[] | null>(() => store?.data.shares ?? null);
+  const [keys, setKeys] = useState<PublicKeyRow[] | null>(() => store?.data.publicKeys ?? null);
   const [label, setLabel] = useState("");
   const [keyType, setKeyType] = useState<PublicKeyRow["key_type"]>("ed25519");
   const [pubKey, setPubKey] = useState("");
@@ -126,13 +130,16 @@ export function PublicLinksAndKeysTab() {
       fetch("/api/logic/shares", { cache: "no-store" }),
       fetch("/api/logic/public-keys", { cache: "no-store" }),
     ]);
-    setShares(sRes.ok ? ((await sRes.json()) as { shares: ShareRow[] }).shares : []);
-    setKeys(kRes.ok ? ((await kRes.json()) as { keys: PublicKeyRow[] }).keys : []);
-  }, []);
+    const nextShares = sRes.ok ? ((await sRes.json()) as { shares: ShareRow[] }).shares : [];
+    const nextKeys = kRes.ok ? ((await kRes.json()) as { keys: PublicKeyRow[] }).keys : [];
+    setShares(nextShares);
+    setKeys(nextKeys);
+    store?.patchLocal((cur) => ({ ...cur, shares: nextShares, publicKeys: nextKeys }));
+  }, [store]);
 
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    if (shares === null || keys === null) void loadAll();
+  }, [loadAll, shares, keys]);
 
   const addKey = async () => {
     setBusy(true);

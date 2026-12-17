@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Loader2, Mail } from "lucide-react";
+import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { SPRING_GENTLE, SPRING_SHEET, SPRING_SNAPPY } from "./motion";
 import { hasTauriRuntime, openDesktopExternalUrl } from "./useDesktopShell";
@@ -157,7 +157,7 @@ export function DesktopLogin({
   }
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-center px-5 py-12 select-none">
+    <div className="relative z-10 flex min-h-screen w-full flex-col items-center justify-center px-5 py-12 select-none">
       <div data-tauri-drag-region className="fixed inset-x-0 top-0 z-30 h-10" />
 
       <motion.div
@@ -170,7 +170,7 @@ export function DesktopLogin({
       >
         {/* Top Logic SI Orb */}
         <div className="flex flex-col items-center text-center">
-          <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-sky-500/10 p-1.5 shadow-md">
+          <div className="relative flex h-16 w-16 items-center justify-center">
             <AnimatePresence mode="wait">
               {welcomeName ? (
                 <motion.div
@@ -178,23 +178,17 @@ export function DesktopLogin({
                   initial={{ scale: 0.6, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={SPRING_SNAPPY}
-                  className="flex h-full w-full items-center justify-center rounded-xl bg-emerald-500 text-white"
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-md"
                 >
                   <CheckCircle2 className="h-7 w-7" />
                 </motion.div>
               ) : (
-                <Image
-                  src="/logic-app/icon-192.png"
-                  alt="Logic Super Intelligence"
-                  width={44}
-                  height={44}
-                  className="h-11 w-11 rounded-xl"
-                />
+                <LogicOrbLogo size={54} />
               )}
             </AnimatePresence>
           </div>
 
-          <h1 className="mt-4 font-poppins text-xl font-bold tracking-tight text-[var(--lit-ink,#121826)]">
+          <h1 className="mt-4 font-poppins text-xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)]">
             {welcomeName ? `Welcome back, ${welcomeName}` : "Sign in to Logic Super Intelligence"}
           </h1>
           <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">

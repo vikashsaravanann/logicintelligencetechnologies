@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
+import { prefetchSettingsBootstrap } from "@/app/(portal)/settings/components/settings-store";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
 import { canUseModel, type LogicModelId } from "@/config/logic-models";
 import type { LogicPlanId } from "@/config/logic-plans";
@@ -975,7 +976,10 @@ export default function LogicApp({
           <Link
             href="/settings"
             scroll={false}
+            onPointerEnter={() => void prefetchSettingsBootstrap()}
+            onFocus={() => void prefetchSettingsBootstrap()}
             onClick={() => {
+              void prefetchSettingsBootstrap();
               if (typeof window !== "undefined") {
                 window.sessionStorage.setItem("lit:settings-return", window.location.pathname + window.location.search);
               }

@@ -164,7 +164,9 @@ export function DownloadsClient() {
               <p className="leading-relaxed text-[#475569]">
                 1. Open the downloaded `.dmg` and drag <strong className="text-[#121826]">Logic Super Intelligence</strong> to Applications.
                 <br />
-                2. For unsigned release builds, right-click the app on first launch and choose <strong className="text-[#121826]">Open</strong>.
+                2. For unsigned early-access builds, open <strong className="text-[#121826]">System Settings → Privacy &amp; Security → Open Anyway</strong> (or right-click the app → <strong className="text-[#121826]">Open</strong>).
+                <br />
+                3. Optional Terminal helper: <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-[#0B2545]">xattr -cr &quot;/Applications/Logic Super Intelligence.app&quot;</code>
               </p>
             </div>
           </div>

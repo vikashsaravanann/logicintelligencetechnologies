@@ -28,6 +28,7 @@ import {
 import { Panel, Row, Segmented, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 import { loadVoices, rankVoices, speak, speechSupported } from "@/features/logic-ai/speech";
 import { broadcastLogicPrefs, type ContextWindowMode, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
+import { useOptionalSettingsStore } from "./settings-store";
 import type { AvatarConfig } from "@/components/shared/LogicUserAvatar";
 import { openOsPermissionSettings, hasTauriRuntime } from "@/features/logic-ai/desktop/useDesktopShell";
 
@@ -124,8 +125,9 @@ const MEMORY_BADGE: Record<string, string> = {
 };
 
 export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro: boolean; prefs: LogicPrefs; children: React.ReactNode }) {
+  const store = useOptionalSettingsStore();
   const { prefs, update, msg } = usePrefs(initial);
-  const [memories, setMemories] = useState<Memory[] | null>(null);
+  const [memories, setMemories] = useState<Memory[] | null>(() => (store ? (store.data.memories as Memory[]) : null));
   const [manage, setManage] = useState(false);
   const [searchQ, setSearchQ] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "semantic" | "episodic" | "procedural">("all");
@@ -133,7 +135,8 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
   const [editVal, setEditVal] = useState("");
   const load = useCallback(async () => {
     const res = await fetch("/api/logic/memories", { cache: "no-store" });
-    setMemories(res.ok ? ((await res.json()) as { memories: Memory[] }).memories : []);
+    const next = res.ok ? ((await res.json()) as { memories: Memory[] }).memories : [];
+    setMemories(next);
   }, []);
   useEffect(() => {
     if (manage && memories === null) void load();
@@ -224,11 +227,19 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
           </div>
         ) : null}
       </Card>
-      <Link href="/settings/connectors" replace scroll={false} className="block">
-        <Card icon={<Puzzle className="h-8 w-8" />} title="Connectors &amp; Plugins" action={<ChevronRight className="h-6 w-6 text-[var(--lit-ink,#121826)]" />}>
-          Choose which apps Logic Super Intelligence can connect with across your workflow. Request early access via Beta.
-        </Card>
-      </Link>
+      {store ? (
+        <button type="button" onClick={() => store.selectTab("connectors")} className="block w-full text-left">
+          <Card icon={<Puzzle className="h-8 w-8" />} title="Connectors &amp; Plugins" action={<ChevronRight className="h-6 w-6 text-[var(--lit-ink,#121826)]" />}>
+            Choose which apps Logic Super Intelligence can connect with across your workflow. Request early access via Beta.
+          </Card>
+        </button>
+      ) : (
+        <Link href="/settings/connectors" replace scroll={false} className="block">
+          <Card icon={<Puzzle className="h-8 w-8" />} title="Connectors &amp; Plugins" action={<ChevronRight className="h-6 w-6 text-[var(--lit-ink,#121826)]" />}>
+            Choose which apps Logic Super Intelligence can connect with across your workflow. Request early access via Beta.
+          </Card>
+        </Link>
+      )}
       <div className="rounded-[26px] bg-[var(--lit-cloud,#F1F4F8)] p-2 sm:p-3">
         <div className="flex items-center gap-3 px-3 pb-2 pt-3">
           <NotebookPen className="h-7 w-7" />
@@ -247,6 +258,7 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
 /* ───────────────────────────────── Task ───────────────────────────────── */
 
 export function TaskTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPrefs }) {
+  const store = useOptionalSettingsStore();
   const { prefs, update, msg } = usePrefs(initial);
   const on = pro && prefs.task?.enabled !== false;
   return (
@@ -263,9 +275,17 @@ export function TaskTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPre
       </Card>
       <Card icon={<UserRoundCog className="h-8 w-8" />} title="Task memory">
         View and update what Logic Super Intelligence remembers from your past tasks and chats. Turn memory off in{" "}
-        <Link href="/settings/personal-intelligence" replace scroll={false} className="text-[var(--lit-ink,#121826)] underline decoration-dotted underline-offset-4">Personal Intelligence</Link>.
+        {store ? (
+          <button type="button" onClick={() => store.selectTab("personal-intelligence")} className="text-[var(--lit-ink,#121826)] underline decoration-dotted underline-offset-4">Personal Intelligence</button>
+        ) : (
+          <Link href="/settings/personal-intelligence" replace scroll={false} className="text-[var(--lit-ink,#121826)] underline decoration-dotted underline-offset-4">Personal Intelligence</Link>
+        )}.
         <div className="mt-4 flex justify-end">
-          <Link href="/settings/personal-intelligence" replace scroll={false} className="rounded-full bg-white px-6 py-2.5 text-[14.5px] font-medium text-[var(--lit-ink,#121826)] shadow-sm">Manage</Link>
+          {store ? (
+            <button type="button" onClick={() => store.selectTab("personal-intelligence")} className="rounded-full bg-white px-6 py-2.5 text-[14.5px] font-medium text-[var(--lit-ink,#121826)] shadow-sm">Manage</button>
+          ) : (
+            <Link href="/settings/personal-intelligence" replace scroll={false} className="rounded-full bg-white px-6 py-2.5 text-[14.5px] font-medium text-[var(--lit-ink,#121826)] shadow-sm">Manage</Link>
+          )}
         </div>
       </Card>
       <div className="rounded-[26px] bg-[var(--lit-cloud,#F1F4F8)] p-5 sm:p-6">
@@ -499,6 +519,7 @@ export function BrowserTab({ pro, prefs: initial }: { pro: boolean; prefs: Logic
 /* ─────────────────────────────── Avatar ─────────────────────────────── */
 
 export function AvatarTab({ prefs: initial, photoUrl, name }: { prefs: LogicPrefs; photoUrl: string | null; name: string }) {
+  const store = useOptionalSettingsStore();
   const { prefs, update, msg } = usePrefs(initial);
   const style = prefs.avatarStyle ?? (photoUrl ? "photo" : "initials");
   const initials = name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "Y";
@@ -512,7 +533,11 @@ export function AvatarTab({ prefs: initial, photoUrl, name }: { prefs: LogicPref
         <Segmented label="Avatar style" value={style} onChange={(v) => void update({ avatarStyle: v })} options={[{ value: "photo", label: "Photo" }, { value: "initials", label: "Initials" }, { value: "logo", label: "Logic logo" }]} />
       </div>
       <Row label="Profile photo" hint="Upload or change your photo in Manage account.">
-        <Link href="/settings/account" replace scroll={false} className={ghostButtonClass}>Change photo</Link>
+        {store ? (
+          <button type="button" onClick={() => store.selectTab("account")} className={ghostButtonClass}>Change photo</button>
+        ) : (
+          <Link href="/settings/account" replace scroll={false} className={ghostButtonClass}>Change photo</Link>
+        )}
       </Row>
     </Panel>
   );
@@ -854,8 +879,9 @@ export function UsageIdTab({ id }: { id: string }) {
 type ApiKeyRow = { id: string; name: string; prefix: string; last4: string; requests: number; created_at: string; last_used_at: string | null };
 
 export function LogicApiKeysPanel() {
-  const [rows, setRows] = useState<ApiKeyRow[] | null>(null);
-  const [limit, setLimit] = useState(1);
+  const store = useOptionalSettingsStore();
+  const [rows, setRows] = useState<ApiKeyRow[] | null>(() => store?.data.logicApiKeys ?? null);
+  const [limit, setLimit] = useState(() => store?.data.apiKeyMax ?? 1);
   const [name, setName] = useState("");
   const [created, setCreated] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -867,8 +893,11 @@ export function LogicApiKeysPanel() {
     const j = (await r.json()) as { keys: ApiKeyRow[]; limit: number };
     setRows(j.keys);
     setLimit(j.limit);
-  }, []);
-  useEffect(() => void load(), [load]);
+    store?.patchLocal((cur) => ({ ...cur, logicApiKeys: j.keys, apiKeyMax: j.limit }));
+  }, [store]);
+  useEffect(() => {
+    if (rows === null) void load();
+  }, [load, rows]);
   const create = async () => {
     setBusy(true);
     setErr(null);

@@ -1,51 +1,86 @@
-/* macOS Liquid Glass & Glass Minimalism Design System for Logic Super Intelligence Desktop */
+/* Crisp White / Light Liquid Glass & Sunset Scroll Motion System for Logic Super Intelligence Desktop */
 
 :root {
-  --lit-lg-bg: rgba(247, 250, 255, 0.72);
-  --lit-lg-card: rgba(255, 255, 255, 0.78);
-  --lit-lg-card-strong: rgba(255, 255, 255, 0.88);
-  --lit-lg-border: rgba(255, 255, 255, 0.65);
+  --lit-lg-bg: #ffffff;
+  --lit-lg-canvas-grad: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  --lit-lg-card: rgba(255, 255, 255, 0.9);
+  --lit-lg-card-strong: rgba(255, 255, 255, 0.95);
+  --lit-lg-bar-bg: rgba(255, 255, 255, 0.78);
+  --lit-lg-bar-pill: rgba(11, 37, 69, 0.08);
+  --lit-lg-border: rgba(223, 231, 239, 0.95);
   --lit-lg-ring: rgba(11, 37, 69, 0.08);
-  --lit-lg-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 24px 48px -18px rgba(11, 37, 69, 0.16);
-  --lit-lg-input-bg: rgba(15, 23, 42, 0.055);
+  --lit-lg-hairline: inset 0 1px 0 rgba(255, 255, 255, 1), 0 22px 50px -16px rgba(11, 37, 69, 0.14);
+  --lit-lg-input-bg: rgba(248, 250, 252, 0.92);
   --lit-lg-ambient-a: rgba(56, 189, 248, 0.16);
-  --lit-lg-ambient-b: rgba(14, 165, 233, 0.11);
-  --lit-lg-sheen: rgba(255, 255, 255, 0.55);
+  --lit-lg-ambient-b: rgba(99, 102, 241, 0.11);
+  --lit-lg-sheen: rgba(255, 255, 255, 0.65);
 }
 
 [data-logic-theme="dark"] {
-  --lit-lg-bg: rgba(8, 8, 12, 0.78);
-  --lit-lg-card: rgba(18, 18, 25, 0.76);
-  --lit-lg-card-strong: rgba(22, 22, 30, 0.88);
-  --lit-lg-border: rgba(255, 255, 255, 0.14);
+  --lit-lg-bg: #08080c;
+  --lit-lg-canvas-grad: linear-gradient(180deg, #0b0d14 0%, #07080d 100%);
+  --lit-lg-card: rgba(18, 18, 25, 0.84);
+  --lit-lg-card-strong: rgba(24, 25, 34, 0.92);
+  --lit-lg-bar-bg: rgba(24, 26, 36, 0.72);
+  --lit-lg-bar-pill: rgba(255, 255, 255, 0.14);
+  --lit-lg-border: rgba(255, 255, 255, 0.16);
   --lit-lg-ring: rgba(255, 255, 255, 0.12);
   --lit-lg-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 28px 60px -16px rgba(0, 0, 0, 0.9);
-  --lit-lg-input-bg: rgba(255, 255, 255, 0.075);
-  --lit-lg-ambient-a: rgba(56, 189, 248, 0.14);
-  --lit-lg-ambient-b: rgba(45, 212, 191, 0.09);
+  --lit-lg-input-bg: rgba(255, 255, 255, 0.08);
+  --lit-lg-ambient-a: rgba(56, 189, 248, 0.15);
+  --lit-lg-ambient-b: rgba(45, 212, 191, 0.1);
   --lit-lg-sheen: rgba(255, 255, 255, 0.18);
 }
 
 .lit-desktop-stage {
   background-color: var(--lit-lg-bg);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  backdrop-filter: blur(26px) saturate(180%);
+  background-image: var(--lit-lg-canvas-grad);
 }
 
 .lit-desktop-glass {
   background: var(--lit-lg-card);
   border: 1px solid var(--lit-lg-border);
   box-shadow: var(--lit-lg-hairline), 0 0 0 1px var(--lit-lg-ring);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
 }
 
 .lit-desktop-glass-tile {
   background: var(--lit-lg-card-strong);
   border: 1px solid var(--lit-lg-border);
   box-shadow: var(--lit-lg-hairline);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
+}
+
+/* Vikash-Portfolio-main inspired Floating Liquid Glass Bar with Specular Rim */
+.lit-glass-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--lit-lg-bar-bg);
+  border: 1px solid var(--lit-lg-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(11, 37, 69, 0.05),
+    0 12px 32px -8px rgba(11, 37, 69, 0.12);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
+}
+
+.lit-glass-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  border-radius: 999px;
+  background: var(--lit-lg-bar-pill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.5, 0.5, 1),
+    width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lit-desktop-input {
@@ -56,8 +91,37 @@
 }
 
 .lit-desktop-input:focus {
-  border-color: rgba(56, 189, 248, 0.65);
+  border-color: rgba(21, 101, 192, 0.65);
   outline: none;
+}
+
+/* Campus Drivers inspired Opening Zoom + Shimmer Progress Bar */
+@keyframes lit-splash-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lit-shimmer-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+.lit-splash-zoom {
+  animation: lit-splash-zoom 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lit-shimmer-slide {
+  animation: lit-shimmer-slide 1.25s ease-in-out infinite;
 }
 
 @keyframes lit-specular-sweep {
@@ -109,14 +173,19 @@
 
 /* Battery & GPU guardrail: pause ambient animations when unfocused or reduced motion requested */
 [data-desktop-ambient="paused"] .lit-ambient-orb,
-[data-desktop-ambient="paused"] .lit-specular-pill::after {
+[data-desktop-ambient="paused"] .lit-specular-pill::after,
+[data-desktop-ambient="paused"] .lit-shimmer-slide {
   animation: none !important;
   animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lit-ambient-orb,
-  .lit-specular-pill::after {
+  .lit-specular-pill::after,
+  .lit-splash-zoom,
+  .lit-shimmer-slide,
+  .lit-glass-pill {
     animation: none !important;
+    transition: none !important;
   }
 }

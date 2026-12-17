@@ -7,6 +7,7 @@ import { PluginLogo } from "./plugin-logo";
 import { CONNECTORS } from "@/config/plugins";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
 import { Panel, Row, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
+import { useOptionalSettingsStore } from "./settings-store";
 
 type CustomMcpServer = {
   id: string;
@@ -41,13 +42,14 @@ const MCP_ENDPOINT = "https://www.logicintelligencetechnologies.in/api/mcp";
  * alongside upcoming Beta SaaS integrations.
  */
 export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEmail?: string; defaultName?: string }) {
+  const store = useOptionalSettingsStore();
   const [betaTarget, setBetaTarget] = useState<BetaModalTarget | null>(null);
-  const [enabledBuiltins, setEnabledBuiltins] = useState<string[]>([
-    "lit_universal_mcp",
-    "lit_web_research",
-    "lit_document_reader",
-  ]);
-  const [customServers, setCustomServers] = useState<CustomMcpServer[]>([]);
+  const [enabledBuiltins, setEnabledBuiltins] = useState<string[]>(
+    () => store?.data.connectors.enabledBuiltins ?? ["lit_universal_mcp", "lit_web_research", "lit_document_reader"],
+  );
+  const [customServers, setCustomServers] = useState<CustomMcpServer[]>(
+    () => store?.data.connectors.customMcpServers ?? [],
+  );
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [readOnlyConfirmed, setReadOnlyConfirmed] = useState(true);
@@ -63,12 +65,13 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
       };
       setEnabledBuiltins(j.connectors.enabledBuiltins);
       setCustomServers(j.connectors.customMcpServers);
+      store?.patchLocal((cur) => ({ ...cur, connectors: j.connectors }));
     }
-  }, []);
+  }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!store?.data.connectors) void load();
+  }, [load, store?.data.connectors]);
 
   const toggleBuiltin = async (id: string, checked: boolean) => {
     const next = checked

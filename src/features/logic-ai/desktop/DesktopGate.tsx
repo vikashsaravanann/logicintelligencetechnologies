@@ -9,6 +9,7 @@ import { SPRING_GENTLE, useDesktopAmbientActive } from "./motion";
 import { DesktopSplash } from "./DesktopSplash";
 import { FirstRunOnboarding } from "./FirstRunOnboarding";
 import { DesktopLogin } from "./DesktopLogin";
+import { LightPondRipple } from "./LightPondRipple";
 import { readDesktopOnboarded, useDesktopEventBridge, useDesktopOAuthDeepLink } from "./useDesktopShell";
 
 type Stage = "splash" | "onboarding" | "login" | "workspace";
@@ -19,7 +20,7 @@ export function DesktopGate({
   initiallyAuthenticated: boolean;
 }) {
   const router = useRouter();
-  const { mode, resolved, setMode } = useLogicTheme("system");
+  const { mode, resolved, setMode } = useLogicTheme("light");
   const ambientActive = useDesktopAmbientActive();
   const [stage, setStage] = useState<Stage>("splash");
   const [welcomeName, setWelcomeName] = useState<string | null>(null);
@@ -84,18 +85,21 @@ export function DesktopGate({
           You are offline. Reconnecting automatically when your network returns…
         </div>
       ) : null}
-      {/* Calm luminous ambient gradient paused automatically on window blur or reduced-motion */}
+      {/* Calm Light Pond Ripple + luminous ambient orbs paused automatically on window blur or reduced-motion */}
       {stage !== "workspace" && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-          <div
-            className="lit-ambient-orb absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full blur-3xl"
-            style={{ background: "radial-gradient(circle, var(--lit-lg-ambient-a), transparent 70%)" }}
-          />
-          <div
-            className="lit-ambient-orb absolute -bottom-32 -right-32 h-[480px] w-[480px] rounded-full blur-3xl"
-            style={{ background: "radial-gradient(circle, var(--lit-lg-ambient-b), transparent 70%)" }}
-          />
-        </div>
+        <>
+          <LightPondRipple active={ambientActive} theme={resolved} />
+          <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div
+              className="lit-ambient-orb absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full blur-3xl"
+              style={{ background: "radial-gradient(circle, var(--lit-lg-ambient-a), transparent 70%)" }}
+            />
+            <div
+              className="lit-ambient-orb absolute -bottom-32 -right-32 h-[480px] w-[480px] rounded-full blur-3xl"
+              style={{ background: "radial-gradient(circle, var(--lit-lg-ambient-b), transparent 70%)" }}
+            />
+          </div>
+        </>
       )}
 
       <AnimatePresence mode="wait">
@@ -105,6 +109,7 @@ export function DesktopGate({
           <FirstRunOnboarding
             key="onboarding"
             themeMode={mode}
+            resolvedTheme={resolved}
             onThemeChange={setMode}
             onComplete={() => setStage(initiallyAuthenticated ? "workspace" : "login")}
           />
