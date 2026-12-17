@@ -48,6 +48,8 @@ const envSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
   KV_REST_API_URL: z.string().url().optional(),
   KV_REST_API_TOKEN: z.string().optional(),
+  KA_KV_REST_API_URL: z.string().url().optional(),
+  KA_KV_REST_API_TOKEN: z.string().optional(),
   QSTASH_URL: optionalUrl,
   EMAIL_QSTASH_URL: optionalUrl,
   QSTASH_TOKEN: z.string().optional(),
@@ -66,6 +68,7 @@ const envSchema = z.object({
   const redisPairs = [
     ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
     ["KV_REST_API_URL", "KV_REST_API_TOKEN"],
+    ["KA_KV_REST_API_URL", "KA_KV_REST_API_TOKEN"],
   ] as const;
   for (const [url, token] of redisPairs) {
     if (Boolean(value[url]) !== Boolean(value[token])) {
@@ -110,6 +113,8 @@ const parsed = envSchema.safeParse({
   UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
   KV_REST_API_URL: process.env.KV_REST_API_URL,
   KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN,
+  KA_KV_REST_API_URL: process.env.KA_KV_REST_API_URL,
+  KA_KV_REST_API_TOKEN: process.env.KA_KV_REST_API_TOKEN,
   QSTASH_URL: process.env.QSTASH_URL,
   EMAIL_QSTASH_URL: process.env.EMAIL_QSTASH_URL,
   QSTASH_TOKEN: process.env.QSTASH_TOKEN,
@@ -169,6 +174,8 @@ export const env = parsed.success
       UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
       KV_REST_API_URL: process.env.KV_REST_API_URL,
       KV_REST_API_TOKEN: process.env.KV_REST_API_TOKEN,
+      KA_KV_REST_API_URL: process.env.KA_KV_REST_API_URL,
+      KA_KV_REST_API_TOKEN: process.env.KA_KV_REST_API_TOKEN,
       QSTASH_URL: process.env.QSTASH_URL,
       EMAIL_QSTASH_URL: process.env.EMAIL_QSTASH_URL,
       QSTASH_TOKEN: process.env.QSTASH_TOKEN,
