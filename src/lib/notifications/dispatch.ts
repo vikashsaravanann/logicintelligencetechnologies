@@ -31,6 +31,8 @@ export async function dispatchUserNotification(input: {
   body: string;
   href?: string | null;
   idempotencyKey?: string;
+  awaitWebPushDelivery?: boolean;
+  pushTag?: string;
 }): Promise<{ dispatched: boolean; silent: boolean; channels: string[]; id?: string }> {
   const prefs = await getUserNotificationPrefs(input.userId);
   if (input.category !== "system" && input.category !== "security_alerts" && !prefs[input.category]) {
@@ -45,6 +47,7 @@ export async function dispatchUserNotification(input: {
     channels.push("email");
   }
 
+  const awaitWebPushDelivery = input.awaitWebPushDelivery === true;
   const { data, error } = await db
     .from("user_notifications")
     .insert({
@@ -54,16 +57,32 @@ export async function dispatchUserNotification(input: {
       title: input.title.slice(0, 140),
       body: input.body.slice(0, 500),
       href: input.href?.slice(0, 300) ?? null,
-      delivered_channels: channels,
+      delivered_channels: awaitWebPushDelivery ? channels.filter((channel) => channel !== "web_push") : channels,
     })
     .select("id")
     .maybeSingle();
-  if (error?.code === "23505" && input.idempotencyKey) {
-    return { dispatched: false, silent: true, channels: [] };
-  }
-  if (error) throw new Error("Could not persist user notification");
 
-  if (channels.includes("email") && input.email) {
+  let notificationId = data?.id;
+  let duplicate = false;
+  if (error?.code === "23505" && input.idempotencyKey) {
+    if (!awaitWebPushDelivery || !channels.includes("web_push")) {
+      return { dispatched: false, silent: true, channels: [] };
+    }
+
+    const { data: existing, error: lookupError } = await db
+      .from("user_notifications")
+      .select("id")
+      .eq("user_id", input.userId)
+      .eq("dedupe_key", input.idempotencyKey)
+      .maybeSingle();
+    if (lookupError || !existing) throw new Error("Could not resolve notification retry");
+    notificationId = existing.id;
+    duplicate = true;
+  }
+  if (error && !duplicate) throw new Error("Could not persist user notification");
+  if (!notificationId) throw new Error("Could not resolve persisted user notification");
+
+  if (!duplicate && channels.includes("email") && input.email) {
     void sendEmail({
       to: input.email,
       from: "noReply",
@@ -80,33 +99,68 @@ export async function dispatchUserNotification(input: {
   }
 
   if (channels.includes("web_push")) {
-    void (async () => {
-      const { data: tokens } = await db
+    const deliverWebPush = async () => {
+      const { data: tokens, error: tokenError } = await db
         .from("user_push_tokens")
         .select("id, endpoint_or_token, subscription_json")
         .eq("user_id", input.userId)
         .eq("platform", "web_push");
-      if (!tokens?.length) return;
+      if (tokenError) {
+        if (awaitWebPushDelivery) throw new Error("Could not load web push subscriptions");
+        return;
+      }
+      if (!tokens?.length) return false;
       const masked = Boolean(prefs.hide_lockscreen_preview);
+      let delivered = false;
       await Promise.all(
         tokens.map(async (row: { id: string; endpoint_or_token: string; subscription_json: unknown }) => {
           const sub = (row.subscription_json ?? { endpoint: row.endpoint_or_token }) as PushSubscriptionInput;
-          const res = await sendWebPushMessage(sub, {
-            title: masked ? "Logic Super Intelligence" : input.title.slice(0, 140),
-            body: masked
-              ? "You have a new update — open to view securely."
-              : input.body.slice(0, 260),
-            href: input.href ?? "/logic/new",
-            tag: `lit-${input.category}`,
-            masked,
-          }).catch(() => ({ ok: false, status: 0, expired: false }));
+          let res: Awaited<ReturnType<typeof sendWebPushMessage>>;
+          try {
+            res = await sendWebPushMessage(sub, {
+              title: masked ? "Logic Super Intelligence" : input.title.slice(0, 140),
+              body: masked
+                ? "You have a new update — open to view securely."
+                : input.body.slice(0, 260),
+              href: input.href ?? "/logic/new",
+              tag: input.pushTag ?? `lit-${input.category}`,
+              masked,
+            });
+          } catch (deliveryError) {
+            if (awaitWebPushDelivery) throw deliveryError;
+            return;
+          }
           if (res.expired) {
             await db.from("user_push_tokens").delete().eq("id", row.id);
+          } else if (res.ok) {
+            delivered = true;
+          } else if (awaitWebPushDelivery) {
+            throw new Error("Web push provider rejected notification");
           }
         }),
       );
-    })().catch(() => undefined);
+      if (awaitWebPushDelivery && delivered) {
+        const { error: updateError } = await db
+          .from("user_notifications")
+          .update({ delivered_channels: channels })
+          .eq("id", notificationId)
+          .eq("user_id", input.userId);
+        if (updateError) throw new Error("Could not record web push delivery");
+      }
+      return delivered;
+    };
+
+    if (awaitWebPushDelivery) {
+      await deliverWebPush();
+    } else {
+      void deliverWebPush().catch(() => undefined);
+    }
   }
 
-  return { dispatched: true, silent: quiet, channels, id: data?.id };
+  return {
+    dispatched: !duplicate || awaitWebPushDelivery,
+    silent: quiet,
+    channels,
+    id: notificationId,
+  };
 }

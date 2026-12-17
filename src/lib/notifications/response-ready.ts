@@ -20,6 +20,8 @@ export async function notifyConversationReplyReady(input: {
     body: "Response ready",
     href: `/logic?chat=${input.conversationId}`,
     idempotencyKey: `logic-response-ready:${input.completionId}`,
+    awaitWebPushDelivery: true,
+    pushTag: `lit-response-ready-${input.completionId}`,
   });
   return result.dispatched ? "sent" : "duplicate";
 }

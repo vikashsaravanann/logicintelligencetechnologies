@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { compactConversationTurns } from "../../src/lib/logic/compaction";
 import { verifyMagicBytes } from "../../src/lib/storage/magic-bytes";
@@ -115,4 +116,13 @@ test("QStash job handler rejects unsigned direct requests", async () => {
   const response = await handler(new Request("https://attacker.invalid/api/jobs/test", { method: "POST" }));
   assert.equal(response.status, 401);
   assert.equal(await response.text(), "Unauthorized");
+});
+
+test("response-ready jobs retry unknown presence and await web-push delivery", () => {
+  const route = readFileSync("src/app/api/jobs/response-ready/route.ts", "utf8");
+  const dispatcher = readFileSync("src/lib/notifications/dispatch.ts", "utf8");
+
+  assert.match(route, /result === "unknown"[\s\S]*status: 503/);
+  assert.match(dispatcher, /if \(awaitWebPushDelivery\) \{\s*await deliverWebPush\(\);/);
+  assert.match(dispatcher, /if \(!awaitWebPushDelivery \|\| !channels\.includes\("web_push"\)\)/);
 });

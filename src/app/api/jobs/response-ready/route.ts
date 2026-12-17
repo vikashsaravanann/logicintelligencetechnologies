@@ -24,6 +24,9 @@ async function handle(request: Request): Promise<Response> {
     ...parsed.data,
     email: data.user.email ?? null,
   });
+  if (result === "unknown") {
+    return NextResponse.json({ error: "Conversation presence is temporarily unavailable" }, { status: 503 });
+  }
   return NextResponse.json({ ok: true, result });
 }
 
