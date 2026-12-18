@@ -149,7 +149,7 @@ jobs:
           path: release-assets
 
       - name: Create or update GitHub Release mobile-latest
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: mobile-latest
           name: Logic Super Intelligence Mobile (Latest)
