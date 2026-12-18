@@ -22,6 +22,8 @@ test("API CORS allows the first-party app subdomains", () => {
     "https://console.logicintelligencetechnologies.in",
     "https://docs.logicintelligencetechnologies.in",
     "https://ai.logicintelligencetechnologies.in",
+    "https://logic.logicintelligencetechnologies.in",
+    "https://logicvoice.logicintelligencetechnologies.in",
     "https://status.logicintelligencetechnologies.in",
     "https://groundline.logicintelligencetechnologies.in",
   ];
