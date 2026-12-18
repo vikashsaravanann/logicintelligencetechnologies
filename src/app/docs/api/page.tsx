@@ -6,9 +6,9 @@ import ApiDocsInteractive from "./components/ApiDocsInteractive";
 import { BetaTriggerButton } from "@/components/shared/BetaTriggerButton";
 
 export const metadata: Metadata = {
-  title: "REST API Reference (/api/v1) | Logic Intelligence Technologies",
+  title: "REST API Reference (/v1) | Logic Intelligence Technologies",
   description:
-    "Authenticate with scoped lit_sk_ keys or OAuth 2.1 tokens across /api/v1/messages, /api/v1/chat, /api/v1/models, /api/v1/files, and /api/v1/sessions.",
+    "Authenticate with scoped lsi_live_ keys or OAuth 2.1 tokens across the OpenAI-compatible /v1/chat/completions API and existing /api/v1 endpoints. Existing lit_sk_ keys remain supported.",
   alternates: { canonical: "/docs/api" },
 };
 
@@ -16,7 +16,10 @@ const ENDPOINTS = [
   ["POST", "/api/v1/messages", "messages", "Create a single-turn or multi-turn message (JSON or SSE stream) with optional live web search."],
   ["POST", "/api/v1/messages/count_tokens", "auth", "Compute exact input token estimate before calling /messages."],
   ["POST", "/api/v1/chat", "api_key", "OpenAI-compatible /chat completions endpoint supporting stream, file parts, and image_url."],
+  ["POST", "/api/v1/chat/completions", "api_key", "Compatible alias for OpenAI SDKs using the /api/v1 base path."],
   ["GET", "/api/v1/models", "public", "List active models (Logic Opus 0.1, Logic Cadence 0.1, Logic Symphony 0.1) & capabilities."],
+  ["POST", "/v1/chat/completions", "api_key", "OpenAI-compatible chat completions path for the api.logicintelligencetechnologies.in/v1 base URL."],
+  ["GET", "/v1/models", "public", "List the active model catalog from the unified /v1 API base URL."],
   ["GET / POST", "/api/v1/files", "files", "List or upload multipart documents (PDF, DOCX, CSV, TXT, images) with magic-byte verification."],
   ["GET / DELETE", "/api/v1/files/:id", "files", "Download extracted text summary or delete user-owned uploaded files."],
   ["GET / POST", "/api/v1/sessions", "auth", "List or start persisted Logic Super Intelligence conversation sessions."],
@@ -29,7 +32,7 @@ export default function ApiDocsPage() {
       activeHref="/docs/api"
       eyebrow="API Reference · /api/v1"
       title="Logic Super Intelligence REST API"
-      subtitle="Build directly on Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with scoped API keys, streaming SSE, Upstash Redis rate limiting, and DPDP Act 2023 controls."
+      subtitle="Build with Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 using scoped API keys, streaming SSE, rate limits, and account quotas."
     >
       {/* Endpoint Index */}
       <section className="glass-panel rounded-[28px] p-6 sm:p-8">
@@ -116,7 +119,8 @@ export default function ApiDocsPage() {
           </div>
           <h3 className="text-base font-bold text-gl-ink">Zero-Training API Policy</h3>
           <p className="text-xs leading-relaxed text-gl-ink-soft">
-            Requests sent with <code className="font-mono">lit_sk_</code> keys or OAuth 2.1 tokens are excluded from model training and handled in alignment with India&apos;s DPDP Act 2023.
+            Requests using this hosted API are sent to Groq for inference. API usage and account metadata are recorded to enforce quotas and operate the service. Review our{" "}
+            <Link href="/privacy" className="underline">Privacy Policy</Link> for data handling and retention details.
           </p>
         </div>
 
@@ -126,7 +130,7 @@ export default function ApiDocsPage() {
           </div>
           <h3 className="text-base font-bold text-gl-ink">Direct SSE Streaming</h3>
           <p className="text-xs leading-relaxed text-gl-ink-soft">
-            Set <code className="font-mono">stream: true</code> on <code className="font-mono">/api/v1/messages</code> or <code className="font-mono">/api/v1/chat</code> for unbuffered token streaming with standard rate-limit headers.
+            Set <code className="font-mono">stream: true</code> on <code className="font-mono">/v1/chat/completions</code>, <code className="font-mono">/api/v1/messages</code>, or <code className="font-mono">/api/v1/chat</code> for server-sent token streaming with standard rate-limit headers.
           </p>
         </div>
 

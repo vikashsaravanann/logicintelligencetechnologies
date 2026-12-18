@@ -27,7 +27,7 @@ export type MemoryCandidate = {
 };
 
 const SECRET_LIKE_RE =
-  /(?:\blit_sk_[A-Za-z0-9]{12,}|\bsk-(?:ant|proj|live|test)-[A-Za-z0-9_-]{12,}|\bgsk_[A-Za-z0-9]{16,}|\bpassword\b\s*[:=]|\botp\b\s*[:=]|\bcvv\b|-----BEGIN [A-Z ]+PRIVATE KEY-----)/i;
+  /(?:\blsi_live_[a-f0-9]{64}|\blit_sk_[A-Za-z0-9]{12,}|\bsk-(?:ant|proj|live|test)-[A-Za-z0-9_-]{12,}|\bgsk_[A-Za-z0-9]{16,}|\bpassword\b\s*[:=]|\botp\b\s*[:=]|\bcvv\b|-----BEGIN [A-Z ]+PRIVATE KEY-----)/i;
 
 const PROCEDURAL_RE =
   /\b(always|never|prefer|format|bullet\s*points|concise|step[- ]by[- ]step|tone|reply\s+in|respond\s+in|use\s+(?:tamil|tanglish|english|typescript|python)|keep\s+answers|remember\s+to)\b/i;

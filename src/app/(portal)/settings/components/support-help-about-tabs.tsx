@@ -281,7 +281,7 @@ const FAQS = [
   },
   {
     q: "How do I connect Logic Super Intelligence to Cursor, Claude, or Codex via MCP?",
-    a: "Point your MCP client to https://www.logicintelligencetechnologies.in/api/mcp using OAuth 2.1 PKCE (`logic login`) or a scoped `lit_sk_` Bearer key from /console.",
+    a: "Point your MCP client to https://www.logicintelligencetechnologies.in/api/mcp using OAuth 2.1 PKCE (`logic login`) or a scoped `lsi_live_` Bearer key from /console.",
   },
   {
     q: "How can I export or delete my account under DPDP Act 2023?",

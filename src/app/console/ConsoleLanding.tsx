@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Menu, X } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { COMPANY } from "@/config/company";
 
@@ -45,6 +45,7 @@ export function ConsoleLanding() {
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   async function startOAuth(provider: "google" | "github") {
     setError(null);
@@ -129,8 +130,8 @@ export function ConsoleLanding() {
       }}
     >
       {/* Top Bar matching Claude Console screenshot layout */}
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <Link href="/console" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight">
+      <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
+        <Link href="/console" className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-base font-semibold tracking-tight">
           <Image
             src="/images/logos/circular/lit-logic-voice-256.png"
             alt="Logic Console"
@@ -138,10 +139,10 @@ export function ConsoleLanding() {
             height={28}
             className="h-7 w-7 rounded-full object-cover ring-1 ring-black/10"
           />
-          <span className="font-lora text-lg font-medium text-[var(--lit-ink,#121826)]">Logic Console</span>
+          <span className="whitespace-nowrap font-lora text-lg font-medium text-[var(--lit-ink,#121826)]">Logic Console</span>
         </Link>
 
-        <nav aria-label="Console navigation" className="flex flex-wrap items-center gap-4 text-xs font-medium text-neutral-600 sm:gap-6 sm:text-[13px]">
+        <nav aria-label="Console navigation" className="hidden items-center gap-4 text-xs font-medium text-neutral-600 sm:gap-6 sm:text-[13px] md:flex">
           <Link href="/docs" className="hover:text-[var(--lit-ink,#121826)]">
             Developer docs
           </Link>
@@ -157,6 +158,41 @@ export function ConsoleLanding() {
           <Link
             href="/contact?topic=Enterprise%20API"
             className="rounded-lg border border-neutral-200/80 bg-white/80 px-3 py-1.5 font-semibold text-[var(--lit-ink,#121826)] shadow-2xs backdrop-blur-sm transition hover:bg-neutral-100"
+          >
+            Contact sales
+          </Link>
+        </nav>
+        <button
+          type="button"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white/80 text-neutral-700 transition hover:bg-neutral-100 md:hidden"
+          aria-label={mobileNavOpen ? "Close console navigation" : "Open console navigation"}
+          aria-expanded={mobileNavOpen}
+          aria-controls="console-mobile-navigation"
+          onClick={() => setMobileNavOpen((open) => !open)}
+        >
+          {mobileNavOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+        </button>
+        <nav
+          id="console-mobile-navigation"
+          aria-label="Mobile console navigation"
+          className={`${mobileNavOpen ? "flex" : "hidden"} absolute inset-x-4 top-[calc(100%-0.5rem)] flex-col gap-1 rounded-2xl border border-neutral-200 bg-white p-2 text-sm font-medium text-neutral-700 shadow-lg sm:inset-x-8 md:hidden`}
+        >
+          <Link href="/docs" onClick={() => setMobileNavOpen(false)} className="rounded-xl px-3 py-3 hover:bg-neutral-100">
+            Developer docs
+          </Link>
+          <Link href="/docs/api" onClick={() => setMobileNavOpen(false)} className="rounded-xl px-3 py-3 hover:bg-neutral-100">
+            API reference
+          </Link>
+          <Link href="/docs/cookbook" onClick={() => setMobileNavOpen(false)} className="rounded-xl px-3 py-3 hover:bg-neutral-100">
+            Cookbooks
+          </Link>
+          <Link href="/docs/quickstart" onClick={() => setMobileNavOpen(false)} className="rounded-xl px-3 py-3 hover:bg-neutral-100">
+            Quickstart
+          </Link>
+          <Link
+            href="/contact?topic=Enterprise%20API"
+            onClick={() => setMobileNavOpen(false)}
+            className="rounded-xl px-3 py-3 font-semibold text-[var(--lit-ink,#121826)] hover:bg-neutral-100"
           >
             Contact sales
           </Link>

@@ -27,7 +27,7 @@ import { playCliAuthorizationAnimation, playCliLoginAnimation, playFirstRunAnima
 async function askLogic(prompt, state, pipedContext = "") {
     const token = resolveBearerToken();
     if (!token) {
-        throw new Error("Not signed in. Run `logic login` or set LOGIC_API_KEY=lit_sk_...");
+        throw new Error("Not signed in. Run `logic login` or set LOGIC_API_KEY=lsi_live_...");
     }
     const fullUserContent = pipedContext ? `${prompt}\n\n---\nStdin Context:\n${pipedContext.slice(0, 30_000)}` : prompt;
     state.turns.push({ role: "user", content: fullUserContent });
@@ -89,7 +89,7 @@ async function main() {
                 "Usage: logic login [options]",
                 "",
                 "Options:",
-                "  --api-key <key>    Save a Developer Console key (lit_sk_...)",
+                "  --api-key <key>    Save a Developer Console key (lsi_live_...)",
                 "  --loopback         Start a local loopback HTTP listener for OAuth callback",
                 "  --no-browser       Print URL cleanly without opening system browser",
                 "  --switch-account   Prompt account selection cleanly",

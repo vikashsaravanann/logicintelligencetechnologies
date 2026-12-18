@@ -28,7 +28,7 @@ const TABS = [
     steps: [
       {
         title: "1. Export your scoped key from /console",
-        code: "export LOGIC_API_KEY=\"lit_sk_your_key_here\"",
+        code: "export LOGIC_API_KEY=\"lsi_live_your_key_here\"",
       },
       {
         title: "2. Call with TypeScript (@logic-intelligence/sdk)",

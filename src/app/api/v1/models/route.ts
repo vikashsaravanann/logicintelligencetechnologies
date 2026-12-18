@@ -20,8 +20,8 @@ export async function GET(req: Request) {
       streaming: true,
       vision: true,
       web_search: true,
-      structured_tools: true,
-      mcp: true,
+      structured_tools: false,
+      mcp: false,
       max_output_tokens: 8192,
     },
   }));

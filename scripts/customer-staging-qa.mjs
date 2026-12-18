@@ -10,14 +10,33 @@
 import { chromium } from "@playwright/test";
 
 const BASE = (process.env.QA_BASE_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
-const ROUTES = ["/", "/services", "/pricing", "/book-consultation", "/logic", "/settings/connectors", "/verify"];
+const ROUTES = [
+  "/",
+  "/services",
+  "/pricing",
+  "/book-consultation",
+  "/logic",
+  "/settings/connectors",
+  "/verify",
+  "/console",
+  "/docs",
+  "/docs/api",
+  "/docs/auth",
+  "/docs/quickstart",
+  "/docs/mcp",
+  "/v1/models",
+];
 
 async function main() {
   const browser = await chromium.launch({ headless: true });
   const results = [];
   for (const vp of [
-    { name: "mobile", width: 390, height: 844 },
+    { name: "phone", width: 390, height: 844 },
+    { name: "tablet", width: 768, height: 1024 },
+    { name: "laptop", width: 1280, height: 800 },
     { name: "desktop", width: 1440, height: 900 },
+    { name: "full-hd-tv", width: 1920, height: 1080 },
+    { name: "4k-tv", width: 3840, height: 2160 },
   ]) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     const errors = [];
