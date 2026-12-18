@@ -42,7 +42,7 @@ export default function ApiKeyCreatedEmail({
       envelopeSlip={{
         title: "NEW API KEY RECORD",
         rows: [
-          { leftLabel: "Key Label", leftValue: keyName, rightLabel: "Suffix", rightValue: `lit_sk_••••${keyLast4}` },
+          { leftLabel: "Key Label", leftValue: keyName, rightLabel: "Suffix", rightValue: `lsi_live_••••${keyLast4}` },
           { leftLabel: "Scopes", leftValue: scopes.join(", "), rightLabel: "Created", rightValue: createdAt },
         ],
       }}
@@ -54,10 +54,10 @@ export default function ApiKeyCreatedEmail({
         </EmailTitle>
         <EmailGreeting name={recipientName} />
         <EmailBody>
-          A new secret API key (<code>lit_sk_••••{keyLast4}</code>) was generated under your Developer Console &amp; API Settings.
+          A new secret API key (<code>lsi_live_••••{keyLast4}</code>) was generated under your Developer Console &amp; API Settings.
         </EmailBody>
         <EmailNotice title="Key Handling Rule">
-          Store your API key in environment variables only — never commit <code>lit_sk_</code> credentials into Git repositories or client bundles.
+          Store your API key in environment variables only — never commit <code>lsi_live_</code> credentials into Git repositories or client bundles.
         </EmailNotice>
         <EmailButton href={consoleUrl}>Manage API Keys</EmailButton>
       </EmailContent>

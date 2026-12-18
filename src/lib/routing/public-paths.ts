@@ -37,6 +37,7 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/proposal",
   "/refund-policy",
   "/services",
+  "/status",
   // read-only chats shared with "Share in one tap" (noindex; revocable)
   "/share",
   "/support",

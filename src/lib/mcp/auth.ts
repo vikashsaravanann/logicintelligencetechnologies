@@ -20,6 +20,7 @@ export type McpAuthContext = {
   scopes: string[];
   authKind: "oauth" | "api_key";
   apiKeyId?: string;
+  apiKeyRequests?: number;
 };
 
 export function sha256Hex(raw: string): string {
@@ -51,7 +52,7 @@ export function unauthorizedMcpHeaders(): Record<string, string> {
 
 /**
  * Resolve strictly authenticated MCP / Developer caller context from either
- * OAuth 2.1 access token (`lit_oa_...`) or Developer API Key (`lit_sk_...`).
+ * OAuth 2.1 access token (`lit_oa_...`) or Developer API Key (`lsi_live_...`; legacy `lit_sk_...` keys are also accepted).
  */
 export async function authenticateDeveloperBearer(authHeader: string | null): Promise<McpAuthContext | null> {
   const token = (authHeader ?? "").replace(/^Bearer\s+/i, "").trim();
@@ -86,7 +87,7 @@ export async function authenticateDeveloperBearer(authHeader: string | null): Pr
     const hash = hashApiKey(token);
     const { data: key } = await db
       .from("logic_api_keys")
-      .select("id, user_id, scopes, expires_at, revoked_at")
+      .select("id, user_id, requests, scopes, expires_at, revoked_at")
       .eq("key_hash", hash)
       .maybeSingle();
     if (!key || key.revoked_at) return null;
@@ -105,6 +106,7 @@ export async function authenticateDeveloperBearer(authHeader: string | null): Pr
       scopes: Array.isArray(key.scopes) && key.scopes.length ? key.scopes : ["messages", "mcp:read", "mcp:ask", "files"],
       authKind: "api_key",
       apiKeyId: key.id,
+      apiKeyRequests: typeof key.requests === "number" ? key.requests : 0,
     };
   }
 

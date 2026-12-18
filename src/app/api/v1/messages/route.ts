@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   const started = Date.now();
   const auth = await authenticateDeveloperRequest(req);
   if (!auth) {
-    return apiErr(401, "authentication_error", "Missing or invalid `Authorization: Bearer lit_sk_...` or `x-api-key`.");
+    return apiErr(401, "authentication_error", "Missing or invalid `Authorization: Bearer lsi_live_...` or `x-api-key`.");
   }
   if (!hasDeveloperScope(auth, "messages")) {
     return apiErr(403, "permission_error", "This token does not carry the `messages` scope.");

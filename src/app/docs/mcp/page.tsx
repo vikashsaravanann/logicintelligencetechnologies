@@ -82,7 +82,7 @@ export default function McpDocsPage() {
 {`curl -X POST https://www.logicintelligencetechnologies.in/api/mcp \\
   -H "Content-Type: application/json" \\
   -H "Accept: application/json, text/event-stream" \\
-  -H "Authorization: Bearer lit_sk_your_api_key" \\
+  -H "Authorization: Bearer lsi_live_your_api_key" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"1.0.0"}}}'`}
         </pre>
       </section>

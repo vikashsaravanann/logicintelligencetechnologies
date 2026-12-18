@@ -19,6 +19,7 @@
 | `SMTP_PASSWORD` | Server | Server Only | Optional | Application-specific secure password |
 | `XAI_API_KEY` | Server | Server Only | Optional | Grok/xAI inference API key for `/ai` assistant |
 | `CRON_SECRET` | Server | Server Only | Optional | Bearer token required to trigger `/api/cron/*` endpoints |
+| `AI_EVAL_TOKEN` | Server | Server Only | Optional | Lets the nightly RAG golden eval authenticate to `/api/ai` via the `x-eval-token` header; must match the GitHub Actions secret of the same name (min. 32 characters) |
 
 ---
 

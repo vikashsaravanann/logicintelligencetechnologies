@@ -40,7 +40,7 @@ export default function ApiKeyRevokedEmail({
       envelopeSlip={{
         title: "REVOKED CREDENTIAL",
         rows: [
-          { leftLabel: "Key Label", leftValue: keyName, rightLabel: "Suffix", rightValue: `lit_sk_••••${keyLast4}` },
+          { leftLabel: "Key Label", leftValue: keyName, rightLabel: "Suffix", rightValue: `lsi_live_••••${keyLast4}` },
           { leftLabel: "Status", leftValue: "Revoked", rightLabel: "Effective", rightValue: revokedAt },
         ],
       }}
@@ -52,7 +52,7 @@ export default function ApiKeyRevokedEmail({
         </EmailTitle>
         <EmailGreeting name={recipientName} />
         <EmailBody>
-          We permanently deactivated API key <strong>{keyName}</strong> (<code>lit_sk_••••{keyLast4}</code>). Existing requests using this key will no longer authenticate.
+          We permanently deactivated API key <strong>{keyName}</strong> (<code>lsi_live_••••{keyLast4}</code>). Existing requests using this key will no longer authenticate.
         </EmailBody>
         <EmailNotice title="Rotation Tip">
           If this key ran automated cron scripts or MCP bridges, replace it with a freshly issued key from your Developer Console.

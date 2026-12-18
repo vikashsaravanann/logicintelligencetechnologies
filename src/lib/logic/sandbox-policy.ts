@@ -16,7 +16,7 @@ export const SANDBOX_7_WALLS = {
 } as const;
 
 const SENSITIVE_ENV_OR_TOKEN_RE =
-  /(?:SUPABASE_SERVICE_ROLE_KEY|GROQ_API_KEY|CASHFREE_SECRET_KEY|SMTP_PASSWORD|LOGIC_BYOK_KEY|lit_sk_[A-Za-z0-9]+|sk-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}\.[A-Za-z0-9_-]{2,})/g;
+  /(?:SUPABASE_SERVICE_ROLE_KEY|GROQ_API_KEY|CASHFREE_SECRET_KEY|SMTP_PASSWORD|LOGIC_BYOK_KEY|lsi_live_[a-f0-9]{64}|lit_sk_[A-Za-z0-9]+|sk-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{2,}\.[A-Za-z0-9_-]{2,})/g;
 
 /** Scrub secrets, filesystem paths, and tokens from error traces before LLM retry or UI display. */
 export function sanitizeTracebackForModel(rawError: string): string {

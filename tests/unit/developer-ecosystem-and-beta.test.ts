@@ -30,6 +30,13 @@ test("API key plan limits and scopes follow approved developer ecosystem tiers",
   assert.ok(MCP_SCOPES.includes("mcp:read"));
 });
 
+test("OpenAI chat endpoint enforces the shared messages scope and key expiry checks", () => {
+  const chatRoute = readFileSync(join(ROOT, "src/app/api/v1/chat/route.ts"), "utf8");
+  assert.match(chatRoute, /authenticateDeveloperRequest\(request\)/);
+  assert.match(chatRoute, /hasDeveloperScope\(auth,\s*"messages"\)/);
+  assert.doesNotMatch(chatRoute, /looksLikeApiKey\(raw\)/);
+});
+
 test("OAuth 2.1 PKCE S256 challenge and MCP 401 discovery headers conform to RFC 9728", () => {
   // RFC 7636 Appendix B test vector
   const challenge = pkceChallengeS256("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk");
@@ -220,6 +227,6 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
 
   const llmsSrc = readFileSync(join(ROOT, "src/lib/seo/llms.ts"), "utf8");
   assert.match(llmsSrc, /"developer"/);
-  assert.match(llmsSrc, /lit_sk_/);
+  assert.match(llmsSrc, /lsi_live_/);
   assert.match(llmsSrc, /downloads\/logic-cli\.tgz/);
 });

@@ -1,10 +1,22 @@
 from __future__ import annotations
 
+import json
 import os
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 import httpx
 from pydantic import BaseModel, Field
+
+
+def _parse_stream_event(raw: str) -> dict[str, Any]:
+    try:
+        event = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ValueError("The API returned malformed streaming event data.") from error
+    if not isinstance(event, dict):
+        raise TypeError("The API streaming event must be a JSON object.")
+    return event
 
 
 class UsageInfo(BaseModel):
@@ -74,8 +86,6 @@ class _MessagesResource:
         system: str | None = None,
         max_tokens: int = 2048,
     ) -> Iterator[str]:
-        import json
-
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
@@ -98,10 +108,7 @@ class _MessagesResource:
                 raw = line[5:].strip()
                 if not raw:
                     continue
-                try:
-                    ev = json.loads(raw)
-                except Exception:
-                    continue
+                ev = _parse_stream_event(raw)
                 if ev.get("type") == "content_block_delta":
                     delta = ev.get("delta") or {}
                     if delta.get("text"):

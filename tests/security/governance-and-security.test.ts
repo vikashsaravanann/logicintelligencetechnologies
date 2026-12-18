@@ -44,9 +44,10 @@ test("security: sandbox input path & traceback scrubber block traversal and secr
   assert.equal(isAllowedSandboxInputPath("user-1", "user-2/invoice.pdf"), false);
   assert.equal(isAllowedSandboxInputPath("user-1", "user-1/secrets.env"), false);
 
-  const scrubbed = sanitizeTracebackForModel("Error at /Users/vikash/Projects/.env SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaa.bbb");
+  const scrubbed = sanitizeTracebackForModel("Error at /Users/vikash/Projects/.env SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaa.bbb lsi_live_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef");
   assert.ok(!scrubbed.includes("eyJhbGci"));
   assert.ok(!scrubbed.includes("/Users/vikash"));
+  assert.ok(!scrubbed.includes("lsi_live_"));
   assert.ok(scrubbed.includes("[REDACTED]"));
 });
 
