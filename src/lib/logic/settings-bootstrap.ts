@@ -397,7 +397,7 @@ export async function loadSettingsBootstrap(user: SettingsAuthUser): Promise<Set
       : []),
   ];
 
-  const notifItems = ((notifFeedRes.data ?? []) as SettingsBootstrapPayload["notifications"]["items"]) ?? [];
+  const notifItems = (notifFeedRes.data ?? []) as SettingsBootstrapPayload["notifications"]["items"];
   const unreadCount = notifItems.filter((n) => !n.read_at).length;
 
   const fullName = profile?.full_name || (user.user_metadata?.full_name as string | undefined) || "";
