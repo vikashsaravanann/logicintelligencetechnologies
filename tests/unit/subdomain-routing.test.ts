@@ -14,6 +14,9 @@ test("product subdomains rewrite roots and nested paths to their own sections", 
     ["api.logicintelligencetechnologies.in", "/", "/api/v1"],
     ["api.logicintelligencetechnologies.in", "/v1", "/api/v1"],
     ["api.logicintelligencetechnologies.in", "/v1/models", "/api/v1/models"],
+    ["logic.logicintelligencetechnologies.in", "/", "/logic"],
+    ["logicvoice.logicintelligencetechnologies.in", "/", "/logicvoice"],
+    ["logicvoice.logicintelligencetechnologies.in", "/features", "/logicvoice/features"],
   ] as const;
 
   for (const [host, path, expected] of cases) {

@@ -4,13 +4,16 @@ import { apiCorsOptions, withApiCors } from "@/lib/logic/api-cors";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export function GET(request: Request) {
   const response = NextResponse.json(
     {
-      object: "api_status",
+      object: "gateway",
       status: "ok",
-      service: "logic-intelligence-technologies-api",
+      service: "Logic Intelligence Technologies API",
       version: "v1",
+      models: "/v1/models",
+      chat_completions: "/v1/chat/completions",
+      documentation: "https://docs.logicintelligencetechnologies.in",
     },
     { headers: { "Cache-Control": "no-store" } },
   );
