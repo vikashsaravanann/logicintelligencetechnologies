@@ -48,6 +48,7 @@ export function resolveSubdomainPath(hostHeader: string | null, pathname: string
   if (!targetPrefix) return null;
 
   if (subdomain === "api") {
+    if (pathname === "/") return "/api/v1";
     if (pathname === "/v1") return "/api/v1";
     if (pathname.startsWith("/v1/")) return `/api${pathname}`;
     return null;

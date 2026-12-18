@@ -1,6 +1,12 @@
 const FIRST_PARTY_ORIGINS = [
   "https://logicintelligencetechnologies.in",
   "https://www.logicintelligencetechnologies.in",
+  "https://api.logicintelligencetechnologies.in",
+  "https://console.logicintelligencetechnologies.in",
+  "https://docs.logicintelligencetechnologies.in",
+  "https://ai.logicintelligencetechnologies.in",
+  "https://status.logicintelligencetechnologies.in",
+  "https://groundline.logicintelligencetechnologies.in",
 ] as const;
 
 type ApiCorsEnvironment = {
