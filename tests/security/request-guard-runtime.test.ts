@@ -58,3 +58,17 @@ test("runtime: production rate limiter fails closed without Redis", () => run(`
   import {rateLimit} from './src/lib/ai/rate-limit.ts';
   assert.equal(await rateLimit('test:production',6,60000),false);
 `, true));
+test("runtime: eval token must match a configured secret of at least 32 characters", () => run(`
+  import assert from 'node:assert/strict';
+  process.env.AI_EVAL_TOKEN = 'test-eval-token-that-is-long-enough-1234';
+  const {isAiEvalTokenValid, guardAiRequest} = await import('./src/lib/ai/request-guard.ts');
+  const withToken = (value) => new Request('http://localhost', {method:'POST', headers:{'x-eval-token': value}});
+  assert.equal(isAiEvalTokenValid(withToken(process.env.AI_EVAL_TOKEN)), true);
+  assert.equal(isAiEvalTokenValid(withToken('wrong-token-that-is-also-long-enough-12')), false);
+  assert.equal(isAiEvalTokenValid(new Request('http://localhost', {method:'POST'})), false);
+  const result = await guardAiRequest(withToken(process.env.AI_EVAL_TOKEN));
+  assert.equal(result.ok, true);
+  assert.equal(result.isEval, true);
+  process.env.AI_EVAL_TOKEN = 'too-short';
+  assert.equal(isAiEvalTokenValid(withToken('too-short')), false);
+`));
