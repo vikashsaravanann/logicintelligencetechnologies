@@ -22,7 +22,7 @@ const CARDS = [
     href: "/docs/quickstart",
     title: "Developer Quickstart",
     description:
-      "Authenticate in under 60 seconds via OAuth 2.1 (`logic login`) or scoped `lit_sk_` keys and send your first API call.",
+      "Authenticate in under 60 seconds via OAuth 2.1 (`logic login`) or scoped `lsi_live_` keys and send your first API call.",
     icon: Terminal,
     tone: "bg-gl-blue-light text-gl-blue-accent",
   },
@@ -38,7 +38,7 @@ const CARDS = [
     href: "/docs/auth",
     title: "Authentication & API Keys",
     description:
-      "OAuth 2.1 PKCE discovery (`/.well-known/*`), SHA-256 scoped `lit_sk_` keys, key rotation, and RBAC permission scopes.",
+      "OAuth 2.1 PKCE discovery (`/.well-known/*`), SHA-256 scoped `lsi_live_` keys, key rotation, and RBAC permission scopes.",
     icon: KeyRound,
     tone: "bg-gl-pink-light text-gl-pink-accent",
   },

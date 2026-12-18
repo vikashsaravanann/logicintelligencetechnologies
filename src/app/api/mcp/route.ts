@@ -38,7 +38,7 @@ async function handleMcpRequest(req: Request): Promise<Response> {
           error: {
             code: -32001,
             message:
-              "Unauthorized. Complete OAuth 2.1 authorization or pass `Authorization: Bearer lit_sk_...` from /console.",
+              "Unauthorized. Complete OAuth 2.1 authorization or pass `Authorization: Bearer lsi_live_...` from /console.",
           },
           id: null,
         }),

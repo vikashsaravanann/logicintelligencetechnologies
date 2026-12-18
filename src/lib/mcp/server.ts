@@ -385,7 +385,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
       if (!hasScope(ctx, "mcp:memory:write")) {
         return mcpErr("Insufficient scope: `mcp:memory:write` is required.");
       }
-      if (/\b(?:lit_sk_|lit_oa_|sk-[a-z]+-|password\s*[:=]|otp\s*[:=])/i.test(content)) {
+      if (/\b(?:lsi_live_|lit_sk_|lit_oa_|sk-[a-z]+-|password\s*[:=]|otp\s*[:=])/i.test(content)) {
         return mcpErr("Refused to store secret-like or credential strings in memory.");
       }
       const memoryType = classifyMemoryType(content);

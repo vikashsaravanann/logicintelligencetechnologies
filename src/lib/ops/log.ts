@@ -10,7 +10,7 @@ function redactValue(v: unknown, depth = 0): unknown {
   if (typeof v === "string") {
     return v
       .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]")
-      .replace(/\b(?:lit_sk_|sk-|gsk_|eyJ)[A-Za-z0-9._-]{10,}\b/g, "[secret]")
+      .replace(/\b(?:lsi_live_|lit_sk_|sk-|gsk_|eyJ)[A-Za-z0-9._-]{10,}\b/g, "[secret]")
       .replace(/(?:\+?\d[\s-]?){10,16}/g, "[number]")
       .slice(0, 2000);
   }

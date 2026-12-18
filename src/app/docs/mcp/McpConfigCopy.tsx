@@ -14,7 +14,7 @@ const CLIENT_CONFIGS = [
       "command": "npx",
       "args": ["-y", "https://www.logicintelligencetechnologies.in/downloads/logic-mcp.tgz"],
       "env": {
-        "LOGIC_API_KEY": "lit_sk_your_api_key"
+        "LOGIC_API_KEY": "lsi_live_your_api_key"
       }
     }
   }
@@ -25,7 +25,7 @@ const CLIENT_CONFIGS = [
     name: "Claude Code CLI",
     subtitle: "Register remote Streamable HTTP MCP directly",
     snippet: `claude mcp add --transport http logic-super-intelligence https://www.logicintelligencetechnologies.in/api/mcp \\
-  --header "Authorization: Bearer lit_sk_your_api_key"`,
+  --header "Authorization: Bearer lsi_live_your_api_key"`,
   },
   {
     id: "cursor",
@@ -36,7 +36,7 @@ const CLIENT_CONFIGS = [
     "logic-super-intelligence": {
       "url": "https://www.logicintelligencetechnologies.in/api/mcp",
       "headers": {
-        "Authorization": "Bearer lit_sk_your_api_key"
+        "Authorization": "Bearer lsi_live_your_api_key"
       }
     }
   }
