@@ -35,7 +35,7 @@ const bodySchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const auth = await guardAiRequest();
+    const auth = await guardAiRequest(req);
     if (!auth.ok) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     const json = await readBoundedAiJson(req);
     const parsed = bodySchema.safeParse(json);

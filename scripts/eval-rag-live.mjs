@@ -3,6 +3,7 @@
  * Requires SITE_URL. Optional XAI/GROQ keys are on the server, not here.
  */
 const SITE = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "";
+const EVAL_TOKEN = process.env.AI_EVAL_TOKEN || "";
 const cases = [
   { id: "launch-price", q: "How much is the Digital Launch Pack?", must: ["11,999", "11999"] },
   { id: "pro-price", q: "What does the Business Pro Pack cost?", must: ["34,999", "34999"] },
@@ -20,6 +21,9 @@ if (!SITE) {
   console.log("SITE_URL missing — skip live eval");
   process.exit(0);
 }
+if (!EVAL_TOKEN) {
+  console.log("AI_EVAL_TOKEN missing — production /api/ai requires auth, so every case will fail");
+}
 
 let passed = 0;
 const failures = [];
@@ -27,11 +31,19 @@ for (const item of cases) {
   try {
     const res = await fetch(`${SITE.replace(/\/$/, "")}/api/ai`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(EVAL_TOKEN ? { "x-eval-token": EVAL_TOKEN } : {}),
+      },
       body: JSON.stringify({ message: item.q, text: item.q, stream: false, mode: "company", max_tokens: 400 }),
       signal: AbortSignal.timeout(35000),
     });
     const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      failures.push(item.id);
+      console.log(`FAIL  ${item.id}  HTTP ${res.status}  ${String(data.error || "").slice(0, 180)}`);
+      continue;
+    }
     const reply = String(data.generated_text || data.reply || "").toLowerCase();
     const hit = item.must.some((m) => reply.includes(m.toLowerCase()));
     if (hit) {
