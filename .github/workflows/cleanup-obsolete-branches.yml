@@ -34,11 +34,14 @@ jobs:
                 console.log(`Deleted: ${name}`);
               } catch (err) {
                 const status = err.status || err.response?.status;
-                if (status === 404) {
+                const message = err.message || String(err);
+                const missingRef =
+                  status === 404 || (status === 422 && /Reference does not exist/i.test(message));
+                if (missingRef) {
                   console.log(`Already gone: ${name}`);
                 } else {
-                  console.error(`Failed ${name}:`, err.message || err);
-                  core.setFailed(`Failed to delete ${name}: ${err.message || err}`);
+                  console.error(`Failed ${name}:`, message);
+                  core.setFailed(`Failed to delete ${name}: ${message}`);
                 }
               }
             }
