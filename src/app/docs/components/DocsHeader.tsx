@@ -14,6 +14,7 @@ export const DOCS_HEADER_NAV = [
   { href: "/docs/mcp", label: "Universal MCP" },
   { href: "/docs/auth", label: "Auth & API Keys" },
   { href: "/docs/api", label: "API Reference" },
+  { href: "/docs/pricing", label: "Pricing" },
   { href: "/docs/cookbook", label: "Cookbook" },
   { href: "/docs/cli", label: "Logic CLI" },
   { href: "/downloads", label: "Desktop & CLI" },

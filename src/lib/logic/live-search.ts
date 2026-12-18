@@ -68,6 +68,7 @@ const DISTANCE = /\b(distance|how (many|much) (km|kms|kilomet(er|re)s?|miles|hou
 const LOCATE = /\b(where is|where's|location of|how to reach|which area is|famous for|known for|special about)\b/i;
 const WIKI = /\b(who (is|was)|tell me about|history of|biography of|wikipedia|what is the capital of|founded|population of)\b/i;
 const WEB_RESEARCH = /\b(question paper|public exam|board exam|previous year|pyq|blueprint|marking scheme|important questions?|syllabus|exam\s+20\d{2}|20(?:2[0-9]|1[5-9])\s*(?:to|[-–])\s*202\d|10th|11th|12th|hsc|sslc|cbse|icse|neet|jee|search\s+(online|the web|internet)|look\s+up|find\s+online|latest\s+syllabus|deep\s+research)\b/i;
+export const ENTERTAINMENT_WEB = /\b(upcoming\s+(movies?|films?|releases?|shows?|series)|new\s+(movies?|films?|releases?)|now\s+(showing|playing|in\s+theat(er|re)s?)|movies?\s+(in\s+theat(er|re)s?|this\s+(week|month|year)|202[5-9])|secret\s+wars|avengers|doomsday|marvel|mcu|box\s+office|trailer|teaser|release\s+date|ott\s+release|kollywood|bollywood|tollywood|hollywood|cast\s+and\s+crew|movie\s+theor(y|ies)|fan\s+theor(y|ies))\b/i;
 
 /** Which live source a question needs, or null. Questions about the company use company knowledge instead. */
 export function liveNeed(question: string): LiveNeed | null {
@@ -88,7 +89,7 @@ export function liveNeed(question: string): LiveNeed | null {
   if (CLOCK.test(q)) return "clock";
   if (LOCATE.test(q)) return "locate";
   if (PLACES_ASK.test(q) && PLACE_KINDS.some(([re]) => re.test(q)) && /\b(in|at|near|around)\s+[A-Za-z]/i.test(q)) return "places";
-  if (WEB_RESEARCH.test(q)) return "web";
+  if (WEB_RESEARCH.test(q) || ENTERTAINMENT_WEB.test(q)) return "web";
   if (NEWS.test(q)) return "news";
   if (WIKI.test(q)) return "wiki";
   return null;
@@ -742,3 +743,6 @@ export const LIVE_STATUS: Record<LiveNeed, string> = {
 /** Extra answer rules sent only with place, distance and location results. */
 export const PLACE_RULES =
   "LOCAL PLACES: when LIVE WEB RESULTS list places, give a clean numbered list: bold name, then area/address, phone and hours exactly as listed (omit what is missing; never invent a phone number, address or hours). For 'best' or 'famous' questions, also add well-known, long-established names you are confident about from general knowledge (marked 'well known locally', without phone numbers unless listed), then one line of practical tips (peak hours, what to try, booking). For early-morning food, put places that open before 7 am first. For bars and pubs, mention they serve only adults (21+ in Tamil Nadu and Karnataka) and to never drink and drive. For distances, give the road distance and driving time from the results, plus a practical note on routes, tolls or trains/buses when useful.";
+
+export const ENTERTAINMENT_RULES =
+  "MOVIES & ENTERTAINMENT: Never reply with a bare 'required details are not available' for upcoming movies, current theatrical releases, or franchises like Avengers: Secret Wars. Structure your answer cleanly into: (1) Confirmed Facts from LIVE WEB RESULTS & verified knowledge (release window, cast, director, studios, current theatrical/OTT status), (2) Popular Theories & Comic-Book Context (explicitly labeled as 'Popular Theories / Speculation' when unconfirmed by Marvel/studios, e.g., Battleworld, multiverse variants, Doctor Doom storylines), and (3) Practical Booking/Watch context if helpful. Keep confirmed facts strictly distinct from fan theories.";

@@ -142,7 +142,9 @@ test("Projects total redesign: migration, cross-chat memory engine, knowledge fi
 
 test("Spinning Logic SI logo preserved intact with side-by-side shimmering status labels", () => {
   const indicator = readFileSync(join(ROOT, "src/features/logic-ai/ThinkingIndicator.tsx"), "utf8");
-  assert.match(indicator, /LogicOrbLogo size=\{22\}/);
+  assert.match(indicator, /LogicOrbLogo size=\{18\}/);
+  assert.match(indicator, /inline-flex items-center gap-2/);
+  assert.match(indicator, /text-\[12\.5px\] leading-none/);
   assert.match(indicator, /lit-shimmer-text/);
   assert.match(indicator, /AnimatePresence/);
 });

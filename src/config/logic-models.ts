@@ -60,7 +60,7 @@ export const LOGIC_MODELS: LogicModel[] = [
   },
 ];
 
-const RANK: Record<LogicPlanId, number> = { included: 0, plus: 1, pro: 2, max: 3, enterprise: 3 };
+const RANK: Record<LogicPlanId, number> = { included: 0, plus: 1, pro: 2, max: 3, team: 3, enterprise: 3 };
 
 export function planRank(plan: LogicPlanId): number {
   return RANK[plan] ?? 0;

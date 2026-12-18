@@ -29,7 +29,7 @@ export default async function ConsolePage() {
     return <ConsoleLanding />;
   }
 
-  const [quota, { data: keyRows }, { data: usageRows }] = await Promise.all([
+  const [quota, { data: keyRows }, { data: usageRows }, walletRes] = await Promise.all([
     usageLimitsFor(user),
     db
       .from("logic_api_keys")
@@ -43,13 +43,21 @@ export default async function ConsolePage() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(200),
+    db
+      .from("credit_wallets")
+      .select("prepaid_balance_paise, promo_balance_paise")
+      .eq("user_id", user.id)
+      .maybeSingle(),
   ]);
 
   const plan = logicPlan(quota.planId);
+  const walletRow = walletRes.data as { prepaid_balance_paise?: number; promo_balance_paise?: number } | null;
+  const walletBalancePaise = (walletRow?.prepaid_balance_paise ?? 0) + (walletRow?.promo_balance_paise ?? 0);
 
   return (
     <main className="min-h-screen bg-[var(--lit-bg,#FFFFFF)] text-[var(--lit-ink,#121826)]">
       <ConsoleClient
+        userId={user.id}
         userEmail={user.email ?? ""}
         planId={quota.planId}
         planName={plan.name}
@@ -58,6 +66,7 @@ export default async function ConsolePage() {
         initialUsage={(usageRows ?? []) as ConsoleUsageRow[]}
         sessionPctUsed={quota.session.percent}
         weekPctUsed={quota.week.percent}
+        walletBalancePaise={walletBalancePaise}
       />
     </main>
   );

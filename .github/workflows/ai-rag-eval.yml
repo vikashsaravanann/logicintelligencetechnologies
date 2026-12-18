@@ -1,0 +1,55 @@
+name: LIT — AI & RAG Evaluation
+
+on:
+  schedule:
+    - cron: "30 20 * * 0"
+  workflow_dispatch:
+    inputs:
+      run_live_eval:
+        description: "Run live production /api/ai evaluation (requires live token or public endpoint)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+concurrency:
+  group: lit-ai-rag-eval
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rag-eval:
+    name: Deterministic & Optional Live RAG Evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Deterministic RAG golden set evaluation
+        run: node scripts/eval-rag-golden.mjs --recall-k --confusion-matrix --compare-models
+
+      - name: Optional live-model evaluation (skips if unconfigured)
+        if: github.event.inputs.run_live_eval == 'true' || github.event_name == 'schedule'
+        env:
+          SITE_URL: https://www.logicintelligencetechnologies.in
+          RAG_EVAL_TOKEN: ${{ secrets.RAG_EVAL_TOKEN }}
+        run: |
+          if [ -z "${RAG_EVAL_TOKEN:-}" ]; then
+            echo "RAG_EVAL_TOKEN not configured; skipping live-model eval cleanly."
+            exit 0
+          fi
+          node scripts/eval-rag-live.mjs

@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { DocsShell } from "@/app/docs/components/DocsShell";
+
+const LEGAL: Record<string, { title: string; body: string }> = {
+  "refund-policy": {
+    title: "API Wallet & Subscription Refund Policy",
+    body: "Prepaid API wallet balances and 30-day Logic Super Intelligence subscriptions follow the official Logic Intelligence Technologies Refund Policy.",
+  },
+  sla: {
+    title: "Service Availability & Upstream Disclosure",
+    body: "Logic Intelligence Technologies owns gateway auth, credit reservation/settlement, routing, and telemetry. Upstream LLM & STT availability and latency depend on Groq Cloud; custom commercial terms are scoped only inside signed Enterprise agreements.",
+  },
+};
+
+export function generateStaticParams() {
+  return Object.keys(LEGAL).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const item = LEGAL[slug];
+  return { title: item ? `${item.title} | Logic Intelligence Technologies` : "Legal | Logic Intelligence Technologies" };
+}
+
+export default async function DocsLegalPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const item = LEGAL[slug];
+  if (!item) notFound();
+
+  return (
+    <DocsShell eyebrow="Legal & Disclosures" title={item.title} subtitle="Transparent API & platform commercial terms.">
+      <div className="mx-auto max-w-3xl space-y-6">
+        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700">{item.body}</p>
+        <Link href="/refund-policy" className="inline-block text-xs font-semibold text-[#0B94DE] hover:underline">
+          View Company Refund Policy →
+        </Link>
+      </div>
+    </DocsShell>
+  );
+}

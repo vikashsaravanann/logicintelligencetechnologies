@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -17,17 +17,31 @@ import {
 import {
   Activity,
   AlertTriangle,
+  Bell,
   Check,
   Copy,
   Gauge,
   KeyRound,
+  Menu,
   Play,
   PlugZap,
   Plus,
+  Search,
   Shield,
   Terminal,
   Trash2,
+  X,
 } from "lucide-react";
+import {
+  AgentsSection,
+  CostOptimizationSection,
+  ModelHubSection,
+  ReferralsSection,
+  SmartRoutingSection,
+  SupportAndCommsSection,
+  WalletBillingSection,
+  fmtMoney,
+} from "./ConsoleSections";
 
 export type ConsoleKeyRecord = {
   id: string;
@@ -63,9 +77,47 @@ const ALL_SCOPES = [
   { id: "mcp:memory:write", label: "MCP Memory Write" },
 ] as const;
 
-type TabId = "overview" | "keys" | "workbench" | "mcp" | "logs";
+type TabId =
+  | "overview"
+  | "workbench"
+  | "agents"
+  | "models"
+  | "keys"
+  | "usage"
+  | "usage-minimal"
+  | "cost-optimization"
+  | "smart-routing"
+  | "logs"
+  | "mcp"
+  | "billing"
+  | "referrals"
+  | "enterprises"
+  | "announcements"
+  | "support"
+  | "team";
+
+const CONSOLE_NAV: ReadonlyArray<{ id: TabId; label: string; group: "Build" | "Observe" | "Organization" }> = [
+  { id: "overview", label: "Dashboard", group: "Build" },
+  { id: "workbench", label: "Playground / Messages", group: "Build" },
+  { id: "agents", label: "Agents", group: "Build" },
+  { id: "models", label: "Model Hub", group: "Build" },
+  { id: "keys", label: "Virtual Keys", group: "Build" },
+  { id: "mcp", label: "Universal MCP", group: "Build" },
+  { id: "usage", label: "Spending & Usage", group: "Observe" },
+  { id: "usage-minimal", label: "Usage Viewer (minimal)", group: "Observe" },
+  { id: "cost-optimization", label: "Cost Optimization", group: "Observe" },
+  { id: "smart-routing", label: "Smart Routing", group: "Observe" },
+  { id: "logs", label: "Logs", group: "Observe" },
+  { id: "billing", label: "Wallet & Billing", group: "Organization" },
+  { id: "referrals", label: "Referrals", group: "Organization" },
+  { id: "enterprises", label: "Enterprises", group: "Organization" },
+  { id: "announcements", label: "Announcements", group: "Organization" },
+  { id: "support", label: "Support", group: "Organization" },
+  { id: "team", label: "Team & Settings", group: "Organization" },
+];
 
 export function ConsoleClient({
+  userId = "",
   userEmail,
   planId,
   planName,
@@ -74,7 +126,9 @@ export function ConsoleClient({
   initialUsage,
   sessionPctUsed,
   weekPctUsed,
+  walletBalancePaise = 0,
 }: {
+  userId?: string;
   userEmail: string;
   planId: string;
   planName: string;
@@ -83,12 +137,33 @@ export function ConsoleClient({
   initialUsage: ConsoleUsageRow[];
   sessionPctUsed: number;
   weekPctUsed: number;
+  walletBalancePaise?: number;
 }) {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [currency, setCurrency] = useState<"INR" | "USD">("INR");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [bellOpen, setBellOpen] = useState(false);
   const [windowFilter, setWindowFilter] = useState<"24h" | "7d" | "30d">("7d");
   const [sourceFilter, setSourceFilter] = useState<"all" | "api" | "mcp" | "cli">("all");
   const [keys, setKeys] = useState<ConsoleKeyRecord[]>(initialKeys);
   const [usage] = useState<ConsoleUsageRow[]>(initialUsage);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      } else if (e.key === "Escape") {
+        setCmdOpen(false);
+        setBellOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // API key form
   const [name, setName] = useState("");
@@ -303,100 +378,297 @@ export function ConsoleClient({
   -H "Content-Type: application/json" \\
   -d '${JSON.stringify({ model: wbModel, system: wbSystem, messages: [{ role: "user", content: wbPrompt }] })}'`;
 
+  const filteredCommandItems = useMemo(() => {
+    const q = cmdQuery.trim().toLowerCase();
+    return CONSOLE_NAV.filter((item) => !q || item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q));
+  }, [cmdQuery]);
+
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="lit-desktop-glass flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-sky-600 dark:text-sky-400">
-            <Terminal className="h-3.5 w-3.5" />
-            <span>Logic Intelligence Technologies · Developer Console</span>
-          </div>
-          <h1 className="whitespace-nowrap font-poppins text-2xl font-bold tracking-tight text-[var(--lit-ink)] sm:text-3xl">
-            Logic Console
-          </h1>
-          <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
-            Account: <span className="font-medium text-[var(--lit-ink)]">{userEmail}</span> · Plan:{" "}
-            <span className="inline-flex items-center rounded-full bg-[#6D4AFF]/15 px-2.5 py-0.5 font-semibold text-[#6D4AFF] dark:text-violet-300">
-              {planName}
-            </span>
-          </p>
+    <div className="mx-auto w-full max-w-[1440px] space-y-5 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      {/* Top Bar (Mobile 1-line Logic Console + Desktop Search ⌘K + Bell + Wallet + Add funds) */}
+      <header className="lit-desktop-glass flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open console navigation"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
+            <Terminal className="h-4 w-4 shrink-0 text-[#0B94DE]" />
+            <h1 className="whitespace-nowrap font-poppins text-base font-bold tracking-tight text-[var(--lit-ink)] sm:text-lg">
+              Logic Console
+            </h1>
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/docs" className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3.5 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10">
-            Docs
-          </Link>
-          <Link href="/docs/mcp" className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3.5 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10">
-            MCP Setup
+        <button
+          type="button"
+          onClick={() => setCmdOpen(true)}
+          className="hidden w-full max-w-xs items-center justify-between rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-black/[0.02] px-3 py-1.5 text-xs text-neutral-500 transition hover:bg-black/[0.04] md:flex dark:bg-white/[0.04]"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Search className="h-3.5 w-3.5" />
+            <span>Search Console...</span>
+          </span>
+          <kbd className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[10px] dark:bg-white/10">⌘K</kbd>
+        </button>
+
+        <div className="relative flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <Link
+            href="/docs"
+            className="hidden rounded-xl px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-black/5 xl:inline-block dark:text-neutral-300"
+          >
+            Documentation
           </Link>
           <Link
-            href="/logic/plans"
-            className="rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5B3BE6]"
+            href="/docs/api"
+            className="hidden rounded-xl px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-black/5 xl:inline-block dark:text-neutral-300"
           >
-            {planId === "max" ? "Plan & Quota" : "Upgrade Plan"}
+            API reference
           </Link>
-        </div>
-      </div>
+          <Link
+            href="/console/contact-sales"
+            className="hidden rounded-xl px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-black/5 md:inline-block dark:text-neutral-300"
+          >
+            Contact sales
+          </Link>
 
-      {/* Console Sub-Navigation & Filters */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-1">
-          {(
-            [
-              ["overview", "Overview & Graphs"],
-              ["keys", `API Keys (${keys.length}/${keyLimit})`],
-              ["workbench", "Workbench"],
-              ["mcp", "Universal MCP"],
-              ["logs", `Request Logs (${filteredUsage.length})`],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === id
-                  ? "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]"
-                  : "text-neutral-600 hover:text-[var(--lit-ink)] dark:text-neutral-400"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+          <button
+            type="button"
+            onClick={() => setBellOpen((v) => !v)}
+            aria-label="High-signal notifications"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] hover:bg-black/5"
+          >
+            <Bell className="h-4 w-4" />
+            <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#0B94DE]" />
+          </button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-[var(--lit-border-light,#DFE7EF)] p-0.5 text-xs">
-            {(["24h", "7d", "30d"] as const).map((w) => (
+          {bellOpen && (
+            <div className="absolute right-0 top-11 z-40 w-80 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-bg,#FFFFFF)] p-4 text-xs shadow-xl">
+              <div className="flex items-center justify-between font-semibold">
+                <span>Platform Advisories</span>
+                <button type="button" onClick={() => setBellOpen(false)} aria-label="Close notifications">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <p className="mt-2 text-neutral-600 dark:text-neutral-400">
+                High-signal announcements only: model launches, platform updates, and billing advisories.
+              </p>
               <button
-                key={w}
                 type="button"
-                onClick={() => setWindowFilter(w)}
-                className={`rounded-lg px-2.5 py-1 font-medium ${
-                  windowFilter === w ? "bg-sky-500/15 text-sky-700 dark:text-sky-300" : "text-neutral-500"
-                }`}
+                onClick={() => {
+                  setActiveTab("announcements");
+                  setBellOpen(false);
+                }}
+                className="mt-3 font-semibold text-[#0B94DE] hover:underline"
               >
-                {w}
+                View Announcements →
               </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setCurrency((c) => (c === "INR" ? "USD" : "INR"))}
+            title="Toggle INR / USD"
+            className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-2.5 py-1.5 text-xs font-semibold tabular-nums hover:bg-black/5"
+          >
+            {fmtMoney(walletBalancePaise, currency)}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("billing")}
+            className="whitespace-nowrap rounded-xl bg-[#0D1B3E] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#162C5B]"
+          >
+            Add funds
+          </button>
+        </div>
+      </header>
+
+      {/* ⌘K Command Palette */}
+      {cmdOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-24 backdrop-blur-xs">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-bg,#FFFFFF)] shadow-2xl">
+            <div className="flex items-center gap-2 border-b border-[var(--lit-border-light,#DFE7EF)] px-4 py-3">
+              <Search className="h-4 w-4 text-neutral-400" />
+              <input
+                autoFocus
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to Console section (e.g. Keys, Billing, Smart Routing)..."
+                className="w-full bg-transparent text-sm focus:outline-none"
+              />
+              <button type="button" onClick={() => setCmdOpen(false)} className="text-xs text-neutral-500">
+                ESC
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-2">
+              {filteredCommandItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setCmdOpen(false);
+                    setCmdQuery("");
+                  }}
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-black/5 dark:hover:bg-white/5"
+                >
+                  <span className="font-medium">{item.label}</span>
+                  <span className="text-[11px] text-neutral-400">{item.group}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Slide-Over Drawer */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setDrawerOpen(false)} />
+          <aside className="relative z-10 flex h-full w-72 flex-col justify-between overflow-y-auto bg-[var(--lit-bg,#FFFFFF)] p-4 shadow-2xl">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="font-poppins text-base font-bold">Logic Console</span>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close console navigation"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="space-y-1">
+                {CONSOLE_NAV.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setDrawerOpen(false);
+                    }}
+                    className={`flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium ${
+                      activeTab === item.id ? "bg-[#0D1B3E] text-white" : "hover:bg-black/5"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                <div className="my-2 h-px bg-[var(--lit-border-light,#DFE7EF)]" />
+                <Link href="/docs" className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-medium hover:bg-black/5">
+                  Developer docs
+                </Link>
+                <Link href="/docs/api" className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-medium hover:bg-black/5">
+                  API reference
+                </Link>
+                <Link href="/console/contact-sales" className="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-medium hover:bg-black/5">
+                  Contact sales
+                </Link>
+              </nav>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Main 2-Column Workspace */}
+      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+        {/* Desktop Sidebar Rail + Bottom Profile Card */}
+        <aside className="hidden lg:flex lg:flex-col lg:justify-between lg:gap-6">
+          <div className="lit-desktop-glass space-y-4 rounded-3xl p-3">
+            {(["Build", "Observe", "Organization"] as const).map((group) => (
+              <div key={group} className="space-y-1">
+                <div className="px-3 text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                  {group}
+                </div>
+                {CONSOLE_NAV.filter((i) => i.group === group).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                      activeTab === item.id
+                        ? "bg-[#0D1B3E] text-white"
+                        : "text-neutral-700 hover:bg-black/5 dark:text-neutral-300 dark:hover:bg-white/5"
+                    }`}
+                  >
+                    <span className="truncate">{item.label}</span>
+                    {item.id === "keys" && <span className="text-[10px] opacity-75">{keys.length}</span>}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
-          <select
-            value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value as "all" | "api" | "mcp" | "cli")}
-            aria-label="Filter telemetry source"
-            className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-xs font-medium text-[var(--lit-ink)]"
-          >
-            <option value="all">All sources</option>
-            <option value="api">REST API</option>
-            <option value="mcp">MCP Tools</option>
-            <option value="cli">Logic CLI</option>
-          </select>
-        </div>
-      </div>
 
-      {/* OVERVIEW & GRAPHS */}
-      {activeTab === "overview" && (
+          <div className="lit-desktop-glass space-y-2 rounded-3xl p-4 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-neutral-500">Tier</span>
+              <Link
+                href={planId === "max" ? "/logic/plans" : "/pricing"}
+                className="rounded-full bg-[#6D4AFF]/15 px-2 py-0.5 font-semibold text-[#6D4AFF]"
+              >
+                {planName}
+              </Link>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-neutral-500" title={userEmail}>{userEmail}</span>
+              <button type="button" onClick={() => copy("email", userEmail)} aria-label="Copy email">
+                {copiedId === "email" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-neutral-400" />}
+              </button>
+            </div>
+            {userId && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate font-mono text-[11px] text-neutral-500" title={userId}>ID: {userId.slice(0, 12)}…</span>
+                <button type="button" onClick={() => copy("uid", userId)} aria-label="Copy user ID">
+                  {copiedId === "uid" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-neutral-400" />}
+                </button>
+              </div>
+            )}
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-6">
+          {/* Telemetry Filters */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-sm font-semibold text-[var(--lit-ink)]">
+              {CONSOLE_NAV.find((i) => i.id === activeTab)?.label}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl border border-[var(--lit-border-light,#DFE7EF)] p-0.5 text-xs">
+                {(["24h", "7d", "30d"] as const).map((w) => (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() => setWindowFilter(w)}
+                    className={`rounded-lg px-2.5 py-1 font-medium ${
+                      windowFilter === w ? "bg-sky-500/15 text-sky-700 dark:text-sky-300" : "text-neutral-500"
+                    }`}
+                  >
+                    {w}
+                  </button>
+                ))}
+              </div>
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value as "all" | "api" | "mcp" | "cli")}
+                aria-label="Filter telemetry source"
+                className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-1.5 text-xs font-medium text-[var(--lit-ink)]"
+              >
+                <option value="all">All sources</option>
+                <option value="api">REST API</option>
+                <option value="mcp">MCP Tools</option>
+                <option value="cli">Logic CLI</option>
+              </select>
+            </div>
+          </div>
+
+          {/* OVERVIEW & SPENDING/USAGE */}
+          {(activeTab === "overview" || activeTab === "usage") && (
         <div className="space-y-6">
           {/* 6 Animated KPI Cards */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
@@ -700,8 +972,8 @@ export function ConsoleClient({
         </section>
       )}
 
-      {/* LOGS TAB */}
-      {activeTab === "logs" && (
+      {/* LOGS & USAGE VIEWER (MINIMAL) */}
+      {(activeTab === "logs" || activeTab === "usage-minimal") && (
         <section className="lit-desktop-glass rounded-3xl p-6">
           <h2 className="mb-4 text-lg font-bold">Request Logs &amp; Latency Traces</h2>
           {filteredUsage.length === 0 ? (
@@ -741,6 +1013,28 @@ export function ConsoleClient({
         </section>
       )}
 
+      {activeTab === "agents" && (
+        <AgentsSection
+          onTryPlayground={(prompt) => {
+            setWbSystem(prompt);
+            setActiveTab("workbench");
+          }}
+        />
+      )}
+      {activeTab === "models" && <ModelHubSection currency={currency} />}
+      {activeTab === "cost-optimization" && <CostOptimizationSection usage={filteredUsage} currency={currency} />}
+      {activeTab === "smart-routing" && <SmartRoutingSection />}
+      {activeTab === "billing" && (
+        <WalletBillingSection balancePaise={walletBalancePaise} currency={currency} planName={planName} />
+      )}
+      {activeTab === "referrals" && <ReferralsSection userEmail={userEmail} />}
+      {(activeTab === "enterprises" ||
+        activeTab === "announcements" ||
+        activeTab === "support" ||
+        activeTab === "team") && (
+        <SupportAndCommsSection mode={activeTab} userEmail={userEmail} />
+      )}
+
       {/* Privacy Notice */}
       <section className="lit-desktop-glass rounded-2xl p-5 text-xs text-neutral-600 dark:text-neutral-400">
         <div className="mb-1 flex items-center gap-2 font-semibold text-[var(--lit-ink)]">
@@ -749,6 +1043,8 @@ export function ConsoleClient({
         </div>
         API requests authenticated via `lsi_live_` keys (legacy `lit_sk_` keys remain supported) or OAuth 2.1 tokens are excluded from model training and handled under India&apos;s DPDP Act 2023.
       </section>
+        </div>
+      </div>
     </div>
   );
 }

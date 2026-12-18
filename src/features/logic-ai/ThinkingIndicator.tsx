@@ -29,14 +29,14 @@ export function ThinkingIndicator({ status }: { status?: string }) {
 
   return (
     <div
-      className="inline-flex items-center gap-3 py-2.5"
+      className="inline-flex items-center gap-2 py-1.5"
       role="status"
       aria-live="polite"
       aria-label={`Logic Super Intelligence: ${rawStatus}`}
     >
       {/* Existing spinning Logic SI logo animation preserved 100% intact */}
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center" aria-hidden="true">
-        <span className="relative grid h-8 w-8 place-items-center">
+      <span className="relative flex h-6 w-6 shrink-0 items-center justify-center" aria-hidden="true">
+        <span className="relative grid h-6 w-6 place-items-center">
           <span
             className="pointer-events-none absolute inset-0 rounded-full motion-safe:animate-[lit-ws-halo-soft_1.8s_ease-in-out_infinite]"
             style={{
@@ -56,9 +56,9 @@ export function ThinkingIndicator({ status }: { status?: string }) {
                 ? { duration: 0 }
                 : { duration: 1.75, repeat: Infinity, ease: "easeInOut" }
             }
-            className="relative grid h-6 w-6 place-items-center rounded-full ring-1 ring-[#0A0A0C]/15 dark:ring-white/25"
+            className="relative grid h-5 w-5 place-items-center rounded-full ring-1 ring-[#0A0A0C]/15 dark:ring-white/25"
           >
-            <LogicOrbLogo size={22} />
+            <LogicOrbLogo size={18} />
           </motion.span>
         </span>
       </span>
@@ -68,11 +68,11 @@ export function ThinkingIndicator({ status }: { status?: string }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={displayStatus}
-            initial={reduce ? false : { opacity: 0, y: 4 }}
+            initial={reduce ? false : { opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? undefined : { opacity: 0, y: -4 }}
+            exit={reduce ? undefined : { opacity: 0, y: -3 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="lit-shimmer-text truncate text-[13.5px] font-semibold tracking-[-0.01em]"
+            className="lit-shimmer-text truncate text-[12.5px] leading-none font-medium tracking-[-0.01em]"
           >
             {displayStatus}
           </motion.span>

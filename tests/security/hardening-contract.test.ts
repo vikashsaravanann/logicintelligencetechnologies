@@ -41,9 +41,7 @@ test("welcome recipient is derived from the verified user", () => {
 
 
 test("unsafe automated review execution removed; rollback reason uses env", () => {
-  const grok = source(".github/workflows/grok-review.yml");
-  assert.ok(!grok.includes("--always-approve") && !grok.includes("curl -fsSL"));
-  assert.ok(!grok.includes("secrets.XAI_API_KEY") && !grok.includes("pull-requests: write"));
+  assert.ok(!fs.existsSync(".github/workflows/grok-review.yml"));
   const rollback = source(".github/workflows/rollback.yml");
   assert.ok(rollback.includes("ROLLBACK_REASON: ${{ github.event.inputs.reason }}"));
   assert.ok(!rollback.split("run: |")[1].includes("${{ github.event.inputs.reason }}"));
