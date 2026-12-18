@@ -5,9 +5,9 @@ import { COMPANY } from '@/config/company';
 import styles from './reference-hero.module.css';
 
 const platformCards = [
+  { label: 'AI Workspace', title: 'Logic Super Intelligence', detail: 'Opus, Cadence & Symphony.', href: '/logic', logo: '/images/logos/circular/lit-logic-voice-256.png', className: styles.voice },
+  { label: 'Developer Platform', title: 'Logic Console', detail: 'Keys, telemetry & MCP.', href: '/console', logo: '/images/logos/circular/lit-company-uploaded.png', className: styles.shield },
   { label: 'Health Care OS', title: 'Health Care', detail: 'Clinical operations, in sync.', href: '/healthcare', logo: '/images/logos/circular/lit-healthcare-256.png', className: styles.health },
-  { label: 'Voice intelligence', title: 'Logic Voice', detail: 'Technology that listens.', href: '/logicvoice', logo: '/images/logos/circular/lit-logic-voice-256.png', className: styles.voice },
-  { label: 'Vision to action', title: 'Groundline', detail: 'See it, say it, approve it.', href: '/groundline', logo: '/images/logos/products/groundline.webp', className: styles.shield },
 ];
 
 export default function ReferenceHero() {
@@ -36,8 +36,8 @@ export default function ReferenceHero() {
         <div className={styles.halo} aria-hidden="true" />
         <Image
           className={styles.portrait}
-          src="/images/home-editorial-portrait.png"
-          alt="Black and white portrait of a thoughtful person surrounded by translucent idea panels"
+          src="/images/home-lit-ecosystem.svg"
+          alt="Logic Intelligence Technologies luminous pastel neural architecture and ecosystem orbital diagram"
           width={1536}
           height={1024}
           priority

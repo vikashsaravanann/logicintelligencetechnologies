@@ -10,7 +10,7 @@ import { getPublicFaqCache, isCacheablePublicFaq, setPublicFaqCache } from "@/li
 import { checkFeatureBudget, recordFeatureCost, type CostFeature } from "@/lib/ai/cost-guard";
 import { validateAnswerOutput } from "@/lib/ai/answer-validator";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
-import { liveLookupRich, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
+import { ENTERTAINMENT_RULES, ENTERTAINMENT_WEB, liveLookupRich, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
 import { DOCUMENT_CREATION_RE, detectComingSoonCapability } from "@/config/logic-capabilities";
 import { clip, compactConversationTurns, companyDigest, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
@@ -644,9 +644,13 @@ export async function POST(request: Request) {
         const liveBlock = live
           ? `LIVE WEB RESULTS (fetched just now from public sources; explain them in your own words, name the source in plain text, never add links):\n${clip(live, 3200)}`
           : "LIVE WEB RESULTS: the live sources did not respond just now.";
-        const liveRules = need === "places" || need === "distance" || need === "locate" ? `\n${PLACE_RULES}` : "";
-        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
-        leanSystem = buildSystemPrompt(settings, displayName, [projectNote && clip(projectNote, 6000), compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + liveRules].filter(Boolean).join("\n\n"), sysOpts);
+        const liveRules = [
+          need === "places" || need === "distance" || need === "locate" ? PLACE_RULES : "",
+          ENTERTAINMENT_WEB.test(message) ? ENTERTAINMENT_RULES : "",
+        ].filter(Boolean).join("\n");
+        const rulesSuffix = liveRules ? `\n${liveRules}` : "";
+        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + rulesSuffix].filter(Boolean).join("\n\n"), sysOpts);
+        leanSystem = buildSystemPrompt(settings, displayName, [projectNote && clip(projectNote, 6000), compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + rulesSuffix].filter(Boolean).join("\n\n"), sysOpts);
       }
       if (!files.length && !need) {
         if (lit.deep || mode === "deep") {

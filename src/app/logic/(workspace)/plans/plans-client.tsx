@@ -153,8 +153,8 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
 export default function PlansClient({ current, prefill }: Props) {
   const [checkout, setCheckout] = useState<CheckoutItem | null>(null);
   const until = current.until ? new Date(current.until).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }) : null;
-  const cards = LOGIC_PLANS.filter((p) => p.id !== "enterprise");
-  const enterprise = LOGIC_PLANS.find((p) => p.id === "enterprise")!;
+  const cards = LOGIC_PLANS.filter((p) => p.id !== "enterprise" && p.id !== "team");
+  const orgPlans = LOGIC_PLANS.filter((p) => p.id === "team" || p.id === "enterprise");
 
   const buy = (plan: LogicPlan) => {
     if (plan.pricePaise === null) return;
@@ -222,26 +222,35 @@ export default function PlansClient({ current, prefill }: Props) {
           </div>
         </section>
 
-        {/* Enterprise */}
-        <section className="mb-24">
-          <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-[#F5F9FD] p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-2xl text-center md:text-left">
-              <p className="text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#1565C0]">Enterprise</p>
-              <h2 className="mt-2 text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{enterprise.tagline}</h2>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {enterprise.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
-                    <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
+        {/* Team & Enterprise */}
+        <section className="mb-24 grid gap-6 md:grid-cols-2">
+          {orgPlans.map((orgPlan) => (
+            <div
+              key={orgPlan.id}
+              className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-[#F5F9FD] p-8 flex flex-col justify-between gap-6"
+            >
+              <div>
+                <p className="text-xs font-mono font-bold tracking-[0.18em] uppercase text-[#1565C0]">
+                  {orgPlan.name}
+                </p>
+                <h2 className="mt-2 text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
+                  {orgPlan.tagline}
+                </h2>
+                <ul className="mt-4 space-y-2">
+                  {orgPlan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                      <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Link href="/console/contact-sales" className="lit-btn lit-btn-primary w-fit justify-center">
+                <Building2 className="w-4 h-4" aria-hidden />
+                <span>Contact Sales</span>
+              </Link>
             </div>
-            <Link href="/contact?topic=Logic%20Super%20Intelligence%20Enterprise" className="lit-btn lit-btn-primary shrink-0 justify-center">
-              <Building2 className="w-4 h-4" aria-hidden />
-              <span>Contact the team</span>
-            </Link>
-          </div>
+          ))}
         </section>
 
         {/* Compare */}

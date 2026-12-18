@@ -7,7 +7,7 @@
  * session window starting on your first message (`sessionHours`), and a weekly
  * token allowance resetting every Monday at 12:00 am IST.
  */
-export type LogicPlanId = "included" | "plus" | "pro" | "max" | "enterprise";
+export type LogicPlanId = "included" | "plus" | "pro" | "max" | "team" | "enterprise";
 
 export type LogicLimits = {
   /** Hours until a usage session resets. */
@@ -137,6 +137,26 @@ export const LOGIC_PLANS: LogicPlan[] = [
       { title: "Models and intelligence", items: ["Dedicated priority headroom on Opus 0.1, Cadence 0.1 & Symphony 0.1", "Full Personal Intelligence memory, 1M context window & grounded RAG", "Live research, scanned PDF vision OCR and Tamil/Tanglish synthesis"] },
       { title: "Capabilities", items: ["Everything in Pro", "Logic Super Intelligence API keys unlocked in Settings › API Keys", "First access to Connectors & Plugins as they roll out", "Priority support tickets handled directly by our engineering team"] },
       { title: "Billing", items: ["₹4,999 for 30 days via Logic Intelligence Technologies", "No auto-debit: renew manually anytime (recurring plans coming soon)", "Activates immediately on confirmation; receipt and invoice by email"] },
+    ],
+  },
+  {
+    id: "team",
+    name: "Team",
+    pricePaise: null,
+    priceLabel: "Team",
+    period: "per organization",
+    limits: null,
+    usageLine: "Shared team workspace, central billing & admin controls",
+    tagline: "Collaborative Logic Super Intelligence for growing engineering and operations teams.",
+    features: [
+      "Shared Projects, Knowledge Files & custom assistants",
+      "Centralized team billing & role-based access controls",
+      "Scoped lsi_live_ API keys via Logic Console",
+      "Priority support from Logic Intelligence Technologies",
+    ],
+    specs: [
+      { title: "Collaboration", items: ["Shared workspaces and project instructions", "Centralized seat & billing management"] },
+      { title: "API & Governance", items: ["Logic Console access with scoped lsi_live_ keys", "DPDP Act 2023 aligned tenant isolation"] },
     ],
   },
   {

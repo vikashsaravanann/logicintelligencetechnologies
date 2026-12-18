@@ -215,7 +215,7 @@ export default function PricingPage() {
           <SectionHeading
             id="logic-si-heading"
             eyebrow="Logic Super Intelligence"
-            title="AI Workspace Subscriptions (Free, Plus, Pro, Max & Enterprise)"
+            title="AI Workspace Subscriptions (Free, Plus, Pro, Max, Team & Enterprise)"
             body="Uniting Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with scanned PDF/exam solving, Tamil & English voice, API access, and transparent token budgets."
           />
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -252,7 +252,7 @@ export default function PricingPage() {
                     </ul>
                   </div>
                   <Link
-                    href="/logic/plans"
+                    href={p.id === 'included' ? '/logic/new' : `/logic/plans?plan=${p.id}`}
                     className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-semibold transition ${
                       isPopular
                         ? 'bg-[#0A0A0C] text-white hover:bg-[#1E293B]'
@@ -264,6 +264,26 @@ export default function PricingPage() {
                 </article>
               );
             })}
+          </div>
+          <div className="mt-5 grid gap-5 grid-cols-1 md:grid-cols-2">
+            {LOGIC_PLANS.slice(4).map((p) => (
+              <article
+                key={p.id}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[#F8FAFC] p-6 shadow-xs sm:flex-row sm:items-center sm:gap-6"
+              >
+                <div>
+                  <h3 className="text-lg font-bold font-poppins text-[#0A0A0C]">{p.name}</h3>
+                  <p className="mt-1 text-xs font-semibold text-[#1565C0]">{p.usageLine}</p>
+                  <p className="mt-2 text-sm text-slate-600">{p.tagline}</p>
+                </div>
+                <Link
+                  href="/console/contact-sales"
+                  className="mt-4 inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-[#0D1B3E] px-5 text-sm font-semibold text-white transition hover:bg-[#162C5B] sm:mt-0"
+                >
+                  Contact Sales
+                </Link>
+              </article>
+            ))}
           </div>
           <div className="mt-5 flex justify-center">
             <Link
