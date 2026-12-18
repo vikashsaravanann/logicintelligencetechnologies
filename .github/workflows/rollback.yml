@@ -1,10 +1,10 @@
-name: Rollback Assistance
+name: LIT — Emergency Rollback
 
 on:
   workflow_dispatch:
     inputs:
       reason:
-        description: 'Reason for rollback'
+        description: "Reason for rollback"
         required: true
         type: string
 
@@ -13,7 +13,9 @@ permissions:
 
 jobs:
   rollback-info:
+    name: Display Safe Rollback Checklist
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - name: Display Rollback Instructions
         env:
@@ -21,11 +23,11 @@ jobs:
         run: |
           echo "# Rollback requested" >> "$GITHUB_STEP_SUMMARY"
           printf 'Reason (untrusted input):\n\n    %s\n\n' "${ROLLBACK_REASON//$'\n'/$'\n    '}" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Steps to safely rollback:" >> $GITHUB_STEP_SUMMARY
-          echo "1. **Instant Revert:** Go to [Vercel Deployments](https://vercel.com) and promote the last safe build to production." >> $GITHUB_STEP_SUMMARY
-          echo "2. **Git Revert:** Locally, run \`git revert HEAD\` on \`main\` and push, or open a PR." >> $GITHUB_STEP_SUMMARY
-          echo "3. **Database:** If a migration failed, revert it manually via Supabase Dashboard." >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Read \`docs/rollback-procedure.md\` for detailed instructions." >> $GITHUB_STEP_SUMMARY
-          echo "Do not force push to main." >> $GITHUB_STEP_SUMMARY
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Steps to safely rollback:" >> "$GITHUB_STEP_SUMMARY"
+          echo "1. **Instant Revert:** Go to [Vercel Deployments](https://vercel.com) and promote the last safe build to production." >> "$GITHUB_STEP_SUMMARY"
+          echo "2. **Git Revert:** Locally, run \`git revert HEAD\` on \`main\` and push, or open a PR." >> "$GITHUB_STEP_SUMMARY"
+          echo "3. **Database:** If a migration failed, revert it manually via Supabase Dashboard." >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Read \`docs/rollback-procedure.md\` for detailed instructions." >> "$GITHUB_STEP_SUMMARY"
+          echo "Do not force push to main." >> "$GITHUB_STEP_SUMMARY"

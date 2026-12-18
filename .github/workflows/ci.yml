@@ -1,14 +1,14 @@
-name: CI
+name: LIT — Core CI & Quality Gate
 
 on:
   push:
-    branches:
-      - "**"
+    branches: [main]
   pull_request:
-    branches: [main, staging]
+    branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: lit-ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -16,24 +16,28 @@ permissions:
 
 jobs:
   validate:
+    name: Typecheck, Lint, Brand, Tests & Build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
 
-      - name: Install
+      - name: Install dependencies
         run: npm ci --prefer-offline
 
-      - name: Typecheck
+      - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Lint
+      - name: ESLint & module boundaries
         run: npm run lint
+
       - name: Brand wording check
         run: npm run check:brand
 
@@ -44,40 +48,33 @@ jobs:
             exit 1
           fi
 
-      - name: Build
+      - name: Production build verification
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://www.logicintelligencetechnologies.in
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.placeholder
 
-      - name: Unit tests
-        run: npm run test:unit
-        continue-on-error: false
+      - name: Unit tests (includes email & property tests)
+        run: npm run test
 
-      - name: Integration tests
+      - name: Integration navigation tests
         run: npm run test:integration
-        continue-on-error: false
 
       - name: Multi-turn agent simulations
         run: npm run test:simulations
-        continue-on-error: false
 
       - name: Security & governance tests
         run: npm run test:security
-        continue-on-error: false
 
-      - name: Test integrity & calibrated judge calibration
+      - name: Test integrity & LLM judge calibration
         run: node scripts/check-test-integrity.mjs && npx tsx scripts/eval-llm-judge.ts --calibration
-        continue-on-error: false
 
-      - name: RAG & eval release gate
+      - name: Deterministic RAG & eval release gate
         run: node scripts/eval-rag-golden.mjs --recall-k --confusion-matrix --compare-models
-        continue-on-error: false
 
       - name: Staging chaos circuit-breaker simulation
         run: npx tsx scripts/chaos-staging-test.ts
-        continue-on-error: false
 
       - name: Python services Ruff lint
         run: |
@@ -86,14 +83,12 @@ jobs:
           else
             pip install --quiet ruff && ruff check --exclude "**/generator/**" services/
           fi
-        continue-on-error: false
 
-      - name: Verify PDFs (informational until assets uploaded)
+      - name: Verify PDFs (informational)
         run: npm run verify:pdfs
         continue-on-error: true
 
-      - name: Verify environment shape (informational in CI)
+      - name: Verify environment shape
         run: npm run verify:environment
-        continue-on-error: false
         env:
           VERIFY_ENV_MODE: development
