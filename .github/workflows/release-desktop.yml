@@ -1,16 +1,22 @@
-name: Build Logic Desktop Releases
+name: LIT — Desktop Release Build
 
 on:
-  workflow_dispatch:
   push:
     tags:
       - "desktop-v*"
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: lit-release-desktop-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   build-tauri:
+    name: Build Desktop (${{ matrix.os_slug }})
     strategy:
       fail-fast: false
       matrix:
@@ -25,12 +31,15 @@ jobs:
             os_slug: windows
 
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable

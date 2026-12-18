@@ -156,7 +156,7 @@ export function ConsoleLanding() {
             Quickstart
           </Link>
           <Link
-            href="/contact?topic=Enterprise%20API"
+            href="/console/contact-sales"
             className="rounded-lg border border-neutral-200/80 bg-white/80 px-3 py-1.5 font-semibold text-[var(--lit-ink,#121826)] shadow-2xs backdrop-blur-sm transition hover:bg-neutral-100"
           >
             Contact sales
@@ -190,7 +190,7 @@ export function ConsoleLanding() {
             Quickstart
           </Link>
           <Link
-            href="/contact?topic=Enterprise%20API"
+            href="/console/contact-sales"
             onClick={() => setMobileNavOpen(false)}
             className="rounded-xl px-3 py-3 font-semibold text-[var(--lit-ink,#121826)] hover:bg-neutral-100"
           >

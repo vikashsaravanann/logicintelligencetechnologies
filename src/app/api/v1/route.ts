@@ -1,16 +1,11 @@
 import { NextResponse } from "next/server";
+import { apiCorsOptions, withApiCors } from "@/lib/logic/api-cors";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Max-Age": "600",
-  "Cache-Control": "no-store",
-} as const;
-
-export function GET() {
-  return NextResponse.json(
+export function GET(request: Request) {
+  const response = NextResponse.json(
     {
       object: "gateway",
       status: "ok",
@@ -20,10 +15,11 @@ export function GET() {
       chat_completions: "/v1/chat/completions",
       documentation: "https://docs.logicintelligencetechnologies.in",
     },
-    { headers: CORS_HEADERS },
+    { headers: { "Cache-Control": "no-store" } },
   );
+  return withApiCors(request, response, ["GET"]);
 }
 
-export function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+export function OPTIONS(request: Request) {
+  return apiCorsOptions(request, ["GET"]);
 }

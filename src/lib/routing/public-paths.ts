@@ -79,7 +79,7 @@ export function isPublicPath(path: string): boolean {
 
   const normalized = normalizePath(p);
   if (normalized === null) return false;
-  if (normalized === "/logic" || normalized === "/console") return true;
+  if (normalized === "/logic" || normalized === "/console" || normalized === "/console/contact-sales") return true;
   return PUBLIC_MARKETING_PREFIXES.some(
     (prefix) => normalized === prefix || normalized.startsWith(prefix + "/")
   );

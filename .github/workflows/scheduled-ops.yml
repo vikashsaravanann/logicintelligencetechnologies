@@ -1,0 +1,48 @@
+name: LIT — Scheduled Operations
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: lit-scheduled-ops
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  email-outbox-drain:
+    name: Drain queued transactional emails
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Drain due emails
+        env:
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          if [ -z "${OUTBOX_DRAIN_SECRET:-}" ]; then
+            echo "OUTBOX_DRAIN_SECRET is not configured in GitHub secrets; skipping."
+            exit 0
+          fi
+          status=$(curl -sS -o /tmp/outbox.json -w "%{http_code}" --max-time 60 \
+            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/cron/email-outbox")
+          echo "HTTP ${status}"
+          head -c 400 /tmp/outbox.json; echo
+          [ "${status}" = "200" ]
+
+  keep-logic-voice-awake:
+    name: Keep Logic Voice backend warm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /health
+        env:
+          URL: https://logicvoice-backend.onrender.com/health
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 --retry 1 --retry-delay 5 "$URL" || echo 000)
+          echo "GET $URL -> $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning title=Logic Voice backend::/health returned $code"
+          fi
