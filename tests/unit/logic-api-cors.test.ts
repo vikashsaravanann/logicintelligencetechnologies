@@ -16,6 +16,29 @@ test("API CORS allows first-party origins without enabling credentialed requests
   assert.equal(headers.Vary, "Origin");
 });
 
+test("API CORS allows the first-party app subdomains", () => {
+  const origins = [
+    "https://api.logicintelligencetechnologies.in",
+    "https://console.logicintelligencetechnologies.in",
+    "https://docs.logicintelligencetechnologies.in",
+    "https://ai.logicintelligencetechnologies.in",
+    "https://logic.logicintelligencetechnologies.in",
+    "https://logicvoice.logicintelligencetechnologies.in",
+    "https://status.logicintelligencetechnologies.in",
+    "https://groundline.logicintelligencetechnologies.in",
+  ];
+
+  for (const origin of origins) {
+    assert.equal(
+      apiCorsHeaders(origin, ["GET"], { deploymentUrl: null, isDevelopment: false })[
+        "Access-Control-Allow-Origin"
+      ],
+      origin,
+      origin,
+    );
+  }
+});
+
 test("API CORS rejects unregistered origins and allows the exact Vercel preview host", () => {
   const untrusted = apiCorsHeaders(
     "https://attacker.example",
