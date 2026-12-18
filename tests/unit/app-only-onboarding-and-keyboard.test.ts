@@ -2,13 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { isInstalledAppRuntimeFromSignals } from "../../src/features/logic-ai/desktop/useDesktopShell";
+import { capacitorStatusBarStyle } from "../../src/features/logic-ai/logic-theme";
 
 const ROOT = process.cwd();
 
 test("Installed-app runtime gate blocks splash and onboarding on regular browsers", () => {
   const useShell = readFileSync(join(ROOT, "src/features/logic-ai/desktop/useDesktopShell.ts"), "utf8");
   assert.match(useShell, /export function isInstalledAppRuntime/);
-  assert.match(useShell, /export function openWebsitePlans/);
+  assert.match(useShell, /export function useOpenWebsitePlans/);
   assert.match(useShell, /\/api\/logic\/prefs/);
   assert.match(useShell, /appOnboardedAt/);
   assert.match(useShell, /appUrlOpen/);
@@ -68,6 +70,41 @@ test("Dark mode Tailwind variant, SettingsModal circular close, and mobile New C
   assert.match(globals, /\.lit-shimmer-text/);
 });
 
+test("Installed-app detection distinguishes app signals from ordinary web and replay query strings", () => {
+  const browser = {
+    hasTauri: false,
+    isCapacitorNative: false,
+    search: "",
+    displayModeStandalone: false,
+    navigatorStandalone: false,
+    sessionFlag: false,
+  };
+  assert.equal(isInstalledAppRuntimeFromSignals(browser), false);
+  assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, search: "?replay_welcome=1" }), false);
+  assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, hasTauri: true }), true);
+  assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, isCapacitorNative: true }), true);
+  assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, displayModeStandalone: true }), true);
+  assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, navigatorStandalone: true }), true);
+  assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, sessionFlag: true }), true);
+  for (const search of [
+    "?desktop=1",
+    "?mobile_app=1",
+    "?source=ios-app",
+    "?source=ios-profile",
+    "?source=home-screen",
+  ]) {
+    assert.equal(isInstalledAppRuntimeFromSignals({ ...browser, search }), true, search);
+  }
+});
+
+test("Capacitor status-bar text remains legible against the synchronized theme background", () => {
+  assert.equal(capacitorStatusBarStyle("dark"), "LIGHT");
+  assert.equal(capacitorStatusBarStyle("light"), "DARK");
+
+  const theme = readFileSync(join(ROOT, "src/features/logic-ai/logic-theme.ts"), "utf8");
+  assert.match(theme, /createElement\("meta"\)/);
+});
+
 test("Projects total redesign: migration, cross-chat memory engine, knowledge files API, and nested sidebar folders", () => {
   const mig = readFileSync(
     join(ROOT, "supabase/migrations/20261217150000_projects_memory_notifications_rls.sql"),
@@ -110,11 +147,16 @@ test("Spinning Logic SI logo preserved intact with side-by-side shimmering statu
   assert.match(indicator, /AnimatePresence/);
 });
 
-test("Bi-directional swipe notifications, single-line Pay buttons, Website-only plans routing, and CLI/MCP fixes", () => {
-  const notifDrawer = readFileSync(join(ROOT, "src/features/logic-ai/NotificationBellDrawer.tsx"), "utf8");
-  assert.match(notifDrawer, /drag="x"/);
-  assert.match(notifDrawer, /Delete all/);
-  assert.match(notifDrawer, /offset\.x > 88 \|\| offset\.x < -88/);
+test("Notification inbox removal, notification preferences, single-line Pay buttons, and Website-only plans routing", () => {
+  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
+  assert.doesNotMatch(logicApp, /NotificationBellDrawer/);
+  assert.match(logicApp, /useLogicNotificationDelivery/);
+
+  const notificationDelivery = readFileSync(join(ROOT, "src/features/logic-ai/useLogicClientActivity.ts"), "utf8");
+  assert.match(notificationDelivery, /lit-notif-navigate/);
+  const notificationSettings = readFileSync(join(ROOT, "src/app/(portal)/settings/components/notifications-tab.tsx"), "utf8");
+  assert.match(notificationSettings, /Delivery channels/);
+  assert.doesNotMatch(notificationSettings, /Recent alerts|Mark all read/);
 
   const notifRoute = readFileSync(join(ROOT, "src/app/api/logic/notifications/route.ts"), "utf8");
   assert.match(notifRoute, /export async function DELETE/);
@@ -128,7 +170,6 @@ test("Bi-directional swipe notifications, single-line Pay buttons, Website-only 
   assert.doesNotMatch(inAppPlans, /Securely with Logic Intelligence Technologies/);
   assert.match(inAppPlans, /whitespace-nowrap/);
 
-  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
   assert.match(logicApp, /openWebsitePlans\(\)/);
   const nextConfig = readFileSync(join(ROOT, "next.config.ts"), "utf8");
   assert.match(nextConfig, /source: '\/plans', destination: '\/logic\/plans'/);

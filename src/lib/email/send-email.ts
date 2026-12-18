@@ -27,6 +27,7 @@ import { defaultReplyTo } from "./recipients";
 import { isSuppressed } from "./suppression";
 import {
   claimOutbox,
+  queueOutbox,
   markOutboxFailure,
   markOutboxSent,
   recordAttempt,
@@ -271,7 +272,7 @@ export async function sendEmail({
     };
   }
 
-  const outbox = await claimOutbox({
+  const outboxInput = {
     eventType,
     templateKey,
     category,
@@ -287,7 +288,28 @@ export async function sendEmail({
     correlationId,
     attachmentRefs,
     templateData: bccRecipients.length ? { bcc: bccRecipients } : undefined,
-  });
+  };
+  const { isQStashPublishConfigured } = await import("@/lib/qstash/client");
+  if (isQStashPublishConfigured() && !attachments?.length) {
+    const queued = await queueOutbox(outboxInput);
+    if (!queued) {
+      return {
+        success: false,
+        message: "Email could not be added to the delivery queue",
+        status: "failed",
+        errorCategory: "configuration",
+        errorCode: "OUTBOX_UNAVAILABLE",
+      };
+    }
+    return {
+      success: true,
+      message: queued.alreadySent ? "Already sent (idempotent)" : "Email queued for delivery",
+      status: queued.alreadySent ? "sent" : "queued",
+      outboxId: queued.id,
+      skipped: queued.duplicate || undefined,
+    };
+  }
+  const outbox = await claimOutbox(outboxInput);
 
   if (outbox?.duplicate && outbox.alreadySent) {
     return {

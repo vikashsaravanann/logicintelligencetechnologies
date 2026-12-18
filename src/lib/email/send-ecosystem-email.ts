@@ -398,17 +398,18 @@ export async function sendConsultationReminderEmail(params: {
   name?: string | null;
   slotLabel: string;
   bookingId: string;
+  reminderWindow: "24h" | "1h";
 }) {
   const clean = normalizeEmail(params.email);
   if (!isValidEmail(clean)) return;
   await sendEmail({
     to: clean,
     from: "hello",
-    subject: `Reminder: Your LIT Engineering Consultation is ${params.slotLabel}`,
+    subject: `Reminder (${params.reminderWindow === "24h" ? "24 hours" : "1 hour"}): Your Logic Intelligence Technologies consultation is coming up`,
     category: "transactional",
     eventType: "consultation_reminder",
     templateKey: "consultation-reminder",
-    idempotencyKey: `consult-rem:${params.bookingId}`,
+    idempotencyKey: `consult-rem:${params.bookingId}:${params.reminderWindow}`,
     react: React.createElement(ConsultationReminderEmail, {
       recipientName: sanitizePersonName(params.name || "") || undefined,
       slotLabel: params.slotLabel,

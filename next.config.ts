@@ -1,4 +1,9 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs/config';
+
+const canUploadSentrySourceMaps = Boolean(
+  process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT,
+);
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -22,6 +27,10 @@ const nextConfig: NextConfig = {
       { source: '/auth', destination: '/login', permanent: false },
       { source: '/onboarding/:token', destination: '/onboard?token=:token', permanent: true },
       { source: '/admin/contracts', destination: '/admin/proposals', permanent: false },
+      { source: '/admin/leads', destination: '/admin/intake', permanent: false },
+      { source: '/admin/ai-leads', destination: '/admin/intake', permanent: false },
+      { source: '/admin/outreach/:path*', destination: '/admin/emails', permanent: false },
+      { source: '/admin/outreach', destination: '/admin/emails', permanent: false },
     ];
   },
 
@@ -72,7 +81,7 @@ const nextConfig: NextConfig = {
           // Supabase storage for document previews and avatars.
           "frame-src 'self' blob: https://*.cashfree.com",
           // Supabase + Vercel API calls.
-          "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://*.cashfree.com",
+          "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.upstash.io https://va.vercel-scripts.com https://*.sentry.io https://*.ingest.sentry.io https://sdk.cashfree.com https://api.cashfree.com https://sandbox.cashfree.com https://*.cashfree.com",
           "object-src 'none'",
           "base-uri 'self'",
           "form-action 'self' https://*.cashfree.com",
@@ -274,4 +283,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  authToken: canUploadSentrySourceMaps ? process.env.SENTRY_AUTH_TOKEN : undefined,
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  silent: !canUploadSentrySourceMaps,
+  telemetry: false,
+  sourcemaps: { upload: canUploadSentrySourceMaps },
+  tunnelRoute: '/monitoring',
+});

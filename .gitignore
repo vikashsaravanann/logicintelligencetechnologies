@@ -92,3 +92,17 @@ AGENTS.md
 # Tauri Rust build & generated schema artifacts
 apps/logic-desktop/src-tauri/target/
 apps/logic-desktop/src-tauri/gen/
+
+# Native mobile signing keystores, provisioning profiles & build outputs
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.ipa
+*.apk
+*.aab
+apps/logic-mobile/android/app/build/
+apps/logic-mobile/android/.gradle/
+apps/logic-mobile/ios/App/Pods/
+apps/logic-mobile/ios/App/build/
+npm-audit.json

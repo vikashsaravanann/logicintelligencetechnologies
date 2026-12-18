@@ -35,12 +35,11 @@ test("All 14 newly added lifecycle emails render cleanly with pure-white rounded
   }
 });
 
-test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree checkout & 14-event notifications are wired", () => {
+test("Logic SI overview, /pricing, quota modals, website checkout, and notification settings are wired", () => {
   const overview = readFileSync(join(ROOT, "src/features/logic-ai/LogicPublicMotion.tsx"), "utf8");
   assert.match(overview, /Launch Workspace/);
   assert.match(overview, /Explore Plans/);
   assert.match(overview, /href="\/logic\/plans"/);
-  assert.match(overview, /NotificationEnableButton/);
   assert.doesNotMatch(overview, /View Token Plans/);
 
   const pricing = readFileSync(join(ROOT, "src/app/(marketing)/pricing/page.tsx"), "utf8");
@@ -51,10 +50,14 @@ test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree che
   const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
   assert.match(logicApp, /UpgradeLimitModal/);
   assert.match(logicApp, /InAppPlansCheckout/);
-  assert.match(logicApp, /NotificationBellDrawer/);
+  assert.doesNotMatch(logicApp, /NotificationBellDrawer/);
+  assert.match(logicApp, /useLogicNotificationDelivery/);
   assert.match(logicApp, /logic_plan_subscriptions/);
   assert.match(logicApp, /useVisualViewportLock/);
   assert.match(logicApp, /openWebsitePlans/);
+
+  const notificationSettings = readFileSync(join(ROOT, "src/app/(portal)/settings/components/notifications-tab.tsx"), "utf8");
+  assert.match(notificationSettings, /NotificationEnableButton/);
 
   const inAppPlans = readFileSync(join(ROOT, "src/features/logic-ai/billing/InAppPlansCheckout.tsx"), "utf8");
   assert.match(inAppPlans, /lit-liquid-circle[^\n"]*rounded-full/);
@@ -75,5 +78,16 @@ test("Logic SI /logic overview, /pricing, quota modals, pure in-app Cashfree che
   assert.equal(existsSync(join(ROOT, "src/app/logic/(workspace)/plan/page.tsx")), true);
   assert.equal(existsSync(join(ROOT, "src/app/api/logic/notifications/push-subscribe/route.ts")), true);
   assert.equal(existsSync(join(ROOT, "src/app/api/logic/notifications/quota-reminder/route.ts")), true);
+});
+
+test("Chat throttling keeps the unsent prompt and only replaces history after a reply is saved", () => {
+  const logicApp = readFileSync(join(ROOT, "src/features/logic-ai/LogicApp.tsx"), "utf8");
+  const chatRoute = readFileSync(join(ROOT, "src/app/api/logic/chat/route.ts"), "utf8");
+
+  assert.match(logicApp, /body\.code === "rate_limit"[\s\S]*?setMessages\(previousMessages\)/);
+  assert.match(logicApp, /if \(!opts\.regenerate\) setDraft\(\(current\) => current \|\| message\)/);
+  assert.match(chatRoute, /code: "rate_limit"/);
+  assert.doesNotMatch(chatRoute, /sending messages quickly/i);
+  assert.match(chatRoute, /if \(messageId\) await finalizeReplacedHistory\(\)/);
   assert.equal(existsSync(join(ROOT, "supabase/migrations/20261217120000_notifications_push_quotas.sql")), true);
 });

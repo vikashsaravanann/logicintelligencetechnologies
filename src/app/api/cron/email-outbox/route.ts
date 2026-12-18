@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import * as Sentry from "@sentry/nextjs";
 import {
   getSmtpTransporter,
   getSmtpFromAddress,
@@ -13,6 +14,7 @@ import {
   markOutboxFailure,
   markOutboxSent,
   markOutboxSimulated,
+  enqueueEmail,
   recordAttempt,
 } from "@/lib/email/outbox";
 import { classifyEmailError } from "@/lib/email/errors";
@@ -236,6 +238,20 @@ export async function GET(request: Request) {
         errorCode: classified.code,
         errorMessage: classified.message,
       });
+      if (status === "dead_letter") {
+        Sentry.captureMessage("Email outbox item exhausted delivery retries", {
+          level: "error",
+          tags: { feature: "email-outbox", surface: "web" },
+        });
+        await enqueueEmail({
+          recipient: process.env.ADMIN_ALERT_EMAIL || COMPANY.emails.vikash,
+          sender: "noReply",
+          subject: "Logic Intelligence Technologies email outbox dead letter",
+          text: `Outbox item ${row.id} entered the dead-letter queue after ${row.attempt_count + 1} attempts.`,
+          templateId: "email_outbox_dead_letter_alert",
+          idempotencyKey: `email-outbox-dead-letter:${row.id}`,
+        }).catch(() => null);
+      }
       processed.push({ id: row.id, status });
     }
   }

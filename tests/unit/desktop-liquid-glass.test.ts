@@ -93,7 +93,7 @@ test("Desktop & web login offer Google, GitHub, and Email OTP cleanly without Ap
   assert.doesNotMatch(webLogin, /Continue with Apple|Sign in with Apple/i);
 });
 
-test("5-slide full-screen onboarding, preserved splash + launch cue, and 3-beat morph transition are configured", () => {
+test("full-screen onboarding, preserved splash + launch cue, and 3-beat morph transition are configured", () => {
   const useShell = readFileSync(join(ROOT, "src/features/logic-ai/desktop/useDesktopShell.ts"), "utf8");
   assert.match(useShell, /logic_desktop_onboarded_v2/);
   assert.match(useShell, /logic_mobile_onboarded_v1/);
@@ -109,7 +109,7 @@ test("5-slide full-screen onboarding, preserved splash + launch cue, and 3-beat 
   assert.doesNotMatch(onboarding, /LiquidGlassBar/);
   assert.match(onboarding, /100dvh/);
   assert.match(onboarding, /Enter Workspace/);
-  assert.match(onboarding, /NotificationEnableButton/);
+  assert.doesNotMatch(onboarding, /NotificationEnableButton/);
   assert.match(onboarding, /water-ripple/);
 
   const splash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");

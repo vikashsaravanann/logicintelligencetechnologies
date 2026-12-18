@@ -301,7 +301,7 @@ export function EffortlessPillsStage() {
 
   return (
     <div className="relative flex w-full max-w-3xl flex-col items-center px-4 text-center">
-      <div className="relative mb-7 flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+      <div className="relative mb-7 flex h-28 w-28 items-center justify-center sm:h-40 sm:w-40">
         {!reduce &&
           [0, 1, 2].map((ring) => (
             <motion.span

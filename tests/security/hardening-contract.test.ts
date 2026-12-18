@@ -28,7 +28,7 @@ test("admin authorization uses protected roles, never company email suffix", () 
   assert.ok(code.includes('select("role")'));
   assert.ok(code.includes('"super_admin"'), "only super admins pass the admin guard");
   assert.ok(!code.includes("endsWith("));
-  assert.ok(!source("src/middleware.ts").includes("endsWith(\"@logic"));
+  assert.ok(!source("src/proxy.ts").includes("endsWith(\"@logic"));
 });
 
 test("welcome recipient is derived from the verified user", () => {

@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowRight, Monitor, Moon, Sun } from "lucide-react";
 import { SPRING_FLUID, SPRING_SNAPPY } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { AmbientMotionBackground, type AmbientPreset } from "@/components/motion/AmbientMotionBackground";
-import { NotificationEnableButton } from "../NotificationEnableButton";
 import {
   ChaosArcsStage,
   ConvergingBeamsStage,
@@ -169,7 +168,7 @@ export function FirstRunOnboarding({
           >
             <StageComponent />
 
-            {/* Light / Dark / System Switcher & Liquid Glass Notifications CTA on Final Ready Slide */}
+            {/* Light / Dark / System Switcher */}
             {safeIndex === slides.length - 1 ? (
               <div className="mt-6 flex flex-col items-center justify-center gap-3.5 px-4">
                 <div className="lit-liquid-surface inline-flex items-center gap-1 rounded-full p-1">
@@ -198,7 +197,6 @@ export function FirstRunOnboarding({
                   })}
                 </div>
 
-                <NotificationEnableButton size="hero" />
               </div>
             ) : null}
           </motion.div>

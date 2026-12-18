@@ -32,7 +32,7 @@ import {
 import { getClientSupabase } from "@/lib/supabase/client";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { SPRING_GENTLE } from "./desktop/motion";
-import { isDesktopClient, openWebsitePlans } from "./desktop/useDesktopShell";
+import { isDesktopClient, useOpenWebsitePlans } from "./desktop/useDesktopShell";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { prefetchSettingsBootstrap } from "@/app/(portal)/settings/components/settings-store";
 import { ATTACH, attachmentType, checkAttachment, type AttachmentRef } from "@/config/logic-attachments";
@@ -64,7 +64,8 @@ import LogicLoader from "@/components/shared/logic-loader";
 import { UserMessage } from "./UserMessage";
 import { ProjectDetail, ProjectsList, type Project } from "./ProjectsPanel";
 import { ProjectBadgeIcon, ProjectCreateModal } from "./ProjectCreateModal";
-import { NotificationBellDrawer } from "./NotificationBellDrawer";
+import { getLogicGreeting } from "@/lib/logic/greeting";
+import { useLogicChatPresence, useLogicNotificationDelivery } from "./useLogicClientActivity";
 import type { QuotaModalState } from "./billing/UpgradeLimitModal";
 
 const UpgradeLimitModal = dynamic(
@@ -122,11 +123,6 @@ type Choice = { provider: string; model: string };
 
 const LIT_CHOICE: Choice = { provider: "lit", model: "auto" };
 const LEGACY_NAMES = new Set(["Logic AI", "Logic Super Intelligence"]);
-
-function greeting(): string {
-  const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
 
 /**
  * Normalize mobile camera/photo picks (e.g., iOS HEIC/HEIF or oversized photos)
@@ -208,6 +204,7 @@ export default function LogicApp({
   initialProjectId?: string | null;
   desktopShell?: boolean;
 }) {
+  const openWebsitePlans = useOpenWebsitePlans();
   const [inDesktop, setInDesktop] = useState(desktopShell);
   useEffect(() => {
     if (!desktopShell && isDesktopClient()) {
@@ -336,6 +333,24 @@ export default function LogicApp({
       setLoadingChat(false);
     }
   }, []);
+
+  const navigateFromNotification = useCallback((href: string) => {
+    const chatMatch = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(href);
+    if (chatMatch) {
+      void openChat(chatMatch[1]);
+    } else if (href.includes("upgrade=1")) {
+      openWebsitePlans("pro");
+    } else {
+      window.location.href = href;
+    }
+  }, [openChat]);
+
+  useLogicChatPresence(session?.userId, view === "chat" ? activeId : null);
+  useLogicNotificationDelivery({
+    userId: session?.userId,
+    activeConversationId: activeId,
+    onNavigate: navigateFromNotification,
+  });
 
   // ── Load session, saved UI state and the conversation list ──
   const loadConvos = useCallback(async (q = "") => {
@@ -726,6 +741,7 @@ export default function LogicApp({
     const ready = files.filter((f) => f.state === "ready" && f.ref);
     const message = text.trim() || (ready.length ? `Please read the attached file${ready.length > 1 ? "s" : ""}.` : "");
     if (!message || streaming) return;
+    const previousMessages = messages;
     if (files.some((f) => f.state === "uploading")) {
       setFileNote("Please wait: your files are still uploading.");
       return;
@@ -788,6 +804,11 @@ export default function LogicApp({
       });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
+        if (body.code === "rate_limit") {
+          setMessages(previousMessages);
+          if (!opts.regenerate) setDraft((current) => current || message);
+          return;
+        }
         if (body.code === "upgrade") {
           setModelId("opus");
           openWebsitePlans("pro");
@@ -1758,21 +1779,6 @@ export default function LogicApp({
             </p>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              <NotificationBellDrawer
-                userId={session?.userId}
-                activeConversationId={activeId}
-                theme={resolvedTheme}
-                onNavigate={(href) => {
-                  const chatMatch = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(href);
-                  if (chatMatch) {
-                    void openChat(chatMatch[1]);
-                  } else if (href.includes("upgrade=1")) {
-                    openWebsitePlans("pro");
-                  } else {
-                    window.location.href = href;
-                  }
-                }}
-              />
               <button
                 type="button"
                 onClick={newChat}
@@ -1853,8 +1859,7 @@ export default function LogicApp({
                   keyboardOpen ? "mb-2 text-[1.45rem]" : "mb-7 text-[clamp(1.65rem,3.4vw,2.6rem)]"
                 }`}
               >
-                {greeting()}
-                {session?.name ? `, ${session.name}` : ""}
+                {getLogicGreeting()}, {session?.name?.trim() || "Vikash"}
               </h1>
             </motion.div>
 

@@ -71,7 +71,7 @@ export function runConfigChecks(): ConfigCheckReport {
     ? { status: "ok" }
     : {
         status: "degraded",
-        note: "Neither UPSTASH_REDIS_REST_URL/_TOKEN nor KV_REST_API_URL/_TOKEN (or KA_KV_*) is set — in production the rate limiter fails closed, so AI, contact, booking, support and download requests are rejected",
+        note: "No supported Upstash REST URL/token pair is set — in production the rate limiter fails closed, so AI, contact, booking, support and download requests are rejected",
       };
 
   // ── Overall status ────────────────────────────────────────────────────────

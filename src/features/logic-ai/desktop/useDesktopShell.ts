@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getClientSupabase } from "@/lib/supabase/client";
 
 type TauriPluginUnsub = (() => unknown) | { unregister?: () => unknown };
@@ -23,6 +24,15 @@ const APP_FLAG_KEY = "logic_installed_app_v1";
 export const ONBOARDED_KEY = "logic_desktop_onboarded_v2";
 export const MOBILE_ONBOARDED_KEY = "logic_mobile_onboarded_v1";
 
+export type InstalledAppRuntimeSignals = {
+  hasTauri: boolean;
+  isCapacitorNative: boolean;
+  search: string;
+  displayModeStandalone: boolean;
+  navigatorStandalone: boolean;
+  sessionFlag: boolean;
+};
+
 type TauriInternals = {
   invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
 };
@@ -41,6 +51,21 @@ export function isCapacitorNative(): boolean {
   return Boolean(cap?.isNativePlatform?.());
 }
 
+export function isInstalledAppRuntimeFromSignals(signals: InstalledAppRuntimeSignals): boolean {
+  if (signals.hasTauri || signals.isCapacitorNative) return true;
+  const sp = new URLSearchParams(signals.search);
+  if (
+    sp.get("desktop") === "1" ||
+    sp.get("mobile_app") === "1" ||
+    sp.get("source") === "ios-app" ||
+    sp.get("source") === "ios-profile" ||
+    sp.get("source") === "home-screen"
+  ) {
+    return true;
+  }
+  return signals.displayModeStandalone || signals.navigatorStandalone || signals.sessionFlag;
+}
+
 /**
  * Single source of truth for Installed App detection.
  * Returns TRUE strictly only for installed Desktop (.dmg/.exe), Capacitor Mobile (.apk/.ipa),
@@ -48,25 +73,29 @@ export function isCapacitorNative(): boolean {
  */
 export function isInstalledAppRuntime(): boolean {
   if (typeof window === "undefined") return false;
-  if (hasTauriRuntime() || isCapacitorNative()) return true;
+  let sessionFlag = false;
   try {
-    const sp = new URLSearchParams(window.location.search);
-    if (
-      sp.get("desktop") === "1" ||
-      sp.get("mobile_app") === "1" ||
-      sp.get("source") === "ios-app" ||
-      sp.get("source") === "ios-profile" ||
-      sp.get("source") === "home-screen"
-    ) {
-      sessionStorage.setItem(APP_FLAG_KEY, "1");
-      return true;
-    }
-    if (window.matchMedia?.("(display-mode: standalone)").matches) return true;
-    if (Boolean((window.navigator as unknown as { standalone?: boolean }).standalone)) return true;
-    return sessionStorage.getItem(APP_FLAG_KEY) === "1";
+    sessionFlag = sessionStorage.getItem(APP_FLAG_KEY) === "1";
   } catch {
-    return false;
+    // Storage can be unavailable in private browsing; runtime signals still work.
   }
+  const search = window.location.search;
+  if (isInstalledAppRuntimeFromSignals({ hasTauri: false, isCapacitorNative: false, search, displayModeStandalone: false, navigatorStandalone: false, sessionFlag })) {
+    try {
+      sessionStorage.setItem(APP_FLAG_KEY, "1");
+    } catch {
+      // The explicit app marker remains sufficient for this document.
+    }
+    return true;
+  }
+  return isInstalledAppRuntimeFromSignals({
+    hasTauri: hasTauriRuntime(),
+    isCapacitorNative: isCapacitorNative(),
+    search,
+    displayModeStandalone: Boolean(window.matchMedia?.("(display-mode: standalone)").matches),
+    navigatorStandalone: Boolean((window.navigator as unknown as { standalone?: boolean }).standalone),
+    sessionFlag,
+  });
 }
 
 export function readMobileOnboarded(): boolean {
@@ -183,19 +212,25 @@ export async function openDesktopExternalUrl(url: string): Promise<void> {
  *   Website Plans page in the system browser so Cashfree & Billing always run exclusively on Web.
  * - On Web browsers, navigates directly on the Website platform.
  */
-export function openWebsitePlans(planId?: string | null): void {
-  if (typeof window === "undefined") return;
-  const suffix = planId ? `?plan=${encodeURIComponent(planId)}` : "";
-  const relativePath = `/logic/plans${suffix}`;
-  const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-  const websiteOrigin = isLocalHost
-    ? window.location.origin
-    : "https://www.logicintelligencetechnologies.in";
-  if (hasTauriRuntime() || isCapacitorNative()) {
-    void openDesktopExternalUrl(`${websiteOrigin}${relativePath}`);
-    return;
-  }
-  window.location.assign(relativePath);
+export function useOpenWebsitePlans(): (planId?: string | null) => void {
+  const router = useRouter();
+  return useCallback(
+    (planId?: string | null) => {
+      if (typeof window === "undefined") return;
+      const suffix = planId ? `?plan=${encodeURIComponent(planId)}` : "";
+      const relativePath = `/logic/plans${suffix}`;
+      const isLocalHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      const websiteOrigin = isLocalHost
+        ? window.location.origin
+        : "https://www.logicintelligencetechnologies.in";
+      if (hasTauriRuntime() || isCapacitorNative()) {
+        void openDesktopExternalUrl(`${websiteOrigin}${relativePath}`);
+        return;
+      }
+      router.push(relativePath);
+    },
+    [router],
+  );
 }
 
 export type PermissionStatusState = "granted" | "denied" | "default";

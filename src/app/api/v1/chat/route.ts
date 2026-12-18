@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { rateLimit } from "@/lib/ai/rate-limit";
-import { buildSystemPrompt, db, loadSettings, recordSessionUse, resetLabel, usageLimitsFor } from "@/lib/logic/server";
+import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
+import { buildSystemPrompt, db, loadSettings, logicQuotaHeaders, recordSessionUse, resetLabel, usageLimitsFor } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
 import { hashApiKey, looksLikeApiKey } from "@/lib/logic/api-keys";
@@ -52,10 +52,17 @@ const Body = z.object({
 type Msg = z.infer<typeof Body>["messages"][number];
 const textOf = (m: Msg) => (typeof m.content === "string" ? m.content : m.content.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
 
-function err(status: number, message: string, type = "invalid_request_error", extra: Record<string, unknown> = {}) {
-  const headers: Record<string, string> = { "Cache-Control": "no-store" };
-  if (status === 429) Object.assign(headers, { "Retry-After": "60", "X-RateLimit-Limit": "30", "X-RateLimit-Remaining": "0" });
-  return NextResponse.json({ error: { message, type, ...extra } }, { status, headers });
+function err(
+  status: number,
+  message: string,
+  type = "invalid_request_error",
+  extra: Record<string, unknown> = {},
+  headers: Record<string, string> = {},
+) {
+  return NextResponse.json(
+    { error: { message, type, ...extra } },
+    { status, headers: { "Cache-Control": "no-store", ...headers } },
+  );
 }
 
 export async function GET() {
@@ -71,7 +78,10 @@ export async function POST(request: Request) {
   const { data: key } = await db.from("logic_api_keys").select("id, user_id, requests, revoked_at").eq("key_hash", hashApiKey(raw)).maybeSingle();
   if (!key || key.revoked_at) return err(401, "This API key is not valid or has been deleted.", "authentication_error");
 
-  if (!(await rateLimit(`logic:api:${key.id}`, 30, 60_000))) return err(429, "Too many requests for this key. The limit is 30 per minute.", "rate_limit_error");
+  const rate = await checkRateLimit(`logic:api:${key.id}`, 30, 60_000);
+  if (!rate.allowed) {
+    return err(429, "Too many requests for this key. The limit is 30 per minute.", "rate_limit_error", {}, rateLimitHeaders(rate));
+  }
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "Invalid request body. Send { model, messages: [{ role, content }] }.");
@@ -82,8 +92,12 @@ export async function POST(request: Request) {
   const user = auth?.user;
   if (!user) return err(401, "The account for this key no longer exists.", "authentication_error");
   const quota = await usageLimitsFor(user);
+  if (!quota.quotaStoreAvailable) {
+    return err(503, "Usage protection is temporarily unavailable. Please try again shortly.", "api_error");
+  }
+  const responseHeaders = { ...rateLimitHeaders(rate), ...logicQuotaHeaders(quota) };
   if (!canUseModel(quota.planId, modelId)) return err(403, `${LOGIC_MODELS.find((m) => m.id === modelId)!.label} needs a higher plan. See https://www.logicintelligencetechnologies.in/logic/plans`, "permission_error", { code: "upgrade" });
-  if (quota.blocked) return err(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST.`, "rate_limit_error");
+  if (quota.blocked) return err(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST.`, "rate_limit_error", {}, responseHeaders);
 
   const model = LOGIC_MODELS.find((m) => m.id === modelId)!;
   const settings = await loadSettings(user.id);
@@ -158,7 +172,7 @@ export async function POST(request: Request) {
       await finish(tokens);
       return NextResponse.json(
         { id, object: "chat.completion", created, model: label, choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" }], usage: { total_tokens: tokens }, logic: { web_search: !!need, sources, files: files.map((f) => ({ name: f.name, read: !!f.text, error: f.error })) } },
-        { headers: { "Cache-Control": "no-store" } },
+        { headers: { "Cache-Control": "no-store", ...responseHeaders } },
       );
     } catch (e) {
       log("error", "logic_api.reply_failed", { request_id: requestId(request), key_id: key.id, model: model.id, error: e });
@@ -187,5 +201,5 @@ export async function POST(request: Request) {
       controller.close();
     },
   });
-  return new Response(stream, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", Connection: "keep-alive" } });
+  return new Response(stream, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", Connection: "keep-alive", ...responseHeaders } });
 }

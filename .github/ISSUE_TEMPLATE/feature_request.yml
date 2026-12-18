@@ -1,0 +1,32 @@
+name: Feature Request
+description: Propose an improvement for Logic Super Intelligence, Universal MCP, Logic CLI, Desktop, or Mobile.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Logic SI Workspace & Projects
+        - Universal MCP Server & OAuth 2.1
+        - Logic CLI & Skills
+        - Desktop App (Tauri)
+        - Mobile App (Capacitor)
+        - Documentation & DX
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What workflow gap or friction does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / API / UX
+      description: Describe the ideal behavior and any edge cases.
+    validations:
+      required: true

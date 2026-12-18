@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a reproducible issue in the Web platform, Logic SI, MCP Server, CLI, Desktop, or Mobile app.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue cleanly. For security vulnerabilities, please follow `SECURITY.md` instead of opening a public issue.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected Surface
+      options:
+        - Web Platform / Logic SI (/logic)
+        - Universal MCP Server (/api/mcp)
+        - Logic CLI (logic)
+        - Desktop App (macOS .dmg / Windows .exe)
+        - Mobile App (iOS / Android)
+        - Developer Docs (/docs) or Console (/console)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A concise description of the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Environment, screenshots, or console logs
+      description: Device / OS / browser / Node version (redact any tokens or secrets).

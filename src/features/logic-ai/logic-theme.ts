@@ -64,6 +64,10 @@ export function resolveLogicTheme(mode: LogicThemeMode, systemDark: boolean): "l
   return systemDark ? "dark" : "light";
 }
 
+export function capacitorStatusBarStyle(resolved: "light" | "dark"): "LIGHT" | "DARK" {
+  return resolved === "dark" ? "LIGHT" : "DARK";
+}
+
 export function useLogicTheme(initialMode: LogicThemeMode = "system"): {
   mode: LogicThemeMode;
   resolved: "light" | "dark";
@@ -134,7 +138,14 @@ export function useSyncDocumentTheme(resolved: "light" | "dark"): void {
     document.body.style.backgroundColor = bg;
     document.documentElement.style.colorScheme = resolved;
 
-    const metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+    let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+    let addedMeta: HTMLMetaElement | null = null;
+    if (metas.length === 0) {
+      addedMeta = document.createElement("meta");
+      addedMeta.name = "theme-color";
+      document.head.appendChild(addedMeta);
+      metas = [addedMeta];
+    }
     const prevContents = metas.map((m) => m.content);
     for (const m of metas) m.content = bg;
 
@@ -152,7 +163,7 @@ export function useSyncDocumentTheme(resolved: "light" | "dark"): void {
       }
     ).Capacitor;
     if (cap?.isNativePlatform?.() && cap.Plugins?.StatusBar) {
-      void cap.Plugins.StatusBar.setStyle?.({ style: isDark ? "DARK" : "LIGHT" }).catch(() => undefined);
+      void cap.Plugins.StatusBar.setStyle?.({ style: capacitorStatusBarStyle(resolved) }).catch(() => undefined);
       void cap.Plugins.StatusBar.setBackgroundColor?.({ color: bg }).catch(() => undefined);
     }
 
@@ -161,9 +172,12 @@ export function useSyncDocumentTheme(resolved: "light" | "dark"): void {
       document.documentElement.style.backgroundColor = prevHtmlBg;
       document.body.style.backgroundColor = prevBodyBg;
       document.documentElement.style.colorScheme = prevScheme;
-      metas.forEach((m, i) => {
-        m.content = prevContents[i] ?? "#FFFFFF";
-      });
+      if (addedMeta) addedMeta.remove();
+      else {
+        metas.forEach((m, i) => {
+          m.content = prevContents[i] ?? "#FFFFFF";
+        });
+      }
     };
   }, [resolved]);
 }

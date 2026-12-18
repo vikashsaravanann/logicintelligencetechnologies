@@ -43,7 +43,7 @@ test("admin server actions require a capability and record an audit entry", () =
 });
 
 test("middleware gates the Super Admin area by profile role, not email suffix, and 404s everyone else", () => {
-  const mw = read("src/middleware.ts");
+  const mw = read("src/proxy.ts");
   assert.ok(mw.includes('profile?.role !== "super_admin"'), "middleware must check the super_admin role");
   assert.ok(mw.includes("status: 404"), "non-super-admins must get a 404");
   assert.ok(!mw.includes('endsWith("@logic'), "middleware must not use an email-suffix check");

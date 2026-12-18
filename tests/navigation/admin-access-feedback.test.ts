@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const middleware = fs.readFileSync("src/middleware.ts", "utf8");
+const middleware = fs.readFileSync("src/proxy.ts", "utf8");
 const login = fs.readFileSync("src/app/(auth)/login/page.tsx", "utf8");
 
 test("an unconfirmed signed-in account is not bounced between /login and /admin", () => {

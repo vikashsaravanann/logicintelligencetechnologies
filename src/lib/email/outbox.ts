@@ -181,7 +181,20 @@ export async function claimOutbox(input: OutboxInsert) {
 }
 
 export async function queueOutbox(input: OutboxInsert) {
-  return insertOutbox(input, "queued");
+  const result = await insertOutbox(input, "queued");
+  if (result && !result.duplicate && !result.alreadySent) {
+    void import("@/lib/qstash/client")
+      .then(async ({ isQStashPublishConfigured, publishJsonJob }) => {
+        if (!isQStashPublishConfigured()) return;
+        await publishJsonJob("/api/jobs/email-outbox", { outboxId: result.id }, {
+          deduplicationId: `email-outbox-${result.id}`,
+        });
+      })
+      .catch(() => {
+        emailLog("warn", "qstash_email_dispatch_failed", { outbox_id: result.id });
+      });
+  }
+  return result;
 }
 
 export async function markOutboxSent(
