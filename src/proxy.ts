@@ -3,12 +3,19 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { isCompanyOnlyPath, isProtectedPath, isPublicPath } from "@/lib/routing/public-paths";
+import { resolveSubdomainPath } from "@/lib/routing/subdomain-routing";
 
 const BLOCKED_PROBE_RE = /^\/(?:\.env(?:\.|$)|\.git(?:\/|$)|wp-(?:admin|login\.php|content|includes)|xmlrpc\.php|phpmyadmin|pma|cgi-bin|adminer\.php)/i;
 
 export async function proxy(req: NextRequest) {
-  const res = NextResponse.next();
-  const path = req.nextUrl.pathname;
+  const internalPath = resolveSubdomainPath(
+    req.headers.get("host") ?? req.nextUrl.host,
+    req.nextUrl.pathname,
+  );
+  const routedUrl = new URL(req.url);
+  if (internalPath) routedUrl.pathname = internalPath;
+  const res = internalPath ? NextResponse.rewrite(routedUrl) : NextResponse.next();
+  const path = internalPath ?? req.nextUrl.pathname;
   const requested = `${path}${req.nextUrl.search}`;
 
   if (path === "/checklist.pdf" || BLOCKED_PROBE_RE.test(path)) {
