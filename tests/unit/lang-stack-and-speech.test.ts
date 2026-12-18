@@ -77,10 +77,10 @@ test("langmem: classifies semantic, episodic, procedural memories and filters se
   assert.equal(classifyMemoryType("My company is Logic Intelligence Technologies based in Tamil Nadu."), "semantic");
 
   const extracted = extractCandidateMemories(
-    "Remember that I prefer Tanglish replies with short bullet points. My secret password=SuperSecret123! Do not leak lit_sk_abcdef1234567890.",
+    "Remember that I prefer Tanglish replies with short bullet points. My secret password=SuperSecret123! Do not leak lit_sk_abcdef1234567890 or lsi_live_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.",
   );
   assert.ok(extracted.length >= 1);
-  assert.ok(extracted.every((m) => !m.content.includes("SuperSecret123") && !m.content.includes("lit_sk_")));
+  assert.ok(extracted.every((m) => !m.content.includes("SuperSecret123") && !m.content.includes("lit_sk_") && !m.content.includes("lsi_live_")));
 
   const deduped = deduplicateMemories(extracted, [{ content: "I prefer Tanglish replies with short bullet points" }]);
   assert.equal(deduped.length, 0);

@@ -1,14 +1,14 @@
 {
   "version": "1.0.0",
   "minNodeVersion": ">=20",
-  "updatedAt": "2026-12-17T18:14:06.890Z",
+  "updatedAt": "2026-12-18T14:12:57.953Z",
   "packages": {
     "cli": {
       "name": "@logic-intelligence/cli",
       "version": "1.0.0",
       "tarball": "logic-cli.tgz",
       "url": "https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz",
-      "sha256": "886bfd963febbb988aaf4ebad7e0a0096ad6bafad81451f2833b7532f9ebd007",
+      "sha256": "750aece9c2afad0ff535ce452d022dd6ed00266db4f0ceb9921ee403a4050043",
       "files": 21,
       "minNodeVersion": ">=20"
     },

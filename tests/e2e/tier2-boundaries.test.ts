@@ -434,6 +434,11 @@ describe("Tier 2: Boundary & Corner Cases — Operations & Fail-Closed Cron Secu
       );
     }
   });
+
+  it("Report-only CSP omits directives that browsers ignore in report-only mode", () => {
+    const nextConfigContent = fs.readFileSync(repoPath("next.config.ts"), "utf8");
+    assert.doesNotMatch(nextConfigContent, /["']upgrade-insecure-requests["']/);
+  });
 });
 
 describe("Tier 2: Boundary & Corner Cases — Route Traversal Defense", () => {

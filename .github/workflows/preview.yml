@@ -65,7 +65,7 @@ jobs:
         run: npm run smoke:test
 
       - name: Comment PR with verification status
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             try {

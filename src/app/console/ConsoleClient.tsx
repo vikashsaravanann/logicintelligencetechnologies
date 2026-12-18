@@ -289,7 +289,7 @@ export function ConsoleClient({
           type: "http",
           url: "https://www.logicintelligencetechnologies.in/api/mcp",
           headers: {
-            Authorization: `Bearer ${revealedKey ?? "lit_sk_your_api_key"}`,
+            Authorization: `Bearer ${revealedKey ?? "lsi_live_your_api_key"}`,
           },
         },
       },
@@ -312,8 +312,8 @@ export function ConsoleClient({
             <Terminal className="h-3.5 w-3.5" />
             <span>Logic Intelligence Technologies · Developer Console</span>
           </div>
-          <h1 className="font-poppins text-2xl font-bold tracking-tight text-[var(--lit-ink)] sm:text-3xl">
-            Logic Developer Console
+          <h1 className="whitespace-nowrap font-poppins text-2xl font-bold tracking-tight text-[var(--lit-ink)] sm:text-3xl">
+            Logic Console
           </h1>
           <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
             Account: <span className="font-medium text-[var(--lit-ink)]">{userEmail}</span> · Plan:{" "}
@@ -747,7 +747,7 @@ export function ConsoleClient({
           <Shield className="h-4 w-4 text-[#6D4AFF]" />
           Data Privacy &amp; Commercial Terms
         </div>
-        API requests authenticated via `lit_sk_` keys or OAuth 2.1 tokens are excluded from model training and handled under India&apos;s DPDP Act 2023.
+        API requests authenticated via `lsi_live_` keys (legacy `lit_sk_` keys remain supported) or OAuth 2.1 tokens are excluded from model training and handled under India&apos;s DPDP Act 2023.
       </section>
     </div>
   );

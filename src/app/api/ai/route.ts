@@ -72,7 +72,7 @@ export async function POST(request: Request) {
   const steps = 1;
 
   try {
-    const auth = await guardAiRequest();
+    const auth = await guardAiRequest(request);
     if (!auth.ok) return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     const parsedBody = aiSchema.safeParse(await readBoundedAiJson(request));
     if (!parsedBody.success) return NextResponse.json({ success: false, error: "Invalid AI request" }, { status: 400 });

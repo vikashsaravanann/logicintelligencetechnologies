@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
-import { buildSystemPrompt, db, loadSettings, logicQuotaHeaders, recordSessionUse, resetLabel, usageLimitsFor } from "@/lib/logic/server";
+import { buildSystemPrompt, db, loadSettings, logicQuotaHeaders, recordSessionUse, resetLabel } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
-import { hashApiKey, looksLikeApiKey } from "@/lib/logic/api-keys";
+import { LogicApiChatBody, type ApiChatMessage } from "@/lib/logic/api-chat-schema";
 import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
 import { attachmentsBlock, readFileBuffer, type ReadAttachment } from "@/lib/logic/attachments";
 import { log, requestId } from "@/lib/ops/log";
 import { LIVE_STATUS, PLACE_RULES, liveLookup, liveNeed } from "@/lib/logic/live-search";
+import { authenticateDeveloperRequest, hasDeveloperScope } from "@/lib/mcp/auth";
 
 /**
- * Logic API: POST /api/v1/chat with `Authorization: Bearer lit_sk_…`.
+ * Logic API: POST /api/v1/chat with `Authorization: Bearer lsi_live_…`.
  * OpenAI-style request and response, so existing client libraries work with a base URL change.
  * Usage counts against the key owner's Logic Super Intelligence plan.
  * Capabilities: live web search (automatic, or force it with "web_search": true),
@@ -31,25 +31,7 @@ const MODEL_IDS: Record<string, LogicModelId> = {
   symphony: "symphony",
 };
 
-const Part = z.union([
-  z.object({ type: z.literal("text"), text: z.string().max(60_000) }),
-  z.object({ type: z.literal("image_url"), image_url: z.object({ url: z.string().max(6_000_000) }) }),
-  z.object({ type: z.literal("file"), file: z.object({ filename: z.string().min(1).max(200), file_data: z.string().max(6_000_000) }) }),
-]);
-
-const Body = z.object({
-  model: z.string().max(40).default("logic-opus-0.1"),
-  messages: z
-    .array(z.object({ role: z.enum(["system", "user", "assistant"]), content: z.union([z.string().max(60_000), z.array(Part).max(8)]) }))
-    .min(1)
-    .max(100),
-  max_tokens: z.number().int().min(16).max(8192).optional(),
-  stream: z.boolean().default(false),
-  /** true: always search the web; false: never; omitted: search when the question needs fresh facts. */
-  web_search: z.boolean().optional(),
-});
-
-type Msg = z.infer<typeof Body>["messages"][number];
+type Msg = ApiChatMessage;
 const textOf = (m: Msg) => (typeof m.content === "string" ? m.content : m.content.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
 
 function err(
@@ -73,25 +55,21 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const raw = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
-  if (!looksLikeApiKey(raw)) return err(401, "Missing or malformed API key. Send `Authorization: Bearer lit_sk_…`.", "authentication_error");
-  const { data: key } = await db.from("logic_api_keys").select("id, user_id, requests, revoked_at").eq("key_hash", hashApiKey(raw)).maybeSingle();
-  if (!key || key.revoked_at) return err(401, "This API key is not valid or has been deleted.", "authentication_error");
+  const auth = await authenticateDeveloperRequest(request);
+  if (!auth) return err(401, "Missing or invalid developer credential. Send a scoped LSI API key or OAuth token.", "authentication_error");
+  if (!hasDeveloperScope(auth, "messages")) return err(403, "This credential does not carry the `messages` scope.", "permission_error");
 
-  const rate = await checkRateLimit(`logic:api:${key.id}`, 30, 60_000);
+  const rate = await checkRateLimit(`logic:api:${auth.apiKeyId ?? auth.userId}`, 30, 60_000);
   if (!rate.allowed) {
     return err(429, "Too many requests for this key. The limit is 30 per minute.", "rate_limit_error", {}, rateLimitHeaders(rate));
   }
 
-  const parsed = Body.safeParse(await request.json().catch(() => null));
+  const parsed = LogicApiChatBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "Invalid request body. Send { model, messages: [{ role, content }] }.");
   const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
   if (!modelId) return err(404, `Unknown model "${parsed.data.model}". Use logic-opus-0.1, logic-cadence-0.1 or logic-symphony-0.1.`, "not_found_error");
 
-  const { data: auth } = await db.auth.admin.getUserById(key.user_id);
-  const user = auth?.user;
-  if (!user) return err(401, "The account for this key no longer exists.", "authentication_error");
-  const quota = await usageLimitsFor(user);
+  const quota = auth.quota;
   if (!quota.quotaStoreAvailable) {
     return err(503, "Usage protection is temporarily unavailable. Please try again shortly.", "api_error");
   }
@@ -100,7 +78,7 @@ export async function POST(request: Request) {
   if (quota.blocked) return err(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST.`, "rate_limit_error", {}, responseHeaders);
 
   const model = LOGIC_MODELS.find((m) => m.id === modelId)!;
-  const settings = await loadSettings(user.id);
+  const settings = await loadSettings(auth.userId);
   const msgs = parsed.data.messages;
   const extraSystem = msgs.filter((m) => m.role === "system").map(textOf).join("\n\n");
   const chat = msgs.filter((m) => m.role !== "system");
@@ -141,7 +119,7 @@ export async function POST(request: Request) {
       : "LIVE WEB RESULTS: the live sources did not respond just now. Say so if the answer depends on fresh facts.";
   }
 
-  const system = buildSystemPrompt(settings, (user.user_metadata?.full_name as string | undefined) ?? "", [attachmentsBlock(files), clip(companyDigest(), 5000), liveBlock].filter(Boolean).join("\n\n"), {
+  const system = buildSystemPrompt(settings, auth.displayName, [attachmentsBlock(files), clip(companyDigest(), 5000), liveBlock].filter(Boolean).join("\n\n"), {
     modelLabel: model.label,
     extra: [`You are being called through the Logic API by a developer's application. Answer the request directly.`, extraSystem && `Instructions from the developer:\n${clip(extraSystem, 8000)}`].filter(Boolean).join("\n\n"),
   });
@@ -153,11 +131,20 @@ export async function POST(request: Request) {
   const run = () =>
     streamReply({ provider: "lit", model: "auto", system, turns, signal: request.signal, engines: images.length ? [model.visionEngine] : model.engines, effort: model.effort, maxOutput: parsed.data.max_tokens });
   const finish = async (tokens: number) => {
-    await Promise.all([
-      db.rpc("logic_increment_usage", { p_user: user.id, p_messages: 1, p_byok_messages: 0, p_tokens: tokens }),
-      recordSessionUse(user.id, quota.limits.sessionHours),
-      db.from("logic_api_keys").update({ last_used_at: new Date().toISOString(), requests: (key.requests ?? 0) + 1 }).eq("id", key.id),
-    ]);
+    const writes = [
+      db.rpc("logic_increment_usage", { p_user: auth.userId, p_messages: 1, p_byok_messages: 0, p_tokens: tokens }),
+      recordSessionUse(auth.userId, quota.limits.sessionHours),
+    ];
+    if (auth.apiKeyId) {
+      writes.push(
+        db
+          .from("logic_api_keys")
+          .update({ last_used_at: new Date().toISOString(), requests: (auth.apiKeyRequests ?? 0) + 1 })
+          .eq("id", auth.apiKeyId)
+          .is("revoked_at", null),
+      );
+    }
+    await Promise.all(writes);
   };
 
   if (!parsed.data.stream) {
@@ -175,7 +162,7 @@ export async function POST(request: Request) {
         { headers: { "Cache-Control": "no-store", ...responseHeaders } },
       );
     } catch (e) {
-      log("error", "logic_api.reply_failed", { request_id: requestId(request), key_id: key.id, model: model.id, error: e });
+      log("error", "logic_api.reply_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
       return err(503, "Logic Super Intelligence is busy right now. Please try again in a moment.", "api_error");
     }
   }
@@ -194,7 +181,7 @@ export async function POST(request: Request) {
         send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], logic: { web_search: !!need, sources } });
         await finish(tokens);
       } catch (e) {
-        log("error", "logic_api.stream_failed", { request_id: requestId(request), key_id: key.id, model: model.id, error: e });
+        log("error", "logic_api.stream_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
         send({ error: { message: "Logic Super Intelligence is busy right now. Please try again in a moment.", type: "api_error" } });
       }
       controller.enqueue(enc.encode("data: [DONE]\n\n"));

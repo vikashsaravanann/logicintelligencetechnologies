@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { LOGIC_MODELS } from "@/config/logic-models";
+import { apiCorsOptions, withApiCors } from "@/lib/logic/api-cors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(req: Request) {
+async function listModels(req: Request) {
   const url = new URL(req.url);
   const queryId = url.searchParams.get("id")?.trim().toLowerCase();
 
@@ -20,8 +21,8 @@ export async function GET(req: Request) {
       streaming: true,
       vision: true,
       web_search: true,
-      structured_tools: true,
-      mcp: true,
+      structured_tools: false,
+      mcp: false,
       max_output_tokens: 8192,
     },
   }));
@@ -38,4 +39,12 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ object: "list", data: models }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function GET(request: Request) {
+  return withApiCors(request, await listModels(request), ["GET"]);
+}
+
+export function OPTIONS(request: Request) {
+  return apiCorsOptions(request, ["GET"]);
 }

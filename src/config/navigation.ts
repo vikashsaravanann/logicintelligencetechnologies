@@ -93,6 +93,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/book-consultation", label: "BOOK CONSULTATION — ₹49", description: "PAID STRATEGY CALL" },
       { href: "/support", label: "SUPPORT", description: "TICKETS & SLA DESK" },
       { href: "/security", label: "SECURITY", description: "ZERO-TRUST & DPDP CONTROLS" },
+      { href: "/status", label: "PLATFORM STATUS", description: "LIVE SERVICE HEALTH" },
       { href: "/data-retention", label: "DATA RETENTION", description: "WHAT WE KEEP AND FOR HOW LONG" },
       { href: "/cookie-policy", label: "COOKIE POLICY", description: "ESSENTIAL & PREFERENCE STORAGE" },
     ],

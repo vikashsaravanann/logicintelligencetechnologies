@@ -8,8 +8,8 @@ const source = (path: string) => fs.readFileSync(path, "utf8");
 test("all paid AI endpoints require verified users before reading bodies", () => {
   for (const route of ["ai", "serverless-ai"]) {
     const code = source(`src/app/api/${route}/route.ts`);
-    assert.ok(code.includes("await guardAiRequest()"));
-    assert.ok(code.indexOf("await guardAiRequest()") < code.indexOf("await readBoundedAiJson("));
+    assert.ok(code.includes("await guardAiRequest("));
+    assert.ok(code.indexOf("await guardAiRequest(") < code.indexOf("await readBoundedAiJson("));
     assert.ok(!code.includes("await req.json()") && !code.includes("await request.json()"));
   }
 });
@@ -78,4 +78,16 @@ test("handoff persistence failure is checked and account email is authoritative"
   const code = source("src/app/api/ai/ticket/route.ts");
   assert.ok(code.includes("user?.email || body.email"));
   assert.ok(code.indexOf("if (saved.error)") < code.indexOf("await sendEmail("));
+});
+
+test("RAG live eval authenticates with the shared eval token", () => {
+  const guard = source("src/lib/ai/request-guard.ts");
+  assert.ok(guard.includes("AI_EVAL_TOKEN") && guard.includes("x-eval-token"));
+  assert.ok(guard.includes("timingSafeEqual") && guard.includes("ai:eval:minute"));
+  // The workflow passes the AI_EVAL_TOKEN Actions secret through as an env var;
+  // that one-line workflow change is applied by the repo owner (the Muse
+  // GitHub App cannot edit workflow files).
+  const script = source("scripts/eval-rag-live.mjs");
+  assert.ok(script.includes('"x-eval-token": EVAL_TOKEN'));
+  assert.ok(script.includes("if (!res.ok)"));
 });

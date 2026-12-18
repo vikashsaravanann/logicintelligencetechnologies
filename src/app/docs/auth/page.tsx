@@ -6,7 +6,7 @@ import { DocsShell } from "../components/DocsShell";
 export const metadata: Metadata = {
   title: "Authentication & Scoped API Keys | Logic Intelligence Technologies",
   description:
-    "Configure OAuth 2.1 + PKCE discovery and SHA-256 hashed scoped API keys (lit_sk_) for Logic Super Intelligence APIs and Universal MCP.",
+    "Configure OAuth 2.1 + PKCE discovery and SHA-256 hashed scoped API keys (lsi_live_) for Logic Super Intelligence APIs and Universal MCP.",
   alternates: { canonical: "/docs/auth" },
 };
 
@@ -25,7 +25,7 @@ export default function AuthDocsPage() {
       activeHref="/docs/auth"
       eyebrow="Documentation · Authentication & Security"
       title="OAuth 2.1, PKCE & Scoped API Keys"
-      subtitle="Authenticate seamlessly from desktop clients, terminals, and IDE connectors with OAuth 2.1 PKCE, or mint scoped Bearer keys (`lit_sk_...`) inside the Logic Console."
+      subtitle="Authenticate seamlessly from desktop clients, terminals, and IDE connectors with OAuth 2.1 PKCE, or mint scoped Bearer keys (`lsi_live_...`) inside the Logic Console. Existing `lit_sk_` keys remain supported."
     >
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section className="glass-panel rounded-[28px] p-6">
@@ -47,14 +47,14 @@ export default function AuthDocsPage() {
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-gl-purple-light text-gl-purple-accent">
             <KeyRound className="h-5 w-5" />
           </div>
-          <h2 className="text-lg font-bold text-gl-ink">Scoped API Keys (`lit_sk_...`)</h2>
+          <h2 className="text-lg font-bold text-gl-ink">Scoped API Keys (`lsi_live_...`)</h2>
           <p className="mt-2 text-xs leading-relaxed text-gl-ink-soft">
             Mint keys with explicit scope subsets and expiration windows inside <Link href="/console" className="font-semibold text-gl-accent underline">/console</Link>. Keys are displayed once at creation and stored strictly as SHA-256 digests (`2` Account/Plus · `10` Pro · `25` Max/Enterprise).
           </p>
           <pre className="mt-4 max-w-full overflow-x-auto rounded-2xl bg-neutral-950 p-3 font-mono text-[11px] text-neutral-100">
-{`Authorization: Bearer lit_sk_your_api_key
+{`Authorization: Bearer lsi_live_your_api_key
 # or
-x-api-key: lit_sk_your_api_key`}
+x-api-key: lsi_live_your_api_key`}
           </pre>
         </section>
       </div>

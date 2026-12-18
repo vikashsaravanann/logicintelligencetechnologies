@@ -83,7 +83,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How do I download and install the desktop app or connect MCP?",
-    a: "Open Downloads (/downloads) to grab our macOS (.dmg) or Windows (.exe) installer, or run `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash` (or `npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz && logic login`) for terminal workflows. To connect MCP inside Claude Code, Codex, Cursor, Antigravity, or VS Code, authenticate via OAuth 2.1 or create a scoped `lit_sk_` key in Developer Console (/console) and add `https://www.logicintelligencetechnologies.in/api/mcp`.",
+    a: "Open Downloads (/downloads) to grab our macOS (.dmg) or Windows (.exe) installer, or run `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash` (or `npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz && logic login`) for terminal workflows. To connect MCP inside Claude Code, Codex, Cursor, Antigravity, or VS Code, authenticate via OAuth 2.1 or create a scoped `lsi_live_` key in Developer Console (/console) and add `https://www.logicintelligencetechnologies.in/api/mcp`.",
   },
   {
     q: "Which AI models power Logic Super Intelligence and how do they differ?",
@@ -91,7 +91,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How is my data protected (Privacy, RLS & DPDP Act 2023)?",
-    a: "All workspaces, Personal Intelligence memories, API keys, and usage telemetry are isolated per account using fail-closed PostgreSQL Row Level Security (RLS). Prompts sent via Developer API keys (`lit_sk_`) or OAuth 2.1 MCP tokens are never used to train models and follow India's Digital Personal Data Protection Act 2023.",
+    a: "All workspaces, Personal Intelligence memories, API keys, and usage telemetry are isolated per account using fail-closed PostgreSQL Row Level Security (RLS). Prompts sent via Developer API keys (`lsi_live_`; legacy `lit_sk_` keys remain supported) or OAuth 2.1 MCP tokens are never used to train models and follow India's Digital Personal Data Protection Act 2023.",
   },
   {
     q: "Can engineering teams use Logic Super Intelligence via CLI, REST API, and SDKs?",

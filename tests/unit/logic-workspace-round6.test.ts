@@ -68,11 +68,15 @@ import { apiKeyLimit, generateApiKey, hashApiKey, looksLikeApiKey } from "../../
 
 test("Logic API keys: format, hashing and plan limits", () => {
   const k = generateApiKey();
+  assert.match(k.key, /^lsi_live_[a-f0-9]{64}$/);
   assert.ok(looksLikeApiKey(k.key), k.key);
   assert.equal(k.hash, hashApiKey(k.key));
   assert.notEqual(k.hash, k.key);
   assert.equal(k.last4, k.key.slice(-4));
   assert.equal(looksLikeApiKey("lit_sk_short"), false);
+  assert.equal(looksLikeApiKey(`lsi_live_${"a".repeat(64)}`), true);
+  assert.equal(looksLikeApiKey(`lsi_test_${"a".repeat(64)}`), false);
+  assert.equal(looksLikeApiKey(`lit_sk_${"a".repeat(40)}`), true);
   assert.equal(apiKeyLimit("included"), 2);
   assert.equal(apiKeyLimit("plus"), 2);
   assert.equal(apiKeyLimit("pro"), 10);
@@ -80,9 +84,10 @@ test("Logic API keys: format, hashing and plan limits", () => {
 });
 
 test("training export masks personal details", () => {
-  const out = scrub("Mail me at someone@example.com or call +91 98765 43210, key lit_sk_abcdefghijklmnopqrstuvwxyz0123456789ABCD, PAN ABCDE1234F");
+  const out = scrub(`Mail me at someone@example.com or call +91 98765 43210, legacy key lit_sk_abcdefghijklmnopqrstuvwxyz0123456789ABCD, new key lsi_live_${"a".repeat(64)}, PAN ABCDE1234F`);
   assert.ok(!out.includes("someone@example.com"));
   assert.ok(!out.includes("98765"));
   assert.ok(!out.includes("lit_sk_abc"));
+  assert.ok(!out.includes("lsi_live_"));
   assert.ok(!out.includes("ABCDE1234F"));
 });
