@@ -7,6 +7,7 @@ import * as React from "react";
 import { z } from "zod";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
+import { notifyFounder } from "@/lib/omnichannel/founder";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
 import { insertLead } from "@/lib/forms/persist";
 import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
@@ -136,6 +137,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ success: false, message }, { status: 503 });
       }
     }
+
+    await notifyFounder(
+      { kind: "lead", name: fullName, email, phone: phone || null, company: companyName || null, topic: projectType },
+      `lead:${idemBase}`,
+    );
 
     try {
       const emailResult = await sendEmail({

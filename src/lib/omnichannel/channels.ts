@@ -358,6 +358,17 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   await db
     .from("channel_chats")
     .upsert({ channel: msg.channel, chat_id: msg.chatId, display_name: msg.senderName, last_message_at: new Date().toISOString() }, { onConflict: "channel,chat_id" });
+  if (msg.channel === "instagram" && !msg.senderName) {
+    const { instagramUsername } = await import("./founder");
+    const username = await instagramUsername(msg.chatId);
+    if (username) {
+      msg = { ...msg, senderName: username };
+      await db.from("channel_chats").update({ display_name: username }).eq("channel", "instagram").eq("chat_id", msg.chatId);
+    }
+  }
+  // The founder replying with a Meet link confirms a consultation instead of chatting with the AI.
+  const { handleFounderCommand } = await import("./founder");
+  if (await handleFounderCommand(msg)) return;
   if (await humanTakeover(msg.channel, msg.chatId)) return;
   if (await overLimit(msg.channel, msg.chatId)) return;
   if (msg.channel === "telegram") await telegramTyping(msg.chatId);

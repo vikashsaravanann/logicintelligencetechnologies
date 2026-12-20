@@ -1,0 +1,106 @@
+/**
+ * Founder alerts on WhatsApp and the "reply with a Google Meet link" flow.
+ * Pure helpers only: no network or database access here.
+ */
+
+/** Short booking reference shown in alerts, e.g. LIT-3F9A12BC (first 8 hex of the uuid). */
+export function bookingRef(bookingId: string): string {
+  return `LIT-${bookingId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+}
+
+/** First Google Meet / Zoom / Teams link in a message, normalised to https. */
+export function extractMeetLink(text: string): string | null {
+  const m = /(?:https?:\/\/)?(meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|(?:[\w-]+\.)?zoom\.us\/j\/\d{9,12}(?:\?pwd=[\w.-]+)?|teams\.microsoft\.com\/l\/meetup-join\/[^\s]+)/i.exec(text);
+  return m ? `https://${m[1]}` : null;
+}
+
+/** "LIT-3F9A12BC" (any case, with or without the dash) → "3f9a12bc". */
+export function extractBookingRef(text: string): string | null {
+  const m = /\bLIT-?([0-9a-f]{8})\b/i.exec(text);
+  return m ? m[1].toLowerCase() : null;
+}
+
+export type PendingBooking = { id: string; name: string; consultation_type: string | null; slot_time: string | null };
+
+/**
+ * Which pending booking a founder's Meet link is for. With a reference, the
+ * matching booking; without one, only when exactly one booking is pending.
+ */
+export function chooseBooking(pending: ReadonlyArray<PendingBooking>, ref: string | null):
+  | { kind: "match"; booking: PendingBooking }
+  | { kind: "none" }
+  | { kind: "ambiguous"; options: PendingBooking[] } {
+  if (ref) {
+    const hit = pending.find((b) => b.id.replace(/-/g, "").toLowerCase().startsWith(ref));
+    return hit ? { kind: "match", booking: hit } : { kind: "none" };
+  }
+  if (pending.length === 1) return { kind: "match", booking: pending[0] };
+  return pending.length ? { kind: "ambiguous", options: [...pending] } : { kind: "none" };
+}
+
+/** WhatsApp wa_id (digits only, with country code) of the founder, from env; null when unset. */
+export function founderWhatsApp(env: Readonly<Record<string, string | undefined>>): string | null {
+  const digits = (env.FOUNDER_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
+  if (!digits) return null;
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+export type FounderAlert =
+  | { kind: "payment"; reference: string; purpose: string; amount: string; customer: string; phone?: string | null; bookingId?: string | null }
+  | { kind: "lead"; name: string; email: string; phone?: string | null; topic?: string | null; company?: string | null }
+  | { kind: "support"; ticketRef: string; name: string; subject: string };
+
+const line = (label: string, value?: string | null) => (value ? `${label}: ${value}` : "");
+
+export function founderAlertText(a: FounderAlert): string {
+  const parts =
+    a.kind === "payment"
+      ? [
+          `💰 Payment received: ${a.amount}`,
+          line("For", a.purpose),
+          line("Order", a.reference),
+          line("Customer", a.customer),
+          line("Phone", a.phone),
+          a.bookingId ? `\nConsultation ${bookingRef(a.bookingId)}: reply to this chat with the Google Meet link and I'll confirm it and email the client.` : "",
+        ]
+      : a.kind === "lead"
+        ? [`📩 New lead: ${a.name}`, line("Email", a.email), line("Phone", a.phone), line("Company", a.company), line("About", a.topic)]
+        : [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)];
+  return parts.filter(Boolean).join("\n").slice(0, 3800);
+}
+
+/** True when a WhatsApp chat id is the founder's own number. */
+export function isFounderWhatsApp(chatId: string, env: Readonly<Record<string, string | undefined>>): boolean {
+  const founder = founderWhatsApp(env);
+  return Boolean(founder) && chatId.replace(/\D/g, "") === founder;
+}
+
+/** True when an Instagram username is the founder's (env FOUNDER_INSTAGRAM_USERNAME). */
+export function isFounderInstagram(username: string | null | undefined, env: Readonly<Record<string, string | undefined>>): boolean {
+  const norm = (s: string) => s.trim().replace(/^@/, "").toLowerCase();
+  const founder = norm(env.FOUNDER_INSTAGRAM_USERNAME ?? "");
+  return Boolean(founder && username) && norm(username as string) === founder;
+}
+
+export type MeetFlowOutcome =
+  | { kind: "confirmed"; booking: PendingBooking; email: string }
+  | { kind: "failed"; booking: PendingBooking }
+  | { kind: "none" }
+  | { kind: "ambiguous"; options: PendingBooking[] };
+
+/** The WhatsApp reply the founder gets after sending a meeting link. */
+export function meetFlowReply(o: MeetFlowOutcome): string {
+  switch (o.kind) {
+    case "confirmed":
+      return `✅ ${bookingRef(o.booking.id)} (${o.booking.name}) is confirmed. The meeting link and calendar invite were emailed to ${o.email}.`;
+    case "failed":
+      return `⚠️ I could not confirm ${bookingRef(o.booking.id)} (${o.booking.name}). Please confirm it in Admin → Bookings.`;
+    case "none":
+      return "I found no consultation waiting for a meeting link. Check Admin → Bookings.";
+    case "ambiguous":
+      return [
+        "Several consultations are waiting. Send the link again with the reference, for example:",
+        ...o.options.slice(0, 8).map((b) => `• ${bookingRef(b.id)}: ${b.name}${b.consultation_type ? ` (${b.consultation_type})` : ""}`),
+      ].join("\n");
+  }
+}

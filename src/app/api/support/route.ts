@@ -6,6 +6,7 @@ import { sendEmail } from "@/lib/email/send-email";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
 import LeadConfirmationEmail from "@/emails/lead-confirmation-email";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
+import { notifyFounder } from "@/lib/omnichannel/founder";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { sanitizeMultilineText, sanitizePersonName } from "@/lib/email/validation";
 import { COMPANY } from "@/config/company";
@@ -85,6 +86,8 @@ export async function POST(req: NextRequest) {
         { status: 503 }
       );
     }
+
+    await notifyFounder({ kind: "support", ticketRef, name, subject: `[${priority}] ${subject}` }, `support:${ticketRef}`);
 
     try {
       await sendEmail({

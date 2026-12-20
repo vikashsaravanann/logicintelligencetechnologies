@@ -20,7 +20,7 @@ import { COMPANY } from "@/config/company";
 import { z } from "zod";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 import * as Sentry from "@sentry/nextjs";
-import { scheduleConsultationReminders } from "@/lib/qstash/client";
+import { confirmConsultation } from "@/lib/bookings/confirm-consultation";
 
 const actorOf = (s: { userId: string; email: string | null; role: string }): StaffActor => ({
   userId: s.userId,
@@ -219,106 +219,20 @@ export async function sendConsultationConfirmationAction(
     throw new Error("Booking record not found");
   }
 
-  const meetingUrl = (customMeetingUrl && customMeetingUrl.trim()) || booking.calendar_event_id || DEFAULT_CONSULTATION_MEETING_URL;
-  const slotTime = (customSlotTime && customSlotTime.trim()) || booking.slot_time;
-
-  // Persist updated status, real meeting URL, and slot time in database
-  await supabaseAdmin
-    .from("bookings")
-    .update({
-      status: "Scheduled",
-      calendar_event_id: meetingUrl,
-      slot_time: slotTime,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", bookingId);
-
-  const durationMinutes = getConsultationDurationMinutes(booking.consultation_type || "");
-  const durationLabel = `${durationMinutes} Mins`;
-  const slotFormatted = formatConsultationDateTime(slotTime, booking.timezone || "Asia/Kolkata");
-
-  const calendarDescription = [
-    `Technical Consultation: ${booking.consultation_type}`,
-    `Client: ${booking.name}${booking.company ? ` (${booking.company})` : ""}`,
-    `Scheduled Time: ${slotFormatted}`,
-    booking.notes ? `Agenda / Notes: ${booking.notes}` : "",
-    `Join Video Teleconference: ${meetingUrl}`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-
-  const icsContent = generateConsultationIcs({
-    bookingId: booking.id,
-    title: `LIT Consultation: ${booking.consultation_type} — ${booking.name}`,
-    description: calendarDescription,
-    startTime: slotTime,
-    durationMinutes,
-    meetingUrl,
-    attendeeEmail: booking.email,
-    attendeeName: booking.name,
-  });
-
-  const calendarAddUrl = getGoogleCalendarUrl({
-    title: `LIT Consultation: ${booking.consultation_type}`,
-    description: calendarDescription,
-    startTime: slotTime,
-    durationMinutes,
-    meetingUrl,
-  });
-
-  const emailRes = await sendEmail({
-    to: booking.email,
-    from: "hello",
-    subject: `Consultation Confirmed: ${booking.consultation_type} — Logic Intelligence Technologies`,
-    category: "transactional",
-    eventType: "booking-confirmation",
-    templateKey: "consultation-booking-confirmation-email",
-    idempotencyKey: `consultation-dispatch:${booking.id}:${Date.now()}`,
-    attachments: [
-      {
-        filename: "consultation-invitation.ics",
-        content: icsContent,
-        contentType: "text/calendar; charset=utf-8; method=REQUEST",
-      },
-    ],
-    react: React.createElement(ConsultationBookingConfirmationEmail, {
-      fullName: booking.name,
-      consultationType: booking.consultation_type,
-      bookingRef: booking.id,
-      slotFormatted,
-      timezone: `${booking.timezone || "Asia/Kolkata"} (${(booking.timezone || "Asia/Kolkata") === "Asia/Kolkata" ? "IST · UTC+05:30" : booking.timezone})`,
-      duration: durationLabel,
-      meetingUrl,
-      calendarAddUrl,
-      companyName: booking.company || undefined,
-      notes: booking.notes || undefined,
-    }),
-  });
-
-  if (!emailRes.success) {
+  const result = await confirmConsultation(booking, customMeetingUrl, customSlotTime);
+  if (!result.ok) {
     await recordAdminAction({
       actor,
       action: "booking.send_confirmation",
       capability: "bookings.write",
       target: { type: "booking", id: bookingId },
       outcome: "failed",
-      errorCode: emailRes.errorCode || "email_delivery_failed",
+      errorCode: result.errorCode,
     });
-    throw new Error(emailRes.message || "Could not dispatch consultation confirmation email.");
+    throw new Error(result.message);
   }
-
-  let remindersScheduled = false;
-  try {
-    remindersScheduled = await scheduleConsultationReminders({
-      bookingId: booking.id,
-      slotTime,
-    });
-  } catch {
-    Sentry.captureMessage("Could not schedule consultation reminder jobs", {
-      level: "error",
-      tags: { feature: "email-outbox", surface: "web" },
-    });
-  }
+  const emailRes = { messageId: result.messageId, status: result.delivered ? "sent" : "queued" };
+  const remindersScheduled = result.remindersScheduled;
 
   await recordAdminAction({
     actor,

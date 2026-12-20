@@ -440,6 +440,19 @@ async function sendClientConfirmation(order: PaymentOrderRow, docs: IssuedDocs, 
 }
 
 async function sendAdminAlert(order: PaymentOrderRow): Promise<void> {
+  const { notifyFounder } = await import("@/lib/omnichannel/founder");
+  await notifyFounder(
+    {
+      kind: "payment",
+      reference: order.order_reference,
+      purpose: `${PURPOSE_LABELS[order.purpose]}${order.item_name ? ` · ${order.item_name}` : ""}`,
+      amount: formatPaise(order.total_paise, { decimals: true }),
+      customer: order.customer_name,
+      phone: order.customer_phone,
+      bookingId: order.purpose === "consultation" ? order.booking_id ?? null : null,
+    },
+    `payment:${order.id}`,
+  );
   await sendEmail({
     to: getLeadNotificationRecipients(),
     subject: `New paid order ${order.order_reference} — ${formatPaise(order.total_paise, { decimals: true })}`,
