@@ -147,3 +147,41 @@ export async function handleFounderCommand(msg: InboundMessage): Promise<boolean
   await db.from("channel_messages").insert({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
   return true;
 }
+
+/** Today's live business numbers for the founder's own chats (never for anyone else). */
+export async function loadFounderDigest(now = new Date()): Promise<string> {
+  const { founderDigestText, istDayStartUtc, istTime } = await import("@/lib/notify/founder-digest");
+  const { formatPaise } = await import("@/config/catalog");
+  const since = istDayStartUtc(now).toISOString();
+  type Row = Record<string, unknown>;
+  const rows = async (q: PromiseLike<{ data: unknown }>): Promise<Row[]> => (((await q).data ?? []) as Row[]);
+  const s = (v: unknown) => (v == null ? "" : String(v));
+  const [leads, payments, bookings, tickets, keys, chats, channel, users] = await Promise.all([
+    rows(supabaseAdmin.from("contact_leads").select("name, project_type, source, created_at").gte("created_at", since).order("created_at").limit(50)),
+    rows(supabaseAdmin.from("payment_orders").select("order_reference, total_paise, item_name, customer_name, paid_at").eq("status", "paid").gte("paid_at", since).order("paid_at").limit(50)),
+    rows(supabaseAdmin.from("bookings").select("name, consultation_type, status, created_at").gte("created_at", since).order("created_at").limit(50)),
+    rows(supabaseAdmin.from("support_tickets").select("ticket_ref, subject, created_at").gte("created_at", since).order("created_at").limit(50)),
+    rows(supabaseAdmin.from("logic_api_keys").select("name, created_at").gte("created_at", since).order("created_at").limit(50)),
+    supabaseAdmin.from("logic_messages").select("id", { count: "exact", head: true }).eq("role", "user").gte("created_at", since),
+    rows(db.from("channel_messages").select("channel, chat_id, body, created_at").eq("direction", "in").gte("created_at", since).order("created_at", { ascending: false }).limit(40)),
+    supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 }).catch(() => null),
+  ]);
+  const founderWa = founderWhatsApp(process.env);
+  const names = new Map<string, string>();
+  const { data: chatRows } = await db.from("channel_chats").select("channel, chat_id, display_name").limit(500);
+  for (const c of (chatRows ?? []) as Row[]) names.set(`${s(c.channel)}:${s(c.chat_id)}`, s(c.display_name));
+  const signups = (users && "data" in users ? users.data?.users ?? [] : []).filter((u) => u.created_at >= since).length;
+  return founderDigestText({
+    dateLabel: new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(now),
+    leads: leads.map((l) => ({ name: s(l.name), topic: s(l.project_type) || null, source: s(l.source) || null, at: istTime(s(l.created_at)) })),
+    payments: payments.map((p) => ({ ref: s(p.order_reference), amount: formatPaise(Number(p.total_paise ?? 0), { decimals: true }), item: s(p.item_name), customer: s(p.customer_name), at: istTime(s(p.paid_at)) })),
+    bookings: bookings.map((b) => ({ name: s(b.name), type: s(b.consultation_type) || null, status: s(b.status), at: istTime(s(b.created_at)) })),
+    tickets: tickets.map((t) => ({ ref: s(t.ticket_ref), subject: s(t.subject), at: istTime(s(t.created_at)) })),
+    apiKeys: keys.map((k) => ({ name: s(k.name), at: istTime(s(k.created_at)) })),
+    signups,
+    logicChats: chats.count ?? 0,
+    channel: channel
+      .filter((m) => !(s(m.channel) === "whatsapp" && s(m.chat_id) === founderWa))
+      .map((m) => ({ channel: s(m.channel), who: names.get(`${s(m.channel)}:${s(m.chat_id)}`) || s(m.chat_id).slice(0, 6), text: s(m.body).slice(0, 160), at: istTime(s(m.created_at)) })),
+  });
+}

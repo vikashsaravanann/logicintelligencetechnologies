@@ -322,7 +322,24 @@ export async function generateChannelReply(msg: InboundMessage): Promise<string>
     topicDetail(msg.text, 1400),
     live ? (live.text ? `LIVE WEB RESULTS (explain in your own words, no links):\n${clip(live.text, 2400)}` : "LIVE WEB RESULTS: the live sources did not respond just now.") : "",
   ].filter(Boolean).join("\n\n");
-  const system = buildSystemPrompt(DEFAULT_SETTINGS, msg.senderName ?? "", knowledge, { modelLabel: model.label, extra: CHANNEL_RULES(msg.channel) });
+  const { isFounderInstagram, isFounderWhatsApp } = await import("@/lib/notify/founder-alerts");
+  const founder =
+    (msg.channel === "whatsapp" && isFounderWhatsApp(msg.chatId, process.env)) ||
+    (msg.channel === "instagram" && isFounderInstagram(msg.senderName, process.env));
+  let extra = CHANNEL_RULES(msg.channel);
+  let fullKnowledge = knowledge;
+  if (founder) {
+    const { loadFounderDigest } = await import("./founder");
+    const digest = await loadFounderDigest().catch(() => "LIVE BUSINESS DATA: could not be loaded just now.");
+    fullKnowledge = `${knowledge}\n\n${digest}`;
+    extra = [
+      `FOUNDER MODE: you are talking to Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies, on his verified ${CHANNEL_NAME[msg.channel]}. Address him as Vikash. Do not sell to him or offer consultations.`,
+      "Answer his questions about today's leads, website activity, sign-ups, purchases, bookings, support tickets, API keys and channel messages strictly from LIVE BUSINESS DATA. Give exact counts, names and times; if something is not in the data, say so plainly. Never invent numbers.",
+      "FORMAT: short **bold** title, then bullet lines; keep it scannable.",
+      "To confirm a paid consultation he can reply with a Google Meet link (add the LIT-XXXXXXXX reference when several are waiting).",
+    ].join("\n");
+  }
+  const system = buildSystemPrompt(DEFAULT_SETTINGS, founder ? "Vikash Saravanan" : msg.senderName ?? "", fullKnowledge, { modelLabel: model.label, extra });
   const turns = [...(await history(msg.channel, msg.chatId)), { role: "user" as const, content: clip(msg.text, 4000) }];
   let text = "";
   for await (const ev of streamReply({ provider: "lit", model: model.id, system, turns, engines: model.engines, effort: model.effort, maxOutput: 900 })) {
