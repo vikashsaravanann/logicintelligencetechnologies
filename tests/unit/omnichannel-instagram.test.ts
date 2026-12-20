@@ -66,3 +66,10 @@ test("instagram handshake uses its own verify token", () => {
   assert.equal(ch.metaHandshake("instagram", url("ig-verify")), null, "fails closed without a token");
   delete process.env.WHATSAPP_VERIFY_TOKEN;
 });
+
+test("Instagram replies go through Facebook Graph when the account id is set (system-user token)", async () => {
+  const { instagramSendUrl } = await import("../../src/lib/omnichannel/channels");
+  assert.equal(instagramSendUrl({ INSTAGRAM_ACCOUNT_ID: "17841431727342924" }), "https://graph.facebook.com/v23.0/17841431727342924/messages");
+  assert.equal(instagramSendUrl({}), "https://graph.instagram.com/v23.0/me/messages");
+  assert.equal(instagramSendUrl({ INSTAGRAM_ACCOUNT_ID: "12ab/../x" }), "https://graph.instagram.com/v23.0/me/messages", "non-numeric ids are ignored");
+});

@@ -239,10 +239,20 @@ async function sendWhatsApp(to: string, text: string): Promise<boolean> {
   return Boolean(res?.ok);
 }
 
+/**
+ * Where Instagram replies are sent. A Business Settings system-user token works
+ * on Facebook Graph with the Instagram account id; an Instagram-login token
+ * uses graph.instagram.com/me.
+ */
+export function instagramSendUrl(env: Readonly<Record<string, string | undefined>>): string {
+  const id = env.INSTAGRAM_ACCOUNT_ID?.trim() ?? "";
+  return /^\d{5,25}$/.test(id) ? `https://graph.facebook.com/v23.0/${id}/messages` : "https://graph.instagram.com/v23.0/me/messages";
+}
+
 async function sendInstagram(recipientId: string, text: string): Promise<boolean> {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
   if (!token) return false;
-  const res = await fetch("https://graph.instagram.com/v23.0/me/messages", {
+  const res = await fetch(instagramSendUrl(process.env), {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ recipient: { id: recipientId }, message: { text } }),
