@@ -59,7 +59,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
       inputSchema: {
         prompt: z.string().min(1).max(24_000).describe("Question or instruction for Logic Super Intelligence."),
         model: z
-          .enum(["logic-swift-1.0", "logic-core-1.0", "logic-apex-1.0", "swift", "core", "apex"])
+          .enum(["logic-swift-1.0", "logic-core-1.0", "logic-prism-1.0", "logic-forge-1.0", "logic-apex-1.0", "swift", "core", "prism", "forge", "apex"])
           .default("logic-swift-1.0")
           .describe("Model selector (Apex 1.0 requires Pro or Max plan)."),
         web_search: z.boolean().optional().describe("True forces live web lookup; false disables."),

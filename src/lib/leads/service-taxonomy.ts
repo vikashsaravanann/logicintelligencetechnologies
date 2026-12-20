@@ -2,7 +2,7 @@
  * Logic Intelligence Technologies (LIT) Service Taxonomy & Multi-Service Classification Engine
  *
  * Provides canonical service categories, opportunity classification across single and multi-service
- * requests, and commercial packaging details ranging from ₹11,999 to Enterprise tiers.
+ * requests, and commercial packaging details ranging from ₹29,999 to Enterprise tiers.
  */
 
 export const SERVICE_CATEGORIES = [
@@ -441,7 +441,7 @@ export function classifyOpportunity(
 }
 
 /**
- * Service offer catalog containing full commercial pricing, packages from ₹11,999 to Enterprise,
+ * Service offer catalog containing full commercial pricing, packages from ₹29,999 to Enterprise,
  * delivery timelines, and technical scope hints.
  */
 const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
@@ -450,34 +450,34 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
     displayName: "Full-Stack Web Development",
     tagline: "High-performance, Next.js web applications, portals, and conversion-optimized websites.",
     pricingGuidance: {
-      startingPrice: "₹11,999",
-      startingPriceInINR: 11999,
+      startingPrice: "₹29,999",
+      startingPriceInINR: 29999,
       pricingModel: "fixed",
-      rangeText: "₹11,999 (Digital Launch Pack) to ₹99,999+ (Enterprise Pack)",
+      rangeText: "₹29,999 (Digital Launch Pack) to ₹1,49,999+ (Enterprise Pack)",
       notes: "Transparent fixed pricing for standardized packs; custom quotes for bespoke workflows.",
     },
     packageMappings: [
       {
         packageId: "digital-launch-pack",
         name: "Digital Launch Pack",
-        startingPrice: "₹11,999",
-        startingPriceInINR: 11999,
+        startingPrice: "₹29,999",
+        startingPriceInINR: 29999,
         description: "Up to 5 pages, mobile responsive, domain/hosting/SSL setup, SEO basics, WhatsApp, contact form, Google Maps and 1 month of support.",
         targetAudience: "Small businesses, local services, founders launching their first web presence.",
       },
       {
         packageId: "business-pro-pack",
         name: "Business Pro Pack",
-        startingPrice: "₹34,999",
-        startingPriceInINR: 34999,
+        startingPrice: "₹59,999",
+        startingPriceInINR: 59999,
         description: "Up to 10 pages, admin panel, booking or quotation system, integrated online payments, blog and 3 months of support.",
         targetAudience: "Growing SMBs, hospitality businesses, travel agencies, and boutique professional firms.",
       },
       {
         packageId: "enterprise-pack",
         name: "Enterprise Pack",
-        startingPrice: "₹99,999+",
-        startingPriceInINR: 99999,
+        startingPrice: "₹1,49,999+",
+        startingPriceInINR: 149999,
         description: "Unlimited scale, custom microservices, multi-region deployment on Vercel/AWS, Supabase database, and 6 months SLA.",
         targetAudience: "Scale-ups, established mid-market enterprises, and high-traffic commerce brands.",
       },

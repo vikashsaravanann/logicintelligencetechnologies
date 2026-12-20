@@ -21,6 +21,7 @@ import { industriesData } from "@/data/industriesData";
 import { blogPosts } from "@/data/blogData";
 import { OPEN_ROLES, JOB_CATEGORIES, ROLE_LOCATION_NOTE, ROLE_WORK_MODE } from "@/data/jobsRolesData";
 import { LOGIC_PLANS } from "@/config/logic-plans";
+import { SHARED_KNOWLEDGE } from "@/data/logic-shared-knowledge";
 
 /**
  * Website knowledge for Logic Super Intelligence, sized for the model's input
@@ -127,6 +128,58 @@ export function topicDetail(question: string, maxChars = 2600): string {
   const hit = TOPICS.find(([re]) => re.test(question));
   if (!hit) return "";
   return `DETAIL — ${hit[1].toUpperCase()}:\n${compact(buildLlmsDoc(hit[1]), maxChars, 260)}`;
+}
+
+const STOP = new Set("a an and are as at be by can do does for from how i in is it me my of on or our please should tell that the this to us was we what when where which who why will with you your".split(" "));
+const words = (t: string): string[] => (t.toLowerCase().match(/[a-z0-9][a-z0-9+#.-]*/g) ?? []).filter((w) => w.length > 1 && !STOP.has(w));
+
+type Indexed = { title: string; text: string; terms: Map<string, number>; titleTerms: Set<string>; len: number };
+let sharedIndex: { docs: Indexed[]; idf: Map<string, number>; avgLen: number } | null = null;
+
+function buildSharedIndex() {
+  const docs: Indexed[] = SHARED_KNOWLEDGE.map(({ title, text }) => {
+    const terms = new Map<string, number>();
+    const all = words(`${title} ${text}`);
+    for (const w of all) terms.set(w, (terms.get(w) ?? 0) + 1);
+    return { title, text, terms, titleTerms: new Set(words(title)), len: all.length };
+  });
+  const df = new Map<string, number>();
+  for (const d of docs) for (const w of d.terms.keys()) df.set(w, (df.get(w) ?? 0) + 1);
+  const idf = new Map<string, number>();
+  for (const [w, n] of df) idf.set(w, Math.log(1 + (docs.length - n + 0.5) / (n + 0.5)));
+  const avgLen = docs.reduce((a, d) => a + d.len, 0) / Math.max(1, docs.length);
+  return { docs, idf, avgLen };
+}
+
+/**
+ * Best-matching founder knowledge notes (engineering, AI, system design, UI)
+ * for the question, ranked with BM25 plus a title boost. Empty when nothing
+ * matches well, so unrelated chats don't get noise.
+ */
+export function sharedKnowledge(question: string, maxChars = 1800, maxSections = 2): string {
+  const q = [...new Set(words(question))];
+  if (q.length === 0) return "";
+  sharedIndex ??= buildSharedIndex();
+  const { docs, idf, avgLen } = sharedIndex;
+  const scored = docs
+    .map((d) => {
+      let score = 0;
+      for (const w of q) {
+        const tf = d.terms.get(w) ?? 0;
+        const i = idf.get(w) ?? 0;
+        if (tf) score += i * ((tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * (d.len / avgLen))));
+        if (d.titleTerms.has(w)) score += i * 1.5;
+      }
+      return { d, score };
+    })
+    .filter((x) => x.score >= 6)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxSections);
+  if (scored.length === 0) return "";
+  const per = Math.floor(maxChars / scored.length);
+  return `FOUNDER KNOWLEDGE NOTES (reference material; creator claims, not verified facts):\n${scored
+    .map(({ d }) => `### ${d.title}\n${clip(d.text, per - d.title.length - 8)}`)
+    .join("\n\n")}`;
 }
 
 /** Trim text to a character budget at a line break where possible. */

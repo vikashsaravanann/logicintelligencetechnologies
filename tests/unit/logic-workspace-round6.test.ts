@@ -17,16 +17,19 @@ test("attachments: videos and oversized files are refused, allowed files pass", 
   assert.equal(ATTACH.maxFiles, 3);
 });
 
-test("models: five named models unlocked across plans under token limits", () => {
+test("models: Swift to Forge on every account, Apex on Pro and above", () => {
   assert.deepEqual(LOGIC_MODELS.map((m) => m.label), ["Logic Swift 1.0", "Logic Core 1.0", "Logic Prism 1.0", "Logic Forge 1.0", "Logic Apex 1.0"]);
   assert.equal(canUseModel("included", "swift"), true);
   assert.equal(canUseModel("included", "core"), true);
-  assert.equal(canUseModel("included", "apex"), true);
-  assert.equal(canUseModel("plus", "core"), true);
-  assert.equal(canUseModel("plus", "apex"), true);
+  assert.equal(canUseModel("included", "apex"), false, "Apex needs Pro or higher");
+  assert.equal(canUseModel("plus", "apex"), false);
   assert.equal(canUseModel("pro", "apex"), true);
   assert.equal(canUseModel("max", "apex"), true);
+  assert.equal(canUseModel("team", "apex"), true);
   assert.equal(canUseModel("enterprise", "apex"), true);
+  assert.equal(canUseModel("included", "forge"), true);
+  assert.equal(canUseModel("included", "symphony"), false, "old Apex id is gated too");
+  assert.equal(canUseModel("plus", "core"), true);
   assert.equal(logicModel("nope" as never).id, "swift");
 });
 

@@ -61,7 +61,7 @@ export default function PlanUpgradedEmail({
           accentWordLeft="Speed"
           accentWordRight="Depth"
         >
-          Expanded weekly &amp; monthly token allowance plus full access to our 3-model lineup, Personal Intelligence, and multi-device sync.
+          Expanded weekly &amp; monthly token allowance plus full access to all five models (Swift, Core, Prism, Forge and Apex), Personal Intelligence, and multi-device sync.
         </TemplateAHighlightCard>
 
         <EmailInfoGrid>

@@ -95,7 +95,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can engineering teams use Logic Super Intelligence via CLI, REST API, and SDKs?",
-    a: "Yes. Teams can build against `/api/v1/messages`, `/api/v1/chat`, `/api/v1/files`, and `/api/v1/sessions`, ship with our official `@logic-intelligence/sdk` (TypeScript) and `logic-intelligence` (Python) libraries, run `logic` CLI across repositories, or provision shared Team (from ₹34,999) and Enterprise (from ₹99,999) deployments.",
+    a: "Yes. Teams can build against `/api/v1/messages`, `/api/v1/chat`, `/api/v1/files`, and `/api/v1/sessions`, ship with our official `@logic-intelligence/sdk` (TypeScript) and `logic-intelligence` (Python) libraries, run `logic` CLI across repositories, or provision shared Team (from ₹59,999) and Enterprise (from ₹1,49,999) deployments.",
   },
   {
     q: "When are native iOS and Android mobile apps launching?",
@@ -214,7 +214,7 @@ export function LoginPlans({
               <div className="mt-5 space-y-2 border-y border-[#ECEFF3] py-4 text-[13.5px]">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-semibold text-[#141413]">Business Pro Rollout</span>
-                  <span className="font-mono font-bold text-[#141413]">From ₹34,999</span>
+                  <span className="font-mono font-bold text-[#141413]">From ₹59,999</span>
                 </div>
                 <p className="text-xs text-[#52677C]">
                   Central portal, team support tickets, quotations, and shared workflows.
@@ -257,7 +257,7 @@ export function LoginPlans({
               <div className="mt-5 space-y-2 border-y border-[#ECEFF3] py-4 text-[13.5px]">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-semibold text-[#141413]">Custom Organisational Agreement</span>
-                  <span className="font-mono font-bold text-[#141413]">From ₹99,999</span>
+                  <span className="font-mono font-bold text-[#141413]">From ₹1,49,999</span>
                 </div>
                 <p className="text-xs text-[#52677C]">
                   Custom token allowances, private Hybrid RAG knowledge &amp; SLA review.

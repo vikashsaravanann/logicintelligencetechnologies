@@ -103,7 +103,7 @@ export const LOGIC_MODELS: LogicModel[] = [
     label: "Logic Apex 1.0",
     short: "Apex",
     description: "Deepest reasoning for hard problems",
-    minPlan: "included",
+    minPlan: "pro",
     engines: ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
     visionEngine: "qwen/qwen3.8-27b",
     deep: true,
@@ -127,8 +127,20 @@ export function planRank(plan: LogicPlanId): number {
   return RANK[plan] ?? 0;
 }
 
-export function canUseModel(_plan: LogicPlanId, model: string): boolean {
-  return resolveModelId(model) !== null;
+/**
+ * Swift, Core, Prism and Forge come with every Logic Intelligence Technologies
+ * account; Logic Apex 1.0 needs Pro, Max, Team or Enterprise.
+ */
+export function canUseModel(plan: LogicPlanId, model: string): boolean {
+  const id = resolveModelId(model);
+  if (!id) return false;
+  const m = LOGIC_MODELS.find((x) => x.id === id)!;
+  return planRank(plan) >= planRank(m.minPlan);
+}
+
+/** Plans that can use a model, for upgrade messages. */
+export function modelPlanLabel(model: Pick<LogicModel, "minPlan">): string {
+  return model.minPlan === "plus" ? "Plus, Pro, Max, Team and Enterprise" : model.minPlan === "pro" ? "Pro, Max, Team and Enterprise" : "every";
 }
 
 /** Pro, Max and Enterprise unlock Personal Intelligence, Task, Voice and Browser settings. */

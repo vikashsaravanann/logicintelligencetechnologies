@@ -118,7 +118,7 @@ test("CF10 webhook route verifies the signature on the raw body before acting", 
 test("CF11 server-side pricing: the 3 packages price at starting price + 18% GST", () => {
   assert.deepEqual(
     PACKAGE_PLANS.map((p: { slug: string; startingPricePaise: number }) => [p.slug, p.startingPricePaise]),
-    [["digital-launch-pack", 1199900], ["business-pro-pack", 3499900], ["enterprise-pack", 9999900]]
+    [["digital-launch-pack", 2999900], ["business-pro-pack", 5999900], ["enterprise-pack", 14999900]]
   );
   for (const pack of PACKAGE_PLANS) {
     const item = resolveCatalogItem("service_starter", pack.slug);
@@ -173,4 +173,12 @@ test("CF14 GST switch: no GSTIN means no GST is charged and invoices are not tax
   ]) {
     assert.ok(fs.readFileSync(f, "utf8").includes("GST_REGISTERED"), `${f} must block GST while unregistered`);
   }
+});
+
+test("each package costs more than the single services it bundles", () => {
+  const website = SERVICE_STARTER_PLANS.find((p: { slug: string }) => p.slug === "business-website");
+  assert.ok(website);
+  const [launch, pro, enterprise] = PACKAGE_PLANS.map((p: { startingPricePaise: number }) => p.startingPricePaise);
+  assert.ok(launch > website.startingPricePaise, "Digital Launch Pack must cost more than one website");
+  assert.ok(pro > launch && enterprise > pro, "packages rise in price");
 });

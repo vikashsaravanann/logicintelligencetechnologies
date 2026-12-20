@@ -18,8 +18,8 @@ const args = new Set(process.argv.slice(2));
 const golden = JSON.parse(readFileSync(join(root, "src/lib/ai/golden-set.json"), "utf8"));
 
 const CORPUS = [
-  { source: "packages", title: "Digital Launch Pack", content: "Digital Launch Pack price: starting from ₹11,999. up to 5 pages. 1 month support included. Payment 50% advance 50% on delivery. Delivery about 5-7 working days.", is_price_constrained: true },
-  { source: "packages", title: "Business Pro Pack", content: "Business Pro Pack cost: starting from ₹34,999. booking system online payments payment gateway. 3 months support.", is_price_constrained: true },
+  { source: "packages", title: "Digital Launch Pack", content: "Digital Launch Pack price: starting from ₹29,999. up to 5 pages. 1 month support included. Payment 50% advance 50% on delivery. Delivery about 5-7 working days.", is_price_constrained: true },
+  { source: "packages", title: "Business Pro Pack", content: "Business Pro Pack cost: starting from ₹59,999. booking system online payments payment gateway. 3 months support.", is_price_constrained: true },
   { source: "packages", title: "Enterprise Pack", content: "Enterprise Pack starts from ₹99,999, final price by scope. 6 months support. milestone payments.", is_price_constrained: true },
   { source: "policy", title: "Payment terms", content: "Launch and Pro packages typically use 50% advance and 50% on delivery. Enterprise uses milestone-based payments.", is_price_constrained: true },
   { source: "policy", title: "No free demo policy", content: "Logic Intelligence Technologies does not offer a free demo, free trial or free prototype before payment. Book a paid ₹49 consultation instead.", is_price_constrained: false },

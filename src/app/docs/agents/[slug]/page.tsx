@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const doc = AGENT_DOCS.find((d) => d.slug === slug);
   if (!doc) return { title: "Agent SDK Docs | Logic Intelligence Technologies" };
-  return { title: `${doc.title} | Developer Docs | Logic Intelligence Technologies`, description: doc.summary };
+  return { title: `${doc.title} | Developer Docs | Logic Intelligence Technologies`, description: doc.summary, alternates: { canonical: `/docs/agents/${slug}` } };
 }
 
 export default async function AgentDocPage({ params }: { params: Promise<{ slug: string }> }) {

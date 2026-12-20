@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Pricing Packages | Logic Intelligence Technologies",
-    description: "Digital Launch Pack from ₹11,999 · Business Pro Pack from ₹34,999 · Enterprise Pack from ₹99,999 · 20 services with published starting prices.",
+    description: "Digital Launch Pack from ₹29,999 · Business Pro Pack from ₹59,999 · Enterprise Pack from ₹1,49,999 · 20 services with published starting prices.",
     images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "LIT Packages & Pricing" }],
   },
 };

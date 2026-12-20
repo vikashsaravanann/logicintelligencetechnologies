@@ -41,27 +41,27 @@ const rows = [
     source_id: "digital-launch-pack",
     title: "Digital Launch Pack",
     content:
-      "Digital Launch Pack Starting from ₹11,999. Everything needed to launch online: up to 5 pages, mobile-responsive, basic SEO, contact form, Google Maps, WhatsApp button, 1-month support. Payment 50% advance, 50% on delivery. Timeline about 5-7 working days.",
+      "Digital Launch Pack Starting from ₹29,999. Everything needed to launch online: up to 5 pages, mobile-responsive, basic SEO, contact form, Google Maps, WhatsApp button, 1-month support. Payment 50% advance, 50% on delivery. Timeline about 5-7 working days.",
     is_price_constrained: true,
-    metadata: { price: "Starting from ₹11,999" },
+    metadata: { price: "Starting from ₹29,999" },
   },
   {
     source: "packages",
     source_id: "business-pro-pack",
     title: "Business Pro Pack",
     content:
-      "Business Pro Pack Starting from ₹34,999. Booking system, admin panel, blog, payment gateway, advanced animations, 3-month support, up to 10 pages. Payment 50% advance, 50% on delivery.",
+      "Business Pro Pack Starting from ₹59,999. Booking system, admin panel, blog, payment gateway, advanced animations, 3-month support, up to 10 pages. Payment 50% advance, 50% on delivery.",
     is_price_constrained: true,
-    metadata: { price: "Starting from ₹34,999" },
+    metadata: { price: "Starting from ₹59,999" },
   },
   {
     source: "packages",
     source_id: "enterprise-pack",
     title: "Enterprise Pack",
     content:
-      "Enterprise Pack starts from ₹99,999; final price depends on scope. Dedicated project manager, unlimited pages/revisions within scope, 6-month support, advanced backend. Milestone-based payments.",
+      "Enterprise Pack starts from ₹1,49,999; final price depends on scope. Dedicated project manager, unlimited pages/revisions within scope, 6-month support, advanced backend. Milestone-based payments.",
     is_price_constrained: true,
-    metadata: { price: "Starting from ₹99,999" },
+    metadata: { price: "Starting from ₹1,49,999" },
   },
   {
     source: "policy",

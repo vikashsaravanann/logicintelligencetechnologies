@@ -22,7 +22,7 @@ export default function ChecklistLayout({ children }: { children: React.ReactNod
             estimatedCost: {
               "@type": "MonetaryAmount",
               currency: "INR",
-              value: "11999",
+              value: "29999",
             },
             step: HOWTO_STEPS.map((s, i) => ({
               "@type": "HowToStep",

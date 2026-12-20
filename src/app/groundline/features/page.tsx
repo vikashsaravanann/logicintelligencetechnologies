@@ -5,7 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { DetailPage } from "@/features/groundline/components/content/DetailPage";
 import { features } from "@/features/groundline/content/features";
 
-export const metadata: Metadata = { title: "Features", description: "Explore Groundline's current image capture, analysis, review, and planned capabilities." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/groundline/features" }, title: "Features", description: "Explore Groundline's current image capture, analysis, review, and planned capabilities." };
 
 export default function FeaturesPage() {
   return <DetailPage eyebrow="Groundline capabilities" title="Features, explained clearly" summary="Each page describes what a capability does, how it works, and where its current limits are. Available, MOCK, and planned features are labelled honestly." ctaHref="/how-it-works" ctaLabel="How it works" secondaryHref="/studio" secondaryLabel="Open Studio">

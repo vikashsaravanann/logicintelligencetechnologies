@@ -8,6 +8,7 @@ import { ConsoleClient, type ConsoleKeyRecord, type ConsoleUsageRow } from "./Co
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/console" },
   title: "Logic Console — Developer Platform & Telemetry | Logic Intelligence Technologies",
   description:
     "Manage scoped API keys, monitor real-time token & latency graphs, test models in Workbench, and verify Universal MCP connections.",

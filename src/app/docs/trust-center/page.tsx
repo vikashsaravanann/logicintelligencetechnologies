@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DocsShell } from "@/app/docs/components/DocsShell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/docs/trust-center" },
   title: "Trust Center | Developer Docs | Logic Intelligence Technologies",
   description: "DPDP Act 2023 data handling, zero training on API payloads, salted SHA-256 keys, and fail-closed RLS posture.",
 };

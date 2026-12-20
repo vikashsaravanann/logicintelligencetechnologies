@@ -53,7 +53,7 @@ const OPERATING_POINTS = [
   },
   {
     title: "Transparent Commercial Floors",
-    desc: "Digital Launch Pack from ₹11,999. Business Pro Pack from ₹34,999. Enterprise Pack from ₹99,999. All 20 services have published starting prices. Scope, timeline, and pricing are published and never invented on calls.",
+    desc: "Digital Launch Pack from ₹29,999. Business Pro Pack from ₹59,999. Enterprise Pack from ₹1,49,999. All 20 services have published starting prices. Scope, timeline, and pricing are published and never invented on calls.",
     icon: DollarSign,
     color: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]",
     tag: "Published Pricing",
@@ -93,7 +93,7 @@ const METRICS = [
     sub: "Health Care, Logic Voice, Groundline",
   },
   {
-    metric: "₹11,999 - ₹99,999+",
+    metric: "₹29,999 - ₹1,49,999+",
     label: "Published Commercial Floors",
     sub: "Fixed-price transparent delivery",
   },

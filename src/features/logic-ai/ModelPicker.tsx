@@ -103,7 +103,7 @@ export function ModelPicker({
                 {m.label}
                 {!allowed ? (
                   <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">
-                    {m.minPlan === "plus" ? "Plus" : "Pro · Max"}
+                    {m.minPlan === "plus" ? "Plus" : "Pro · Max · Team"}
                   </span>
                 ) : null}
               </span>

@@ -15,7 +15,7 @@
  * Priority Bands:
  * - p1: 80–100 (Immediate Executive Outreach / Solutions Architect Prototype)
  * - p2: 60–79 (High-Probability Discovery / Package Recommendation)
- * - p3: 40–59 (Entry-Tier Packages ₹11,999–₹34,999 / Automated Nurture)
+ * - p3: 40–59 (Entry-Tier Packages ₹29,999–₹59,999 / Automated Nurture)
  * - p4: <40 (Low Intent / Self-Serve Catalog)
  */
 
@@ -262,22 +262,22 @@ function parseBudgetValue(budget: string | number | null | undefined): {
 
   if (typeof budget === "number") {
     // Thresholds follow the package starting prices in src/config/catalog.ts.
-    if (budget >= 99999) return { amountInINR: budget, tier: "enterprise" };
-    if (budget >= 34999) return { amountInINR: budget, tier: "pro" };
-    if (budget >= 11999) return { amountInINR: budget, tier: "launch" };
-    if (budget > 0 && budget < 11999) return { amountInINR: budget, tier: "sub_market" };
+    if (budget >= 149999) return { amountInINR: budget, tier: "enterprise" };
+    if (budget >= 59999) return { amountInINR: budget, tier: "pro" };
+    if (budget >= 29999) return { amountInINR: budget, tier: "launch" };
+    if (budget > 0 && budget < 29999) return { amountInINR: budget, tier: "sub_market" };
     return { amountInINR: budget, tier: "flexible" };
   }
 
   const str = budget.toLowerCase().trim();
-  if (str.includes("enterprise") || str.includes("99,999") || str.includes("50,000") || str.includes("50000") || str.includes("1,00,000") || str.includes("custom quote") || str.includes("$5,000") || str.includes("$10,000")) {
-    return { amountInINR: 99999, tier: "enterprise" };
+  if (str.includes("enterprise") || str.includes("1,49,999") || str.includes("50,000") || str.includes("50000") || str.includes("1,00,000") || str.includes("custom quote") || str.includes("$5,000") || str.includes("$10,000")) {
+    return { amountInINR: 149999, tier: "enterprise" };
   }
-  if (str.includes("pro") || str.includes("34,999") || str.includes("18,999") || str.includes("18999") || str.includes("25,000") || str.includes("35,000") || str.includes("$1,000") || str.includes("$2,000")) {
-    return { amountInINR: 34999, tier: "pro" };
+  if (str.includes("pro") || str.includes("59,999") || str.includes("18,999") || str.includes("18999") || str.includes("25,000") || str.includes("35,000") || str.includes("$1,000") || str.includes("$2,000")) {
+    return { amountInINR: 59999, tier: "pro" };
   }
-  if (str.includes("launch") || str.includes("11,999") || str.includes("8,999") || str.includes("8999") || str.includes("12,999") || str.includes("$300") || str.includes("$500")) {
-    return { amountInINR: 11999, tier: "launch" };
+  if (str.includes("launch") || str.includes("29,999") || str.includes("8,999") || str.includes("8999") || str.includes("12,999") || str.includes("$300") || str.includes("$500")) {
+    return { amountInINR: 29999, tier: "launch" };
   }
   if (str.includes("flexible") || str.includes("undecided") || str.includes("negotiable") || str.includes("tbd")) {
     return { amountInINR: null, tier: "flexible" };
@@ -495,13 +495,13 @@ export function calculateLeadScore(lead: LeadScoreInput): LeadScoreResult {
   const budgetInfo = parseBudgetValue(lead.budget);
   if (budgetInfo.tier === "enterprise") {
     commercialIntentScore += 10;
-    commercialIntentEvidence.push("Enterprise budget tier (₹99,999+ / $5,000+) (+10)");
+    commercialIntentEvidence.push("Enterprise budget tier (₹1,49,999+ / $5,000+) (+10)");
   } else if (budgetInfo.tier === "pro") {
     commercialIntentScore += 7;
-    commercialIntentEvidence.push("Business Pro budget tier (₹34,999–₹99,998) (+7)");
+    commercialIntentEvidence.push("Business Pro budget tier (₹59,999–₹1,49,998) (+7)");
   } else if (budgetInfo.tier === "launch") {
     commercialIntentScore += 5;
-    commercialIntentEvidence.push("Digital Launch Pack budget tier (₹11,999–₹34,998) (+5)");
+    commercialIntentEvidence.push("Digital Launch Pack budget tier (₹29,999–₹59,998) (+5)");
   } else if (budgetInfo.tier === "flexible") {
     commercialIntentScore += 4;
     commercialIntentEvidence.push("Flexible / negotiable budget indicated (+4)");
@@ -701,7 +701,7 @@ export function calculateLeadScore(lead: LeadScoreInput): LeadScoreResult {
     );
   } else if (priorityBand === "p3") {
     recommendations.push(
-      "Standard P3 Lead (<24 hour SLA): Present entry packages (Digital Launch Pack from ₹11,999 / Business Pro Pack from ₹34,999)."
+      "Standard P3 Lead (<24 hour SLA): Present entry packages (Digital Launch Pack from ₹29,999 / Business Pro Pack from ₹59,999)."
     );
   } else {
     recommendations.push(

@@ -13,9 +13,9 @@ import { validateAnswerOutput } from "@/lib/ai/answer-validator";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { ENTERTAINMENT_RULES, ENTERTAINMENT_WEB, liveLookupRich, liveNeed, LIVE_STATUS, PLACE_RULES } from "@/lib/logic/live-search";
 import { DOCUMENT_CREATION_RE, detectComingSoonCapability } from "@/config/logic-capabilities";
-import { clip, compactConversationTurns, companyDigest, topicDetail } from "@/lib/logic/knowledge";
+import { clip, compactConversationTurns, companyDigest, sharedKnowledge, topicDetail } from "@/lib/logic/knowledge";
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
-import { canUseModel, hasProFeatures, logicModel } from "@/config/logic-models";
+import { canUseModel, modelPlanLabel, hasProFeatures, logicModel } from "@/config/logic-models";
 import { ATTACH } from "@/config/logic-attachments";
 import { attachmentsBlock, readAttachments } from "@/lib/logic/attachments";
 import { toGroundedSourceItems } from "@/lib/lang/extract";
@@ -189,7 +189,7 @@ export async function POST(request: Request) {
   }
   const usesLit = provider === "lit";
   if (!canUseModel(quota.planId, lit.id)) {
-    return json(403, { error: `${lit.label} is part of the ${lit.minPlan === "plus" ? "Plus, Pro and Max" : "Pro and Max"} plans. Upgrade at /logic/plans to use it.`, code: "upgrade" });
+    return json(403, { error: `${lit.label} is part of the ${modelPlanLabel(lit)} plans. Upgrade at /logic/plans to use it, or pick Logic Swift, Core, Prism or Forge.`, code: "upgrade" });
   }
   if (usesLit && quota.blocked) {
     const when = resetLabel(quota.blocked.resetsAt);
@@ -537,7 +537,8 @@ export async function POST(request: Request) {
   const asksAboutCompany = /\b(logic intelligence|lit|service|services|pricing|plan|plans|consultation|groundline|campus|voiceshield|health care)\b/i.test(message);
   const digest = files.length && !asksAboutCompany ? clip(rawDigest, 1800) : rawDigest;
   const detail = topicDetail(message, account ? 1200 : 1800);
-  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 30_000), account, digest, detail, clip(retrieved, 1400)].filter(Boolean).join("\n\n");
+  const notes = sharedKnowledge(message, detail ? 1200 : 1800);
+  const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 30_000), account, digest, detail, clip(retrieved, 1400), notes].filter(Boolean).join("\n\n");
   const sysOpts = { modelLabel: lit.label, extra };
   // Static prefix stays identical inside `system` for KV prompt-cache efficiency; dynamic context follows in the user prompt.
   const promptParts = buildPromptParts(settings, displayName, knowledge, sysOpts);
@@ -550,6 +551,7 @@ export async function POST(request: Request) {
       content: `${tail.content}\n\n[VERIFIED RUNTIME CONTEXT]\n${promptParts.dynamicBlock}`,
     };
   }
+  if (notes) trace.push("Checked the founder's engineering and design knowledge notes");
   if (retrieved) sources.push({ label: `Logic Intelligence Technologies knowledge (${cragVerdictTag})`, snippet: clip(retrieved, 280) });
   trace.push(`Hybrid RRF + CRAG (${cragVerdictTag}) checked Logic Intelligence Technologies knowledge`);
   const encoder = new TextEncoder();

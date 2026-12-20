@@ -15,6 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
   return {
     title: doc ? `${doc.title} | API Reference | Logic Intelligence Technologies` : "API Reference | Logic Intelligence Technologies",
     description: doc?.summary ?? "Complete REST API reference for https://api.logicintelligencetechnologies.in/v1.",
+    alternates: { canonical: doc ? `/docs/api-reference/${doc.slug}` : "/docs/api-reference" },
   };
 }
 

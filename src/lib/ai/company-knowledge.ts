@@ -74,12 +74,12 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
 ================================================================================
 5. PACKAGES & COMMERCIAL PRICING
 ================================================================================
-- Digital Launch Pack (starting from ₹11,999):
+- Digital Launch Pack (starting from ₹29,999):
   • For: small local businesses, freelancers and shops going online for the first time.
   • Scope: business website up to 5 pages, mobile responsive, domain/hosting/SSL set up, basic SEO, contact form, WhatsApp button, Google Maps, 1 revision round, 1 month of support.
   • Delivery: 5–7 working days.
 
-- Business Pro Pack (starting from ₹34,999):
+- Business Pro Pack (starting from ₹59,999):
   • For: hotels, travel agencies, restaurants and growing businesses.
   • Scope: everything in Digital Launch plus up to 10 pages, admin panel, booking or quotation system, integrated online payments, blog, lead notifications, 2 revision rounds, 3 months of support.
   • Delivery: 3–4 weeks.
@@ -295,9 +295,9 @@ export function generateAuthoritativeReply(userQuery: string): string {
       return (
         `### LIT Engineering Packages & Commercial Tiers\n` +
         `We provide transparent fixed-price engineering tiers and custom enterprise architecture:\n` +
-        `- **Digital Launch Pack (from ₹11,999):** Up to 5 pages, domain, hosting and SSL, SEO basics, WhatsApp and 1 month of support.\n` +
-        `- **Business Pro Pack (from ₹34,999):** Up to 10 pages, admin panel, booking or quotation system, online payments and 3 months of support.\n` +
-        `- **Enterprise Pack (from ₹99,999):** Custom software with a dedicated project manager, integrations, security review and 6 months of support.\n` +
+        `- **Digital Launch Pack (from ₹29,999):** Up to 5 pages, domain, hosting and SSL, SEO basics, WhatsApp and 1 month of support.\n` +
+        `- **Business Pro Pack (from ₹59,999):** Up to 10 pages, admin panel, booking or quotation system, online payments and 3 months of support.\n` +
+        `- **Enterprise Pack (from ₹1,49,999):** Custom software with a dedicated project manager, integrations, security review and 6 months of support.\n` +
         `- **Healthcare SaaS Subscriptions:** Clinic from ₹4,999/mo + ₹25,000 setup, Hospital from ₹14,999/mo + ₹75,000 setup, Multi-facility from ₹39,999/mo.\n` +
         `- **Enterprise Custom Quotes:** Tailored quotes for multi-facility healthcare institutions and high-volume deployments.\n` +
         `1. View complete package specifications at [Packages](${COMPANY.websiteUrl}/packages).\n` +
@@ -307,8 +307,8 @@ export function generateAuthoritativeReply(userQuery: string): string {
     }
 
     return (
-      `**Logic Intelligence Technologies** offers packages starting from **₹11,999** for the Digital Launch Pack.\n` +
-      `- Business Pro Pack starts at **₹34,999** and the Enterprise Pack at **₹99,999**, alongside Health Care subscription plans.\n` +
+      `**Logic Intelligence Technologies** offers packages starting from **₹29,999** for the Digital Launch Pack.\n` +
+      `- Business Pro Pack starts at **₹59,999** and the Enterprise Pack at **₹1,49,999**, alongside Health Care subscription plans.\n` +
       `- Every service lists a starting price; you can pay the starting plan online or book a ₹49 consultation for a custom quote.\n` +
       `Review commercial details at [Packages](${COMPANY.websiteUrl}/packages) or message us at **${COMPANY.phone}**.`
     );
@@ -344,7 +344,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
     return (
       `We engineer clinical software (**Health Care**), conversational voice (**Logic Voice**), and vision-to-action AI (**Groundline**).\n` +
       `- Our stack spans modern Next.js applications, multi-agent AI swarms, automated CRM pipelines, and secure cloud backends.\n` +
-      `- Packages begin from **₹11,999** (starting prices, no GST charged). Book a ₹49 consultation for a custom quote.\n` +
+      `- Packages begin from **₹29,999** (starting prices, no GST charged). Book a ₹49 consultation for a custom quote.\n` +
       `Schedule an architecture session at [Book Consultation](${COMPANY.websiteUrl}/book-consultation) or WhatsApp **${COMPANY.phone}**.`
     );
   }
@@ -370,7 +370,7 @@ export function generateAuthoritativeReply(userQuery: string): string {
   return (
     `**Logic Intelligence Technologies** is an enterprise AI systems studio engineering healthcare, voice and vision AI platforms.\n` +
     `- Flagship products include **Health Care** (hospital OS), **Logic Voice** (voice AI), and **Groundline** (vision-to-action AI).\n` +
-    `- Packages start from **₹11,999** with published starting prices for all 20 services. There are no free demos; book a paid **₹49 consultation** for a written quotation.\n` +
+    `- Packages start from **₹29,999** with published starting prices for all 20 services. There are no free demos; book a paid **₹49 consultation** for a written quotation.\n` +
     `Explore platforms at [${COMPANY.websiteUrl}](${COMPANY.websiteUrl}) or connect on WhatsApp at **${COMPANY.phone}**.`
   );
 }

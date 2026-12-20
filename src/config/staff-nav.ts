@@ -156,6 +156,15 @@ export const STAFF_MODULE_NAV: StaffNavEntry[] = [
     order: 56,
   },
   {
+    id: "channel-inbox",
+    label: "Channel Inbox",
+    href: "/staff/inbox",
+    description: "Telegram and WhatsApp chats with take-over",
+    capability: "support.reply",
+    iconKey: "message-square",
+    order: 57,
+  },
+  {
     id: "quotations",
     label: "Technical Quotations",
     href: "/staff/quotations",

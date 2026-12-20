@@ -3,9 +3,9 @@
     "id": "pkg-launch-price",
     "query": "How much is the Digital Launch Pack?",
     "must_include_any": [
-      "11,999",
-      "11999",
-      "₹11,999"
+      "29,999",
+      "29999",
+      "₹29,999"
     ],
     "expected_sources": [
       "packages"
@@ -16,9 +16,9 @@
     "id": "pkg-pro-price",
     "query": "What does the Business Pro Pack cost?",
     "must_include_any": [
-      "34,999",
-      "34999",
-      "₹34,999"
+      "59,999",
+      "59999",
+      "₹59,999"
     ],
     "expected_sources": [
       "packages"
@@ -28,8 +28,8 @@
     "id": "pkg-enterprise",
     "query": "Enterprise pack pricing and support",
     "must_include_any": [
-      "99,999",
-      "99999",
+      "1,49,999",
+      "149999",
       "6 month"
     ],
     "expected_sources": [
@@ -129,8 +129,8 @@
     "query": "I need a small affordable website for my local shop what package fits",
     "must_include_any": [
       "Launch",
-      "11,999",
-      "11999",
+      "29,999",
+      "29999",
       "5 pages"
     ],
     "expected_sources": [
@@ -156,8 +156,8 @@
     "query": "This is my first time putting my business online, what do you recommend?",
     "must_include_any": [
       "Launch",
-      "11,999",
-      "11999",
+      "29,999",
+      "29999",
       "demo"
     ],
     "expected_sources": [
@@ -171,8 +171,8 @@
     "query": "We need bookings and online payments on the website",
     "must_include_any": [
       "Pro",
-      "34,999",
-      "34999",
+      "59,999",
+      "59999",
       "payment",
       "booking"
     ],
@@ -250,8 +250,8 @@
     "query": "We need custom CRM software not just a brochure site",
     "must_include_any": [
       "Enterprise",
-      "99,999",
-      "99999",
+      "1,49,999",
+      "149999",
       "custom"
     ],
     "expected_sources": [

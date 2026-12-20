@@ -68,7 +68,7 @@ test("governance: fenced classifier rejects huge truncation silently & routes le
 
 test("rag & cache safety: CRAG grades CORRECT/INCORRECT cleanly & FAQ cache refuses personal/live turns", () => {
   const reranked = rerankChunks("How much is Digital Launch Pack?", [
-    { source: "packages", source_id: "launch", title: "Digital Launch Pack", content: "Starts at ₹11,999 with 1 month support.", is_price_constrained: true, rank: 0.9 },
+    { source: "packages", source_id: "launch", title: "Digital Launch Pack", content: "Starts at ₹29,999 with 1 month support.", is_price_constrained: true, rank: 0.9 },
     { source: "services", source_id: "misc", title: "SEO Audits", content: "Technical site health.", is_price_constrained: false, rank: 0.2 },
   ]);
   const crag = gradeCragRelevance("How much is Digital Launch Pack?", reranked);

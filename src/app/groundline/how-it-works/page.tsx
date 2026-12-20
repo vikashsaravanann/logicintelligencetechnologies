@@ -10,6 +10,7 @@ import { SectionHeading } from "@/features/groundline/components/design/SectionH
 import { StatusPill } from "@/features/groundline/components/design/StatusPill";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/groundline/how-it-works" },
   title: "How Groundline Works",
   description: "See how Groundline captures a still, understands visible information, and keeps review in human hands.",
 };

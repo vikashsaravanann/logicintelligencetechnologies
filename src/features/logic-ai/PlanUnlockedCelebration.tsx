@@ -28,7 +28,7 @@ const THEMES: Record<Tier, { name: string; colors: string[]; gradient: string; i
     gradient: "linear-gradient(135deg,#6366F1 0%,#A855F7 50%,#F59E0B 100%)",
     icon: Crown,
     line: "Everything in Logic Super Intelligence, unlocked at the highest limits.",
-    unlocked: ["All three models, including Logic Apex 1.0", "Personal Intelligence and memory", "Deep Research and Canvas", "Voice, Task and Browser settings", "Unlimited custom assistants", "Highest usage limits"],
+    unlocked: ["All five models, including Logic Apex 1.0", "Personal Intelligence and memory", "Deep Research and Canvas", "Voice, Task and Browser settings", "Unlimited custom assistants", "Highest usage limits"],
   },
   enterprise: {
     name: "Enterprise",
@@ -36,7 +36,7 @@ const THEMES: Record<Tier, { name: string; colors: string[]; gradient: string; i
     gradient: "linear-gradient(135deg,#0B2545 0%,#64748B 100%)",
     icon: Building2,
     line: "Your organisation's Logic Super Intelligence is ready.",
-    unlocked: ["All three models", "Personal Intelligence and memory", "Deep Research and Canvas", "Agreed organisation limits"],
+    unlocked: ["All five models", "Personal Intelligence and memory", "Deep Research and Canvas", "Agreed organisation limits"],
   },
 };
 

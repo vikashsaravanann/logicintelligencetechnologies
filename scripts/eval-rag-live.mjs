@@ -5,9 +5,9 @@
 const SITE = process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "";
 const EVAL_TOKEN = process.env.AI_EVAL_TOKEN || "";
 const cases = [
-  { id: "launch-price", q: "How much is the Digital Launch Pack?", must: ["11,999", "11999"] },
-  { id: "pro-price", q: "What does the Business Pro Pack cost?", must: ["34,999", "34999"] },
-  { id: "enterprise", q: "Enterprise pack starting price?", must: ["99,999", "99999"] },
+  { id: "launch-price", q: "How much is the Digital Launch Pack?", must: ["29,999", "29999"] },
+  { id: "pro-price", q: "What does the Business Pro Pack cost?", must: ["59,999", "59999"] },
+  { id: "enterprise", q: "Enterprise pack starting price?", must: ["1,49,999", "149999"] },
   { id: "launch-support", q: "How long is free support on Digital Launch Pack?", must: ["1 month", "one month"] },
   { id: "pro-support", q: "Support window on Business Pro Pack?", must: ["3 month"] },
   { id: "payment", q: "Payment terms for Launch pack?", must: ["50%"] },

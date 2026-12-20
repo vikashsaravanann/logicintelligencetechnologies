@@ -1,3 +1,4 @@
+import { LOGIC_MODELS } from "@/config/logic-models";
 import { productsData } from "@/data/productsData";
 import { OPEN_ROLES } from "@/data/jobsRolesData";
 import { SERVICE_STARTER_PLANS } from "@/config/catalog";
@@ -236,7 +237,7 @@ export const HOW_TO_STEPS = [
 export const PACKAGES_FAQ: Array<{ q: string; a: string }> = [
   {
     q: "What is included in the Digital Launch Pack?",
-    a: "A business website of up to 5 pages with domain, hosting and SSL set up, SEO basics, WhatsApp, Google Maps, a contact form and 1 month of support. Starting from ₹11,999.",
+    a: "A business website of up to 5 pages with domain, hosting and SSL set up, SEO basics, WhatsApp, Google Maps, a contact form and 1 month of support. Starting from ₹29,999.",
   },
   {
     q: "Can packages be customized?",
@@ -334,15 +335,15 @@ export function logicSuperIntelligenceNode() {
     "@type": "SoftwareApplication",
     "@id": `${SITE}/logic#product`,
     name: "Logic Super Intelligence",
-    alternateName: ["Logic SI", "Logic Swift 1.0", "Logic Core 1.0", "Logic Apex 1.0"],
+    alternateName: ["Logic SI", ...LOGIC_MODELS.map((m) => m.label)],
     applicationCategory: "BusinessApplication",
     applicationSubCategory: "Multimodal AI Assistant",
     operatingSystem: "Web, iOS, Android",
     brand: { "@type": "Brand", name: "Logic Intelligence Technologies" },
     description:
-      "Logic Super Intelligence by Logic Intelligence Technologies unites Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0 in one multimodal workspace with PDF and scanned OCR reading, universal voice input and natural neural speech, live research, coding and token-based plan tiers.",
+      `Logic Super Intelligence by Logic Intelligence Technologies unites ${LOGIC_MODELS.map((m) => m.label).join(", ")} in one multimodal workspace with PDF and scanned OCR reading, universal voice input and natural neural speech, live research, coding and token-based plan tiers.`,
     featureList: [
-      "Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0",
+      LOGIC_MODELS.map((m) => m.label).join(", "),
       "PDF, scanned image OCR, DOCX, CSV, HTML and code analysis",
       "Cross-device voice input and natural neural female speech output",
       "Live web research, Deep Research, Canvas and Guided Learning modes",
@@ -413,7 +414,7 @@ export function healthcarePlatformNode() {
       "@type": "AggregateOffer",
       priceCurrency: "INR",
       lowPrice: "5999",
-      highPrice: "99999",
+      highPrice: "149999",
       offerCount: "4",
       url: `${SITE}/healthcare/plans`,
     },

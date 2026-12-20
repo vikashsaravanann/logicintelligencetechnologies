@@ -21,7 +21,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const item = LEGAL[slug];
-  return { title: item ? `${item.title} | Logic Intelligence Technologies` : "Legal | Logic Intelligence Technologies" };
+  return item
+    ? { title: `${item.title} | Logic Intelligence Technologies`, alternates: { canonical: `/docs/legal/${slug}` } }
+    : { title: "Legal | Logic Intelligence Technologies", robots: { index: false } };
 }
 
 export default async function DocsLegalPage({ params }: { params: Promise<{ slug: string }> }) {

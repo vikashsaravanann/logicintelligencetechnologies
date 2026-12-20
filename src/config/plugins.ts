@@ -35,6 +35,7 @@ export const PLUGINS = [
   { id: "airtable", name: "Airtable", category: "Data", iconSrc: "/images/connectors/airtable.svg", status: "coming-soon" as PluginStatus, description: "Read and update records in Airtable bases." },
   { id: "dropbox", name: "Dropbox", category: "Files", iconSrc: "/images/connectors/dropbox.svg", status: "coming-soon" as PluginStatus, description: "Find and read files stored in Dropbox." },
   { id: "stripe", name: "Stripe", category: "Payments", iconSrc: "/images/connectors/stripe.svg", status: "coming-soon" as PluginStatus, description: "Look up customers, payments and invoices in Stripe." },
+  { id: "canva", name: "Canva", category: "Design", iconSrc: "/images/connectors/canva.png", status: "coming-soon" as PluginStatus, description: "Create and edit designs, then export them from your Canva account." },
   { id: "zapier", name: "Zapier", category: "Automation", iconSrc: "/images/connectors/zapier.svg", status: "coming-soon" as PluginStatus, description: "Trigger thousands of app actions through Zapier." },
 ] as const;
 

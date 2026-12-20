@@ -9,7 +9,9 @@ export function generateStaticParams() { return features.map(({ slug }) => ({ sl
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const feature = features.find((item) => item.slug === slug);
-  return feature ? { title: feature.title, description: feature.summary } : { title: "Feature not found" };
+  return feature
+    ? { title: feature.title, description: feature.summary, alternates: { canonical: `/groundline/features/${slug}` } }
+    : { title: "Feature not found", robots: { index: false } };
 }
 
 export default async function FeaturePage({ params }: { params: Promise<{ slug: string }> }) {

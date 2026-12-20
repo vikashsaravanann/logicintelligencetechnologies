@@ -9,6 +9,7 @@ import { productsData, PRODUCT_HOME_ROUTES } from '@/data/productsData';
 import { OPEN_ROLES, JOB_CATEGORIES } from '@/data/jobsRolesData';
 import { features as groundlineFeatures } from '@/features/groundline/content/features';
 import { LOGIC_VOICE_NAV } from '@/features/logic-voice/content';
+import { AGENT_DOCS, API_REF_DOCS, SDK_DOCS } from '@/app/docs/data/docs-catalog';
 
 export const dynamic = 'force-static';
 
@@ -52,7 +53,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/docs/cookbook`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/docs/cli`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${baseUrl}/downloads`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${baseUrl}/login`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/privacy`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/security`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/terms`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'yearly', priority: 0.3 },
@@ -124,11 +124,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Product sections that live inside the company site.
   const productSectionRoutes: MetadataRoute.Sitemap = [
-    ...['/groundline', '/groundline/features', '/groundline/how-it-works', '/groundline/workflow', '/groundline/about', '/groundline/studio'],
+    ...['/groundline', '/groundline/features', '/groundline/how-it-works', '/groundline/about', '/groundline/studio'],
     ...groundlineFeatures.map((f) => `/groundline/features/${f.slug}`),
     ...LOGIC_VOICE_NAV.map((n) => n.href),
     '/ai-transparency',
     '/data-retention',
+    // Developer platform (also served on console. and docs. subdomains; www is canonical)
+    '/console',
+    '/console/contact-sales',
+    '/docs/pricing',
+    '/docs/trust-center',
+    '/docs/tools/coding-agents',
+    '/docs/api-reference',
+    ...SDK_DOCS.map((d) => `/docs/sdks/${d.slug}`),
+    ...AGENT_DOCS.map((d) => `/docs/agents/${d.slug}`),
+    ...API_REF_DOCS.map((d) => `/docs/api-reference/${d.slug}`),
+    '/docs/programs/startup-program',
+    '/docs/programs/reseller-program',
+    '/docs/legal/refund-policy',
+    '/docs/legal/sla',
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: LAST_RELEASE_DATE,
