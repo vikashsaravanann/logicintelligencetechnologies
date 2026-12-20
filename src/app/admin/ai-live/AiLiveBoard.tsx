@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, AlertTriangle, Bot, Code2, Gauge, Globe, MessageCircle, Plug, Send, Terminal } from "lucide-react";
+import { Activity, AlertTriangle, Bot, Code2, Gauge, Globe, MessageCircle, MessagesSquare, Plug, Send, Terminal } from "lucide-react";
 import type { AiLiveSnapshot, AiSource, ModelLive } from "@/lib/admin/ai-live";
 
 const POLL_MS = 10_000;
@@ -14,6 +14,7 @@ const SOURCE_ICON: Record<AiSource, typeof Globe> = {
   mcp: Plug,
   telegram: Send,
   whatsapp: MessageCircle,
+  instagram: MessagesSquare,
 };
 
 const ENGINE_LABEL: Record<string, string> = {

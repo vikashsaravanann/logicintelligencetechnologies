@@ -1,7 +1,7 @@
 import { LOGIC_MODELS, resolveModelId, type LogicModelId } from "@/config/logic-models";
 
 /** Where a request came from. Telegram and WhatsApp come from channel_messages. */
-export type AiSource = "web" | "api" | "cli" | "mcp" | "telegram" | "whatsapp";
+export type AiSource = "web" | "api" | "cli" | "mcp" | "telegram" | "whatsapp" | "instagram";
 export const AI_SOURCES: ReadonlyArray<{ id: AiSource; label: string }> = [
   { id: "web", label: "Website chat" },
   { id: "api", label: "Developer API" },
@@ -9,6 +9,7 @@ export const AI_SOURCES: ReadonlyArray<{ id: AiSource; label: string }> = [
   { id: "mcp", label: "MCP clients" },
   { id: "telegram", label: "Telegram" },
   { id: "whatsapp", label: "WhatsApp" },
+  { id: "instagram", label: "Instagram" },
 ];
 
 export type UsageRow = Readonly<{
@@ -88,12 +89,12 @@ export function summarizeAiActivity(usage: ReadonlyArray<UsageRow>, channel: Rea
     if (recent.length < 15) recent.push({ at: r.created_at, source, model: m.label, latencyMs: r.latency_ms, ok });
   }
 
-  // Telegram and WhatsApp replies are answered by Logic Core 1.0.
+  // Telegram, WhatsApp and Instagram replies are answered by Logic Core 1.0.
   for (const c of channel) {
     const t = Date.parse(c.created_at);
     const age = nowMs - t;
     if (!Number.isFinite(t) || age < 0 || age > 24 * 60 * MIN) continue;
-    if (c.channel !== "telegram" && c.channel !== "whatsapp") continue;
+    if (c.channel !== "telegram" && c.channel !== "whatsapp" && c.channel !== "instagram") continue;
     const s = srcCount.get(c.channel)!;
     s.last24h += 1;
     const core = models.get("core")!;

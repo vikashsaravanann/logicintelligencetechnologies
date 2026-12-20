@@ -8,7 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendChannelMessage } from "@/lib/omnichannel/channels";
 
 const chatSchema = z.object({
-  channel: z.enum(["telegram", "whatsapp"]),
+  channel: z.enum(["telegram", "whatsapp", "instagram"]),
   chatId: z.string().trim().min(1).max(64),
 });
 

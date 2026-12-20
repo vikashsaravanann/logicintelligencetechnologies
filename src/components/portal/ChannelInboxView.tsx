@@ -4,10 +4,10 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminEmpty, AdminPill, adminButton } from "@/components/portal/ui";
 
-type Chat = { channel: "telegram" | "whatsapp"; chat_id: string; display_name: string | null; ai_paused: boolean; last_message_at: string };
+type Chat = { channel: "telegram" | "whatsapp" | "instagram"; chat_id: string; display_name: string | null; ai_paused: boolean; last_message_at: string };
 type Msg = { id: string; direction: "in" | "out"; body: string; status: string; sent_by: string | null; created_at: string };
 
-const CHANNEL_LABEL = { telegram: "Telegram", whatsapp: "WhatsApp" } as const;
+const CHANNEL_LABEL = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram" } as const;
 
 /**
  * Telegram and WhatsApp chats with the thread, take-over toggle and reply box.
@@ -133,7 +133,7 @@ export async function ChannelInboxView({
                     required
                     maxLength={3500}
                     rows={2}
-                    placeholder={selected.channel === "whatsapp" ? "Reply (WhatsApp delivers within 24 h of their last message)…" : "Reply on Telegram…"}
+                    placeholder={selected.channel === "telegram" ? "Reply on Telegram…" : `Reply (${CHANNEL_LABEL[selected.channel]} delivers within 24 h of their last message)…`}
                     className="w-full resize-y rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 text-sm focus:border-[#1565C0] focus:outline-none focus:ring-2 focus:ring-[#1565C0]/15"
                   />
                 </label>

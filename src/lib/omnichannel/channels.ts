@@ -8,17 +8,17 @@ import { clip, companyDigest, topicDetail } from "@/lib/logic/knowledge";
 import { liveLookupRich, liveNeed } from "@/lib/logic/live-search";
 
 /**
- * Real messaging channels: Telegram Bot API and WhatsApp Cloud API.
+ * Real messaging channels: Telegram Bot API, WhatsApp Cloud API and
+ * Instagram Direct (Instagram API with Instagram Login).
  * Inbound messages are checked (secret header / Meta signature), stored in
  * channel_messages, answered by Logic Super Intelligence and sent back.
- * Instagram is added later, after Meta App Review.
  */
 
-export type LiveChannel = "telegram" | "whatsapp";
+export type LiveChannel = "telegram" | "whatsapp" | "instagram";
 
 export type InboundMessage = {
   channel: LiveChannel;
-  /** Telegram chat id or WhatsApp sender phone (wa_id). */
+  /** Telegram chat id, WhatsApp sender phone (wa_id) or Instagram-scoped user id. */
   chatId: string;
   /** Provider message id; used to ignore retries of the same message. */
   externalId: string;
@@ -26,7 +26,7 @@ export type InboundMessage = {
   text: string;
 };
 
-const MAX_REPLY_CHARS = { telegram: 4000, whatsapp: 3800 } as const;
+const MAX_REPLY_CHARS = { telegram: 4000, whatsapp: 3800, instagram: 990 } as const;
 const HISTORY_TURNS = 8;
 const PER_MINUTE_LIMIT = 8;
 
@@ -45,21 +45,35 @@ export function verifyTelegram(request: Request): boolean {
   return Boolean(secret) && safeEqual(got, secret as string);
 }
 
-/** Meta signs every webhook body with the app secret (X-Hub-Signature-256). */
-export function verifyMetaSignature(rawBody: string, header: string | null): boolean {
-  const secret = process.env.META_APP_SECRET?.trim();
+function signatureMatches(secret: string | undefined, rawBody: string, header: string | null): boolean {
   if (!secret || !header?.startsWith("sha256=")) return false;
   const expected = `sha256=${createHmac("sha256", secret).update(rawBody, "utf8").digest("hex")}`;
   return safeEqual(header, expected);
 }
 
-/** Meta's one-time GET handshake when the webhook URL is saved. */
-export function whatsappHandshake(url: URL): string | null {
-  const token = process.env.WHATSAPP_VERIFY_TOKEN?.trim();
+/** Meta signs every webhook body with the app secret (X-Hub-Signature-256). */
+export function verifyMetaSignature(rawBody: string, header: string | null): boolean {
+  return signatureMatches(process.env.META_APP_SECRET?.trim(), rawBody, header);
+}
+
+/** Instagram Login apps sign with the Instagram app secret; Facebook Login apps with the Meta app secret. */
+export function verifyInstagramSignature(rawBody: string, header: string | null): boolean {
+  const secret = process.env.INSTAGRAM_APP_SECRET?.trim() || process.env.META_APP_SECRET?.trim();
+  return signatureMatches(secret, rawBody, header);
+}
+
+/** Meta's one-time GET handshake when a webhook URL is saved. Each channel has its own verify token. */
+export function metaHandshake(channel: "whatsapp" | "instagram", url: URL): string | null {
+  const token = (channel === "instagram" ? process.env.INSTAGRAM_VERIFY_TOKEN : process.env.WHATSAPP_VERIFY_TOKEN)?.trim();
   if (!token) return null;
   if (url.searchParams.get("hub.mode") !== "subscribe") return null;
   if (url.searchParams.get("hub.verify_token") !== token) return null;
   return url.searchParams.get("hub.challenge");
+}
+
+/** Kept for existing callers. */
+export function whatsappHandshake(url: URL): string | null {
+  return metaHandshake("whatsapp", url);
 }
 
 // --------------------------------------------------------------------- parsing
@@ -142,6 +156,35 @@ export function parseWhatsApp(body: unknown): InboundMessage[] {
   return out;
 }
 
+type InstagramPayload = {
+  object?: string;
+  entry?: Array<{
+    id?: string;
+    messaging?: Array<{
+      sender?: { id?: string };
+      recipient?: { id?: string };
+      message?: { mid?: string; text?: string; is_echo?: boolean; attachments?: Array<{ type?: string }> };
+    }>;
+  }>;
+};
+
+export function parseInstagram(body: unknown): InboundMessage[] {
+  const out: InboundMessage[] = [];
+  const p = body as InstagramPayload | null;
+  if (p?.object !== "instagram") return out;
+  for (const entry of p.entry ?? []) {
+    for (const ev of entry.messaging ?? []) {
+      const m = ev.message;
+      const from = ev.sender?.id;
+      // Echoes of our own replies, reads and reactions carry no new message from a person.
+      if (!m?.mid || m.is_echo || !from || from === entry.id) continue;
+      const text = m.text?.trim() || `[${m.attachments?.[0]?.type ?? "non-text"} message]`;
+      out.push({ channel: "instagram", chatId: from, externalId: `ig:${m.mid}`, senderName: null, text });
+    }
+  }
+  return out;
+}
+
 // --------------------------------------------------------------------- sending
 
 /** Channels show plain text: drop Markdown symbols the apps would print literally. */
@@ -194,21 +237,38 @@ async function sendWhatsApp(to: string, text: string): Promise<boolean> {
   return Boolean(res?.ok);
 }
 
+async function sendInstagram(recipientId: string, text: string): Promise<boolean> {
+  const token = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
+  if (!token) return false;
+  const res = await fetch("https://graph.instagram.com/v23.0/me/messages", {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ recipient: { id: recipientId }, message: { text } }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  return Boolean(res?.ok);
+}
+
 export async function sendChannelMessage(channel: LiveChannel, chatId: string, text: string): Promise<boolean> {
   const body = clip(text, MAX_REPLY_CHARS[channel]);
-  return channel === "telegram" ? sendTelegram(chatId, body) : sendWhatsApp(chatId, body);
+  if (channel === "telegram") return sendTelegram(chatId, body);
+  if (channel === "instagram") return sendInstagram(chatId, body);
+  return sendWhatsApp(chatId, body);
 }
+
+const CHANNEL_NAME: Record<LiveChannel, string> = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram Direct" };
 
 // ------------------------------------------------------------------- answering
 
 const CHANNEL_RULES = (channel: LiveChannel) =>
   [
-    `CHANNEL: you are replying inside ${channel === "telegram" ? "Telegram" : "WhatsApp"} as the official Logic Intelligence Technologies assistant.`,
+    `CHANNEL: you are replying inside ${CHANNEL_NAME[channel]} as the official Logic Intelligence Technologies assistant.`,
+    channel === "instagram" ? "Instagram messages must stay under 1,000 characters." : "",
     "Write plain text only (no Markdown headings, tables or bold markers). Keep replies short: 2–6 short lines or a few bullet lines starting with •.",
     "Reply in the same language and style the person uses (English, Tamil or Tanglish).",
     "For project work, quotes or anything needing a person, invite them to book the ₹49 consultation at https://www.logicintelligencetechnologies.in/book-consultation or say a team member will reply here.",
     "Never ask for passwords, OTPs, card or bank details.",
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 
 const GREETING =
   "Hi! I'm Logic Super Intelligence from Logic Intelligence Technologies, Coimbatore.\n\nAsk me about our services, prices, products (Logic Voice, Groundline, Health Care, Campus Drivers) or anything else. For a project discussion you can book a ₹49 consultation: https://www.logicintelligencetechnologies.in/book-consultation";

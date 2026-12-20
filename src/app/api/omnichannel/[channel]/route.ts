@@ -1,16 +1,16 @@
 import { after, NextResponse } from "next/server";
 import { isOmnichannelChannel, validateOutboundDispatch } from "@/lib/omnichannel/adapters";
-import { handleInbound, parseTelegram, parseWhatsApp, verifyMetaSignature, verifyTelegram, whatsappHandshake } from "@/lib/omnichannel/channels";
+import { handleInbound, metaHandshake, parseInstagram, parseTelegram, parseWhatsApp, verifyInstagramSignature, verifyMetaSignature, verifyTelegram } from "@/lib/omnichannel/channels";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** WhatsApp (Meta) webhook verification handshake. */
+/** WhatsApp and Instagram (Meta) webhook verification handshake. */
 export async function GET(request: Request, context: { params: Promise<{ channel: string }> }) {
   const { channel } = await context.params;
-  if (channel !== "whatsapp") return new NextResponse("Not found", { status: 404 });
-  const challenge = whatsappHandshake(new URL(request.url));
+  if (channel !== "whatsapp" && channel !== "instagram") return new NextResponse("Not found", { status: 404 });
+  const challenge = metaHandshake(channel, new URL(request.url));
   if (challenge === null) return new NextResponse("Forbidden", { status: 403 });
   return new NextResponse(challenge, { status: 200, headers: { "content-type": "text/plain" } });
 }
@@ -40,6 +40,23 @@ export async function POST(request: Request, context: { params: Promise<{ channe
       return NextResponse.json({ ok: true });
     }
     const messages = parseWhatsApp(payload);
+    if (messages.length) after(async () => { for (const m of messages) await handleInbound(m); });
+    return NextResponse.json({ ok: true });
+  }
+
+  // Instagram Direct webhook, signed by Meta.
+  if (channel === "instagram") {
+    const raw = await request.text();
+    if (!verifyInstagramSignature(raw, request.headers.get("x-hub-signature-256"))) {
+      return NextResponse.json({ ok: false }, { status: 401 });
+    }
+    let payload: unknown = null;
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      return NextResponse.json({ ok: true });
+    }
+    const messages = parseInstagram(payload);
     if (messages.length) after(async () => { for (const m of messages) await handleInbound(m); });
     return NextResponse.json({ ok: true });
   }
