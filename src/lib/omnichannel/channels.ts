@@ -1,0 +1,301 @@
+import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { DEFAULT_SETTINGS } from "@/config/logic-ai";
+import { logicModel } from "@/config/logic-models";
+import { buildSystemPrompt, db } from "@/lib/logic/server";
+import { streamReply, type ChatTurn } from "@/lib/logic/providers";
+import { clip, companyDigest, topicDetail } from "@/lib/logic/knowledge";
+import { liveLookupRich, liveNeed } from "@/lib/logic/live-search";
+
+/**
+ * Real messaging channels: Telegram Bot API and WhatsApp Cloud API.
+ * Inbound messages are checked (secret header / Meta signature), stored in
+ * channel_messages, answered by Logic Super Intelligence and sent back.
+ * Instagram is added later, after Meta App Review.
+ */
+
+export type LiveChannel = "telegram" | "whatsapp";
+
+export type InboundMessage = {
+  channel: LiveChannel;
+  /** Telegram chat id or WhatsApp sender phone (wa_id). */
+  chatId: string;
+  /** Provider message id; used to ignore retries of the same message. */
+  externalId: string;
+  senderName: string | null;
+  text: string;
+};
+
+const MAX_REPLY_CHARS = { telegram: 4000, whatsapp: 3800 } as const;
+const HISTORY_TURNS = 8;
+const PER_MINUTE_LIMIT = 8;
+
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+// ---------------------------------------------------------------- verification
+
+/** Telegram sends the secret we set with setWebhook in this header. */
+export function verifyTelegram(request: Request): boolean {
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  const got = request.headers.get("x-telegram-bot-api-secret-token")?.trim() ?? "";
+  return Boolean(secret) && safeEqual(got, secret as string);
+}
+
+/** Meta signs every webhook body with the app secret (X-Hub-Signature-256). */
+export function verifyMetaSignature(rawBody: string, header: string | null): boolean {
+  const secret = process.env.META_APP_SECRET?.trim();
+  if (!secret || !header?.startsWith("sha256=")) return false;
+  const expected = `sha256=${createHmac("sha256", secret).update(rawBody, "utf8").digest("hex")}`;
+  return safeEqual(header, expected);
+}
+
+/** Meta's one-time GET handshake when the webhook URL is saved. */
+export function whatsappHandshake(url: URL): string | null {
+  const token = process.env.WHATSAPP_VERIFY_TOKEN?.trim();
+  if (!token) return null;
+  if (url.searchParams.get("hub.mode") !== "subscribe") return null;
+  if (url.searchParams.get("hub.verify_token") !== token) return null;
+  return url.searchParams.get("hub.challenge");
+}
+
+// --------------------------------------------------------------------- parsing
+
+type TelegramUpdate = {
+  update_id?: number;
+  message?: {
+    message_id?: number;
+    text?: string;
+    caption?: string;
+    chat?: { id?: number; type?: string };
+    from?: { first_name?: string; last_name?: string; username?: string; is_bot?: boolean };
+  };
+};
+
+export function parseTelegram(body: unknown): InboundMessage | null {
+  const u = body as TelegramUpdate;
+  const m = u?.message;
+  const chatId = m?.chat?.id;
+  if (!m || chatId === undefined || m.from?.is_bot) return null;
+  // Private chats only; group chats are ignored until an admin turns them on.
+  if (m.chat?.type && m.chat.type !== "private") return null;
+  const text = (m.text ?? m.caption ?? "").trim();
+  const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.from?.username || null;
+  return {
+    channel: "telegram",
+    chatId: String(chatId),
+    externalId: `tg:${chatId}:${m.message_id ?? u.update_id ?? Date.now()}`,
+    senderName: name,
+    text: text || "[non-text message]",
+  };
+}
+
+type WhatsAppPayload = {
+  entry?: Array<{
+    changes?: Array<{
+      value?: {
+        metadata?: { phone_number_id?: string };
+        contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
+        messages?: Array<{
+          id?: string;
+          from?: string;
+          type?: string;
+          text?: { body?: string };
+          button?: { text?: string };
+          interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } };
+        }>;
+      };
+    }>;
+  }>;
+};
+
+export function parseWhatsApp(body: unknown): InboundMessage[] {
+  const out: InboundMessage[] = [];
+  const ownNumber = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  for (const entry of (body as WhatsAppPayload)?.entry ?? []) {
+    for (const change of entry.changes ?? []) {
+      const v = change.value;
+      if (!v?.messages?.length) continue; // status updates (sent/delivered/read) are ignored
+      if (ownNumber && v.metadata?.phone_number_id && v.metadata.phone_number_id !== ownNumber) continue;
+      for (const msg of v.messages) {
+        if (!msg.id || !msg.from) continue;
+        const contact = v.contacts?.find((c) => c.wa_id === msg.from);
+        const text =
+          msg.text?.body ??
+          msg.button?.text ??
+          msg.interactive?.button_reply?.title ??
+          msg.interactive?.list_reply?.title ??
+          `[${msg.type ?? "non-text"} message]`;
+        out.push({
+          channel: "whatsapp",
+          chatId: msg.from,
+          externalId: `wa:${msg.id}`,
+          senderName: contact?.profile?.name ?? null,
+          text: text.trim(),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+// --------------------------------------------------------------------- sending
+
+/** Channels show plain text: drop Markdown symbols the apps would print literally. */
+export function toPlainText(markdown: string): string {
+  return markdown
+    .replace(/```[a-z]*\n?/gi, "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$)/g, "$1$2")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1 ($2)")
+    .replace(/^\s*[-*]\s+/gm, "• ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+async function sendTelegram(chatId: string, text: string): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  if (!token) return false;
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  return Boolean(res?.ok);
+}
+
+async function telegramTyping(chatId: string): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  if (!token) return;
+  await fetch(`https://api.telegram.org/bot${token}/sendChatAction`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, action: "typing" }),
+    signal: AbortSignal.timeout(5_000),
+  }).catch(() => null);
+}
+
+async function sendWhatsApp(to: string, text: string): Promise<boolean> {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  if (!token || !phoneId) return false;
+  const res = await fetch(`https://graph.facebook.com/v23.0/${phoneId}/messages`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text } }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  return Boolean(res?.ok);
+}
+
+export async function sendChannelMessage(channel: LiveChannel, chatId: string, text: string): Promise<boolean> {
+  const body = clip(text, MAX_REPLY_CHARS[channel]);
+  return channel === "telegram" ? sendTelegram(chatId, body) : sendWhatsApp(chatId, body);
+}
+
+// ------------------------------------------------------------------- answering
+
+const CHANNEL_RULES = (channel: LiveChannel) =>
+  [
+    `CHANNEL: you are replying inside ${channel === "telegram" ? "Telegram" : "WhatsApp"} as the official Logic Intelligence Technologies assistant.`,
+    "Write plain text only (no Markdown headings, tables or bold markers). Keep replies short: 2–6 short lines or a few bullet lines starting with •.",
+    "Reply in the same language and style the person uses (English, Tamil or Tanglish).",
+    "For project work, quotes or anything needing a person, invite them to book the ₹49 consultation at https://www.logicintelligencetechnologies.in/book-consultation or say a team member will reply here.",
+    "Never ask for passwords, OTPs, card or bank details.",
+  ].join("\n");
+
+const GREETING =
+  "Hi! I'm Logic Super Intelligence from Logic Intelligence Technologies, Coimbatore.\n\nAsk me about our services, prices, products (Logic Voice, Groundline, Health Care, Campus Drivers) or anything else. For a project discussion you can book a ₹49 consultation: https://www.logicintelligencetechnologies.in/book-consultation";
+
+async function history(channel: LiveChannel, chatId: string): Promise<ChatTurn[]> {
+  const { data } = await db
+    .from("channel_messages")
+    .select("direction, body")
+    .eq("channel", channel)
+    .eq("chat_id", chatId)
+    .order("created_at", { ascending: false })
+    .limit(HISTORY_TURNS + 1);
+  const rows = ((data ?? []) as Array<{ direction: string; body: string }>).reverse();
+  // The newest inbound row is the current message; it is added separately.
+  rows.pop();
+  return rows.map((r) => ({ role: r.direction === "in" ? "user" : "assistant", content: r.body }));
+}
+
+export async function generateChannelReply(msg: InboundMessage): Promise<string> {
+  if (/^\/(start|help)\b/i.test(msg.text)) return GREETING;
+  const model = logicModel("core");
+  const need = liveNeed(msg.text);
+  const live = need ? await liveLookupRich(msg.text, need).catch(() => ({ text: null, sources: [] })) : null;
+  const knowledge = [
+    clip(companyDigest(), 3200),
+    topicDetail(msg.text, 1400),
+    live ? (live.text ? `LIVE WEB RESULTS (explain in your own words, no links):\n${clip(live.text, 2400)}` : "LIVE WEB RESULTS: the live sources did not respond just now.") : "",
+  ].filter(Boolean).join("\n\n");
+  const system = buildSystemPrompt(DEFAULT_SETTINGS, msg.senderName ?? "", knowledge, { modelLabel: model.label, extra: CHANNEL_RULES(msg.channel) });
+  const turns = [...(await history(msg.channel, msg.chatId)), { role: "user" as const, content: clip(msg.text, 4000) }];
+  let text = "";
+  for await (const ev of streamReply({ provider: "lit", model: model.id, system, turns, engines: model.engines, effort: model.effort, maxOutput: 900 })) {
+    if (ev.type === "text") text += ev.text;
+  }
+  return toPlainText(text) || "Sorry, I couldn't answer that just now. Please try again in a moment.";
+}
+
+// ------------------------------------------------------------------- pipeline
+
+async function recordMessage(row: {
+  channel: LiveChannel;
+  chat_id: string;
+  direction: "in" | "out";
+  body: string;
+  sender_name?: string | null;
+  external_id?: string | null;
+  status?: string;
+}): Promise<boolean> {
+  const { error } = await db.from("channel_messages").insert({ ...row, body: clip(row.body, 7900) });
+  // 23505 = unique violation: this provider message was already handled.
+  return !error;
+}
+
+async function overLimit(channel: LiveChannel, chatId: string): Promise<boolean> {
+  const since = new Date(Date.now() - 60_000).toISOString();
+  const { count } = await db
+    .from("channel_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("channel", channel)
+    .eq("chat_id", chatId)
+    .eq("direction", "in")
+    .gte("created_at", since);
+  return (count ?? 0) > PER_MINUTE_LIMIT;
+}
+
+async function humanTakeover(channel: LiveChannel, chatId: string): Promise<boolean> {
+  const { data } = await db.from("channel_chats").select("ai_paused").eq("channel", channel).eq("chat_id", chatId).maybeSingle();
+  return Boolean((data as { ai_paused?: boolean } | null)?.ai_paused);
+}
+
+/** Store the message, answer it (unless an admin has taken over the chat) and send the reply. */
+export async function handleInbound(msg: InboundMessage): Promise<void> {
+  const fresh = await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "in", body: msg.text, sender_name: msg.senderName, external_id: msg.externalId });
+  if (!fresh) return; // provider retry of a message we already answered
+  await db
+    .from("channel_chats")
+    .upsert({ channel: msg.channel, chat_id: msg.chatId, display_name: msg.senderName, last_message_at: new Date().toISOString() }, { onConflict: "channel,chat_id" });
+  if (await humanTakeover(msg.channel, msg.chatId)) return;
+  if (await overLimit(msg.channel, msg.chatId)) return;
+  if (msg.channel === "telegram") await telegramTyping(msg.chatId);
+  let reply: string;
+  try {
+    reply = await generateChannelReply(msg);
+  } catch (error) {
+    console.warn("[omnichannel] reply failed", msg.channel, error instanceof Error ? error.message : "unknown");
+    reply = "Sorry, I'm having trouble answering right now. Please try again in a few minutes, or email hello@logicintelligencetechnologies.in.";
+  }
+  const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);
+  await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
+}

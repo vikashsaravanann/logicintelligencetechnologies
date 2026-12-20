@@ -33,7 +33,7 @@ export default function DeepResearchReportReadyEmail({
       preview={`Your Deep Research brief on "${topic}" is ready with ${sourceCount} cited sources.`}
       eyebrow="Logic Super Intelligence · Deep Research"
       heroTitle="Your Deep Research report is ready."
-      heroCaption={`Logic Symphony 0.1 finished multi-step verification across ${sourceCount} live sources.`}
+      heroCaption={`Logic Apex 1.0 finished multi-step verification across ${sourceCount} live sources.`}
       photoOverlayTitle="Research Ready"
       photoOverlaySubtitle={`${sourceCount} Verified Sources`}
       photoOverlayCopy="Open your workspace to inspect citations, export cleanly to PDF, or ask follow-up questions."
@@ -51,7 +51,7 @@ export default function DeepResearchReportReadyEmail({
         <EmailInfoGrid>
           <EmailInfoRow label="Topic" value={topic} />
           <EmailInfoRow label="Verified Sources" value={`${sourceCount} citations`} />
-          <EmailInfoRow label="Model" value="Logic Symphony 0.1" />
+          <EmailInfoRow label="Model" value="Logic Apex 1.0" />
         </EmailInfoGrid>
         <EmailButton href={reportUrl}>Open Research Report</EmailButton>
       </EmailContent>

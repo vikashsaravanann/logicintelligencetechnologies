@@ -38,9 +38,11 @@ test("Open-source community, security, and template files exist with clean brand
 
   const readme = readFileSync(join(ROOT, "README.md"), "utf8");
   assert.doesNotMatch(readme, /Private Limited|Pvt\.?\s*Ltd\.?|VoiceShield|vikashsaravanann\/Logic-Intelligence\b/i);
-  assert.match(readme, /Logic Opus 0\.1/);
-  assert.match(readme, /Logic Cadence 0\.1/);
-  assert.match(readme, /Logic Symphony 0\.1/);
+  assert.match(readme, /Logic Swift 1\.0/);
+  assert.match(readme, /Logic Core 1\.0/);
+  assert.match(readme, /Logic Prism 1\.0/);
+  assert.match(readme, /Logic Forge 1\.0/);
+  assert.match(readme, /Logic Apex 1\.0/);
   assert.match(readme, /public\/og\/home\.jpg/);
   assert.match(readme, /public\/og\/logic\.jpg/);
 

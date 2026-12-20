@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const TOOLS = [
-  ["logic_ask", "Inference across Logic Opus 0.1, Cadence 0.1 & Symphony 0.1 with optional live search"],
+  ["logic_ask", "Inference across Logic Swift, Core, Prism, Forge and Apex with optional live search"],
   ["logic_web_research", "Real-time lookup for India news, weather, AQI, FX, stocks, PIN/IFSC, Wikipedia & places"],
   ["logic_search_lit", "Hybrid search over verified Logic Intelligence Technologies services, products & INR/USD pricing"],
   ["logic_analyze_document", "Source-grounded extraction of amounts, IDs, deadlines & exam questions with line spans"],

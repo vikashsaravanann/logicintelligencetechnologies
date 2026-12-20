@@ -1,3 +1,4 @@
+import { MODEL_ID_VALUES, normalizeModelInput } from "@/config/logic-models";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -107,7 +108,7 @@ const Assistant = z.object({
   description: z.string().trim().max(300).optional().default(""),
   instructions: z.string().trim().min(1).max(4000),
   starter: z.string().trim().max(300).optional().default(""),
-  default_model: z.enum(["opus", "cadence", "symphony"]).optional().default("opus"),
+  default_model: z.preprocess(normalizeModelInput, z.enum(MODEL_ID_VALUES)).optional().default("swift"),
 });
 const Upload = z.object({ name: z.string().min(1).max(200), size: z.number().int().positive(), type: z.string().max(120).optional().default("") });
 const Legal = z.object({ messageId: uuid.optional(), reason: z.string().trim().min(1).max(80), details: z.string().trim().min(5).max(4000) });
@@ -143,7 +144,7 @@ const Prefs = z.object({
     .optional(),
   task: z.object({ enabled: z.boolean().optional(), network: z.boolean().optional() }).optional(),
   planCelebrated: z.string().max(80).optional(),
-  defaultModel: z.enum(["opus", "cadence", "symphony"]).optional(),
+  defaultModel: z.preprocess(normalizeModelInput, z.enum(MODEL_ID_VALUES)).optional(),
   avatarStyle: z.enum(["logo", "initials", "photo", "kinetic-orb", "glass-monogram", "aurora-wave", "geometric-pulse"]).optional(),
   avatar: z
     .object({

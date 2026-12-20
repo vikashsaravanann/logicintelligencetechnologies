@@ -11,9 +11,9 @@ import { triggerSensory } from "@/lib/sensory/useSensory";
 type PopStyle = { top?: number; bottom?: number; right?: number; left?: number; maxHeight: number; origin: string };
 
 /**
- * Model menu next to Send: Opus · Cadence · Symphony.
+ * Model menu next to Send: Swift · Core · Prism · Forge · Apex.
  * Portaled to document.body so ancestor overflow-y-auto or backdrop-filter never
- * clips the top option (Logic Opus 0.1) on mobile or desktop opening pages.
+ * clips the top option (Logic Swift 1.0) on mobile or desktop opening pages.
  */
 export function ModelPicker({
   value,

@@ -1,6 +1,6 @@
 /**
  * Centralized capability & "Beta" boundary rules shared across
- * Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1.
+ * Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0.
  */
 
 export type ComingSoonCapability = {
@@ -51,7 +51,7 @@ export const DOCUMENT_CREATION_RE =
   /\b(?:create|generate|export|download|save|prepare|make|convert\s+to|give\s+me)\s+(?:a|an|this|it|as)?\s*(?:[a-z]+\s+){0,3}(?:\.md\b|markdown\s+file|\.docx\b|word\s+doc(?:ument)?|docx\s+file|\.pdf\b|pdf\s+(?:file|document|guide|notes|study\s+guide))\b/i;
 
 export const CAPABILITY_BOUNDARY_PROMPT = [
-  "CAPABILITY & FILE CREATION RULES (enforced uniformly across Opus, Cadence & Symphony):",
+  "CAPABILITY & FILE CREATION RULES (enforced uniformly across Swift, Core, Prism, Forge and Apex):",
   "- Supported live downloadable files: Markdown (.md), Word (.docx), and PDF (.pdf). When the user explicitly asks to create/export/download a .md, .docx, or .pdf document, wrap the clean complete document inside a single block formatted EXACTLY like:",
   '  :::lit-doc{title="Clear Document Title" format="docx"} (or format="md" or format="pdf")',
   "  # Title and clean structured Markdown content",

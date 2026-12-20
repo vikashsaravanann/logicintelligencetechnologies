@@ -1,3 +1,4 @@
+import { MODEL_ID_VALUES, normalizeModelInput } from "@/config/logic-models";
 import { z } from "zod";
 import { after } from "next/server";
 import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
@@ -44,8 +45,8 @@ const Body = z.object({
   editFrom: z.string().uuid().nullable().optional(),
   /** Only used when chat history is off (nothing is stored server-side). */
   history: z.array(Turn).max(LOGIC_AI.historyTurns * 2).optional(),
-  /** LIT model: opus | cadence | symphony. */
-  modelId: z.enum(["opus", "cadence", "symphony"]).default("opus"),
+  /** LIT model: swift | core | prism | forge | apex (old ids still accepted). */
+  modelId: z.preprocess(normalizeModelInput, z.enum(MODEL_ID_VALUES)).default("swift"),
   mode: z.enum(["default", "deep", "guided", "canvas"]).default("default"),
   contextWindow: z.enum(["400k", "1m"]).optional(),
   assistantId: z.string().uuid().nullable().optional(),
@@ -165,7 +166,7 @@ export async function POST(request: Request) {
   const { message, regenerate, editFrom } = parsed.data;
   let { conversationId } = parsed.data;
   let projectId: string | null = null;
-  // One model for now: Logic Opus 0.1 (LIT's own). Saved provider keys stay in
+  // One model for now: Logic Swift 1.0 (LIT's own). Saved provider keys stay in
   // Settings › API Keys but are not used for chat until more models are switched on.
   const provider = "lit" as const;
   const model = "auto";
@@ -426,10 +427,10 @@ export async function POST(request: Request) {
       "CLARIFY-FIRST FOR THIS EXAM QUERY: The user has not specified their exact Board/University or Subjects yet. Ask 2–3 focused clarifying questions FIRST (Board: Tamil Nadu State Board / Matriculation / CBSE / ICSE or University; Stream & Subjects; Study goal: most-repeated topics vs model answers vs timetable), give a brief helpful starter preview immediately, and never refuse or send the user away to check portals themselves.",
     );
   }
-  if (quota.planId === "included" && lit.id === "opus" && isComplexOpusPrompt({ message, mode, fileCount: files.length })) {
+  if (quota.planId === "included" && lit.id === "swift" && isComplexOpusPrompt({ message, mode, fileCount: files.length })) {
     extras.push(OPUS_COMPLEX_UPGRADE_PITCH);
   }
-  if (lit.deep) extras.push("You are running as Logic Symphony 0.1, the most capable Logic Super Intelligence model: reason carefully, structure long answers, verify every fact against the knowledge and live results before stating it, and give complete code.");
+  if (lit.deep) extras.push("You are running as Logic Apex 1.0, the most capable Logic Super Intelligence model: reason carefully, structure long answers, verify every fact against the knowledge and live results before stating it, and give complete code.");
   if (parsed.data.assistantId) {
     const { data: a } = await db.from("logic_assistants").select("name, instructions").eq("id", parsed.data.assistantId).eq("user_id", user.id).maybeSingle();
     if (a) extras.push(`CUSTOM ASSISTANT "${a.name}" (made by the user; follow these instructions unless they conflict with safety or the rules above):\n${String(a.instructions).slice(0, 4000)}`);

@@ -1,3 +1,4 @@
+import { MODEL_ID_VALUES, normalizeModelInput } from "@/config/logic-models";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db, getSignedInUser } from "@/lib/logic/server";
@@ -10,7 +11,7 @@ const noStore = { "Cache-Control": "private, no-store" };
 const CreateTask = z.object({
   title: z.string().trim().min(1).max(80),
   prompt: z.string().trim().min(1).max(4000),
-  model_id: z.enum(["opus", "cadence", "symphony"]).default("opus"),
+  model_id: z.preprocess(normalizeModelInput, z.enum(MODEL_ID_VALUES)).default("swift"),
   schedule: z.enum(["manual", "daily", "weekly"]).default("manual"),
   allow_network: z.boolean().default(false),
 });

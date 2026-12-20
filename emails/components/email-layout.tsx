@@ -60,7 +60,7 @@ export const EmailLayout = ({
   heroPhoto,
   heroCaption,
   photoOverlayTitle = "Logic Super Intelligence",
-  photoOverlaySubtitle = "Opus 0.1 · Cadence 0.1 · Symphony 0.1",
+  photoOverlaySubtitle = "Swift · Core · Prism · Forge · Apex",
   photoOverlayCopy = "Multimodal AI workspace, engineering portals, and real-time voice systems — built in Coimbatore.",
   photoOverlayCtaLabel = "VIEW WORKSPACE",
   photoOverlayCtaHref = `${COMPANY.websiteUrl}/logic`,

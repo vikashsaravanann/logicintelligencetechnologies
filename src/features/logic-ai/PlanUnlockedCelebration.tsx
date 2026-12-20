@@ -12,7 +12,7 @@ const THEMES: Record<Tier, { name: string; colors: string[]; gradient: string; i
     gradient: "linear-gradient(135deg,#7DD3FC 0%,#0EA5E9 100%)",
     icon: Sparkles,
     line: "More room for everyday writing, planning and questions.",
-    unlocked: ["Logic Cadence 0.1", "4× more usage", "Up to 5 custom assistants", "Faster session resets"],
+    unlocked: ["Logic Core 1.0", "4× more usage", "Up to 5 custom assistants", "Faster session resets"],
   },
   pro: {
     name: "Pro",
@@ -20,7 +20,7 @@ const THEMES: Record<Tier, { name: string; colors: string[]; gradient: string; i
     gradient: "linear-gradient(135deg,#38BDF8 0%,#6366F1 100%)",
     icon: Rocket,
     line: "The full Logic Super Intelligence toolkit is yours.",
-    unlocked: ["Logic Symphony 0.1", "Personal Intelligence and memory", "Deep Research", "Voice, Task and Browser settings", "10× more usage"],
+    unlocked: ["Logic Apex 1.0", "Personal Intelligence and memory", "Deep Research", "Voice, Task and Browser settings", "10× more usage"],
   },
   max: {
     name: "Max",
@@ -28,7 +28,7 @@ const THEMES: Record<Tier, { name: string; colors: string[]; gradient: string; i
     gradient: "linear-gradient(135deg,#6366F1 0%,#A855F7 50%,#F59E0B 100%)",
     icon: Crown,
     line: "Everything in Logic Super Intelligence, unlocked at the highest limits.",
-    unlocked: ["All three models, including Logic Symphony 0.1", "Personal Intelligence and memory", "Deep Research and Canvas", "Voice, Task and Browser settings", "Unlimited custom assistants", "Highest usage limits"],
+    unlocked: ["All three models, including Logic Apex 1.0", "Personal Intelligence and memory", "Deep Research and Canvas", "Voice, Task and Browser settings", "Unlimited custom assistants", "Highest usage limits"],
   },
   enterprise: {
     name: "Enterprise",

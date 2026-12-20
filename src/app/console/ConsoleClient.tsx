@@ -175,7 +175,7 @@ export function ConsoleClient({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Workbench state
-  const [wbModel, setWbModel] = useState<"logic-opus-0.1" | "logic-cadence-0.1" | "logic-symphony-0.1">("logic-opus-0.1");
+  const [wbModel, setWbModel] = useState<"logic-swift-1.0" | "logic-core-1.0" | "logic-apex-1.0">("logic-swift-1.0");
   const [wbSystem, setWbSystem] = useState("You are a concise software architecture assistant.");
   const [wbPrompt, setWbPrompt] = useState("Outline 3 security checks for a Next.js + Supabase route handler.");
   const [wbOutput, setWbOutput] = useState<string | null>(null);
@@ -234,12 +234,12 @@ export function ConsoleClient({
   }, [filteredUsage, windowFilter]);
 
   const modelSeries = useMemo(() => {
-    const counts: Record<string, number> = { "Logic Opus 0.1": 0, "Logic Cadence 0.1": 0, "Logic Symphony 0.1": 0 };
+    const counts: Record<string, number> = { "Logic Swift 1.0": 0, "Logic Core 1.0": 0, "Logic Apex 1.0": 0 };
     for (const r of filteredUsage) {
       const m = (r.model || "").toLowerCase();
-      if (m.includes("symphony")) counts["Logic Symphony 0.1"] += 1;
-      else if (m.includes("cadence")) counts["Logic Cadence 0.1"] += 1;
-      else counts["Logic Opus 0.1"] += 1;
+      if (m.includes("apex")) counts["Logic Apex 1.0"] += 1;
+      else if (m.includes("core")) counts["Logic Core 1.0"] += 1;
+      else counts["Logic Swift 1.0"] += 1;
     }
     return Object.entries(counts).map(([name, calls]) => ({ name: name.replace("Logic ", ""), calls }));
   }, [filteredUsage]);
@@ -309,7 +309,7 @@ export function ConsoleClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          modelId: wbModel.includes("symphony") ? "symphony" : wbModel.includes("cadence") ? "cadence" : "opus",
+          modelId: wbModel.includes("apex") ? "apex" : wbModel.includes("core") ? "core" : "swift",
           message: `${wbSystem ? `[System Instruction: ${wbSystem}]\n\n` : ""}${wbPrompt}`,
         }),
       });
@@ -890,9 +890,9 @@ export function ConsoleClient({
                 onChange={(e) => setWbModel(e.target.value as typeof wbModel)}
                 className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg)] px-3 py-1.5 text-xs font-semibold"
               >
-                <option value="logic-opus-0.1">Logic Opus 0.1</option>
-                <option value="logic-cadence-0.1">Logic Cadence 0.1</option>
-                <option value="logic-symphony-0.1">Logic Symphony 0.1</option>
+                <option value="logic-swift-1.0">Logic Swift 1.0</option>
+                <option value="logic-core-1.0">Logic Core 1.0</option>
+                <option value="logic-apex-1.0">Logic Apex 1.0</option>
               </select>
             </div>
             <div>

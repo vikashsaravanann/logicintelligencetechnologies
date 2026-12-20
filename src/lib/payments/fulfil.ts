@@ -312,7 +312,7 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
               category: "billing_quota",
               title: `${order.item_name} Plan Activated`,
               body: until
-                ? `Welcome to ${order.item_name}. Expanded limits and Logic Symphony 0.1 are active until ${until}.`
+                ? `Welcome to ${order.item_name}. Expanded limits and Logic Apex 1.0 are active until ${until}.`
                 : `Welcome to ${order.item_name}. Your expanded limits are now live.`,
               href: "/logic/new?activated=1",
             });

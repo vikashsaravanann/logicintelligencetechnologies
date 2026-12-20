@@ -74,7 +74,7 @@ export default function DocsOverviewPage() {
       activeHref="/docs"
       eyebrow="Logic Super Intelligence · Developer Ecosystem"
       title="Build with Logic Super Intelligence"
-      subtitle="Connect editors, autonomous agents, terminal workflows, and backend applications directly to Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 using your unified Logic Intelligence Technologies account."
+      subtitle="Connect editors, autonomous agents, terminal workflows, and backend applications directly to Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 using your unified Logic Intelligence Technologies account."
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {CARDS.map((card) => {
@@ -112,20 +112,20 @@ export default function DocsOverviewPage() {
             </thead>
             <tbody className="divide-y divide-[var(--color-gl-line,#DFE7EF)]">
               <tr>
-                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-opus-0.1</td>
-                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Opus 0.1</td>
+                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-swift-1.0</td>
+                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Swift 1.0</td>
                 <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+</td>
                 <td className="py-3 text-gl-ink-soft">Low-latency coding, tool execution, writing, and live research</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-cadence-0.1</td>
-                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Cadence 0.1</td>
+                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-core-1.0</td>
+                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Core 1.0</td>
                 <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+</td>
                 <td className="py-3 text-gl-ink-soft">Structured multi-step reasoning, architecture, and Tamil / Tanglish fluency</td>
               </tr>
               <tr>
-                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-symphony-0.1</td>
-                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Symphony 0.1</td>
+                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-apex-1.0</td>
+                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Apex 1.0</td>
                 <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+ (Expanded limits on Pro &amp; Max)</td>
                 <td className="py-3 text-gl-ink-soft">Deep codebase synthesis, large PDF extraction, exhaustive technical deliverables</td>
               </tr>

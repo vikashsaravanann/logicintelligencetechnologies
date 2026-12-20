@@ -34,7 +34,7 @@ const ENDPOINTS: Endpoint[] = [
   -H "Authorization: Bearer $LSI_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
-    "model": "logic-opus-0.1",
+    "model": "logic-swift-1.0",
     "messages": [
       { "role": "user", "content": "Explain how solar panels work." }
     ],
@@ -47,7 +47,7 @@ const ENDPOINTS: Endpoint[] = [
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "logic-opus-0.1",
+    model: "logic-swift-1.0",
     messages: [{ role: "user", content: "Explain how solar panels work." }],
     stream: false,
   }),
@@ -63,7 +63,7 @@ from urllib.request import Request, urlopen
 request = Request(
     "${API_BASE}/chat/completions",
     data=json.dumps({
-        "model": "logic-opus-0.1",
+        "model": "logic-swift-1.0",
         "messages": [{"role": "user", "content": "Explain how solar panels work."}],
         "stream": False,
     }).encode(),
@@ -82,7 +82,7 @@ print(completion["choices"][0]["message"]["content"])`,
   "id": "chatcmpl-...",
   "object": "chat.completion",
   "created": 1797600000,
-  "model": "logic-opus-0.1",
+  "model": "logic-swift-1.0",
   "choices": [
     {
       "index": 0,
@@ -94,7 +94,7 @@ print(completion["choices"][0]["message"]["content"])`,
   "logic": { "web_search": false, "sources": [], "files": [] }
 }`,
     parameters: [
-      { name: "model", type: "string", required: true, description: "logic-opus-0.1, logic-cadence-0.1, or logic-symphony-0.1." },
+      { name: "model", type: "string", required: true, description: "logic-swift-1.0, logic-core-1.0, or logic-apex-1.0." },
       { name: "messages", type: "Message[]", required: true, description: "Messages with system, user, or assistant roles; the final message must be from the user." },
       { name: "stream", type: "boolean", required: false, description: "Stream the reply as server-sent events. Defaults to false." },
       { name: "web_search", type: "boolean", required: false, description: "Force live search with true, disable with false, or omit for automatic detection." },
@@ -127,9 +127,9 @@ print([model["id"] for model in catalog["data"]])`,
   "object": "list",
   "data": [
     {
-      "id": "logic-opus-0.1",
-      "slug": "opus",
-      "display_name": "Logic Opus 0.1",
+      "id": "logic-swift-1.0",
+      "slug": "swift",
+      "display_name": "Logic Swift 1.0",
       "object": "model",
       "owned_by": "logic-intelligence-technologies",
       "min_plan": "included",
@@ -144,9 +144,9 @@ print([model["id"] for model in catalog["data"]])`,
       }
     },
     {
-      "id": "logic-cadence-0.1",
-      "slug": "cadence",
-      "display_name": "Logic Cadence 0.1",
+      "id": "logic-core-1.0",
+      "slug": "core",
+      "display_name": "Logic Core 1.0",
       "object": "model",
       "owned_by": "logic-intelligence-technologies",
       "min_plan": "included",
@@ -161,9 +161,9 @@ print([model["id"] for model in catalog["data"]])`,
       }
     },
     {
-      "id": "logic-symphony-0.1",
-      "slug": "symphony",
-      "display_name": "Logic Symphony 0.1",
+      "id": "logic-apex-1.0",
+      "slug": "apex",
+      "display_name": "Logic Apex 1.0",
       "object": "model",
       "owned_by": "logic-intelligence-technologies",
       "min_plan": "included",
@@ -207,7 +207,7 @@ export default function ApiDocsInteractive() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { icon: Activity, label: "Transport", value: "HTTP + JSON", detail: "SSE streaming for chat" },
-          { icon: Cpu, label: "Models", value: "3 Logic models", detail: "Opus, Cadence, Symphony" },
+          { icon: Cpu, label: "Models", value: "5 Logic models", detail: "Swift, Core, Prism, Forge and Apex" },
           { icon: Key, label: "Authentication", value: "Bearer API key", detail: "SHA-256 hashed at rest" },
           { icon: ShieldCheck, label: "Usage", value: "Plan quota", detail: "Account limits apply" },
         ].map((item) => {

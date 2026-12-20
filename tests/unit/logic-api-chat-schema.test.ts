@@ -4,7 +4,7 @@ import { LogicApiChatBody } from "../../src/lib/logic/api-chat-schema";
 
 test("chat API accepts documented fields and rejects unsupported OpenAI parameters", () => {
   const request = {
-    model: "logic-opus-0.1",
+    model: "logic-swift-1.0",
     messages: [{ role: "user", content: "Explain solar power." }],
     stream: false,
   };

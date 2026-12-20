@@ -253,8 +253,10 @@ async function main() {
   const modelFlagIdx = args.indexOf("--model");
   if (modelFlagIdx !== -1 && args[modelFlagIdx + 1]) {
     const val = args[modelFlagIdx + 1];
-    if (val === "logic-opus-0.1" || val === "logic-cadence-0.1" || val === "logic-symphony-0.1") {
-      state.model = val;
+    const legacy: Record<string, string> = { "logic-opus-0.1": "logic-swift-1.0", "logic-cadence-0.1": "logic-core-1.0", "logic-symphony-0.1": "logic-apex-1.0" };
+    const next = legacy[val] ?? val;
+    if (/^logic-(swift|core|prism|forge|apex)-1\.0$/.test(next)) {
+      state.model = next as typeof state.model;
     }
   }
 

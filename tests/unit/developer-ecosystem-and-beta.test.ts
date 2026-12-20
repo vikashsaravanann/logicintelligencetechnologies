@@ -48,9 +48,12 @@ test("OAuth 2.1 PKCE S256 challenge and MCP 401 discovery headers conform to RFC
 
 test("Beta copy invariant removes 'Coming soon' and preserves exact confirmation message", () => {
   assert.equal(BETA_CONFIRM_TEXT, "You have been requested for beta. Our team will contact you shortly");
+  // The connector list is the one place that labels planned connectors "Coming soon"
+  // (owner instruction, Dec 2026); each one still opens the same request-access form.
+  const plugins = readFileSync(join(ROOT, "src/config/plugins.ts"), "utf8");
+  assert.match(plugins, /"coming-soon": "Coming soon"/);
+  assert.doesNotMatch(plugins, /instagram/i, "Instagram has no official MCP connector and stays out of the list");
   const files = [
-    "src/config/plugins.ts",
-    "src/app/(portal)/settings/components/plugins-tab.tsx",
     "src/config/logic-capabilities.ts",
     "src/app/(marketing)/downloads/DownloadsClient.tsx",
     "src/app/docs/api/page.tsx",
@@ -98,7 +101,7 @@ test("Logic CLI harness rules, 13 starter skills, and slash commands operate cle
   const sess = createInitialSession();
   const m = await runSlashCommand("/model cadence", sess, ROOT);
   assert.equal(m.handled, true);
-  assert.equal(sess.model, "logic-cadence-0.1");
+  assert.equal(sess.model, "logic-core-1.0");
 
   const sCmd = await runSlashCommand("/skills load supabase-rls-security", sess, ROOT);
   assert.equal(sCmd.handled, true);

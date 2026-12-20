@@ -5,15 +5,15 @@ import { POST as countTokens } from "../../src/app/api/v1/tokens/count/route";
 import { GET as listBatches } from "../../src/app/api/v1/batches/route";
 import { POST as transcribeAudio } from "../../src/app/api/v1/audio/transcriptions/route";
 
-test("GET /api/v1/models returns the 3 approved LIT models with integer retail pricing", async () => {
+test("GET /api/v1/models returns the 5 approved LIT models with integer retail pricing", async () => {
   const res = await getModels(new Request("https://api.logicintelligencetechnologies.in/v1/models"));
   assert.equal(res.status, 200);
   const json = await res.json();
   assert.equal(json.object, "list");
-  assert.equal(json.data.length, 3);
+  assert.equal(json.data.length, 5);
   assert.deepEqual(
     json.data.map((m: { display_name: string }) => m.display_name),
-    ["Logic Opus 0.1", "Logic Cadence 0.1", "Logic Symphony 0.1"],
+    ["Logic Swift 1.0", "Logic Core 1.0", "Logic Prism 1.0", "Logic Forge 1.0", "Logic Apex 1.0"],
   );
   for (const m of json.data) {
     assert.ok(Number.isInteger(m.pricing.per_1m_tokens.input_paise));
@@ -28,7 +28,7 @@ test("POST /api/v1/tokens/count estimates tokens and retail cost deterministical
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "logic-cadence-0.1",
+        model: "logic-core-1.0",
         messages: [{ role: "user", content: "Hello world from Coimbatore!" }],
         max_tokens: 200,
         web_search_count: 1,
@@ -38,7 +38,7 @@ test("POST /api/v1/tokens/count estimates tokens and retail cost deterministical
   assert.equal(res.status, 200);
   const json = await res.json();
   assert.equal(json.object, "token_count_estimate");
-  assert.equal(json.model, "logic-cadence-0.1");
+  assert.equal(json.model, "logic-core-1.0");
   assert.ok(json.input_tokens > 0);
   assert.ok(Number.isInteger(json.estimated_cost.retail_paise));
   assert.ok(json.estimated_cost.retail_paise >= 110);

@@ -181,7 +181,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "what-a-business-website-includes-8999-to-25000",
-    title: "What You Get in a ₹8,999 to ₹25,000 Website",
+    title: "What You Get in a ₹25,000 Website",
     excerpt:
       "A clear look at what each of our website starting plans includes, what costs extra, and how to choose the right one.",
     category: "Guides",
@@ -192,16 +192,16 @@ export const blogPosts: BlogPost[] = [
     body: [
       {
         type: "paragraph",
-        text: "Our website services start at ₹8,999 and go up to ₹25,000 for the starting plan, depending on what the site needs to do. The starting price is what the listed scope costs; larger scopes are quoted in writing before any work begins. Here is what each starting plan includes, so you can see which one fits before you talk to anyone.",
+        text: "Every website and web app we build starts at ₹25,000. The starting price is what the listed scope costs; larger scopes are quoted in writing before any work begins. Here is what each starting plan includes, so you can see which one fits before you talk to anyone.",
       },
       { type: "heading", text: "The website starting plans" },
       {
         type: "list",
         items: [
-          "Business Website, from ₹8,999: 5 pages, contact form and WhatsApp button, SEO basics, mobile responsive. Right for most service businesses that need to be found and contacted.",
-          "Hotel & Hospitality Website, from ₹12,999: 5 pages, room gallery, booking enquiry form, WhatsApp and Google Maps.",
-          "Travel Agency Website, from ₹15,999: 6 pages, trip cost calculator for live quotations, WhatsApp lead capture and package listings.",
-          "E-Commerce Website, from ₹20,000: up to 50 products, cart and online checkout by Logic Intelligence Technologies, order management and GST invoices.",
+          "Business Website, from ₹25,000: 5 pages, contact form and WhatsApp button, SEO basics, mobile responsive. Right for most service businesses that need to be found and contacted.",
+          "Hotel & Hospitality Website, from ₹25,000: 5 pages, room gallery, booking enquiry form, WhatsApp and Google Maps.",
+          "Travel Agency Website, from ₹25,000: 6 pages, trip cost calculator for live quotations, WhatsApp lead capture and package listings.",
+          "E-Commerce Website, from ₹25,000: up to 50 products, cart and online checkout by Logic Intelligence Technologies, order management and GST invoices.",
           "Full Stack Web Development, from ₹25,000: up to 8 pages plus an admin panel, user login and roles, database and APIs, deployment with SSL and a 30-day bug-fix warranty.",
         ],
       },

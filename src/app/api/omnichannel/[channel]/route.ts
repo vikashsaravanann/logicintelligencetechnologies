@@ -1,11 +1,49 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { isOmnichannelChannel, validateOutboundDispatch } from "@/lib/omnichannel/adapters";
+import { handleInbound, parseTelegram, parseWhatsApp, verifyMetaSignature, verifyTelegram, whatsappHandshake } from "@/lib/omnichannel/channels";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/** WhatsApp (Meta) webhook verification handshake. */
+export async function GET(request: Request, context: { params: Promise<{ channel: string }> }) {
+  const { channel } = await context.params;
+  if (channel !== "whatsapp") return new NextResponse("Not found", { status: 404 });
+  const challenge = whatsappHandshake(new URL(request.url));
+  if (challenge === null) return new NextResponse("Forbidden", { status: 403 });
+  return new NextResponse(challenge, { status: 200, headers: { "content-type": "text/plain" } });
+}
 
 export async function POST(request: Request, context: { params: Promise<{ channel: string }> }) {
   const { channel } = await context.params;
+
+  // Telegram Bot API webhook: answer 200 at once, reply in the background.
+  if (channel === "telegram") {
+    if (!verifyTelegram(request)) return NextResponse.json({ ok: false }, { status: 401 });
+    const update = await request.json().catch(() => null);
+    const msg = parseTelegram(update);
+    if (msg) after(() => handleInbound(msg));
+    return NextResponse.json({ ok: true });
+  }
+
+  // WhatsApp Cloud API webhook, signed by Meta with the app secret.
+  if (channel === "whatsapp") {
+    const raw = await request.text();
+    if (!verifyMetaSignature(raw, request.headers.get("x-hub-signature-256"))) {
+      return NextResponse.json({ ok: false }, { status: 401 });
+    }
+    let payload: unknown = null;
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      return NextResponse.json({ ok: true });
+    }
+    const messages = parseWhatsApp(payload);
+    if (messages.length) after(async () => { for (const m of messages) await handleInbound(m); });
+    return NextResponse.json({ ok: true });
+  }
+
   if (!isOmnichannelChannel(channel)) {
     return NextResponse.json(
       { error: { type: "not_found_error", message: `Unsupported channel "${channel}".` } },

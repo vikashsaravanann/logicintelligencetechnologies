@@ -9,13 +9,13 @@ import { COMPANY } from "@/config/company";
 export const metadata: Metadata = {
   title: "Logic Super Intelligence — Multimodal AI Workspace | Logic Intelligence Technologies",
   description:
-    "Use Logic Super Intelligence (Logic Opus 0.1, Logic Cadence 0.1 & Logic Symphony 0.1) by Logic Intelligence Technologies for PDF/OCR reading, voice AI, deep research & coding.",
+    "Use Logic Super Intelligence (Logic Swift 1.0, Logic Core 1.0 & Logic Apex 1.0) by Logic Intelligence Technologies for PDF/OCR reading, voice AI, deep research & coding.",
   keywords: [
     "Logic Super Intelligence",
     "Logic SI",
-    "Logic Opus 0.1",
-    "Logic Cadence 0.1",
-    "Logic Symphony 0.1",
+    "Logic Swift 1.0",
+    "Logic Core 1.0",
+    "Logic Apex 1.0",
     "Logic Intelligence Technologies",
     "Multimodal AI assistant India",
     "Tamil Tanglish AI assistant",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     url: `${COMPANY.websiteUrl}/logic`,
     title: "Logic Super Intelligence | Logic Intelligence Technologies",
     description:
-      "Multimodal AI assistant featuring Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1 with scanned PDF reading, voice input, live research and token-based plans.",
+      "Multimodal AI assistant featuring Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0 with scanned PDF reading, voice input, live research and token-based plans.",
     images: [
       {
         url: `${COMPANY.websiteUrl}/assets/logic-og-banner.jpg`,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Logic Super Intelligence | Logic Intelligence Technologies",
     description:
-      "Logic Opus 0.1, Logic Cadence 0.1 & Logic Symphony 0.1 with PDF/OCR, voice & live research by Logic Intelligence Technologies.",
+      "Logic Swift 1.0, Logic Core 1.0 & Logic Apex 1.0 with PDF/OCR, voice & live research by Logic Intelligence Technologies.",
     images: [`${COMPANY.websiteUrl}/assets/logic-og-banner.jpg`],
   },
   robots: {

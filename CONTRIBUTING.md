@@ -24,7 +24,7 @@ npm run dev
    - All user-owned tables in `supabase/migrations/` must enable Row-Level Security (`auth.uid() = user_id`) and revoke `anon` privileges.
    - Never expose `SUPABASE_SERVICE_ROLE_KEY`, SMTP passwords, Cashfree secrets, or private keys in client components or git commits.
 4. **Never Commit Secrets:** Keep `.env*` local (only `.env.example` with safe placeholders is tracked).
-5. **Brand Invariants:** Always use `Logic Intelligence Technologies` (never append `Private Limited` or `Pvt. Ltd.`), reference the active 3-model lineup (`Logic Opus 0.1`, `Logic Cadence 0.1`, `Logic Symphony 0.1`), and run `npm run check:brand`.
+5. **Brand Invariants:** Always use `Logic Intelligence Technologies` (never append `Private Limited` or `Pvt. Ltd.`), reference the active 3-model lineup (`Logic Swift 1.0`, `Logic Core 1.0`, `Logic Apex 1.0`), and run `npm run check:brand`.
 
 ---
 

@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const CountBody = z.object({
-  model: z.string().max(50).default("logic-opus-0.1"),
+  model: z.string().max(50).default("logic-swift-1.0"),
   system: z.string().max(40_000).optional(),
   messages: z
     .array(

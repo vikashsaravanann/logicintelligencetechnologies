@@ -250,7 +250,7 @@ const LANGUAGE_RULE: Record<string, string> = {
 };
 
 /** System prompt: Logic Super Intelligence identity, the user's preferences, and optional company knowledge. */
-export const LOGIC_MODEL_NAME = "Logic Opus 0.1";
+export const LOGIC_MODEL_NAME = "Logic Swift 1.0";
 
 /** Reply for capabilities that are not switched on yet (images, voice, files, actions in other apps). */
 export const OUT_OF_SCOPE_REPLY =

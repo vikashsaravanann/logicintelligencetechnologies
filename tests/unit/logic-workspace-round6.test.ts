@@ -17,17 +17,17 @@ test("attachments: videos and oversized files are refused, allowed files pass", 
   assert.equal(ATTACH.maxFiles, 3);
 });
 
-test("models: three named models unlocked across plans under token limits", () => {
-  assert.deepEqual(LOGIC_MODELS.map((m) => m.label), ["Logic Opus 0.1", "Logic Cadence 0.1", "Logic Symphony 0.1"]);
-  assert.equal(canUseModel("included", "opus"), true);
-  assert.equal(canUseModel("included", "cadence"), true);
-  assert.equal(canUseModel("included", "symphony"), true);
-  assert.equal(canUseModel("plus", "cadence"), true);
-  assert.equal(canUseModel("plus", "symphony"), true);
-  assert.equal(canUseModel("pro", "symphony"), true);
-  assert.equal(canUseModel("max", "symphony"), true);
-  assert.equal(canUseModel("enterprise", "symphony"), true);
-  assert.equal(logicModel("nope" as never).id, "opus");
+test("models: five named models unlocked across plans under token limits", () => {
+  assert.deepEqual(LOGIC_MODELS.map((m) => m.label), ["Logic Swift 1.0", "Logic Core 1.0", "Logic Prism 1.0", "Logic Forge 1.0", "Logic Apex 1.0"]);
+  assert.equal(canUseModel("included", "swift"), true);
+  assert.equal(canUseModel("included", "core"), true);
+  assert.equal(canUseModel("included", "apex"), true);
+  assert.equal(canUseModel("plus", "core"), true);
+  assert.equal(canUseModel("plus", "apex"), true);
+  assert.equal(canUseModel("pro", "apex"), true);
+  assert.equal(canUseModel("max", "apex"), true);
+  assert.equal(canUseModel("enterprise", "apex"), true);
+  assert.equal(logicModel("nope" as never).id, "swift");
 });
 
 test("plan locks: Personal Intelligence, Task, Voice and Browser need Pro or Max", () => {

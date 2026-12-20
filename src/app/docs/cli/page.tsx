@@ -18,7 +18,7 @@ const COMMAND_GROUPS = [
   },
   {
     name: "Reasoning & Model Routing",
-    cmds: ["/model <opus|cadence|symphony>", "/thinking <on|off>", "/effort <low|medium|high>", "/plan"],
+    cmds: ["/model <swift|core|prism|forge|apex>", "/thinking <on|off>", "/effort <low|medium|high>", "/plan"],
   },
   {
     name: "MCP, Skills & Harness Safety",

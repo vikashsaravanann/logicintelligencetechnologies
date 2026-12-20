@@ -61,6 +61,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Messages, Support & Email",
     items: [
       { label: "Client Messages", href: "/admin/messages", capability: "support.read", match: startsWith("/admin/messages") },
+      { label: "Channel Inbox", href: "/admin/inbox", capability: "support.read", match: startsWith("/admin/inbox") },
       { label: "Support Tickets", href: "/admin/support", capability: "support.read", match: startsWith("/admin/support") },
       { label: "Email & Outbox", href: "/admin/emails", capability: "emails.read", match: startsWith("/admin/emails") },
     ],

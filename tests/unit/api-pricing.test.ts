@@ -12,9 +12,9 @@ import {
 } from "../../src/lib/money/api-pricing";
 
 test("resolveRateCard resolves all 3 approved LIT models and rejects unknown names", () => {
-  assert.equal(resolveRateCard("logic-opus-0.1")?.displayName, "Logic Opus 0.1");
-  assert.equal(resolveRateCard("cadence")?.displayName, "Logic Cadence 0.1");
-  assert.equal(resolveRateCard("Logic Symphony 0.1")?.apiId, "logic-symphony-0.1");
+  assert.equal(resolveRateCard("logic-swift-1.0")?.displayName, "Logic Swift 1.0");
+  assert.equal(resolveRateCard("core")?.displayName, "Logic Core 1.0");
+  assert.equal(resolveRateCard("Logic Apex 1.0")?.apiId, "logic-apex-1.0");
   assert.equal(resolveRateCard("logic-pulse-1"), null);
   assert.equal(resolveRateCard("logic-vision-1"), null);
   assert.equal(resolveRateCard("logic-whisper-1"), null);
@@ -22,28 +22,28 @@ test("resolveRateCard resolves all 3 approved LIT models and rejects unknown nam
 
 test("computeApiUsageCost calculates exact integer minor units for 1M uncached tokens", () => {
   const opus = computeApiUsageCost({
-    model: "logic-opus-0.1",
+    model: "logic-swift-1.0",
     promptTokens: 1_000_000,
     completionTokens: 1_000_000,
   });
   assert.equal(opus.ok, true);
   if (opus.ok) {
-    assert.equal(opus.value.retailCostMicroUsd, 450_000 + 950_000);
-    assert.equal(opus.value.retailCostPaise, 4200 + 8800);
+    assert.equal(opus.value.retailCostMicroUsd, 350_000 + 750_000);
+    assert.equal(opus.value.retailCostPaise, 3234 + 6929);
     assert.ok(opus.value.retailCostMicroUsd > opus.value.upstreamCostMicroUsd);
   }
 });
 
 test("computeApiUsageCost applies Batch 40% retail discount and preserves positive margin", () => {
   const standard = computeApiUsageCost({
-    model: "logic-symphony-0.1",
+    model: "logic-apex-1.0",
     promptTokens: 500_000,
     cachedInputTokens: 100_000,
     completionTokens: 200_000,
     isBatch: false,
   });
   const batch = computeApiUsageCost({
-    model: "logic-symphony-0.1",
+    model: "logic-apex-1.0",
     promptTokens: 500_000,
     cachedInputTokens: 100_000,
     completionTokens: 200_000,
@@ -59,7 +59,7 @@ test("computeApiUsageCost applies Batch 40% retail discount and preserves positi
 
 test("computeApiUsageCost adds live web search charges deterministically", () => {
   const res = computeApiUsageCost({
-    model: "logic-cadence-0.1",
+    model: "logic-core-1.0",
     promptTokens: 0,
     completionTokens: 0,
     webSearchCount: 3,
@@ -77,19 +77,19 @@ test("computeApiUsageCost rejects malformed, negative, NaN, and cached>prompt in
     false,
   );
   assert.equal(
-    computeApiUsageCost({ model: "opus", promptTokens: -1, completionTokens: 10 }).ok,
+    computeApiUsageCost({ model: "swift", promptTokens: -1, completionTokens: 10 }).ok,
     false,
   );
   assert.equal(
-    computeApiUsageCost({ model: "opus", promptTokens: Number.NaN, completionTokens: 10 }).ok,
+    computeApiUsageCost({ model: "swift", promptTokens: Number.NaN, completionTokens: 10 }).ok,
     false,
   );
   assert.equal(
-    computeApiUsageCost({ model: "opus", promptTokens: 10, cachedInputTokens: 11, completionTokens: 0 }).ok,
+    computeApiUsageCost({ model: "swift", promptTokens: 10, cachedInputTokens: 11, completionTokens: 0 }).ok,
     false,
   );
   assert.equal(
-    computeApiUsageCost({ model: "opus", promptTokens: 10.5, completionTokens: 0 }).ok,
+    computeApiUsageCost({ model: "swift", promptTokens: 10.5, completionTokens: 0 }).ok,
     false,
   );
 });
@@ -99,7 +99,7 @@ test("computeAudioSttCost bills Whisper audio accurately in integer minor units"
   assert.equal(hour.ok, true);
   if (hour.ok) {
     assert.equal(hour.value.retailCostMicroUsd, 120_000);
-    assert.equal(hour.value.retailCostPaise, 1110);
+    assert.equal(hour.value.retailCostPaise, 1109);
     assert.equal(hour.value.upstreamCostMicroUsd, 40_000);
   }
   assert.equal(computeAudioSttCost(-5).ok, false);
@@ -108,7 +108,7 @@ test("computeAudioSttCost bills Whisper audio accurately in integer minor units"
 test("property: every valid request produces non-negative integer cost >= upstream cost", () => {
   fc.assert(
     fc.property(
-      fc.constantFrom("opus", "cadence", "symphony"),
+      fc.constantFrom("swift", "core", "prism", "forge", "apex"),
       fc.integer({ min: 0, max: 2_000_000 }),
       fc.integer({ min: 0, max: 2_000_000 }),
       fc.integer({ min: 0, max: 20 }),
@@ -134,10 +134,10 @@ test("property: every valid request produces non-negative integer cost >= upstre
   );
 });
 
-test("getRateCardSnapshot exposes only the 3 approved models and deterministic estimator", () => {
+test("getRateCardSnapshot exposes only the 5 approved models and deterministic estimator", () => {
   const snap = getRateCardSnapshot();
-  assert.equal(snap.models.length, 3);
-  assert.equal(Object.keys(LIT_API_RATE_CARDS).length, 3);
+  assert.equal(snap.models.length, 5);
+  assert.equal(Object.keys(LIT_API_RATE_CARDS).length, 5);
   assert.equal(estimatePromptTokens(""), 0);
   assert.equal(estimatePromptTokens("hello world"), 3);
 });

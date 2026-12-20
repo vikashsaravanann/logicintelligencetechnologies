@@ -10,7 +10,7 @@ test("public model catalog does not claim unsupported function tools or MCP exec
   };
 
   assert.equal(response.status, 200);
-  assert.equal(body.data.length, 3);
+  assert.equal(body.data.length, 5);
   for (const model of body.data) {
     assert.equal(model.capabilities.streaming, true);
     assert.equal(model.capabilities.vision, true);
@@ -26,8 +26,10 @@ test("OpenAI-compatible /v1 model route exposes the established model catalog", 
   assert.equal(response.status, 200);
   assert.equal(body.object, "list");
   assert.deepEqual(body.data.map((model) => model.id), [
-    "logic-opus-0.1",
-    "logic-cadence-0.1",
-    "logic-symphony-0.1",
+    "logic-swift-1.0",
+    "logic-core-1.0",
+    "logic-prism-1.0",
+    "logic-forge-1.0",
+    "logic-apex-1.0",
   ]);
 });

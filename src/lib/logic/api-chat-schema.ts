@@ -16,7 +16,7 @@ const Part = z.union([
 ]);
 
 export const LogicApiChatBody = z.object({
-  model: z.string().max(40).default("logic-opus-0.1"),
+  model: z.string().max(40).default("logic-swift-1.0"),
   messages: z
     .array(z.object({
       role: z.enum(["system", "user", "assistant"]),

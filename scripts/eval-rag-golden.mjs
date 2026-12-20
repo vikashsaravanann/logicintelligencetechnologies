@@ -93,7 +93,7 @@ if (args.has("--compare-models")) {
   for (const row of suite) byCat[row.category] = (byCat[row.category] || 0) + 1;
   console.log(`\n--- JSONL Suite Coverage (${suite.length} cases across Golden + Holdout) ---`);
   console.log("Categories:", JSON.stringify(byCat));
-  console.log("Side-by-Side Registry: Logic Opus 0.1 | Logic Cadence 0.1 | Logic Symphony 0.1 — schema & 3x gate ready.");
+  console.log("Side-by-Side Registry: Logic Swift 1.0 | Logic Core 1.0 | Logic Apex 1.0 — schema & 3x gate ready.");
 }
 
 if (args.has("--confusion-matrix")) {

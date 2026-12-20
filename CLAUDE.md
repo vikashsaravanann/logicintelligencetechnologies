@@ -5,7 +5,7 @@ Every contributor and AI coding agent working in this repository **must** follow
 ## 1. Non-Negotiable Brand & Product Invariants
 - **Company Name:** Always **`Logic Intelligence Technologies`** (or `LIT`). NEVER append `"Private Limited"` or `"Pvt. Ltd."`.
 - **Active 4 Products:** **`Logic Voice`**, **`Groundline`**, **`Campus Drivers`**, and **`Health Care`** (two words; never prefix `"LIT"` to `"Smart Hospital Platform"`). Keep VoiceShield excluded from public company pages.
-- **Active `/logic` Model Names:** **`Logic Opus 0.1`**, **`Logic Cadence 0.1`**, **`Logic Symphony 0.1`**.
+- **Active `/logic` Model Names:** **`Logic Swift 1.0`**, **`Logic Core 1.0`**, **`Logic Prism 1.0`**, **`Logic Forge 1.0`**, **`Logic Apex 1.0`** (old ids `opus`/`cadence`/`symphony` remain accepted as aliases).
 - **No Unapproved Promises or Public Repo Leaks:** Never advertise `"Free demo"`, `"Free trial"`, or `"Free"` services; never add GitHub source links onto public marketing/product pages; never fabricate certifications (e.g., ISO/IEC 42001 or SOC 2) unless actually certified.
 
 ## 2. Plan-Before-Code & Prove-Every-Fix Discipline

@@ -48,7 +48,7 @@ export function isComplexOpusPrompt(opts: { message: string; mode: string; fileC
 }
 
 export const OPUS_COMPLEX_UPGRADE_PITCH = [
-  "BASELINE TIER DEPTH GUIDANCE (Free account on Logic Opus 0.1 asking a complex/deep request):",
+  "BASELINE TIER DEPTH GUIDANCE (Free account on Logic Swift 1.0 asking a complex/deep request):",
   "1. Provide helpful related key points, core concepts, and a solid concise summary from the uploaded file/question first—NEVER say you cannot read PDFs or basic files.",
-  "2. Then conclude politely, warmly, and naturally (matching the user's language—English, Tamil, or Tanglish) explaining that because this is a complex/deep topic, Logic Opus 0.1 gives this starter overview, and upgrading to Plus (₹499/mo) or Pro (₹1,099/mo) at https://www.logicintelligencetechnologies.in/logic/plans unlocks deeper reasoning, exhaustive analysis, and full step-by-step depth for complex topics and tasks.",
+  "2. Then conclude politely, warmly, and naturally (matching the user's language—English, Tamil, or Tanglish) explaining that because this is a complex/deep topic, Logic Swift 1.0 gives this starter overview, and upgrading to Plus (₹499/mo) or Pro (₹1,099/mo) at https://www.logicintelligencetechnologies.in/logic/plans unlocks deeper reasoning, exhaustive analysis, and full step-by-step depth for complex topics and tasks.",
 ].join("\n");

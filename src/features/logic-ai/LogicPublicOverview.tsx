@@ -10,11 +10,11 @@ import { LogicPublicMotion } from "./LogicPublicMotion";
 const LOGIC_FAQS: Array<{ q: string; a: string }> = [
   {
     q: "What is Logic Super Intelligence?",
-    a: "Logic Super Intelligence (Logic SI) is the AI assistant and multimodal workspace built by Logic Intelligence Technologies in Coimbatore, India, combining Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1.",
+    a: "Logic Super Intelligence (Logic SI) is the AI assistant and multimodal workspace built by Logic Intelligence Technologies in Coimbatore, India, combining Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0.",
   },
   {
-    q: "Are Logic Opus 0.1, Logic Cadence 0.1 and Logic Symphony 0.1 available across plans?",
-    a: "Yes. Logic Opus 0.1 is included on free accounts, Plus unlocks Logic Cadence 0.1 and 3× session budgets, and Pro/Max unlock flagship Logic Symphony 0.1 alongside API keys and 10×–50× token budgets.",
+    q: "Are Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0 available across plans?",
+    a: "Yes. Logic Swift 1.0 is included on free accounts, Plus unlocks Logic Core 1.0 and 3× session budgets, and Pro/Max unlock flagship Logic Apex 1.0 alongside API keys and 10×–50× token budgets.",
   },
   {
     q: "Can Logic Super Intelligence read PDFs, scanned exam question papers and voice prompts?",

@@ -48,7 +48,7 @@ export const SLASH_COMMAND_LIST = [
 export function createInitialSession() {
     return {
         title: "Logic CLI Session",
-        model: "logic-opus-0.1",
+        model: "logic-swift-1.0",
         effort: "medium",
         thinking: true,
         planMode: false,
@@ -74,7 +74,7 @@ export async function runSlashCommand(rawLine, state, cwd = process.cwd()) {
                 output: [
                     "Logic Super Intelligence CLI Commands:",
                     `  Session:    /clear, /compact, /context, /copy, /rename <name>, /title <name>, /fork, /rewind, /exit, /quit`,
-                    `  Reasoning:  /model <opus|cadence|symphony>, /thinking <on|off>, /effort <low|medium|high>, /plan`,
+                    `  Reasoning:  /model <swift|core|prism|forge|apex>, /thinking <on|off>, /effort <low|medium|high>, /plan`,
                     `  Ecosystem:  /mcp, /skills [load <slug>], /plugins, /hooks, /agents, /permissions [default|plan|strict]`,
                     `  Config:     /configure, /keybindings, /statusline <label>`,
                     `  Code & Dev: /code-search <pattern>, /diff, /review, /security, /task <desc>, /loop <n> <prompt>, /projects, /open <target>`,
@@ -150,15 +150,13 @@ export async function runSlashCommand(rawLine, state, cwd = process.cwd()) {
         case "/model": {
             const v = arg.toLowerCase();
             if (!v)
-                return { handled: true, output: `Active model: ${state.model}. Options: opus, cadence, symphony.` };
-            if (v.includes("opus"))
-                state.model = "logic-opus-0.1";
-            else if (v.includes("cadence"))
-                state.model = "logic-cadence-0.1";
-            else if (v.includes("symphony"))
-                state.model = "logic-symphony-0.1";
+                return { handled: true, output: `Active model: ${state.model}. Options: swift, core, prism, forge, apex.` };
+            const pick = ["swift", "core", "prism", "forge", "apex"].find((m) => v.includes(m))
+                ?? (v.includes("opus") ? "swift" : v.includes("cadence") ? "core" : v.includes("symphony") ? "apex" : null);
+            if (pick)
+                state.model = `logic-${pick}-1.0`;
             else
-                return { handled: true, output: `Unknown model "${arg}". Choose opus, cadence, or symphony.` };
+                return { handled: true, output: `Unknown model "${arg}". Choose swift, core, prism, forge or apex.` };
             return { handled: true, output: `Switched model to ${state.model}.` };
         }
         case "/thinking":

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardCopy, ExternalLink, Plug, Plus, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import { PluginLogo } from "./plugin-logo";
-import { CONNECTORS } from "@/config/plugins";
+import { CONNECTORS, PLUGIN_STATUS_LABEL } from "@/config/plugins";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
 import { Panel, Row, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 import { useOptionalSettingsStore } from "./settings-store";
@@ -198,7 +198,7 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
         ) : null}
       </Panel>
 
-      {/* Upcoming SaaS App Connectors (Beta) */}
+      {/* App connectors: Beta and Coming soon */}
       <div className="lit-plasma-banner relative overflow-hidden rounded-[26px] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -208,17 +208,17 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
                 setBetaTarget({
                   slug: "connectors-plugins-suite",
                   name: "Connectors & Plugins (Beta)",
-                  description: "Early beta rollout for WhatsApp Business, Instagram DMs, Telegram, Discord, Website chat, Google Calendar/Sheets & Cashfree.",
+                  description: "Early access to app connectors: WhatsApp Business, Telegram, Website chat, Google Workspace, Microsoft 365, Slack, Notion, GitHub, Hugging Face and more.",
                   platform: "settings",
                 })
               }
               className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300/70 transition hover:scale-[1.02]"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-              SaaS App Connectors · Beta · Request Access
+              App Connectors · Beta & Coming soon · Request Access
             </button>
             <h2 className="mt-2.5 text-[19px] sm:text-[21px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-              Upcoming First-Party App Connectors
+              App Connectors
             </h2>
           </div>
           <span className="hidden sm:grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/70">
@@ -246,8 +246,12 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[15px] font-semibold text-[var(--lit-navy,#0B2545)]">{c.name}</p>
-                  <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300/60">
-                    Beta
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ring-1 ${
+                      c.status === "beta" ? "bg-amber-50 text-amber-800 ring-amber-300/60" : "bg-slate-50 text-slate-600 ring-slate-300/60"
+                    }`}
+                  >
+                    {PLUGIN_STATUS_LABEL[c.status]}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11.5px] font-medium uppercase tracking-wider text-sky-700/80">{c.category}</p>

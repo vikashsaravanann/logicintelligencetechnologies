@@ -1,7 +1,7 @@
 import "server-only";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
+import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
 import { buildSystemPrompt, db, loadSettings, recordSessionUse, resetLabel } from "@/lib/logic/server";
 import { streamReply } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
@@ -14,14 +14,10 @@ import { servicesData } from "@/data/servicesData";
 import { productsData } from "@/data/productsData";
 import { recordDeveloperUsage, SITE_ORIGIN, type McpAuthContext } from "@/lib/mcp/auth";
 
-const MODEL_ALIASES: Record<string, LogicModelId> = {
-  "logic-opus-0.1": "opus",
-  "logic-cadence-0.1": "cadence",
-  "logic-symphony-0.1": "symphony",
-  opus: "opus",
-  cadence: "cadence",
-  symphony: "symphony",
-};
+const MODEL_ALIASES: Record<string, LogicModelId> = Object.fromEntries([
+  ...LOGIC_MODELS.flatMap((m) => [[m.apiId, m.id], [m.id, m.id]] as const),
+  ...Object.entries(LEGACY_MODEL_ALIASES),
+]);
 
 function hasScope(ctx: McpAuthContext, required: string): boolean {
   return ctx.scopes.includes(required) || ctx.scopes.includes("*");
@@ -53,19 +49,19 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     },
   );
 
-  // 1. logic_ask — Inference across Logic Opus 0.1 / Cadence 0.1 / Symphony 0.1
+  // 1. logic_ask — Inference across Logic Swift 1.0 / Core 1.0 / Apex 1.0
   server.registerTool(
     "logic_ask",
     {
       title: "Ask Logic Super Intelligence",
       description:
-        "Run inference with Logic Opus 0.1, Logic Cadence 0.1, or Logic Symphony 0.1 (subject to user's plan tier) with optional live web research.",
+        "Run inference with Logic Swift 1.0, Logic Core 1.0, or Logic Apex 1.0 (subject to user's plan tier) with optional live web research.",
       inputSchema: {
         prompt: z.string().min(1).max(24_000).describe("Question or instruction for Logic Super Intelligence."),
         model: z
-          .enum(["logic-opus-0.1", "logic-cadence-0.1", "logic-symphony-0.1", "opus", "cadence", "symphony"])
-          .default("logic-opus-0.1")
-          .describe("Model selector (Symphony 0.1 requires Pro or Max plan)."),
+          .enum(["logic-swift-1.0", "logic-core-1.0", "logic-apex-1.0", "swift", "core", "apex"])
+          .default("logic-swift-1.0")
+          .describe("Model selector (Apex 1.0 requires Pro or Max plan)."),
         web_search: z.boolean().optional().describe("True forces live web lookup; false disables."),
         system: z.string().max(4_000).optional().describe("Optional developer instructions."),
         max_tokens: z.number().int().min(32).max(4096).optional(),
@@ -77,7 +73,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
         return mcpErr("Insufficient scope: `mcp:ask` is required.");
       }
       const started = Date.now();
-      const modelId = MODEL_ALIASES[model.toLowerCase()] ?? "opus";
+      const modelId = MODEL_ALIASES[model.toLowerCase()] ?? "swift";
       if (!canUseModel(ctx.planId, modelId)) {
         return mcpErr(
           `Model ${model} requires a higher plan (${SITE_ORIGIN}/logic/plans). Current plan: ${ctx.planId}.`,
@@ -306,7 +302,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     "logic_list_models",
     {
       title: "List Logic Super Intelligence Models & Plan Quota",
-      description: "Inspect active models (Logic Opus 0.1, Logic Cadence 0.1, Logic Symphony 0.1) and caller's plan access.",
+      description: "Inspect active models (Logic Swift 1.0, Logic Core 1.0, Logic Apex 1.0) and caller's plan access.",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -485,7 +481,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     "logic://models/active",
     {
       title: "Active 3-Model Lineup",
-      description: "Capabilities and plan eligibility for Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1.",
+      description: "Capabilities and plan eligibility for Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0.",
       mimeType: "application/json",
     },
     async () => ({

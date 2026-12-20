@@ -24,7 +24,7 @@
 
 1. **Web Platform & Logic Super Intelligence (`/logic`):**
    - Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript 5 (strict mode)**, **Tailwind CSS v4**, and **Framer Motion**.
-   - Features the **3-model lineup** — **`Logic Opus 0.1`**, **`Logic Cadence 0.1`**, and **`Logic Symphony 0.1`** — with live web research, PDF/image visual reading, interactive Canvas & Guided Learning modes, **Projects + Knowledge Files + Cross-Chat Project Memory**, Web Push & bi-directional swipe notifications, and 25 end-to-end Settings modules.
+   - Features the **5-model lineup** — **`Logic Swift 1.0`**, **`Logic Core 1.0`**, **`Logic Prism 1.0`**, **`Logic Forge 1.0`** and **`Logic Apex 1.0`** — with live web research, PDF/image visual reading, interactive Canvas & Guided Learning modes, **Projects + Knowledge Files + Cross-Chat Project Memory**, Web Push & bi-directional swipe notifications, and 25 end-to-end Settings modules.
    - Product family built and operated by **Logic Intelligence Technologies**: **`Logic Voice`**, **`Groundline`**, **`Campus Drivers`**, and **`Health Care`**.
 2. **Universal MCP Server (`/api/mcp` & `/.well-known/*`):**
    - Stateless Streamable HTTP Model Context Protocol server with **OAuth 2.1 PKCE** dynamic client registration (`/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`) and scoped Bearer tokens (`lsi_live_...` from `/console`; legacy `lit_sk_...` keys remain supported), plus a local `stdio` bridge (`logic mcp serve`).

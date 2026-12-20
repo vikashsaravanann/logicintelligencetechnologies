@@ -43,7 +43,7 @@ export default function DesktopAppDownloadedEmail({
       heroTitle="Logic SI Desktop is ready on your machine."
       heroCaption={`Follow the quick activation steps below to open Logic Super Intelligence (${platform}) and sign in seamlessly via Google, GitHub, or Email OTP.`}
       photoOverlayTitle="Liquid Glass Desktop"
-      photoOverlaySubtitle="Opus 0.1 · Cadence 0.1 · Symphony 0.1"
+      photoOverlaySubtitle="Swift · Core · Prism · Forge · Apex"
       photoOverlayCopy="Full native vibrancy, system shortcuts, voice mode, and RFC 8252 single-click OAuth handoff."
       photoOverlayCtaLabel="OPEN DOWNLOADS HUB"
       photoOverlayCtaHref={downloadUrl}

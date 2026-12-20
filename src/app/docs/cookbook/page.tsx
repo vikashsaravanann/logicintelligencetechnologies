@@ -16,7 +16,7 @@ const RECIPES = [
 
 const client = new LogicClient();
 const res = await client.messages.create({
-  model: "logic-cadence-0.1",
+  model: "logic-core-1.0",
   web_search: true,
   messages: [{ role: "user", content: "Latest RBI fintech rules this week" }],
 });
@@ -30,7 +30,7 @@ console.log("Sources:", res.sources);`,
 
 client = LogicClient()
 for delta in client.messages.stream_text(
-    model="logic-opus-0.1",
+    model="logic-swift-1.0",
     messages=[{"role": "user", "content": "Explain PostgreSQL RLS with a minimal SQL example."}],
 ):
     print(delta, end="", flush=True)`,
@@ -39,7 +39,7 @@ for delta in client.messages.stream_text(
     title: "3. Pre-Flight Token Counting Before Large Prompts",
     lang: "typescript",
     code: `const estimate = await client.messages.countTokens({
-  model: "logic-opus-0.1",
+  model: "logic-swift-1.0",
   system: "You are a strict Next.js code reviewer.",
   messages: [{ role: "user", content: largeSourceFile }],
 });
@@ -62,7 +62,7 @@ console.log("Input tokens:", estimate.input_tokens);`,
   {
     title: "6. Run Headless CI Security Review with Logic CLI",
     lang: "bash",
-    code: `logic -p "Audit src/app/api for missing Zod validation or unauthenticated DB writes" --model logic-cadence-0.1`,
+    code: `logic -p "Audit src/app/api for missing Zod validation or unauthenticated DB writes" --model logic-core-1.0`,
   },
   {
     title: "7. Persist & Read Scoped Personal Memory via MCP",

@@ -610,17 +610,17 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
     displayName: "Native & Cross-Platform Mobile Apps",
     tagline: "High-performance iOS and Android applications built with React Native and Flutter.",
     pricingGuidance: {
-      startingPrice: "₹34,999",
-      startingPriceInINR: 34999,
+      startingPrice: "₹40,000",
+      startingPriceInINR: 40000,
       pricingModel: "milestone_based",
-      rangeText: "₹34,999 (Mobile MVP) to ₹1,20,000+ (Enterprise Mobile Suite)",
+      rangeText: "₹40,000 (Mobile MVP) to ₹1,20,000+ (Enterprise Mobile Suite)",
     },
     packageMappings: [
       {
         packageId: "mobile-mvp-pack",
         name: "Mobile MVP Launch",
-        startingPrice: "₹34,999",
-        startingPriceInINR: 34999,
+        startingPrice: "₹40,000",
+        startingPriceInINR: 40000,
         description: "Single cross-platform React Native / Flutter codebase, core user auth, push notifications, and 5 key flows.",
         targetAudience: "Startups validating an app concept on Google Play and Apple App Store.",
       },

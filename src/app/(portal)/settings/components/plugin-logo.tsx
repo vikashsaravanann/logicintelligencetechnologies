@@ -18,7 +18,7 @@ export function PluginLogo({ id, name }: { id: string; name: string }) {
     );
   }
 
-  if (id === "google-calendar" || id === "google-sheets" || id === "cashfree") {
+  if (src.endsWith(".svg") || id === "cashfree") {
     return (
       <span
         className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-2 shadow-sm ring-1 ring-black/10"

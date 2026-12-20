@@ -86,7 +86,7 @@ export type SettingsBootstrapPayload = {
     id: string;
     title: string;
     prompt: string;
-    model_id: "opus" | "cadence" | "symphony";
+    model_id: "swift" | "core" | "prism" | "forge" | "apex";
     schedule: "manual" | "daily" | "weekly";
     allow_network: boolean;
     status: "active" | "paused";
@@ -98,7 +98,7 @@ export type SettingsBootstrapPayload = {
     description: string | null;
     instructions: string;
     starter: string | null;
-    default_model?: "opus" | "cadence" | "symphony";
+    default_model?: "swift" | "core" | "prism" | "forge" | "apex";
   }>;
   memories: LangMemoryRow[];
   loginHistory: Array<{

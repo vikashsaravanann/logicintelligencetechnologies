@@ -91,7 +91,7 @@ export async function notifyQuotaResetAvailable(args: {
     email: args.email,
     category: "billing_quota",
     title: "Your Logic Super Intelligence quota has reset",
-    body: "Fresh token capacity is now available across Logic Opus 0.1 and Cadence 0.1.",
+    body: "Fresh token capacity is now available across Logic Swift 1.0 and Core 1.0.",
     href: "/logic/new",
   });
 }

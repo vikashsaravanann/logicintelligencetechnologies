@@ -4,7 +4,7 @@ import { buildSystemPrompt, db, loadSettings, logicQuotaHeaders, recordSessionUs
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
 import { LogicApiChatBody, type ApiChatMessage } from "@/lib/logic/api-chat-schema";
-import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
+import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
 import { attachmentsBlock, readFileBuffer, type ReadAttachment } from "@/lib/logic/attachments";
 import { log, requestId } from "@/lib/ops/log";
 import { LIVE_STATUS, PLACE_RULES, liveLookup, liveNeed } from "@/lib/logic/live-search";
@@ -22,14 +22,10 @@ import { authenticateDeveloperRequest, hasDeveloperScope } from "@/lib/mcp/auth"
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
-const MODEL_IDS: Record<string, LogicModelId> = {
-  "logic-opus-0.1": "opus",
-  "logic-cadence-0.1": "cadence",
-  "logic-symphony-0.1": "symphony",
-  opus: "opus",
-  cadence: "cadence",
-  symphony: "symphony",
-};
+const MODEL_IDS: Record<string, LogicModelId> = Object.fromEntries([
+  ...LOGIC_MODELS.flatMap((m) => [[m.apiId, m.id], [m.id, m.id]] as const),
+  ...Object.entries(LEGACY_MODEL_ALIASES),
+]);
 
 type Msg = ApiChatMessage;
 const textOf = (m: Msg) => (typeof m.content === "string" ? m.content : m.content.map((p) => (p.type === "text" ? p.text : "")).join("\n"));
@@ -67,7 +63,7 @@ export async function POST(request: Request) {
   const parsed = LogicApiChatBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "Invalid request body. Send { model, messages: [{ role, content }] }.");
   const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
-  if (!modelId) return err(404, `Unknown model "${parsed.data.model}". Use logic-opus-0.1, logic-cadence-0.1 or logic-symphony-0.1.`, "not_found_error");
+  if (!modelId) return err(404, `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0 or logic-apex-1.0.`, "not_found_error");
 
   const quota = auth.quota;
   if (!quota.quotaStoreAvailable) {

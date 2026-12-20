@@ -11,7 +11,7 @@ export type UserTaskRow = {
   id: string;
   title: string;
   prompt: string;
-  model_id: "opus" | "cadence" | "symphony";
+  model_id: "swift" | "core" | "prism" | "forge" | "apex";
   schedule: "manual" | "daily" | "weekly";
   allow_network: boolean;
   status: "active" | "paused";
@@ -27,10 +27,10 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
   const [form, setForm] = useState<{
     title: string;
     prompt: string;
-    model_id: "opus" | "cadence" | "symphony";
+    model_id: "swift" | "core" | "prism" | "forge" | "apex";
     schedule: "manual" | "daily" | "weekly";
     allow_network: boolean;
-  }>({ title: "", prompt: "", model_id: "opus", schedule: "manual", allow_network: false });
+  }>({ title: "", prompt: "", model_id: "swift", schedule: "manual", allow_network: false });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -68,7 +68,7 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
       });
       if (res.ok) {
         setEditingId(null);
-        setForm({ title: "", prompt: "", model_id: "opus", schedule: "manual", allow_network: false });
+        setForm({ title: "", prompt: "", model_id: "swift", schedule: "manual", allow_network: false });
         setMsg(editingId ? "Task updated" : "Task created");
         void load();
       }
@@ -147,13 +147,15 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <select
               value={form.model_id}
-              onChange={(e) => setForm({ ...form, model_id: e.target.value as "opus" | "cadence" | "symphony" })}
+              onChange={(e) => setForm({ ...form, model_id: e.target.value as "swift" | "core" | "prism" | "forge" | "apex" })}
               className={inputClass}
               aria-label="Default task model"
             >
-              <option value="opus">Logic Opus 0.1</option>
-              <option value="cadence">Logic Cadence 0.1</option>
-              <option value="symphony">Logic Symphony 0.1</option>
+              <option value="swift">Logic Swift 1.0</option>
+              <option value="core">Logic Core 1.0</option>
+              <option value="prism">Logic Prism 1.0</option>
+              <option value="forge">Logic Forge 1.0</option>
+              <option value="apex">Logic Apex 1.0</option>
             </select>
             <select
               value={form.schedule}
@@ -184,7 +186,7 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
                 type="button"
                 onClick={() => {
                   setEditingId(null);
-                  setForm({ title: "", prompt: "", model_id: "opus", schedule: "manual", allow_network: false });
+                  setForm({ title: "", prompt: "", model_id: "swift", schedule: "manual", allow_network: false });
                 }}
                 className={ghostButtonClass}
               >
@@ -275,7 +277,7 @@ type AssistantRow = {
   description: string | null;
   instructions: string;
   starter: string | null;
-  default_model?: "opus" | "cadence" | "symphony";
+  default_model?: "swift" | "core" | "prism" | "forge" | "apex";
 };
 
 export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
@@ -287,8 +289,8 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
     description: string;
     instructions: string;
     starter: string;
-    default_model: "opus" | "cadence" | "symphony";
-  }>({ name: "", description: "", instructions: "", starter: "", default_model: "opus" });
+    default_model: "swift" | "core" | "prism" | "forge" | "apex";
+  }>({ name: "", description: "", instructions: "", starter: "", default_model: "swift" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -317,7 +319,7 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
       return;
     }
     setEditingId(null);
-    setForm({ name: "", description: "", instructions: "", starter: "", default_model: "opus" });
+    setForm({ name: "", description: "", instructions: "", starter: "", default_model: "swift" });
     void load();
   };
 
@@ -338,13 +340,15 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
             />
             <select
               value={form.default_model}
-              onChange={(e) => setForm({ ...form, default_model: e.target.value as "opus" | "cadence" | "symphony" })}
+              onChange={(e) => setForm({ ...form, default_model: e.target.value as "swift" | "core" | "prism" | "forge" | "apex" })}
               className={inputClass}
               aria-label="Default model"
             >
-              <option value="opus">Default: Logic Opus 0.1</option>
-              <option value="cadence">Default: Logic Cadence 0.1</option>
-              <option value="symphony">Default: Logic Symphony 0.1</option>
+              <option value="swift">Default: Logic Swift 1.0</option>
+              <option value="core">Default: Logic Core 1.0</option>
+              <option value="prism">Default: Logic Prism 1.0</option>
+              <option value="forge">Default: Logic Forge 1.0</option>
+              <option value="apex">Default: Logic Apex 1.0</option>
             </select>
           </div>
           <input
@@ -384,7 +388,7 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
                 type="button"
                 onClick={() => {
                   setEditingId(null);
-                  setForm({ name: "", description: "", instructions: "", starter: "", default_model: "opus" });
+                  setForm({ name: "", description: "", instructions: "", starter: "", default_model: "swift" });
                 }}
                 className={ghostButtonClass}
               >
@@ -421,7 +425,7 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
                       description: a.description ?? "",
                       instructions: a.instructions,
                       starter: a.starter ?? "",
-                      default_model: a.default_model ?? "opus",
+                      default_model: a.default_model ?? "swift",
                     });
                   }}
                   className={ghostButtonClass}

@@ -7,7 +7,7 @@ const SHOWCASE_ITEMS = [
   {
     id: "create",
     title: "Create with Logic",
-    desc: "Architect full-stack systems, generate clean `.docx`/`.pdf` project proposals, and author verified TypeScript or Python implementations using Logic Opus 0.1, Cadence 0.1, or Symphony 0.1.",
+    desc: "Architect full-stack systems, generate clean `.docx`/`.pdf` project proposals, and author verified TypeScript or Python implementations using Logic Swift 1.0, Core 1.0, or Apex 1.0.",
     icon: Layers,
     video: "/videos/landscape/lit-rebrand-720.mp4",
     poster: "/videos/posters/lit-rebrand.jpg",
@@ -118,7 +118,7 @@ export function LoginShowcase() {
                 <span className="rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
                   {current.badge}
                 </span>
-                <span className="text-xs font-medium text-white/80">Logic Opus · Cadence · Symphony 0.1</span>
+                <span className="text-xs font-medium text-white/80">Logic Swift · Core · Prism · Forge · Apex</span>
               </div>
             </div>
           </div>

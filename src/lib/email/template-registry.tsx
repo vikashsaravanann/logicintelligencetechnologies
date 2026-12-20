@@ -1077,7 +1077,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     key: "deep-research-report-ready",
     name: "Deep Research Report Ready",
     category: "lifecycle",
-    description: "Sent when a multi-step Logic Symphony Deep Research brief finishes synthesizing citations.",
+    description: "Sent when a multi-step Logic Apex Deep Research brief finishes synthesizing citations.",
     defaultSender: "no-reply@logicintelligencetechnologies.in",
     replyTo: "support@logicintelligencetechnologies.in",
     subject: "Deep Research report ready — Logic Super Intelligence",

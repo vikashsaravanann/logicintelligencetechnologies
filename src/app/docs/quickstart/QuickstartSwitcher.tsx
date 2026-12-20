@@ -36,8 +36,8 @@ const TABS = [
 
 const client = new LogicClient({ apiKey: process.env.LOGIC_API_KEY });
 const reply = await client.messages.create({
-  model: "logic-opus-0.1",
-  messages: [{ role: "user", content: "Compare Logic Opus 0.1 and Cadence 0.1." }],
+  model: "logic-swift-1.0",
+  messages: [{ role: "user", content: "Compare Logic Swift 1.0 and Core 1.0." }],
 });
 console.log(reply.content[0]?.text);`,
       },
@@ -47,8 +47,8 @@ console.log(reply.content[0]?.text);`,
 
 client = LogicClient()
 msg = client.messages.create(
-    model="logic-opus-0.1",
-    messages=[{"role": "user", "content": "Compare Logic Opus 0.1 and Cadence 0.1."}],
+    model="logic-swift-1.0",
+    messages=[{"role": "user", "content": "Compare Logic Swift 1.0 and Core 1.0."}],
 )
 print(msg.text)`,
       },

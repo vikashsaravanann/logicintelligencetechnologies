@@ -60,7 +60,7 @@ class _MessagesResource:
         self,
         *,
         messages: list[dict[str, Any]],
-        model: str = "logic-opus-0.1",
+        model: str = "logic-swift-1.0",
         system: str | None = None,
         max_tokens: int = 2048,
         web_search: bool | None = None,
@@ -82,7 +82,7 @@ class _MessagesResource:
         self,
         *,
         messages: list[dict[str, Any]],
-        model: str = "logic-opus-0.1",
+        model: str = "logic-swift-1.0",
         system: str | None = None,
         max_tokens: int = 2048,
     ) -> Iterator[str]:
@@ -118,7 +118,7 @@ class _MessagesResource:
         self,
         *,
         messages: list[dict[str, Any]],
-        model: str = "logic-opus-0.1",
+        model: str = "logic-swift-1.0",
         system: str | None = None,
     ) -> int:
         payload: dict[str, Any] = {"model": model, "messages": messages}
@@ -175,7 +175,7 @@ class AsyncLogicClient:
         self,
         *,
         messages: list[dict[str, Any]],
-        model: str = "logic-opus-0.1",
+        model: str = "logic-swift-1.0",
         system: str | None = None,
         max_tokens: int = 2048,
     ) -> MessageResponse:

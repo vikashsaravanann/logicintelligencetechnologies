@@ -23,6 +23,6 @@ npx -y https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz logi
 ## Quick Commands
 
 - `logic login` — Authenticate with Google / GitHub OAuth 2.1 PKCE (or `--api-key lsi_live_...`)
-- `logic` — Interactive terminal workspace with `Logic Opus 0.1`, `Logic Cadence 0.1`, and `Logic Symphony 0.1`
+- `logic` — Interactive terminal workspace with `Logic Swift 1.0`, `Logic Core 1.0`, `Logic Prism 1.0`, `Logic Forge 1.0` and `Logic Apex 1.0`
 - `logic -p "..."` — One-shot CI/headless prompt
 - `logic mcp serve` — Zero-stdout local `stdio` MCP bridge to `https://www.logicintelligencetechnologies.in/api/mcp`

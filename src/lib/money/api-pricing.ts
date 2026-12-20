@@ -11,7 +11,7 @@
  * Reference FX: $1 = ₹92.39 (9239 paise per USD), updated 2026-12-18T00:02:31Z.
  */
 
-import type { LogicModelId } from "@/config/logic-models";
+import { resolveModelId, type LogicModelId } from "@/config/logic-models";
 
 export type MoneyErrorCode =
   | "UNKNOWN_MODEL"
@@ -54,63 +54,97 @@ export interface ApiModelRateCard {
 export const REFERENCE_FX_PAISE_PER_USD = 9239 as const;
 export const REFERENCE_FX_UPDATED_AT = "2026-12-18T00:02:31Z" as const;
 
-export const WEB_SEARCH_RETAIL_MICRO_USD = 12_000 as const; // $0.012 / search ($12 / 1,000)
-export const WEB_SEARCH_RETAIL_PAISE = 110 as const; // ₹1.10 / search
+export const WEB_SEARCH_RETAIL_MICRO_USD = 12_000 as const; // $0.012 / search
+export const WEB_SEARCH_RETAIL_PAISE = 111 as const; // ₹1.11 / search
 
 export const AUDIO_STT_RETAIL_MICRO_USD_PER_HOUR = 120_000 as const; // $0.12 / hour
 export const AUDIO_STT_BASE_MICRO_USD_PER_HOUR = 40_000 as const; // $0.04 / hour (Groq Whisper)
-export const AUDIO_STT_RETAIL_PAISE_PER_HOUR = 1110 as const; // ₹11.10 / hour
+export const AUDIO_STT_RETAIL_PAISE_PER_HOUR = 1109 as const; // ₹11.09 / hour
 
 export const LIT_API_RATE_CARDS: Readonly<Record<LogicModelId, ApiModelRateCard>> = Object.freeze({
-  opus: Object.freeze({
-    id: "opus",
-    apiId: "logic-opus-0.1",
-    displayName: "Logic Opus 0.1",
+  swift: Object.freeze({
+    id: "swift",
+    apiId: "logic-swift-1.0",
+    displayName: "Logic Swift 1.0",
     upstreamGroqModel: "openai/gpt-oss-20b",
     contextWindow: 131_072,
-    groqBaseInputMicroUsdPer1M: 170_000,
-    groqBaseCachedMicroUsdPer1M: 85_000,
-    groqBaseOutputMicroUsdPer1M: 360_000,
-    retailInputMicroUsdPer1M: 450_000, // $0.45
-    retailCachedMicroUsdPer1M: 220_000, // $0.22
-    retailOutputMicroUsdPer1M: 950_000, // $0.95
-    retailInputPaisePer1M: 4200, // ₹42
-    retailCachedPaisePer1M: 2000, // ₹20
-    retailOutputPaisePer1M: 8800, // ₹88
+    groqBaseInputMicroUsdPer1M: 75000,
+    groqBaseCachedMicroUsdPer1M: 37500,
+    groqBaseOutputMicroUsdPer1M: 300000,
+    retailInputMicroUsdPer1M: 350000, // $0.35
+    retailCachedMicroUsdPer1M: 180000, // $0.18
+    retailOutputMicroUsdPer1M: 750000, // $0.75
+    retailInputPaisePer1M: 3234,
+    retailCachedPaisePer1M: 1663,
+    retailOutputPaisePer1M: 6929,
     batchDiscountBps: 4000,
   }),
-  cadence: Object.freeze({
-    id: "cadence",
-    apiId: "logic-cadence-0.1",
-    displayName: "Logic Cadence 0.1",
-    upstreamGroqModel: "openai/gpt-oss-120b",
+  core: Object.freeze({
+    id: "core",
+    apiId: "logic-core-1.0",
+    displayName: "Logic Core 1.0",
+    upstreamGroqModel: "openai/gpt-oss-20b",
     contextWindow: 131_072,
-    groqBaseInputMicroUsdPer1M: 330_000,
-    groqBaseCachedMicroUsdPer1M: 165_000,
-    groqBaseOutputMicroUsdPer1M: 710_000,
-    retailInputMicroUsdPer1M: 850_000, // $0.85
-    retailCachedMicroUsdPer1M: 420_000, // $0.42
-    retailOutputMicroUsdPer1M: 2_100_000, // $2.10
-    retailInputPaisePer1M: 7900, // ₹79
-    retailCachedPaisePer1M: 3900, // ₹39
-    retailOutputPaisePer1M: 19_400, // ₹194
+    groqBaseInputMicroUsdPer1M: 75000,
+    groqBaseCachedMicroUsdPer1M: 37500,
+    groqBaseOutputMicroUsdPer1M: 300000,
+    retailInputMicroUsdPer1M: 550000, // $0.55
+    retailCachedMicroUsdPer1M: 280000, // $0.28
+    retailOutputMicroUsdPer1M: 1250000, // $1.25
+    retailInputPaisePer1M: 5081,
+    retailCachedPaisePer1M: 2587,
+    retailOutputPaisePer1M: 11549,
     batchDiscountBps: 4000,
   }),
-  symphony: Object.freeze({
-    id: "symphony",
-    apiId: "logic-symphony-0.1",
-    displayName: "Logic Symphony 0.1",
+  prism: Object.freeze({
+    id: "prism",
+    apiId: "logic-prism-1.0",
+    displayName: "Logic Prism 1.0",
+    upstreamGroqModel: "qwen/qwen3.8-27b",
+    contextWindow: 131_072,
+    groqBaseInputMicroUsdPer1M: 290000,
+    groqBaseCachedMicroUsdPer1M: 145000,
+    groqBaseOutputMicroUsdPer1M: 590000,
+    retailInputMicroUsdPer1M: 1400000, // $1.4
+    retailCachedMicroUsdPer1M: 700000, // $0.7
+    retailOutputMicroUsdPer1M: 6500000, // $6.5
+    retailInputPaisePer1M: 12935,
+    retailCachedPaisePer1M: 6467,
+    retailOutputPaisePer1M: 60054,
+    batchDiscountBps: 4000,
+  }),
+  forge: Object.freeze({
+    id: "forge",
+    apiId: "logic-forge-1.0",
+    displayName: "Logic Forge 1.0",
     upstreamGroqModel: "openai/gpt-oss-120b",
     contextWindow: 131_072,
-    groqBaseInputMicroUsdPer1M: 330_000,
-    groqBaseCachedMicroUsdPer1M: 165_000,
-    groqBaseOutputMicroUsdPer1M: 710_000,
-    retailInputMicroUsdPer1M: 1_200_000, // $1.20
-    retailCachedMicroUsdPer1M: 600_000, // $0.60
-    retailOutputMicroUsdPer1M: 3_200_000, // $3.20
-    retailInputPaisePer1M: 11_100, // ₹111
-    retailCachedPaisePer1M: 5500, // ₹55
-    retailOutputPaisePer1M: 29_600, // ₹296
+    groqBaseInputMicroUsdPer1M: 150000,
+    groqBaseCachedMicroUsdPer1M: 75000,
+    groqBaseOutputMicroUsdPer1M: 600000,
+    retailInputMicroUsdPer1M: 850000, // $0.85
+    retailCachedMicroUsdPer1M: 420000, // $0.42
+    retailOutputMicroUsdPer1M: 2100000, // $2.1
+    retailInputPaisePer1M: 7853,
+    retailCachedPaisePer1M: 3880,
+    retailOutputPaisePer1M: 19402,
+    batchDiscountBps: 4000,
+  }),
+  apex: Object.freeze({
+    id: "apex",
+    apiId: "logic-apex-1.0",
+    displayName: "Logic Apex 1.0",
+    upstreamGroqModel: "openai/gpt-oss-120b",
+    contextWindow: 131_072,
+    groqBaseInputMicroUsdPer1M: 150000,
+    groqBaseCachedMicroUsdPer1M: 75000,
+    groqBaseOutputMicroUsdPer1M: 600000,
+    retailInputMicroUsdPer1M: 1250000, // $1.25
+    retailCachedMicroUsdPer1M: 620000, // $0.62
+    retailOutputMicroUsdPer1M: 3400000, // $3.4
+    retailInputPaisePer1M: 11549,
+    retailCachedPaisePer1M: 5728,
+    retailOutputPaisePer1M: 31413,
     batchDiscountBps: 4000,
   }),
 });
@@ -158,17 +192,8 @@ function ceilDiv(numerator: bigint, denominator: bigint): bigint {
 }
 
 export function resolveRateCard(model: string): ApiModelRateCard | null {
-  const key = model.trim().toLowerCase();
-  if (key === "opus" || key === "logic-opus-0.1" || key === "logic opus 0.1") {
-    return LIT_API_RATE_CARDS.opus;
-  }
-  if (key === "cadence" || key === "logic-cadence-0.1" || key === "logic cadence 0.1") {
-    return LIT_API_RATE_CARDS.cadence;
-  }
-  if (key === "symphony" || key === "logic-symphony-0.1" || key === "logic symphony 0.1") {
-    return LIT_API_RATE_CARDS.symphony;
-  }
-  return null;
+  const id = resolveModelId(model);
+  return id ? LIT_API_RATE_CARDS[id] : null;
 }
 
 /**
@@ -290,9 +315,11 @@ export function getRateCardSnapshot() {
       retail_paise_per_hour: AUDIO_STT_RETAIL_PAISE_PER_HOUR,
     }),
     models: Object.freeze([
-      LIT_API_RATE_CARDS.opus,
-      LIT_API_RATE_CARDS.cadence,
-      LIT_API_RATE_CARDS.symphony,
+      LIT_API_RATE_CARDS.swift,
+      LIT_API_RATE_CARDS.core,
+      LIT_API_RATE_CARDS.prism,
+      LIT_API_RATE_CARDS.forge,
+      LIT_API_RATE_CARDS.apex,
     ]),
   });
 }

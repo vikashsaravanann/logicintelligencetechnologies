@@ -52,7 +52,7 @@ export default function MemoryImportCompletedEmail({
         </EmailTitle>
         <EmailGreeting name={recipientName} />
         <EmailBody>
-          We successfully imported <strong>{importedCount}</strong> verified preferences into your Personal Intelligence memory store across Logic Opus 0.1, Cadence 0.1, and Symphony 0.1.
+          We successfully imported <strong>{importedCount}</strong> verified preferences into your Personal Intelligence memory store across Logic Swift, Core, Prism, Forge and Apex.
         </EmailBody>
         <EmailNotice title="Strict Privacy Boundary">
           Secrets and payment tokens are filtered automatically during import. Manage or delete individual facts anytime in Personal Intelligence settings.

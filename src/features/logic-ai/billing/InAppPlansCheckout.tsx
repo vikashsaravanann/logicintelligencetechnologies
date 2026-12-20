@@ -206,7 +206,7 @@ export function InAppPlansCheckout({
               {activatedPlan} Plan Activated
             </h2>
             <p className="mt-2 max-w-md text-sm text-[var(--lit-text-muted,#52677C)]">
-              Welcome to expanded token limits, full 3-model routing (`Logic Opus 0.1`, `Cadence 0.1`, `Symphony 0.1`), and instant receipt delivery.
+              Welcome to expanded token limits, full 3-model routing (`Logic Swift 1.0`, `Core 1.0`, `Apex 1.0`), and instant receipt delivery.
             </p>
             <button
               type="button"

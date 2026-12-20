@@ -11,9 +11,9 @@ All open-weight, embedding, and speech models used or evaluated by Logic Intelli
 
 | Component | Model ID / Pin | Format / Transport | Commercial License | Languages | Known Limitations & Benchmark Protocol |
 |---|---|---|---|---|---|
-| **Logic Opus 0.1** | `openai/gpt-oss-20b` (fallback `qwen/qwen3.6-27b`, `openai/gpt-oss-120b`) | Groq Inference API | Apache 2.0 (per model family) | EN, basic TA/Tanglish | Fast general tier; never use for ungrounded policy numbers without RAG constraints. |
-| **Logic Cadence 0.1** | `openai/gpt-oss-120b` (fallback `qwen/qwen3.6-27b`, `openai/gpt-oss-20b`) | Groq Inference API | Apache 2.0 (per model family) | EN, TA, Tanglish | Balanced reasoning + bilingual Tamil/Tanglish; confirm entities back in EN during Voice. |
-| **Logic Symphony 0.1** | `qwen/qwen3.8-27b` (fallback `openai/gpt-oss-120b`, `qwen/qwen3.6-27b`) | Groq Inference API | Qwen Commercial License | EN, TA, Tanglish, Code | Deep research & vision-capable (`qwen3.8-27b`). Bounded step & output token caps apply. |
+| **Logic Swift 1.0** | `openai/gpt-oss-20b` (fallback `qwen/qwen3.6-27b`, `openai/gpt-oss-120b`) | Groq Inference API | Apache 2.0 (per model family) | EN, basic TA/Tanglish | Fast general tier; never use for ungrounded policy numbers without RAG constraints. |
+| **Logic Core 1.0** | `openai/gpt-oss-120b` (fallback `qwen/qwen3.6-27b`, `openai/gpt-oss-20b`) | Groq Inference API | Apache 2.0 (per model family) | EN, TA, Tanglish | Balanced reasoning + bilingual Tamil/Tanglish; confirm entities back in EN during Voice. |
+| **Logic Apex 1.0** | `qwen/qwen3.8-27b` (fallback `openai/gpt-oss-120b`, `qwen/qwen3.6-27b`) | Groq Inference API | Qwen Commercial License | EN, TA, Tanglish, Code | Deep research & vision-capable (`qwen3.8-27b`). Bounded step & output token caps apply. |
 | **Neural Read-Aloud TTS** | `canopylabs/orpheus-v1-english` (`voice: "hannah"`) | Groq Audio Speech API (`audio/wav`) | Apache 2.0 | English (EN) | Tamil script (`[\u0B80-\u0BFF]`) automatically routes to Web Speech Tamil voice fallback; 720-char chunking required for zero-gap synthesis. |
 | **Dense Retrieval Embedding** | `Xenova/nomic-embed-text-v1.5` (`768-d`, `quantized: true`) | Local ONNX / Transformers (`safetensors`/ONNX) | Apache 2.0 | EN + transliterated terms | Combined with Postgres FTS via RRF (`k=60`) so exact Indian GSTIN/UDYAM/₹ codes never drop. |
 

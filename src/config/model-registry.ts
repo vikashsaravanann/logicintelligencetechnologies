@@ -1,3 +1,5 @@
+import { resolveModelId } from "@/config/logic-models";
+
 /**
  * Centralized Pinned Model, Embedding, Voice & Pipeline Version Registry.
  * Single source of truth preventing silent floating-version behavioral drift.
@@ -5,37 +7,57 @@
  */
 
 export const PINNED_MODEL_REGISTRY = {
-  registryVersion: "2026-12-17.1",
+  registryVersion: "2026-12-21.1",
   chatModels: {
-    opus: {
-      id: "opus",
-      label: "Logic Opus 0.1",
+    swift: {
+      id: "swift",
+      label: "Logic Swift 1.0",
       pinnedPrimary: "openai/gpt-oss-20b",
-      pinnedFallbacks: ["qwen/qwen3.6-27b", "openai/gpt-oss-120b"] as const,
+      pinnedFallbacks: ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"] as const,
       visionEngine: "qwen/qwen3.8-27b",
       maxOutputDefault: 4096,
-      estInputUsdPer1M: 0.08,
-      estOutputUsdPer1M: 0.30,
+      estInputUsdPer1M: 0.075,
+      estOutputUsdPer1M: 0.3,
     },
-    cadence: {
-      id: "cadence",
-      label: "Logic Cadence 0.1",
-      pinnedPrimary: "openai/gpt-oss-120b",
-      pinnedFallbacks: ["qwen/qwen3.6-27b", "openai/gpt-oss-20b"] as const,
+    core: {
+      id: "core",
+      label: "Logic Core 1.0",
+      pinnedPrimary: "openai/gpt-oss-20b",
+      pinnedFallbacks: ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"] as const,
       visionEngine: "qwen/qwen3.8-27b",
       maxOutputDefault: 4096,
-      estInputUsdPer1M: 0.15,
-      estOutputUsdPer1M: 0.60,
+      estInputUsdPer1M: 0.075,
+      estOutputUsdPer1M: 0.3,
     },
-    symphony: {
-      id: "symphony",
-      label: "Logic Symphony 0.1",
+    prism: {
+      id: "prism",
+      label: "Logic Prism 1.0",
       pinnedPrimary: "qwen/qwen3.8-27b",
-      pinnedFallbacks: ["openai/gpt-oss-120b", "qwen/qwen3.6-27b"] as const,
+      pinnedFallbacks: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"] as const,
       visionEngine: "qwen/qwen3.8-27b",
       maxOutputDefault: 8192,
-      estInputUsdPer1M: 0.25,
-      estOutputUsdPer1M: 0.90,
+      estInputUsdPer1M: 0.29,
+      estOutputUsdPer1M: 0.59,
+    },
+    forge: {
+      id: "forge",
+      label: "Logic Forge 1.0",
+      pinnedPrimary: "openai/gpt-oss-120b",
+      pinnedFallbacks: ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"] as const,
+      visionEngine: "qwen/qwen3.8-27b",
+      maxOutputDefault: 8192,
+      estInputUsdPer1M: 0.15,
+      estOutputUsdPer1M: 0.6,
+    },
+    apex: {
+      id: "apex",
+      label: "Logic Apex 1.0",
+      pinnedPrimary: "openai/gpt-oss-120b",
+      pinnedFallbacks: ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"] as const,
+      visionEngine: "qwen/qwen3.8-27b",
+      maxOutputDefault: 8192,
+      estInputUsdPer1M: 0.15,
+      estOutputUsdPer1M: 0.6,
     },
   },
   judgeModel: {
@@ -58,8 +80,9 @@ export const PINNED_MODEL_REGISTRY = {
   },
 } as const;
 
-export function estimateRequestCostUsd(modelId: "opus" | "cadence" | "symphony", tokensIn: number, tokensOut: number): number {
-  const m = PINNED_MODEL_REGISTRY.chatModels[modelId] ?? PINNED_MODEL_REGISTRY.chatModels.opus;
+export function estimateRequestCostUsd(modelId: string, tokensIn: number, tokensOut: number): number {
+  const id = resolveModelId(modelId) ?? "swift";
+  const m = PINNED_MODEL_REGISTRY.chatModels[id];
   const cost = (Math.max(0, tokensIn) / 1_000_000) * m.estInputUsdPer1M + (Math.max(0, tokensOut) / 1_000_000) * m.estOutputUsdPer1M;
   return Number(cost.toFixed(6));
 }

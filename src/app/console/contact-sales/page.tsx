@@ -147,7 +147,7 @@ export default function ContactSalesPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-normal focus:border-[#0B94DE] focus:outline-none"
-                  placeholder="Share your target workloads, models (Logic Opus 0.1 / Cadence 0.1 / Symphony 0.1), and integration timeline."
+                  placeholder="Share your target workloads, models (Logic Swift 1.0 / Core 1.0 / Apex 1.0), and integration timeline."
                 />
               </label>
 

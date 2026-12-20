@@ -205,7 +205,7 @@ export function ConsoleLanding() {
           Build on the Logic Platform
         </h1>
         <p className="mt-2.5 max-w-md text-xs leading-relaxed text-neutral-600 sm:text-sm">
-          Create agents and applications with Logic Opus 0.1, Cadence 0.1, Symphony 0.1, and Universal MCP infrastructure.
+          Create agents and applications with Logic Swift, Core, Prism, Forge and Apex, and Universal MCP infrastructure.
         </p>
 
         <motion.div

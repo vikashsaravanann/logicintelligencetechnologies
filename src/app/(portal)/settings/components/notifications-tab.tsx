@@ -244,7 +244,7 @@ export function NotificationsTab({
             title="Event categories"
             description="Choose which events wake you up. Every toggle gates delivery on the server."
           >
-            <Row label="AI Response & Deep Research completed" hint="Alert when long Logic Symphony 0.1 or Deep Research runs finish while window is in background.">
+            <Row label="AI Response & Deep Research completed" hint="Alert when long Logic Apex 1.0 or Deep Research runs finish while window is in background.">
               <Toggle
                 label="AI completion"
                 checked={prefs.ai_completion}

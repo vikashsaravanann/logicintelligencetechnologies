@@ -24,14 +24,14 @@ function fmtInrFromPaise(paise: number): string {
 
 export default function DocsPricingClient() {
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
-  const [modelId, setModelId] = useState<"opus" | "cadence" | "symphony">("cadence");
+  const [modelId, setModelId] = useState<"swift" | "core" | "prism" | "forge" | "apex">("core");
   const [inputK, setInputK] = useState(100);
   const [cachedPct, setCachedPct] = useState(20);
   const [outputK, setOutputK] = useState(40);
   const [searches, setSearches] = useState(5);
   const [isBatch, setIsBatch] = useState(false);
 
-  const models = [LIT_API_RATE_CARDS.opus, LIT_API_RATE_CARDS.cadence, LIT_API_RATE_CARDS.symphony];
+  const models = [LIT_API_RATE_CARDS.swift, LIT_API_RATE_CARDS.core, LIT_API_RATE_CARDS.prism, LIT_API_RATE_CARDS.forge, LIT_API_RATE_CARDS.apex];
 
   const estimate = useMemo(() => {
     const promptTokens = Math.max(0, Math.round(inputK)) * 1000;
@@ -153,7 +153,7 @@ export default function DocsPricingClient() {
             <span>Model</span>
             <select
               value={modelId}
-              onChange={(e) => setModelId(e.target.value as "opus" | "cadence" | "symphony")}
+              onChange={(e) => setModelId(e.target.value as "swift" | "core" | "prism" | "forge" | "apex")}
               className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#0D1B3E]"
             >
               {models.map((m) => (

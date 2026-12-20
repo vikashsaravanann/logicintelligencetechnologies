@@ -237,7 +237,7 @@ export default function LogicApp({
   const [handoff, setHandoff] = useState(false);
   const osReducedMotion = useReducedMotion();
   const skipWorkspaceMotion = Boolean(osReducedMotion || session?.appearance.reduceMotion);
-  const [modelId, setModelId] = useState<LogicModelId>("opus");
+  const [modelId, setModelId] = useState<LogicModelId>("swift");
   const [assistantId, setAssistantId] = useState<string | null>(null);
   const [mode, setMode] = useState<ComposeMode>("default");
   const [files, setFiles] = useState<PendingFile[]>([]);
@@ -432,7 +432,7 @@ export default function LogicApp({
             else {
               const saved = (localStorage.getItem("logic:model") ?? s.prefs?.defaultModel ?? "") as LogicModelId;
               if (saved && canUseModel(plan, saved)) setModelId(saved);
-              else if (canUseModel(plan, "symphony") && !saved) setModelId("cadence");
+              else if (canUseModel(plan, "apex") && !saved) setModelId("core");
             }
             if (s.wellbeing?.windDownEnabled) {
               const h = new Date().getHours();
@@ -810,7 +810,7 @@ export default function LogicApp({
           return;
         }
         if (body.code === "upgrade") {
-          setModelId("opus");
+          setModelId("swift");
           openWebsitePlans("pro");
         }
         const err = body.error ?? "Something went wrong. Please try again.";
@@ -1030,7 +1030,7 @@ export default function LogicApp({
     if (!plan || !session) return;
     const key = `${plan}:${(session.usage.until ?? "").slice(0, 10)}`;
     void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planCelebrated: key }) });
-    if (plan !== "plus") chooseModel("symphony");
+    if (plan !== "plus") chooseModel("apex");
   };
 
   const answerImprove = (yes: boolean) => {
@@ -1477,7 +1477,7 @@ export default function LogicApp({
   ) : null;
 
   const planId = (usage?.planId ?? "included") as LogicPlanId;
-  const proFeatures = canUseModel(planId, "symphony");
+  const proFeatures = canUseModel(planId, "apex");
   const modeLabel = mode === "deep" ? "Deep Research" : mode === "guided" ? "Guided Learning" : mode === "canvas" ? "Canvas" : null;
   const uploading = files.some((f) => f.state === "uploading");
   const hasFileError = files.some((f) => f.state === "error");
@@ -1922,7 +1922,7 @@ export default function LogicApp({
                       {m.error ? <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700">{m.error}</p> : null}
                       {!m.pending && !(streaming && i === lastAssistant) && m.content ? (
                         <MessageActions
-                          msg={{ ...m, model: m.model && !LEGACY_NAMES.has(m.model) ? m.model : "Logic Opus 0.1" }}
+                          msg={{ ...m, model: m.model && !LEGACY_NAMES.has(m.model) ? m.model : "Logic Swift 1.0" }}
                           conversationId={activeId}
                           isLast={i === lastAssistant}
                           voiceName={session?.prefs?.voiceName ?? undefined}

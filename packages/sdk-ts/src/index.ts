@@ -1,4 +1,4 @@
-export type LogicModelSlug = "logic-opus-0.1" | "logic-cadence-0.1" | "logic-symphony-0.1" | string;
+export type LogicModelSlug = "logic-swift-1.0" | "logic-core-1.0" | "logic-prism-1.0" | "logic-forge-1.0" | "logic-apex-1.0" | string;
 
 export type LogicMessageRole = "user" | "assistant";
 
@@ -80,7 +80,7 @@ export class LogicClient {
     create: (params: CreateMessageParams) =>
       this.request<LogicMessageResponse>("/api/v1/messages", {
         method: "POST",
-        body: JSON.stringify({ model: "logic-opus-0.1", ...params, stream: false }),
+        body: JSON.stringify({ model: "logic-swift-1.0", ...params, stream: false }),
       }),
 
     stream: async function* (
@@ -94,7 +94,7 @@ export class LogicClient {
           "Content-Type": "application/json",
           Accept: "text/event-stream",
         },
-        body: JSON.stringify({ model: "logic-opus-0.1", ...params, stream: true }),
+        body: JSON.stringify({ model: "logic-swift-1.0", ...params, stream: true }),
       });
 
       if (!res.ok || !res.body) {

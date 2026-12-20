@@ -169,28 +169,28 @@ export function ConvergingBeamsStage() {
 
 /**
  * Slide 3 (Complete Scratch Redesign): Liquid Glass 3-Model Showcase spotlighting
- * Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1.
+ * Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0.
  */
 export function ModelFanArcStage() {
   const reduce = useReducedMotion();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const models = [
     {
-      name: "Logic Opus 0.1",
+      name: "Logic Swift 1.0",
       role: "Instant Speed & Clarity",
       desc: "Rapid everyday answers, crisp summaries, and snappy real-time conversation.",
       icon: Zap,
       featured: false,
     },
     {
-      name: "Logic Cadence 0.1",
+      name: "Logic Core 1.0",
       role: "Structured Reasoning & Analysis",
       desc: "Balanced precision for planning, documents, research synthesis, and clean writing.",
       icon: Layers,
       featured: true,
     },
     {
-      name: "Logic Symphony 0.1",
+      name: "Logic Apex 1.0",
       role: "Flagship Deep Intelligence",
       desc: "Complex software architecture, multi-step logic, and exhaustive deep research.",
       icon: Cpu,

@@ -15,7 +15,7 @@ test("speech: toSpokenText normalizes markdown, currency, decimals and code bloc
   const md = [
     "### Hello Vikash 👋",
     "",
-    "**Logic Symphony 0.1** consultation is ₹49 only.",
+    "**Logic Apex 1.0** consultation is ₹49 only.",
     "- Fast turnaround → 5–7 days",
     "```ts",
     "const x = 42;",
@@ -28,7 +28,7 @@ test("speech: toSpokenText normalizes markdown, currency, decimals and code bloc
   assert.ok(!spoken.includes("**"));
   assert.ok(!spoken.includes("```"));
   assert.ok(!spoken.includes("👋"));
-  assert.ok(spoken.includes("Logic Symphony 0 point 1"));
+  assert.ok(spoken.includes("Logic Apex 1 point 0"));
   assert.ok(spoken.includes("49 rupees"));
   assert.ok(spoken.includes("Code example shown on screen"));
 });

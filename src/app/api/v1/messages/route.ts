@@ -4,7 +4,7 @@ import { authenticateDeveloperRequest, hasDeveloperScope, recordDeveloperUsage }
 import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 
 const estimateTokens = (txt: string) => Math.max(1, Math.ceil(txt.length / 4));
-import { LOGIC_MODELS, canUseModel, type LogicModelId } from "@/config/logic-models";
+import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
 import { buildSystemPrompt, db, loadSettings, recordSessionUse, resetLabel } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
@@ -15,14 +15,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-const MODEL_IDS: Record<string, LogicModelId> = {
-  "logic-opus-0.1": "opus",
-  "logic-cadence-0.1": "cadence",
-  "logic-symphony-0.1": "symphony",
-  opus: "opus",
-  cadence: "cadence",
-  symphony: "symphony",
-};
+const MODEL_IDS: Record<string, LogicModelId> = Object.fromEntries([
+  ...LOGIC_MODELS.flatMap((m) => [[m.apiId, m.id], [m.id, m.id]] as const),
+  ...Object.entries(LEGACY_MODEL_ALIASES),
+]);
 
 const ContentBlock = z.union([
   z.object({ type: z.literal("text"), text: z.string().max(60_000) }),
@@ -38,7 +34,7 @@ const ContentBlock = z.union([
 ]);
 
 const Body = z.object({
-  model: z.string().max(50).default("logic-opus-0.1"),
+  model: z.string().max(50).default("logic-swift-1.0"),
   system: z.string().max(20_000).optional(),
   max_tokens: z.number().int().min(16).max(8192).default(2048),
   stream: z.boolean().default(false),
@@ -92,7 +88,7 @@ export async function POST(req: Request) {
 
   const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
   if (!modelId) {
-    return apiErr(404, "not_found_error", `Unknown model "${parsed.data.model}". Use logic-opus-0.1, logic-cadence-0.1, or logic-symphony-0.1.`);
+    return apiErr(404, "not_found_error", `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0, or logic-apex-1.0.`);
   }
   if (!canUseModel(auth.planId, modelId)) {
     return apiErr(403, "permission_error", `${parsed.data.model} requires a higher subscription plan.`);

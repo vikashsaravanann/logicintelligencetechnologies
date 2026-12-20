@@ -935,7 +935,7 @@ export function LogicApiKeysPanel() {
   const sample = `curl ${base}/api/v1/chat \\
   -H "Authorization: Bearer $LOGIC_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"logic-opus-0.1","messages":[{"role":"user","content":"Hello"}]}'`;
+  -d '{"model":"logic-swift-1.0","messages":[{"role":"user","content":"Hello"}]}'`;
   return (
     <Panel
       title="Logic API keys"
@@ -1002,7 +1002,7 @@ export function LogicApiKeysPanel() {
         <p className="mb-2 text-[13px] font-semibold text-[var(--lit-navy)]">Quick start</p>
         <pre className="overflow-x-auto rounded-xl bg-[#111827] p-3 text-[12px] leading-relaxed text-sky-100">{sample}</pre>
         <p className="mt-2 text-[12.5px] text-[var(--lit-text-muted)]">
-          Models: <code>logic-opus-0.1</code>, <code>logic-cadence-0.1</code> and <code>logic-symphony-0.1</code>. The request and reply follow the OpenAI chat format, so most AI libraries work by changing the base URL. Add <code>&quot;stream&quot;: true</code> to stream, <code>&quot;web_search&quot;: true</code> to always search the web, and send files as <code>{"{"}&quot;type&quot;:&quot;file&quot;,&quot;file&quot;:{"{"}&quot;filename&quot;,&quot;file_data&quot;{"}"}{"}"}</code> parts (PDF, DOCX, TXT, MD, CSV or HTML, up to 3 MB per request). Limit: 30 requests a minute per key. Keep keys secret: never put them in website or app code that others can see.
+          Models: <code>logic-swift-1.0</code>, <code>logic-core-1.0</code> and <code>logic-apex-1.0</code>. The request and reply follow the OpenAI chat format, so most AI libraries work by changing the base URL. Add <code>&quot;stream&quot;: true</code> to stream, <code>&quot;web_search&quot;: true</code> to always search the web, and send files as <code>{"{"}&quot;type&quot;:&quot;file&quot;,&quot;file&quot;:{"{"}&quot;filename&quot;,&quot;file_data&quot;{"}"}{"}"}</code> parts (PDF, DOCX, TXT, MD, CSV or HTML, up to 3 MB per request). Limit: 30 requests a minute per key. Keep keys secret: never put them in website or app code that others can see.
         </p>
       </div>
     </Panel>

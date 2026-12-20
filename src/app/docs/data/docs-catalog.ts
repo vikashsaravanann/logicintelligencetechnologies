@@ -23,12 +23,12 @@ client = OpenAI(
 )
 
 resp = client.chat.completions.create(
-    model="logic-cadence-0.1",
+    model="logic-core-1.0",
     messages=[{"role": "user", "content": "Summarize our DPDP Act 2023 checklist."}],
 )
 print(resp.choices[0].message.content)`,
     notes: [
-      "Approved public models: logic-opus-0.1, logic-cadence-0.1, and logic-symphony-0.1.",
+      "Approved public models: logic-swift-1.0, logic-core-1.0, and logic-apex-1.0.",
       "Pre-flight token estimation is available at POST /v1/tokens/count.",
     ],
   },
@@ -46,7 +46,7 @@ const client = new OpenAI({
 });
 
 const stream = await client.chat.completions.create({
-  model: "logic-symphony-0.1",
+  model: "logic-apex-1.0",
   stream: true,
   messages: [{ role: "user", content: "Design an idempotent webhook handler." }],
 });`,
@@ -79,7 +79,7 @@ export const AGENT_DOCS: ReadonlyArray<DocEntry> = [
     codeTitle: "agents_sdk.py",
     code: `from openai import AsyncOpenAI
 client = AsyncOpenAI(base_url="https://api.logicintelligencetechnologies.in/v1", api_key="lsi_live_...")`,
-    notes: ["Use logic-cadence-0.1 or logic-symphony-0.1 for structured multi-step workflows."],
+    notes: ["Use logic-core-1.0 or logic-apex-1.0 for structured multi-step workflows."],
   },
   {
     slug: "claude-agent-sdk",
@@ -90,7 +90,7 @@ client = AsyncOpenAI(base_url="https://api.logicintelligencetechnologies.in/v1",
     code: `curl -X POST https://api.logicintelligencetechnologies.in/v1/chat/completions \\
   -H "Authorization: Bearer $LOGIC_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"logic-cadence-0.1","messages":[{"role":"user","content":"Hello"}]}'`,
+  -d '{"model":"logic-core-1.0","messages":[{"role":"user","content":"Hello"}]}'`,
     notes: ["Supports Universal MCP tools via https://www.logicintelligencetechnologies.in/api/mcp."],
   },
   {
@@ -109,14 +109,14 @@ const lit = createOpenAICompatible({ name: "lit", baseURL: "https://api.logicint
     category: "Agent & Framework SDKs",
     summary: "Configure ChatOpenAI with openai_api_base='https://api.logicintelligencetechnologies.in/v1'.",
     codeTitle: "langchain_lit.ts",
-    code: `new ChatOpenAI({ model: "logic-cadence-0.1", apiKey: process.env.LOGIC_API_KEY, configuration: { baseURL: "https://api.logicintelligencetechnologies.in/v1" } });`,
+    code: `new ChatOpenAI({ model: "logic-core-1.0", apiKey: process.env.LOGIC_API_KEY, configuration: { baseURL: "https://api.logicintelligencetechnologies.in/v1" } });`,
     notes: ["Pairs cleanly with pgvector Hybrid RRF + CRAG retrieval."],
   },
   {
     slug: "langgraph",
     title: "LangGraph",
     category: "Agent & Framework SDKs",
-    summary: "Build stateful human-in-the-loop graphs backed by Logic Symphony 0.1 and Logic Cadence 0.1.",
+    summary: "Build stateful human-in-the-loop graphs backed by Logic Apex 1.0 and Logic Core 1.0.",
     codeTitle: "langgraph_lit.ts",
     code: `// Use ChatOpenAI targeting https://api.logicintelligencetechnologies.in/v1 inside your StateGraph nodes.`,
     notes: ["Supports checkpointed multi-turn flows and HITL interrupts."],
@@ -128,7 +128,7 @@ const lit = createOpenAICompatible({ name: "lit", baseURL: "https://api.logicint
     summary: "External developer guide for wiring LlamaIndex Python/TS client apps to https://api.logicintelligencetechnologies.in/v1.",
     codeTitle: "llamaindex_guide.py",
     code: `from llama_index.llms.openai_like import OpenAILike
-llm = OpenAILike(model="logic-cadence-0.1", api_base="https://api.logicintelligencetechnologies.in/v1", api_key="lsi_live_...", is_chat_model=True)`,
+llm = OpenAILike(model="logic-core-1.0", api_base="https://api.logicintelligencetechnologies.in/v1", api_key="lsi_live_...", is_chat_model=True)`,
     notes: ["External integration guide only; LIT's core monorepo stays framework-free."],
   },
   {
@@ -137,7 +137,7 @@ llm = OpenAILike(model="logic-cadence-0.1", api_base="https://api.logicintellige
     category: "Agent & Framework SDKs",
     summary: "Run multi-agent CrewAI pipelines against LIT's Groq-backed single endpoint.",
     codeTitle: "crewai_lit.py",
-    code: `OPENAI_API_BASE="https://api.logicintelligencetechnologies.in/v1" OPENAI_MODEL_NAME="logic-symphony-0.1"`,
+    code: `OPENAI_API_BASE="https://api.logicintelligencetechnologies.in/v1" OPENAI_MODEL_NAME="logic-apex-1.0"`,
     notes: ["Use Smart Routing in Logic Console to balance cost and reasoning depth."],
   },
   {
@@ -146,7 +146,7 @@ llm = OpenAILike(model="logic-cadence-0.1", api_base="https://api.logicintellige
     category: "Agent & Framework SDKs",
     summary: "Configure AG2 llm_config with base_url='https://api.logicintelligencetechnologies.in/v1'.",
     codeTitle: "autogen.py",
-    code: `config_list = [{"model": "logic-cadence-0.1", "api_key": os.environ["LOGIC_API_KEY"], "base_url": "https://api.logicintelligencetechnologies.in/v1"}]`,
+    code: `config_list = [{"model": "logic-core-1.0", "api_key": os.environ["LOGIC_API_KEY"], "base_url": "https://api.logicintelligencetechnologies.in/v1"}]`,
     notes: ["Track per-agent token consumption in Console -> Spending & Usage."],
   },
   {
@@ -156,7 +156,7 @@ llm = OpenAILike(model="logic-cadence-0.1", api_base="https://api.logicintellige
     summary: "Validate typed agent outputs in Python using Pydantic AI with LIT's OpenAI-compatible provider.",
     codeTitle: "pydantic_ai_lit.py",
     code: `from pydantic_ai.models.openai import OpenAIModel
-model = OpenAIModel("logic-cadence-0.1", base_url="https://api.logicintelligencetechnologies.in/v1", api_key="lsi_live_...")`,
+model = OpenAIModel("logic-core-1.0", base_url="https://api.logicintelligencetechnologies.in/v1", api_key="lsi_live_...")`,
     notes: ["Combine with /v1/tokens/count for deterministic cost budgets."],
   },
   {
@@ -174,7 +174,7 @@ model = OpenAIModel("logic-cadence-0.1", base_url="https://api.logicintelligence
     category: "Agent & Framework SDKs",
     summary: "Attach Semantic Kernel connectors to https://api.logicintelligencetechnologies.in/v1 via Custom OpenAI endpoint.",
     codeTitle: "semantic_kernel.cs",
-    code: `builder.AddOpenAIChatCompletion("logic-cadence-0.1", apiKey, httpClient: new HttpClient { BaseAddress = new Uri("https://api.logicintelligencetechnologies.in/v1/") });`,
+    code: `builder.AddOpenAIChatCompletion("logic-core-1.0", apiKey, httpClient: new HttpClient { BaseAddress = new Uri("https://api.logicintelligencetechnologies.in/v1/") });`,
     notes: ["Compatible with enterprise .NET and Python Semantic Kernel plugins."],
   },
 ];
@@ -189,8 +189,8 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
     code: `curl -X POST https://api.logicintelligencetechnologies.in/v1/chat/completions \\
   -H "Authorization: Bearer $LOGIC_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"logic-opus-0.1","stream":true,"messages":[{"role":"user","content":"Hello"}]}'`,
-    notes: ["Supports logic-opus-0.1, logic-cadence-0.1, and logic-symphony-0.1."],
+  -d '{"model":"logic-swift-1.0","stream":true,"messages":[{"role":"user","content":"Hello"}]}'`,
+    notes: ["Supports logic-swift-1.0, logic-core-1.0, and logic-apex-1.0."],
   },
   {
     slug: "streaming",
@@ -263,7 +263,7 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
     codeTitle: "POST /v1/tokens/count",
     code: `curl -X POST https://api.logicintelligencetechnologies.in/v1/tokens/count \\
   -H "Content-Type: application/json" \\
-  -d '{"model":"logic-cadence-0.1","messages":[{"role":"user","content":"Estimate cost"}]}'`,
+  -d '{"model":"logic-core-1.0","messages":[{"role":"user","content":"Estimate cost"}]}'`,
     notes: ["Supports batch: true and web_search_count estimation."],
   },
   {

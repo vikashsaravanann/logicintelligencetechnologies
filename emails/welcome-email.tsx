@@ -27,9 +27,9 @@ export const WelcomeEmail = ({ fullName, email }: WelcomeEmailProps) => {
       preview="Welcome to Logic Super Intelligence · Logic Intelligence Technologies"
       eyebrow="About Logic Super Intelligence"
       heroTitle="Engineering clarity for modern AI workspaces."
-      heroCaption="Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 — built to think, research, and build alongside you."
+      heroCaption="Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 — built to think, research, and build alongside you."
       photoOverlayTitle="Logic Super Intelligence"
-      photoOverlaySubtitle="Opus · Cadence · Symphony"
+      photoOverlaySubtitle="Swift · Core · Prism · Forge · Apex"
       photoOverlayCopy="Start with a prompt, attach PDFs or scanned papers, or connect your editor via Universal MCP."
       photoOverlayCtaLabel="OPEN WORKSPACE"
       photoOverlayCtaHref={`${EMAIL.siteUrl}/logic`}

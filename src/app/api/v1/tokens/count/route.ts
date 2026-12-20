@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const model = typeof body.model === "string" && body.model.trim() ? body.model.trim() : "logic-opus-0.1";
+  const model = typeof body.model === "string" && body.model.trim() ? body.model.trim() : "logic-swift-1.0";
   const promptText = extractText(body.messages, body.system);
   const promptTokens = estimatePromptTokens(promptText);
   const estimatedOutputTokens =

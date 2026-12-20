@@ -106,7 +106,7 @@ export function scrubSentryEvent<T extends EventShape>(event: T): T {
   if (typeof requestId === "string" && SAFE_ID.test(requestId)) event.tags.request_id = requestId;
   if (
     typeof model === "string" &&
-    ["opus", "cadence", "symphony", "logic-opus-0.1", "logic-cadence-0.1", "logic-symphony-0.1"].includes(model)
+    ["swift", "core", "apex", "logic-swift-1.0", "logic-core-1.0", "logic-apex-1.0"].includes(model)
   ) {
     event.tags.model = model;
   }

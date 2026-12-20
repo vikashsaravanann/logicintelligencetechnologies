@@ -58,7 +58,7 @@ export async function checkFeatureBudget(opts: {
 export async function recordFeatureCost(opts: {
   userId: string;
   feature: CostFeature;
-  modelId: "opus" | "cadence" | "symphony";
+  modelId: "swift" | "core" | "prism" | "forge" | "apex";
   tokensIn: number;
   tokensOut: number;
 }): Promise<{ costUsd: number; hourlyAnomaly: boolean }> {

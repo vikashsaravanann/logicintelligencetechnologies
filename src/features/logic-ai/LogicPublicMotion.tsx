@@ -79,9 +79,9 @@ export function LogicPublicMotion({
 
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
             One unified AI workspace uniting{" "}
-            <strong className="font-semibold text-[#0A0A0C]">Logic Opus 0.1</strong>,{" "}
-            <strong className="font-semibold text-[#0A0A0C]">Logic Cadence 0.1</strong>, and{" "}
-            <strong className="font-semibold text-[#0A0A0C]">Logic Symphony 0.1</strong> — featuring scanned exam &amp; document OCR, natural Tamil, Tanglish &amp; English voice interaction, verified live web synthesis, and production software engineering.
+            <strong className="font-semibold text-[#0A0A0C]">Logic Swift 1.0</strong>,{" "}
+            <strong className="font-semibold text-[#0A0A0C]">Logic Core 1.0</strong>, and{" "}
+            <strong className="font-semibold text-[#0A0A0C]">Logic Apex 1.0</strong> — featuring scanned exam &amp; document OCR, natural Tamil, Tanglish &amp; English voice interaction, verified live web synthesis, and production software engineering.
           </p>
 
           {/* Primary Action Bar — Identical Scale, Center-Aligned Liquid Glass Pills */}

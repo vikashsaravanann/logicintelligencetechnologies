@@ -5,10 +5,28 @@
  */
 import type { LogicPlanId } from "@/config/logic-plans";
 
-export type LogicModelId = "opus" | "cadence" | "symphony";
+export const MODEL_ID_VALUES = ["swift", "core", "prism", "forge", "apex"] as const;
+export type LogicModelId = (typeof MODEL_ID_VALUES)[number];
+
+/** Zod-friendly: maps old or API ids to the new id before validation. */
+export function normalizeModelInput(v: unknown): unknown {
+  return typeof v === "string" ? (resolveModelId(v) ?? v) : v;
+}
+
+/** Old ids (before the 1.0 lineup) still work and map to the closest new model. */
+export const LEGACY_MODEL_ALIASES: Readonly<Record<string, LogicModelId>> = {
+  opus: "swift",
+  cadence: "core",
+  symphony: "apex",
+  "logic-opus-0.1": "swift",
+  "logic-cadence-0.1": "core",
+  "logic-symphony-0.1": "apex",
+};
 
 export type LogicModel = {
   id: LogicModelId;
+  /** Public API id, e.g. logic-swift-1.0. */
+  apiId: string;
   label: string;
   short: string;
   description: string;
@@ -22,43 +40,86 @@ export type LogicModel = {
   deep: boolean;
   /** Reasoning effort for engines that support it (gpt-oss). */
   effort: "low" | "medium" | "high";
+  /** Can use Groq's built-in browser search tool. */
+  tools: boolean;
 };
 
 export const LOGIC_MODELS: LogicModel[] = [
   {
-    id: "opus",
-    label: "Logic Opus 0.1",
-    short: "Opus",
-    description: "Fast, clear answers for everyday questions",
+    id: "swift",
+    apiId: "logic-swift-1.0",
+    label: "Logic Swift 1.0",
+    short: "Swift",
+    description: "Fastest answers for everyday questions",
     minPlan: "included",
-    engines: ["openai/gpt-oss-20b", "qwen/qwen3.6-27b", "openai/gpt-oss-120b"],
+    engines: ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
     visionEngine: "qwen/qwen3.8-27b",
     deep: false,
     effort: "low",
+    tools: false,
   },
   {
-    id: "cadence",
-    label: "Logic Cadence 0.1",
-    short: "Cadence",
-    description: "Stronger reasoning, writing and Tamil / Tanglish",
+    id: "core",
+    apiId: "logic-core-1.0",
+    label: "Logic Core 1.0",
+    short: "Core",
+    description: "Balanced reasoning, writing and Tamil / Tanglish",
     minPlan: "included",
-    engines: ["openai/gpt-oss-120b", "qwen/qwen3.6-27b", "openai/gpt-oss-20b"],
+    engines: ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
     visionEngine: "qwen/qwen3.8-27b",
     deep: false,
     effort: "medium",
+    tools: false,
   },
   {
-    id: "symphony",
-    label: "Logic Symphony 0.1",
-    short: "Symphony",
-    description: "Deep research, coding and long documents",
+    id: "prism",
+    apiId: "logic-prism-1.0",
+    label: "Logic Prism 1.0",
+    short: "Prism",
+    description: "Long documents, coding and multilingual detail",
     minPlan: "included",
-    engines: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "qwen/qwen3.6-27b"],
+    engines: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+    visionEngine: "qwen/qwen3.8-27b",
+    deep: true,
+    effort: "medium",
+    tools: false,
+  },
+  {
+    id: "forge",
+    apiId: "logic-forge-1.0",
+    label: "Logic Forge 1.0",
+    short: "Forge",
+    description: "Live web research and tool use",
+    minPlan: "included",
+    engines: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+    visionEngine: "qwen/qwen3.8-27b",
+    deep: true,
+    effort: "medium",
+    tools: true,
+  },
+  {
+    id: "apex",
+    apiId: "logic-apex-1.0",
+    label: "Logic Apex 1.0",
+    short: "Apex",
+    description: "Deepest reasoning for hard problems",
+    minPlan: "included",
+    engines: ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
     visionEngine: "qwen/qwen3.8-27b",
     deep: true,
     effort: "high",
+    tools: true,
   },
 ];
+
+/** Accepts a new id, an API id (logic-core-1.0) or a legacy id; null when unknown. */
+export function resolveModelId(id: string | null | undefined): LogicModelId | null {
+  const key = (id ?? "").trim().toLowerCase();
+  if (!key) return null;
+  const direct = LOGIC_MODELS.find((m) => m.id === key || m.apiId === key || m.label.toLowerCase() === key);
+  if (direct) return direct.id;
+  return LEGACY_MODEL_ALIASES[key] ?? null;
+}
 
 const RANK: Record<LogicPlanId, number> = { included: 0, plus: 1, pro: 2, max: 3, team: 3, enterprise: 3 };
 
@@ -66,8 +127,8 @@ export function planRank(plan: LogicPlanId): number {
   return RANK[plan] ?? 0;
 }
 
-export function canUseModel(_plan: LogicPlanId, model: LogicModelId): boolean {
-  return LOGIC_MODELS.some((m) => m.id === model);
+export function canUseModel(_plan: LogicPlanId, model: string): boolean {
+  return resolveModelId(model) !== null;
 }
 
 /** Pro, Max and Enterprise unlock Personal Intelligence, Task, Voice and Browser settings. */
@@ -76,7 +137,8 @@ export function hasProFeatures(plan: LogicPlanId): boolean {
 }
 
 export function logicModel(id: string | null | undefined): LogicModel {
-  return LOGIC_MODELS.find((m) => m.id === id) ?? LOGIC_MODELS[0];
+  const resolved = resolveModelId(id);
+  return LOGIC_MODELS.find((m) => m.id === resolved) ?? LOGIC_MODELS[0];
 }
 
 /** Custom assistants allowed per plan. */

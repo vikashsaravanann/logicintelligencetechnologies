@@ -254,7 +254,7 @@ export function MessageActions({
               >
                 <div className="px-3 pb-2 pt-2 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
                   <p>{timeLabel(msg.created_at)}</p>
-                  <p>Used {msg.model && msg.model !== "Logic Super Intelligence" ? msg.model : "Logic Opus 0.1"}</p>
+                  <p>Used {msg.model && msg.model !== "Logic Super Intelligence" ? msg.model : "Logic Swift 1.0"}</p>
                 </div>
                 {item(<PenSquare className="h-[18px] w-[18px]" />, "Open in Canvas", () => { setMenu(false); setSheet("canvas"); })}
                 {item(<GitBranch className="h-[18px] w-[18px]" />, "Branch in new chat", () => void branch(), !conversationId || !msg.id)}
@@ -317,7 +317,7 @@ export function MessageActions({
       {sheet === "thinking" ? (
         <GlassSheet title="Thinking steps" theme={theme} onClose={() => setSheet(null)}>
           <ol className="relative ml-2 border-l-2 border-sky-200 pl-5">
-            {(msg.trace?.length ? msg.trace : ["Read your message", "Checked Logic Intelligence Technologies knowledge", `Wrote the answer with ${msg.model ?? "Logic Opus 0.1"}`]).map((t, i) => (
+            {(msg.trace?.length ? msg.trace : ["Read your message", "Checked Logic Intelligence Technologies knowledge", `Wrote the answer with ${msg.model ?? "Logic Swift 1.0"}`]).map((t, i) => (
               <li key={i} className="relative pb-4 text-[14.5px] text-[var(--lit-ink,#0F172A)]">
                 <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-sky-500" />
                 {t}

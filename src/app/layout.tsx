@@ -60,9 +60,9 @@ export const metadata: Metadata = {
   keywords: [
     'Logic Intelligence Technologies',
     'Logic Super Intelligence',
-    'Logic Opus 0.1',
-    'Logic Cadence 0.1',
-    'Logic Symphony 0.1',
+    'Logic Swift 1.0',
+    'Logic Core 1.0',
+    'Logic Apex 1.0',
     'AI technology company',
     'AI products',
     'AI automation',

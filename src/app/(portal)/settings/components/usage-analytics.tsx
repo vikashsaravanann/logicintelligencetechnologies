@@ -206,7 +206,7 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade,
       {/* Interactive 30-day Token & Message Consumption Chart */}
       <Panel
         title="Last 30 days consumption"
-        description="Daily token consumption and message cadence across Logic Opus 0.1, Cadence 0.1 and Symphony 0.1"
+        description="Daily token consumption and message cadence across Logic Swift, Core, Prism, Forge and Apex"
       >
         <div className="px-5 py-5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">

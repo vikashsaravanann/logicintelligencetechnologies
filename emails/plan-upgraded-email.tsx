@@ -41,7 +41,7 @@ export default function PlanUpgradedEmail({
       heroTitle={`Welcome to Logic SI ${planName}.`}
       heroCaption="Your expanded token limits, full three-model lineup, and advanced modes are active immediately across web, desktop, mobile, and CLI."
       photoOverlayTitle={`Logic SI ${planName} Active`}
-      photoOverlaySubtitle="Opus 0.1 · Cadence 0.1 · Symphony 0.1"
+      photoOverlaySubtitle="Swift · Core · Prism · Forge · Apex"
       photoOverlayCopy="Full access to Personal Intelligence memory, Task scheduling, Browser research, natural Voice mode, and Canvas artifacts."
       photoOverlayCtaLabel="OPEN PRO WORKSPACE"
       photoOverlayCtaHref={workspaceUrl}
@@ -73,7 +73,7 @@ export default function PlanUpgradedEmail({
 
         <EmailBulletList
           items={[
-            "Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 unlocked",
+            "Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 unlocked",
             "Personal Intelligence cross-chat memory and custom assistant instructions",
             "Priority MCP, CLI, API key quotas, and native Desktop/Mobile sync",
           ]}

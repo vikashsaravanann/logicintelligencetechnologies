@@ -55,7 +55,7 @@ export default function UsageThresholdAlertEmail({
           Your <strong>{currentPlan}</strong> workspace has consumed <strong>{usedPercent}%</strong> of its token budget for the current window.
         </EmailBody>
         <EmailNotice title="Uninterrupted Reasoning">
-          Upgrade to Plus, Pro, or Max to unlock higher weekly token throughput across Logic Opus 0.1, Cadence 0.1, and Symphony 0.1.
+          Upgrade to Plus, Pro, or Max to unlock higher weekly token throughput across Logic Swift, Core, Prism, Forge and Apex.
         </EmailNotice>
         <EmailButton href={upgradeUrl}>View Plans &amp; Quotas</EmailButton>
       </EmailContent>

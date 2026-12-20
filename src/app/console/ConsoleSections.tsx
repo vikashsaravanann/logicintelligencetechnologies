@@ -42,20 +42,20 @@ export function AgentsSection({
     {
       id: "agent-support",
       name: "Website Support & Triage Agent",
-      model: "logic-cadence-0.1",
+      model: "logic-core-1.0",
       channels: "Web Widget · WhatsApp · Email",
       prompt: "Triage incoming customer inquiries, score urgency, and draft a concise, accurate reply using LIT knowledge.",
     },
     {
       id: "agent-research",
       name: "Live Research & Citation Analyst",
-      model: "logic-symphony-0.1",
+      model: "logic-apex-1.0",
       channels: "REST API · Universal MCP",
       prompt: "Answer current-affairs, pricing, and technical questions with grounded citations and structured takeaways.",
     },
   ]);
   const [newName, setNewName] = useState("");
-  const [newModel, setNewModel] = useState("logic-opus-0.1");
+  const [newModel, setNewModel] = useState("logic-swift-1.0");
   const [newPrompt, setNewPrompt] = useState("");
 
   function createAgent(e: React.FormEvent) {
@@ -94,9 +94,9 @@ export function AgentsSection({
             onChange={(e) => setNewModel(e.target.value)}
             className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-2 text-sm"
           >
-            <option value="logic-opus-0.1">Logic Opus 0.1 (Fast)</option>
-            <option value="logic-cadence-0.1">Logic Cadence 0.1 (Balanced)</option>
-            <option value="logic-symphony-0.1">Logic Symphony 0.1 (Deep)</option>
+            <option value="logic-swift-1.0">Logic Swift 1.0 (Fast)</option>
+            <option value="logic-core-1.0">Logic Core 1.0 (Balanced)</option>
+            <option value="logic-apex-1.0">Logic Apex 1.0 (Deep)</option>
           </select>
           <button
             type="submit"
@@ -144,7 +144,7 @@ export function AgentsSection({
 export function ModelHubSection({ currency }: { currency: "INR" | "USD" }) {
   const [inputK, setInputK] = useState(100);
   const [outputK, setOutputK] = useState(30);
-  const models = [LIT_API_RATE_CARDS.opus, LIT_API_RATE_CARDS.cadence, LIT_API_RATE_CARDS.symphony];
+  const models = [LIT_API_RATE_CARDS.swift, LIT_API_RATE_CARDS.core, LIT_API_RATE_CARDS.apex];
 
   return (
     <div className="space-y-6">
@@ -219,14 +219,14 @@ export function CostOptimizationSection({
   currency: "INR" | "USD";
 }) {
   const analysis = useMemo(() => {
-    let symphonyCalls = 0;
+    let apexCalls = 0;
     let totalTokens = 0;
     let currentCostPaise = 0;
     let optimizedCostPaise = 0;
 
     for (const r of usage) {
       totalTokens += r.input_tokens + r.output_tokens;
-      const model = r.model?.toLowerCase() ?? "logic-opus-0.1";
+      const model = r.model?.toLowerCase() ?? "logic-swift-1.0";
       const cur = computeApiUsageCost({
         model,
         promptTokens: r.input_tokens,
@@ -234,10 +234,10 @@ export function CostOptimizationSection({
       });
       if (cur.ok) currentCostPaise += cur.value.retailCostPaise;
 
-      const isRoutine = r.output_tokens < 400 && model.includes("symphony");
-      if (isRoutine) symphonyCalls += 1;
+      const isRoutine = r.output_tokens < 400 && model.includes("apex");
+      if (isRoutine) apexCalls += 1;
       const opt = computeApiUsageCost({
-        model: isRoutine ? "logic-opus-0.1" : model,
+        model: isRoutine ? "logic-swift-1.0" : model,
         promptTokens: r.input_tokens,
         cachedInputTokens: Math.floor(r.input_tokens * 0.4),
         completionTokens: r.output_tokens,
@@ -246,7 +246,7 @@ export function CostOptimizationSection({
     }
 
     const savingsPaise = Math.max(0, currentCostPaise - optimizedCostPaise);
-    return { symphonyCalls, totalTokens, currentCostPaise, optimizedCostPaise, savingsPaise };
+    return { apexCalls, totalTokens, currentCostPaise, optimizedCostPaise, savingsPaise };
   }, [usage]);
 
   return (
@@ -280,7 +280,7 @@ export function CostOptimizationSection({
         </div>
 
         <ul className="mt-5 space-y-2 text-xs text-neutral-700 dark:text-neutral-300">
-          <li>• <strong>Right-size routine calls:</strong> {analysis.symphonyCalls} short-output Symphony requests can route to <code>logic-opus-0.1</code> cleanly.</li>
+          <li>• <strong>Right-size routine calls:</strong> {analysis.apexCalls} short-output Apex requests can route to <code>logic-swift-1.0</code> cleanly.</li>
           <li>• <strong>Enable Prompt Caching:</strong> Reuse shared system instructions to cut cached input token spend by ~50%.</li>
           <li>• <strong>Use Batch API (`/v1/batches`):</strong> Shift non-interactive workloads for a 40% retail discount.</li>
         </ul>
@@ -294,9 +294,9 @@ export function SmartRoutingSection() {
   const [saved, setSaved] = useState(false);
 
   const policies = [
-    { id: "balanced", title: "Balanced", desc: "Routes everyday prompts to Logic Opus 0.1 and complex reasoning to Cadence 0.1." },
-    { id: "cost", title: "Fastest / Lowest Cost", desc: "Prioritizes Logic Opus 0.1 (openai/gpt-oss-20b) for maximum throughput and lowest cost." },
-    { id: "flagship", title: "Flagship Reasoning", desc: "Routes directly to Logic Symphony 0.1 with high reasoning and web search." },
+    { id: "balanced", title: "Balanced", desc: "Routes everyday prompts to Logic Swift 1.0 and complex reasoning to Core 1.0." },
+    { id: "cost", title: "Fastest / Lowest Cost", desc: "Prioritizes Logic Swift 1.0 (openai/gpt-oss-20b) for maximum throughput and lowest cost." },
+    { id: "flagship", title: "Flagship Reasoning", desc: "Routes directly to Logic Apex 1.0 with high reasoning and web search." },
     { id: "auto", title: "Cost-Aware Auto + Fallback", desc: "Classifies complexity pre-flight and automatically falls back across Groq models." },
   ] as const;
 
@@ -526,7 +526,7 @@ export function SupportAndCommsSection({
           <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] p-4">
             <div className="font-semibold">Unified Groq-Backed Gateway Live (`api.logicintelligencetechnologies.in/v1`)</div>
             <p className="mt-1 text-neutral-600 dark:text-neutral-400">
-              Single endpoint serving Logic Opus 0.1, Logic Cadence 0.1, and Logic Symphony 0.1 with prompt caching, `/v1/tokens/count`, and `/v1/audio/transcriptions`.
+              Single endpoint serving Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 with prompt caching, `/v1/tokens/count`, and `/v1/audio/transcriptions`.
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] p-4">

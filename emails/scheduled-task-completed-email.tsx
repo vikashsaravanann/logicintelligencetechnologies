@@ -38,7 +38,7 @@ export default function ScheduledTaskCompletedEmail({
         title: "EXECUTION SUMMARY",
         rows: [
           { leftLabel: "Task", leftValue: taskTitle, rightLabel: "Status", rightValue: "Completed" },
-          { leftLabel: "Engine", leftValue: "Logic Cadence 0.1", rightLabel: "Workspace", rightValue: "Synced" },
+          { leftLabel: "Engine", leftValue: "Logic Core 1.0", rightLabel: "Workspace", rightValue: "Synced" },
         ],
       }}
       envelopeFootnote="Configure task cadence or pause scheduled assistants anytime in Settings › Tasks."
