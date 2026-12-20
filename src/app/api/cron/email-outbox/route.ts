@@ -25,6 +25,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { AttachmentRef, EmailAttachment, SenderKey } from "@/lib/email/types";
 import { resolveAndVerifyAttachments } from "@/lib/email/attachments";
 import { processDueQuotaResetReminders } from "@/lib/notifications/quota-reminders";
+import { processInboxAutoReplies } from "@/lib/email/inbox-autoreply";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -257,11 +258,13 @@ export async function GET(request: Request) {
   }
 
   const quotaRemindersProcessed = await processDueQuotaResetReminders().catch(() => 0);
+  const inbox = await processInboxAutoReplies().catch(() => ({ checked: 0, replied: 0, skipped: 0, error: "failed" }));
 
   return NextResponse.json({
     success: true,
     recovered,
     quotaRemindersProcessed,
+    inbox,
     processed: processed.length,
     results: processed,
   });

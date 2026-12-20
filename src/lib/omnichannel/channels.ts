@@ -6,6 +6,7 @@ import { buildSystemPrompt, db } from "@/lib/logic/server";
 import { streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest, topicDetail } from "@/lib/logic/knowledge";
 import { telegramCommandToPrompt } from "./telegram-profile";
+import { channelLeadSignal, formatForChannel, stripTelegramHtml } from "./format";
 import { liveLookupRich, liveNeed } from "@/lib/logic/live-search";
 
 /**
@@ -209,10 +210,18 @@ async function sendTelegram(chatId: string, text: string): Promise<boolean> {
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
-  return Boolean(res?.ok);
+  if (res?.ok) return true;
+  // Telegram rejects malformed HTML (400): resend the same words without tags.
+  const plain = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text: stripTelegramHtml(text), disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+  return Boolean(plain?.ok);
 }
 
 async function telegramTyping(chatId: string): Promise<void> {
@@ -274,11 +283,15 @@ const CHANNEL_NAME: Record<LiveChannel, string> = { telegram: "Telegram", whatsa
 
 const CHANNEL_RULES = (channel: LiveChannel) =>
   [
-    `CHANNEL: you are replying inside ${CHANNEL_NAME[channel]} as the official Logic Intelligence Technologies assistant.`,
-    channel === "instagram" ? "Instagram messages must stay under 1,000 characters." : "",
-    "Write plain text only (no Markdown headings, tables or bold markers). Keep replies short: 2–6 short lines or a few bullet lines starting with •.",
+    `CHANNEL: you are replying inside ${CHANNEL_NAME[channel]} as the official Logic Intelligence Technologies assistant, like a friendly, professional member of the LIT team.`,
+    channel === "instagram" ? "Instagram messages must stay under 900 characters." : "Keep each reply under 1,200 characters.",
+    "FORMAT: start with a short **bold title** when the answer has structure; use **bold** for key words, short bullet lists (- item) or numbered steps; one idea per line; no tables, no # headings, no long paragraphs. Greetings and one-line answers need no title.",
     "Reply in the same language and style the person uses (English, Tamil or Tanglish).",
-    "For project work, quotes or anything needing a person, invite them to book the ₹49 consultation at https://www.logicintelligencetechnologies.in/book-consultation or say a team member will reply here.",
+    "SALES FLOW: answer exactly what they asked first, then move the conversation forward one step at a time: understand their business and the problem they want solved, ask ONE short question at a time (what they need, who it is for, timeline, budget range), show how LIT solves it with the relevant service and starting price, and when they are interested offer the ₹49 consultation (https://www.logicintelligencetechnologies.in/book-consultation) or a quotation. Never pressure, never invent prices or promises, never say anything is free.",
+    "If they want partnership, collaboration, a job or internship, collect their name, organisation/role and email, and tell them the team will follow up.",
+    "TONE: warm and human, like a helpful Coimbatore team member, never robotic. Match the person: English → clear professional English; Tanglish (Tamil in English letters) → friendly Tanglish; Tamil script → Tamil. Use their name when known. Emojis: at most one, only on greetings or thanks.",
+    "EXAMPLES — Tanglish: \"Vanakkam Ravi! 🙏 Website venuma? Super. Unga business enna, and website-la enna enna pages venum nu sollunga, I'll suggest the right package.\" English: \"Hi Priya, thanks for reaching out! For a clinic website our **Business Website** starts at ₹25,000. What would you like patients to do on it, book appointments or just find you?\"",
+    "Questions about support, plans, pricing, products or the company: answer from the knowledge only, precisely, then offer the next step.",
     "Never ask for passwords, OTPs, card or bank details.",
   ].filter(Boolean).join("\n");
 
@@ -315,7 +328,7 @@ export async function generateChannelReply(msg: InboundMessage): Promise<string>
   for await (const ev of streamReply({ provider: "lit", model: model.id, system, turns, engines: model.engines, effort: model.effort, maxOutput: 900 })) {
     if (ev.type === "text") text += ev.text;
   }
-  return toPlainText(text) || "Sorry, I couldn't answer that just now. Please try again in a moment.";
+  return text.trim() ? formatForChannel(text, msg.channel) : "Sorry, I couldn't answer that just now. Please try again in a moment.";
 }
 
 // ------------------------------------------------------------------- pipeline
@@ -381,4 +394,50 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   }
   const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);
   await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
+  await raiseEnquiryIfInterested(msg).catch(() => undefined);
+}
+
+/**
+ * Turns a chat that shows real interest (a service, partnership or careers
+ * topic plus engagement) into one Admin enquiry per chat per 30 days, and
+ * alerts the founder. Chit-chat never creates enquiries.
+ */
+async function raiseEnquiryIfInterested(msg: InboundMessage): Promise<void> {
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const { data } = await db
+    .from("channel_messages")
+    .select("body")
+    .eq("channel", msg.channel)
+    .eq("chat_id", msg.chatId)
+    .eq("direction", "in")
+    .gte("created_at", since)
+    .order("created_at", { ascending: true })
+    .limit(30);
+  const inbound = ((data ?? []) as Array<{ body: string }>).map((r) => r.body);
+  const signal = channelLeadSignal(inbound);
+  if (!signal.qualified) return;
+  const month = new Date().toISOString().slice(0, 7);
+  const pageUrl = `/admin/inbox?channel=${msg.channel}&chat=${encodeURIComponent(msg.chatId)}`;
+  const { data: existing } = await db.from("contact_leads").select("id").eq("page_url", pageUrl).gte("created_at", since).limit(1);
+  if ((existing ?? []).length) return; // this chat already has an open enquiry
+  const who = msg.senderName || (msg.channel === "whatsapp" ? `+${msg.chatId}` : msg.chatId);
+  const { error: leadError } = await db.from("contact_leads").insert({
+    name: clip(who, 120),
+    email: signal.email ?? `${msg.channel}-${msg.chatId}@channel.invalid`,
+    phone: signal.phone ?? (msg.channel === "whatsapp" ? `+${msg.chatId}` : null),
+    project_type: signal.topic,
+    source: `${msg.channel}-chat`,
+    enquiry_type: "general",
+    page_url: pageUrl,
+    message: clip([`Enquiry from ${CHANNEL_NAME[msg.channel]} (${who}). Topic: ${signal.topic}.`, "", ...inbound.slice(-8)].join("\n"), 4000),
+  });
+  if (leadError) {
+    console.warn("[omnichannel] enquiry insert failed", leadError.message);
+    return;
+  }
+  const { notifyFounder } = await import("./founder");
+  await notifyFounder(
+    { kind: "lead", name: who, email: signal.email ?? "not shared yet", phone: signal.phone, topic: `${signal.topic} (via ${CHANNEL_NAME[msg.channel]})` },
+    `enquiry:${msg.channel}:${msg.chatId}:${month}`,
+  );
 }

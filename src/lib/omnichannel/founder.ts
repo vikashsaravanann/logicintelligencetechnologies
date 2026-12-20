@@ -90,17 +90,17 @@ export async function notifyFounder(alert: FounderAlert, key: string): Promise<v
   }
 }
 
-/** Instagram username for a sender (needs the system-user token); null if unknown. */
+/** Instagram username for a sender, read from the conversation participants; null if unknown. */
 export async function instagramUsername(igsid: string): Promise<string | null> {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
-  if (!token || !/^\d{5,30}$/.test(igsid)) return null;
-  const res = await fetch(`https://graph.facebook.com/v23.0/${igsid}?fields=username`, {
-    headers: { authorization: `Bearer ${token}` },
-    signal: AbortSignal.timeout(6_000),
-  }).catch(() => null);
+  const account = process.env.INSTAGRAM_ACCOUNT_ID?.trim();
+  if (!token || !account || !/^\d{5,30}$/.test(igsid) || !/^\d{5,30}$/.test(account)) return null;
+  const url = `https://graph.facebook.com/v23.0/${account}/conversations?platform=instagram&user_id=${igsid}&fields=participants`;
+  const res = await fetch(url, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(6_000) }).catch(() => null);
   if (!res?.ok) return null;
-  const body = (await res.json().catch(() => null)) as { username?: string } | null;
-  return body?.username ?? null;
+  const body = (await res.json().catch(() => null)) as { data?: Array<{ participants?: { data?: Array<{ id?: string; username?: string }> } }> } | null;
+  const people = body?.data?.[0]?.participants?.data ?? [];
+  return people.find((p) => p.id === igsid)?.username ?? null;
 }
 
 /**
