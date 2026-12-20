@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { LogicPlanId } from "@/config/logic-plans";
 
-/** New Logic API keys use a 256-bit `lsi_live_` secret; legacy `lit_sk_` keys remain valid. */
+/** Logic API keys use a 256-bit `lsi_live_` secret. */
 export const KEY_PREFIX = "lsi_live_";
 
 export function generateApiKey(): { key: string; hash: string; prefix: string; last4: string } {
@@ -14,7 +14,7 @@ export function hashApiKey(key: string): string {
 }
 
 export function looksLikeApiKey(v: string): boolean {
-  return /^lsi_live_[a-f0-9]{64}$/.test(v) || /^lit_sk_[A-Za-z0-9]{40}$/.test(v);
+  return /^lsi_live_[a-f0-9]{64}$/.test(v);
 }
 
 export function sameHash(a: string, b: string): boolean {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { ArrowRight, Calculator } from "lucide-react";
 import {
   AUDIO_STT_RETAIL_MICRO_USD_PER_HOUR,
@@ -222,12 +221,13 @@ export default function DocsPricingClient() {
                 {estimate.ok ? fmt(estimate.value.retailCostPaise, estimate.value.retailCostMicroUsd) : "—"}
               </div>
             </div>
-            <Link
-              href="/console"
+            {/* The console lives on its own subdomain, so link to it directly (opens the Cost page). */}
+            <a
+              href="https://console.logicintelligencetechnologies.in/?tab=cost-optimization"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#0D1B3E] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#162C5B]"
             >
               Open Console <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </a>
           </div>
         </div>
       </section>

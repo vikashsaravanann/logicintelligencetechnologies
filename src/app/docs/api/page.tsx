@@ -8,7 +8,7 @@ import { BetaTriggerButton } from "@/components/shared/BetaTriggerButton";
 export const metadata: Metadata = {
   title: "REST API Reference (/v1) | Logic Intelligence Technologies",
   description:
-    "Authenticate with scoped lsi_live_ keys or OAuth 2.1 tokens across the OpenAI-compatible /v1/chat/completions API and existing /api/v1 endpoints. Existing lit_sk_ keys remain supported.",
+    "Authenticate with scoped lsi_live_ keys or OAuth 2.1 tokens across the OpenAI-compatible /v1/chat/completions API and existing /api/v1 endpoints.",
   alternates: { canonical: "/docs/api" },
 };
 

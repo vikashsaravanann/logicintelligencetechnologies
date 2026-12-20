@@ -158,3 +158,21 @@ export function assistantLimit(plan: LogicPlanId): number {
   const r = planRank(plan);
   return r >= 2 ? 100 : r === 1 ? 5 : 1;
 }
+
+/**
+ * Calls per model for the Console traffic chart, in catalogue order (all five
+ * models, zeros included). Recorded ids may be API ids, labels or legacy
+ * aliases; anything unknown is counted as "Other" so it is never misfiled.
+ */
+export function modelMixFromUsage(rows: ReadonlyArray<{ model?: string | null }>): { id: LogicModelId | "other"; name: string; calls: number }[] {
+  const counts = new Map<LogicModelId | "other", number>(LOGIC_MODELS.map((m) => [m.id, 0]));
+  for (const r of rows) {
+    const raw = (r.model ?? "").trim().toLowerCase();
+    const id = resolveModelId(raw) ?? MODEL_ID_VALUES.find((m) => raw.includes(m)) ?? (Object.entries(LEGACY_MODEL_ALIASES).find(([k]) => raw.includes(k))?.[1] ?? "other");
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const out: { id: LogicModelId | "other"; name: string; calls: number }[] = LOGIC_MODELS.map((m) => ({ id: m.id, name: m.short, calls: counts.get(m.id) ?? 0 }));
+  const other = counts.get("other") ?? 0;
+  if (other) out.push({ id: "other", name: "Other", calls: other });
+  return out;
+}

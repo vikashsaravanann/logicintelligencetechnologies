@@ -91,7 +91,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How is my data protected (Privacy, RLS & DPDP Act 2023)?",
-    a: "All workspaces, Personal Intelligence memories, API keys, and usage telemetry are isolated per account using fail-closed PostgreSQL Row Level Security (RLS). Prompts sent via Developer API keys (`lsi_live_`; legacy `lit_sk_` keys remain supported) or OAuth 2.1 MCP tokens are never used to train models and follow India's Digital Personal Data Protection Act 2023.",
+    a: "All workspaces, Personal Intelligence memories, API keys, and usage telemetry are isolated per account using fail-closed PostgreSQL Row Level Security (RLS). Prompts sent via Developer API keys (`lsi_live_`) or OAuth 2.1 MCP tokens are never used to train models and follow India's Digital Personal Data Protection Act 2023.",
   },
   {
     q: "Can engineering teams use Logic Super Intelligence via CLI, REST API, and SDKs?",

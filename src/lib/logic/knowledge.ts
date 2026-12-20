@@ -103,7 +103,7 @@ export function companyDigest(): string {
     "Limits are governed by token consumption: a rolling session window starts with your first prompt and resets automatically; a weekly token limit resets every Monday 12:00 am IST. Paid plans cost INR for 30 days through Logic Intelligence Technologies, no auto-debit, activate instantly, receipt and invoice by email.",
     ...LOGIC_PLANS.map((x) => `- ${x.name}: ${x.priceLabel}${x.period ? ` ${x.period}` : ""} — ${x.usageLine}. ${x.features.slice(0, 3).join("; ")}`),
     "## Developer Platform (/docs, /console, /downloads, /api/mcp)",
-    "- Docs (/docs, /docs/quickstart, /docs/auth, /docs/api, /docs/mcp, /docs/cli, /docs/cookbook); API keys (new keys use lsi_live_..., legacy lit_sk_... keys remain supported; SHA-256 hashed, scopes: messages, files, mcp:read, mcp:ask, mcp:memory:read, mcp:memory:write) created in /console.",
+    "- Docs (/docs, /docs/quickstart, /docs/auth, /docs/api, /docs/mcp, /docs/cli, /docs/cookbook); API keys (keys use lsi_live_...; SHA-256 hashed, scopes: messages, files, mcp:read, mcp:ask, mcp:memory:read, mcp:memory:write) created in /console.",
     "- Logic CLI (`logic`): `curl -fsSL https://www.logicintelligencetechnologies.in/install.sh | bash`, `npm install -g https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz`, or Windows `irm https://www.logicintelligencetechnologies.in/install.ps1 | iex`, `logic login` (`--manual` copy-paste OAuth 2.1 code, `--loopback`, `--switch-account`), slash commands (`/help`, `/model`, `/plan`, `/skills`, `/mcp`, `/usage`), `logic -p`, `logic mcp serve`.",
     "- Universal MCP endpoint /api/mcp (OAuth 2.1 PKCE discovery /.well-known/oauth-protected-resource), SDKs `npm i @lit-ai/sdk` & `pip install lit-ai-sdk`, Desktop downloads macOS .dmg (`Cmd+Shift+L`, Gatekeeper: right-click Open) & Windows .exe/.msi (`Ctrl+Shift+L`, SmartScreen: More info -> Run anyway) at /downloads, iOS Safari/Android Chrome Add to Home Screen & Early Access Beta.",
   ];
@@ -113,7 +113,7 @@ export function companyDigest(): string {
 
 /** Topic → the knowledge file with full detail. First match wins. */
 const TOPICS: Array<[RegExp, LlmsDoc]> = [
-  [/\b(api|api[-_\s]?key|lit_sk|cli|mcp|oauth|pkce|sdk|console|docs|developer|install|download|dmg|exe|msi|smartscreen|gatekeeper|unsigned|401|403|405|429|unauthorized|insufficient_scope|econnrefused|stdio|endpoint|curl|logic login|switch-account|install\.sh|npx|pip install|add to home screen|testflight|beta)\b/i, "developer"],
+  [/\b(api|api[-_\s]?key|lsi_live|cli|mcp|oauth|pkce|sdk|console|docs|developer|install|download|dmg|exe|msi|smartscreen|gatekeeper|unsigned|401|403|405|429|unauthorized|insufficient_scope|econnrefused|stdio|endpoint|curl|logic login|switch-account|install\.sh|npx|pip install|add to home screen|testflight|beta)\b/i, "developer"],
   [/career|job|role|hiring|hire|intern|vacanc|apply|salary|position|opening|work with you|join/i, "careers"],
   [/pric|cost|fee|rate|budget|quote|quotation|usd|inr|₹|\$|rupee|dollar|maintenance|package|cheap|expens|how much|plan\b|plans\b/i, "pricing"],
   [/product|logic voice|groundline|health ?care|campus drivers|hospital|clinic|platform/i, "products"],

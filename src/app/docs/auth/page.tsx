@@ -25,7 +25,7 @@ export default function AuthDocsPage() {
       activeHref="/docs/auth"
       eyebrow="Documentation · Authentication & Security"
       title="OAuth 2.1, PKCE & Scoped API Keys"
-      subtitle="Authenticate seamlessly from desktop clients, terminals, and IDE connectors with OAuth 2.1 PKCE, or mint scoped Bearer keys (`lsi_live_...`) inside the Logic Console. Existing `lit_sk_` keys remain supported."
+      subtitle="Authenticate seamlessly from desktop clients, terminals, and IDE connectors with OAuth 2.1 PKCE, or mint scoped Bearer keys (`lsi_live_...`) inside the Logic Console."
     >
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <section className="glass-panel rounded-[28px] p-6">

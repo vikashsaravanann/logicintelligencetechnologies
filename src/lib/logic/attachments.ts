@@ -16,6 +16,8 @@ export type ReadAttachment = {
   images?: string[];
   error?: string;
   grounded?: GroundedExtraction[];
+  /** Storage path kept for follow-up messages (images and scanned PDFs only). */
+  path?: string;
 };
 
 function stripHtml(html: string): string {
@@ -192,7 +194,7 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
     }
     try {
       if (type.kind === "image") {
-        out.push({ name: ref.name, kind: "image", image: `data:${type.mime};base64,${buf.toString("base64")}` });
+        out.push({ name: ref.name, kind: "image", image: `data:${type.mime};base64,${buf.toString("base64")}`, path: ref.path });
       } else {
         let text = "";
         let note = "";
@@ -213,6 +215,7 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
             kind: "pdf",
             images: pdfImages,
             text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as images for visual reading.${note ? ` ${note.trim()}` : ""}]`,
+            path: ref.path,
           });
         } else if (!text) {
           out.push({ name: ref.name, kind: type.kind, error: "has no readable text (it may be a scanned image)" });
@@ -228,8 +231,62 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
       out.push({ name: ref.name, kind: type.kind, error: "could not be read" });
     }
   }
-  await storage.remove(refs.filter((r) => r.path.startsWith(`${userId}/`)).map((r) => r.path)).catch(() => undefined);
+  // Text files are fully captured in the saved excerpt, so they are deleted now.
+  // Images and scanned PDFs stay for follow-up questions and are removed after
+  // KEEP_VISUAL_DAYS by the daily cleanup (removeExpiredVisualUploads).
+  const kept = new Set(out.map((f) => f.path).filter(Boolean));
+  await storage.remove(refs.filter((r) => r.path.startsWith(`${userId}/`) && !kept.has(r.path)).map((r) => r.path)).catch(() => undefined);
   return out;
+}
+
+export const KEEP_VISUAL_DAYS = 7;
+
+/** Re-read images (and scanned PDF pages) the user sent earlier in this conversation. */
+export async function readKeptVisuals(userId: string, paths: readonly string[]): Promise<string[]> {
+  const images: string[] = [];
+  for (const path of paths) {
+    if (!path.startsWith(`${userId}/`) || path.includes("..")) continue;
+    const type = attachmentType(path);
+    if (!type || (type.kind !== "image" && type.kind !== "pdf")) continue;
+    const { data } = await storage.download(path);
+    if (!data) continue; // already cleaned up
+    const buf = Buffer.from(await data.arrayBuffer());
+    if (buf.length > ATTACH.maxBytes) continue;
+    try {
+      if (type.kind === "image") images.push(`data:${type.mime};base64,${buf.toString("base64")}`);
+      else images.push(...(await pdfText(buf)).images.slice(0, 4));
+    } catch {
+      /* unreadable now; the earlier reply still describes it */
+    }
+    if (images.length >= 6) break;
+  }
+  return images.slice(0, 6);
+}
+
+/** Daily cleanup: delete kept images/scanned PDFs older than KEEP_VISUAL_DAYS and drop their paths. */
+export async function removeExpiredVisualUploads(limit = 200): Promise<number> {
+  // The cleanup runs daily; a 3-day window behind the cut-off covers a missed run.
+  const before = new Date(Date.now() - KEEP_VISUAL_DAYS * 86_400_000).toISOString();
+  const since = new Date(Date.now() - (KEEP_VISUAL_DAYS + 3) * 86_400_000).toISOString();
+  const { data } = await supabaseAdmin
+    .from("logic_messages")
+    .select("id, attachments")
+    .lt("created_at", before)
+    .gte("created_at", since)
+    .eq("role", "user")
+    .not("attachments", "is", null)
+    .limit(limit);
+  let removed = 0;
+  for (const row of (data ?? []) as { id: string; attachments: { path?: string }[] | null }[]) {
+    if (!Array.isArray(row.attachments)) continue;
+    const paths = row.attachments.map((a) => a.path).filter((p): p is string => Boolean(p));
+    if (!paths.length) continue;
+    await storage.remove(paths).catch(() => undefined);
+    const stripped = row.attachments.map(({ path: _drop, ...rest }) => rest);
+    await supabaseAdmin.from("logic_messages").update({ attachments: stripped }).eq("id", row.id);
+    removed += paths.length;
+  }
+  return removed;
 }
 
 export function attachmentsBlock(files: ReadAttachment[]): string {

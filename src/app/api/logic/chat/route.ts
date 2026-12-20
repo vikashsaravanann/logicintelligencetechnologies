@@ -17,7 +17,8 @@ import { clip, compactConversationTurns, companyDigest, sharedKnowledge, topicDe
 import { accountContext, asksAboutAccount } from "@/lib/logic/account-context";
 import { canUseModel, modelPlanLabel, hasProFeatures, logicModel } from "@/config/logic-models";
 import { ATTACH } from "@/config/logic-attachments";
-import { attachmentsBlock, readAttachments } from "@/lib/logic/attachments";
+import { attachmentsBlock, readAttachments, readKeptVisuals } from "@/lib/logic/attachments";
+import { buildAttachmentReplay, type StoredAttachment } from "@/lib/logic/attachment-replay";
 import { toGroundedSourceItems } from "@/lib/lang/extract";
 import { OPUS_COMPLEX_UPGRADE_PITCH, isComplexOpusPrompt } from "@/lib/ai/prompt-contracts";
 import { formatTypedMemoriesBlock, loadUserLangMemories, storeExtractedLangMemories } from "@/lib/lang/memory";
@@ -241,6 +242,7 @@ export async function POST(request: Request) {
 
   // Build the conversation context.
   let turns: ChatTurn[] = [];
+  let replayImagePaths: string[] = [];
   let replaceMessageIds: string[] = [];
   let editBefore: string | null = null;
   const saving = settings.save_history;
@@ -284,26 +286,15 @@ export async function POST(request: Request) {
       id: string;
       role: "user" | "assistant";
       content: string;
-      attachments?: { name?: string; excerpt?: string; text?: string }[] | null;
+      attachments?: StoredAttachment[] | null;
     }[]);
     if (regenerate && historyRows[0]?.role === "assistant") {
       replaceMessageIds.push(historyRows[0].id);
       historyRows.shift();
     }
-    turns = historyRows
-      .reverse()
-      .map((r) => {
-        const excerpts = (r.attachments ?? [])
-          .map((a) => {
-            const body = a.excerpt ?? a.text;
-            return body && a.name ? `--- ${a.name} ---\n${body.slice(0, 6000)}` : "";
-          })
-          .filter(Boolean);
-        return {
-          role: r.role,
-          content: excerpts.length ? `${r.content}\n\n[Previously attached files]\n${excerpts.join("\n\n")}` : r.content,
-        };
-      });
+    const replay = buildAttachmentReplay(historyRows.reverse());
+    turns = replay.turns;
+    replayImagePaths = replay.imagePaths;
   } else if (!saving) {
     turns = (parsed.data.history ?? []).slice(-LOGIC_AI.historyTurns * 2);
     conversationId = null;
@@ -370,6 +361,9 @@ export async function POST(request: Request) {
     ...files.filter((f) => f.image).map((f) => f.image!),
     ...files.flatMap((f) => f.images ?? []),
   ];
+  // Follow-up about an image or scanned PDF sent earlier: show it to the model again.
+  const replayedImages = !images.length && replayImagePaths.length ? await readKeptVisuals(user.id, replayImagePaths) : [];
+  images.push(...replayedImages);
 
   let userMessageId: string | null = null;
   const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as {
@@ -385,7 +379,8 @@ export async function POST(request: Request) {
           name: f.name,
           size: sizeMap.get(f.name) ?? 0,
           kind: f.kind,
-          ...(f.text ? { excerpt: f.text.slice(0, 6000) } : {}),
+          ...(f.path ? { path: f.path } : {}),
+          ...(f.text ? { excerpt: f.text.slice(0, 20_000) } : {}),
           ...(prefs.improveModel === true && f.text ? { text: f.text.slice(0, 20_000) } : {}),
         }))
       : parsed.data.attachments.map((a) => ({ name: a.name, size: a.size }));
@@ -482,6 +477,8 @@ export async function POST(request: Request) {
     const parts = [lastTurn.content];
     if (filesText) {
       parts.unshift(`[ATTACHED DOCUMENTS FOR THIS MESSAGE]\n${clip(filesText, 48_000)}`);
+    } else if (replayedImages.length) {
+      parts.unshift(`[RE-ATTACHED IMAGE(S): ${replayedImages.length} image(s) or scanned page(s) the user sent earlier in this conversation are attached again so you can answer this follow-up. Inspect them carefully.]`);
     } else if (images.length) {
       parts.unshift(`[ATTACHED IMAGE(S): ${images.length} uploaded image(s) attached to this turn. Carefully inspect and transcribe/answer all questions, text, equations, and details visible inside the image(s).]`);
     }

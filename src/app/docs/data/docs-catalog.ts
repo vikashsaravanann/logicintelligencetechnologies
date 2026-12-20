@@ -253,7 +253,7 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
     summary: "Drop-in baseURL compatibility for OpenAI SDKs across Python, TypeScript, and Go.",
     codeTitle: "Base URL",
     code: `https://api.logicintelligencetechnologies.in/v1`,
-    notes: ["Legacy lit_sk_ keys remain supported alongside lsi_live_ keys."],
+    notes: ["Keys start with lsi_live_ and are shown once."],
   },
   {
     slug: "cost-estimation",

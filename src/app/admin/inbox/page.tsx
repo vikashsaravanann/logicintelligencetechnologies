@@ -4,10 +4,11 @@ import { ChannelInboxView } from "@/components/portal/ChannelInboxView";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminPageHeader } from "../components/ui";
 import { replyInChannel, setAiPaused } from "./actions";
+import { channelSetupStatus } from "@/lib/omnichannel/setup-status";
 
 export const metadata: Metadata = {
   title: "Channel Inbox | Admin | Logic Intelligence Technologies",
-  description: "Telegram and WhatsApp conversations answered by Logic Super Intelligence.",
+  description: "Telegram, WhatsApp and Instagram conversations answered by Logic Super Intelligence.",
   robots: { index: false, follow: false },
 };
 
@@ -30,8 +31,19 @@ export default async function AdminInboxPage({ searchParams }: Props) {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="Channel Inbox"
-        description="Telegram and WhatsApp chats. Logic Super Intelligence replies automatically; pause it on any chat to reply yourself."
+        description="Telegram, WhatsApp and Instagram chats. Logic Super Intelligence replies automatically; pause it on any chat to reply yourself."
       />
+      <ul className="grid gap-3 sm:grid-cols-3" aria-label="Channel status">
+        {channelSetupStatus(process.env).map((c) => (
+          <li key={c.channel} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${c.ready ? "bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.15)]" : "bg-amber-500 shadow-[0_0_0_4px_rgba(245,158,11,0.15)]"}`} aria-hidden />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-slate-900">{c.label}</span>
+              <span className="block truncate text-xs text-slate-500">{c.ready ? "Connected · AI replying" : `Needs ${c.missing.join(", ")}`}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
       <ChannelInboxView basePath="/admin/inbox" selectedKey={chat} replyAction={replyInChannel} pauseAction={setAiPaused} />
     </div>
   );

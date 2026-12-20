@@ -60,6 +60,7 @@ export default async function ConsolePage() {
       <ConsoleClient
         userId={user.id}
         userEmail={user.email ?? ""}
+        userAvatarUrl={(() => { const m = (user.user_metadata ?? {}) as { avatar_url?: unknown; picture?: unknown }; const u = typeof m.avatar_url === "string" ? m.avatar_url : typeof m.picture === "string" ? m.picture : ""; return /^https:\/\//.test(u) ? u : null; })()}
         planId={quota.planId}
         planName={plan.name}
         initialKeys={(keyRows ?? []) as ConsoleKeyRecord[]}

@@ -266,7 +266,7 @@ export default function ApiDocsInteractive() {
               <h2 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">Authentication and account limits</h2>
             </div>
             <p className="text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-              Use a key created in the Logic Console. New keys begin with <code>lsi_live_</code>; existing <code>lit_sk_</code> keys remain supported. Keys are shown once and stored as SHA-256 hashes.
+              Use a key created in the Logic Console. Keys begin with <code>lsi_live_</code>. Keys are shown once and stored as SHA-256 hashes.
             </p>
             <Link href="/console" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#1565C0] underline">
               Manage API keys in the Logic Console

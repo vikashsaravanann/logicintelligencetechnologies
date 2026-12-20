@@ -79,7 +79,7 @@ test("Logic API keys: format, hashing and plan limits", () => {
   assert.equal(looksLikeApiKey("lit_sk_short"), false);
   assert.equal(looksLikeApiKey(`lsi_live_${"a".repeat(64)}`), true);
   assert.equal(looksLikeApiKey(`lsi_test_${"a".repeat(64)}`), false);
-  assert.equal(looksLikeApiKey(`lit_sk_${"a".repeat(40)}`), true);
+  assert.equal(looksLikeApiKey(`lit_sk_${"a".repeat(40)}`), false, "legacy lit_sk_ keys are no longer accepted");
   assert.equal(apiKeyLimit("included"), 2);
   assert.equal(apiKeyLimit("plus"), 2);
   assert.equal(apiKeyLimit("pro"), 10);

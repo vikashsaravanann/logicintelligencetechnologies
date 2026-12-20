@@ -5,6 +5,7 @@ import { logicModel } from "@/config/logic-models";
 import { buildSystemPrompt, db } from "@/lib/logic/server";
 import { streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest, topicDetail } from "@/lib/logic/knowledge";
+import { telegramCommandToPrompt } from "./telegram-profile";
 import { liveLookupRich, liveNeed } from "@/lib/logic/live-search";
 
 /**
@@ -96,7 +97,8 @@ export function parseTelegram(body: unknown): InboundMessage | null {
   if (!m || chatId === undefined || m.from?.is_bot) return null;
   // Private chats only; group chats are ignored until an admin turns them on.
   if (m.chat?.type && m.chat.type !== "private") return null;
-  const text = (m.text ?? m.caption ?? "").trim();
+  // Menu commands (/services, /book…) become the question the bot should answer.
+  const text = telegramCommandToPrompt((m.text ?? m.caption ?? "").trim());
   const name = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.from?.username || null;
   return {
     channel: "telegram",

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { dispatchAutomationEvent } from "@/lib/automation/dispatch";
+import { removeExpiredVisualUploads } from "@/lib/logic/attachments";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -57,5 +58,8 @@ export async function GET(request: Request) {
     // 'error' leaves the event pending for the next run.
   }
 
-  return NextResponse.json({ ok: true, dispatched, failed, notConfigured, considered: events?.length ?? 0 });
+  // Daily housekeeping: images and scanned PDFs kept for chat follow-ups expire after 7 days.
+  const expiredUploads = await removeExpiredVisualUploads().catch(() => 0);
+
+  return NextResponse.json({ ok: true, dispatched, failed, notConfigured, considered: events?.length ?? 0, expiredUploads });
 }

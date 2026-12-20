@@ -236,12 +236,12 @@ export function CapabilitiesTab({ settings }: Props) {
       <Panel title="Upcoming Capabilities" description="Honest preview of capabilities currently under engineering verification.">
         <Row label="AI Image Generation" hint="Text-to-image synthesis inside Canvas.">
           <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
-            Coming Soon
+            Upcoming
           </span>
         </Row>
         <Row label="Downloadable Interactive HTML Export" hint="Standalone interactive micro-app HTML bundle downloads.">
           <span className="inline-flex items-center rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
-            Coming Soon
+            Upcoming
           </span>
         </Row>
       </Panel>

@@ -52,7 +52,7 @@ export function unauthorizedMcpHeaders(): Record<string, string> {
 
 /**
  * Resolve strictly authenticated MCP / Developer caller context from either
- * OAuth 2.1 access token (`lit_oa_...`) or Developer API Key (`lsi_live_...`; legacy `lit_sk_...` keys are also accepted).
+ * OAuth 2.1 access token (`lit_oa_...`) or Developer API Key (`lsi_live_...`).
  */
 export async function authenticateDeveloperBearer(authHeader: string | null): Promise<McpAuthContext | null> {
   const token = (authHeader ?? "").replace(/^Bearer\s+/i, "").trim();

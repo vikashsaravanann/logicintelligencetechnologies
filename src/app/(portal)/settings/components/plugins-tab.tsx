@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, ClipboardCopy, ExternalLink, Plug, Plus, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
 import { PluginLogo } from "./plugin-logo";
 import { CONNECTORS, PLUGIN_STATUS_LABEL } from "@/config/plugins";
+import { LOGIC_SKILLS } from "@/config/logic-skills";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
 import { Panel, Row, Toggle, buttonClass, ghostButtonClass, inputClass } from "./settings-ui";
 import { useOptionalSettingsStore } from "./settings-store";
@@ -198,7 +199,9 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
         ) : null}
       </Panel>
 
-      {/* App connectors: Beta and Coming soon */}
+      <SkillsPanel />
+
+      {/* App connectors: Beta and Upcoming (each card opens Request access) */}
       <div className="lit-plasma-banner relative overflow-hidden rounded-[26px] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -208,14 +211,14 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
                 setBetaTarget({
                   slug: "connectors-plugins-suite",
                   name: "Connectors & Plugins (Beta)",
-                  description: "Early access to app connectors: WhatsApp Business, Telegram, Website chat, Google Workspace, Microsoft 365, Slack, Notion, GitHub, Hugging Face and more.",
+                  description: "Early access to app connectors: WhatsApp Business, Google Workspace, Microsoft 365, Slack, Notion, GitHub, Hugging Face and more.",
                   platform: "settings",
                 })
               }
               className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-amber-300/70 transition hover:scale-[1.02]"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-              App Connectors · Beta & Coming soon · Request Access
+              App Connectors · Beta · Upcoming · Request access
             </button>
             <h2 className="mt-2.5 text-[19px] sm:text-[21px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
               App Connectors
@@ -264,5 +267,74 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
 
       <BetaRequestModal target={betaTarget} onClose={() => setBetaTarget(null)} defaultEmail={defaultEmail} defaultName={defaultName} />
     </div>
+  );
+}
+
+/** Installable skills: each one is saved as a Custom Assistant the user can pick in chat. */
+function SkillsPanel() {
+  const [installed, setInstalled] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    void fetch("/api/logic/assistants", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { assistants: [] }))
+      .then((j: { assistants?: { name: string }[] }) => setInstalled(new Set((j.assistants ?? []).map((a) => a.name))))
+      .catch(() => undefined);
+  }, []);
+
+  async function install(id: string) {
+    const skill = LOGIC_SKILLS.find((s) => s.id === id);
+    if (!skill) return;
+    setBusy(id);
+    setNote(null);
+    try {
+      const res = await fetch("/api/logic/assistants", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: skill.name, description: skill.description, instructions: skill.instructions, starter: skill.starter, default_model: skill.default_model }),
+      });
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(j.error || "Could not install this skill.");
+      setInstalled((cur) => new Set(cur).add(skill.name));
+      setNote(`${skill.name} installed. Pick it from Custom Assistants in a new chat.`);
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "Could not install this skill.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Panel title="Skills" description="Ready-made expert modes for Logic Super Intelligence. Installing a skill adds it to your Custom Assistants.">
+      {note ? <p role="status" className="mx-6 mt-4 rounded-xl bg-sky-50 px-4 py-2.5 text-[13px] text-sky-900 ring-1 ring-sky-200">{note}</p> : null}
+      <ul className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6">
+        {LOGIC_SKILLS.map((s) => {
+          const done = installed.has(s.name);
+          return (
+            <li key={s.id} className="flex items-start gap-3 rounded-2xl border border-[var(--lit-border-light,#E6E4DD)] bg-white p-4 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600 ring-1 ring-sky-200/70">
+                <Sparkles className="h-4 w-4" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-[14px] font-semibold text-[var(--lit-navy,#0B2545)]">{s.name}</p>
+                  <button
+                    type="button"
+                    disabled={done || busy === s.id}
+                    onClick={() => void install(s.id)}
+                    className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold transition ${done ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-[#0D1B3E] text-white hover:bg-[#162C5B] disabled:opacity-60"}`}
+                  >
+                    {done ? "Installed" : busy === s.id ? "Installing…" : "Install"}
+                  </button>
+                </div>
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-sky-700/80">{s.category}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">{s.description}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
   );
 }

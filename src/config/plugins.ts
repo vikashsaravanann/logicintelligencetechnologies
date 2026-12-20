@@ -1,14 +1,12 @@
 /**
  * Connectors and plugins for Logic Super Intelligence.
- * "beta": request access now. "coming-soon": planned, request early access.
+ * "beta": request access now. "coming-soon" (shown as "Upcoming"): planned, request early access.
  * Logos are each platform's own mark (Simple Icons / Wikimedia Commons originals).
  */
 export type PluginStatus = "beta" | "coming-soon";
 
 export const PLUGINS = [
   { id: "whatsapp", name: "WhatsApp Business", category: "Messaging", iconSrc: "/images/social/whatsapp-circle.png", status: "beta" as PluginStatus, description: "Answer customer messages on WhatsApp with an AI assistant trained on your business." },
-  { id: "telegram", name: "Telegram", category: "Messaging", iconSrc: "/images/connectors/telegram.svg", status: "beta" as PluginStatus, description: "A Telegram bot for support, bookings or internal team questions." },
-  { id: "website-chat", name: "Website chat", category: "Web", iconSrc: "/images/logos/circular/lit-company-256.png", status: "beta" as PluginStatus, description: "An AI chat widget for your own website, like the one on this site." },
   { id: "google-calendar", name: "Google Calendar", category: "Productivity", iconSrc: "/images/connectors/google-calendar.svg", status: "beta" as PluginStatus, description: "Let your assistant check availability and book appointments." },
   { id: "google-sheets", name: "Google Sheets", category: "Data", iconSrc: "/images/connectors/google-sheets.svg", status: "beta" as PluginStatus, description: "Save leads, orders or form answers straight into a sheet." },
   { id: "cashfree", name: "Cashfree Payments", category: "Payments", iconSrc: "/images/connectors/cashfree.png", status: "beta" as PluginStatus, description: "Take payments from chat or your website with Cashfree." },
@@ -41,4 +39,4 @@ export const PLUGINS = [
 
 export const CONNECTORS = PLUGINS;
 
-export const PLUGIN_STATUS_LABEL: Record<PluginStatus, string> = { beta: "Beta", "coming-soon": "Coming soon" };
+export const PLUGIN_STATUS_LABEL: Record<PluginStatus, string> = { beta: "Beta", "coming-soon": "Upcoming" };

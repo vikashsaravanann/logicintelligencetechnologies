@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { modelMixFromUsage } from "@/config/logic-models";
+import { parseChatSse } from "@/lib/console/sse-reply";
 import {
   Activity,
   AlertTriangle,
@@ -146,6 +148,7 @@ const NAV_IDS = new Set<string>([...CONSOLE_NAV.map((i) => i.id), "usage-minimal
 export function ConsoleClient({
   userId = "",
   userEmail,
+  userAvatarUrl = null,
   planId,
   planName,
   initialKeys,
@@ -157,6 +160,7 @@ export function ConsoleClient({
 }: {
   userId?: string;
   userEmail: string;
+  userAvatarUrl?: string | null;
   planId: string;
   planName: string;
   initialKeys: ConsoleKeyRecord[];
@@ -213,6 +217,7 @@ export function ConsoleClient({
   const [revealedKey, setRevealedKey] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const [wbMeta, setWbMeta] = useState<{ model: string | null; ms: number } | null>(null);
   // Workbench state
   const [wbModel, setWbModel] = useState<"logic-swift-1.0" | "logic-core-1.0" | "logic-prism-1.0" | "logic-forge-1.0" | "logic-apex-1.0">("logic-swift-1.0");
   const [wbSystem, setWbSystem] = useState("You are a concise software architecture assistant.");
@@ -284,23 +289,8 @@ export function ConsoleClient({
         ];
   }, [filteredUsage, windowFilter]);
 
-  const modelSeries = useMemo(() => {
-    const counts: Record<string, number> = {
-      "Logic Swift 1.0": 0,
-      "Logic Core 1.0": 0,
-      "Logic Apex 1.0": 0,
-    };
-    for (const r of filteredUsage) {
-      const m = (r.model || "").toLowerCase();
-      if (m.includes("apex")) counts["Logic Apex 1.0"] += 1;
-      else if (m.includes("core")) counts["Logic Core 1.0"] += 1;
-      else counts["Logic Swift 1.0"] += 1;
-    }
-    return Object.entries(counts).map(([name, calls]) => ({
-      name: name.replace("Logic ", ""),
-      calls,
-    }));
-  }, [filteredUsage]);
+  // All five models (plus "Other" for unknown ids), in catalogue order.
+  const modelSeries = useMemo(() => modelMixFromUsage(filteredUsage), [filteredUsage]);
 
   async function createKey(e: React.FormEvent) {
     e.preventDefault();
@@ -361,7 +351,9 @@ export function ConsoleClient({
   async function runWorkbench() {
     if (!wbPrompt.trim()) return;
     setWbRunning(true);
-    setWbOutput("Running against Logic Super Intelligence workspace session…");
+    setWbMeta(null);
+    setWbOutput(null);
+    const startedAt = performance.now();
     try {
       const res = await fetch("/api/logic/chat", {
         method: "POST",
@@ -371,22 +363,13 @@ export function ConsoleClient({
           message: `${wbSystem ? `[System Instruction: ${wbSystem}]\n\n` : ""}${wbPrompt}`,
         }),
       });
-      const text = await res.text();
-      const lines = text
-        .split("\n")
-        .filter((l) => l.startsWith("data:"))
-        .map((l) => l.slice(5).trim());
-      let assembled = "";
-      for (const l of lines) {
-        try {
-          const parsed = JSON.parse(l) as { text?: string; error?: string };
-          if (parsed.text) assembled += parsed.text;
-          if (parsed.error && !assembled) assembled = `Error: ${parsed.error}`;
-        } catch {
-          /* ignore */
-        }
+      const reply = parseChatSse(await res.text());
+      if (!res.ok && !reply.text) {
+        setWbOutput(`Error ${res.status}: ${reply.error ?? "the request was not accepted."}`);
+        return;
       }
-      setWbOutput(assembled || "Completed with empty output.");
+      setWbMeta({ model: reply.model, ms: Math.round(performance.now() - startedAt) });
+      setWbOutput(reply.text || (reply.error ? `Error: ${reply.error}` : "The model returned an empty reply."));
     } catch {
       setWbOutput("Request failed. Confirm your session is active.");
     } finally {
@@ -493,11 +476,9 @@ export function ConsoleClient({
             <Sparkles className="h-4 w-4" aria-hidden /> Logic Super Intelligence <ExternalLink className="ml-auto h-3 w-3 opacity-50" aria-hidden />
           </a>
           <div className="mt-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0D1B3E] text-xs font-semibold uppercase text-white">
-              {userEmail.slice(0, 1)}
-            </span>
+            <ConsoleAvatar email={userEmail} url={userAvatarUrl} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-[var(--lit-ink)]" title={userEmail}>
+              <p className="break-all text-[11.5px] font-medium leading-snug text-[var(--lit-ink)]" title={userEmail}>
                 {userEmail}
               </p>
               <Link href={planId === "max" ? "/logic/plans" : "/pricing"} className="text-[11px] font-semibold text-[#6D4AFF] hover:underline">
@@ -781,7 +762,7 @@ export function ConsoleClient({
                       className="border border-[var(--lit-border-light,#E6E4DD)] bg-white dark:border-white/10 dark:bg-white/[0.03] rounded-2xl p-4"
                     >
                       <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">{card.label}</div>
-                      <div className="mt-1.5 text-xl font-bold tracking-tight text-[var(--lit-ink)]">{card.value}</div>
+                      <div className="mt-1.5 text-xl font-bold tabular-nums tracking-tight text-[var(--lit-ink)]"><CountUp text={card.value} /></div>
                       <div className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">{card.sub}</div>
                     </motion.div>
                   ))}
@@ -809,6 +790,7 @@ export function ConsoleClient({
                           <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
                           <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#64748B" }} />
                           <YAxis tick={{ fontSize: 11, fill: "#64748B" }} />
+                          <YAxis yAxisId="req" orientation="right" allowDecimals={false} tick={{ fontSize: 11, fill: "#0EA5E9" }} width={32} />
                           <Tooltip
                             contentStyle={{
                               backgroundColor: "rgba(15, 23, 42, 0.94)",
@@ -818,7 +800,8 @@ export function ConsoleClient({
                               fontSize: "12px",
                             }}
                           />
-                          <Area type="monotone" dataKey="tokens" stroke="#6D4AFF" strokeWidth={2} fillOpacity={1} fill="url(#litConsoleTok)" />
+                          <Area type="monotone" dataKey="tokens" name="Tokens" stroke="#6D4AFF" strokeWidth={2} fillOpacity={1} fill="url(#litConsoleTok)" isAnimationActive animationDuration={1100} animationEasing="ease-out" activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }} />
+                          <Area type="monotone" dataKey="requests" name="Requests" yAxisId="req" stroke="#0EA5E9" strokeWidth={2} strokeDasharray="4 3" fill="transparent" isAnimationActive animationBegin={250} animationDuration={1100} animationEasing="ease-out" />
                         </AreaChart>
                       </ResponsiveContainer>
                     </div>
@@ -828,6 +811,7 @@ export function ConsoleClient({
                     <div className="mb-4 flex items-center gap-2">
                       <Gauge className="h-4 w-4 text-sky-500" />
                       <h2 className="text-sm font-bold text-[var(--lit-ink)]">Model Traffic Mix</h2>
+                      <span className="ml-auto text-xs text-neutral-500">{modelSeries.reduce((a, m) => a + m.calls, 0)} calls</span>
                     </div>
                     <div className="h-64 w-full">
                       <ResponsiveContainer width="100%" height="100%">
@@ -844,7 +828,11 @@ export function ConsoleClient({
                               fontSize: "12px",
                             }}
                           />
-                          <Bar dataKey="calls" fill="#0EA5E9" radius={[8, 8, 0, 0]} />
+                          <Bar dataKey="calls" name="Calls" radius={[8, 8, 0, 0]} isAnimationActive animationDuration={900} animationEasing="ease-out">
+                            {modelSeries.map((m, i) => (
+                              <Cell key={m.id} fill={MIX_COLORS[i % MIX_COLORS.length]} />
+                            ))}
+                          </Bar>
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -980,9 +968,9 @@ export function ConsoleClient({
             {/* WORKBENCH TAB */}
             {activeTab === "workbench" && (
               <section className="border border-[var(--lit-border-light,#E6E4DD)] bg-white dark:border-white/10 dark:bg-white/[0.03] grid grid-cols-1 gap-6 rounded-3xl p-6 lg:grid-cols-12">
-                <div className="space-y-4 lg:col-span-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold">API Prompt Workbench</h2>
+                <div className="flex min-w-0 flex-col gap-4 lg:col-span-6">
+                  <div className="flex h-8 items-center justify-between gap-3">
+                    <h2 className="text-base font-bold">Prompt Workbench</h2>
                     <select
                       value={wbModel}
                       onChange={(e) => setWbModel(e.target.value as typeof wbModel)}
@@ -1007,7 +995,7 @@ export function ConsoleClient({
                   <div>
                     <label className="mb-1 block text-xs font-medium text-neutral-500">User prompt</label>
                     <textarea
-                      rows={4}
+                      rows={7}
                       value={wbPrompt}
                       onChange={(e) => setWbPrompt(e.target.value)}
                       className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg)] p-3 text-xs outline-none focus:border-[#6D4AFF]"
@@ -1021,7 +1009,7 @@ export function ConsoleClient({
                       className="inline-flex items-center gap-2 rounded-xl bg-[#6D4AFF] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#5B3BE6] disabled:opacity-60"
                     >
                       <Play className="h-3.5 w-3.5" />
-                      {wbRunning ? "Running..." : "Run Prompt"}
+                      {wbRunning ? "Running…" : "Run prompt"}
                     </button>
                     <button
                       type="button"
@@ -1033,11 +1021,31 @@ export function ConsoleClient({
                   </div>
                 </div>
 
-                <div className="flex flex-col space-y-3 lg:col-span-6">
-                  <div className="text-xs font-semibold text-neutral-500">Model Output</div>
-                  <pre className="min-h-[240px] flex-1 overflow-auto whitespace-pre-wrap rounded-2xl bg-neutral-950 p-4 font-mono text-xs leading-relaxed text-neutral-100">
-                    {wbOutput ?? 'Click "Run Prompt" to test live inference on your current session.'}
-                  </pre>
+                <div className="flex min-w-0 flex-col gap-2 lg:col-span-6">
+                  <div className="flex h-8 items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-neutral-500">Model output</span>
+                    <span className="flex items-center gap-2 text-[11px] text-neutral-500">
+                      {wbMeta ? <span className="tabular-nums">{wbMeta.model ?? wbModel} · {(wbMeta.ms / 1000).toFixed(1)}s</span> : null}
+                      {wbOutput && !wbRunning ? (
+                        <button type="button" onClick={() => copy("wb-out", wbOutput)} className="rounded-md border border-[var(--lit-border-light,#DFE7EF)] px-2 py-0.5 font-medium hover:bg-black/[0.04]">
+                          {copiedId === "wb-out" ? "Copied" : "Copy"}
+                        </button>
+                      ) : null}
+                    </span>
+                  </div>
+                  <div className="relative h-[340px] overflow-hidden rounded-2xl bg-neutral-950">
+                    {wbRunning ? (
+                      <div className="absolute inset-0 grid place-items-center">
+                        <span className="flex items-center gap-2 text-xs text-neutral-400">
+                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-600 border-t-[#8B6DFF]" aria-hidden />
+                          Running {wbModel.replace(/^logic-/, "").replace(/-1\.0$/, "")}…
+                        </span>
+                      </div>
+                    ) : null}
+                    <pre className={`h-full overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-relaxed ${wbOutput ? "text-neutral-100" : "text-neutral-500"}`}>
+                      {wbRunning ? "" : (wbOutput ?? 'Press "Run prompt" to send this prompt to the selected model.')}
+                    </pre>
+                  </div>
                 </div>
               </section>
             )}
@@ -1130,12 +1138,60 @@ export function ConsoleClient({
                 <Shield className="h-4 w-4 text-[#6D4AFF]" />
                 Data Privacy &amp; Commercial Terms
               </div>
-              API requests authenticated via `lsi_live_` keys (legacy `lit_sk_` keys remain supported) or OAuth 2.1 tokens are excluded from model training and
+              API requests authenticated via `lsi_live_` keys or OAuth 2.1 tokens are excluded from model training and
               handled under India&apos;s DPDP Act 2023.
             </section>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Profile picture from Google or GitHub sign-in, falling back to the first letter of the email. */
+function ConsoleAvatar({ email, url }: { email: string; url: string | null }) {
+  const [broken, setBroken] = useState(false);
+  if (url && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- provider avatar host varies (Google, GitHub); referrerPolicy keeps Google images loading
+      <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-black/10" />
+    );
+  }
+  return (
+    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0D1B3E] text-xs font-semibold uppercase text-white">{email.slice(0, 1) || "?"}</span>
+  );
+}
+
+const MIX_COLORS = ["#0EA5E9", "#6D4AFF", "#14B8A6", "#F59E0B", "#E11D48", "#94A3B8"] as const;
+
+/** Counts the leading number of a KPI string up from 0 (e.g. "1,240" or "12.5%"); other text is shown as is. */
+function CountUp({ text, ms = 900 }: { text: string; ms?: number }) {
+  const match = /^([\d,]+(?:\.\d+)?)(.*)$/.exec(text);
+  const target = match ? Number(match[1].replace(/,/g, "")) : NaN;
+  const decimals = match && match[1].includes(".") ? match[1].split(".")[1].length : 0;
+  const [shown, setShown] = useState(Number.isFinite(target) ? 0 : target);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setShown(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      setShown(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  if (!match || !Number.isFinite(target)) return <>{text}</>;
+  const body = match[1].includes(",") ? Math.round(shown).toLocaleString("en-IN") : shown.toFixed(decimals);
+  return (
+    <>
+      {body}
+      {match[2]}
+    </>
   );
 }

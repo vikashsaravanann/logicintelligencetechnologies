@@ -27,7 +27,7 @@
    - Features the **5-model lineup** — **`Logic Swift 1.0`**, **`Logic Core 1.0`**, **`Logic Prism 1.0`**, **`Logic Forge 1.0`** and **`Logic Apex 1.0`** — with live web research, PDF/image visual reading, interactive Canvas & Guided Learning modes, **Projects + Knowledge Files + Cross-Chat Project Memory**, Web Push & bi-directional swipe notifications, and 25 end-to-end Settings modules.
    - Product family built and operated by **Logic Intelligence Technologies**: **`Logic Voice`**, **`Groundline`**, **`Campus Drivers`**, and **`Health Care`**.
 2. **Universal MCP Server (`/api/mcp` & `/.well-known/*`):**
-   - Stateless Streamable HTTP Model Context Protocol server with **OAuth 2.1 PKCE** dynamic client registration (`/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`) and scoped Bearer tokens (`lsi_live_...` from `/console`; legacy `lit_sk_...` keys remain supported), plus a local `stdio` bridge (`logic mcp serve`).
+   - Stateless Streamable HTTP Model Context Protocol server with **OAuth 2.1 PKCE** dynamic client registration (`/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`) and scoped Bearer tokens (`lsi_live_...` from `/console`), plus a local `stdio` bridge (`logic mcp serve`).
 3. **Logic CLI (`logic` — `packages/logic-cli`):**
    - Zero-dependency terminal agent and MCP stdio bridge distributed via self-hosted verified tarball (`public/downloads/logic-cli.tgz`) and `install.sh`, supporting `logic login`, streaming responses, slash commands (`/code-search`, `/diff`, `/review`, `/loop`, `/mcp`), dynamic `SKILL.md` discovery, and an `allow` / `ask` / `deny` command safety harness.
 4. **Cross-Platform Native Shells:**

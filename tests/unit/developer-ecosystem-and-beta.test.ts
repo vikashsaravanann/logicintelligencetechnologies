@@ -48,10 +48,12 @@ test("OAuth 2.1 PKCE S256 challenge and MCP 401 discovery headers conform to RFC
 
 test("Beta copy invariant removes 'Coming soon' and preserves exact confirmation message", () => {
   assert.equal(BETA_CONFIRM_TEXT, "You have been requested for beta. Our team will contact you shortly");
-  // The connector list is the one place that labels planned connectors "Coming soon"
-  // (owner instruction, Dec 2026); each one still opens the same request-access form.
+  // Planned connectors are labelled "Upcoming" (owner instruction, 21 Dec 2026: no "Coming soon");
+  // each one still opens the same request-access form.
   const plugins = readFileSync(join(ROOT, "src/config/plugins.ts"), "utf8");
-  assert.match(plugins, /"coming-soon": "Coming soon"/);
+  assert.match(plugins, /"coming-soon": "Upcoming"/);
+  assert.doesNotMatch(plugins, /"Coming soon"/);
+  assert.doesNotMatch(plugins, /id: "(telegram|website-chat)"/, "Telegram and Website chat are not app connectors");
   assert.doesNotMatch(plugins, /instagram/i, "Instagram has no official MCP connector and stays out of the list");
   const files = [
     "src/config/logic-capabilities.ts",
@@ -124,7 +126,7 @@ test("packages/logic-mcp emits strict single-line JSON-RPC on stdout without ban
 });
 
 test("@logic-intelligence/sdk instantiates cleanly", () => {
-  const client = new LogicClient({ apiKey: "lit_sk_test_0000" });
+  const client = new LogicClient({ apiKey: "lsi_live_test_0000" });
   assert.equal(typeof client.messages.create, "function");
   assert.equal(typeof client.messages.countTokens, "function");
   assert.equal(typeof client.models.list, "function");
