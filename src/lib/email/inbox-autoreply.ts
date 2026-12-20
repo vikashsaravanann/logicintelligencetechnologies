@@ -1,6 +1,5 @@
 import "server-only";
 import * as React from "react";
-import { ImapFlow } from "imapflow";
 import { COMPANY } from "@/config/company";
 import { sendEmail } from "@/lib/email/send-email";
 import AdminGenericEmail from "@/emails/admin-generic-email";
@@ -12,10 +11,12 @@ import { channelLeadSignal } from "@/lib/omnichannel/format";
 import { replySubject, shouldAutoReply } from "./inbox-rules";
 
 /**
- * Reads new, unread, unanswered mail in the hello@ inbox (Zoho IMAP, same app
- * password as SMTP), answers people with a Logic Super Intelligence reply,
- * flags the mail \Answered (it stays unread for the team), raises an Admin
- * enquiry for real interest and alerts the founder. Bots and lists are skipped.
+ * Reads new unread mail in the hello@ inbox through the Zoho Mail API (works
+ * on the free plan; OAuth Self Client refresh token), answers people with a
+ * Logic Super Intelligence reply sent over our SMTP, raises an Admin enquiry
+ * for real interest and alerts the founder. Bots, lists and auto-replies are
+ * skipped; each message is answered at most once (email_outbox idempotency).
+ * Mail stays unread so the team still sees it.
  */
 
 const MAX_PER_RUN = 5;
@@ -32,7 +33,7 @@ const EMAIL_RULES = [
   "Plain text only: no Markdown headings, no ** markers.",
 ].join("\n");
 
-type Inbound = { uid: number; messageId: string; from: string; name: string; subject: string; text: string };
+type Inbound = { messageId: string; from: string; name: string; subject: string; text: string };
 
 async function draftReply(m: Inbound): Promise<string> {
   const model = logicModel("core");
@@ -58,112 +59,115 @@ async function draftReply(m: Inbound): Promise<string> {
   return out.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").trim();
 }
 
-async function plainBody(client: ImapFlow, uid: number): Promise<string> {
-  const msg = await client.fetchOne(String(uid), { bodyStructure: true }, { uid: true });
-  type Node = { part?: string; type?: string; childNodes?: Node[] };
-  const find = (n: Node | undefined, type: string): string | null => {
-    if (!n) return null;
-    if (n.type === type) return n.part ?? "1";
-    for (const c of n.childNodes ?? []) {
-      const hit = find(c, type);
-      if (hit) return hit;
-    }
-    return null;
-  };
-  const root = (msg && typeof msg === "object" ? (msg as { bodyStructure?: Node }).bodyStructure : undefined);
-  const part = find(root, "text/plain") ?? find(root, "text/html");
-  if (!part) return "";
-  const { content } = await client.download(String(uid), part, { uid: true });
-  if (!content) return "";
-  const chunks: Buffer[] = [];
-  for await (const c of content) chunks.push(Buffer.from(c));
-  const raw = Buffer.concat(chunks).toString("utf8");
-  const text = part && find(root, "text/plain") ? raw : raw.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ");
-  // Drop quoted history below the person's own words.
-  return text.split(/\n(?:On .+wrote:|-----Original Message-----|>)/)[0].replace(/\s+\n/g, "\n").trim();
+const ZOHO_ACCOUNTS = () => process.env.ZOHO_ACCOUNTS_URL?.trim() || "https://accounts.zoho.in";
+const ZOHO_MAIL = () => process.env.ZOHO_MAIL_API_URL?.trim() || "https://mail.zoho.in/api";
+
+async function zohoAccessToken(): Promise<string | null> {
+  const id = process.env.ZOHO_CLIENT_ID?.trim();
+  const secret = process.env.ZOHO_CLIENT_SECRET?.trim();
+  const refresh = process.env.ZOHO_REFRESH_TOKEN?.trim();
+  if (!id || !secret || !refresh) return null;
+  const body = new URLSearchParams({ refresh_token: refresh, client_id: id, client_secret: secret, grant_type: "refresh_token" });
+  const res = await fetch(`${ZOHO_ACCOUNTS()}/oauth/v2/token`, { method: "POST", body, signal: AbortSignal.timeout(10_000) }).catch(() => null);
+  const json = (await res?.json().catch(() => null)) as { access_token?: string } | null;
+  return json?.access_token ?? null;
 }
 
-export async function processInboxAutoReplies(): Promise<{ checked: number; replied: number; skipped: number; error?: string }> {
-  const pass = process.env.SMTP_HELLO_PASS?.trim();
-  if (!pass || process.env.INBOX_AUTOREPLY_ENABLED === "false") return { checked: 0, replied: 0, skipped: 0, error: "not_configured" };
-  const client = new ImapFlow({
-    host: process.env.IMAP_HOST?.trim() || "imap.zoho.in",
-    port: 993,
-    secure: true,
-    auth: { user: process.env.SMTP_HELLO_USER?.trim() || COMPANY.emails.hello, pass },
-    logger: false,
-    socketTimeout: 30_000,
-  });
-  let checked = 0, replied = 0, skipped = 0;
-  try {
-    await client.connect();
-    const lock = await client.getMailboxLock("INBOX");
-    try {
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-      const found = await client.search({ seen: false, answered: false, since }, { uid: true });
-      const uids = (Array.isArray(found) ? found : []).slice(-MAX_PER_RUN);
-      for (const uid of uids) {
-        checked++;
-        const meta = await client.fetchOne(String(uid), { envelope: true, headers: ["auto-submitted", "list-unsubscribe", "list-id", "precedence", "x-autoreply", "x-autorespond"] }, { uid: true });
-        if (!meta || typeof meta !== "object") continue;
-        const env = (meta as { envelope?: { messageId?: string; subject?: string; from?: Array<{ address?: string; name?: string }> } }).envelope;
-        const headerText = (meta as { headers?: Buffer }).headers?.toString("utf8") ?? "";
-        const headers: Record<string, string> = {};
-        for (const line of headerText.split(/\r?\n/)) {
-          const i = line.indexOf(":");
-          if (i > 0) headers[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
-        }
-        const from = env?.from?.[0]?.address ?? "";
-        const subject = env?.subject ?? "";
-        if (!shouldAutoReply({ from, subject, headers })) {
-          skipped++;
-          continue;
-        }
-        const m: Inbound = { uid, messageId: env?.messageId ?? `uid-${uid}`, from, name: env?.from?.[0]?.name || from.split("@")[0], subject, text: await plainBody(client, uid) };
-        if (m.text.length < 2) {
-          skipped++;
-          continue;
-        }
-        const reply = await draftReply(m);
-        if (!reply) continue;
-        const res = await sendEmail({
-          to: m.from,
-          from: "hello",
-          subject: replySubject(subject),
-          category: "transactional",
-          eventType: "inbox-autoreply",
-          templateKey: "admin-generic-email",
-          idempotencyKey: `inbox-reply:${m.messageId}`,
-          react: React.createElement(AdminGenericEmail, { message: reply }),
-        });
-        if (!res.success) continue;
-        await client.messageFlagsAdd(String(uid), ["\\Answered"], { uid: true });
-        replied++;
+async function zoho<T>(token: string, path: string): Promise<T | null> {
+  const res = await fetch(`${ZOHO_MAIL()}${path}`, { headers: { authorization: `Zoho-oauthtoken ${token}` }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (!res?.ok) return null;
+  const json = (await res.json().catch(() => null)) as { data?: T } | null;
+  return json?.data ?? null;
+}
 
-        const signal = channelLeadSignal([`${subject}\n${m.text}`]);
-        if (signal.topic) {
-          await db.from("contact_leads").insert({
-            name: clip(m.name, 120),
-            email: m.from,
-            phone: signal.phone,
-            project_type: signal.topic,
-            source: "email-inbox",
-            enquiry_type: "general",
-            page_url: "/admin/leads",
-            message: clip(`Email: ${subject}\n\n${m.text}`, 4000),
-          });
-          const { notifyFounder } = await import("@/lib/omnichannel/founder");
-          await notifyFounder({ kind: "lead", name: m.name, email: m.from, phone: signal.phone, topic: `${signal.topic} (via email: ${clip(subject, 80)})` }, `email:${m.messageId}`);
-        }
-      }
-    } finally {
-      lock.release();
-    }
-    await client.logout();
-    return { checked, replied, skipped };
-  } catch (error) {
-    await client.logout().catch(() => undefined);
-    const message = error instanceof Error ? ((error as { responseText?: string }).responseText ?? error.message) : "unknown";
-    return { checked, replied, skipped, error: clip(message, 160) };
+function htmlToText(html: string): string {
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<br\s*\/?>(?!\n)/gi, "\n")
+    .replace(/<\/(p|div|li|tr|h\d)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n\n")
+    .split(/\n(?:On .+wrote:|-----Original Message-----|From: .+\nSent: )/)[0]
+    .trim();
+}
+
+function parseHeaders(raw: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const line of raw.split(/\r?\n/)) {
+    const i = line.indexOf(":");
+    if (i > 0 && !/^\s/.test(line)) out[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
   }
+  return out;
+}
+
+type ZohoListItem = { messageId: string; folderId: string; fromAddress?: string; sender?: string; subject?: string; receivedTime?: string };
+
+export async function processInboxAutoReplies(): Promise<{ checked: number; replied: number; skipped: number; error?: string }> {
+  if (process.env.INBOX_AUTOREPLY_ENABLED === "false") return { checked: 0, replied: 0, skipped: 0, error: "disabled" };
+  const token = await zohoAccessToken();
+  if (!token) return { checked: 0, replied: 0, skipped: 0, error: "zoho_not_configured" };
+  let accountId = process.env.ZOHO_MAIL_ACCOUNT_ID?.trim() || "";
+  if (!accountId) {
+    const accounts = await zoho<Array<{ accountId: string; primaryEmailAddress?: string }>>(token, "/accounts");
+    accountId = accounts?.find((a) => a.primaryEmailAddress?.toLowerCase() === COMPANY.emails.hello)?.accountId ?? accounts?.[0]?.accountId ?? "";
+  }
+  if (!accountId) return { checked: 0, replied: 0, skipped: 0, error: "zoho_account_not_found" };
+
+  const list = (await zoho<ZohoListItem[]>(token, `/accounts/${accountId}/messages/view?status=unread&limit=25&sortorder=false`)) ?? [];
+  const since = Date.now() - 24 * 60 * 60 * 1000;
+  let checked = 0, replied = 0, skipped = 0;
+  for (const item of list) {
+    if (replied >= MAX_PER_RUN) break;
+    if (Number(item.receivedTime ?? 0) < since) continue;
+    checked++;
+    const key = `inbox-reply:${item.messageId}`;
+    const { data: done } = await db.from("email_outbox").select("id").eq("idempotency_key", key).limit(1);
+    if ((done ?? []).length) continue;
+    const from = (item.fromAddress ?? "").toLowerCase();
+    const subject = item.subject ?? "";
+    const header = await zoho<{ headerContent?: string }>(token, `/accounts/${accountId}/folders/${item.folderId}/messages/${item.messageId}/header`);
+    if (!shouldAutoReply({ from, subject, headers: parseHeaders(header?.headerContent ?? "") })) {
+      skipped++;
+      continue;
+    }
+    const content = await zoho<{ content?: string }>(token, `/accounts/${accountId}/folders/${item.folderId}/messages/${item.messageId}/content`);
+    const m: Inbound = { messageId: item.messageId, from, name: item.sender || from.split("@")[0], subject, text: htmlToText(content?.content ?? "") };
+    if (m.text.length < 2) {
+      skipped++;
+      continue;
+    }
+    const reply = await draftReply(m);
+    if (!reply) continue;
+    const res = await sendEmail({
+      to: m.from,
+      from: "hello",
+      subject: replySubject(subject),
+      category: "transactional",
+      eventType: "inbox-autoreply",
+      templateKey: "admin-generic-email",
+      idempotencyKey: key,
+      react: React.createElement(AdminGenericEmail, { message: reply }),
+    });
+    if (!res.success) continue;
+    replied++;
+
+    const signal = channelLeadSignal([`${subject}\n${m.text}`]);
+    if (signal.topic) {
+      await db.from("contact_leads").insert({
+        name: clip(m.name, 120),
+        email: m.from,
+        phone: signal.phone,
+        project_type: signal.topic,
+        source: "email-inbox",
+        enquiry_type: "general",
+        page_url: "/admin/leads",
+        message: clip(`Email: ${subject}\n\n${m.text}`, 4000),
+      });
+      const { notifyFounder } = await import("@/lib/omnichannel/founder");
+      await notifyFounder({ kind: "lead", name: m.name, email: m.from, phone: signal.phone, topic: `${signal.topic} (via email: ${clip(subject, 80)})` }, `email:${m.messageId}`);
+    }
+  }
+  return { checked, replied, skipped };
 }
