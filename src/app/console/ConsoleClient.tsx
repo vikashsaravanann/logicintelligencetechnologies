@@ -1,5 +1,6 @@
 "use client";
 
+import { useLogicTheme, useSyncDocumentTheme } from "@/features/logic-ai/logic-theme";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -421,8 +422,12 @@ export function ConsoleClient({
     return CONSOLE_NAV.filter((item) => !q || item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q));
   }, [cmdQuery]);
 
+  // Same theme as Logic Super Intelligence, Settings and the portals (Settings → Theme).
+  const { resolved: consoleTheme } = useLogicTheme("system");
+  useSyncDocumentTheme(consoleTheme);
+
   return (
-    <div className="flex min-h-screen w-full bg-[#FAFAF8] dark:bg-[#111214]">
+    <div data-logic-theme={consoleTheme} className="lit-portal-shell flex min-h-screen w-full bg-[#FAFAF8] text-[var(--lit-ink,#121826)] dark:bg-[#111214]">
       {/* Desktop sidebar: full height, Claude Console layout */}
       <aside className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col border-r border-[var(--lit-border-light,#E6E4DD)] bg-[#F5F4EF] dark:border-white/10 dark:bg-[#17181B] lg:flex">
         <div className="flex h-14 items-center gap-2 px-4">

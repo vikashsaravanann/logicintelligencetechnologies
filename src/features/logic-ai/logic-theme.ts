@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { createThemeOwners } from "./theme-owners";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { UserSettings } from "@/config/logic-ai";
 
 export type LogicThemeMode = "system" | "light" | "dark";
@@ -73,7 +74,9 @@ export function useLogicTheme(initialMode: LogicThemeMode = "system"): {
   resolved: "light" | "dark";
   setMode: (m: LogicThemeMode) => void;
 } {
-  const [mode, setMode] = useState<LogicThemeMode>(() => readStoredTheme() ?? initialMode);
+  // Start from the server value; the saved theme is applied in the layout effect below
+  // (reading it here would leave the server-rendered theme on screen after hydration).
+  const [mode, setMode] = useState<LogicThemeMode>(initialMode);
   const [systemDark, setSystemDark] = useState(false);
 
   useLayoutEffect(() => {
@@ -123,62 +126,78 @@ export function useLogicTheme(initialMode: LogicThemeMode = "system"): {
  * and native Capacitor StatusBar so the iOS notch / Dynamic Island strip and
  * system chrome match Light (#FFFFFF) or Dark (#000000) seamlessly everywhere.
  */
-export function useSyncDocumentTheme(resolved: "light" | "dark"): void {
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const isDark = resolved === "dark";
-    const bg = isDark ? "#000000" : "#FFFFFF";
-    const prevHtmlBg = document.documentElement.style.backgroundColor;
-    const prevBodyBg = document.body.style.backgroundColor;
-    const prevScheme = document.documentElement.style.colorScheme;
-    const hadDarkClass = document.documentElement.classList.contains("dark");
+const pageThemeOwners = createThemeOwners();
 
-    document.documentElement.classList.toggle("dark", isDark);
-    document.documentElement.style.backgroundColor = bg;
-    document.body.style.backgroundColor = bg;
-    document.documentElement.style.colorScheme = resolved;
+/** The public site's own choice (next-themes stores it under "theme"); light by default. */
+function siteTheme(): "light" | "dark" {
+  try {
+    return localStorage.getItem("theme") === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
 
-    let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
-    let addedMeta: HTMLMetaElement | null = null;
-    if (metas.length === 0) {
-      addedMeta = document.createElement("meta");
-      addedMeta.name = "theme-color";
-      document.head.appendChild(addedMeta);
-      metas = [addedMeta];
-    }
-    const prevContents = metas.map((m) => m.content);
-    for (const m of metas) m.content = bg;
-
-    const cap = (
-      window as unknown as {
-        Capacitor?: {
-          isNativePlatform?: () => boolean;
-          Plugins?: {
-            StatusBar?: {
-              setStyle?: (opts: { style: "DARK" | "LIGHT" }) => Promise<void>;
-              setBackgroundColor?: (opts: { color: string }) => Promise<void>;
-            };
+function applyPageTheme(): void {
+  const owned = pageThemeOwners.size > 0;
+  const theme = pageThemeOwners.current(siteTheme());
+  const root = document.documentElement;
+  root.classList.toggle("dark", theme === "dark");
+  root.style.colorScheme = theme;
+  const bg = owned ? (theme === "dark" ? "#000000" : "#FFFFFF") : "";
+  root.style.backgroundColor = bg;
+  document.body.style.backgroundColor = bg;
+  let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+  if (!metas.length && owned) {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.appendChild(meta);
+    metas = [meta];
+  }
+  for (const m of metas) m.content = theme === "dark" ? "#000000" : "#FFFFFF";
+  const cap = (
+    window as unknown as {
+      Capacitor?: {
+        isNativePlatform?: () => boolean;
+        Plugins?: {
+          StatusBar?: {
+            setStyle?: (opts: { style: "DARK" | "LIGHT" }) => Promise<void>;
+            setBackgroundColor?: (opts: { color: string }) => Promise<void>;
           };
         };
-      }
-    ).Capacitor;
-    if (cap?.isNativePlatform?.() && cap.Plugins?.StatusBar) {
-      void cap.Plugins.StatusBar.setStyle?.({ style: capacitorStatusBarStyle(resolved) }).catch(() => undefined);
-      void cap.Plugins.StatusBar.setBackgroundColor?.({ color: bg }).catch(() => undefined);
+      };
     }
+  ).Capacitor;
+  if (cap?.isNativePlatform?.() && cap.Plugins?.StatusBar) {
+    void cap.Plugins.StatusBar.setStyle?.({ style: capacitorStatusBarStyle(theme) }).catch(() => undefined);
+    void cap.Plugins.StatusBar.setBackgroundColor?.({ color: theme === "dark" ? "#000000" : "#FFFFFF" }).catch(() => undefined);
+  }
+}
 
+/**
+ * Puts the whole page (<html> "dark" class, background, theme-color meta and the
+ * native status bar) in this component's theme while it is mounted. When the
+ * last such component closes, the page returns to the site's own theme, so
+ * closing them in any order can never leave the page stuck in dark mode.
+ */
+export function useSyncDocumentTheme(resolved: "light" | "dark"): void {
+  const owner = useRef<symbol | null>(null);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const id = pageThemeOwners.add(resolved);
+    owner.current = id;
+    applyPageTheme();
     return () => {
-      document.documentElement.classList.toggle("dark", hadDarkClass);
-      document.documentElement.style.backgroundColor = prevHtmlBg;
-      document.body.style.backgroundColor = prevBodyBg;
-      document.documentElement.style.colorScheme = prevScheme;
-      if (addedMeta) addedMeta.remove();
-      else {
-        metas.forEach((m, i) => {
-          m.content = prevContents[i] ?? "#FFFFFF";
-        });
-      }
+      pageThemeOwners.remove(id);
+      owner.current = null;
+      applyPageTheme();
     };
+    // Register once per mount; theme changes are handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!owner.current) return;
+    pageThemeOwners.update(owner.current, resolved);
+    applyPageTheme();
   }, [resolved]);
 }
 

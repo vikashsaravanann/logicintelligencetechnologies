@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-@custom-variant dark (&:where(.dark, .dark *, [data-logic-theme="dark"], [data-logic-theme="dark"] *));
+/* dark: follows the nearest theme. A section that sets data-logic-theme="light"
+   (portals, Console, Logic) stays light even when <html> has the site-wide .dark class. */
+@custom-variant dark {
+  &:where([data-logic-theme="dark"], [data-logic-theme="dark"] *) {
+    @slot;
+  }
+  &:where(.dark, .dark *):not(:where([data-logic-theme="light"], [data-logic-theme="light"] *)) {
+    @slot;
+  }
+}
 
 @theme {
   /* ─────────────── Corporate color tokens ─────────────── */

@@ -107,7 +107,7 @@ export function CommandCenterCharts({
                 aria-pressed={range === days}
                 className={`rounded-[9px] px-2.5 py-1 font-semibold transition ${
                   range === days
-                    ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-2xs"
+                    ? "bg-[var(--lit-pill-active-bg,#0A0A0C)] text-[var(--lit-pill-active-fg,#FFFFFF)] shadow-2xs"
                     : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
                 }`}
               >
@@ -264,7 +264,7 @@ export function RevenueAnalyticsCharts({
               aria-pressed={metric === "revenueInr"}
               className={`rounded-[9px] px-2.5 py-1 font-semibold transition ${
                 metric === "revenueInr"
-                  ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-2xs"
+                  ? "bg-[var(--lit-pill-active-bg,#0A0A0C)] text-[var(--lit-pill-active-fg,#FFFFFF)] shadow-2xs"
                   : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
               }`}
             >
@@ -276,7 +276,7 @@ export function RevenueAnalyticsCharts({
               aria-pressed={metric === "count"}
               className={`rounded-[9px] px-2.5 py-1 font-semibold transition ${
                 metric === "count"
-                  ? "bg-[var(--lit-pill-active-bg,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-2xs"
+                  ? "bg-[var(--lit-pill-active-bg,#0A0A0C)] text-[var(--lit-pill-active-fg,#FFFFFF)] shadow-2xs"
                   : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-ink,#121826)]"
               }`}
             >
