@@ -17,7 +17,7 @@ export default async function AddFundsPage({ searchParams }: { searchParams: Pro
   if (!user) redirect("/login?next=/console/billing/add-funds");
   const { added, amount } = await searchParams;
 
-  const [quota, walletRes, ledgerRes, ratesRes] = await Promise.all([
+  const [quota, walletRes, ledgerRes, ratesRes, lastOrderRes] = await Promise.all([
     usageLimitsFor(user),
     db
       .from("credit_wallets")
@@ -35,6 +35,15 @@ export default async function AddFundsPage({ searchParams }: { searchParams: Pro
       .select("id, display_name, retail_input_paise_1m, retail_output_paise_1m")
       .eq("active", true)
       .order("retail_output_paise_1m"),
+    // Pre-fill the mobile number Cashfree needs from this user's last checkout.
+    db
+      .from("payment_orders")
+      .select("customer_phone")
+      .eq("customer_email", (user.email ?? "").toLowerCase())
+      .not("customer_phone", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const w = walletRes.data as Record<string, number | boolean | null> | null;
@@ -45,6 +54,7 @@ export default async function AddFundsPage({ searchParams }: { searchParams: Pro
     <AddFundsClient
       email={user.email ?? ""}
       defaultName={(user.user_metadata?.full_name as string | undefined) ?? (user.user_metadata?.name as string | undefined) ?? ""}
+      defaultPhone={String((lastOrderRes.data as { customer_phone?: string } | null)?.customer_phone ?? "")}
       planName={quota.planName}
       balancePaise={balancePaise}
       heldPaise={n(w?.reserved_paise)}

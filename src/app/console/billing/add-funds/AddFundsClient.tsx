@@ -36,6 +36,7 @@ const inputCls =
 export function AddFundsClient(props: {
   email: string;
   defaultName: string;
+  defaultPhone: string;
   planName: string;
   balancePaise: number;
   heldPaise: number;
@@ -51,7 +52,7 @@ export function AddFundsClient(props: {
   const router = useRouter();
   const [rupees, setRupees] = useState<string>(props.initialRupees ?? String(props.packs[1] ?? 1000));
   const [name, setName] = useState(props.defaultName);
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(props.defaultPhone);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(props.justAdded ? "Payment received. Your credits are in your wallet." : null);
@@ -62,7 +63,11 @@ export function AddFundsClient(props: {
   const amountOk = /^[1-9]\d*$/.test(rupees) && amount >= props.minRupees && amount <= props.maxRupees;
   const phoneOk = /^[+0-9 ()-]{10,20}$/.test(phone.trim());
 
-  const sortedRates = useMemo(() => [...props.rates], [props.rates]);
+  const sortedRates = useMemo(() => {
+    const order = ["swift", "core", "prism", "forge", "apex"];
+    const rank = (id: string) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+    return [...props.rates].sort((a, b) => rank(a.id) - rank(b.id));
+  }, [props.rates]);
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
@@ -119,7 +124,7 @@ export function AddFundsClient(props: {
   }
 
   return (
-    <div className="min-h-dvh bg-[#F6F9FC] text-slate-900">
+    <div data-logic-theme="light" className="min-h-dvh bg-[#F6F9FC] text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/console" className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-600 hover:text-slate-900">
@@ -132,7 +137,7 @@ export function AddFundsClient(props: {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1.25fr_1fr]">
+      <main className="mx-auto grid max-w-6xl items-start gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:py-10">
         <section className="space-y-6">
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Add funds</h1>
@@ -157,8 +162,8 @@ export function AddFundsClient(props: {
                     type="button"
                     onClick={() => setRupees(String(p))}
                     aria-pressed={rupees === String(p)}
-                    className={`rounded-xl border px-2 py-2.5 text-[14px] font-semibold tabular-nums transition ${
-                      rupees === String(p) ? "border-[#0D1B3E] bg-[#0D1B3E] text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-300"
+                    className={`h-11 rounded-xl border px-2 text-[14px] font-semibold tabular-nums transition ${
+                      rupees === String(p) ? "border-[#6D4AFF] bg-[#6D4AFF] text-white shadow-sm shadow-[#6D4AFF]/30" : "border-slate-200 bg-white text-slate-800 hover:border-[#6D4AFF]/50 hover:text-[#6D4AFF]"
                     }`}
                   >
                     {inr(p * 100, false)}
@@ -172,16 +177,19 @@ export function AddFundsClient(props: {
               {!amountOk && rupees !== "" && <p className="mt-1 text-[12px] text-rose-600">Enter whole rupees between ₹{props.minRupees} and ₹{props.maxRupees.toLocaleString("en-IN")}.</p>}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-end gap-3 sm:grid-cols-2">
               <label className="block text-[12.5px] font-medium text-slate-600">
                 Name on the receipt
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} className={`${inputCls} mt-1`} autoComplete="name" />
               </label>
               <label className="block text-[12.5px] font-medium text-slate-600">
                 Mobile number (for Cashfree)
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" inputMode="tel" autoComplete="tel" className={`${inputCls} mt-1`} />
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" inputMode="tel" autoComplete="tel" className={`${inputCls} mt-1`} aria-invalid={phone.trim() !== "" && !phoneOk} />
               </label>
             </div>
+            {!phoneOk && (
+              <p className="-mt-2 text-[12px] text-slate-500">{phone.trim() ? "Enter a valid 10-digit mobile number." : "Add your mobile number to continue. Cashfree needs it for the payment."}</p>
+            )}
 
             <div className="rounded-2xl bg-slate-50 px-4 py-3 text-[13.5px]">
               <div className="flex justify-between"><span className="text-slate-600">You pay</span><span className="font-semibold tabular-nums">{amountOk ? inr(amount * 100) : "—"}</span></div>
@@ -194,16 +202,18 @@ export function AddFundsClient(props: {
             <button
               type="submit"
               disabled={!amountOk || !phoneOk || busy}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0D1B3E] px-5 py-3 text-[14.5px] font-semibold text-white transition hover:bg-[#13285a] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6D4AFF] px-5 text-[14.5px] font-semibold text-white shadow-sm shadow-[#6D4AFF]/30 transition hover:bg-[#5B3BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#6D4AFF]/45 disabled:shadow-none"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
               {busy ? "Opening secure checkout…" : `Pay ${amountOk ? inr(amount * 100, false) : ""} with Cashfree`}
             </button>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-slate-500">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>UPI · Visa · Mastercard · RuPay · Net banking · Wallets</span>
-              <span className="text-slate-400">Card details are entered on Cashfree&apos;s secure page, never stored by LIT.</span>
+            <div className="flex items-start justify-center gap-2 text-center text-[12px] text-slate-500">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <div>
+                <div className="font-medium text-slate-600">UPI · Visa · Mastercard · RuPay · Net banking · Wallets</div>
+                <div className="mt-0.5 text-slate-400">Card details are entered on Cashfree&apos;s secure page, never stored by LIT.</div>
+              </div>
             </div>
           </form>
 
@@ -213,7 +223,7 @@ export function AddFundsClient(props: {
               When your balance drops below the threshold, we email you a one-tap top-up link for the reload amount, at most once a day and within your monthly cap.
             </p>
             <label className="mt-3 flex items-center gap-2 text-[13.5px] font-medium">
-              <input type="checkbox" checked={ar.enabled} onChange={(e) => setAr({ ...ar, enabled: e.target.checked })} className="h-4 w-4 accent-[#0D1B3E]" />
+              <input type="checkbox" checked={ar.enabled} onChange={(e) => setAr({ ...ar, enabled: e.target.checked })} className="h-4 w-4 accent-[#6D4AFF]" />
               Turn on auto-reload
             </label>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -230,15 +240,15 @@ export function AddFundsClient(props: {
                 </label>
               ))}
             </div>
-            <div className="mt-3 flex items-center gap-3">
-              <button type="button" onClick={() => void saveAutoReload()} className="rounded-xl border border-slate-300 px-4 py-2 text-[13px] font-semibold hover:bg-slate-50">Save</button>
+            <div className="mt-4 flex items-center gap-3">
+              <button type="button" onClick={() => void saveAutoReload()} className="inline-flex h-10 items-center justify-center rounded-xl bg-[#6D4AFF] px-5 text-[13px] font-semibold text-white shadow-sm shadow-[#6D4AFF]/30 transition hover:bg-[#5B3BEA]">Save auto-reload</button>
               {arMsg && <span className="text-[12.5px] text-slate-600">{arMsg}</span>}
             </div>
           </div>
         </section>
 
         <aside className="space-y-6">
-          <div className="rounded-3xl bg-[#0D1B3E] p-6 text-white shadow-sm">
+          <div className="rounded-3xl bg-gradient-to-br from-[#0D1B3E] via-[#1B1F5E] to-[#6D4AFF] p-6 text-white shadow-sm">
             <div className="flex items-center gap-2 text-[12.5px] text-white/70"><Wallet className="h-4 w-4" /> Wallet balance</div>
             <div className="mt-2 text-4xl font-bold tabular-nums">{inr(props.balancePaise)}</div>
             {props.heldPaise > 0 && <div className="mt-1 text-[12px] text-white/60">{inr(props.heldPaise)} held for calls in progress</div>}
@@ -253,9 +263,9 @@ export function AddFundsClient(props: {
                 <tbody>
                   {sortedRates.map((r) => (
                     <tr key={r.id} className="border-t border-slate-100">
-                      <td className="py-2 font-medium">{r.name}</td>
-                      <td className="py-2 text-right tabular-nums">{inr(r.inputPaise1m)}</td>
-                      <td className="py-2 text-right tabular-nums">{inr(r.outputPaise1m)}</td>
+                      <td className="py-2.5 font-medium">{r.name}</td>
+                      <td className="py-2.5 pl-3 text-right tabular-nums">{inr(r.inputPaise1m)}</td>
+                      <td className="py-2.5 pl-3 text-right tabular-nums">{inr(r.outputPaise1m)}</td>
                     </tr>
                   ))}
                 </tbody>
