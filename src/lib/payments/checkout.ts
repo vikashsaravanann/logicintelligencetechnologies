@@ -9,6 +9,7 @@
  *   URL is only a hint to go and check.
  */
 
+import { paymentMethodLabel } from "./method-label";
 import "server-only";
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -211,7 +212,7 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
       .update({
         status: "paid",
         cashfree_payment_id: String(success.cf_payment_id),
-        payment_method: success.payment_group ?? null,
+        payment_method: paymentMethodLabel(success),
         paid_at: success.payment_completion_time || success.payment_time || new Date().toISOString(),
         failure_reason: null,
       })

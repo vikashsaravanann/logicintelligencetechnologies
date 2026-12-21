@@ -5,11 +5,7 @@ import { usePathname } from "next/navigation";
 import { 
   BarChart3, 
   Mail, 
-  Settings, 
   Inbox, 
-  Activity, 
-  CheckSquare, 
-  ShieldAlert, 
   Send,
   FileText
 } from "lucide-react";
@@ -23,9 +19,6 @@ export function EmailNavTabs() {
     { name: "Mailboxes & Identity", href: "/admin/emails/mailboxes", icon: Mail },
     { name: "Outbox Queue", href: "/admin/emails/outbox", icon: Inbox },
     { name: "Template Previews", href: "/admin/email-preview", icon: FileText },
-    { name: "Action Approvals", href: "/admin/automations/approvals", icon: CheckSquare },
-    { name: "Incidents & DLQ", href: "/admin/automations/dead-letter", icon: ShieldAlert },
-    { name: "n8n Flow Engine", href: "/admin/automations/n8n", icon: Settings },
   ];
 
   return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Building2, HeartPulse, Mic, Globe } from "lucide-react";
-import { SiteFilter } from "@/lib/automations/unified-four-site";
+type SiteFilter = "all" | "corporate" | "healthcare" | "logic_voice";
 
 interface Props {
   currentSite?: SiteFilter | string;

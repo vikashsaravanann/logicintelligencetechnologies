@@ -77,25 +77,6 @@ export async function GET(req: NextRequest) {
   };
   results.email = emailStatus;
 
-  // 4. n8n Central Webhook Reachability
-  const n8nStatus = {
-    configured: true,
-    webhook_url: "https://automation.logicintelligencetechnologies.in/webhook/internal/email-events/v1",
-    reachable: false,
-  };
-
-  try {
-    const res = await fetch("https://automation.logicintelligencetechnologies.in/healthz", {
-      method: "GET",
-      headers: { "User-Agent": "LIT-HealthCheck/1.0" },
-      signal: AbortSignal.timeout(3000),
-    });
-    n8nStatus.reachable = res.status < 500;
-  } catch {
-    // Non-fatal if health check endpoint doesn't respond to plain GET
-    n8nStatus.reachable = false;
-  }
-  results.n8n = n8nStatus;
 
   if (!dbStatus.reachable || (!emailStatus.smtp_hello_configured && !emailStatus.dry_run)) {
     results.overall_status = "degraded";

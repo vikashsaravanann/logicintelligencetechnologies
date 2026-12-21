@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Menu, X, ChevronDown, ChevronRight, Search, Shield, Briefcase, LogIn, User } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, Search, Briefcase, LogIn, User } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -326,8 +326,8 @@ export default function Navbar() {
                                 onClick={() => setMoreOpen(false)}
                                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0B2545] px-3.5 text-xs font-semibold text-white transition hover:bg-[#13365f]"
                               >
-                                <Shield className="h-3.5 w-3.5 text-[#1FA9A2]" aria-hidden />
-                                <span>Admin Command Center</span>
+                                <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-5 w-5 rounded-full bg-white" aria-hidden />
+                                <span>Admin Dashboard</span>
                               </Link>
                             )}
                             <button
@@ -402,8 +402,8 @@ export default function Navbar() {
                   href="/admin/command-center"
                   className="hidden 2xl:inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3 text-[11px] font-bold text-[#0B2545] hover:bg-[#EEF3F8] transition whitespace-nowrap"
                 >
-                  <Shield className="h-3 w-3 text-[#1FA9A2]" aria-hidden />
-                  <span>Admin Command Center</span>
+                  <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-4 w-4 rounded-full bg-white" aria-hidden />
+                  <span>Admin Dashboard</span>
                 </Link>
               )}
               <AuthNavControl />
@@ -499,15 +499,13 @@ export default function Navbar() {
                             className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
                           >
                             <span className="flex items-center gap-3">
-                              <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#0B2545] text-white">
-                                <Shield className="h-4 w-4 text-[#1FA9A2]" aria-hidden />
-                              </span>
+                              <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-9 w-9 ring-1 ring-[#DFE7EF] rounded-full bg-white" aria-hidden />
                               <span>
                                 <span className="block text-[15px] font-semibold leading-tight">
-                                  Admin Command Center
+                                  Admin Dashboard
                                 </span>
                                 <span className="block text-[11.5px] text-[#64748B]">
-                                  Super Admin full-screen governance portal
+                                  Logic Intelligence Technologies · Super Admin
                                 </span>
                               </span>
                             </span>

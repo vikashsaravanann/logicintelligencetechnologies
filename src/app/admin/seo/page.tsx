@@ -60,8 +60,6 @@ export default async function SeoOverviewPage() {
           { href: "/admin/seo/sitemaps", label: "Sitemaps" },
           { href: "/admin/seo/sites", label: "Sites" },
           { href: "/admin/seo/schedules", label: "Schedules" },
-          { href: "/admin/command-center/visibility", label: "Visibility" },
-          { href: "/admin/cdn", label: "CDN" },
         ].map((l) => (
           <Link key={l.href} href={l.href} className={adminButton("secondary", "sm")}>
             {l.label}

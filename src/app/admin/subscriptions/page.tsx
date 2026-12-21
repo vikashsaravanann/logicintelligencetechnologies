@@ -5,6 +5,7 @@ import { PURPOSE_LABELS, maintenanceAddonOf } from "@/lib/payments/fulfil";
 import type { PaymentOrderRow } from "@/lib/payments/checkout";
 import { formatPaise } from "@/config/catalog";
 import { formatIST } from "@/lib/format/datetime";
+import { paymentMethodDisplay } from "@/lib/payments/method-label";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminEmpty, AdminPageHeader, AdminPill, AdminStat, AdminTabs, adminButton } from "../components/ui";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 /** Purposes that bill again after the first payment. */
-const RECURRING = ["maintenance", "agent_plan", "voice_plan", "chatbot_channel", "healthcare_plan"] as const;
+const RECURRING = ["maintenance", "agent_plan", "voice_plan", "chatbot_channel", "healthcare_plan", "logic_plan"] as const;
 const DAY = 86_400_000;
 
 /** One billable plan: either a plan order, or a maintenance plan added to a starting-plan order. */
@@ -64,6 +65,29 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
     .order("paid_at", { ascending: false })
     .limit(300);
 
+  // Logic Console wallets, top-ups and how customers pay.
+  const [topupsRes, walletsRes, methodsRes] = await Promise.all([
+    supabaseAdmin
+      .from("payment_orders")
+      .select("id, order_reference, customer_name, customer_email, total_paise, payment_method, paid_at")
+      .eq("purpose", "wallet_topup")
+      .eq("status", "paid")
+      .order("paid_at", { ascending: false })
+      .limit(20),
+    supabaseAdmin.from("credit_wallets").select("prepaid_balance_paise, promo_balance_paise, auto_reload_enabled").limit(1000),
+    supabaseAdmin.from("payment_orders").select("payment_method").eq("status", "paid").limit(1000),
+  ]);
+  const topups = (topupsRes.data ?? []) as Array<{ id: string; order_reference: string; customer_name: string; customer_email: string; total_paise: number; payment_method: string | null; paid_at: string | null }>;
+  const wallets = (walletsRes.data ?? []) as Array<{ prepaid_balance_paise: number; promo_balance_paise: number; auto_reload_enabled: boolean }>;
+  const walletTotalPaise = wallets.reduce((t, w) => t + Number(w.prepaid_balance_paise) + Number(w.promo_balance_paise), 0);
+  const autoReloadOn = wallets.filter((w) => w.auto_reload_enabled).length;
+  const methodCounts = new Map<string, number>();
+  for (const r of (methodsRes.data ?? []) as Array<{ payment_method: string | null }>) {
+    const k = paymentMethodDisplay(r.payment_method);
+    methodCounts.set(k, (methodCounts.get(k) ?? 0) + 1);
+  }
+  const methods = [...methodCounts.entries()].sort((a, b) => b[1] - a[1]);
+
   const now = Date.now();
   const rows = ((data ?? []) as PaymentOrderRow[]).flatMap(toSubs).map((sub) => {
     const renew = renewsOn(sub);
@@ -90,7 +114,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="Subscriptions"
-        description="Maintenance & Care plans and monthly product plans paid through Cashfree. Renewal dates are counted from the last payment."
+        description="Maintenance plans, product plans and Logic Super Intelligence plans paid through Cashfree, plus API wallet top-ups and payment methods. Renewal dates are counted from the last payment."
       />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -171,6 +195,63 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
           })}
         </ul>
       )}
+
+      <section className="space-y-3">
+        <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Logic Console API wallets</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <AdminStat label="Wallets" value={wallets.length} />
+          <AdminStat label="Credits held" value={formatPaise(walletTotalPaise)} hint="Prepaid balance across all wallets" />
+          <AdminStat label="Auto-reload on" value={autoReloadOn} hint="Get a top-up link when low" />
+          <AdminStat label="Recent top-ups" value={topups.length} />
+        </div>
+        {topups.length === 0 ? (
+          <AdminEmpty title="No wallet top-ups yet" body="Top-ups from the Logic Console Add funds page appear here." />
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">Customer</th>
+                  <th className="px-4 py-2.5 font-medium">Amount</th>
+                  <th className="px-4 py-2.5 font-medium">Paid with</th>
+                  <th className="px-4 py-2.5 font-medium">Paid on</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topups.map((t) => (
+                  <tr key={t.id} className="border-t border-slate-100">
+                    <td className="px-4 py-2.5">
+                      <div className="font-medium">{t.customer_name}</div>
+                      <div className="text-xs text-slate-500">{t.customer_email}</div>
+                    </td>
+                    <td className="px-4 py-2.5 font-semibold tabular-nums">{formatPaise(t.total_paise)}</td>
+                    <td className="px-4 py-2.5">{paymentMethodDisplay(t.payment_method)}</td>
+                    <td className="px-4 py-2.5">{formatIST(t.paid_at, "date")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">How customers pay</h2>
+        <p className="text-xs text-slate-500">
+          All paid orders. Cards show the network (Visa, Mastercard, RuPay) for payments made after this update. Cashfree handles card entry; LIT never stores card numbers.
+        </p>
+        {methods.length === 0 ? (
+          <AdminEmpty title="No paid orders yet" body="Payment methods appear after the first paid order." />
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {methods.map(([label, count]) => (
+              <li key={label} className="rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white px-3 py-1.5 text-xs">
+                <span className="font-semibold">{label}</span> <span className="text-slate-500">· {count}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

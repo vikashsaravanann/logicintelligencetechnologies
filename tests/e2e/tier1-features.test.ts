@@ -674,6 +674,26 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/products/groundline",
   "/products/voice-shield",
   "/profile",
+  // Round 7: unused n8n automation console, Edge CDN and AI Visibility admin pages deleted.
+  "/admin/automations",
+  "/admin/automations/approvals",
+  "/admin/automations/catalog",
+  "/admin/automations/connectors",
+  "/admin/automations/dead-letter",
+  "/admin/automations/deployments",
+  "/admin/automations/events",
+  "/admin/automations/executions",
+  "/admin/automations/executions/[id]",
+  "/admin/automations/governance",
+  "/admin/automations/n8n",
+  "/admin/automations/reports",
+  "/admin/automations/schedules",
+  "/admin/automations/site-health",
+  "/admin/automations/workflows",
+  "/admin/automations/workflows/[id]",
+  "/admin/cdn",
+  "/admin/cdn/cache-jobs",
+  "/admin/command-center/visibility",
 ]);
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {

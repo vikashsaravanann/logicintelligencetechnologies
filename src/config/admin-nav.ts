@@ -126,7 +126,6 @@ export function navViewForRole(role: StaffRole | null | undefined): AdminNavGrou
  * Active-state rule for a nav href, mirroring the `match` predicates in
  * ADMIN_NAV_GROUPS:
  * - Dashboard is active on "/admin" and the command-center path.
- * - Exact-match routes (/admin/automations) match strictly.
  * - Disambiguates parent prefixes when a more specific sibling route is matched (NAV04).
  * - Explicitly supports URL hash fragments (e.g. #milestones / #journey) without selecting multiple items.
  * - Strips URL hashes and query parameters cleanly when hash is absent.
@@ -168,11 +167,6 @@ export function isActiveNav(
 
   if (cleanHref === ADMIN_DASHBOARD_PATH) {
     return cleanPath === "/admin" || cleanPath === ADMIN_DASHBOARD_PATH;
-  }
-
-  // Exact match paths with distinct dedicated sub-routes
-  if (cleanHref === "/admin/automations") {
-    return cleanPath === cleanHref;
   }
 
   if (cleanPath === cleanHref) {

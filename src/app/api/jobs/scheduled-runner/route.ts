@@ -142,7 +142,7 @@ async function handle(request: Request): Promise<Response> {
       category: "system",
       title: `Scheduled task complete: ${task.title}`,
       body: response.trim().slice(0, 480),
-      href: "/logic/settings?tab=tasks",
+      href: "/settings/task",
     });
 
     const now = new Date().toISOString();

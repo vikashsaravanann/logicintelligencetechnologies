@@ -2,7 +2,7 @@ import "server-only";
 import * as React from "react";
 import { COMPANY } from "@/config/company";
 import { sendEmail } from "@/lib/email/send-email";
-import AdminGenericEmail from "@/emails/admin-generic-email";
+import InboxReplyEmail from "@/emails/inbox-reply-email";
 import { db } from "@/lib/logic/server";
 import { logicModel } from "@/config/logic-models";
 import { streamReply } from "@/lib/logic/providers";
@@ -22,20 +22,22 @@ import { replySubject, shouldAutoReply } from "./inbox-rules";
 const MAX_PER_RUN = 5;
 
 const EMAIL_RULES = [
-  "You are replying by email from hello@logicintelligencetechnologies.in on behalf of the Logic Intelligence Technologies team.",
-  "Write a warm, professional email in the sender's language: greeting with their name, then a clear answer in short paragraphs or a short bullet list, then one helpful next step.",
-  "Services or projects: explain the relevant LIT service and its starting price from the knowledge, ask 2–3 short questions about their needs, and invite them to book the ₹49 consultation at https://www.logicintelligencetechnologies.in/book-consultation or request a quotation.",
-  "Partnership or collaboration: thank them, summarise what you understood, ask for their organisation details and proposal, and say the founder's team will follow up.",
-  "Jobs or internships: thank them, point them to https://www.logicintelligencetechnologies.in/careers and say the team reviews every application.",
-  "Support: acknowledge the issue, give any safe steps you can, and say the support team will follow up.",
-  "Never invent prices, dates or promises; never say anything is free; never ask for passwords, OTPs or card details.",
-  "End with: Warm regards, then on new lines: Logic Super Intelligence / On behalf of the Logic Intelligence Technologies team / hello@logicintelligencetechnologies.in (each on its own line, no slashes).",
-  "Plain text only: no Markdown headings, no ** markers.",
+  "You are replying by email from hello@logicintelligencetechnologies.in on behalf of the Logic Intelligence Technologies team. Write like a senior, warm, professional business-development and HR executive, never like a bot.",
+  "Read the whole email first and reply to what they actually asked; mention their specific details (role, project, company, dates) so it is clearly a personal reply.",
+  "STRUCTURE: 'Dear <first name>,' then a one-line thank-you, then 2–4 short sections. Start each section with a bold heading on its own line, e.g. **Your enquiry**, **What we offer**, **What happens next**. Use '- ' bullet lines for lists. Bold only key facts (role names, prices, timelines) with **double asterisks**. Leave one blank line between sections.",
+  "ALWAYS include a **What happens next** section with a clear timeline: our team will review and reply with full details within 24–48 hours (working days), and what they will receive.",
+  "Services or projects: summarise their need, explain the matching LIT service and its starting price from the knowledge, ask 2–3 specific questions, and offer the ₹49 consultation at https://www.logicintelligencetechnologies.in/book-consultation or a detailed quotation.",
+  "Jobs or internships (act as HR): thank them for their interest in the specific role, confirm we have received their profile/resume, say the hiring team reviews every application and will contact shortlisted candidates within 24–48 hours with next steps, and point to https://www.logicintelligencetechnologies.in/careers for open roles. Never promise selection, interviews or salary.",
+  "Partnership or collaboration: thank them, summarise what you understood, ask for their organisation details and proposal, and say the founder's office will review and respond within 24–48 hours.",
+  "Support: acknowledge the issue, give any safe steps you can, and say the support team will follow up within 24–48 hours.",
+  "Never invent prices, dates, people or promises; never say anything is free; never ask for passwords, OTPs or card details.",
+  "End with a blank line, then: Warm regards, then on new lines: Logic Super Intelligence / On behalf of the Logic Intelligence Technologies team / hello@logicintelligencetechnologies.in (each on its own line, no slashes).",
+  "No Markdown headings (#) and no tables; only **bold**, '- ' bullets and blank lines.",
 ].join("\n");
 
 type Inbound = { messageId: string; from: string; name: string; subject: string; text: string };
 
-async function draftReply(m: Inbound): Promise<string> {
+export async function draftReply(m: Inbound): Promise<string> {
   const model = logicModel("core");
   const system = [
     "You are Logic Super Intelligence, the assistant of Logic Intelligence Technologies (Coimbatore, India).",
@@ -56,7 +58,8 @@ async function draftReply(m: Inbound): Promise<string> {
   })) {
     if (ev.type === "text") out += ev.text;
   }
-  return out.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "").trim();
+  // Keep **bold** for the HTML email; drop headings the model may add anyway.
+  return out.replace(/^#{1,6}\s+(.+)$/gm, "**$1**").trim();
 }
 
 const ZOHO_ACCOUNTS = () => process.env.ZOHO_ACCOUNTS_URL?.trim() || "https://accounts.zoho.in";
@@ -146,9 +149,9 @@ export async function processInboxAutoReplies(): Promise<{ checked: number; repl
       subject: replySubject(subject),
       category: "transactional",
       eventType: "inbox-autoreply",
-      templateKey: "admin-generic-email",
+      templateKey: "inbox-reply",
       idempotencyKey: key,
-      react: React.createElement(AdminGenericEmail, { message: reply }),
+      react: React.createElement(InboxReplyEmail, { reply, subject: m.subject }),
     });
     if (!res.success) continue;
     replied++;

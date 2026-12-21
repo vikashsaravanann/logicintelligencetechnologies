@@ -170,6 +170,7 @@ export interface CashfreePayment {
   payment_completion_time?: string;
   bank_reference?: string;
   payment_group?: string;
+  payment_method?: { card?: { card_network?: string | null; card_type?: string | null } | null } | null;
 }
 
 export async function fetchCashfreePayments(orderId: string): Promise<CashfreePayment[]> {

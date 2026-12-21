@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { EmailNavTabs } from "../components/EmailNavTabs";
-import { Mail, ShieldCheck, Server, KeySquare } from "lucide-react";
+import { Mail, ShieldCheck, Server } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Connected Mailboxes | Emails | Admin",
@@ -64,13 +64,6 @@ export default async function MailboxesPage() {
               </div>
               <span className="font-semibold text-emerald-700">App Password / TLS</span>
             </div>
-            <div className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2 text-slate-600">
-                <KeySquare className="w-4 h-4" />
-                <span>n8n Credential</span>
-              </div>
-              <span className="font-mono text-xs bg-slate-100 px-2 py-1 rounded">LIT_ZOHO_HELLO_SMTP</span>
-            </div>
           </div>
         </div>
 
@@ -106,13 +99,6 @@ export default async function MailboxesPage() {
                 <span>Auth Protocol</span>
               </div>
               <span className="font-semibold text-emerald-700">App Password / TLS</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2 text-slate-600">
-                <KeySquare className="w-4 h-4" />
-                <span>n8n Credential</span>
-              </div>
-              <span className="font-mono text-xs bg-slate-100 px-2 py-1 rounded">LIT_ZOHO_NOREPLY_SMTP</span>
             </div>
           </div>
         </div>
