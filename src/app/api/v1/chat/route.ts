@@ -16,7 +16,7 @@ import { authenticateDeveloperRequest, hasDeveloperScope } from "@/lib/mcp/auth"
  * OpenAI-style request and response, so existing client libraries work with a base URL change.
  * Usage counts against the key owner's Logic Super Intelligence plan.
  * Capabilities: live web search (automatic, or force it with "web_search": true),
- * files sent as content parts (PDF, DOCX, TXT, MD, CSV, HTML), images (image_url),
+ * files sent as content parts (PDF, DOCX, text, Markdown, CSV, HTML, JSON, XML, YAML, code), images (image_url),
  * coding and writing. Keys are part of the Max plan.
  * API requests are not used to train Logic models.
  */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ACCEPT_ATTR } from "@/config/logic-attachments";
 import LogicLoader from "@/components/shared/logic-loader";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import {
@@ -687,7 +688,7 @@ export function ProjectDetail({
                 ref={fileInputRef}
                 type="file"
                 multiple
-                accept=".pdf,.docx,.txt,.md,.csv,.json,.ts,.tsx,.js,.jsx,.py,.html,.css,.sql,.png,.jpg,.jpeg,.webp"
+                accept={ACCEPT_ATTR}
                 onChange={(e) => {
                   if (e.target.files) void uploadKnowledgeFiles(e.target.files);
                   e.target.value = "";

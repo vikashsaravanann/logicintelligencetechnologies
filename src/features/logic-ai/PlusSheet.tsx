@@ -169,7 +169,7 @@ export function PlusSheet({
           {row(<PenSquare className="h-[18px] w-[18px]" />, "Canvas", "Code, write or build a full deliverable", "canvas")}
           {row(<Telescope className="h-[18px] w-[18px]" />, "Deep Research", "Get a detailed report with sources", "deep")}
           {row(<BookOpen className="h-[18px] w-[18px]" />, "Guided Learning", "Get step-by-step explanations", "guided")}
-          {row(<Paperclip className="h-[18px] w-[18px]" />, "More uploads", "PDF, DOCX, TXT, MD, CSV, HTML and images", null, () => openPicker("files"))}
+          {row(<Paperclip className="h-[18px] w-[18px]" />, "More uploads", "PDF, Word, text, Markdown, CSV, HTML, JSON, code and images", null, () => openPicker("files"))}
           {pro ? (
             <label className="flex w-full cursor-pointer items-center gap-3.5 rounded-2xl px-3 py-2.5 [-webkit-tap-highlight-color:transparent] hover:bg-black/[0.05]">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black/[0.05] text-[var(--lit-ink,#0F172A)]"><UserRoundCog className="h-[18px] w-[18px]" /></span>

@@ -148,7 +148,7 @@ export async function readFileBuffer(name: string, buf: Buffer, budget: number =
         name,
         kind: "pdf",
         images: pdfImages,
-        text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as high-resolution images for direct visual inspection.${note ? ` ${note.trim()}` : ""}]`,
+        text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as high-resolution images for direct visual inspection.${note ? ` ${note.trim()}` : ""}]${meaningfulChars > 0 ? `\n${text}` : ""}`,
       };
     }
     if (!text) return { name, kind: type.kind, error: "has no readable text (it may be a scanned image)" };
@@ -215,7 +215,7 @@ export async function readAttachments(userId: string, refs: AttachmentRef[]): Pr
             name: ref.name,
             kind: "pdf",
             images: pdfImages,
-            text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as images for visual reading.${note ? ` ${note.trim()}` : ""}]`,
+            text: `[Scanned PDF detected: rendered ${pdfImages.length} page(s) as images for visual reading.${note ? ` ${note.trim()}` : ""}]${meaningfulChars > 0 ? `\n${text}` : ""}`,
             path: ref.path,
           });
         } else if (!text) {
