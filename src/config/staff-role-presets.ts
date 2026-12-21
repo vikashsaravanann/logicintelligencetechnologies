@@ -23,7 +23,6 @@ export type StaffModuleId =
   | "invoice.preparation.create"
   | "documents.read"
   | "documents.upload"
-  | "automations.read"
   | "seo.read";
 
 export interface StaffRolePreset {
@@ -35,7 +34,7 @@ export interface StaffRolePreset {
   focus: string;
 }
 
-const ENGINEERING: StaffModuleId[] = ["documents.read", "documents.upload", "quotation.technical_draft.create", "automations.read"];
+const ENGINEERING: StaffModuleId[] = ["documents.read", "documents.upload", "quotation.technical_draft.create"];
 const SUPPORT: StaffModuleId[] = ["support.read", "support.reply", "documents.read"];
 const SALES: StaffModuleId[] = ["leads.read", "quotation.technical_draft.create", "documents.read"];
 const MARKETING: StaffModuleId[] = ["seo.read", "leads.read", "documents.read"];
@@ -45,17 +44,17 @@ export const STAFF_ROLE_PRESETS: Record<string, Omit<StaffRolePreset, "roleId">>
   // C-suite (never Super Admin; money stays with the founder)
   "co-founder": { department: "Executive Management", systemRole: "admin", modules: [...ENGINEERING, "leads.read", "support.read"], focus: "Product, engineering standards and delivery of every client project." },
   cto: { department: "Executive Management", systemRole: "admin", modules: [...ENGINEERING, "support.read", "seo.read"], focus: "Architecture, security and engineering velocity across all projects." },
-  coo: { department: "Operations & Delivery", systemRole: "operations", modules: ["leads.read", "support.read", "invoice.preparation.create", "documents.read", "automations.read"], focus: "Delivery timelines, client operations and team throughput." },
+  coo: { department: "Operations & Delivery", systemRole: "operations", modules: ["leads.read", "support.read", "invoice.preparation.create", "documents.read"], focus: "Delivery timelines, client operations and team throughput." },
   cfo: { department: "Executive Management", systemRole: "viewer", modules: ["invoice.preparation.create", "documents.read"], focus: "Invoice preparation and financial documents. Payments are confirmed by Cashfree." },
   cbo: { department: "Sales & Growth", systemRole: "operations", modules: SALES, focus: "Pipeline, enquiries and technical quotation drafts." },
-  cco: { department: "Client Success", systemRole: "support", modules: [...SUPPORT, "leads.read"], focus: "Client satisfaction, support quality and renewals." },
+  caio: { department: "Engineering", systemRole: "admin", modules: [...ENGINEERING, "support.read"], focus: "AI products, Logic Super Intelligence quality and responsible AI across client projects." },
   cmo: { department: "Sales & Growth", systemRole: "operations", modules: MARKETING, focus: "Brand, SEO and inbound demand." },
   // Directors & heads
   "director-engineering": { department: "Engineering", systemRole: "developer", modules: ENGINEERING, focus: "Engineering delivery and code quality on assigned projects." },
   "head-ai-automation": { department: "Engineering", systemRole: "developer", modules: ENGINEERING, focus: "AI agents, chatbots and automations for assigned clients." },
   "director-product": { department: "Design & Creative", systemRole: "developer", modules: ["documents.read", "documents.upload", "quotation.technical_draft.create"], focus: "Product scope, specifications and design reviews." },
   "director-growth": { department: "Sales & Growth", systemRole: "operations", modules: MARKETING, focus: "Demand generation, SEO and campaign results." },
-  "director-agency-ops": { department: "Operations & Delivery", systemRole: "operations", modules: ["leads.read", "support.read", "invoice.preparation.create", "documents.read", "automations.read"], focus: "Client project operations from onboarding to handover." },
+  "director-agency-ops": { department: "Operations & Delivery", systemRole: "operations", modules: ["leads.read", "support.read", "invoice.preparation.create", "documents.read"], focus: "Client project operations from onboarding to handover." },
   "head-people-hr": { department: "Operations & Delivery", systemRole: "viewer", modules: PEOPLE, focus: "Hiring, onboarding documents and people operations." },
   // Managers
   "engineering-manager": { department: "Engineering", systemRole: "developer", modules: ENGINEERING, focus: "Sprint planning and delivery for assigned projects." },
@@ -65,9 +64,9 @@ export const STAFF_ROLE_PRESETS: Record<string, Omit<StaffRolePreset, "roleId">>
   "customer-success-manager": { department: "Client Success", systemRole: "support", modules: SUPPORT, focus: "Support tickets and client communication for assigned clients." },
   // Engineering & staff
   "fullstack-engineer": { department: "Engineering", systemRole: "developer", modules: ["documents.read", "documents.upload"], focus: "Building and shipping features on assigned projects." },
-  "ai-ml-engineer": { department: "Engineering", systemRole: "developer", modules: ["documents.read", "documents.upload", "automations.read"], focus: "AI agent, RAG and automation work on assigned projects." },
+  "ai-ml-engineer": { department: "Engineering", systemRole: "developer", modules: ["documents.read", "documents.upload"], focus: "AI agent, RAG and automation work on assigned projects." },
   "ui-ux-designer": { department: "Design & Creative", systemRole: "developer", modules: ["documents.read", "documents.upload"], focus: "Designs and prototypes for assigned projects." },
-  "qa-security-engineer": { department: "QA & Security", systemRole: "developer", modules: ["documents.read", "documents.upload", "automations.read"], focus: "Testing, security checks and release sign-off." },
+  "qa-security-engineer": { department: "QA & Security", systemRole: "developer", modules: ["documents.read", "documents.upload"], focus: "Testing, security checks and release sign-off." },
   "bde-specialist": { department: "Sales & Growth", systemRole: "operations", modules: ["leads.read", "documents.read"], focus: "New enquiries and first contact with prospects." },
   "hr-ops-specialist": { department: "Operations & Delivery", systemRole: "viewer", modules: PEOPLE, focus: "Candidate screening, agreements and HR records." },
 };

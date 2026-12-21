@@ -47,8 +47,7 @@ const AVAILABLE_MODULES = [
   { id: "invoice.preparation.create", label: "Invoice Preparation Requests", desc: "Submit delivery milestone invoice requests" },
   { id: "documents.read", label: "Technical Documents Read", desc: "Access project blueprints and specifications" },
   { id: "documents.upload", label: "Technical Documents Upload", desc: "Upload delivery deliverables and architecture docs" },
-  { id: "automations.read", label: "Automations & Health Monitoring", desc: "View system automation pipelines and sync status" },
-  { id: "seo.read", label: "SEO & Analytics", desc: "View website analytics and search console status" },
+  { id: "seo.read", label: "SEO & Search", desc: "See how Google indexes the websites (read-only)" },
 ];
 
 export default function WorkspaceCreationForm({ engagements }: WorkspaceCreationFormProps) {
@@ -72,7 +71,6 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
   const [systemRole, setSystemRole] = useState<StaffRole>("developer");
   const [allowedModules, setAllowedModules] = useState<string[]>([
     "documents.read",
-    "automations.read",
   ]);
 
   // Client assignments

@@ -191,6 +191,25 @@ export const STAFF_MODULE_NAV: StaffNavEntry[] = [
     iconKey: "upload",
     order: 41,
   },
+  {
+    id: "agreements",
+    label: "Agreements",
+    href: "/staff/agreements",
+    description: "Prepare and track digital agreements",
+    // Granted by the staff layout to admin and operations roles.
+    capability: "agreements.staff",
+    iconKey: "file-pen",
+    order: 45,
+  },
+  {
+    id: "seo",
+    label: "SEO & Search",
+    href: "/staff/seo",
+    description: "How Google sees the website",
+    capability: "seo.read",
+    iconKey: "line-chart",
+    order: 70,
+  },
 ];
 
 /**

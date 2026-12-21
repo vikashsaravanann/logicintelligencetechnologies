@@ -94,6 +94,10 @@ export async function requireStaffPortal(
     .eq("workspace_id", self.workspaceId);
 
   const capabilities = (perms || []).map((p) => p.capability_id as string);
+  // Agreements are allowed by role, not by a module grant; expose it to the menu.
+  if (["super_admin", "admin", "operations"].includes(session.role) && !capabilities.includes("agreements.staff")) {
+    capabilities.push("agreements.staff");
+  }
 
   return {
     userId: session.userId,
