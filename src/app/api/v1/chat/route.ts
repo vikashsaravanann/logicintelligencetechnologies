@@ -7,6 +7,7 @@ import { LogicApiChatBody, type ApiChatMessage } from "@/lib/logic/api-chat-sche
 import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
 import { attachmentsBlock, readFileBuffer, type ReadAttachment } from "@/lib/logic/attachments";
 import { log, requestId } from "@/lib/ops/log";
+import { reserveEstimatePaise, usageCostPaise, type RateCard } from "@/lib/billing/wallet";
 import { LIVE_STATUS, PLACE_RULES, liveLookup, liveNeed } from "@/lib/logic/live-search";
 import { authenticateDeveloperRequest, hasDeveloperScope } from "@/lib/mcp/auth";
 
@@ -71,14 +72,37 @@ export async function POST(request: Request) {
   }
   const responseHeaders = { ...rateLimitHeaders(rate), ...logicQuotaHeaders(quota) };
   if (!canUseModel(quota.planId, modelId)) return err(403, `${LOGIC_MODELS.find((m) => m.id === modelId)!.label} needs a higher plan. See https://www.logicintelligencetechnologies.in/logic/plans`, "permission_error", { code: "upgrade" });
-  if (quota.blocked) return err(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST.`, "rate_limit_error", {}, responseHeaders);
+  // Plan allowance used up → continue pay-as-you-go from the Logic Console wallet, if it has funds.
+  let walletHold: string | null = null;
+  let walletCard: RateCard | null = null;
+  if (quota.blocked) {
+    const { rateCardFor, reserveWallet } = await import("@/lib/billing/wallet-store");
+    walletCard = await rateCardFor(modelId);
+    if (walletCard) {
+      walletHold = await reserveWallet(auth.userId, `api:${crypto.randomUUID()}`, reserveEstimatePaise(parsed.data.max_tokens, walletCard), modelId);
+    }
+    if (!walletHold) {
+      return err(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST. Add funds at https://www.logicintelligencetechnologies.in/console/billing/add-funds to keep going now.`, "rate_limit_error", {}, responseHeaders);
+    }
+  }
+  const settleHold = async (tokens: number, failed: boolean) => {
+    if (!walletHold || !walletCard) return;
+    const { maybeSendReloadReminder, settleWallet } = await import("@/lib/billing/wallet-store");
+    await settleWallet(walletHold, failed ? 0 : usageCostPaise(tokens, walletCard), failed).catch((e) =>
+      log("error", "logic_api.wallet_settle_failed", { request_id: requestId(request), error: e }),
+    );
+    if (!failed) void maybeSendReloadReminder(auth.userId).catch(() => undefined);
+  };
 
   const model = LOGIC_MODELS.find((m) => m.id === modelId)!;
   const settings = await loadSettings(auth.userId);
   const msgs = parsed.data.messages;
   const extraSystem = msgs.filter((m) => m.role === "system").map(textOf).join("\n\n");
   const chat = msgs.filter((m) => m.role !== "system");
-  if (!chat.length || chat[chat.length - 1].role !== "user") return err(400, "The last message must have role \"user\".");
+  if (!chat.length || chat[chat.length - 1].role !== "user") {
+    await settleHold(0, true);
+    return err(400, "The last message must have role \"user\".");
+  }
   const last = chat[chat.length - 1];
   const question = textOf(last);
 
@@ -141,6 +165,7 @@ export async function POST(request: Request) {
       );
     }
     await Promise.all(writes);
+    await settleHold(tokens, false);
   };
 
   if (!parsed.data.stream) {
@@ -159,6 +184,7 @@ export async function POST(request: Request) {
       );
     } catch (e) {
       log("error", "logic_api.reply_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
+      await settleHold(0, true);
       return err(503, "Logic Super Intelligence is busy right now. Please try again in a moment.", "api_error");
     }
   }
@@ -178,6 +204,7 @@ export async function POST(request: Request) {
         await finish(tokens);
       } catch (e) {
         log("error", "logic_api.stream_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
+        await settleHold(0, true);
         send({ error: { message: "Logic Super Intelligence is busy right now. Please try again in a moment.", type: "api_error" } });
       }
       controller.enqueue(enc.encode("data: [DONE]\n\n"));

@@ -90,3 +90,15 @@ test("rate cards match the published per-1M prices in paise at ₹92.39", () => 
   assert.equal(pricing.WEB_SEARCH_RETAIL_PAISE, 111);
   assert.equal(pricing.AUDIO_STT_RETAIL_PAISE_PER_HOUR, 1109);
 });
+
+test("WhatsApp: deleted messages, reactions and system events get no AI reply", async () => {
+  const ch = await import("../../src/lib/omnichannel/channels");
+  const payload = (type: string) => ({
+    entry: [{ changes: [{ value: { contacts: [{ wa_id: "919", profile: { name: "Ravi" } }], messages: [{ id: `wamid.${type}`, from: "919", type }] } }] }],
+  });
+  for (const type of ["revoke", "reaction", "system", "unsupported", "ephemeral"]) {
+    assert.deepEqual(ch.parseWhatsApp(payload(type)), [], type);
+  }
+  // A photo still reaches the AI, which asks them to describe it in text.
+  assert.equal(ch.parseWhatsApp(payload("image")).length, 1);
+});

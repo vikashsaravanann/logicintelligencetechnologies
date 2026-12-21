@@ -235,6 +235,33 @@ export async function POST(request: Request, { params }: Ctx) {
   }
 
   switch (action) {
+    case "wallet-settings": {
+      // Logic Console auto-reload preferences (whole rupees in, exact paise stored).
+      const b = await body(
+        request,
+        z.object({
+          enabled: z.boolean(),
+          thresholdRupees: z.number().int().min(0).max(50_000),
+          amountRupees: z.number().int().min(100).max(50_000),
+          monthlyCapRupees: z.number().int().min(100).max(500_000),
+        }),
+      );
+      if (!b) return fail(422, "Reload amount must be ₹100–₹50,000; threshold up to ₹50,000; monthly cap ₹100–₹5,00,000.");
+      if (b.enabled && b.monthlyCapRupees < b.amountRupees) return fail(422, "The monthly cap must be at least the reload amount.");
+      const { error } = await db.from("credit_wallets").upsert(
+        {
+          user_id: user.id,
+          auto_reload_enabled: b.enabled,
+          auto_reload_threshold_paise: b.thresholdRupees * 100,
+          auto_reload_amount_paise: b.amountRupees * 100,
+          auto_reload_monthly_cap_paise: b.monthlyCapRupees * 100,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+      if (error) return fail(500, "Could not save auto-reload settings.");
+      return ok({ saved: true });
+    }
     case "tts": {
       const b = await body(request, Tts);
       if (!b) return fail(422, "Invalid text");
@@ -398,6 +425,13 @@ export async function POST(request: Request, { params }: Ctx) {
       ]);
       const limit = apiKeyLimit(quota.planId);
       if (limit === 0) return fail(403, "API keys are unavailable on this plan.", { code: "upgrade" });
+      // Like other AI consoles: add funds (or hold a paid plan) before creating an API key.
+      if (quota.planId === "included" && !(await isRouteCallerSuperAdmin())) {
+        const { walletAvailablePaise } = await import("@/lib/billing/wallet-store");
+        if ((await walletAvailablePaise(user.id)) <= 0) {
+          return fail(402, "Add funds to your Logic Console wallet, or choose a paid plan, before creating an API key.", { code: "add_funds" });
+        }
+      }
       if ((count ?? 0) >= limit) return fail(403, `You can have up to ${limit} active keys on your current plan. Delete one or upgrade to create another.`);
       const k = generateApiKey();
       const scopes = b.scopes?.length ? b.scopes : ["messages", "mcp:read", "mcp:ask", "files"];

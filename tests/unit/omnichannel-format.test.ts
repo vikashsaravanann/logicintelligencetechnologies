@@ -33,3 +33,20 @@ test("an enquiry is raised only for real interest", () => {
   assert.equal(formal.topic, "Partnership / collaboration");
   assert.equal(formal.email, "ravi@acme.in");
 });
+
+test("Markdown hard-break spaces never reach the chat apps", () => {
+  for (const channel of ["whatsapp", "instagram", "telegram"] as const) {
+    const out = formatForChannel("**Hi Vikash!**  \n- one  \n- two", channel);
+    assert.ok(!/ +\n/.test(out), channel);
+  }
+});
+
+test("Markdown tables become bullet lines in chat apps", () => {
+  const md = "Today\n\n| Channel | Count |\n|---------|-------|\n| WhatsApp | 3 |\n| Instagram | 2 |\n\nDone";
+  for (const channel of ["whatsapp", "instagram", "telegram"] as const) {
+    const out = formatForChannel(md, channel);
+    assert.ok(!out.includes("|"), `${channel}: ${out}`);
+    assert.match(out, /• WhatsApp: 3/);
+    assert.match(out, /• Instagram: 2/);
+  }
+});

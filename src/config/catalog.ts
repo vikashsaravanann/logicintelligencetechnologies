@@ -1,3 +1,4 @@
+import { parseTopupRupees } from "@/lib/billing/wallet";
 /**
  * LOGIC INTELLIGENCE TECHNOLOGIES — COMMERCIAL CATALOGUE (single source of truth)
  *
@@ -32,7 +33,8 @@ export type PurchasePurpose =
   | "healthcare_plan"
   | "quotation_milestone"
   | "project_enquiry"
-  | "logic_plan";
+  | "logic_plan"
+  | "wallet_topup";
 
 export type BillingCycle = "monthly" | "annual";
 
@@ -333,6 +335,16 @@ export function resolveCatalogItem(
         purpose, slug, name: `Logic Super Intelligence ${plan.name} — 30 days`,
         description: plan.features.join(" · "),
         ...withGst(plan.pricePaise),
+      };
+    }
+    case "wallet_topup": {
+      // slug = whole rupees, e.g. "2500". Credits the Logic Console API wallet.
+      const parsed = parseTopupRupees(slug);
+      if (!parsed.ok) return null;
+      return {
+        purpose, slug, name: `Logic Console API credits — ${formatPaise(parsed.paise)}`,
+        description: "Prepaid credits for the Logic Super Intelligence API, used after your plan's API allowance.",
+        ...withGst(parsed.paise),
       };
     }
     default:

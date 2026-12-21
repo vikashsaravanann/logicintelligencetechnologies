@@ -104,6 +104,8 @@ export const PROTECTED_PREFIXES: readonly string[] = [
   "/settings",
   "/oauth",
   "/logic",
+  // Logic Console billing (wallet top-ups)
+  "/console/billing",
 ];
 
 /** Decoded, slash-collapsed, lower-cased path; null when the encoding is malformed. */

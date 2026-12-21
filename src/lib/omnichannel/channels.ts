@@ -129,6 +129,8 @@ type WhatsAppPayload = {
   }>;
 };
 
+const SILENT_WHATSAPP_TYPES: ReadonlySet<string> = new Set(["revoke", "reaction", "system", "unsupported", "ephemeral", "request_welcome"]);
+
 export function parseWhatsApp(body: unknown): InboundMessage[] {
   const out: InboundMessage[] = [];
   const ownNumber = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
@@ -139,6 +141,8 @@ export function parseWhatsApp(body: unknown): InboundMessage[] {
       if (ownNumber && v.metadata?.phone_number_id && v.metadata.phone_number_id !== ownNumber) continue;
       for (const msg of v.messages) {
         if (!msg.id || !msg.from) continue;
+        // Deleted messages, reactions and system notices are not questions: never answer them.
+        if (msg.type && SILENT_WHATSAPP_TYPES.has(msg.type)) continue;
         const contact = v.contacts?.find((c) => c.wa_id === msg.from);
         const text =
           msg.text?.body ??
@@ -333,7 +337,10 @@ export async function generateChannelReply(msg: InboundMessage): Promise<string>
     const digest = await loadFounderDigest().catch(() => "LIVE BUSINESS DATA: could not be loaded just now.");
     fullKnowledge = `${knowledge}\n\n${digest}`;
     extra = [
-      `FOUNDER MODE: you are talking to Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies, on his verified ${CHANNEL_NAME[msg.channel]}. Address him as Vikash. Do not sell to him or offer consultations.`,
+      `FOUNDER MODE: you are talking to Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies, on his verified ${CHANNEL_NAME[msg.channel]}. He owns this business; he is NOT a customer. Address him as Vikash.`,
+      "Never pitch services, ask about his project, offer quotes or consultations, or ask how LIT can help him. Ignore any sales rules above.",
+      "When he only greets you (hi, hello, vanakkam, hello logic), greet him as Founder and give a two-to-four line snapshot of today from LIVE BUSINESS DATA (leads, payments, bookings, messages), then ask what he wants to check.",
+      "Reply in his language: English → English, Tanglish → Tanglish.",
       "Answer his questions about today's leads, website activity, sign-ups, purchases, bookings, support tickets, API keys and channel messages strictly from LIVE BUSINESS DATA. Give exact counts, names and times; if something is not in the data, say so plainly. Never invent numbers.",
       "FORMAT: short **bold** title, then bullet lines; keep it scannable.",
       "To confirm a paid consultation he can reply with a Google Meet link (add the LIT-XXXXXXXX reference when several are waiting).",

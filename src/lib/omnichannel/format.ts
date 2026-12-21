@@ -25,8 +25,24 @@ export function unicodeBold(s: string): string {
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Common clean-up: code fences, bullets, blank lines. */
+/** Chat apps can't show tables: "| A | B |" rows become "• A: B" lines (header and divider dropped). */
+function tablesToBullets(markdown: string): string {
+  const lines = markdown.split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const row = lines[i].trim();
+    if (!/^\|.*\|$/.test(row)) { out.push(lines[i]); continue; }
+    const next = (lines[i + 1] ?? "").trim();
+    if (/^\|?\s*:?-{2,}/.test(next)) { i++; continue; } // header row + divider
+    if (/^\|?\s*:?-{2,}/.test(row)) continue;
+    const cells = row.slice(1, -1).split("|").map((c) => c.trim()).filter(Boolean);
+    if (cells.length) out.push(`• ${cells[0]}${cells.length > 1 ? `: ${cells.slice(1).join(" · ")}` : ""}`);
+  }
+  return out.join("\n");
+}
+
 function base(markdown: string): string {
-  return markdown
+  return tablesToBullets(markdown)
     .replace(/```[a-z]*\n?/gi, "")
     .replace(/^\s*[-*]\s+/gm, "• ")
     .replace(/\n{3,}/g, "\n\n")
@@ -34,7 +50,8 @@ function base(markdown: string): string {
 }
 
 export function formatForChannel(markdown: string, channel: FormatChannel): string {
-  const text = base(markdown);
+  // Markdown hard breaks ("two spaces + newline") show up as stray spaces in chat apps.
+  const text = base(markdown).replace(/[ \t]+\n/g, "\n").replace(/[ \t]+$/, "");
   if (channel === "telegram") {
     return escapeHtml(text)
       .replace(/^#{1,6}\s+(.+)$/gm, "<b>$1</b>")

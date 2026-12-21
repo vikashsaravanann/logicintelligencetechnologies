@@ -4,12 +4,15 @@ import { getSignedInUser } from "@/lib/logic/server";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { CashfreeApiError, PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
 import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
+import { parseTopupRupees } from "@/lib/billing/wallet";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const InAppOrderSchema = z.object({
-  planId: z.enum(["plus", "pro", "max"]),
+  planId: z.enum(["plus", "pro", "max"]).optional(),
+  /** Logic Console wallet top-up in whole rupees (priced and validated on the server). */
+  topupRupees: z.number().int().positive().max(10_000_000).optional(),
   name: z.string().trim().min(2, "Please confirm your full name").max(100),
   phone: z
     .string()
@@ -41,9 +44,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const { planId, topupRupees } = parsed.data;
+    if (!planId === !topupRupees) {
+      return NextResponse.json({ ok: false, error: "Choose a plan or an amount to add." }, { status: 422 });
+    }
+    if (topupRupees) {
+      const amount = parseTopupRupees(String(topupRupees));
+      if (!amount.ok) return NextResponse.json({ ok: false, error: amount.error }, { status: 422 });
+    }
     const result = await startCheckout({
-      purpose: "logic_plan",
-      slug: parsed.data.planId,
+      purpose: planId ? "logic_plan" : "wallet_topup",
+      slug: planId ?? String(topupRupees),
       customer: {
         name: parsed.data.name,
         email: user.email,

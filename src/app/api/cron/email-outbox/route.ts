@@ -259,12 +259,15 @@ export async function GET(request: Request) {
 
   const quotaRemindersProcessed = await processDueQuotaResetReminders().catch(() => 0);
   const inbox = await processInboxAutoReplies().catch(() => ({ checked: 0, replied: 0, skipped: 0, error: "failed" }));
+  // Release Logic Console wallet holds left behind by API calls that crashed.
+  const { data: walletHoldsExpired } = await supabaseAdmin.rpc("expire_stale_credit_reservations").then((r) => r, () => ({ data: null }));
 
   return NextResponse.json({
     success: true,
     recovered,
     quotaRemindersProcessed,
     inbox,
+    walletHoldsExpired: walletHoldsExpired ?? 0,
     processed: processed.length,
     results: processed,
   });

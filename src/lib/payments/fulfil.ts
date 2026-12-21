@@ -37,6 +37,7 @@ export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
   quotation_milestone: "Quotation milestone payment",
   project_enquiry: "Project enquiry review (₹199)",
   logic_plan: "Logic Super Intelligence plan",
+  wallet_topup: "Logic Console API credits",
 };
 
 const TN_STATE_CODE = "33";
@@ -287,6 +288,21 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
         }
       }
       return { nextSteps: "Your milestone payment is recorded. Your project lead will confirm the next step shortly." };
+    }
+
+    case "wallet_topup": {
+      const userId = (order.item_options as { userId?: string } | null)?.userId;
+      if (!userId) return { nextSteps: "Your payment is recorded. Our team will add the credits to your Logic Console wallet shortly." };
+      const { data, error } = await supabaseAdmin.rpc("credit_wallet_topup", {
+        p_user_id: userId,
+        p_amount_paise: order.base_paise,
+        p_idempotency_key: `topup:${order.id}`,
+        p_description: `Wallet top-up · ${order.order_reference}`,
+        p_metadata: { order_id: order.id, order_reference: order.order_reference },
+      });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row?.ok) throw new Error(`wallet credit failed for ${order.order_reference}: ${error?.message ?? row?.error_code ?? "unknown"}`);
+      return { nextSteps: "Your credits are in your Logic Console wallet. They are used for API calls after your plan's API allowance." };
     }
 
     case "logic_plan": {

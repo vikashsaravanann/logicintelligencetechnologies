@@ -571,13 +571,12 @@ export function ConsoleClient({
               <Wallet className="h-3.5 w-3.5 text-neutral-500" aria-hidden />
               {fmtMoney(walletBalancePaise, currency)}
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("billing")}
+            <Link
+              href="/console/billing/add-funds"
               className="hidden h-9 whitespace-nowrap rounded-lg bg-[#0D1B3E] px-3 text-xs font-semibold text-white transition hover:bg-[#162C5B] sm:inline-flex sm:items-center"
             >
               Add funds
-            </button>
+            </Link>
           </div>
         </header>
 

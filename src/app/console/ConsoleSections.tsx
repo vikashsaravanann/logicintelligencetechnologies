@@ -359,12 +359,17 @@ export function WalletBillingSection({
             <span>Prepaid Wallet Balance</span>
           </div>
           <div className="mt-2 text-3xl font-bold tabular-nums">{fmtMoney(balancePaise, currency)}</div>
-          <Link
-            href="/logic/plans"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0D1B3E] px-4 py-2 text-xs font-semibold text-white"
-          >
-            <CreditCard className="h-3.5 w-3.5" /> Add funds / Plans
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              href="/console/billing/add-funds"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D1B3E] px-4 py-2 text-xs font-semibold text-white"
+            >
+              <CreditCard className="h-3.5 w-3.5" /> Add funds
+            </Link>
+            <Link href="/logic/plans" className="inline-flex items-center rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold">
+              Plans
+            </Link>
+          </div>
         </div>
 
         <div className="lit-desktop-glass rounded-3xl p-5">
