@@ -72,10 +72,11 @@ export default function StageDocumentCard({
   status,
   agreementCategory,
   recipientName = 'Authorized Client Representative',
-  recipientEmail = COMPANY.email,
+  recipientEmail = '',
   recipientOrg = 'Client Organization',
 }: StageDocumentCardProps) {
   const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(false);
+  const signingHref = fileUrl && fileUrl.startsWith('/agreement/') ? fileUrl : null;
 
   const hintText = `${title} ${filename || ''} ${documentRef || ''} ${fileUrl || ''} ${documentMasterPath || ''}`;
   const isFinancialInvoice =
@@ -167,8 +168,22 @@ export default function StageDocumentCard({
             recipientEmail={recipientEmail}
             recipientOrg={recipientOrg}
             clauses={template.defaultClauses}
-            requiresSignature={requiresSignature || template.requiresElectronicSignature}
+            // Preview only: binding signatures are made on the emailed signing link.
+            requiresSignature={false}
           />
+          {(requiresSignature || template.requiresElectronicSignature) && (
+            <div className="mt-4 rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-4 text-sm text-slate-700">
+              {signingHref ? (
+                <a href={signingHref} className={adminButton("primary", "md", "w-full sm:w-auto")}>
+                  Review and sign this agreement
+                </a>
+              ) : (
+                <p>
+                  This is a preview. The signing link is emailed to you when the agreement is issued; you sign it after logging in with that email.
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
