@@ -1,11 +1,13 @@
 'use client';
 
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import type { AgreementClauseSection } from '@/lib/agreements/agreement-catalog';
 import { computeAgreementSha256Hex } from '@/lib/agreements/tamper-hash';
 import './agreement-print.css';
+import { clauseKey, signerGate } from '@/lib/agreements/signing-gate';
+import { getClientSupabase } from '@/lib/supabase/client';
 
 export interface DigitalAgreementAuditCertificate {
   signedName: string;
@@ -32,8 +34,36 @@ export interface DigitalAgreementWorkspaceProps {
   clauses: AgreementClauseSection[];
   existingCertificate?: DigitalAgreementAuditCertificate | null;
   requiresSignature?: boolean;
-  onExecuteAgreement?: (cert: DigitalAgreementAuditCertificate) => Promise<void> | void;
+  onExecuteAgreement?: (cert: DigitalAgreementAuditCertificate, acceptedClauseIds: string[]) => Promise<void> | void;
   className?: string;
+  /** When set, only a user signed in with recipientEmail can accept clauses and sign. */
+  loginHref?: string;
+  currentUserEmail?: string | null;
+}
+
+/** Bold the sub-clause label ("4.1 Payment terms.") and defined terms ("Agreement"). */
+function emphasize(text: string): React.ReactNode {
+  const head = /^(\d+(?:\.\d+)+)\s+(?:([A-Z][^.:]{1,70}[.:])\s+)?/.exec(text);
+  const lead = head ? head[0] : '';
+  const rest = text.slice(lead.length);
+  const parts = rest.split(/(\("[^"]{2,60}"\)|\(the "[^"]{2,60}"\))/g);
+  return (
+    <>
+      {head && (
+        <strong className="font-bold text-[#0B2545]">
+          {head[1]}
+          {head[2] ? ` ${head[2]}` : ''}{' '}
+        </strong>
+      )}
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <strong key={i} className="font-semibold text-[#0B2545]">{part}</strong>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        ),
+      )}
+    </>
+  );
 }
 
 /**
@@ -59,7 +89,29 @@ export function DigitalAgreementWorkspace({
   requiresSignature = true,
   onExecuteAgreement,
   className = '',
+  loginHref,
+  currentUserEmail = null,
 }: DigitalAgreementWorkspaceProps) {
+  const gate = loginHref ? signerGate(currentUserEmail, recipientEmail) : 'ok';
+  const clauseIds = clauses.map((c, idx) => clauseKey(c, idx));
+  const [accepted, setAccepted] = useState<Set<string>>(() => new Set());
+  const allAccepted = clauseIds.length > 0 && clauseIds.every((id) => accepted.has(id));
+  const toggleClause = (id: string, on: boolean) =>
+    setAccepted((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const [signingOut, setSigningOut] = useState(false);
+  const signOut = async () => {
+    setSigningOut(true);
+    try {
+      await getClientSupabase().auth.signOut();
+    } finally {
+      window.location.href = loginHref ?? '/login';
+    }
+  };
   const [signedName, setSignedName] = useState(recipientName);
   const [signedRole, setSignedRole] = useState(recipientRole);
   const [signedOrg, setSignedOrg] = useState(recipientOrg);
@@ -71,7 +123,7 @@ export function DigitalAgreementWorkspace({
 
   const handleSign = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!consentChecked || !signedName.trim()) return;
+    if (!consentChecked || !signedName.trim() || !allAccepted || gate !== 'ok') return;
     setSubmitting(true);
     try {
       const digest = await computeAgreementSha256Hex({
@@ -91,7 +143,7 @@ export function DigitalAgreementWorkspace({
         consentCaptured: true,
       };
       if (onExecuteAgreement) {
-        await Promise.resolve(onExecuteAgreement(cert));
+        await Promise.resolve(onExecuteAgreement(cert, clauseIds.filter((id) => accepted.has(id))));
       }
       setCertificate(cert);
     } finally {
@@ -155,33 +207,39 @@ export function DigitalAgreementWorkspace({
       </header>
 
       <div className="space-y-4">
-        {clauses.map((clause) => (
+        {clauses.map((clause, idx) => {
+          const id = clauseIds[idx];
+          const isOn = accepted.has(id);
+          const canAccept = requiresSignature && !certificate;
+          return (
           <section
-            key={clause.id}
-            className="agreement-clause-card rounded-3xl border border-[#DFE7EF] bg-white p-6 shadow-xs space-y-3"
+            key={clause.id || id}
+            className={`agreement-clause-card rounded-3xl border bg-white p-6 shadow-xs space-y-3 transition-colors ${
+              canAccept && isOn ? 'border-emerald-300' : 'border-[#DFE7EF]'
+            }`}
           >
-            <h3 className="text-base font-bold text-[#121826]">
+            <h3 className="agreement-clause-title text-base font-bold text-[#121826]">
               {clause.number}. {clause.title}
             </h3>
-            <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">{clause.body}</p>
+            <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">{emphasize(clause.body)}</p>
 
             {clause.bullets && clause.bullets.length > 0 && (
               <ul className="space-y-1.5 pl-4 text-xs sm:text-sm text-[#334155] list-disc">
-                {clause.bullets.map((item, idx) => (
-                  <li key={idx} className="leading-relaxed">
-                    {item}
+                {clause.bullets.map((item, bIdx) => (
+                  <li key={bIdx} className="agreement-subclause leading-relaxed">
+                    {emphasize(item)}
                   </li>
                 ))}
               </ul>
             )}
 
             {clause.table && (
-              <div className="overflow-x-auto rounded-2xl border border-[#DFE7EF]">
+              <div className="agreement-table overflow-x-auto rounded-2xl border border-[#DFE7EF]">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 text-[#121826] font-bold border-b border-[#DFE7EF]">
                     <tr>
-                      {clause.table.headers.map((header, idx) => (
-                        <th key={idx} className="px-3.5 py-2.5">
+                      {clause.table.headers.map((header, hIdx) => (
+                        <th key={hIdx} className="px-3.5 py-2.5">
                           {header}
                         </th>
                       ))}
@@ -201,8 +259,33 @@ export function DigitalAgreementWorkspace({
                 </table>
               </div>
             )}
+
+            {canAccept && (
+              <label
+                className={`no-print mt-1 flex items-center gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold transition-colors ${
+                  gate !== 'ok'
+                    ? 'cursor-not-allowed border-[#DFE7EF] bg-slate-50 text-[#94A3B8]'
+                    : isOn
+                      ? 'cursor-pointer border-emerald-300 bg-emerald-50 text-emerald-900'
+                      : 'cursor-pointer border-[#DFE7EF] bg-white text-[#121826] hover:border-[#1565C0]'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={isOn}
+                  disabled={gate !== 'ok'}
+                  onChange={(e) => toggleClause(id, e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-emerald-600"
+                />
+                <span>
+                  I have read and accept clause {clause.number}: {clause.title}
+                </span>
+                {isOn && <CheckCircle2 aria-hidden className="ml-auto h-4 w-4 shrink-0 text-emerald-600" />}
+              </label>
+            )}
           </section>
-        ))}
+          );
+        })}
       </div>
 
       {requiresSignature &&
@@ -244,11 +327,63 @@ export function DigitalAgreementWorkspace({
             onSubmit={handleSign}
             className="no-print rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 space-y-4 shadow-xs"
           >
-            <h3 className="text-base font-bold text-[#121826]">Execute Digital Agreement</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-[#121826]">Execute Digital Agreement</h3>
+              <span
+                className={`rounded-full border px-3 py-1 text-[11px] font-bold ${
+                  allAccepted ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-[#DFE7EF] bg-slate-50 text-[#475569]'
+                }`}
+              >
+                {accepted.size} of {clauseIds.length} clauses accepted
+              </span>
+            </div>
+
+            {gate !== 'ok' && (
+              <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <p className="leading-relaxed">
+                    {gate === 'wrong_account' ? (
+                      <>
+                        You are signed in as <strong>{currentUserEmail}</strong>. This agreement was sent to{' '}
+                        <strong>{recipientEmail}</strong>. Sign out and sign in with that email to accept and sign it.
+                      </>
+                    ) : (
+                      <>
+                        To accept the clauses and sign, please sign in with <strong>{recipientEmail}</strong>, the email this
+                        agreement was sent to.
+                      </>
+                    )}
+                  </p>
+                </div>
+                {gate === 'wrong_account' ? (
+                  <button type="button" onClick={() => void signOut()} disabled={signingOut} className={adminButton('secondary', 'md')}>
+                    {signingOut ? <Loader2 aria-hidden className="mr-1.5 inline-block h-4 w-4 animate-spin" /> : <LogOut aria-hidden className="mr-1.5 inline-block h-4 w-4" />}
+                    Sign out
+                  </button>
+                ) : (
+                  <a href={loginHref} className={adminButton('primary', 'md')}>
+                    <LogIn aria-hidden className="mr-1.5 inline-block h-4 w-4" />
+                    Sign in to sign
+                  </a>
+                )}
+              </div>
+            )}
+
+            {gate === 'ok' && loginHref && (
+              <p className="flex items-center gap-2 text-xs text-emerald-800">
+                <ShieldCheck aria-hidden className="h-4 w-4 shrink-0" />
+                Signed in as <strong>{currentUserEmail}</strong>
+                <button type="button" onClick={() => void signOut()} className="ml-1 font-semibold text-[#1565C0] underline-offset-2 hover:underline">
+                  Not you? Sign out
+                </button>
+              </p>
+            )}
             <div className="grid gap-3 sm:grid-cols-3">
               <input
                 type="text"
                 required
+                disabled={gate !== 'ok'}
                 value={signedName}
                 onChange={(e) => setSignedName(e.target.value)}
                 placeholder="Full Legal Name"
@@ -257,6 +392,7 @@ export function DigitalAgreementWorkspace({
               <input
                 type="text"
                 required
+                disabled={gate !== 'ok'}
                 value={signedRole}
                 onChange={(e) => setSignedRole(e.target.value)}
                 placeholder="Title / Role"
@@ -265,6 +401,7 @@ export function DigitalAgreementWorkspace({
               <input
                 type="text"
                 required
+                disabled={gate !== 'ok'}
                 value={signedOrg}
                 onChange={(e) => setSignedOrg(e.target.value)}
                 placeholder="Organization"
@@ -276,6 +413,7 @@ export function DigitalAgreementWorkspace({
               <input
                 type="checkbox"
                 checked={consentChecked}
+                disabled={gate !== 'ok'}
                 onChange={(e) => setConsentChecked(e.target.checked)}
                 className="mt-0.5 rounded border-[#DFE7EF] accent-[#1565C0]"
               />
@@ -289,9 +427,9 @@ export function DigitalAgreementWorkspace({
             <div className="flex justify-end">
               <button
                 type="submit"
-                disabled={!consentChecked || submitting}
+                disabled={!consentChecked || submitting || !allAccepted || gate !== 'ok'}
                 className={adminButton("primary", "md")} aria-busy={submitting}>{submitting ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
-                {submitting ? 'Generating Cryptographic Seal...' : 'Sign Digital Agreement'}
+                {submitting ? 'Generating Cryptographic Seal...' : gate !== 'ok' ? 'Sign in to sign' : allAccepted ? 'Sign Digital Agreement' : `Accept all ${clauseIds.length} clauses to sign`}
               </button>
             </div>
           </form>

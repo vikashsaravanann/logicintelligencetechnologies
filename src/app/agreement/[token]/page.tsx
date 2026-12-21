@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getDigitalAgreementByToken, recordDigitalAgreementView } from "@/lib/agreements/db";
 import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
 import ClientAgreementSignView from "./ClientAgreementSignView";
+import { createServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,13 @@ export default async function DigitalAgreementTokenPage({
     customTerms: record.custom_terms,
   });
 
+  // Signing is limited to the recipient, signed in with the email the agreement was sent to.
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const loginHref = `/login?next=${encodeURIComponent(`/agreement/${token}`)}`;
+
   const existingCertificate =
     record.status === "signed" && record.signed_name && record.signed_at_utc && record.sha256_hash
       ? {
@@ -70,6 +78,8 @@ export default async function DigitalAgreementTokenPage({
       recipientRole={record.recipient_role}
       clauses={clauses}
       existingCertificate={existingCertificate}
+      currentUserEmail={user?.email ?? null}
+      loginHref={loginHref}
     />
   );
 }

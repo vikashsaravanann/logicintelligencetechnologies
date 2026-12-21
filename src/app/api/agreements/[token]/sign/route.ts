@@ -12,6 +12,8 @@ import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-e
 import { COMPANY } from "@/config/company";
 import { clientIp } from "@/lib/ai/rate-limit";
 import { autoProvisionStaffWorkspaceForAgreement } from "@/lib/workspaces/role-provisioning";
+import { createServerClient } from "@/lib/supabase/server";
+import { clauseKey, missingClauseAcceptances, signerGate } from "@/lib/agreements/signing-gate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ const signSchema = z.object({
   signedRole: z.string().min(2).max(120),
   signedOrg: z.string().min(1).max(160),
   consentCaptured: z.literal(true),
+  acceptedClauseIds: z.array(z.string().max(80)).max(200),
 });
 
 export async function POST(
@@ -37,11 +40,26 @@ export async function POST(
       return NextResponse.json({ error: "Agreement not found or expired." }, { status: 404 });
     }
 
+    if (existing.status === "signed") {
+      return NextResponse.json({ error: "This agreement has already been signed." }, { status: 409 });
+    }
+
+    // Only the recipient, signed in with the email the agreement was sent to, may sign.
+    const supabase = await createServerClient();
+    const { data: auth } = await supabase.auth.getUser();
+    const gate = signerGate(auth.user?.email ?? null, existing.recipient_email);
+    if (gate === "sign_in") {
+      return NextResponse.json({ error: `Please sign in with ${existing.recipient_email} to sign this agreement.` }, { status: 401 });
+    }
+    if (gate === "wrong_account") {
+      return NextResponse.json({ error: `This agreement was sent to ${existing.recipient_email}. Sign out and sign in with that email to sign it.` }, { status: 403 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const parsed = signSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please provide your full legal name, role, and confirm electronic consent." },
+        { error: "Please provide your full legal name, role, accept each clause and confirm electronic consent." },
         { status: 400 }
       );
     }
@@ -60,6 +78,14 @@ export async function POST(
           customTerms: existing.custom_terms,
         })
       : [];
+
+    const missing = missingClauseAcceptances(clauses.map((c, idx) => clauseKey(c, idx)), d.acceptedClauseIds);
+    if (clauses.length === 0 || missing.length > 0) {
+      return NextResponse.json(
+        { error: `Please accept every clause before signing (${missing.length} not accepted yet).`, missingClauseIds: missing },
+        { status: 400 },
+      );
+    }
 
     const signedAtUtc = new Date().toISOString();
     const sha256Hash = await computeAgreementSha256Hex({

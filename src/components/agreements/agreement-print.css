@@ -6,22 +6,71 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 14mm;
+    margin: 14mm 12mm;
   }
 
-  .no-print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  /* Site chrome that must never print: the keyboard skip link is position:fixed,
+     so it repeated at the bottom of every page. */
+  .no-print,
+  .lit-skip,
+  [data-print-hide] {
     display: none !important;
   }
 
+  /* No outer frame: its side borders ran down every page and were cut between pages. */
   .digital-agreement-sheet {
     background: #ffffff !important;
-    border: 1px solid #dfe7ef !important;
+    border: 0 !important;
     box-shadow: none !important;
+    max-width: none !important;
+  }
+  .digital-agreement-sheet > * + * {
+    margin-top: 10px !important;
   }
 
+  /* Keep each clause on one page when it fits. A clause taller than a page breaks
+     only between sub-clauses (4.1, 4.2 ...), never through one, and its card
+     border closes on both pages instead of being cut open. */
   .agreement-clause-card,
   .agreement-audit-certificate {
     break-inside: avoid;
     page-break-inside: avoid;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    box-shadow: none !important;
+    border-radius: 14px !important;
+    padding: 16px 18px !important;
+  }
+  .agreement-subclause,
+  .agreement-table tr,
+  .agreement-clause-card > p {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .agreement-clause-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .agreement-clause-card p,
+  .agreement-clause-card li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Long references, hashes and emails wrap instead of overflowing the page. */
+  .digital-agreement-sheet {
+    overflow-wrap: anywhere;
+  }
+  .agreement-table {
+    overflow: visible !important;
+  }
+  .agreement-table table {
+    table-layout: fixed;
+    width: 100%;
   }
 }

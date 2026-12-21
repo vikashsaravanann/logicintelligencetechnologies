@@ -19,13 +19,15 @@ interface ClientAgreementSignViewProps {
   recipientRole: string;
   clauses: AgreementClauseSection[];
   existingCertificate: DigitalAgreementAuditCertificate | null;
+  currentUserEmail: string | null;
+  loginHref: string;
 }
 
 export default function ClientAgreementSignView(props: ClientAgreementSignViewProps) {
   const [cert, setCert] = useState<DigitalAgreementAuditCertificate | null>(props.existingCertificate);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleExecute(submittedCert: DigitalAgreementAuditCertificate) {
+  async function handleExecute(submittedCert: DigitalAgreementAuditCertificate, acceptedClauseIds: string[]) {
     setError(null);
     const res = await fetch(`/api/agreements/${props.token}/sign`, {
       method: "POST",
@@ -35,6 +37,7 @@ export default function ClientAgreementSignView(props: ClientAgreementSignViewPr
         signedRole: submittedCert.signedRole,
         signedOrg: submittedCert.signedOrg,
         consentCaptured: true,
+        acceptedClauseIds,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -50,10 +53,10 @@ export default function ClientAgreementSignView(props: ClientAgreementSignViewPr
   }
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#121826] py-10 px-4 sm:px-6 overflow-x-hidden">
+    <main className="min-h-screen bg-[#F8FAFC] text-[#121826] py-10 px-4 sm:px-6 overflow-x-clip print:min-h-0 print:bg-white print:p-0">
       <div className="max-w-4xl mx-auto">
         {/* Centered Circular Logo + Official Page Header (Zero V1.0 / Zero Download PDF clutter) */}
-        <header className="text-center flex flex-col items-center gap-3 pb-8 mb-8 border-b border-[#DFE7EF]">
+        <header className="text-center flex flex-col items-center gap-3 pb-8 mb-8 border-b border-[#DFE7EF] print:pb-4 print:mb-4">
           <img
             src="/images/logos/circular/lit-company-uploaded.png"
             alt={COMPANY.legalName}
@@ -93,6 +96,8 @@ export default function ClientAgreementSignView(props: ClientAgreementSignViewPr
           existingCertificate={cert}
           requiresSignature={true}
           onExecuteAgreement={handleExecute}
+          currentUserEmail={props.currentUserEmail}
+          loginHref={props.loginHref}
         />
       </div>
     </main>
