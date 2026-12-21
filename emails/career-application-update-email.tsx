@@ -38,7 +38,7 @@ export default function CareerApplicationUpdateEmail({
       photoOverlaySubtitle={stageLabel}
       photoOverlayCopy="Reply directly to this email anytime if you would like to share updated repositories or work samples."
       photoOverlayCtaLabel="VIEW CAREERS"
-      photoOverlayCtaHref={`${EMAIL.siteUrl}/careers`}
+      photoOverlayCtaHref={`${EMAIL.siteUrl}/jobs`}
     >
       <EmailContent>
         <EmailTitle>
@@ -51,7 +51,7 @@ export default function CareerApplicationUpdateEmail({
           <EmailInfoRow label="Current Stage" value={stageLabel} />
           <EmailInfoRow label="Company" value="Logic Intelligence Technologies" />
         </EmailInfoGrid>
-        <EmailButton href={`${EMAIL.siteUrl}/careers`}>Explore Open Roles</EmailButton>
+        <EmailButton href={`${EMAIL.siteUrl}/jobs`}>Explore Open Roles</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

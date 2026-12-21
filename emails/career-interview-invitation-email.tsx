@@ -27,7 +27,7 @@ export default function CareerInterviewInvitationEmail({
   roleTitle = "Full-Stack AI Systems Engineer",
   interviewStage = "Technical Architecture Conversation (45 mins)",
   scheduledDate = "Flexible — Confirm preferred slot",
-  meetingUrl = `${EMAIL.siteUrl}/careers`,
+  meetingUrl = `${EMAIL.siteUrl}/jobs`,
   interviewerName = "Vikash Saravanan & Engineering Team",
 }: CareerInterviewInvitationEmailProps) {
   return (
