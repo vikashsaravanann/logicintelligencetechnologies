@@ -142,6 +142,9 @@ function applyPageTheme(): void {
   const theme = pageThemeOwners.current(siteTheme());
   const root = document.documentElement;
   root.classList.toggle("dark", theme === "dark");
+  // Pop-ups render outside their page's themed wrapper; mark the root so they match it.
+  if (owned) root.setAttribute("data-logic-theme", theme);
+  else root.removeAttribute("data-logic-theme");
   root.style.colorScheme = theme;
   const bg = owned ? (theme === "dark" ? "#000000" : "#FFFFFF") : "";
   root.style.backgroundColor = bg;

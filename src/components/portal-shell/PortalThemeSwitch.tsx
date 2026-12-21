@@ -1,7 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useLogicTheme, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
+import { useLogicTheme, useSyncDocumentTheme, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
 import type { ReactNode } from "react";
 
 const MODES: { id: LogicThemeMode; label: string; icon: typeof Sun }[] = [
@@ -19,6 +19,8 @@ export function PortalThemeRoot({
   className?: string;
 }) {
   const { resolved } = useLogicTheme("system");
+  // Theme the whole page while the portal is open, so pop-ups and the page edges match.
+  useSyncDocumentTheme(resolved);
 
   return (
     <div
