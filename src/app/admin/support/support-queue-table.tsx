@@ -395,7 +395,7 @@ export function SupportQueueTable({ tickets }: SupportQueueTableProps) {
                 <span>{tab.label}</span>
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                    isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                    isActive ? "bg-current/15 text-inherit" : "bg-slate-100 text-slate-600"
                   }`}
                 >
                   {count}

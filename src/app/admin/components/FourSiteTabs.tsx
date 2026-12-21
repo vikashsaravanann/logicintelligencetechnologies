@@ -68,7 +68,7 @@ export function FourSiteTabs({ currentSite, activeSite, counts, basePath, baseUr
               <span
                 className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
                   isActive
-                    ? "bg-white/20 text-white"
+                    ? "bg-current/15 text-inherit"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >

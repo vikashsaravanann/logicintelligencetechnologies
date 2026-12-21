@@ -49,7 +49,7 @@ code, kbd, samp, pre { font-family: var(--font-mono-stack); }
 .lit-skip {
   position: fixed; left: 1rem; top: -4rem; z-index: 200;
   padding: 0.625rem 1rem; border-radius: 0.5rem;
-  background: var(--lit-turquoise); color: var(--lit-navy); font-weight: 700; font-size: 0.875rem;
+  background: #0B2545; color: #FFFFFF; font-weight: 700; font-size: 0.875rem;
   transition: top 0.2s var(--lit-ease);
 }
 .lit-skip:focus { top: 1rem; }

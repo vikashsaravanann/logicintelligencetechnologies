@@ -302,7 +302,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                       <span
                         className={`ml-1.5 text-[10px] font-mono rounded-full px-1.5 py-0.2 ${
                           isActive
-                            ? "bg-white/20 text-white"
+                            ? "bg-current/15 text-inherit"
                             : "bg-slate-100 text-[var(--lit-text-muted,#52677C)]"
                         }`}
                       >
