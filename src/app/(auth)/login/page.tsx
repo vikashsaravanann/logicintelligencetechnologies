@@ -72,6 +72,12 @@ function safeNextPath(): string | null {
   return null;
 }
 
+/** Clear the return backup once we navigate, so a later unrelated sign-in goes home. */
+function finishReturn(dest: string): string {
+  if (typeof document !== "undefined") document.cookie = "lit_return_to=; Path=/; Max-Age=0; SameSite=Lax";
+  return dest;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const emailInputRef = useRef<HTMLInputElement>(null);
@@ -159,6 +165,14 @@ export default function LoginPage() {
       /* ignore */
     }
   };
+
+  // Back up the return page so OAuth providers that drop ?next= still land there.
+  useEffect(() => {
+    const n = safeNextPath();
+    if (n && n !== "/") {
+      document.cookie = `lit_return_to=${encodeURIComponent(n)}; Path=/; Max-Age=900; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+    }
+  }, []);
 
   const callbackUrl = () => {
     const next = selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/";
@@ -283,7 +297,7 @@ export default function LoginPage() {
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           }),
         }).catch(() => {});
-        router.push(selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/");
+        router.push(finishReturn(selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/"));
         router.refresh();
       }
     } catch (err: unknown) {
@@ -326,7 +340,7 @@ export default function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (!error) {
           fetch("/api/auth/send-welcome", { method: "POST" }).catch(() => {});
-          router.push(selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/");
+          router.push(finishReturn(selectedPlan ? `/logic/plans?plan=${selectedPlan}` : safeNextPath() || "/"));
           router.refresh();
           return;
         }

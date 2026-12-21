@@ -6,7 +6,7 @@ import { ensureWelcomeEmail } from "@/lib/email/send-welcome";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { env } from "@/config/env";
 
-import { safeNextPath } from "@/lib/auth/safe-next";
+import { RETURN_COOKIE, resolveReturnPath } from "@/lib/auth/safe-next";
 import { recordUserLoginEvent } from "@/lib/auth/login-history";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 import {
@@ -20,7 +20,8 @@ const DESKTOP_OAUTH_COOKIE = "lit_desktop_oauth";
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
-  const next = safeNextPath(requestUrl.searchParams.get("next"));
+  const returnCookie = request.headers.get("cookie")?.match(new RegExp(`(?:^|;\\s*)${RETURN_COOKIE}=([^;]+)`))?.[1];
+  const next = resolveReturnPath(requestUrl.searchParams.get("next"), returnCookie);
 
   if (code) {
     const cookieStore = await cookies();
@@ -141,7 +142,9 @@ export async function GET(request: Request) {
           return handoffRes;
         }
 
-        return NextResponse.redirect(new URL(next, request.url));
+        const done = NextResponse.redirect(new URL(next, request.url));
+        done.cookies.set(RETURN_COOKIE, "", { path: "/", maxAge: 0 });
+        return done;
       }
     } catch (error: any) {
       console.error('Auth callback error:', error);

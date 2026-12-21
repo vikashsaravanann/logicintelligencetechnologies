@@ -37,7 +37,7 @@ export async function proxy(req: NextRequest) {
         if (user && !user.is_anonymous) {
           const nextParam = req.nextUrl.searchParams.get("next");
           const refParam = req.nextUrl.searchParams.get("ref");
-          let dest = safeNextPath(nextParam, "");
+          let dest = safeNextPath(nextParam, "") || safeNextPath(decodeURIComponent(req.cookies.get("lit_return_to")?.value || ""), "");
           if (!dest && refParam && /^[a-zA-Z0-9_-]+$/.test(refParam)) {
             dest = `/client/dashboard?ref=${encodeURIComponent(refParam)}`;
           }
