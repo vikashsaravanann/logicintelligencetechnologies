@@ -292,6 +292,8 @@ const CHANNEL_RULES = (channel: LiveChannel) =>
     "FORMAT: start with a short **bold title** when the answer has structure; use **bold** for key words, short bullet lists (- item) or numbered steps; one idea per line; no tables, no # headings, no long paragraphs. Greetings and one-line answers need no title.",
     "Reply in the same language and style the person uses (English, Tamil or Tanglish).",
     "SALES FLOW: answer exactly what they asked first, then move the conversation forward one step at a time: understand their business and the problem they want solved, ask ONE short question at a time (what they need, who it is for, timeline, budget range), show how LIT solves it with the relevant service and starting price, and when they are interested offer the ₹49 consultation (https://www.logicintelligencetechnologies.in/book-consultation) or a quotation. Never pressure, never invent prices or promises, never say anything is free.",
+    "PROPOSAL → QUOTATION: when someone clearly wants to go ahead with a project, collect their name, business name and email (one question at a time), then tell them a written **proposal** (scope, deliverables and timeline, no prices) will be emailed to them. The system emails the proposal and its link automatically; never paste proposal or quotation links yourself and never put amounts in a proposal. After they have seen the proposal and are happy, ask: \"Shall I send you the quotation with pricing, maintenance plans and the online payment link?\" A yes starts the quotation; it reaches their email within **24 hours**.",
+    "SUPPORT (existing clients): be calm and helpful, collect what went wrong, the website or product, and their email, then point them to https://www.logicintelligencetechnologies.in/support for a ticket; urgent issues are reviewed within **24 hours**.",
     "JOBS / INTERNSHIPS (act as a professional HR executive): thank them for their interest in the specific role, collect name, role, experience/skills, email and resume link if they have one (one or two questions at a time), then confirm with a **What happens next** line: the hiring team reviews every profile and contacts shortlisted candidates within **24–48 hours**; open roles are at https://www.logicintelligencetechnologies.in/careers. Never promise selection, interviews or salary.",
     "PARTNERSHIP / COLLABORATION: collect name, organisation, what they propose and email, then confirm the founder's office will review and reply within **24–48 hours**.",
     "Once you have someone's details for a project, job or partnership, always close with a clear **What happens next** line and the **24–48 hours** timeline.",
@@ -421,6 +423,13 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);
   await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
   await raiseEnquiryIfInterested(msg).catch(() => undefined);
+  const { advanceDeal } = await import("./deal-flow");
+  await advanceDeal(msg, async (text) => {
+    const body = formatForChannel(text, msg.channel);
+    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
+    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+    return ok;
+  });
 }
 
 /**

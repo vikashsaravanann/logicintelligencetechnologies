@@ -151,13 +151,26 @@ export default function ProposalViewerClient({ proposal }: Props) {
             <span className="text-[var(--lit-text-muted,#52677C)] font-mono font-bold uppercase block mb-1">
               Project Investment
             </span>
-            <span className="text-[var(--lit-blue,#1565C0)] font-bold text-2xl block font-mono">
-              {proposal.currency === "INR" ? "₹" : "$"}
-              {Number(proposal.pricing).toLocaleString()}
-            </span>
-            <span className="text-[var(--lit-text-muted,#52677C)] block">
-              Taxes as applicable
-            </span>
+            {Number(proposal.pricing) > 0 ? (
+              <>
+                <span className="text-[var(--lit-blue,#1565C0)] font-bold text-2xl block font-mono">
+                  {proposal.currency === "INR" ? "₹" : "$"}
+                  {Number(proposal.pricing).toLocaleString()}
+                </span>
+                <span className="text-[var(--lit-text-muted,#52677C)] block">
+                  Taxes as applicable
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-[var(--lit-navy,#0B2545)] font-bold text-sm block">
+                  Shared in your quotation
+                </span>
+                <span className="text-[var(--lit-text-muted,#52677C)] block">
+                  With maintenance options and online payment
+                </span>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -113,6 +113,15 @@ export async function handleFounderCommand(msg: InboundMessage): Promise<boolean
     (msg.channel === "whatsapp" && isFounderWhatsApp(msg.chatId, process.env)) ||
     (msg.channel === "instagram" && isFounderInstagram(msg.senderName, process.env));
   if (!isFounder) return false;
+  const { extractQuoteCommand } = await import("./deal");
+  const quoteRef = extractQuoteCommand(msg.text);
+  if (quoteRef) {
+    const { publishQuoteFromChat } = await import("./deal-flow");
+    const reply = await publishQuoteFromChat(quoteRef);
+    const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);
+    await db.from("channel_messages").insert({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
+    return true;
+  }
   const link = extractMeetLink(msg.text);
   if (!link) return false;
 

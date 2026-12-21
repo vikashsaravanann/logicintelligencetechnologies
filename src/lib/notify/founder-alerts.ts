@@ -48,7 +48,9 @@ export function founderWhatsApp(env: Readonly<Record<string, string | undefined>
 export type FounderAlert =
   | { kind: "payment"; reference: string; purpose: string; amount: string; customer: string; phone?: string | null; bookingId?: string | null }
   | { kind: "lead"; name: string; email: string; phone?: string | null; topic?: string | null; company?: string | null }
-  | { kind: "support"; ticketRef: string; name: string; subject: string };
+  | { kind: "support"; ticketRef: string; name: string; subject: string }
+  | { kind: "proposal"; reference: string; customer: string; email: string; channel: string; services: string }
+  | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string };
 
 const line = (label: string, value?: string | null) => (value ? `${label}: ${value}` : "");
 
@@ -65,7 +67,18 @@ export function founderAlertText(a: FounderAlert): string {
         ]
       : a.kind === "lead"
         ? [`📩 New lead: ${a.name}`, line("Email", a.email), line("Phone", a.phone), line("Company", a.company), line("About", a.topic)]
-        : [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)];
+        : a.kind === "support"
+          ? [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)]
+          : a.kind === "proposal"
+            ? [`📄 Proposal sent: ${a.reference}`, line("To", a.customer), line("Email", a.email), line("Services", a.services), line("Via", a.channel)]
+            : [
+                `🧾 Quotation draft ready: ${a.reference}`,
+                line("For", a.customer),
+                line("Email", a.email),
+                line("Services", a.services),
+                line("Draft total", a.total),
+                `\nReview it in Admin → Quotations, or reply "send quote ${a.reference}" here to email it with the payment link.`,
+              ];
   return parts.filter(Boolean).join("\n").slice(0, 3800);
 }
 
