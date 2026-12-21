@@ -13,6 +13,7 @@ import {
 } from "@/lib/ai/tools";
 import { guardAiRequest, readBoundedAiJson, InvalidAiRequest } from "@/lib/ai/request-guard";
 import { z } from "zod";
+import { loadPdfParse } from "@/lib/logic/pdf-runtime";
 
 const aiSchema = z.object({
   text: z.string().max(4000).optional(),
@@ -97,15 +98,14 @@ export async function POST(request: Request) {
     let injectedContext = "";
     if (file && file.type === "application/pdf") {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const pdfModule = require("pdf-parse");
-        const pdfParse = pdfModule?.default || pdfModule;
+        // pdf-parse v2 exposes a class; the old pdfParse(buffer) call threw on every PDF.
+        const { PDFParse } = await loadPdfParse();
         const base64Data = (file.data as string).replace(
           /^data:application\/pdf;base64,/,
           ""
         );
-        const buffer = Buffer.from(base64Data, "base64");
-        const parsed = await pdfParse(buffer);
+        const parser = new PDFParse({ data: new Uint8Array(Buffer.from(base64Data, "base64")) });
+        const parsed = (await parser.getText().finally(() => parser.destroy().catch(() => undefined))) as { text?: string };
         const extractedText = parsed.text?.trim();
         injectedContext = extractedText
           ? `\n\nUploaded PDF Content:\n"""\n${extractedText.slice(0, 8000)}\n"""`

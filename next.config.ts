@@ -220,7 +220,7 @@ const nextConfig: NextConfig = {
   },
 
 
-  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth'],
+  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth', '@napi-rs/canvas'],
 
   // Enable the Next.js Image Optimization API (was fully disabled).
   images: {
@@ -258,6 +258,9 @@ const nextConfig: NextConfig = {
       './public/images/logos/circular/lit-company-pdf.png',
       './node_modules/pdfjs-dist/legacy/build/pdf.mjs',
       './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
+      // Canvas globals pdfjs needs (DOMMatrix); its native Linux build is loaded at runtime.
+      './node_modules/@napi-rs/canvas/**/*',
+      './node_modules/@napi-rs/canvas-linux-x64-gnu/**/*',
     ],
   },
   // A few server files read from process.cwd(), so the tracer would otherwise copy

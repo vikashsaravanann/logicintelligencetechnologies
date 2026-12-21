@@ -1,4 +1,5 @@
 import "server-only";
+import { loadPdfParse } from "./pdf-runtime";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -84,7 +85,7 @@ export function reconstructMarkdownTables(raw: string): string {
 }
 
 async function pdfText(buf: Buffer): Promise<{ text: string; pages: number; images: string[] }> {
-  const { PDFParse } = await import("pdf-parse");
+  const { PDFParse } = await loadPdfParse();
   configurePdfWorker(PDFParse);
   const parser = new PDFParse({ data: new Uint8Array(buf) });
   try {
