@@ -32,6 +32,53 @@ export interface AgreementRenderContext {
   customTerms: string;
 }
 
+/**
+ * Which sections a document carries. A policy acknowledgement or a consent form
+ * must not contain commercial, deliverable or IP-assignment clauses.
+ */
+type SectionKey =
+  | "parties" | "definitions" | "purpose" | "deliverables" | "commercial" | "ip"
+  | "confidentiality" | "data" | "conduct" | "term" | "schedule" | "law";
+type DocumentShape = "contract" | "offer" | "document" | "nda" | "policy" | "consent" | "dpa" | "release" | "equity" | "covenant" | "mou";
+
+const SHAPE_SECTIONS: Record<DocumentShape, SectionKey[]> = {
+  contract: ["parties", "definitions", "purpose", "deliverables", "commercial", "ip", "confidentiality", "data", "conduct", "term", "schedule", "law"],
+  offer: ["parties", "definitions", "purpose", "commercial", "ip", "confidentiality", "data", "term", "schedule", "law"],
+  document: ["parties", "purpose", "deliverables", "ip", "confidentiality", "schedule", "law"],
+  nda: ["parties", "definitions", "purpose", "confidentiality", "data", "term", "schedule", "law"],
+  policy: ["parties", "purpose", "confidentiality", "data", "conduct", "schedule", "law"],
+  consent: ["parties", "purpose", "data", "schedule", "law"],
+  dpa: ["parties", "definitions", "purpose", "data", "confidentiality", "ip", "term", "schedule", "law"],
+  release: ["parties", "purpose", "commercial", "ip", "confidentiality", "conduct", "schedule", "law"],
+  equity: ["parties", "definitions", "purpose", "commercial", "confidentiality", "term", "schedule", "law"],
+  covenant: ["parties", "definitions", "purpose", "ip", "confidentiality", "conduct", "term", "schedule", "law"],
+  mou: ["parties", "purpose", "ip", "confidentiality", "data", "term", "schedule", "law"],
+};
+
+const SHAPE_BY_TYPE: Record<string, DocumentShape> = {
+  "client-onboarding-guide": "document",
+  "technical-specification": "document",
+  "delivery-acceptance-report": "document",
+  "project-handover-certificate": "document",
+  "data-processing-agreement": "dpa",
+  "subcontractor-dpa": "dpa",
+  "mutual-nda": "nda",
+  "employee-nda": "nda",
+  "memorandum-of-understanding": "mou",
+  "esop-equity-vesting": "equity",
+  "executive-non-compete": "covenant",
+  "employee-ip-assignment": "covenant",
+  "employment-offer-letter": "offer",
+  "probation-performance-charter": "policy",
+  "remote-work-device-policy": "policy",
+  "acceptable-use-security": "policy",
+  "dpdp-hr-undertaking": "policy",
+  "posh-acknowledgement": "policy",
+  "code-of-conduct-coi": "policy",
+  "background-check-consent": "consent",
+  "exit-settlement-release": "release",
+};
+
 const LEGAL_FRAMEWORKS = [
   "Section 10A IT Act 2000",
   "Indian Contract Act 1872",
@@ -90,6 +137,10 @@ function buildComprehensiveClauses(
   ipClause: string,
   ctx: AgreementRenderContext
 ): AgreementClauseSection[] {
+  const shape: DocumentShape = SHAPE_BY_TYPE[agreementType] ?? "contract";
+  const fee = ctx.compensationOrFee?.trim() || "as set out in the signed quotation, offer or Schedule A";
+  ctx = { ...ctx, compensationOrFee: fee };
+  const isAcknowledgement = shape === "policy" || shape === "consent" || shape === "document";
   const customBlock = ctx.customTerms?.trim()
     ? ctx.customTerms.trim()
     : "No special deviations from standard schedules apply. Standard governance, delivery checkpoints, and confidentiality obligations govern this instrument.";
@@ -166,7 +217,7 @@ function buildComprehensiveClauses(
       ? "For twelve (12) months following completion, Client shall not directly solicit or hire Company engineers or subcontractors assigned to the engagement without written consent."
       : "During the active term, Counterparty shall not take undisclosed conflicting work. For twelve (12) months following separation, Counterparty shall not solicit Company clients, leads or staff. No restraint on working in the same field after separation is imposed, consistent with Section 27 of the Indian Contract Act, 1872.";
 
-  return [
+  const all: AgreementClauseSection[] = [
     {
       id: `${code}-01`,
       number: "01",
@@ -193,7 +244,11 @@ function buildComprehensiveClauses(
       id: `${code}-03`,
       number: "03",
       title: "Purpose, Scope & Core Mandate",
-      body: `${specificSummary} Both parties agree to execute their respective duties in good faith, adhering strictly to documented technical specifications, sprint milestones, quality assurance gates, and brand standards published by ${COMPANY.legalName}.`,
+      body: isAcknowledgement
+        ? `${specificSummary} By signing, the Signatory confirms they have read and understood this document and will follow it.`
+        : shape === "contract"
+          ? `${specificSummary} Both parties agree to perform their duties in good faith, following the documented specifications, milestones, quality checks and brand standards published by ${COMPANY.legalName}.`
+          : `${specificSummary} Both parties agree to perform their obligations under this document in good faith.`,
       bullets: specificObligations,
     },
     {
@@ -260,16 +315,27 @@ function buildComprehensiveClauses(
         "Access tokens, client checklists, and PDFs must never be shared with unauthorized third parties.",
       ],
     },
-    {
-      id: `${code}-09`,
-      number: "09",
-      title: "Non-Solicitation, Conflict of Interest & Conduct",
-      body: conflictClauseText,
-      bullets: [
-        "All external engagements or advisory roles that may pose a conflict of interest must be disclosed in writing.",
-        "Zero tolerance for credential sharing, unauthorized impersonation, or unapproved public statements on behalf of the Company.",
-      ],
-    },
+    shape === "policy"
+      ? {
+          id: `${code}-09`,
+          number: "09",
+          title: "Compliance, Reporting & Consequences",
+          body: `Questions or concerns about this document can be raised with the Founder & CEO or through the Staff Workspace at any time. Reports made in good faith are handled confidentially and without retaliation.`,
+          bullets: [
+            "A breach of this document is handled under LIT's disciplinary process and, where serious, may lead to termination of employment or engagement.",
+            "This document may be updated; the Signatory is told of changes in writing and asked to acknowledge the new version.",
+          ],
+        }
+      : {
+          id: `${code}-09`,
+          number: "09",
+          title: "Non-Solicitation, Conflict of Interest & Conduct",
+          body: conflictClauseText,
+          bullets: [
+            "All external engagements or advisory roles that may pose a conflict of interest must be disclosed in writing.",
+            "Zero tolerance for credential sharing, unauthorized impersonation, or unapproved public statements on behalf of the Company.",
+          ],
+        },
     {
       id: `${code}-10`,
       number: "10",
@@ -302,10 +368,23 @@ function buildComprehensiveClauses(
       id: `${code}-12`,
       number: "12",
       title: "Governing Law, Jurisdiction & Electronic Signature",
-      body: `This Agreement is governed by the laws of India, with exclusive jurisdiction vested in the competent courts of Coimbatore, Tamil Nadu, India. By completing the active electronic consent and signature block below, the Signatory affirms they have read all twelve sections in full and execute this Agreement with binding legal intent under Section 10A of the Information Technology Act, 2000, sealed with a cryptographic SHA-256 digest.`,
+      body: `This Agreement is governed by the laws of India, with exclusive jurisdiction vested in the competent courts of Coimbatore, Tamil Nadu, India. By accepting each section and completing the electronic signature block below, the Signatory affirms they have read all __SECTION_COUNT__ sections in full and execute this Agreement with binding legal intent under Section 10A of the Information Technology Act, 2000, sealed with a cryptographic SHA-256 digest.`,
       mandatoryAck: true,
     },
   ];
+
+  const ORDER: SectionKey[] = ["parties", "definitions", "purpose", "deliverables", "commercial", "ip", "confidentiality", "data", "conduct", "term", "schedule", "law"];
+  const keep = new Set(SHAPE_SECTIONS[shape]);
+  const chosen = all.filter((_, idx) => keep.has(ORDER[idx]));
+  return chosen.map((c, idx) => {
+    const number = String(idx + 1).padStart(2, "0");
+    return {
+      ...c,
+      id: `${code}-${number}`,
+      number,
+      body: c.body.replace("__SECTION_COUNT__", String(chosen.length)),
+    };
+  });
 }
 
 export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
@@ -668,10 +747,29 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
     ["Checks are limited to identity, education, previous employment and, for finance roles, credit standing.", "Results are used only for this hiring decision and deleted within 6 months if the candidate does not join.", "The candidate may see and correct the information collected about them."],
     "No IP terms apply; this document covers consent for data processing only."
   ),
+  // F. Added December 2026 (LIT/41 to LIT/42)
+  makeDef(
+    "software-licence-subscription", "LIT/41", "DIG-LIC", "client_commercial", "Client & Commercial",
+    "Software Licence & Subscription Agreement",
+    "Licence to use a LIT product (Health Care, Logic Voice, Groundline or Campus Drivers) on a subscription: users, renewals, data and exit.",
+    "Client Authorized Signatory",
+    "This Agreement licenses the Client to use the LIT product named in Schedule A on a subscription basis. LIT keeps ownership of the product and runs, updates and supports it; the Client pays the subscription and owns its own data.",
+    ["Licence: non-exclusive and non-transferable, for the Client's own organisation and the number of users or locations in Schedule A.", "Subscription: billed monthly or yearly in advance and renewed automatically unless either party gives 30 days' written notice before renewal.", "The Client may not copy, resell, reverse-engineer or let third parties use the product.", "On exit, LIT exports the Client's data in a standard format within 15 business days and then deletes it, unless the law requires it to be kept.", "Optional source code escrow is available under a separate Source Code Escrow Agreement (LIT/34)."],
+    "The product, its source code, updates and documentation remain the property of Logic Intelligence Technologies; the Client receives a licence to use them during the subscription. The Client owns all data it enters into the product."
+  ),
+  makeDef(
+    "api-credits-terms", "LIT/42", "DIG-API", "client_commercial", "Client & Commercial",
+    "Logic API & Prepaid Credits Terms",
+    "Terms for developers using the Logic Super Intelligence API through the Logic Console: keys, prepaid credits, usage limits and acceptable use.",
+    "Developer / Account Owner",
+    "These Terms apply to use of the Logic Super Intelligence API and models (Logic Swift 1.0, Logic Core 1.0, Logic Prism 1.0, Logic Forge 1.0 and Logic Apex 1.0) through API keys created in the Logic Console, paid for by the account's plan allowance and prepaid credits.",
+    ["API keys are secret: the account owner keeps them out of public code and is responsible for all use of its keys until a key is revoked.", "Usage is charged per million input and output tokens at the rates shown in the Logic Console when the call is made; the plan's API allowance is used first, then prepaid credits.", "Prepaid credits are paid through Cashfree Payments and are not refundable once used; unused credits are refunded only as set out in the published Refund Policy.", "Rate limits and model access depend on the plan. LIT may suspend keys that are abused, used for unlawful content, or used to build a competing model from LIT's outputs.", "AI outputs can be inaccurate; the account owner reviews outputs before relying on them and is responsible for how they are used."],
+    "LIT keeps all rights in the API, models and Logic Console. Subject to these Terms, the account owner owns the outputs generated for it and may use them commercially."
+  ),
   CSC_TECHNOLOGY_PARTNER_AGREEMENT,
 ];
 
-/** Every agreement template (40). Kept under the original export name for existing imports. */
+/** Every agreement template (42). Kept under the original export name for existing imports. */
 export const ALL_AGREEMENTS = ALL_30_AGREEMENTS;
 
 export const ALL_30_AGREEMENTS_MAP: Record<string, ExtendedAgreementDefinition> = Object.fromEntries(
