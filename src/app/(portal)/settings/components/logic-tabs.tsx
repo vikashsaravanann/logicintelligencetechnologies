@@ -1018,7 +1018,7 @@ export function ImproveModelPanel({ initial }: { initial: boolean }) {
     <Panel title="Improve Logic Super Intelligence" description="Help us make Logic Super Intelligence better for everyone.">
       <Row
         label="Use my chats to improve Logic Super Intelligence"
-        hint="When this is on, your messages, the replies and the text read from files you attach may be used to train and test future Logic models. Emails, phone numbers and keys are masked first. You can turn this off at any time; it only applies to chats from then on. Under India's DPDP Act 2023 this is your choice and it's off unless you turn it on."
+        hint="When this is on, your messages, the replies and the text read from files you attach may be used to train and test future Logic models. Emails, phone numbers and keys are masked first. You can turn this off at any time: your chats are then removed from LIT's training data at the next weekly update, and nothing new is collected. It only covers chats sent while it is on. Under India's DPDP Act 2023 this is your choice and it's off unless you turn it on."
       >
         <Toggle
           label="Use my chats to improve Logic Super Intelligence"

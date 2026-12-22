@@ -16,7 +16,7 @@ def test_tokenizer_round_trips_english_tamil_and_specials():
     tok.train(TEXT, vocab_size=300)
     for s in ["Logic Voice ₹25,000", "லாஜிக் இன்டெலிஜென்ஸ்", "<|user|>hi<|assistant|>ok<|endoftext|>"]:
         assert tok.decode(tok.encode(s)) == s
-    assert len(tok.encode("Logic Intelligence")) < len("Logic Intelligence".encode())  # merges compress
+    assert len(tok.encode("Logic Intelligence")) < len(b"Logic Intelligence")  # merges compress
 
 
 def test_tokenizer_save_load(tmp_path):

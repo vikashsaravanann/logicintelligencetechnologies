@@ -13,6 +13,7 @@ Checkpoints are written as safetensors with a model card.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -62,6 +63,7 @@ def main() -> None:
     p.add_argument("--warmup", type=int, default=200)
     p.add_argument("--max-chars", type=int, default=200_000_000)
     p.add_argument("--seed", type=int, default=1337)
+    p.add_argument("--private", action="store_true", help="never print generated text (public CI logs)")
     p.add_argument("--vocab", type=int, default=0, help="override the preset vocabulary size")
     p.add_argument("--tokenizer-chars", type=int, default=2_000_000, help="characters used to train the tokenizer")
     args = p.parse_args()
@@ -77,16 +79,16 @@ def main() -> None:
     # 1) Tokenizer, trained from scratch on (a slice of) the same corpus.
     text = load_text(args.data, args.max_chars)
     tok_path = run / "tokenizer.json"
-    if tok_path.exists():
-        tok = BPETokenizer.load(tok_path)
-    else:
+    tok = BPETokenizer.load(tok_path) if tok_path.exists() else None
+    if tok is None or tok.vocab_size != cfg.vocab_size:
         tok = BPETokenizer()
         tok.train(text[:args.tokenizer_chars], cfg.vocab_size, verbose=True)
         tok.save(tok_path)
     cfg = LogicConfig(**{**cfg.to_dict(), "vocab_size": tok.vocab_size})
 
     # 2) Encode once; hold out the end of the corpus.
-    bin_path = DATA / f"{args.data}-{cfg.vocab_size}.bin"
+    digest = hashlib.sha256(text.encode("utf-8") + tok_path.read_bytes()).hexdigest()[:12]
+    bin_path = DATA / f"{args.data}-{cfg.vocab_size}-{digest}.bin"  # new text or tokenizer -> re-encode
     ids = np.fromfile(bin_path, dtype=np.uint16) if bin_path.exists() else encode_to_file(tok, text, bin_path)
     train_ids, val_ids = split(ids)
     print(f"{len(ids):,} tokens · vocab {tok.vocab_size} · device {device}")
@@ -129,7 +131,7 @@ def main() -> None:
         "model": cfg.to_dict(),
         "parameters": model.n_params(),
         "data": args.data,
-        "tokens": int(len(ids)),
+        "tokens": len(ids),
         "steps": args.steps,
         "best_val_loss": best,
         "history": history,
@@ -138,9 +140,10 @@ def main() -> None:
     }
     (run / "training.json").write_text(json.dumps(meta, indent=2))
     (run / "MODEL_CARD.md").write_text(model_card(meta))
-    prompt = "Logic Intelligence Technologies"
-    out = model.generate(torch.tensor([tok.encode(prompt)], device=device), 80)
-    print("\nSample:\n" + tok.decode(out[0].tolist()))
+    if not args.private:  # a model trained on user chats could echo them; keep CI logs clean
+        prompt = "Logic Intelligence Technologies"
+        out = model.generate(torch.tensor([tok.encode(prompt)], device=device), 80)
+        print("\nSample:\n" + tok.decode(out[0].tolist()))
     print(f"\nSaved to {run}")
 
 

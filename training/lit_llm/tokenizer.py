@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 # Split text into chunks before merging so merges never cross word/number/space boundaries.
@@ -50,7 +51,7 @@ class BPETokenizer:
             pairs: Counter[tuple[int, int]] = Counter()
             for chunk, ids in words.items():
                 freq = chunks[chunk]
-                for a, b in zip(ids, ids[1:]):
+                for a, b in pairwise(ids):
                     pairs[(a, b)] += freq
             if not pairs:
                 break
@@ -58,8 +59,8 @@ class BPETokenizer:
             new_id = 256 + step
             self.merges[best] = new_id
             self.vocab[new_id] = self.vocab[best[0]] + self.vocab[best[1]]
-            for chunk in words:
-                words[chunk] = _merge(words[chunk], best, new_id)
+            for chunk, ids in words.items():
+                words[chunk] = _merge(ids, best, new_id)
             if verbose and step % 200 == 0:
                 print(f"merge {step}/{n_merges}: {self.vocab[new_id]!r}")
         base = 256 + len(self.merges)
@@ -74,7 +75,7 @@ class BPETokenizer:
         ids = list(chunk.encode("utf-8"))
         while len(ids) >= 2:
             # Apply the earliest-learned merge available (same order as training).
-            candidates = {(a, b) for a, b in zip(ids, ids[1:]) if (a, b) in self.merges}
+            candidates = {p for p in pairwise(ids) if p in self.merges}
             if not candidates:
                 break
             pair = min(candidates, key=lambda p: self.merges[p])
@@ -115,7 +116,7 @@ class BPETokenizer:
         )
 
     @classmethod
-    def load(cls, path: str | Path) -> "BPETokenizer":
+    def load(cls, path: str | Path) -> BPETokenizer:
         data = json.loads(Path(path).read_text())
         tok = cls()
         for a, b, i in sorted(data["merges"], key=lambda m: m[2]):

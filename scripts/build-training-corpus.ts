@@ -5,7 +5,7 @@
  * Only public website facts and the founder's knowledge notes are used: no
  * client data, no leads, no portal content.   Run: npm run training:corpus
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { LLMS_DOCS, buildLlmsDoc, QUICK_ANSWERS } from "../src/lib/seo/llms";
 import { SERVICE_STARTER_PLANS, PACKAGE_PLANS, formatPaise } from "../src/config/catalog";
 import { SHARED_KNOWLEDGE } from "../src/data/logic-shared-knowledge";
@@ -30,8 +30,27 @@ for (const s of SHARED_KNOWLEDGE) {
   if (first) qa.push({ question: `Explain: ${s.title}`, answer: first.trim().slice(0, 1200), source: "knowledge" });
 }
 
+// Auto-learning: consented, redacted chats and teacher answers downloaded by the
+// weekly job into training/data/learned.jsonl (never committed).
+const learnedPath = `${out}/learned.jsonl`;
+let learned = 0;
+if (existsSync(learnedPath)) {
+  for (const line of readFileSync(learnedPath, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      const r = JSON.parse(line) as { question?: string; answer?: string; source?: string };
+      if (r.question && r.answer) {
+        qa.push({ question: r.question, answer: r.answer, source: `learned:${r.source ?? "unknown"}` });
+        learned++;
+      }
+    } catch {
+      /* skip a bad line */
+    }
+  }
+}
+
 // Chat-formatted copies teach the from-scratch model the <|user|>/<|assistant|> turn shape.
 const chat = qa.map((r) => `<|user|>${r.question}<|assistant|>${r.answer}${EOT}`);
 writeFileSync(`${out}/lit_corpus.txt`, [...docs, ...notes, ...chat].join(`\n${EOT}\n`));
 writeFileSync(`${out}/lit_instructions.jsonl`, qa.map((r) => JSON.stringify(r)).join("\n") + "\n");
-console.log(`${docs.length} website docs, ${notes.length} knowledge notes, ${qa.length} Q&A pairs`);
+console.log(`${docs.length} website docs, ${notes.length} knowledge notes, ${qa.length} Q&A pairs (${learned} learned)`);

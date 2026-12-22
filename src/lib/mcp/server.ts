@@ -1,4 +1,5 @@
 import "server-only";
+import { RESEARCH_KINDS, researchKinds } from "./research-kinds";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
@@ -174,11 +175,11 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     {
       title: "Live Web Research",
       description:
-        "Fetch fresh verified facts (India news, weather, AQI, currency/crypto/stocks, PIN codes, IFSC, local places, Wikipedia) with structured sources.",
+        "Fetch fresh verified facts (India news, weather, AQI, currency/crypto/stocks, PIN codes, IFSC, local places, where a town or village is, Wikipedia) with structured sources.",
       inputSchema: {
         query: z.string().min(2).max(500).describe("Search query or location question."),
         kind: z
-          .enum(["auto", "web", "news", "weather", "aqi", "fx", "crypto", "stocks", "wiki", "places", "distance"])
+          .enum(RESEARCH_KINDS)
           .default("auto"),
       },
       annotations: { readOnlyHint: true, openWorldHint: true },
@@ -188,8 +189,14 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
         return mcpErr("Insufficient scope: `mcp:read` or `mcp:ask` is required.");
       }
       const started = Date.now();
-      const resolvedKind = kind === "auto" ? liveNeed(query) ?? "web" : (kind as NonNullable<ReturnType<typeof liveNeed>>);
-      const res = await liveLookupRich(query, resolvedKind).catch(() => ({ text: null, sources: [] }));
+      // Try the kind asked for, then the kind detected from the question, then general web.
+      let resolvedKind = researchKinds(kind, liveNeed(query))[0];
+      let res: Awaited<ReturnType<typeof liveLookupRich>> = { text: null, sources: [] };
+      for (const k of researchKinds(kind, liveNeed(query))) {
+        resolvedKind = k;
+        res = await liveLookupRich(query, k).catch(() => ({ text: null, sources: [] }));
+        if (res.text) break;
+      }
       await recordDeveloperUsage({
         userId: ctx.userId,
         apiKeyId: ctx.apiKeyId,

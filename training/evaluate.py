@@ -25,7 +25,7 @@ def facts(answer: str) -> list[str]:
     """Key facts worth checking: rupee amounts, /paths and Capitalised Names."""
     out = re.findall(r"₹\s?[\d,]+", answer) + re.findall(r"(?<![\w/])/[a-z][a-z0-9/-]+", answer)
     out += re.findall(r"\b(?:Logic Voice|Groundline|Health Care|Campus Drivers|Logic Super Intelligence|Coimbatore)\b", answer)
-    return sorted(set(f.replace(" ", "") for f in out))
+    return sorted({f.replace(" ", "") for f in out})
 
 
 def score(expected: str, got: str) -> float:
@@ -76,6 +76,8 @@ def main() -> None:
     p.add_argument("--model")
     p.add_argument("--key")
     p.add_argument("--limit", type=int, default=60)
+    p.add_argument("--private", action="store_true", help="print only the final score (public CI logs)")
+    p.add_argument("--json-out", type=Path, help="write {\"score\", \"n\"} here")
     args = p.parse_args()
     rows = [json.loads(line) for line in (DATA / "lit_instructions.jsonl").read_text().splitlines() if line.strip()]
     held_out = [r for i, r in enumerate(rows) if i % 10 == 0][: args.limit]  # same 10% never used by finetune_lora.py
@@ -91,8 +93,12 @@ def main() -> None:
         got = ask(r["question"])
         s = score(r["answer"], got)
         total += s
-        print(f"{s:.2f}  {r['question'][:70]}")
-    print(f"\nFACT SCORE: {total / max(1, len(held_out)):.3f} on {len(held_out)} held-out questions")
+        if not args.private:
+            print(f"{s:.2f}  {r['question'][:70]}")
+    final = total / max(1, len(held_out))
+    print(f"\nFACT SCORE: {final:.3f} on {len(held_out)} held-out questions")
+    if args.json_out:
+        args.json_out.write_text(json.dumps({"score": round(final, 4), "n": len(held_out)}))
 
 
 if __name__ == "__main__":

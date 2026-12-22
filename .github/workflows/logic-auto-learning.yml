@@ -1,0 +1,131 @@
+name: LIT — Logic Auto-Learning
+
+# Every week, without anyone touching it:
+#  1. collect   consented, redacted chats (Settings → "Use my chats to improve
+#               Logic Super Intelligence", off by default); remove opted-out users' examples
+#  2. teach     the current engine writes LIT practice answers (Apache-2.0 open models only)
+#  3. export    download all examples (no user ids) — never committed, never printed
+#  4. train     a Logic model from scratch on LIT's content + learned examples
+#  5. evaluate  fact score on held-out questions; compare with the best so far
+#  6. store     upload the checkpoint to the PRIVATE logic-models bucket
+# This repository is public: no step prints chat text, and no model trained on
+# user data is stored on GitHub.
+
+on:
+  schedule:
+    - cron: "0 21 * * 0" # Monday 02:30 IST
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Training steps"
+        default: "2000"
+
+concurrency:
+  group: logic-auto-learning
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SITE: https://www.logicintelligencetechnologies.in
+      SECRET: ${{ secrets.CRON_SECRET || secrets.OUTBOX_DRAIN_SECRET }}
+    steps:
+      - name: Check secret
+        run: |
+          if [ -z "${SECRET:-}" ]; then echo "::error::CRON_SECRET / OUTBOX_DRAIN_SECRET missing in GitHub secrets"; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - name: Collect consented chats
+        run: |
+          code=$(curl -sS -o collect.json -w "%{http_code}" --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=collect")
+          echo "HTTP $code"; cat collect.json; echo
+          [ "$code" = "200" ]
+
+      - name: Teacher answers (best effort)
+        run: |
+          for i in 1 2; do
+            curl -sS --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=teach" || true; echo
+          done
+
+      - name: Download examples
+        run: |
+          mkdir -p training/data
+          code=$(curl -sS -o training/data/learned.jsonl -w "%{http_code}" --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=export")
+          echo "HTTP $code · $(wc -l < training/data/learned.jsonl) examples"
+          [ "$code" = "200" ]
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build training corpus
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run training:corpus
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install training kit (CPU)
+        working-directory: training
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet safetensors numpy tqdm
+
+      - name: Train Logic model from scratch
+        working-directory: training
+        run: python train.py --preset logic-nano --data lit --private --steps "${{ inputs.steps || '2000' }}" --vocab 2048 --tokenizer-chars 600000 | grep -v '^merge'
+
+      - name: Evaluate
+        working-directory: training
+        run: python evaluate.py --own checkpoints/logic-nano-lit --private --json-out checkpoints/logic-nano-lit/score.json
+
+      - name: Previous best score
+        uses: actions/cache/restore@v4
+        with:
+          path: best-score.json
+          key: logic-best-score-${{ github.run_id }}
+          restore-keys: logic-best-score-
+
+      - name: Compare with best
+        id: gate
+        run: |
+          new=$(python -c "import json;print(json.load(open('training/checkpoints/logic-nano-lit/score.json'))['score'])")
+          old=$(python -c "import json,os;print(json.load(open('best-score.json'))['score'] if os.path.exists('best-score.json') else -1)")
+          echo "new=$new best=$old"
+          if python -c "import sys;sys.exit(0 if float('$new')>float('$old') else 1)"; then
+            echo "improved=true" >> "$GITHUB_OUTPUT"; cp training/checkpoints/logic-nano-lit/score.json best-score.json
+            echo "### New best Logic model: fact score $new (was $old)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "improved=false" >> "$GITHUB_OUTPUT"
+            echo "### Logic model scored $new; best stays $old" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Save best score
+        if: steps.gate.outputs.improved == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: best-score.json
+          key: logic-best-score-${{ github.run_id }}
+
+      - name: Store checkpoint in private bucket
+        working-directory: training/checkpoints/logic-nano-lit
+        run: |
+          for f in model.safetensors tokenizer.json training.json MODEL_CARD.md score.json; do
+            url=$(curl -sS --max-time 60 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=upload&name=logic-nano-$f" | python -c "import sys,json;print(json.load(sys.stdin).get('url',''))")
+            [ -n "$url" ] || { echo "::error::no upload URL for $f"; exit 1; }
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT -H "content-type: application/octet-stream" -H "x-upsert: true" --data-binary "@$f" "$url")
+            echo "$f -> HTTP $code"
+          done
+
+      - name: Remove local data
+        if: always()
+        run: rm -rf training/data/learned.jsonl training/data/*.bin training/checkpoints

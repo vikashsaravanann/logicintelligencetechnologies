@@ -1,0 +1,137 @@
+import "server-only";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { logicModel } from "@/config/logic-models";
+import { streamReply } from "@/lib/logic/providers";
+import { companyDigest, topicDetail, sharedKnowledge } from "@/lib/logic/knowledge";
+import { TEACHER_TOPICS, isUsable, pairExamples, redactPersonalData, type ChatRow } from "./pure";
+
+/**
+ * Auto-learning, I/O part. Runs from /api/cron/logic-learning:
+ *   collect — consented chats → redacted examples; removes examples of users who opted out
+ *   teach   — the current engine answers LIT topics, as practice data for LIT's own model
+ *   export  — all examples as JSONL for the weekly training job
+ */
+
+type Prefs = { improveModel?: boolean; improveAskedAt?: string };
+
+export async function collectExamples(sinceDays = 8): Promise<{ users: number; added: number; removed: number; ratings: number }> {
+  const db = supabaseAdmin;
+  const since = new Date(Date.now() - sinceDays * 86_400_000).toISOString();
+
+  // 1. Who has opted in, and from when (the switch only covers chats sent after it was turned on).
+  const { data: settings } = await db.from("user_settings").select("user_id, prefs").eq("prefs->>improveModel", "true").limit(5000);
+  const optedIn = new Map<string, string>();
+  for (const s of settings ?? []) {
+    const p = (s.prefs ?? {}) as Prefs;
+    if (p.improveModel === true) optedIn.set(s.user_id as string, p.improveAskedAt && p.improveAskedAt > since ? p.improveAskedAt : since);
+  }
+
+  // 2. Withdrawal: drop conversation examples from anyone no longer opted in.
+  const { data: existing } = await db.from("logic_training_examples").select("user_id").eq("source", "conversation").not("user_id", "is", null).limit(20000);
+  const stale = [...new Set((existing ?? []).map((r) => r.user_id as string))].filter((u) => !optedIn.has(u));
+  let removed = 0;
+  for (let i = 0; i < stale.length; i += 200) {
+    const { count } = await db.from("logic_training_examples").delete({ count: "exact" }).eq("source", "conversation").in("user_id", stale.slice(i, i + 200));
+    removed += count ?? 0;
+  }
+
+  // 3. New consented chats → pairs.
+  let added = 0;
+  for (const [userId, from] of optedIn) {
+    const { data: rows } = await db
+      .from("logic_messages")
+      .select("id, conversation_id, role, content, feedback, created_at")
+      .eq("user_id", userId)
+      .gte("created_at", from)
+      .order("created_at")
+      .limit(2000);
+    const examples = pairExamples((rows ?? []) as ChatRow[]);
+    if (!examples.length) continue;
+    const { count } = await db.from("logic_training_examples").upsert(
+      examples.map((e) => ({ source: "conversation", user_id: userId, message_id: e.messageId, question: e.question, answer: e.answer, quality: e.quality })),
+      { onConflict: "message_id", ignoreDuplicates: true, count: "exact" },
+    );
+    added += count ?? 0;
+  }
+
+  // 4. Single replies rated with per-reply consent (thumbs-up only).
+  const { data: rated } = await db.from("logic_message_ratings").select("message_id, user_id, value").eq("consent", true).eq("value", 1).gte("created_at", since).limit(2000);
+  let ratings = 0;
+  for (const r of rated ?? []) {
+    const { data: reply } = await db.from("logic_messages").select("id, conversation_id, created_at, content").eq("id", r.message_id).maybeSingle();
+    if (!reply) continue;
+    const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const question = redactPersonalData(String(prev?.content ?? "")).slice(0, 4000);
+    const answer = redactPersonalData(String(reply.content)).slice(0, 8000);
+    if (!isUsable(question, answer)) continue;
+    const { count } = await db.from("logic_training_examples").upsert(
+      [{ source: "rating", user_id: r.user_id, message_id: reply.id, question, answer, quality: 2 }],
+      { onConflict: "message_id", ignoreDuplicates: true, count: "exact" },
+    );
+    ratings += count ?? 0;
+  }
+  return { users: optedIn.size, added, removed, ratings };
+}
+
+/**
+ * The current engine writes careful answers to LIT topics, grounded in LIT's own
+ * knowledge. Only Apache-2.0 open-weight engines (gpt-oss) are used as teachers.
+ * A few topics per run keeps within the engine's rate limits.
+ */
+export async function teachExamples(perRun = 6): Promise<{ added: number; skipped: number }> {
+  const db = supabaseAdmin;
+  const { data: done } = await db.from("logic_training_examples").select("question").eq("source", "teacher").limit(5000);
+  const have = new Set((done ?? []).map((r) => r.question as string));
+  const todo = TEACHER_TOPICS.filter((t) => !have.has(t)).slice(0, perRun);
+  const m = logicModel("forge");
+  const engines = m.engines.filter((e) => /gpt-oss/.test(e));
+  let added = 0;
+  let skipped = 0;
+  for (const question of todo) {
+    const system = [
+      "You are writing a model answer that will teach Logic Intelligence Technologies' own language model.",
+      "Answer accurately, clearly and concisely in professional English, using only the facts below for anything about LIT. Use exact prices and page paths when they appear. No greetings, no questions back.",
+      companyDigest(),
+      topicDetail(question, 2000),
+      sharedKnowledge(question, 1500, 1),
+    ].join("\n\n");
+    let answer = "";
+    try {
+      for await (const ev of streamReply({ provider: "lit", model: m.id, system, turns: [{ role: "user", content: question }], engines, effort: "medium", maxOutput: 900 })) {
+        if (ev.type === "text") answer += ev.text;
+      }
+    } catch {
+      skipped++;
+      continue;
+    }
+    answer = redactPersonalData(answer.trim()).slice(0, 8000);
+    if (!isUsable(question, answer)) {
+      skipped++;
+      continue;
+    }
+    const { error } = await db.from("logic_training_examples").insert({ source: "teacher", question, answer, quality: 1 });
+    if (error) skipped++;
+    else added++;
+  }
+  return { added, skipped };
+}
+
+/** Every example as JSONL lines: {"question","answer","source","quality"} — no user ids. */
+export async function exportExamples(): Promise<string> {
+  const lines: string[] = [];
+  for (let from = 0; from < 200_000; from += 1000) {
+    const { data } = await supabaseAdmin.from("logic_training_examples").select("question, answer, source, quality").order("created_at").range(from, from + 999);
+    if (!data?.length) break;
+    for (const r of data) lines.push(JSON.stringify(r));
+    if (data.length < 1000) break;
+  }
+  return lines.join("\n") + (lines.length ? "\n" : "");
+}
+
+/** Signed URL the training job uses to upload a checkpoint into the private logic-models bucket. */
+export async function checkpointUploadUrl(name: string): Promise<string | null> {
+  const safe = name.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 120);
+  if (!safe) return null;
+  const { data } = await supabaseAdmin.storage.from("logic-models").createSignedUploadUrl(`${new Date().toISOString().slice(0, 10)}/${safe}`, { upsert: true });
+  return data?.signedUrl ?? null;
+}

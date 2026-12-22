@@ -93,3 +93,13 @@ test("System prompt & company digest include clarify-first, exam weightage, CLI 
   assert.match(digest, /4\.0%/);
   assert.match(digest, /₹49/);
 });
+
+test("identity rule hides the provider's name but never claims no outside models are used", () => {
+  const { buildSystemPrompt: build } = require("../../src/lib/logic/server") as typeof import("../../src/lib/logic/server");
+  const { DEFAULT_SETTINGS: defaults } = require("../../src/config/logic-ai") as typeof import("../../src/config/logic-ai");
+  const sys = build(defaults, "Student");
+  assert.match(sys, /Never name or guess any third-party AI provider/);
+  assert.match(sys, /built on leading open models/);
+  assert.doesNotMatch(sys, /own Logic models and infrastructure\.?"?$/m);
+  assert.match(sys, /never claim that no outside model or provider is involved/i);
+});

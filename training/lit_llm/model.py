@@ -16,8 +16,8 @@ import math
 from dataclasses import asdict, dataclass
 
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 # ----------------------------------------------------------------- §2 one neuron

@@ -42,7 +42,7 @@ const DATA_INVENTORY = [
   {
     category: "Logic Super Intelligence Conversations & Settings",
     elements: "Your chat messages and replies, conversation titles, Logic Super Intelligence preferences (language, custom instructions, capabilities), daily message counts, and, if you add one, your own AI provider key stored encrypted (AES-256-GCM).",
-    purpose: "Providing Logic Super Intelligence, showing your chat history, applying your preferences and daily limits. Never used to train AI models.",
+    purpose: "Providing Logic Super Intelligence, showing your chat history, applying your preferences and daily limits. Used to train LIT's own Logic models only if you turn on \"Use my chats to improve Logic Super Intelligence\" (off by default), and only chats sent after you turn it on, with emails, phone numbers, ID numbers and keys removed first. Never shared with or used to train third-party AI models.",
     retention: "Until you delete them in Settings or close your account; erased within 30 days of a deletion request. Usage counts: 13 months.",
   },
   {
@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
       <LegalPageHero
         eyebrow="Legal & Privacy Governance"
         title="Privacy Policy"
-        description="Transparent, lawful, and zero-training data stewardship under the Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000."
+        description="Transparent, lawful, opt-in-only training data stewardship under the Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000."
       />
 
       <section className="py-14 sm:py-16 bg-white">
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
               Effective Date: {LEGAL_LAST_UPDATED}
             </span>
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
-              DPDP Act 2023 Compliant · Zero Shared AI Training
+              DPDP Act 2023 Compliant · Opt-in Training Only
             </span>
           </div>
 
@@ -124,9 +124,9 @@ export default function PrivacyPolicyPage() {
                 statutory compliance — never sold or brokered to third-party advertisers.
               </li>
               <li className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-[#DFE7EF]">
-                <strong className="block text-[#121826] text-sm mb-1">Zero AI Training</strong>
+                <strong className="block text-[#121826] text-sm mb-1">Opt-in AI Training Only</strong>
                 Client prompts, uploaded technical documents, voice streams, and messaging agent payloads are never
-                used to train shared third-party foundation models.
+                used to train shared third-party foundation models. Logic Super Intelligence chats help train LIT's own Logic models only when you opt in, and you can opt out at any time in Settings.
               </li>
               <li className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-[#DFE7EF]">
                 <strong className="block text-[#121826] text-sm mb-1">Tenant RLS Isolation</strong>
@@ -237,7 +237,7 @@ export default function PrivacyPolicyPage() {
             items={[
               { product: "Groundline", href: "/groundline", text: <>The camera starts only when you press Start camera. An image you capture or upload is sent to our server only when you press Analyze, is passed to a vision AI model to answer your typed objective, and is not stored by Groundline after the response is returned. Do not include faces, documents or other personal information you do not want analysed.</> },
               { product: "Logic Voice", href: "/logicvoice", text: <>Speech is transcribed and the audio is not kept as a recording. Transcripts, approvals and action logs are stored in your own account, separated from every other account, and you can export or delete them. Credentials for connected tools are encrypted with AES-256-GCM.</> },
-              { product: "Logic Super Intelligence", href: "/logic/new", text: <>When you are signed in, your conversations, your Logic Super Intelligence settings and a daily message count are stored in your account. You can turn off chat history, export your data or delete all chats in Settings › Privacy. If you add your own AI provider key, it is stored encrypted and is used only to send your own messages to that provider. We do not use your chats to train AI models. See <Link href="/ai-transparency" className="font-semibold text-[#1565C0] hover:underline">AI Transparency</Link> and <Link href="/data-retention" className="font-semibold text-[#1565C0] hover:underline">Data Retention</Link>.</> },
+              { product: "Logic Super Intelligence", href: "/logic/new", text: <>When you are signed in, your conversations, your Logic Super Intelligence settings and a daily message count are stored in your account. You can turn off chat history, export your data or delete all chats in Settings › Privacy. If you add your own AI provider key, it is stored encrypted and is used only to send your own messages to that provider. We use your chats to train LIT's own Logic models only if you turn on “Use my chats to improve Logic Super Intelligence” in Settings (off by default); personal details are removed first, and turning it off removes your chats from future training data. We never share them to train third-party AI models. See <Link href="/ai-transparency" className="font-semibold text-[#1565C0] hover:underline">AI Transparency</Link> and <Link href="/data-retention" className="font-semibold text-[#1565C0] hover:underline">Data Retention</Link>.</> },
             ]}
           />
           <LegalContactCard />

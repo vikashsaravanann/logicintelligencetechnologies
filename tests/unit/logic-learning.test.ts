@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { redactPersonalData, pairExamples, isUsable, TEACHER_TOPICS } from "../../src/lib/logic/learning/pure";
+
+test("personal data is removed before anything is stored for training", () => {
+  const raw = "Mail me at ravi.k@gmail.com or call +91 98765 43210 / 9876543210. PAN ABCDE1234F, Aadhaar 1234 5678 9012, card 4111 1111 1111 1111, UPI ravi@okaxis, IFSC SBIN0001234, key lsi_live_abcDEF1234567890xyz.";
+  const out = redactPersonalData(raw);
+  for (const leak of ["ravi.k@gmail.com", "98765 43210", "9876543210", "ABCDE1234F", "1234 5678 9012", "4111 1111 1111 1111", "ravi@okaxis", "lsi_live_abcDEF"]) {
+    assert.ok(!out.includes(leak), `leaked ${leak}: ${out}`);
+  }
+  assert.match(out, /\[email\]/);
+  assert.match(out, /\[phone\]/);
+  assert.match(out, /SBIN0001234/); // bank branch codes are public, not personal
+  assert.equal(redactPersonalData("Logic Voice starts from ₹25,000"), "Logic Voice starts from ₹25,000");
+});
+
+test("chats become question → answer pairs; rejected replies and short noise are skipped", () => {
+  const rows = [
+    { id: "u1", conversation_id: "c", role: "user", content: "How much is a business website?", feedback: null, created_at: "2026-12-20T10:00:00Z" },
+    { id: "a1", conversation_id: "c", role: "assistant", content: "A Business Website at LIT starts from ₹25,000 and includes 5 pages.", feedback: 1, created_at: "2026-12-20T10:00:05Z" },
+    { id: "u2", conversation_id: "c", role: "user", content: "and an app?", feedback: null, created_at: "2026-12-20T10:01:00Z" },
+    { id: "a2", conversation_id: "c", role: "assistant", content: "Wrong answer that the user disliked and rated down.", feedback: -1, created_at: "2026-12-20T10:01:05Z" },
+    { id: "u3", conversation_id: "c", role: "user", content: "ok", feedback: null, created_at: "2026-12-20T10:02:00Z" },
+    { id: "a3", conversation_id: "c", role: "assistant", content: "Glad to help!", feedback: null, created_at: "2026-12-20T10:02:05Z" },
+  ] as const;
+  const pairs = pairExamples(rows);
+  assert.equal(pairs.length, 1);
+  assert.equal(pairs[0].messageId, "a1");
+  assert.equal(pairs[0].quality, 2); // thumbs-up
+  assert.match(pairs[0].question, /business website/);
+});
+
+test("usable examples need real content on both sides", () => {
+  assert.equal(isUsable("hi", "Hello! How can I help?"), false);
+  assert.equal(isUsable("What does Groundline do?", "Sorry, I could not answer that just now."), false);
+  assert.equal(isUsable("What does Groundline do?", "Groundline is LIT's product for field teams with live tracking."), true);
+});
+
+test("teacher topics cover LIT's services and core AI concepts", () => {
+  assert.ok(TEACHER_TOPICS.length >= 40);
+  assert.ok(TEACHER_TOPICS.some((t) => /backpropagation/i.test(t)));
+});

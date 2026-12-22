@@ -45,7 +45,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <ul className="list-disc space-y-2 pl-5">
         <li>We send a provider only what is needed to answer your request: your message, recent conversation context, and your Logic Super Intelligence preferences.</li>
-        <li>We do not use your conversations, images or voice to train AI models, and we do not sell them.</li>
+        <li>We do not sell your conversations, images or voice, and we never use them to train third-party AI models. LIT trains its own Logic models only on chats from people who turn on “Use my chats to improve Logic Super Intelligence” (off by default), with personal details removed first.</li>
         <li>Conversations are stored only if chat history is on (Settings › Privacy). You can export or delete them at any time.</li>
         <li>Groundline images are not stored after the result is returned.</li>
       </ul>
