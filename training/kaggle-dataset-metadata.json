@@ -1,0 +1,10 @@
+{
+  "id": "__KAGGLE_ID__",
+  "title": "lit-training-data",
+  "subtitle": "Private training data for Logic Intelligence Technologies' own Logic models",
+  "description": "# LIT training data (private)\n\nTraining data for **Logic Super Intelligence**, the AI assistant of Logic Intelligence Technologies (LIT), Coimbatore, India. Used each week to fine-tune LIT's own Logic models (Qwen3 LoRA) on Kaggle's GPU.\n\n## Files\n- `lit_instructions.jsonl` — question/answer pairs: LIT's public website knowledge, teacher answers, corrections of replies users rated down, and chats from users who opted in.\n- `feedback.jsonl` — `{prompt, completion, label}` rows from thumbs-up/down ratings (used for KTO preference training).\n\n## Privacy\nOnly consented data. Emails, phone numbers, ID numbers, keys and names are removed before upload. Users can opt out at any time in Settings, which removes their data from the next version.\n\n## Licence\nProprietary to Logic Intelligence Technologies. Private; not for redistribution.\n\n## Updates\nRebuilt automatically every week by the LIT GPU fine-tune job.",
+  "keywords": ["nlp", "text", "india"],
+  "licenses": [{"name": "other"}],
+  "expectedUpdateFrequency": "weekly",
+  "isPrivate": true
+}

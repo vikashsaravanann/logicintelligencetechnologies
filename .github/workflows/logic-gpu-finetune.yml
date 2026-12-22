@@ -75,11 +75,10 @@ jobs:
           echo "KAGGLE_USERNAME=$KAGGLE_USERNAME" >> "$GITHUB_ENV"
           D=kaggle-data; mkdir -p $D
           cp training/data/lit_instructions.jsonl training/data/feedback.jsonl $D/
-          cat > $D/dataset-metadata.json <<EOF
-          {"title": "lit-training-data", "id": "${KAGGLE_USERNAME}/lit-training-data", "licenses": [{"name": "other"}]}
-          EOF
+          sed "s#__KAGGLE_ID__#${KAGGLE_USERNAME}/lit-training-data#" training/kaggle-dataset-metadata.json > $D/dataset-metadata.json
           if kaggle datasets status "${KAGGLE_USERNAME}/lit-training-data" >/dev/null 2>&1; then
             kaggle datasets version -p $D -m "weekly $(date -u +%F)" -q >/dev/null
+            kaggle datasets metadata --update -p $D "${KAGGLE_USERNAME}/lit-training-data" >/dev/null || true
           else
             kaggle datasets create -p $D -q >/dev/null   # private by default
           fi
