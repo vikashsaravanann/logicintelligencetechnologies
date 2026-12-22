@@ -53,7 +53,7 @@ export default async function GscSiteDetailPage({
     notFound();
   }
 
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
   const isConfigured = creds.configured;
   const now = new Date();
 

@@ -32,6 +32,23 @@ jobs:
           head -c 400 /tmp/outbox.json; echo
           [ "${status}" = "200" ]
 
+  seo-check:
+    name: Website search check (every 72 hours)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run the check if this 72-hour window has none yet
+        env:
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          [ "$(date -u +%M)" -lt 10 ] || { echo "runs once an hour"; exit 0; }
+          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
+          status=$(curl -sS -o /tmp/seo.json -w "%{http_code}" --max-time 240 -X POST \
+            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/admin/seo/v1/cycle/request")
+          echo "HTTP ${status}"; head -c 300 /tmp/seo.json; echo
+          [ "${status}" = "200" ]
+
   keep-logic-voice-awake:
     name: Keep Logic Voice backend warm
     runs-on: ubuntu-latest

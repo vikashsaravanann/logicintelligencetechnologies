@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
 export default async function GscSitesPage() {
   await requireCapabilityPage("seo.read", "/admin/seo/sites");
 
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
   const sites = await getGscSiteProperties();
 
   return (
@@ -108,7 +108,7 @@ export default async function GscSitesPage() {
           <div className="p-3 rounded-xl border border-amber-200 bg-amber-50/80 text-[11px] text-amber-900 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <span>
-              <strong>Truthful State Notice:</strong> Without valid Search Console credentials in environment variables, live property verification cannot be confirmed from Google's servers. Properties truthfully report <code className="font-mono font-semibold">UNCONFIGURED</code>.
+              <strong>Search Console not connected:</strong> until you press Connect Google on the SEO page, Google can't confirm these sites here, so they show <code className="font-mono font-semibold">Not connected</code>.
             </span>
           </div>
         )}

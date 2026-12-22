@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth/require-admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { CANONICAL_GSC_SITES, resolveGscCredentials, type SiteCode } from "@/lib/seo/gsc-client";
+import { ALL_SITE_CODES } from "@/lib/seo/gsc-client";
 import {
   SITE_CODE_TO_DB_ID,
   calculate72hSlot,
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const currentSlot = calculate72hSlot();
-    const gscCreds = resolveGscCredentials();
+    const gscCreds = await resolveGscCredentials();
 
     // Fetch site properties from database
     let dbProperties: any[] = [];
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
 
     const dbMap = new Map(dbProperties.map((p) => [p.site_id, p]));
 
-    const siteCodes: SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV"];
+    const siteCodes: SiteCode[] = [...ALL_SITE_CODES];
     const sites = siteCodes.map((sc) => {
       const dbId: DbSiteId = SITE_CODE_TO_DB_ID[sc];
       const gsc = CANONICAL_GSC_SITES[sc];

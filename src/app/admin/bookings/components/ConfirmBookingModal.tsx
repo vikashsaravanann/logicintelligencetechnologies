@@ -2,8 +2,8 @@
 
 import { actionButton, adminButton } from "@/components/portal/ui";
 import { useState } from "react";
-import { CheckCircle2, Loader2, Video, ExternalLink, X, CalendarCheck2 } from "lucide-react";
-import { sendConsultationConfirmationAction } from "../../actions";
+import { CheckCircle2, Loader2, Video, X, CalendarCheck2 } from "lucide-react";
+import { createMeetLinkAction, sendConsultationConfirmationAction } from "../../actions";
 import { toast } from "sonner";
 
 interface ConfirmBookingModalProps {
@@ -32,6 +32,24 @@ export function ConfirmBookingModal({
   const [open, setOpen] = useState(false);
   const [meetUrl, setMeetUrl] = useState(initialMeetUrl || "");
   const [loading, setLoading] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  const createLink = async () => {
+    setCreating(true);
+    try {
+      const res = await createMeetLinkAction(bookingId);
+      if (res.ok) {
+        setMeetUrl(res.link);
+        toast.success("Google Meet link created. The client also gets a Google Calendar invite.");
+      } else {
+        toast.error(res.message);
+      }
+    } catch {
+      toast.error("Couldn't create the Meet link. Paste one instead.");
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,16 +152,16 @@ export function ConfirmBookingModal({
                     <Video className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Real Google Meet URL</span>
                   </label>
-                  <a
-                    href="https://meet.google.com/new"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--lit-blue,#1565C0)] hover:underline"
-                    title="Open meet.google.com/new in a new tab to create an instant meeting"
+                  <button
+                    type="button"
+                    onClick={createLink}
+                    disabled={creating}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--lit-blue,#1565C0)] hover:underline disabled:opacity-60"
+                    title="Create a Google Meet link on the connected Google account"
                   >
-                    <span>Generate on Google Meet</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
+                    <Video className="w-3 h-3" />
+                    <span>{creating ? "Creating…" : "Create Meet link"}</span>
+                  </button>
                 </div>
                 <input
                   type="url"
@@ -154,7 +172,7 @@ export function ConfirmBookingModal({
                   className="w-full bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[var(--lit-navy,#0B2545)] focus:outline-hidden focus:border-emerald-500"
                 />
                 <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1.5 leading-relaxed">
-                  Enter a valid Google Meet link created from your Google Calendar or Google Workspace. This link will be embedded into the client&apos;s email and attached calendar invitation.
+                  Press Create Meet link, or paste one from meet.google.com. The link goes into the client&apos;s email and calendar invite, and you get it on WhatsApp.
                 </p>
               </div>
 

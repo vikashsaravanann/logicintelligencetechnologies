@@ -33,9 +33,9 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "72-Hour Crawl Schedules & Deterministic Anchor | Admin | LIT",
+  title: "Search check schedule | Admin | LIT",
   description:
-    "Deterministic 72-hour crawl window coordination, Search Console quota bounds, and cycle execution history.",
+    "When each site is checked for search problems, and the results of past checks.",
   robots: { index: false, follow: false },
 };
 
@@ -54,7 +54,7 @@ export default async function SeoSchedulesPage({
   const preview = await previewCycle(currentSite === "all" ? undefined : currentSite);
   const history = await getCycleHistory(currentSite === "all" ? undefined : currentSite, 15);
   const remainingQuota = getRemainingDailyQuota();
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
 
   const anchorDateStr = new Date(ANCHOR_EPOCH_MS).toISOString();
 
@@ -67,7 +67,7 @@ export default async function SeoSchedulesPage({
           <div className="mt-3 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono">
               <Calendar className="w-3 h-3" />
-              Scheduler Engine
+              Schedule
             </span>
             <RiskTierBadge tier="R0" />
             <span className="text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
@@ -75,10 +75,10 @@ export default async function SeoSchedulesPage({
             </span>
           </div>
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            72-Hour Crawl Schedules & Sync Coordination
+            Search check schedule
           </h1>
           <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Deterministic 72-hour interval coordination anchored to Jan 1, 2026 UTC, ensuring Search Console quota preservation and zero Google Indexing API abuse.
+            Every 72 hours each site is checked automatically: its sitemap, and a small sample of pages in Search Console. You can also run a check now.
           </p>
         </div>
       </div>
@@ -131,7 +131,7 @@ export default async function SeoSchedulesPage({
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-              Anchor Epoch (UTC)
+              Schedule started (UTC)
             </span>
             <Clock className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
           </div>
@@ -139,7 +139,7 @@ export default async function SeoSchedulesPage({
             2026-01-01 00:00:00Z
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Deterministic base for all 72h cycles. Zero drift across server restarts.
+            Every 72-hour window is counted from this date.
           </p>
         </div>
 
@@ -207,10 +207,10 @@ export default async function SeoSchedulesPage({
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
               <Clock className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-              Manual Cycle Execution Console
+              Run a check now
             </h2>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Execute an on-demand sitemap validation and GSC inspection sample for {currentSite === "all" ? "all 4 production sites" : currentSite}.
+              Checks the sitemap and a few pages for {currentSite === "all" ? "all 4 sites" : currentSite}. It only reads; nothing on the site changes.
             </p>
           </div>
           <RiskTierBadge tier="R0" />
@@ -223,14 +223,14 @@ export default async function SeoSchedulesPage({
         <div className="p-6 border-b border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">
-              Four-Site Synchronization Matrix
+              All sites
             </h2>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-1">
-              Deterministic schedules, last crawl timestamps in Asia/Kolkata, and bounded quota allocations.
+              When each site was last checked and when the next check is due (Indian time).
             </p>
           </div>
           <span className="text-xs font-mono font-bold text-[var(--lit-navy,#0B2545)]">
-            {preview.sites.length} Site(s)
+            {preview.sites.length} {preview.sites.length === 1 ? "site" : "sites"}
           </span>
         </div>
 
@@ -310,7 +310,7 @@ export default async function SeoSchedulesPage({
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-[var(--lit-teal,#1FA9A2)]" />
           <h3 className="font-bold text-sm text-[var(--lit-navy,#0B2545)]">
-            Architectural Safeguards & Section 10.3 Compliance Rules
+            How the checks work
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -331,7 +331,7 @@ export default async function SeoSchedulesPage({
         <div className="pt-2 border-t border-teal-100 text-xs text-[var(--lit-text-muted,#52677C)] flex items-center gap-2">
           <Info className="w-4 h-4 shrink-0 text-[var(--lit-teal,#1FA9A2)]" />
           <span>
-            <strong>QA-50 Mandate:</strong> Automatic invocation of Google Indexing API on non-JobPosting/BroadcastEvent pages violates Google Webmaster Guidelines and is strictly blocked at the client adapter level.
+            <strong>Google's rules:</strong> the Indexing API is only for job posts and live events, so it is never called for other pages.
           </span>
         </div>
       </div>

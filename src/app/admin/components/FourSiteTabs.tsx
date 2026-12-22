@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Building2, HeartPulse, Mic, Globe } from "lucide-react";
-type SiteFilter = "all" | "corporate" | "healthcare" | "logic_voice";
+import { Building2, HeartPulse, MapPinned, Mic, Globe } from "lucide-react";
+type SiteFilter = "all" | "corporate" | "healthcare" | "logic_voice" | "groundline";
 
 interface Props {
   currentSite?: SiteFilter | string;
@@ -10,6 +10,7 @@ interface Props {
     corporate?: number;
     healthcare?: number;
     logic_voice?: number;
+    groundline?: number;
   } | Record<string, number>;
   basePath?: string;
   baseUrl?: string;
@@ -33,7 +34,7 @@ export function FourSiteTabs({ currentSite, activeSite, counts, basePath, baseUr
     },
     {
       key: "healthcare",
-      label: "Healthcare",
+      label: "Health Care",
       icon: HeartPulse,
       count: counts?.healthcare,
     },
@@ -42,6 +43,12 @@ export function FourSiteTabs({ currentSite, activeSite, counts, basePath, baseUr
       label: "Logic Voice",
       icon: Mic,
       count: counts?.logic_voice,
+    },
+    {
+      key: "groundline",
+      label: "Groundline",
+      icon: MapPinned,
+      count: counts?.groundline,
     },
   ];
 

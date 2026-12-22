@@ -1,7 +1,7 @@
 import "server-only";
 import { google } from "googleapis";
 
-export type SiteCode = "LIT-CORP" | "LIT-HC" | "LIT-LV";
+export type SiteCode = "LIT-CORP" | "LIT-HC" | "LIT-LV" | "LIT-GL";
 
 export interface GscSiteProperty {
   siteCode: SiteCode;
@@ -10,9 +10,17 @@ export interface GscSiteProperty {
   sitemapUrl: string;
   repo: string;
   propertyType: "URL_PREFIX" | "DOMAIN";
+  /**
+   * For products that live inside the main site (their subdomains point their
+   * canonical at www…/<section>), the pages to watch within the main property.
+   */
+  section?: string;
   status: "VERIFIED" | "PENDING_VERIFICATION" | "UNCONFIGURED" | "BLOCKED";
   lastVerifiedAt: string | null;
 }
+
+/** Every monitored site, in display order. */
+export const ALL_SITE_CODES: readonly SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV", "LIT-GL"];
 
 export const CANONICAL_GSC_SITES: Record<SiteCode, GscSiteProperty> = {
   "LIT-CORP": {
@@ -27,7 +35,7 @@ export const CANONICAL_GSC_SITES: Record<SiteCode, GscSiteProperty> = {
   },
   "LIT-HC": {
     siteCode: "LIT-HC",
-    name: "Healthcare Platform",
+    name: "Health Care",
     siteUrl: "https://healthcare.logicintelligencetechnologies.in/",
     sitemapUrl: "https://healthcare.logicintelligencetechnologies.in/sitemap.xml",
     repo: "lit-smart-hospital-platform",
@@ -38,10 +46,22 @@ export const CANONICAL_GSC_SITES: Record<SiteCode, GscSiteProperty> = {
   "LIT-LV": {
     siteCode: "LIT-LV",
     name: "Logic Voice",
-    siteUrl: "https://logicvoice.logicintelligencetechnologies.in/",
-    sitemapUrl: "https://logicvoice.logicintelligencetechnologies.in/sitemap.xml",
-    repo: "logic-voice",
+    siteUrl: "https://www.logicintelligencetechnologies.in/",
+    sitemapUrl: "https://www.logicintelligencetechnologies.in/sitemap.xml",
+    repo: "logicintelligencetechnologies",
     propertyType: "URL_PREFIX",
+    section: "/logicvoice",
+    status: "UNCONFIGURED",
+    lastVerifiedAt: null,
+  },
+  "LIT-GL": {
+    siteCode: "LIT-GL",
+    name: "Groundline",
+    siteUrl: "https://www.logicintelligencetechnologies.in/",
+    sitemapUrl: "https://www.logicintelligencetechnologies.in/sitemap.xml",
+    repo: "logicintelligencetechnologies",
+    propertyType: "URL_PREFIX",
+    section: "/groundline",
     status: "UNCONFIGURED",
     lastVerifiedAt: null,
   },
@@ -150,7 +170,21 @@ export interface GscCredentialsResolution {
  * Requires OAuth2 Service Account with an RSA private key.
  * Explicitly rejects API keys (AIza...). Never logs raw private key or tokens.
  */
-export function resolveGscCredentials(): GscCredentialsResolution {
+export async function resolveGscCredentials(): Promise<GscCredentialsResolution> {
+  // Preferred: the Google account the founder connected in Admin (no key file needed).
+  try {
+    const { getConnection, googleOAuthConfigured } = await import("@/lib/google/account");
+    if (googleOAuthConfigured()) {
+      const conn = await getConnection();
+      if (conn && conn.scopes.includes("webmasters")) return { clientEmail: conn.email, configured: true };
+    }
+  } catch {
+    // Fall through to a service account, if one is set.
+  }
+  return resolveServiceAccount();
+}
+
+function resolveServiceAccount(): GscCredentialsResolution {
   const clientEmail = process.env.GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL || "";
   const privateKey = process.env.GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY || "";
 
@@ -158,7 +192,7 @@ export function resolveGscCredentials(): GscCredentialsResolution {
     return {
       clientEmail: clientEmail ? `${clientEmail.slice(0, 4)}***@***` : "",
       configured: false,
-      reason: "Google Search Console API credentials unconfigured (GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL/PRIVATE_KEY).",
+      reason: "Not connected. Use \"Connect Google\" in Admin › SEO.",
     };
   }
 
@@ -185,7 +219,10 @@ export function resolveGscCredentials(): GscCredentialsResolution {
   };
 }
 
-function getGoogleClient() {
+async function getGoogleClient() {
+  const { connectedClient } = await import("@/lib/google/account");
+  const oauth = await connectedClient().catch(() => null);
+  if (oauth) return google.searchconsole({ version: "v1", auth: oauth });
   const email = process.env.GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL;
   const key = process.env.GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY;
   if (!key || !email) throw new Error("GSC credentials unconfigured");
@@ -428,7 +465,7 @@ export async function inspectEdgeIndexability(
  * Get the 4-site property list with live configuration state.
  */
 export async function getGscSiteProperties(): Promise<GscSiteProperty[]> {
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
   return Object.values(CANONICAL_GSC_SITES).map((site) => ({
     ...site,
     status: creds.configured ? "VERIFIED" : "UNCONFIGURED",
@@ -469,12 +506,12 @@ export async function inspectUrl(
 
   // Always perform edge indexability telemetry
   const edgeResult = await inspectEdgeIndexability(siteCode, inspectionUrl);
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
 
   // If GSC credentials are validly configured, query Google Search Console API
   if (creds.configured) {
     try {
-      const client = getGoogleClient();
+      const client = await getGoogleClient();
       const res = await client.urlInspection.index.inspect({
         requestBody: {
           inspectionUrl,
@@ -570,7 +607,7 @@ export async function listSitemaps(siteCode: SiteCode): Promise<{
   const site = CANONICAL_GSC_SITES[siteCode];
   if (!site) return { ok: false, sitemaps: [], error: `Unknown site code: ${siteCode}` };
 
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
   if (!creds.configured) {
     return {
       ok: false,
@@ -580,7 +617,7 @@ export async function listSitemaps(siteCode: SiteCode): Promise<{
   }
 
   try {
-    const client = getGoogleClient();
+    const client = await getGoogleClient();
     const res = await client.sitemaps.list({ siteUrl: site.siteUrl });
     const items = res.data.sitemap || [];
     
@@ -611,13 +648,13 @@ export async function submitSitemap(
   const site = CANONICAL_GSC_SITES[siteCode];
   if (!site) return { ok: false, message: `Unknown site code: ${siteCode}` };
 
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
   if (!creds.configured) {
     return { ok: false, message: "GSC write scope unconfigured. Submission cannot be completed." };
   }
 
   try {
-    const client = getGoogleClient();
+    const client = await getGoogleClient();
     await client.sitemaps.submit({ siteUrl: site.siteUrl, feedpath });
     return { ok: true, message: `Sitemap ${feedpath} submitted successfully for site ${siteCode}.` };
   } catch (error: any) {

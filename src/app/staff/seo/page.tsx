@@ -13,7 +13,7 @@ const STATUS: Record<string, { text: string; cls: string }> = {
 
 export default async function StaffSeoPage() {
   await requireStaffCapability("seo.read", "/staff/seo");
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
   const sites = await getGscSiteProperties();
 
   return (

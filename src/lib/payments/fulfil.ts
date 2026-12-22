@@ -457,6 +457,13 @@ async function sendClientConfirmation(order: PaymentOrderRow, docs: IssuedDocs, 
 
 async function sendAdminAlert(order: PaymentOrderRow): Promise<void> {
   const { notifyFounder } = await import("@/lib/omnichannel/founder");
+  // Paid consultation + Google connected: create the Meet link and confirm it
+  // automatically; the founder then gets the link instead of being asked for one.
+  let autoScheduled = false;
+  if (order.purpose === "consultation" && order.booking_id) {
+    const { autoScheduleConsultation } = await import("@/lib/bookings/auto-meet");
+    autoScheduled = (await autoScheduleConsultation(order.booking_id)).ok;
+  }
   await notifyFounder(
     {
       kind: "payment",
@@ -465,7 +472,7 @@ async function sendAdminAlert(order: PaymentOrderRow): Promise<void> {
       amount: formatPaise(order.total_paise, { decimals: true }),
       customer: order.customer_name,
       phone: order.customer_phone,
-      bookingId: order.purpose === "consultation" ? order.booking_id ?? null : null,
+      bookingId: order.purpose === "consultation" && !autoScheduled ? order.booking_id ?? null : null,
     },
     `payment:${order.id}`,
   );

@@ -71,12 +71,12 @@ export function RunAuditButton({ currentSite }: RunAuditButtonProps) {
           ) : (
             <>
               <Play className="w-4 h-4" />
-              Trigger Manual Audit Cycle (R0)
+              Run check now
             </>
           )}
         </button>
         <span className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-          Audit is read-only (R0). GSC quota preserved. Zero page mutation.
+          Read-only: it checks the sites and changes nothing.
         </span>
       </div>
 

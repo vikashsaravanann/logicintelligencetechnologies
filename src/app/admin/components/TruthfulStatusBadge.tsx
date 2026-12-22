@@ -26,6 +26,11 @@ interface Props {
   showDot?: boolean;
 }
 
+function sentenceCase(v: string): string {
+  const t = v.replace(/_/g, " ").toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 export function TruthfulStatusBadge({ state, status, size = "md", showDot = true }: Props) {
   const displayState = (state ?? status ?? "Unknown");
   const norm = displayState.trim().toLowerCase();
@@ -64,10 +69,10 @@ export function TruthfulStatusBadge({ state, status, size = "md", showDot = true
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-medium font-mono capitalize tracking-tight ${padding} ${styles}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border font-medium tracking-tight ${padding} ${styles}`}
     >
       {showDot && <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />}
-      {displayState}
+      {norm === "unconfigured" ? "Not connected" : sentenceCase(displayState)}
     </span>
   );
 }

@@ -76,7 +76,7 @@ export const LOGIC_MODELS: LogicModel[] = [
     apiId: "logic-prism-1.0",
     label: "Logic Prism 1.0",
     short: "Prism",
-    description: "Long documents, coding and multilingual detail",
+    description: "Images, long documents, coding and multilingual detail",
     minPlan: "included",
     engines: ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     visionEngine: "qwen/qwen3.8-27b",

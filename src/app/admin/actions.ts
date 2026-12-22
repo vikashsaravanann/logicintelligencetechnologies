@@ -21,6 +21,7 @@ import { z } from "zod";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 import * as Sentry from "@sentry/nextjs";
 import { confirmConsultation } from "@/lib/bookings/confirm-consultation";
+import { createMeetLink, notifyFounderOfMeeting } from "@/lib/bookings/auto-meet";
 
 const actorOf = (s: { userId: string; email: string | null; role: string }): StaffActor => ({
   userId: s.userId,
@@ -231,6 +232,7 @@ export async function sendConsultationConfirmationAction(
     });
     throw new Error(result.message);
   }
+  if (customMeetingUrl?.startsWith("https://meet.google.com/")) await notifyFounderOfMeeting(booking, customMeetingUrl).catch(() => undefined);
   const emailRes = { messageId: result.messageId, status: result.delivered ? "sent" : "queued" };
   const remindersScheduled = result.remindersScheduled;
 
@@ -339,4 +341,25 @@ export async function replyToSupportTicket(ticketId: string, message: string) {
   revalidatePath(`/admin/support/${ticketId}`);
   // The reply is saved to the thread regardless; report the real email status.
   return { success: true, emailDelivered: result.success && !result.skipped };
+}
+
+
+/** Admin: create a Google Meet link for a booking on the connected Google account. */
+export async function createMeetLinkAction(bookingId: string): Promise<{ ok: true; link: string } | { ok: false; message: string }> {
+  const session = await requireCapabilityAction("bookings.write", "booking.create_meet_link");
+  const res = await createMeetLink(bookingId);
+  await recordAdminAction({
+    actor: actorOf(session),
+    action: "booking.create_meet_link",
+    capability: "bookings.write",
+    target: { type: "booking", id: bookingId },
+    outcome: res.ok ? "succeeded" : "failed",
+    errorCode: res.ok ? undefined : res.reason,
+  });
+  if (res.ok) return res;
+  const message =
+    res.reason === "google_not_connected" || res.reason === "google_oauth_not_configured"
+      ? "Google isn't connected yet. Connect it in Admin › SEO, or paste a link."
+      : "Couldn't create the Meet link. Paste one instead.";
+  return { ok: false, message };
 }

@@ -309,7 +309,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     "logic_list_models",
     {
       title: "List Logic Super Intelligence Models & Plan Quota",
-      description: "Inspect active models (Logic Swift 1.0, Logic Core 1.0, Logic Apex 1.0) and caller's plan access.",
+      description: "List the five Logic models (Logic Swift 1.0, Logic Core 1.0, Logic Prism 1.0, Logic Forge 1.0, Logic Apex 1.0), which ones the caller's plan can use, and the quota used.",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

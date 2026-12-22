@@ -119,7 +119,7 @@ function logicDoc(): string {
     "## Models (all 3 accessible across all plans under token-consumption limits)",
     "- **Logic Swift 1.0**: Fast, clear everyday answers, PDF reading, web research and general help.",
     "- **Logic Core 1.0**: Stronger reasoning, writing, structured drafts and Tamil / Tanglish support.",
-    "- **Logic Prism 1.0**: Long documents, coding and multilingual detail.",
+    "- **Logic Prism 1.0**: Images, long documents, coding and multilingual detail.",
     "- **Logic Forge 1.0**: Live web research and tool use.",
     "- **Logic Apex 1.0**: Deep research, coding, long documents and complex workflows.",
     "",

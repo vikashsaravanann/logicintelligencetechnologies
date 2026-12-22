@@ -47,15 +47,21 @@ const ALLOWLISTED_SAMPLES: Record<SiteCode, string[]> = {
   ],
   "LIT-HC": [
     "https://healthcare.logicintelligencetechnologies.in/",
-    "https://healthcare.logicintelligencetechnologies.in/features",
-    "https://healthcare.logicintelligencetechnologies.in/compliance",
-    "https://healthcare.logicintelligencetechnologies.in/abdm",
+    "https://healthcare.logicintelligencetechnologies.in/platform",
+    "https://healthcare.logicintelligencetechnologies.in/modules",
+    "https://healthcare.logicintelligencetechnologies.in/solutions",
   ],
   "LIT-LV": [
-    "https://logicvoice.logicintelligencetechnologies.in/",
-    "https://logicvoice.logicintelligencetechnologies.in/platform",
-    "https://logicvoice.logicintelligencetechnologies.in/agents",
-    "https://logicvoice.logicintelligencetechnologies.in/demo",
+    "https://www.logicintelligencetechnologies.in/logicvoice",
+    "https://www.logicintelligencetechnologies.in/logicvoice/features",
+    "https://www.logicintelligencetechnologies.in/logicvoice/how-it-works",
+    "https://www.logicintelligencetechnologies.in/logicvoice/use-cases",
+  ],
+  "LIT-GL": [
+    "https://www.logicintelligencetechnologies.in/groundline",
+    "https://www.logicintelligencetechnologies.in/groundline/features",
+    "https://www.logicintelligencetechnologies.in/groundline/how-it-works",
+    "https://www.logicintelligencetechnologies.in/groundline/studio",
   ],
 };
 
@@ -73,7 +79,7 @@ export default async function UrlInspectionPage({
 
   const inspectTargetUrl = params?.url?.trim() || "";
   const remainingQuota = getRemainingDailyQuota();
-  const creds = resolveGscCredentials();
+  const creds = await resolveGscCredentials();
 
   let inspectionOutcome: Awaited<ReturnType<typeof inspectUrl>> | null = null;
   if (inspectTargetUrl) {
@@ -138,7 +144,7 @@ export default async function UrlInspectionPage({
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <h3 className="text-xs font-bold text-[var(--lit-navy,#0B2545)]">
-              Policy Compliance: QA-50 / Section 10.3 Enforced
+              Follows Google's rules
             </h3>
           </div>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">

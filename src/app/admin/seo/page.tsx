@@ -4,6 +4,8 @@ import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { TruthfulStatusBadge } from "../components/TruthfulStatusBadge";
+import { GoogleConnectCard } from "./GoogleConnectCard";
+import { isCurrentUserSuperAdmin } from "@/lib/auth/is-super-admin";
 import {
   CANONICAL_GSC_SITES,
   getGscSiteProperties,
@@ -36,10 +38,12 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function SeoOverviewPage() {
+export default async function SeoOverviewPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   await requireCapabilityPage("seo.read", "/admin/seo");
 
-  const creds = resolveGscCredentials();
+  const { google: googleStatus } = await searchParams;
+  const canManageGoogle = await isCurrentUserSuperAdmin().catch(() => false);
+  const creds = await resolveGscCredentials();
   const sites = await getGscSiteProperties();
   const remainingQuota = getRemainingDailyQuota();
   const slot = calculate72hSlot();
@@ -67,6 +71,8 @@ export default async function SeoOverviewPage() {
         ))}
       </nav>
 
+      <GoogleConnectCard status={googleStatus} canManage={canManageGoogle} />
+
       {/* Truthful Alert Banner */}
       {!isConfigured ? (
         <div className="p-5 rounded-2xl border border-amber-200 bg-amber-50/90 text-amber-950 shadow-2xs">
@@ -75,16 +81,16 @@ export default async function SeoOverviewPage() {
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="text-xs space-y-1.5">
                 <p className="font-bold text-amber-900">
-                  Truthful Status: GSC Service Account Unconfigured · Direct Edge Inspection Active
+                  Search Console is not connected yet · our own page checks are running
                 </p>
                 <p className="text-amber-800 leading-relaxed">
-                  Environment variables <code className="font-mono font-semibold">GOOGLE_SEARCH_CONSOLE_CLIENT_EMAIL</code> and <code className="font-mono font-semibold">GOOGLE_SEARCH_CONSOLE_PRIVATE_KEY</code> are awaiting RSA service account delegation ({creds.reason}). All 4 properties truthfully reflect <strong className="font-semibold">UNCONFIGURED</strong> for GSC Search Analytics.
+                  Google's own numbers (indexed pages, clicks) appear here after you press <strong className="font-semibold">Connect Google</strong> above and sign in with the account that owns Search Console. Until then all 4 sites show <strong className="font-semibold">Not connected</strong>.
                 </p>
                 <p className="text-teal-900 leading-relaxed">
-                  <strong>Direct Edge Indexability:</strong> Real-time edge inspection is operational across all canonical properties. Probes verify HTTP 200, canonical conformity, robots.txt, and site verification headers directly without mock fixtures.
+                  <strong>Our own checks:</strong> every site is checked directly: the page loads, the canonical link is right, robots.txt allows it and the sitemap is valid.
                 </p>
                 <p className="text-amber-800 text-[11px] pt-0.5">
-                  <strong className="font-semibold text-amber-900">Policy Guard (QA-50 / Sec 10.3):</strong> Google Indexing API calls are strictly forbidden for ordinary marketing pages; only Sitemaps and standard Search Console / URL Inspection APIs are authorized.
+                  <strong className="font-semibold text-amber-900">Google's rules:</strong> Google's Indexing API is only for job posts and live events, so it is never used for normal pages. We use sitemaps and Search Console inspection instead.
                 </p>
               </div>
             </div>
@@ -158,7 +164,7 @@ export default async function SeoOverviewPage() {
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-              72h Cycle Window
+              Next automatic check
             </span>
             <span className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 text-purple-700">
               <Clock className="w-3.5 h-3.5" />
@@ -338,7 +344,7 @@ export default async function SeoOverviewPage() {
                 72-Hour Scheduler Pipeline
               </h3>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                Deterministic UTC anchor preventing drift across long-running crawl cycles.
+                Checks run automatically once every 72 hours.
               </p>
             </div>
             <Clock className="w-4 h-4 text-[var(--lit-blue,#1565C0)]" />

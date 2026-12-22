@@ -2,8 +2,8 @@ name: LIT — Logic GPU Fine-tune (Kaggle)
 
 # Fine-tunes Qwen3 on LIT's data using Kaggle's free T4 GPU, every week after
 # the auto-learning job, or by hand. Needs two GitHub secrets from your Kaggle
-# account (kaggle.com → Settings → API → Create New Token):
-#   KAGGLE_USERNAME, KAGGLE_KEY
+# account:
+#   KAGGLE_API_TOKEN (kaggle.com → Settings → API → Generate New Token)
 # Data goes to a PRIVATE Kaggle dataset; the kernel is PRIVATE; the trained
 # adapter comes back here and is stored in the private logic-models bucket.
 # Nothing with chat text is printed (this repository is public).
@@ -33,15 +33,14 @@ jobs:
     env:
       SITE: https://www.logicintelligencetechnologies.in
       SECRET: ${{ secrets.CRON_SECRET || secrets.OUTBOX_DRAIN_SECRET }}
-      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       BASE: ${{ inputs.base || 'Qwen/Qwen3-4B' }}
     steps:
       - name: Check secrets
         id: check
         run: |
-          if [ -z "${KAGGLE_USERNAME:-}" ] || [ -z "${KAGGLE_KEY:-}" ]; then
-            echo "::notice::Add KAGGLE_USERNAME and KAGGLE_KEY to GitHub secrets to turn on GPU fine-tuning. Skipping."
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::notice::Add KAGGLE_API_TOKEN to GitHub secrets to turn on GPU fine-tuning. Skipping."
             echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           [ -n "${SECRET:-}" ] || { echo "::error::CRON_SECRET missing"; exit 1; }
@@ -69,7 +68,11 @@ jobs:
       - name: Upload private Kaggle dataset
         if: steps.check.outputs.ready == 'true'
         run: |
-          pip install --quiet kaggle
+          pip install --quiet "kaggle>=1.8"
+          # The token identifies the account; read its username for dataset / notebook ids.
+          KAGGLE_USERNAME=$(kaggle config view 2>/dev/null | awk -F': *' '/username/{print $2; exit}' | tr -d ' ')
+          [ -n "$KAGGLE_USERNAME" ] || { echo "::error::Kaggle token not accepted"; exit 1; }
+          echo "KAGGLE_USERNAME=$KAGGLE_USERNAME" >> "$GITHUB_ENV"
           D=kaggle-data; mkdir -p $D
           cp training/data/lit_instructions.jsonl training/data/feedback.jsonl $D/
           cat > $D/dataset-metadata.json <<EOF

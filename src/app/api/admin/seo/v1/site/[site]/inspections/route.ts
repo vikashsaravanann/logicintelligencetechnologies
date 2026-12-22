@@ -31,7 +31,7 @@ export async function GET(
     return NextResponse.json(
       {
         success: false,
-        message: `Invalid site '${site}'. Expected one of: corporate, healthcare, logic_voice.`,
+        message: `Invalid site '${site}'. Expected one of: corporate, healthcare, logic_voice, groundline.`,
       },
       { status: 400 }
     );

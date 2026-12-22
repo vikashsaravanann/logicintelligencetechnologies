@@ -99,9 +99,20 @@ test("identity rule hides the provider's name but never claims no outside models
   const { DEFAULT_SETTINGS: defaults } = require("../../src/config/logic-ai") as typeof import("../../src/config/logic-ai");
   const sys = build(defaults, "Student");
   assert.match(sys, /Never name or guess any third-party AI provider/);
-  assert.match(sys, /hosted open AI models that Logic Intelligence Technologies configures/);
+  assert.match(sys, /hosted open-source models that Logic Intelligence Technologies configures/);
   assert.doesNotMatch(sys, /own Logic models and infrastructure\.?"?$/m);
   assert.match(sys, /never claim that no outside model or provider is involved/i);
   assert.match(sys, /never say the model answering now was trained, fine-tuned or refined by LIT/);
   assert.match(sys, /still in testing/);
+});
+
+test("identity answer can't be read as 'OpenAI' and model docs name all five models", async () => {
+  const { readFileSync } = await import("node:fs");
+  const server = readFileSync("src/lib/logic/server.ts", "utf8");
+  assert.doesNotMatch(server, /open AI models/);
+  assert.match(server, /open-source models/);
+  const mcp = readFileSync("src/lib/mcp/server.ts", "utf8");
+  for (const n of ["Swift", "Core", "Prism", "Forge", "Apex"]) assert.match(mcp, new RegExp(`Logic ${n} 1\\.0[^"]*`), n);
+  const models = readFileSync("src/config/logic-models.ts", "utf8");
+  assert.match(models, /description: "Images, long documents/);
 });

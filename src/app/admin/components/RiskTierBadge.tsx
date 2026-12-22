@@ -16,31 +16,31 @@ const TIER_META: Record<
     label: "R0 · Telemetry / Probes",
     desc: "Read-only inspection, sitemap checks, telemetry",
     style: "bg-slate-100 text-slate-700 border-slate-200",
-    badge: "R0",
+    badge: "Read-only",
   },
   R1: {
     label: "R1 · Internal Alerts",
     desc: "Operational notifications, team Slack/email alerts",
     style: "bg-blue-50 text-blue-700 border-blue-200",
-    badge: "R1",
+    badge: "Team alerts",
   },
   R2: {
     label: "R2 · Client Comms",
     desc: "Customer emails, appointment notifications, intake routing",
     style: "bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border-teal-200",
-    badge: "R2",
+    badge: "Client messages",
   },
   R3: {
     label: "R3 · Security & CDN",
     desc: "Role changes, credentials, selective edge cache purges",
     style: "bg-amber-50 text-amber-800 border-amber-200",
-    badge: "R3",
+    badge: "Security",
   },
   R4: {
     label: "R4 · Regulated / Financial",
     desc: "Invoicing, payment reconciliation, data retention",
     style: "bg-rose-50 text-rose-800 border-rose-200",
-    badge: "R4",
+    badge: "Money",
   },
 };
 
@@ -55,7 +55,7 @@ export function RiskTierBadge({ tier, riskClass, showDescription = false }: Prop
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-bold font-mono tracking-wider ${meta.style}`}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold tracking-wide ${meta.style}`}
       title={meta.desc}
     >
       <span>{meta.badge}</span>

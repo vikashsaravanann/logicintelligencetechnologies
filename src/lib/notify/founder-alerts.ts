@@ -50,7 +50,8 @@ export type FounderAlert =
   | { kind: "lead"; name: string; email: string; phone?: string | null; topic?: string | null; company?: string | null }
   | { kind: "support"; ticketRef: string; name: string; subject: string }
   | { kind: "proposal"; reference: string; customer: string; email: string; channel: string; services: string }
-  | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string };
+  | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string }
+  | { kind: "meeting"; customer: string; topic: string; when: string; link: string };
 
 const line = (label: string, value?: string | null) => (value ? `${label}: ${value}` : "");
 
@@ -69,6 +70,8 @@ export function founderAlertText(a: FounderAlert): string {
         ? [`📩 New lead: ${a.name}`, line("Email", a.email), line("Phone", a.phone), line("Company", a.company), line("About", a.topic)]
         : a.kind === "support"
           ? [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)]
+          : a.kind === "meeting"
+            ? [`📅 Consultation booked: ${a.customer}`, line("About", a.topic), line("When", a.when), `\nJoin Google Meet: ${a.link}`, "The client has the invite by email."]
           : a.kind === "proposal"
             ? [`📄 Proposal sent: ${a.reference}`, line("To", a.customer), line("Email", a.email), line("Services", a.services), line("Via", a.channel)]
             : [

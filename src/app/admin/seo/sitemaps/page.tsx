@@ -10,6 +10,7 @@ import {
   resolveGscCredentials,
   type SiteCode,
 } from "@/lib/seo/gsc-client";
+import { ALL_SITE_CODES } from "@/lib/seo/gsc-client";
 import {
   validateSitemap,
   resolveSiteCodes,
@@ -48,8 +49,8 @@ export default async function SitemapsManagementPage({
   const params = searchParams ? await searchParams : undefined;
   const currentSite = params?.site || "all";
 
-  const creds = resolveGscCredentials();
-  const allSites: SiteCode[] = ["LIT-CORP", "LIT-HC", "LIT-LV"];
+  const creds = await resolveGscCredentials();
+  const allSites: SiteCode[] = [...ALL_SITE_CODES];
 
   // Filter which sites to validate
   const sitesToValidate: SiteCode[] = [];

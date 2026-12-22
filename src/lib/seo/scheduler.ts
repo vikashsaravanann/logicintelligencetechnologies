@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  ALL_SITE_CODES,
   CANONICAL_GSC_SITES,
   type SiteCode,
   type GscSiteProperty,
@@ -12,18 +13,20 @@ import {
 } from "./gsc-client";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export type DbSiteId = "corporate" | "healthcare" | "logic_voice";
+export type DbSiteId = "corporate" | "healthcare" | "logic_voice" | "groundline";
 
 export const SITE_CODE_TO_DB_ID: Record<SiteCode, DbSiteId> = {
   "LIT-CORP": "corporate",
   "LIT-HC": "healthcare",
   "LIT-LV": "logic_voice",
+  "LIT-GL": "groundline",
 };
 
 export const DB_ID_TO_SITE_CODE: Record<DbSiteId, SiteCode> = {
   corporate: "LIT-CORP",
   healthcare: "LIT-HC",
   logic_voice: "LIT-LV",
+  groundline: "LIT-GL",
 };
 
 // 72-Hour Anchor: deterministic anchor point in UTC (Epoch anchor: Jan 1, 2026 00:00:00 UTC)
@@ -189,6 +192,9 @@ export function resolveSiteCodes(raw: string): { siteCode: SiteCode; dbSiteId: D
   }
   if (normalized === "LIT-HC" || normalized === "HEALTHCARE") {
     return { siteCode: "LIT-HC", dbSiteId: "healthcare" };
+  }
+  if (normalized === "LIT-GL" || normalized === "GROUNDLINE") {
+    return { siteCode: "LIT-GL", dbSiteId: "groundline" };
   }
   if (normalized === "LIT-LV" || normalized === "LOGIC_VOICE" || normalized === "LOGICVOICE") {
     return { siteCode: "LIT-LV", dbSiteId: "logic_voice" };
@@ -455,7 +461,7 @@ export async function previewCycle(targetSite?: string): Promise<CyclePreviewRes
 
   const siteList: SiteCode[] = targetSite
     ? [resolveSiteCodes(targetSite)?.siteCode].filter((s): s is SiteCode => Boolean(s))
-    : (["LIT-CORP", "LIT-HC", "LIT-LV"] as SiteCode[]);
+    : [...ALL_SITE_CODES];
 
   // Fetch db properties if available
   const dbProps: Record<string, { last_crawl_at: string | null; next_crawl_at: string | null }> = {};
@@ -513,11 +519,11 @@ export async function previewCycle(targetSite?: string): Promise<CyclePreviewRes
     totalEstimatedInspections,
     dailyQuotaRemaining,
     hardRules: [
-      "Strictly 72-Hour Anchor: Runs on deterministic 72-hour intervals anchored to 2026-01-01T00:00:00Z.",
-      "Google Indexing API Strict Guard: NEVER called for ordinary marketing or product pages (per Google guidelines).",
-      "Quota Preservation: Inspection sampler bounded to 10 priority URLs per site (conserves 2,000/day limit).",
-      "Asia/Kolkata Display: Operator UI renders all dates in IST while database retains UTC timestamps.",
-      "Dual Idempotency: Deduplicated via slot-locking to prevent overlapping or redundant runs.",
+      "Runs automatically once every 72 hours, and you can also run it by hand.",
+      "Never uses Google's Indexing API for normal pages; Google allows it only for job posts and live events.",
+      "Checks at most 5 pages per site, well inside Search Console's 2,000 checks a day.",
+      "Times are shown in Indian time; the database stores them in UTC.",
+      "A second check started within 10 minutes is refused, so runs never overlap.",
     ],
   };
 }
@@ -539,7 +545,7 @@ export async function executeCycle(options?: {
 
   const targetCodes: SiteCode[] = options?.site
     ? [resolveSiteCodes(options.site)?.siteCode].filter((s): s is SiteCode => Boolean(s))
-    : (["LIT-CORP", "LIT-HC", "LIT-LV"] as SiteCode[]);
+    : [...ALL_SITE_CODES];
 
   if (targetCodes.length === 0) {
     throw new Error(`Invalid site code provided: ${options?.site}`);
@@ -554,6 +560,17 @@ export async function executeCycle(options?: {
     throw new Error(
       `Slot lock active until ${new Date(existingLock).toISOString()}. Use forced=true with justification to override.`
     );
+  }
+  // Shared lock: serverless instances don't share memory, so also refuse when any
+  // instance recorded a run in the last 10 minutes.
+  if (!forced) {
+    const { count: recent } = await supabaseAdmin
+      .from("seo_cycle_runs")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", new Date(nowMs - 10 * 60 * 1000).toISOString());
+    if ((recent ?? 0) > 0) {
+      throw new Error("A check ran in the last 10 minutes. Wait, or run it again with forced=true.");
+    }
   }
 
   // Acquire lock for 10 minutes to protect active cycle
@@ -571,8 +588,18 @@ export async function executeCycle(options?: {
       // 1. Validate sitemap
       const sitemapAudit = await validateSitemap(sc);
 
-      // 2. Select representative public URLs to inspect (bounded sample, top 5-10)
-      const urlsToInspect = sitemapAudit.eligiblePublicUrls.slice(0, 5);
+      // 2. Select representative public URLs to inspect (bounded sample). Products that
+      // live inside the main site (Logic Voice, Groundline) sample their own section.
+      const inSection = (u: string) => {
+        if (!canonical.section) return true;
+        try {
+          const path = new URL(u).pathname;
+          return path === canonical.section || path.startsWith(`${canonical.section}/`);
+        } catch {
+          return false;
+        }
+      };
+      const urlsToInspect = sitemapAudit.eligiblePublicUrls.filter(inSection).slice(0, 5);
       const inspectionResults: UrlInspectionResult[] = [];
       let quotaUsed = 0;
 
@@ -596,7 +623,8 @@ export async function executeCycle(options?: {
 
       // 4. Submit sitemap if changed or first run
       let sitemapSubmitted = false;
-      if (sitemapAudit.isReachable) {
+      // The main sitemap is submitted once, for LIT-CORP; section sites share it.
+      if (sitemapAudit.isReachable && !canonical.section) {
         const subRes = await submitSitemap(sc, canonical.sitemapUrl);
         sitemapSubmitted = subRes.ok;
       }
