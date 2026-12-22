@@ -47,3 +47,14 @@ test("founder gets the Meet link on WhatsApp", () => {
   assert.match(t, /Asha/);
   assert.match(t, /https:\/\/meet\.google\.com\/abc-defg-hij/);
 });
+
+test("Indexing API: only job pages that really carry JobPosting markup qualify", async () => {
+  const { GOOGLE_SCOPES, isJobPostingPage } = await import("../../src/lib/google/meet-pure");
+  assert.ok(GOOGLE_SCOPES.includes("https://www.googleapis.com/auth/indexing"));
+  const html = '<script type="application/ld+json">{"@type": "JobPosting","title":"CTO"}</script>';
+  assert.equal(isJobPostingPage("https://www.logicintelligencetechnologies.in/jobs/category/cto", html), true);
+  assert.equal(isJobPostingPage("https://www.logicintelligencetechnologies.in/jobs/apply/cto", "<html></html>"), false);
+  // A normal page never qualifies, even if someone puts the markup on it.
+  assert.equal(isJobPostingPage("https://www.logicintelligencetechnologies.in/services", html), false);
+  assert.equal(isJobPostingPage("https://evil.example/jobs/x", html), false);
+});

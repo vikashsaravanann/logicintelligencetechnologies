@@ -79,18 +79,15 @@ export default async function SitemapsManagementPage({
           <div className="mt-3 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-[var(--lit-teal,#1FA9A2)] text-[10px] font-bold uppercase tracking-wider font-mono">
               <FileCode className="w-3 h-3" />
-              Sitemap Intelligence
+              Sitemaps
             </span>
             <RiskTierBadge tier="R0" />
-            <span className="text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
-              Strict XML Validation
-            </span>
           </div>
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            Sitemap Discovery &amp; XML Validation
+            Sitemaps
           </h1>
           <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Automated crawler discovery, XML schema parsing, disallowed route detection, and Search Console submission receipts.
+            Each site's sitemap is checked: it loads, every link is valid, and no private page is listed. Google gets the sitemaps every 3 days.
           </p>
         </div>
       </div>
@@ -105,7 +102,7 @@ export default async function SitemapsManagementPage({
             Live Sitemap Validation Results
           </h2>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-            Probing canonical sitemap endpoints for strict HTTP compliance and URL integrity.
+            Live check of each sitemap.
           </p>
         </div>
 
@@ -167,9 +164,9 @@ export default async function SitemapsManagementPage({
                     </p>
                   </div>
                   <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/50">
-                    <span className="text-[10px] font-mono font-bold uppercase text-slate-500">Security Gate</span>
-                    <p className="font-mono font-bold text-emerald-700 mt-0.5">
-                      0 disallowed leaked
+                    <span className="text-[10px] font-mono font-bold uppercase text-slate-500">Private pages listed</span>
+                    <p className={`font-mono font-bold mt-0.5 ${res.issues.some((i) => i.type === "DISALLOWED_ROUTE") ? "text-rose-700" : "text-emerald-700"}`}>
+                      {res.issues.filter((i) => i.type === "DISALLOWED_ROUTE").length}
                     </p>
                   </div>
                   <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/50">
@@ -184,12 +181,12 @@ export default async function SitemapsManagementPage({
                   <div className="p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-950 space-y-2">
                     <div className="flex items-center gap-2 font-bold text-rose-900">
                       <AlertTriangle className="w-4 h-4 text-rose-600" />
-                      <span>{res.issues.length} Validation Issues Detected</span>
+                      <span>{res.issues.length} {res.issues.length === 1 ? "problem" : "problems"} found</span>
                     </div>
                     <ul className="space-y-1 text-[11px] font-mono">
                       {res.issues.map((issue, idx) => (
                         <li key={idx} className="text-rose-800">
-                          [{issue.type}] {issue.url} - {issue.detail}
+                          {issue.url}: {issue.detail}
                         </li>
                       ))}
                     </ul>
@@ -198,10 +195,7 @@ export default async function SitemapsManagementPage({
                   <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs text-emerald-950 flex items-center justify-between">
                     <span className="flex items-center gap-2 font-semibold text-emerald-900">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      XML schema compliant. Zero private routes leaked.
-                    </span>
-                    <span className="text-[11px] font-mono text-emerald-700">
-                      RFC-822 / W3C Date formatted
+                      Sitemap is valid. No private pages listed.
                     </span>
                   </div>
                 )}
@@ -216,10 +210,10 @@ export default async function SitemapsManagementPage({
         <div className="flex items-center justify-between pb-3 border-b border-[var(--lit-border-light,#DFE7EF)]">
           <div>
             <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">
-              Search Console Submission Receipts &amp; Governance
+              Google Search Console
             </h3>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Submission audit log and crawler guidance policy.
+              Where the sitemaps are sent.
             </p>
           </div>
           <TruthfulStatusBadge status={creds.configured ? "Connected" : "Unconfigured"} size="sm" />
@@ -227,13 +221,13 @@ export default async function SitemapsManagementPage({
 
         <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/60 text-xs text-blue-950 space-y-1.5 leading-relaxed">
           <p className="font-bold text-blue-900">
-            Important Crawl Hint Notice:
+            Good to know
           </p>
           <p className="text-blue-900">
-            Sitemap submission to Google Search Console is a <strong>crawl discovery hint</strong>, not a binding guarantee of indexing. Google indexes pages based on content quality, mobile usability, canonical tags, and server response times.
+            Sending a sitemap tells Google which pages exist and changed. Google still decides when to index them, based on page quality and speed.
           </p>
           <p className="text-[11px] text-blue-800 font-mono pt-1">
-            Standard pages must rely on XML sitemaps and organic discovery; Google Indexing API usage is restricted strictly to JobPosting/BroadcastEvent schemas.
+            Job pages are also sent to Google's Indexing API, which Google allows only for job posts.
           </p>
         </div>
       </section>

@@ -13,7 +13,23 @@ export const GOOGLE_SCOPES = [
   // Save LIT records (agreements, invoices, receipts) to Drive. drive.file only
   // reaches files this app creates, never the rest of the Drive.
   "https://www.googleapis.com/auth/drive.file",
+  // Ask Google to (re)index job pages. Google allows the Indexing API only for
+  // pages with JobPosting (or BroadcastEvent) markup — see isJobPostingPage.
+  "https://www.googleapis.com/auth/indexing",
 ] as const;
+
+/** True only for LIT /jobs pages whose HTML really carries JobPosting markup. */
+export function isJobPostingPage(url: string, html: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  if (u.hostname !== "www.logicintelligencetechnologies.in") return false;
+  if (u.pathname !== "/jobs" && !u.pathname.startsWith("/jobs/")) return false;
+  return /"@type"\s*:\s*"JobPosting"/.test(html);
+}
 
 /** Safe Drive file name: "<ref> - <title>.<ext>". */
 export function driveFileName(ref: string, title: string, ext: string): string {

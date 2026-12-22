@@ -205,7 +205,6 @@ export function resolveSiteCodes(raw: string): { siteCode: SiteCode; dbSiteId: D
 // Disallowed private paths across properties (must not appear in public sitemap or index)
 const DISALLOWED_ROUTE_PATTERNS = [
   "/admin",
-  "/company",
   "/app",
   "/portal",
   "/login",
@@ -328,7 +327,7 @@ export async function validateSitemap(siteCode: SiteCode): Promise<SitemapValida
         issues.push({
           type: "DISALLOWED_ROUTE",
           url: rawUrl,
-          detail: `Private or non-public path '${path}' detected in sitemap. Violates Section 10.4 privacy rules.`,
+          detail: `The private page '${path}' is listed in the sitemap. Private pages should not be listed.`,
           severity: "CRITICAL",
         });
         excludedUrls.push(rawUrl);
@@ -629,6 +628,21 @@ export async function executeCycle(options?: {
         sitemapSubmitted = subRes.ok;
       }
 
+      // 5. Job pages: ask Google to (re)index them (Indexing API, JobPosting pages only).
+      let jobsSent = 0;
+      if (sc === "LIT-CORP") {
+        const { requestJobIndexing } = await import("./job-indexing");
+        const jobUrls = sitemapAudit.eligiblePublicUrls.filter((u) => {
+          try {
+            const p = new URL(u).pathname;
+            return p === "/jobs" || p.startsWith("/jobs/category/");
+          } catch {
+            return false;
+          }
+        });
+        jobsSent = (await requestJobIndexing(jobUrls).catch(() => ({ sent: 0 }))).sent;
+      }
+
       const indexedCount = inspectionResults.filter((r) => r.verdict === "PASS").length;
       const nonIndexedCount = inspectionResults.filter((r) => r.verdict === "FAIL").length;
       const unknownCount = inspectionResults.filter((r) => r.verdict === "UNKNOWN" || r.verdict === "NEUTRAL").length;
@@ -667,7 +681,7 @@ export async function executeCycle(options?: {
           indexed_urls_count: indexedCount,
           non_indexed_urls_count: nonIndexedCount,
           issues_found: anomalies,
-          summary_markdown: `Cycle completed in ${siteRes.durationMs}ms. ${anomalies.length} issues identified.`,
+          summary_markdown: `Checked in ${Math.round(siteRes.durationMs / 1000)}s. ${anomalies.length} problems found.${sitemapSubmitted ? " Sitemap sent to Google." : ""}${jobsSent ? ` ${jobsSent} job pages sent for indexing.` : ""}`,
         });
 
         const nextDue = new Date(Date.now() + CYCLE_INTERVAL_MS).toISOString();
