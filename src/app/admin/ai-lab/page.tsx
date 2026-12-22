@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminCard, AdminEmpty, AdminPageHeader, AdminStat } from "../components/ui";
-import { ConceptsGuide } from "./ConceptsGuide";
+import { NeuralNetwork } from "./NeuralNetwork";
 import { loadAiLab } from "./load";
 
 export const metadata: Metadata = {
   title: "AI Lab | Admin | Logic Intelligence Technologies",
-  description: "LIT's own Logic models: auto-learning data, weekly training runs, scores and the neuron-to-agent guide.",
+  description: "LIT's own Logic models: training data, weekly runs and stored checkpoints.",
   robots: { index: false, follow: false },
 };
 
@@ -24,17 +24,18 @@ export default async function AiLabPage() {
   return (
     <div className="space-y-6">
       <AdminBackLink />
-      <AdminPageHeader
-        title="AI Lab"
-        description="LIT's own Logic models. Every week the auto-learning job collects consented chats and teacher answers, trains a model, scores it on held-out questions and stores it privately. A model serves users only after it beats the current engine."
-      />
+      <AdminPageHeader title="AI Lab" />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AdminStat label="Training examples" value={total.toLocaleString("en-IN")} hint={`Last added ${ist(lab.lastExampleAt)}`} />
-        <AdminStat label="Users opted in" value={lab.optedIn} hint="Settings › Use my chats to improve Logic" />
-        <AdminStat label="From chats / ratings / teacher" value={`${lab.examples.conversation} / ${lab.examples.rating} / ${lab.examples.teacher}`} />
-        <AdminStat label="Best fact score" value={best === null ? "—" : best.toFixed(3)} hint="Held-out questions, 0 to 1" tone={best !== null && best >= 0.5 ? "good" : "default"} />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <AdminStat label="Training examples" value={total.toLocaleString("en-IN")} />
+        <AdminStat label="Users opted in" value={lab.optedIn} />
+        <AdminStat label="From chats" value={lab.examples.conversation.toLocaleString("en-IN")} />
+        <AdminStat label="From ratings" value={lab.examples.rating.toLocaleString("en-IN")} />
+        <AdminStat label="Teacher answers" value={lab.examples.teacher.toLocaleString("en-IN")} />
+        <AdminStat label="Best fact score" value={best === null ? "—" : best.toFixed(3)} tone={best !== null && best >= 0.5 ? "good" : "default"} />
       </div>
+
+      <NeuralNetwork />
 
       <AdminCard title="Weekly training runs">
         {lab.scores.length === 0 ? (
@@ -64,10 +65,6 @@ export default async function AiLabPage() {
             ))}
           </ul>
         )}
-      </AdminCard>
-
-      <AdminCard title="From a neuron to an AI agent">
-        <ConceptsGuide />
       </AdminCard>
     </div>
   );

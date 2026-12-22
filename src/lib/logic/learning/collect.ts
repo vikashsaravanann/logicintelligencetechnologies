@@ -14,6 +14,26 @@ import { TEACHER_TOPICS, isUsable, pairExamples, redactPersonalData, type ChatRo
 
 type Prefs = { improveModel?: boolean; improveAskedAt?: string };
 
+/** A user's own name (full and first), so it can be removed from their training text. */
+const namesCache = new Map<string, string[]>();
+async function namesOf(userId: string): Promise<string[]> {
+  if (namesCache.has(userId)) return namesCache.get(userId)!;
+  let names: string[] = [];
+  try {
+    const { data } = await supabaseAdmin.auth.admin.getUserById(userId);
+    const meta = (data.user?.user_metadata ?? {}) as Record<string, unknown>;
+    const full = [meta.full_name, meta.name].find((v): v is string => typeof v === "string" && v.trim().length > 2)?.trim();
+    if (full) names = [full, ...full.split(/\s+/).filter((w) => w.length >= 3)];
+  } catch {
+    // No name known: the greeting rule still applies.
+  }
+  namesCache.set(userId, names);
+  return names;
+}
+
+const clean = <T extends { question: string; answer: string }>(rows: ReadonlyArray<T>, names: ReadonlyArray<string>): T[] =>
+  rows.map((r) => ({ ...r, question: redactPersonalData(r.question, names), answer: redactPersonalData(r.answer, names) }));
+
 export async function collectExamples(sinceDays = 8): Promise<{ users: number; added: number; removed: number; ratings: number }> {
   const db = supabaseAdmin;
   const since = new Date(Date.now() - sinceDays * 86_400_000).toISOString();
@@ -45,7 +65,7 @@ export async function collectExamples(sinceDays = 8): Promise<{ users: number; a
       .gte("created_at", from)
       .order("created_at")
       .limit(2000);
-    const examples = pairExamples((rows ?? []) as ChatRow[]);
+    const examples = clean(pairExamples((rows ?? []) as ChatRow[]), await namesOf(userId));
     if (!examples.length) continue;
     const { count } = await db.from("logic_training_examples").upsert(
       examples.map((e) => ({ source: "conversation", user_id: userId, message_id: e.messageId, question: e.question, answer: e.answer, quality: e.quality })),
@@ -61,8 +81,9 @@ export async function collectExamples(sinceDays = 8): Promise<{ users: number; a
     const { data: reply } = await db.from("logic_messages").select("id, conversation_id, created_at, content").eq("id", r.message_id).maybeSingle();
     if (!reply) continue;
     const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const question = redactPersonalData(String(prev?.content ?? "")).slice(0, 4000);
-    const answer = redactPersonalData(String(reply.content)).slice(0, 8000);
+    const names = await namesOf(r.user_id as string);
+    const question = redactPersonalData(String(prev?.content ?? ""), names).slice(0, 4000);
+    const answer = redactPersonalData(String(reply.content), names).slice(0, 8000);
     if (!isUsable(question, answer)) continue;
     const { count } = await db.from("logic_training_examples").upsert(
       [{ source: "rating", user_id: r.user_id, message_id: reply.id, question, answer, quality: 2 }],
@@ -120,9 +141,13 @@ export async function teachExamples(perRun = 6): Promise<{ added: number; skippe
 export async function exportExamples(): Promise<string> {
   const lines: string[] = [];
   for (let from = 0; from < 200_000; from += 1000) {
-    const { data } = await supabaseAdmin.from("logic_training_examples").select("question, answer, source, quality").order("created_at").range(from, from + 999);
+    const { data } = await supabaseAdmin.from("logic_training_examples").select("question, answer, source, quality, user_id").order("created_at").range(from, from + 999);
     if (!data?.length) break;
-    for (const r of data) lines.push(JSON.stringify(r));
+    // Clean again on the way out, so rows stored before a rule existed are covered too.
+    for (const r of data) {
+      const names = r.user_id ? await namesOf(r.user_id as string) : [];
+      lines.push(JSON.stringify({ question: redactPersonalData(r.question, names), answer: redactPersonalData(r.answer, names), source: r.source, quality: r.quality }));
+    }
     if (data.length < 1000) break;
   }
   return lines.join("\n") + (lines.length ? "\n" : "");
@@ -158,11 +183,12 @@ export async function exportFeedback(): Promise<string> {
   }
   const lines: string[] = [];
   for (const [id, label] of picked) {
-    const { data: reply } = await db.from("logic_messages").select("conversation_id, created_at, content").eq("id", id).maybeSingle();
+    const { data: reply } = await db.from("logic_messages").select("conversation_id, created_at, content, user_id").eq("id", id).maybeSingle();
     if (!reply) continue;
     const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    const prompt = redactPersonalData(String(prev?.content ?? "")).slice(0, 4000);
-    const completion = redactPersonalData(String(reply.content)).slice(0, 8000);
+    const names = await namesOf(reply.user_id as string);
+    const prompt = redactPersonalData(String(prev?.content ?? ""), names).slice(0, 4000);
+    const completion = redactPersonalData(String(reply.content), names).slice(0, 8000);
     if (prompt.trim().split(/\s+/).length < 3 || completion.trim().length < 20) continue;
     lines.push(JSON.stringify({ prompt, completion, label }));
   }

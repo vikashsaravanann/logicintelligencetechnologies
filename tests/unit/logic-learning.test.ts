@@ -46,3 +46,12 @@ test("teacher topics include Tamil script and Tanglish questions", () => {
   assert.ok(TEACHER_TOPICS.some((t) => /\bevlo\b|\bpanna\b/.test(t)));
   assert.equal(new Set(TEACHER_TOPICS).size, TEACHER_TOPICS.length);
 });
+
+test("training text never keeps a person's name", async () => {
+  const { redactPersonalData } = await import("../../src/lib/logic/learning/pure");
+  assert.equal(redactPersonalData("Hello Vikash Saravanan! It looks like no file is attached."), "Hello! It looks like no file is attached.");
+  assert.equal(redactPersonalData("Hi Asha, here you go."), "Hi, here you go.");
+  assert.equal(redactPersonalData("Thanks, my name is Ravi Kumar and I need a site", ["Ravi Kumar"]), "Thanks, my name is [name] and I need a site");
+  // Product names in greetings are not people.
+  assert.match(redactPersonalData("Hello! Logic Voice answers calls."), /Logic Voice/);
+});

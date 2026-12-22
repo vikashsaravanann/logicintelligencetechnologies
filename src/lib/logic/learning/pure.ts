@@ -28,8 +28,17 @@ const RULES: ReadonlyArray<[RegExp, string]> = [
 ];
 
 /** Removes emails, phone numbers, UPI IDs, card, Aadhaar and PAN numbers and API keys. */
-export function redactPersonalData(text: string): string {
-  return RULES.reduce((t, [re, label]) => t.replace(re, label), text);
+const GREETING_NAME = /\b(Hello|Hi|Hey|Dear|Vanakkam|Hai)[ \t]+[A-Z][\p{L}'.-]*(?:[ \t]+[A-Z][\p{L}'.-]*){0,3}(?=[!,.:])/gu;
+const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function redactPersonalData(text: string, names: ReadonlyArray<string> = []): string {
+  let t = RULES.reduce((acc, [re, label]) => acc.replace(re, label), text);
+  // Known names of the person (from their account), longest first.
+  for (const n of [...names].map((v) => v.trim()).filter((v) => v.length >= 3).sort((x, y) => y.length - x.length)) {
+    t = t.replace(new RegExp(`\\b${escapeRe(n)}\\b`, "gi"), "[name]");
+  }
+  // "Hello Vikash Saravanan!" → "Hello!"
+  return t.replace(GREETING_NAME, "$1");
 }
 
 const FAILURE = /could not (?:answer|finish)|try again in a moment|something went wrong|i(?:'m| am) unable to/i;

@@ -95,16 +95,24 @@ jobs:
            "enable_internet": true, "dataset_sources": ["${KAGGLE_USERNAME}/lit-training-data"]}
           EOF
           cat > $K/run.py <<EOF
-          import glob, shutil, subprocess
+          import glob, os, shutil, subprocess, sys
           run = lambda c: subprocess.run(c, shell=True, check=True)
-          run("git clone --depth 1 https://github.com/${GITHUB_REPOSITORY}.git repo")
-          run("mkdir -p repo/training/data")
-          for f in glob.glob("/kaggle/input/*/*.jsonl"):
-              shutil.copy(f, "repo/training/data/")
+          # Work outside /kaggle/working so the notebook output is only the adapter zip.
+          R = "/tmp/lit-repo"
+          run("git clone --depth 1 https://github.com/${GITHUB_REPOSITORY}.git " + R)
+          os.makedirs(R + "/training/data", exist_ok=True)
+          # Kaggle mounts datasets at different depths; search the whole input folder.
+          found = glob.glob("/kaggle/input/**/*.jsonl", recursive=True)
+          print("data files:", [os.path.basename(f) for f in found])
+          for f in found:
+              shutil.copy(f, R + "/training/data/")
+          if not os.path.exists(R + "/training/data/lit_instructions.jsonl"):
+              sys.exit("lit_instructions.jsonl not found in the Kaggle dataset")
           run("pip -q install 'transformers>=4.51' 'peft>=0.13' 'trl>=0.19' 'datasets>=3.0' accelerate")
-          run("cd repo/training && python finetune_lora.py --base ${BASE} --epochs 2")
-          run("cd repo/training && python finetune_feedback.py --adapter checkpoints/logic-lora/adapter || true")
-          src = "repo/training/checkpoints/logic-kto/adapter" if glob.glob("repo/training/checkpoints/logic-kto/adapter/*") else "repo/training/checkpoints/logic-lora/adapter"
+          run("cd " + R + "/training && python finetune_lora.py --base ${BASE} --epochs 2")
+          run("cd " + R + "/training && python finetune_feedback.py --adapter checkpoints/logic-lora/adapter || true")
+          kto = R + "/training/checkpoints/logic-kto/adapter"
+          src = kto if glob.glob(kto + "/*") else R + "/training/checkpoints/logic-lora/adapter"
           shutil.make_archive("/kaggle/working/logic-adapter", "zip", src)
           EOF
           kaggle kernels push -p $K
