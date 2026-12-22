@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs/config';
+import { aliasRedirects } from './src/config/site-links';
 
 const canUploadSentrySourceMaps = Boolean(
   process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT,
@@ -8,6 +9,8 @@ const canUploadSentrySourceMaps = Boolean(
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      // Common wrong paths (/career, /contact-us, …) go to the real page instead of a 404.
+      ...aliasRedirects(),
       { source: '/maintenance', destination: '/maintenance/plans', permanent: true },
       // Profile became Settings; kept only so links in already-sent emails keep working.
       { source: '/profile', destination: '/settings', permanent: true },

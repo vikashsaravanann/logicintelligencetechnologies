@@ -1,0 +1,21 @@
+[project]
+name = "lit-llm"
+version = "1.0.0"
+description = "Logic Intelligence Technologies: train Logic language models from scratch (tokenizer, GPT, training loop, evaluation) and fine-tune open models with LoRA on LIT's own data."
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.4",
+  "safetensors>=0.4",
+  "numpy>=1.26",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+# Level 3: LoRA fine-tuning of an open-weight base model on LIT's data.
+lora = ["transformers>=4.45", "peft>=0.13", "accelerate>=0.34", "datasets>=3.0"]
+# Pre-training on a public corpus in addition to LIT's own text.
+public-data = ["datasets>=3.0"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 110

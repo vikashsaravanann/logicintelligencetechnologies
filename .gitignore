@@ -57,10 +57,13 @@ next-env.d.ts
 !services/**/*.py
 !services/**/requirements.txt
 !packages/sdk-py/**/*.py
+# LIT training kit (see training/README.md)
+!training/**/*.py
 *.yaml
 available_models.*
 models.json
 test_*
+!training/tests/test_*.py
 debug_*
 proxy_*
 *_output.*

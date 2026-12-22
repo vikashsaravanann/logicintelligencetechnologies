@@ -140,3 +140,8 @@ export function fixSiteLinks(text: string): string {
 export function siteLinksPromptLine(): string {
   return `OFFICIAL LINKS (use ONLY these, never invent a path; careers/jobs/internships = ${SITE_ORIGIN}/jobs; office address = ${COMPANY_ADDRESS}): ${PUBLIC_PAGES.filter((p) => p !== "/login").map((p) => `${SITE_ORIGIN}${p === "/" ? "" : p}`).join(", ")}`;
 }
+
+/** Permanent redirects for PATH_ALIASES, so a person typing /career lands on /jobs (used by next.config.ts). */
+export function aliasRedirects(): Array<{ source: string; destination: string; permanent: true }> {
+  return Object.entries(PATH_ALIASES).map(([source, destination]) => ({ source, destination, permanent: true }));
+}

@@ -21,6 +21,8 @@ const clean = (t) =>
     .join("\n")
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email removed]")
     .replace(/\bhttps?:\/\/\S+/g, "")
+    // The inference provider behind Logic is never named in answers.
+    .replace(/\bGroq(?:Cloud| Cloud)?\b/g, "a hosted inference provider")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
@@ -40,7 +42,26 @@ for (const line of md.split("\n")) {
 if (cur) sections.push(cur);
 
 const SKIP = /^(How to read this file|Accuracy and verification rules|Vikash's standing instruction|The collection|Index —|Detail Files)/i;
-const out = sections
+// Long sections (such as the 18-part Creation Map) are split at "### " so
+// retrieval returns the one relevant sub-part instead of a truncated wall.
+const split = [];
+for (const s of sections) {
+  const body = s.body.join("\n");
+  if (body.length < 6000 || !/^### /m.test(body)) { split.push(s); continue; }
+  let sub = { title: s.title, part: s.part, body: [] };
+  for (const line of s.body) {
+    const h3 = /^### (.+)$/.exec(line);
+    if (h3) {
+      split.push(sub);
+      sub = { title: `${s.title} — ${h3[1].trim()}`, part: s.part, body: [] };
+      continue;
+    }
+    sub.body.push(line);
+  }
+  split.push(sub);
+}
+
+const out = split
   .filter((s) => !SKIP.test(s.title))
   .map((s) => ({ title: clean(s.title).replace(/\s+—\s+@\S+$/, ""), text: clean(s.body.join("\n")) }))
   .filter((s) => s.text.length > 120);

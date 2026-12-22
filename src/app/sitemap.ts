@@ -47,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/verify`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/docs`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/docs/quickstart`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${baseUrl}/docs/concepts`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/docs/mcp`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/docs/auth`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${baseUrl}/docs/api`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.75 },

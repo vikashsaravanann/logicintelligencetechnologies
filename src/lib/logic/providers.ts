@@ -219,6 +219,63 @@ const NOT_CHAT = /whisper|guard|tts|orpheus|playai|compound|distil|safeguard|all
 /** Rough token count (Groq's limits are in tokens; about 3.6 characters each for this content). */
 const approxTokens = (system: string, turns: ChatTurn[]) => Math.ceil((system.length + turns.reduce((n, t) => n + t.content.length, 0)) / 3.6);
 
+/** The main Logic engine (Groq): engine preference, vision routing, lean retries. */
+async function* groqEngine(
+  key: string,
+  opts: { system: string; leanSystem?: string; turns: ChatTurn[]; signal?: AbortSignal; engines?: string[]; effort?: "low" | "medium" | "high"; maxOutput?: number },
+): AsyncGenerator<StreamEvent> {
+  const { system, signal, turns } = opts;
+  if (!canAttemptCircuit("lit-groq")) throw new ProviderError(503, "provider circuit open");
+  const available = (await getAvailableChatModels(key)).filter((m) => !NOT_CHAT.test(m));
+  const preferred = (opts.engines ?? []).filter((m) => available.includes(m));
+  const models = [...preferred, ...available.filter((m) => !preferred.includes(m))];
+  let hasImages = turns.some((t) => t.images?.length);
+  let workTurns = turns;
+  const visionPreferred = preferred.filter((m) => /qwen|vision|scout|llama-4|pixtral/i.test(m));
+  if (hasImages && visionPreferred.length === 0) {
+    // No image-capable model is enabled on this account: send the text only and say so honestly.
+    hasImages = false;
+    workTurns = turns.map((t) => (t.images?.length ? { role: t.role, content: `${t.content}\n\n[The user attached ${t.images.length} image(s), but image reading is not switched on yet. Say so briefly and ask them to describe the image or paste its text.]` } : t));
+  }
+  const orderedModels = hasImages ? [...visionPreferred, ...models.filter((m) => !visionPreferred.includes(m))] : models;
+  const attempts = [
+    { system, turns: workTurns },
+    { system: opts.leanSystem ?? system, turns: workTurns.slice(-3) },
+  ];
+  let lastError: unknown = null;
+  for (const model of orderedModels.slice(0, hasImages ? Math.max(1, visionPreferred.length) : 4)) {
+    for (const attempt of attempts) {
+      for (let r = 0; r < 2; r++) {
+        let started = false;
+        try {
+          for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal, { effort: opts.effort, maxOutput: opts.maxOutput })) {
+            started = true;
+            if (ev.type === "done") recordCircuitSuccess("lit-groq");
+            yield ev;
+          }
+          if (started) return;
+          break;
+        } catch (error) {
+          lastError = error;
+          // Never restart a reply that has already started streaming (it would repeat text).
+          if (signal?.aborted || started) throw error;
+          const status = error instanceof ProviderError ? error.status : 0;
+          const ra = error instanceof ProviderError ? error.retryAfterMs : undefined;
+          console.warn("[logic-ai] attempt failed", model, status, `~${approxTokens(attempt.system, attempt.turns)} tokens`);
+          if (status === 429 && r === 0) {
+            await wait(jitterBackoffMs(r, ra), signal);
+            continue;
+          }
+          if (status >= 500 || status === 0) recordCircuitFailure("lit-groq");
+          if (status !== 413) break;
+        }
+      }
+    }
+  }
+  throw lastError ?? new ProviderError(503, "no lit model available");
+
+}
+
 /**
  * Stream a reply from the chosen provider. `lit` uses LIT's own Groq key and
  * tries up to four models. If a model says the request is too large (413) or
@@ -242,53 +299,31 @@ export async function* streamReply(opts: {
   // Images only go to providers/models that can see them; others get the text.
   const turns = opts.turns;
   if (provider === "lit") {
-    const key = process.env.GROQ_API_KEY?.trim();
-    if (!key) throw new ProviderError(503, "lit model not configured");
-    if (!canAttemptCircuit("lit-groq")) throw new ProviderError(503, "provider circuit open");
-    const available = (await getAvailableChatModels(key)).filter((m) => !NOT_CHAT.test(m));
-    const preferred = (opts.engines ?? []).filter((m) => available.includes(m));
-    const models = [...preferred, ...available.filter((m) => !preferred.includes(m))];
-    let hasImages = turns.some((t) => t.images?.length);
-    let workTurns = turns;
-    const visionPreferred = preferred.filter((m) => /qwen|vision|scout|llama-4|pixtral/i.test(m));
-    if (hasImages && visionPreferred.length === 0) {
-      // No image-capable model is enabled on this account: send the text only and say so honestly.
-      hasImages = false;
-      workTurns = turns.map((t) => (t.images?.length ? { role: t.role, content: `${t.content}\n\n[The user attached ${t.images.length} image(s), but image reading is not switched on yet. Say so briefly and ask them to describe the image or paste its text.]` } : t));
-    }
-    const orderedModels = hasImages ? [...visionPreferred, ...models.filter((m) => !visionPreferred.includes(m))] : models;
-    const attempts = [
-      { system, turns: workTurns },
-      { system: opts.leanSystem ?? system, turns: workTurns.slice(-3) },
-    ];
+    const { litUpstreams } = await import("./upstreams");
+    const upstreams = litUpstreams(process.env);
+    if (upstreams.length === 0) throw new ProviderError(503, "lit model not configured");
     let lastError: unknown = null;
-    for (const model of orderedModels.slice(0, hasImages ? Math.max(1, visionPreferred.length) : 4)) {
-      for (const attempt of attempts) {
-        for (let r = 0; r < 2; r++) {
-          let started = false;
-          try {
-            for await (const ev of openAiCompatible(OPENAI_COMPAT.groq, key, model, attempt.system, attempt.turns, "groq", signal, { effort: opts.effort, maxOutput: opts.maxOutput })) {
-              started = true;
-              if (ev.type === "done") recordCircuitSuccess("lit-groq");
-              yield ev;
-            }
-            if (started) return;
-            break;
-          } catch (error) {
-            lastError = error;
-            // Never restart a reply that has already started streaming (it would repeat text).
-            if (signal?.aborted || started) throw error;
-            const status = error instanceof ProviderError ? error.status : 0;
-            const ra = error instanceof ProviderError ? error.retryAfterMs : undefined;
-            console.warn("[logic-ai] attempt failed", model, status, `~${approxTokens(attempt.system, attempt.turns)} tokens`);
-            if (status === 429 && r === 0) {
-              await wait(jitterBackoffMs(r, ra), signal);
-              continue;
-            }
-            if (status >= 500 || status === 0) recordCircuitFailure("lit-groq");
-            if (status !== 413) break;
+    for (const up of upstreams) {
+      let started = false;
+      try {
+        if (up.id === "groq") {
+          for await (const ev of groqEngine(up.apiKey, { ...opts, turns })) {
+            started = true;
+            yield ev;
+          }
+        } else {
+          // Backup and own models get text; image turns are described instead.
+          const textTurns = turns.map((t) => (t.images?.length ? { role: t.role, content: `${t.content}\n\n[The user attached ${t.images.length} image(s). Ask them to describe it or paste its text.]` } : { role: t.role, content: t.content }));
+          for await (const ev of openAiCompatible(up.baseUrl, up.apiKey, up.model ?? opts.model, system, textTurns, "openai", signal, { maxOutput: opts.maxOutput })) {
+            started = true;
+            yield ev;
           }
         }
+        if (started) return;
+      } catch (error) {
+        lastError = error;
+        if (signal?.aborted || started) throw error;
+        console.warn("[logic-ai] upstream failed, trying next", up.id, error instanceof ProviderError ? error.status : 0);
       }
     }
     throw lastError ?? new ProviderError(503, "no lit model available");

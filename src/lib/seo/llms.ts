@@ -131,7 +131,7 @@ function logicDoc(): string {
     "",
     "## Developer Ecosystem (Universal MCP, CLI, SDKs & REST API)",
     `- Developer Console (scoped API keys & telemetry): ${u("/console")}`,
-    `- Documentation Hub: ${u("/docs")} · Quickstart: ${u("/docs/quickstart")} · Cookbook: ${u("/docs/cookbook")}`,
+    `- Documentation Hub: ${u("/docs")} · Quickstart: ${u("/docs/quickstart")} · Core concepts (neuron to AI agent): ${u("/docs/concepts")} · Cookbook: ${u("/docs/cookbook")}`,
     `- Universal Streamable HTTP MCP Endpoint (OAuth 2.1 + PKCE): ${u("/api/mcp")} (${u("/docs/mcp")})`,
     `- REST API v1 (/api/v1/messages, /chat, /models, /files, /sessions): ${u("/docs/api")}`,
     `- CLI (` + "`npx -y https://www.logicintelligencetechnologies.in/downloads/logic-cli.tgz`" + `) & Desktop Apps: ${u("/downloads")}`,

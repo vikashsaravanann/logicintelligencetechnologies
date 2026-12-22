@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Code2, Cpu, Download, KeyRound, PlugZap, Terminal } from "lucide-react";
+import { ArrowRight, Brain, Code2, Cpu, Download, KeyRound, PlugZap, Terminal } from "lucide-react";
 import { DocsShell } from "./components/DocsShell";
 
 export const metadata: Metadata = {
@@ -18,6 +18,13 @@ export const metadata: Metadata = {
 };
 
 const CARDS = [
+  {
+    href: "/docs/concepts",
+    title: "Core Concepts",
+    description: "From a single neuron to an AI agent: networks, training, transformers, LLMs, retrieval, tools and how LIT trains its own Logic models.",
+    icon: Brain,
+    tone: "bg-gl-blue-light text-gl-blue-accent",
+  },
   {
     href: "/docs/quickstart",
     title: "Developer Quickstart",

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+runs/
+checkpoints/
+data/*.bin
+data/*.jsonl
+data/*.txt
+!data/README.md
