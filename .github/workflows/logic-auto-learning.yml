@@ -53,6 +53,12 @@ jobs:
             curl -sS --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=teach" || true; echo
           done
 
+      - name: Learn from mistakes (correct downvoted replies)
+        run: |
+          for i in 1 2; do
+            curl -sS --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=correct" || true; echo
+          done
+
       - name: Download examples
         run: |
           mkdir -p training/data

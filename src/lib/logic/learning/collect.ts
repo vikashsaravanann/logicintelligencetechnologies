@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logicModel } from "@/config/logic-models";
 import { streamReply } from "@/lib/logic/providers";
 import { companyDigest, topicDetail, sharedKnowledge } from "@/lib/logic/knowledge";
-import { TEACHER_TOPICS, isUsable, pairExamples, redactPersonalData, type ChatRow } from "./pure";
+import { TEACHER_TOPICS, correctionInstruction, isUsable, pairExamples, redactPersonalData, type ChatRow } from "./pure";
 
 /**
  * Auto-learning, I/O part. Runs from /api/cron/logic-learning:
@@ -193,4 +193,73 @@ export async function exportFeedback(): Promise<string> {
     lines.push(JSON.stringify({ prompt, completion, label }));
   }
   return lines.join("\n") + (lines.length ? "\n" : "");
+}
+
+/**
+ * Learning from mistakes: each reply a user rated down (with consent, or from an
+ * opted-in user) gets a teacher-written correction, stored as a high-quality
+ * training example. The next weekly run learns the right answer.
+ */
+export async function correctMistakes(perRun = 8): Promise<{ added: number; skipped: number }> {
+  const db = supabaseAdmin;
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const bad = new Map<string, string>(); // reply id -> user id
+
+  const { data: rated } = await db.from("logic_message_ratings").select("message_id, user_id").eq("consent", true).eq("value", -1).gte("created_at", since).limit(500);
+  for (const r of rated ?? []) bad.set(r.message_id as string, r.user_id as string);
+
+  const { data: settings } = await db.from("user_settings").select("user_id, prefs").eq("prefs->>improveModel", "true").limit(5000);
+  for (const s of settings ?? []) {
+    const p = (s.prefs ?? {}) as { improveAskedAt?: string };
+    let q = db.from("logic_messages").select("id").eq("user_id", s.user_id).eq("role", "assistant").eq("feedback", -1).gte("created_at", since).limit(200);
+    if (p.improveAskedAt) q = q.gte("created_at", p.improveAskedAt);
+    const { data } = await q;
+    for (const m of data ?? []) bad.set(m.id as string, s.user_id as string);
+  }
+  if (!bad.size) return { added: 0, skipped: 0 };
+
+  const ids = [...bad.keys()];
+  const { data: done } = await db.from("logic_training_examples").select("message_id").in("message_id", ids.map((i) => `fix:${i}`));
+  const have = new Set((done ?? []).map((r) => r.message_id as string));
+  const todo = ids.filter((i) => !have.has(`fix:${i}`)).slice(0, perRun);
+
+  const m = logicModel("forge");
+  const engines = m.engines.filter((e) => /gpt-oss/.test(e));
+  let added = 0;
+  let skipped = 0;
+  for (const id of todo) {
+    const userId = bad.get(id)!;
+    const { data: reply } = await db.from("logic_messages").select("conversation_id, created_at, content").eq("id", id).maybeSingle();
+    if (!reply) { skipped++; continue; }
+    const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const names = await namesOf(userId);
+    const question = redactPersonalData(String(prev?.content ?? ""), names).slice(0, 4000);
+    if (question.trim().split(/\s+/).length < 3) { skipped++; continue; }
+    const system = [
+      "You are writing a model answer that will teach Logic Intelligence Technologies' own language model.",
+      "Answer in the same language and script as the question (English, Tamil script, or Tanglish), using only the facts below for anything about LIT. No greetings.",
+      correctionInstruction(redactPersonalData(String(reply.content), names)),
+      companyDigest(),
+      topicDetail(question, 2000),
+      sharedKnowledge(question, 1500, 1),
+    ].join("\n\n");
+    let answer = "";
+    try {
+      for await (const ev of streamReply({ provider: "lit", model: m.id, system, turns: [{ role: "user", content: question }], engines, effort: "medium", maxOutput: 900 })) {
+        if (ev.type === "text") answer += ev.text;
+      }
+    } catch {
+      skipped++;
+      continue;
+    }
+    answer = redactPersonalData(answer.trim(), names).slice(0, 8000);
+    if (!isUsable(question, answer)) { skipped++; continue; }
+    const { error } = await db.from("logic_training_examples").upsert(
+      { source: "correction", user_id: userId, message_id: `fix:${id}`, question, answer, quality: 2 },
+      { onConflict: "message_id", ignoreDuplicates: true },
+    );
+    if (error) skipped++;
+    else added++;
+  }
+  return { added, skipped };
 }

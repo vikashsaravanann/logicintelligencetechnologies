@@ -19,19 +19,20 @@ const mb = (b: number) => `${(b / 1_048_576).toFixed(1)} MB`;
 export default async function AiLabPage() {
   await requireCapabilityPage("status.read", "/admin/ai-lab");
   const lab = await loadAiLab();
-  const total = lab.examples.conversation + lab.examples.rating + lab.examples.teacher;
+  const total = lab.examples.conversation + lab.examples.rating + lab.examples.teacher + lab.examples.correction;
   const best = lab.scores.reduce<number | null>((m, s) => (s.score !== null && (m === null || s.score > m) ? s.score : m), null);
   return (
     <div className="space-y-6">
       <AdminBackLink />
       <AdminPageHeader title="AI Lab" />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
         <AdminStat label="Training examples" value={total.toLocaleString("en-IN")} />
         <AdminStat label="Users opted in" value={lab.optedIn} />
         <AdminStat label="From chats" value={lab.examples.conversation.toLocaleString("en-IN")} />
         <AdminStat label="From ratings" value={lab.examples.rating.toLocaleString("en-IN")} />
         <AdminStat label="Teacher answers" value={lab.examples.teacher.toLocaleString("en-IN")} />
+        <AdminStat label="Mistakes corrected" value={lab.examples.correction.toLocaleString("en-IN")} />
         <AdminStat label="Best fact score" value={best === null ? "—" : best.toFixed(3)} tone={best !== null && best >= 0.5 ? "good" : "default"} />
       </div>
 

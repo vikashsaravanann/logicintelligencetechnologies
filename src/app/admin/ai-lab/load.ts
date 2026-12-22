@@ -2,7 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type AiLabSnapshot = {
-  examples: { conversation: number; rating: number; teacher: number };
+  examples: { conversation: number; rating: number; teacher: number; correction: number };
   optedIn: number;
   lastExampleAt: string | null;
   checkpoints: { name: string; size: number; updatedAt: string | null }[];
@@ -15,10 +15,11 @@ async function count(source: string): Promise<number> {
 }
 
 export async function loadAiLab(): Promise<AiLabSnapshot> {
-  const [conversation, rating, teacher, opted, last, days] = await Promise.all([
+  const [conversation, rating, teacher, correction, opted, last, days] = await Promise.all([
     count("conversation"),
     count("rating"),
     count("teacher"),
+    count("correction"),
     supabaseAdmin.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true"),
     supabaseAdmin.from("logic_training_examples").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.storage.from("logic-models").list("", { limit: 20, sortBy: { column: "name", order: "desc" } }),
@@ -41,7 +42,7 @@ export async function loadAiLab(): Promise<AiLabSnapshot> {
     scores.push({ day: d.name, score });
   }
   return {
-    examples: { conversation, rating, teacher },
+    examples: { conversation, rating, teacher, correction },
     optedIn: opted.count ?? 0,
     lastExampleAt: (last.data?.created_at as string | undefined) ?? null,
     checkpoints,

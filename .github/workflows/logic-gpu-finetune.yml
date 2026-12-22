@@ -17,7 +17,7 @@ on:
         description: "Base model"
         default: "Qwen/Qwen3-4B"
         type: choice
-        options: ["Qwen/Qwen3-4B", "Qwen/Qwen3-1.7B"]
+        options: ["Qwen/Qwen3-4B", "Qwen/Qwen3-1.7B", "Qwen/Qwen3-0.6B"]
 
 concurrency:
   group: logic-gpu-finetune
@@ -109,6 +109,8 @@ jobs:
           if not os.path.exists(R + "/training/data/lit_instructions.jsonl"):
               sys.exit("lit_instructions.jsonl not found in the Kaggle dataset")
           run("pip -q install 'transformers>=4.51' 'peft>=0.13' 'trl>=0.19' 'datasets>=3.0' accelerate")
+          # Kaggle's image ships an old torchao that newer peft refuses to load; LoRA doesn't need it.
+          run("pip -q uninstall -y torchao || true")
           run("cd " + R + "/training && python finetune_lora.py --base ${BASE} --epochs 2")
           run("cd " + R + "/training && python finetune_feedback.py --adapter checkpoints/logic-lora/adapter || true")
           kto = R + "/training/checkpoints/logic-kto/adapter"

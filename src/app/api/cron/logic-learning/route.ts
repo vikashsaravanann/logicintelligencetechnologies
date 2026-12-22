@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { checkpointUploadUrl, collectExamples, exportExamples, exportFeedback, teachExamples } from "@/lib/logic/learning/collect";
+import { checkpointUploadUrl, collectExamples, exportExamples, exportFeedback, teachExamples, correctMistakes } from "@/lib/logic/learning/collect";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,6 +33,7 @@ export async function GET(request: Request) {
   try {
     if (step === "collect") return NextResponse.json({ ok: true, ...(await collectExamples()) });
     if (step === "teach") return NextResponse.json({ ok: true, ...(await teachExamples()) });
+    if (step === "correct") return NextResponse.json({ ok: true, ...(await correctMistakes()) });
     if (step === "export") {
       return new NextResponse(await exportExamples(), { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "private, no-store" } });
     }
@@ -43,7 +44,7 @@ export async function GET(request: Request) {
       const signed = await checkpointUploadUrl(url.searchParams.get("name") ?? "");
       return signed ? NextResponse.json({ ok: true, url: signed }) : NextResponse.json({ error: "bad name" }, { status: 400 });
     }
-    return NextResponse.json({ error: "step must be collect, teach, export, feedback or upload" }, { status: 400 });
+    return NextResponse.json({ error: "step must be collect, teach, correct, export, feedback or upload" }, { status: 400 });
   } catch (error) {
     console.error("[logic-learning]", step, error instanceof Error ? error.message : error);
     return NextResponse.json({ error: "step failed" }, { status: 500 });

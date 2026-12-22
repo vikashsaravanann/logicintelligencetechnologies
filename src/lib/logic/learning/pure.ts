@@ -114,3 +114,17 @@ export const TEACHER_TOPICS: ReadonlyArray<string> = [
   "AI agent na enna? Simple ah sollunga.",
   "LIT la job ku eppadi apply panradhu?",
 ];
+
+/**
+ * Teacher instruction for learning from a mistake: shows the reply a user rated
+ * down so the teacher writes the answer that should have been given.
+ */
+export function correctionInstruction(badAnswer: string): string {
+  const shown = badAnswer.trim().slice(0, 1500);
+  return [
+    "A user rated the earlier reply below as wrong or unhelpful.",
+    "Write the answer that should have been given: correct, complete and clear. Do not repeat its mistakes, do not mention the earlier reply, and say plainly when something is not known.",
+    "Earlier reply:",
+    `"""${shown}"""`,
+  ].join("\n");
+}

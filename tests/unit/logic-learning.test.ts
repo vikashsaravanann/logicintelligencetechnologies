@@ -55,3 +55,13 @@ test("training text never keeps a person's name", async () => {
   // Product names in greetings are not people.
   assert.match(redactPersonalData("Hello! Logic Voice answers calls."), /Logic Voice/);
 });
+
+test("a downvoted reply becomes a correction task for the teacher", async () => {
+  const { correctionInstruction } = await import("../../src/lib/logic/learning/pure");
+  const t = correctionInstruction("Logic Voice costs ₹999 and is free to try.");
+  assert.match(t, /rated .* as wrong or unhelpful/);
+  assert.match(t, /Logic Voice costs ₹999/);
+  assert.ok(t.length < 3000);
+  // Very long bad answers are trimmed.
+  assert.ok(correctionInstruction("x".repeat(20000)).length < 3000);
+});
