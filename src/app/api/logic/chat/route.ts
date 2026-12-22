@@ -116,6 +116,8 @@ function scheduleResponseReady(input: {
         }
         await notifyConversationReplyReady(input);
       } catch {
+        // Fall back to sending the "reply ready" notice directly.
+        await notifyConversationReplyReady(input).catch(() => undefined);
         appLog("warn", "response_ready.qstash_dispatch_failed", {
           user_id: input.userId,
           conversation_id: input.conversationId,

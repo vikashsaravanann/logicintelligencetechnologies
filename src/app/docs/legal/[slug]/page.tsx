@@ -10,7 +10,7 @@ const LEGAL: Record<string, { title: string; body: string }> = {
   },
   sla: {
     title: "Service Availability & Upstream Disclosure",
-    body: "Logic Intelligence Technologies owns gateway auth, credit reservation/settlement, routing, and telemetry. Upstream LLM & STT availability and latency depend on Groq Cloud; custom commercial terms are scoped only inside signed Enterprise agreements.",
+    body: "Logic Intelligence Technologies owns gateway auth, credit reservation/settlement, routing, and telemetry. Model and speech availability follow the LIT status page (status.logicintelligencetechnologies.in); custom commercial terms are scoped only inside signed Enterprise agreements.",
   },
 };
 

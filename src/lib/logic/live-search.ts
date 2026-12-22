@@ -65,7 +65,7 @@ const PLACE_KINDS: [RegExp, string[], string][] = [
 ];
 const PLACES_ASK = /\b(best|top|good|famous|popular|nice|list|recommend|suggest|where (can|do|should) i|where to|near|nearby|around|in|at)\b/i;
 const DISTANCE = /\b(distance|how (many|much) (km|kms|kilomet(er|re)s?|miles|hours?|time)|how far|km from|travel time|drive from|route from)\b/i;
-const LOCATE = /\b(where is|where's|location of|how to reach|which area is|famous for|known for|special about)\b/i;
+const LOCATE = /\b(where is|where's|location of|how to reach|which area is|famous for|known for|special about|enga iruku|enga irukku|enga irukkudhu)\b|எங்கே|எங்க உள்ளது|எங்கு உள்ளது|எங்க இருக்கு|அமைந்துள்ளது|பற்றி சொல்/i;
 const WIKI = /\b(who (is|was)|tell me about|history of|biography of|wikipedia|what is the capital of|founded|population of)\b/i;
 const WEB_RESEARCH = /\b(question paper|public exam|board exam|previous year|pyq|blueprint|marking scheme|important questions?|syllabus|exam\s+20\d{2}|20(?:2[0-9]|1[5-9])\s*(?:to|[-–])\s*202\d|10th|11th|12th|hsc|sslc|cbse|icse|neet|jee|search\s+(online|the web|internet)|look\s+up|find\s+online|latest\s+syllabus|deep\s+research)\b/i;
 export const ENTERTAINMENT_WEB = /\b(upcoming\s+(movies?|films?|releases?|shows?|series)|new\s+(movies?|films?|releases?)|now\s+(showing|playing|in\s+theat(er|re)s?)|movies?\s+(in\s+theat(er|re)s?|this\s+(week|month|year)|202[5-9])|secret\s+wars|avengers|doomsday|marvel|mcu|box\s+office|trailer|teaser|release\s+date|ott\s+release|kollywood|bollywood|tollywood|hollywood|cast\s+and\s+crew|movie\s+theor(y|ies)|fan\s+theor(y|ies))\b/i;
@@ -504,27 +504,71 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): nu
   return 6371 * 2 * Math.asin(Math.sqrt(x));
 }
 
-async function locate(question: string): Promise<string | null> {
-  const name = question
+/** Strip question words (English, Tanglish, Tamil) and district/taluk qualifiers, leaving the place name. */
+function placeNameFrom(question: string): string {
+  return question
     .replace(/[?!.]/g, " ")
-    .replace(/\b(where is|where's|location of|how to reach|which area is|what is|is|famous for|known for|special about|the|please|tell me|located)\b/gi, " ")
+    .replace(/\b[A-Za-z][A-Za-z.-]{2,30}\s+(?:district|dist\.?|taluk|taluka|sub-?district|block)\b/gi, " ")
+    .replace(/[\u0B80-\u0BFF]{3,30}\s*(?:மாவட்டம்|வட்டம்|தாலுகா)/g, " ")
+    .replace(/\b(where is|where's|location of|how to reach|which area is|what is|is|famous for|known for|special about|the|please|tell me|located|village|town|in|enga|iruku|irukku|irukkudhu|sollu|sollunga|pathi)\b/gi, " ")
+    .replace(/எங்கே|எங்கு|எங்க|உள்ளது|இருக்கு|இருக்கிறது|அமைந்துள்ளது|பற்றி|சொல்லுங்கள்|சொல்லு|கிராமம்|ஊர்/g, " ")
+    .replace(/[,]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+async function locate(question: string): Promise<string | null> {
+  const name = placeNameFrom(question);
   if (name.length < 2) return null;
-  const [hit, w] = await Promise.all([nominatim(`q=${encodeURIComponent(name)}&limit=1`).then((r) => r[0]), wiki(`tell me about ${name}`)]);
+  const { placeCandidates, adminHints } = await import("./place-names");
+  const candidates = placeCandidates(name, question, 14);
+  // 1) OpenStreetMap with each spelling (Nominatim allows ~1 request per second, so at most 4 tries).
+  let hit: NominatimHit | undefined;
+  let usedName = candidates[0] ?? name;
+  for (const c of candidates.slice(0, 4)) {
+    hit = (await nominatim(`q=${encodeURIComponent(c)}&limit=1`))[0];
+    if (hit) {
+      usedName = c;
+      break;
+    }
+  }
+  // 2) Open-Meteo's GeoNames index, which lists many villages OSM spells differently.
+  let geo: Place | undefined;
+  if (!hit) {
+    for (const c of candidates.map((x) => x.split(",")[0].trim()).filter((v, i, a) => a.indexOf(v) === i).slice(0, 6)) {
+      geo = await geocode(c);
+      if (geo) {
+        usedName = c;
+        break;
+      }
+    }
+  }
   const out: string[] = [];
   if (hit) {
     const a = hit.address ?? {};
     out.push(
-      `${hit.name || name} (OpenStreetMap): ${(hit.type ?? hit.addresstype ?? "place").replace(/_/g, " ")} in ${[a.suburb ?? a.neighbourhood, a.city ?? a.town ?? a.county, a.state_district, a.state].filter(Boolean).join(", ")}${a.postcode ? `, PIN ${a.postcode}` : ""}. Coordinates ${Number(hit.lat).toFixed(4)}, ${Number(hit.lon).toFixed(4)}.`,
+      `${hit.name || usedName} (OpenStreetMap): ${(hit.type ?? hit.addresstype ?? "place").replace(/_/g, " ")} in ${[a.suburb ?? a.neighbourhood ?? a.village, a.city ?? a.town ?? a.county, a.state_district, a.state].filter(Boolean).join(", ")}${a.postcode ? `, PIN ${a.postcode}` : ""}. Coordinates ${Number(hit.lat).toFixed(4)}, ${Number(hit.lon).toFixed(4)}. Map: https://www.openstreetmap.org/?mlat=${Number(hit.lat).toFixed(5)}&mlon=${Number(hit.lon).toFixed(5)}#map=14/${Number(hit.lat).toFixed(5)}/${Number(hit.lon).toFixed(5)}`,
     );
+  } else if (geo) {
+    out.push(`${placeName(geo)} (GeoNames): coordinates ${geo.latitude.toFixed(4)}, ${geo.longitude.toFixed(4)}.`);
   }
+  const w = await wiki(`tell me about ${usedName.split(",")[0]}`).catch(() => null);
   if (w) out.push(w);
+  // 3) Web search as the last tier.
+  if (!hit && !geo) {
+    const web = await webSearch(`${usedName} village ${adminHints(question).join(" ")} Tamil Nadu`).catch(() => null);
+    if (web) out.push(web);
+  }
+  if (out.length === 0) {
+    const district = adminHints(question)[0];
+    const d = district ? await geocode(district) : undefined;
+    return `No map record matched "${name}" (tried: ${candidates.slice(0, 5).join(" / ")}). It is likely a small village that online maps list under another spelling.${d ? ` It is in ${placeName(d)} district area (district centre at ${d.latitude.toFixed(3)}, ${d.longitude.toFixed(3)}).` : ""} Suggest the person share the nearest town or PIN code.`;
+  }
   if (/famous|known|special|visit/i.test(question)) {
-    const p = await places(`places to visit in ${name}`);
+    const p = await places(`places to visit in ${usedName.split(",")[0]}`);
     if (p) out.push(p);
   }
-  return out.length ? out.join("\n\n") : null;
+  return out.join("\n\n");
 }
 
 function stripTags(html: string): string {

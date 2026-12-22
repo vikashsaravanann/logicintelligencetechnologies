@@ -28,7 +28,7 @@ export default async function ApiReferenceCatchAllPage({ params }: { params: Pro
     return (
       <DocsShell
         eyebrow="API Reference"
-        title="Unified Groq-Backed LIT API Gateway"
+        title="Unified LIT API Gateway"
         subtitle="Base URL: https://api.logicintelligencetechnologies.in/v1"
       >
         <div className="mx-auto max-w-5xl space-y-6">

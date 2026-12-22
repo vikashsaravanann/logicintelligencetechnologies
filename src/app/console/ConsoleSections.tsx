@@ -80,7 +80,7 @@ export function AgentsSection({
       <div className="lit-desktop-glass rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-[var(--lit-ink)]">
           <Bot className="h-4 w-4 text-[#0B94DE]" />
-          <span>Create LIT Agent (Single Endpoint · Groq-Backed)</span>
+          <span>Create LIT Agent (Single Endpoint)</span>
         </div>
         <form onSubmit={createAgent} className="mt-4 grid gap-3 sm:grid-cols-3">
           <input
@@ -295,9 +295,9 @@ export function SmartRoutingSection() {
 
   const policies = [
     { id: "balanced", title: "Balanced", desc: "Routes everyday prompts to Logic Swift 1.0 and complex reasoning to Core 1.0." },
-    { id: "cost", title: "Fastest / Lowest Cost", desc: "Prioritizes Logic Swift 1.0 (openai/gpt-oss-20b) for maximum throughput and lowest cost." },
+    { id: "cost", title: "Fastest / Lowest Cost", desc: "Prioritizes Logic Swift 1.0 for maximum throughput and lowest cost." },
     { id: "flagship", title: "Flagship Reasoning", desc: "Routes directly to Logic Apex 1.0 with high reasoning and web search." },
-    { id: "auto", title: "Cost-Aware Auto + Fallback", desc: "Classifies complexity pre-flight and automatically falls back across Groq models." },
+    { id: "auto", title: "Cost-Aware Auto + Fallback", desc: "Classifies complexity pre-flight and automatically falls back across Logic models." },
   ] as const;
 
   return (
@@ -529,7 +529,7 @@ export function SupportAndCommsSection({
         </div>
         <div className="space-y-3 text-xs">
           <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] p-4">
-            <div className="font-semibold">Unified Groq-Backed Gateway Live (`api.logicintelligencetechnologies.in/v1`)</div>
+            <div className="font-semibold">Unified LIT Gateway Live (`api.logicintelligencetechnologies.in/v1`)</div>
             <p className="mt-1 text-neutral-600 dark:text-neutral-400">
               Single endpoint serving Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 with prompt caching, `/v1/tokens/count`, and `/v1/audio/transcriptions`.
             </p>

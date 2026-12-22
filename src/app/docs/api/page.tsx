@@ -119,7 +119,7 @@ export default function ApiDocsPage() {
           </div>
           <h3 className="text-base font-bold text-gl-ink">Zero-Training API Policy</h3>
           <p className="text-xs leading-relaxed text-gl-ink-soft">
-            Requests using this hosted API are sent to Groq for inference. API usage and account metadata are recorded to enforce quotas and operate the service. Review our{" "}
+            Requests to this hosted API are processed on LIT's managed inference infrastructure. API usage and account metadata are recorded to enforce quotas and operate the service. Review our{" "}
             <Link href="/privacy" className="underline">Privacy Policy</Link> for data handling and retention details.
           </p>
         </div>

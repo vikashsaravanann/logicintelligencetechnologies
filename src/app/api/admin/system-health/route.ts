@@ -106,7 +106,7 @@ async function handle(request: Request): Promise<Response> {
         },
         resend: { status: "ISOLATED", note: "The application currently delivers email through SMTP." },
         cashfree: { status: cashfreeConfigured ? "CONFIGURED" : "NOT_CONFIGURED", mode: cashfreeMode },
-        aiProvider: { name: "Groq", status: process.env.GROQ_API_KEY ? "CONFIGURED" : "NOT_CONFIGURED" },
+        aiProvider: { name: "Logic AI engine", status: process.env.GROQ_API_KEY ? "CONFIGURED" : "NOT_CONFIGURED" },
         prismaPostgres: {
           status: "ISOLATED",
           configured: Boolean(process.env.PRISMA_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL),

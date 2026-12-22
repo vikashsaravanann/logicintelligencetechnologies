@@ -60,7 +60,7 @@ export default function DiscoveryStageClient({
     { id: 'cap_auth', name: 'Role-Based Access Control (RBAC) & Multi-Factor Auth', selected: true },
     { id: 'cap_db', name: 'PostgreSQL Relational DB with Row-Level Security (RLS)', selected: true },
     { id: 'cap_payment', name: 'Online Payments (Cashfree)', selected: true },
-    { id: 'cap_ai', name: 'Groq LPU AI Assistant with Domain-Isolated RAG', selected: true },
+    { id: 'cap_ai', name: 'High-Speed AI Assistant with Domain-Isolated RAG', selected: true },
     { id: 'cap_analytics', name: 'Edge Telemetry, Audit Logs & Performance Analytics', selected: true },
     { id: 'cap_mobile', name: 'Responsive Mobile & Tablet Viewport Optimization', selected: true },
     { id: 'cap_doc', name: 'Automated Cryptographic PDF Invoices & Receipt Generation', selected: true },

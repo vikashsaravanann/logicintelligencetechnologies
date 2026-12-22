@@ -59,7 +59,7 @@ const stream = await client.chat.completions.create({
     slug: "go",
     title: "Go SDK",
     category: "Core SDKs",
-    summary: "Call the Groq-backed LIT API gateway from Go microservices using standard HTTP or go-openai with custom BaseURL.",
+    summary: "Call the LIT API gateway from Go microservices using standard HTTP or go-openai with custom BaseURL.",
     codeTitle: "main.go",
     code: `cfg := openai.DefaultConfig(os.Getenv("LOGIC_API_KEY"))
 cfg.BaseURL = "https://api.logicintelligencetechnologies.in/v1"
@@ -135,7 +135,7 @@ llm = OpenAILike(model="logic-core-1.0", api_base="https://api.logicintelligence
     slug: "crewai",
     title: "CrewAI",
     category: "Agent & Framework SDKs",
-    summary: "Run multi-agent CrewAI pipelines against LIT's Groq-backed single endpoint.",
+    summary: "Run multi-agent CrewAI pipelines against LIT's single endpoint.",
     codeTitle: "crewai_lit.py",
     code: `OPENAI_API_BASE="https://api.logicintelligencetechnologies.in/v1" OPENAI_MODEL_NAME="logic-apex-1.0"`,
     notes: ["Use Smart Routing in Logic Console to balance cost and reasoning depth."],

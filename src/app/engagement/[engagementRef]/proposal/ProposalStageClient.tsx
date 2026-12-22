@@ -96,8 +96,8 @@ export default function ProposalStageClient({
     },
     {
       id: 'D-05',
-      title: 'AI Assistant Pipeline with Groq LPU + Domain-Isolated RAG Embeddings',
-      description: 'Bespoke conversational AI pipeline utilizing Groq LPU high-speed inference, FastEmbed bge-small-en-v1.5 embeddings, and domain-isolated knowledge retrieval.',
+      title: 'AI Assistant Pipeline with High-Speed Inference + Domain-Isolated RAG Embeddings',
+      description: 'Bespoke conversational AI pipeline utilizing high-speed managed inference, FastEmbed bge-small-en-v1.5 embeddings, and domain-isolated knowledge retrieval.',
       format: 'Edge AI Service + Knowledge Ingestion CLI Pipeline',
       acceptance: 'AC-05: Zero unauthenticated PHI leakage; p95 latency <= 150ms',
       owner: 'LIT AI & Systems Team',
@@ -506,7 +506,7 @@ export default function ProposalStageClient({
                 AI &amp; Financial Tier
               </div>
               <ul className="text-slate-300 space-y-1 text-[11px]">
-                <li>• Groq LPU Ultra-Low Latency Inference</li>
+                <li>• Ultra-Low Latency AI Inference</li>
                 <li>• FastEmbed bge-small-en-v1.5 Embeddings</li>
                 <li>• Payment-gateway checkout with verified webhooks</li>
                 <li>• Cryptographic SHA-256 Audit Digests</li>
@@ -674,7 +674,7 @@ export default function ProposalStageClient({
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
             <span className="font-bold text-[#0B2545] block">AI &amp; Intelligence</span>
             <div className="text-slate-700 space-y-1 text-[11px]">
-              <div className="font-semibold text-slate-900">• Groq LPU High-Speed Inference</div>
+              <div className="font-semibold text-slate-900">• High-Speed AI Inference</div>
               <div>• FastEmbed bge-small-en-v1.5 Vectors</div>
               <div>• Domain-Isolated SQLite Corpus</div>
               <div>• Zero-PHI Privacy Enforcement</div>

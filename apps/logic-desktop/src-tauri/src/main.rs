@@ -393,6 +393,13 @@ fn main() {
             }
             let _ = tray_builder.build(app);
 
+            // Installed Windows/Linux builds must register logic-si:// at runtime too,
+            // otherwise the browser sign-in can't hand back to the app.
+            #[cfg(any(windows, target_os = "linux"))]
+            {
+                let _ = app.deep_link().register_all();
+            }
+
             let handle = app.handle().clone();
             app.deep_link().on_open_url(move |event| {
                 for url in event.urls() {

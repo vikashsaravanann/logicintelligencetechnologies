@@ -171,8 +171,8 @@ function applyPageTheme(): void {
     }
   ).Capacitor;
   if (cap?.isNativePlatform?.() && cap.Plugins?.StatusBar) {
-    void cap.Plugins.StatusBar.setStyle?.({ style: capacitorStatusBarStyle(theme) }).catch(() => undefined);
-    void cap.Plugins.StatusBar.setBackgroundColor?.({ color: theme === "dark" ? "#000000" : "#FFFFFF" }).catch(() => undefined);
+    void Promise.resolve(cap.Plugins.StatusBar.setStyle?.({ style: capacitorStatusBarStyle(theme) })).catch(() => undefined);
+    void Promise.resolve(cap.Plugins.StatusBar.setBackgroundColor?.({ color: theme === "dark" ? "#000000" : "#FFFFFF" })).catch(() => undefined);
   }
 }
 

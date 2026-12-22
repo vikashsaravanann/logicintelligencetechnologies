@@ -1,5 +1,6 @@
 "use client";
 
+import { trackListener } from "@/lib/native/capacitor-listener";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getClientSupabase } from "@/lib/supabase/client";
@@ -762,7 +763,7 @@ export function useDesktopOAuthDeepLink(
               addListener?: (
                 ev: "appUrlOpen",
                 cb: (data: { url: string }) => void,
-              ) => Promise<{ remove: () => Promise<void> }>;
+              ) => unknown;
             };
             Browser?: { close?: () => Promise<void> };
           };
@@ -770,17 +771,13 @@ export function useDesktopOAuthDeepLink(
       }
     ).Capacitor;
     if (cap?.isNativePlatform?.() && cap.Plugins?.App?.addListener) {
-      void cap.Plugins.App.addListener("appUrlOpen", (data) => {
+      const result = cap.Plugins.App.addListener("appUrlOpen", (data) => {
         if (data?.url && data.url.startsWith("logic-si://")) {
-          void cap.Plugins?.Browser?.close?.().catch(() => undefined);
+          void Promise.resolve(cap.Plugins?.Browser?.close?.()).catch(() => undefined);
           void handleDeepLinkUrl(data.url);
         }
-      })
-        .then((listener) => {
-          if (disposed) void listener.remove().catch(() => undefined);
-          else cleanups.push(() => void listener.remove().catch(() => undefined));
-        })
-        .catch(() => undefined);
+      });
+      trackListener(result, () => disposed, (remove) => cleanups.push(remove));
     }
 
     return () => {

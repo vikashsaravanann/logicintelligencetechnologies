@@ -670,7 +670,7 @@ export default function OnboardingStageClient({
                     value={githubOrgRepo}
                     onChange={(e) => setGithubOrgRepo(e.target.value)}
                     className="w-full px-3 py-1.5 border border-[#DFE7EF] rounded-lg bg-white text-xs font-mono"
-                    placeholder="github.com/your-org/project-repo"
+                    placeholder="Link to your code repository"
                   />
                 </div>
               </div>

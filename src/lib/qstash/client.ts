@@ -33,21 +33,43 @@ export function qstashJobUrl(path: string): string {
   return new URL(path, callbackBaseUrl).toString();
 }
 
+type PublishOptions = { notBefore?: number; retries?: number; deduplicationId?: string };
+
+/**
+ * The option sets tried in order. The first uses our preferred retries and
+ * backoff; if QStash rejects it (plan caps on retries / retry-delay
+ * expressions, a notBefore in milliseconds), the second is plan-safe.
+ * notBefore is always sent in Unix seconds.
+ */
+export function publishAttempts(options: Readonly<PublishOptions>): Array<Record<string, unknown>> {
+  const notBefore = options.notBefore ? (options.notBefore > 1e11 ? Math.floor(options.notBefore / 1000) : Math.floor(options.notBefore)) : undefined;
+  const common = {
+    ...(options.deduplicationId ? { deduplicationId: options.deduplicationId } : {}),
+    ...(notBefore ? { notBefore } : {}),
+  };
+  return [
+    { ...common, retries: Math.min(options.retries ?? 3, 3), retryDelay: "1000 * (2 ** retried)" },
+    { ...common, retries: 1 },
+  ];
+}
+
 export async function publishJsonJob(
   path: string,
   body: Record<string, unknown>,
-  options: { notBefore?: number; retries?: number; deduplicationId?: string } = {},
+  options: PublishOptions = {},
 ): Promise<string> {
   if (!isQStashConfigured() || !client) throw new Error("QStash publishing is not configured");
-  const result = await client.publishJSON({
-    url: qstashJobUrl(path),
-    body,
-    retries: options.retries ?? 5,
-    retryDelay: "1000 * (2 ** retried)",
-    ...(options.deduplicationId ? { deduplicationId: options.deduplicationId } : {}),
-    ...(options.notBefore ? { notBefore: options.notBefore } : {}),
-  });
-  return result.messageId;
+  let lastError: unknown = null;
+  for (const attempt of publishAttempts(options)) {
+    try {
+      const result = await client.publishJSON({ url: qstashJobUrl(path), body, ...attempt });
+      return result.messageId;
+    } catch (error) {
+      lastError = error;
+      console.warn("[qstash] publish rejected", path, error instanceof Error ? error.message.slice(0, 300) : "unknown");
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("QStash publish failed");
 }
 
 export async function scheduleConsultationReminders(input: {

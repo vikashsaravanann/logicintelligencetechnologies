@@ -1,0 +1,111 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { readFileBuffer, type ReadAttachment } from "@/lib/logic/attachments";
+import { extractAgreementCodes } from "./media-pure";
+
+/**
+ * Photos, screenshots and documents people send on WhatsApp and Instagram.
+ * The file is fetched from Meta (WhatsApp media API with our token, or the
+ * Instagram CDN link in the webhook), checked, then read the same way as a
+ * file uploaded in Logic: images go to the vision model, PDFs become text.
+ */
+
+export type InboundMedia = {
+  kind: "image" | "document" | "audio" | "video" | "sticker" | "other";
+  /** WhatsApp media id (needs our token to download). */
+  id?: string;
+  /** Direct link (Instagram attachments). */
+  url?: string;
+  mime?: string;
+  filename?: string;
+};
+
+export type ReadMedia = {
+  attachment: ReadAttachment | null;
+  /** SHA-256 of the file bytes, for the agreement check. */
+  fileSha256: string | null;
+  /** 64-hex codes printed in the document text. */
+  printedCodes: string[];
+  error?: string;
+};
+
+const MAX_BYTES = 10 * 1024 * 1024;
+const MIME_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "text/plain": "txt",
+  "text/csv": "csv",
+};
+
+/** Instagram attachment links must be Meta CDN hosts; nothing else is fetched. */
+export function isMetaCdn(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:") return false;
+    return /(^|\.)(fbcdn\.net|cdninstagram\.com|fbsbx\.com)$/i.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+async function readCapped(res: Response): Promise<Buffer | null> {
+  const declared = Number(res.headers.get("content-length") ?? 0);
+  if (declared > MAX_BYTES) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  return buf.length > MAX_BYTES ? null : buf;
+}
+
+async function downloadWhatsApp(id: string): Promise<{ buf: Buffer; mime: string } | null> {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  if (!token || !/^[0-9]{5,40}$/.test(id)) return null;
+  const meta = await fetch(`https://graph.facebook.com/v23.0/${id}`, {
+    headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(8_000),
+  }).catch(() => null);
+  if (!meta?.ok) return null;
+  const info = (await meta.json().catch(() => null)) as { url?: string; mime_type?: string; file_size?: number } | null;
+  if (!info?.url || (info.file_size ?? 0) > MAX_BYTES) return null;
+  const file = await fetch(info.url, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (!file?.ok) return null;
+  const buf = await readCapped(file);
+  return buf ? { buf, mime: (info.mime_type ?? file.headers.get("content-type") ?? "").split(";")[0].trim() } : null;
+}
+
+async function downloadUrl(url: string): Promise<{ buf: Buffer; mime: string } | null> {
+  if (!isMetaCdn(url)) return null;
+  const file = await fetch(url, { signal: AbortSignal.timeout(15_000), redirect: "error" }).catch(() => null);
+  if (!file?.ok) return null;
+  const buf = await readCapped(file);
+  return buf ? { buf, mime: (file.headers.get("content-type") ?? "").split(";")[0].trim() } : null;
+}
+
+function fileName(media: InboundMedia, mime: string): string {
+  const ext = MIME_EXT[mime] ?? (media.kind === "image" || media.kind === "sticker" ? "jpg" : "");
+  const given = media.filename?.trim().replace(/[^\w.\- ]+/g, "_").slice(0, 80);
+  if (given && /\.[a-z0-9]{2,5}$/i.test(given)) return given;
+  return `${given || (media.kind === "document" ? "document" : "photo")}${ext ? `.${ext}` : ""}`;
+}
+
+/** Download and read one inbound file. Never throws. */
+export async function readInboundMedia(media: InboundMedia): Promise<ReadMedia> {
+  try {
+    if (media.kind === "audio" || media.kind === "video") {
+      return { attachment: null, fileSha256: null, printedCodes: [], error: media.kind === "video" ? "video" : "audio" };
+    }
+    const got = media.id ? await downloadWhatsApp(media.id) : media.url ? await downloadUrl(media.url) : null;
+    if (!got) return { attachment: null, fileSha256: null, printedCodes: [], error: "download" };
+    const mime = media.mime?.split(";")[0].trim() || got.mime;
+    const attachment = await readFileBuffer(fileName(media, mime), got.buf, 12_000);
+    return {
+      attachment,
+      fileSha256: createHash("sha256").update(got.buf).digest("hex"),
+      printedCodes: extractAgreementCodes(attachment.text ?? ""),
+      error: attachment.error,
+    };
+  } catch {
+    return { attachment: null, fileSha256: null, printedCodes: [], error: "read" };
+  }
+}

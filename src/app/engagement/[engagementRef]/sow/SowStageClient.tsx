@@ -135,12 +135,12 @@ export default function SowStageClient({
       num: 6,
       title: 'Contractual Deliverables (D-01 to D-06)',
       summary: 'Enumerates formal deliverables D-01 through D-06 with corresponding Acceptance Criteria (AC-01 through AC-06).',
-      content: '• D-01: 50-Point Enterprise Architectural Audit & Compliance Alignment (AC-01)\n• D-02: Production Next.js 15 Web Application + Custom REST Middleware (AC-02)\n• D-03: Supabase Database Schema with Strict RLS & Immutable Audit Trails (AC-03)\n• D-04: Zero-Gateway Audited Manual UPI Payment Clearance Architecture (AC-04)\n• D-05: AI Assistant Pipeline with Groq LPU + Domain-Isolated RAG Embeddings (AC-05)\n• D-06: Comprehensive Handover Manifest, Transfer Runbooks & 90-Day SLA Support (AC-06)',
+      content: '• D-01: 50-Point Enterprise Architectural Audit & Compliance Alignment (AC-01)\n• D-02: Production Next.js 15 Web Application + Custom REST Middleware (AC-02)\n• D-03: Supabase Database Schema with Strict RLS & Immutable Audit Trails (AC-03)\n• D-04: Zero-Gateway Audited Manual UPI Payment Clearance Architecture (AC-04)\n• D-05: AI Assistant Pipeline with High-Speed Inference + Domain-Isolated RAG Embeddings (AC-05)\n• D-06: Comprehensive Handover Manifest, Transfer Runbooks & 90-Day SLA Support (AC-06)',
     },
     {
       num: 7,
       title: 'Technical Architecture & Component Topology',
-      summary: 'Defines the Vercel Edge, Next.js 15 App Router, Supabase PostgreSQL, and Groq LPU component stack.',
+      summary: 'Defines the Vercel Edge, Next.js 15 App Router, Supabase PostgreSQL, and managed AI inference component stack.',
       content: 'The application is deployed across Vercel Global Edge CDN nodes with HTTP/3 and TLS 1.3 encryption. Backend data persistence resides in a dedicated Supabase PostgreSQL instance with automated daily point-in-time recovery (PITR). All API communications utilize HTTPS with strict header policies.',
     },
     {

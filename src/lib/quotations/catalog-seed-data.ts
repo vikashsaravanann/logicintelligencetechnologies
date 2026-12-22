@@ -764,7 +764,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     category_name: 'AI Solutions, RAG & Intelligent Automation',
     title: 'LLM API Integration & Model Orchestration',
     scope_description: 'Approved provider APIs, provider configuration, retry/fallback and usage controls',
-    deliverables: ['Provider API Gateway (Groq/OpenAI)', 'Model Fallback & Retry Handlers', 'Token Usage & Rate Limit Budgeter'],
+    deliverables: ['Multi-Provider AI API Gateway', 'Model Fallback & Retry Handlers', 'Token Usage & Rate Limit Budgeter'],
     unit: 'project',
     pricing_type: 'fixed',
     default_unit_price_paise: null,

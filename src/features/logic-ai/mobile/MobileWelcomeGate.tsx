@@ -1,5 +1,6 @@
 "use client";
 
+import { trackListener } from "@/lib/native/capacitor-listener";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -121,7 +122,7 @@ export function MobileWelcomeGate({
               addListener?: (
                 ev: "backButton",
                 cb: (d: { canGoBack?: boolean }) => void,
-              ) => Promise<{ remove: () => Promise<void> }>;
+              ) => unknown;
               exitApp?: () => Promise<void>;
             };
           };
@@ -131,7 +132,7 @@ export function MobileWelcomeGate({
     if (!cap?.isNativePlatform?.() || !cap.Plugins?.App?.addListener) return;
     let disposed = false;
     let removeFn: (() => void) | null = null;
-    void cap.Plugins.App.addListener("backButton", ({ canGoBack }) => {
+    const result = cap.Plugins.App.addListener("backButton", ({ canGoBack }) => {
       const openDialog = document.querySelector('[role="dialog"] button[aria-label*="Close"]');
       if (openDialog instanceof HTMLElement) {
         openDialog.click();
@@ -141,11 +142,9 @@ export function MobileWelcomeGate({
         window.history.back();
         return;
       }
-      void cap.Plugins?.App?.exitApp?.();
-    }).then((l) => {
-      if (disposed) void l.remove().catch(() => undefined);
-      else removeFn = () => void l.remove().catch(() => undefined);
+      void Promise.resolve(cap.Plugins?.App?.exitApp?.()).catch(() => undefined);
     });
+    trackListener(result, () => disposed, (remove) => { removeFn = remove; });
     return () => {
       disposed = true;
       removeFn?.();

@@ -39,7 +39,7 @@ test("instagram echoes of our own replies, reactions and reads are ignored", () 
 
 test("instagram attachments without text get a placeholder", () => {
   const out = ch.parseInstagram(dm({ message: { mid: "m_3", attachments: [{ type: "image" }] } }));
-  assert.equal(out[0]?.text, "[image message]");
+  assert.equal(out[0]?.text, "[photo]", "photo without a link still gets a readable placeholder");
 });
 
 test("instagram signature uses the Instagram app secret, falling back to the Meta app secret", () => {

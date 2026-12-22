@@ -54,7 +54,7 @@ export default function DocsPricingClient() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#0B94DE]">
-            Groq-Backed LIT API Gateway
+            LIT API Gateway
           </p>
           <h1 className="font-poppins text-3xl font-bold tracking-tight text-[#0D1B3E] sm:text-4xl">
             API Pricing &amp; Rate Card

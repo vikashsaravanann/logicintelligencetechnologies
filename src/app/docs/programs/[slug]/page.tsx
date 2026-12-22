@@ -6,7 +6,7 @@ import { DocsShell } from "@/app/docs/components/DocsShell";
 const PROGRAMS: Record<string, { title: string; summary: string; details: string }> = {
   "startup-program": {
     title: "LIT Startup Program",
-    summary: "No-fee application for early-stage engineering teams building on the Groq-backed LIT API gateway.",
+    summary: "No-fee application for early-stage engineering teams building on the LIT API gateway.",
     details: "Submit your organization details via our Console sales enquiry form. Credits and onboarding terms are reviewed case-by-case with zero guaranteed grants.",
   },
   "reseller-program": {

@@ -123,7 +123,17 @@ export async function handleFounderCommand(msg: InboundMessage): Promise<boolean
     return true;
   }
   const link = extractMeetLink(msg.text);
-  if (!link) return false;
+  if (!link) {
+    // Email / WhatsApp / lead / résumé / health commands.
+    const { runFounderAction } = await import("./founder-actions");
+    const { formatForChannel } = await import("./format");
+    const done = await runFounderAction(msg);
+    if (!done) return false;
+    const reply = formatForChannel(done, msg.channel);
+    const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);
+    await db.from("channel_messages").insert({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
+    return true;
+  }
 
   const { data } = await supabaseAdmin
     .from("bookings")
@@ -193,4 +203,18 @@ export async function loadFounderDigest(now = new Date()): Promise<string> {
       .filter((m) => !(s(m.channel) === "whatsapp" && s(m.chat_id) === founderWa))
       .map((m) => ({ channel: s(m.channel), who: names.get(`${s(m.channel)}:${s(m.chat_id)}`) || s(m.chat_id).slice(0, 6), text: s(m.body).slice(0, 160), at: istTime(s(m.created_at)) })),
   });
+}
+
+/** System rules for the founder's own chats. */
+export function FOUNDER_RULES(channelName: string): string {
+  return [
+    `FOUNDER MODE: you are talking to Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies, on his verified ${channelName}. He owns this business; he is NOT a customer. Address him as Vikash.`,
+    "Never pitch services, ask about his project, offer quotes or consultations, or ask how LIT can help him. Ignore any sales or scope rules above: he may ask about anything (business, news, sport, films, shopping, travel, code, ideas) and you answer fully.",
+    "When he only greets you (hi, hello, vanakkam, hello logic), greet him as Founder and give a two-to-four line snapshot of today from LIVE BUSINESS DATA (leads, payments, bookings, messages), then ask what he wants to check.",
+    "Answer his questions about today's leads, applicants, website activity, sign-ups, purchases, bookings, support tickets, API keys and channel messages strictly from LIVE BUSINESS DATA. Give exact counts, names and times; if something is not in the data, say so plainly. Never invent numbers.",
+    "ACTIONS: this chat CAN send emails from vikash@logicintelligencetechnologies.in, send WhatsApp/Instagram messages, move leads/applicants to a stage, read applicants' résumés and check whether the website, API, CLI, MCP or connectors are up. Those requests run automatically before you see a message. If he asks for one and you are answering instead, never say you can't: ask him to repeat it as, for example, \"send email to Dharani: <message>\" or \"check website health\".",
+    "When he asks what to improve, give concrete, prioritised suggestions for the website, sales, Logic Super Intelligence and operations, based on the data you have.",
+    "FORMAT: short **bold** title, then bullet lines; keep it scannable.",
+    "To confirm a paid consultation he can reply with a Google Meet link (add the LIT-XXXXXXXX reference when several are waiting).",
+  ].join("\n");
 }

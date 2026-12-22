@@ -23,7 +23,7 @@ export default function DocsTrustCenterPage() {
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="font-semibold text-[#0D1B3E]">Honest Provider &amp; Compliance Framing</h2>
-            <p className="mt-1 text-xs text-slate-600">Inference executes via Groq behind LIT&apos;s gateway; LIT does not claim third-party certifications we do not hold.</p>
+            <p className="mt-1 text-xs text-slate-600">Inference runs on LIT&apos;s managed infrastructure behind our gateway; LIT does not claim third-party certifications we do not hold.</p>
           </div>
         </div>
         <Link href="/security" className="inline-block text-xs font-semibold text-[#0B94DE] hover:underline">

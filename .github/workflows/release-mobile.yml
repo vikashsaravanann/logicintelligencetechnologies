@@ -44,6 +44,9 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx cap sync android
+          # The offline/retry page must ship inside the APK; without it Android shows a bare 404.
+          test -f android/app/src/main/assets/public/index.html || cp www/index.html android/app/src/main/assets/public/index.html
+          test -f android/app/src/main/assets/public/index.html
 
       - name: Prepare Android signing keystore
         working-directory: apps/logic-mobile/android/app
@@ -75,6 +78,8 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease --no-daemon
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          unzip -l "$APK" | grep -q "assets/public/index.html" || { echo "APK is missing assets/public/index.html"; exit 1; }
 
       - name: Collect Android artifacts
         run: |

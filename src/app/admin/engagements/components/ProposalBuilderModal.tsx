@@ -54,8 +54,8 @@ const DEFAULT_DELIVERABLES = [
   },
   {
     id: "D-05",
-    title: "AI Assistant Pipeline with Groq LPU + Domain-Isolated RAG Embeddings",
-    description: "Bespoke conversational AI pipeline utilizing Groq LPU high-speed inference, FastEmbed bge-small-en-v1.5 embeddings, and domain-isolated knowledge retrieval.",
+    title: "AI Assistant Pipeline with High-Speed Inference + Domain-Isolated RAG Embeddings",
+    description: "Bespoke conversational AI pipeline utilizing high-speed managed inference, FastEmbed bge-small-en-v1.5 embeddings, and domain-isolated knowledge retrieval.",
     format: "Edge AI Service + Knowledge Ingestion CLI Pipeline",
     acceptance: "AC-05: Zero unauthenticated PHI leakage; p95 latency <= 150ms",
   },

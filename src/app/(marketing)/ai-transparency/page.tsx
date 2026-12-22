@@ -30,8 +30,8 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         <p>
-          By default, Logic Super Intelligence and the website assistant use open-weight large language models (such as Meta Llama models) served by Groq. Groundline uses a
-          vision-capable model served by Groq. The exact model can change as better ones become available; Logic Super Intelligence shows which model answered.
+          By default, Logic Super Intelligence and the website assistant use open-weight large language models run on LIT's managed inference infrastructure. Groundline uses a
+          vision-capable model on the same infrastructure. The exact model can change as better ones become available; Logic Super Intelligence shows which model answered.
         </p>
         <p>
           In Logic Super Intelligence you can instead add your own API key for OpenAI, Anthropic (Claude), Google Gemini, NVIDIA or Groq. When you choose one of those
