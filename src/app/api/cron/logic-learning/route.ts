@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { checkpointUploadUrl, collectExamples, exportExamples, teachExamples } from "@/lib/logic/learning/collect";
+import { checkpointUploadUrl, collectExamples, exportExamples, exportFeedback, teachExamples } from "@/lib/logic/learning/collect";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,6 +23,7 @@ function authorized(request: Request): boolean {
  *   ?step=collect   consented chats → redacted examples (and opt-out removal)
  *   ?step=teach     the current engine writes LIT practice answers
  *   ?step=export    JSONL of all examples (no user ids)
+ *   ?step=feedback  JSONL of consented good/bad reply labels for KTO training
  *   ?step=upload&name=<file>   signed upload URL for the private logic-models bucket
  */
 export async function GET(request: Request) {
@@ -35,11 +36,14 @@ export async function GET(request: Request) {
     if (step === "export") {
       return new NextResponse(await exportExamples(), { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "private, no-store" } });
     }
+    if (step === "feedback") {
+      return new NextResponse(await exportFeedback(), { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "private, no-store" } });
+    }
     if (step === "upload") {
       const signed = await checkpointUploadUrl(url.searchParams.get("name") ?? "");
       return signed ? NextResponse.json({ ok: true, url: signed }) : NextResponse.json({ error: "bad name" }, { status: 400 });
     }
-    return NextResponse.json({ error: "step must be collect, teach, export or upload" }, { status: 400 });
+    return NextResponse.json({ error: "step must be collect, teach, export, feedback or upload" }, { status: 400 });
   } catch (error) {
     console.error("[logic-learning]", step, error instanceof Error ? error.message : error);
     return NextResponse.json({ error: "step failed" }, { status: 500 });

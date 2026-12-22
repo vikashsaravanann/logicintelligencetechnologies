@@ -1,0 +1,50 @@
+import "server-only";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+export type AiLabSnapshot = {
+  examples: { conversation: number; rating: number; teacher: number };
+  optedIn: number;
+  lastExampleAt: string | null;
+  checkpoints: { name: string; size: number; updatedAt: string | null }[];
+  scores: { day: string; score: number | null }[];
+};
+
+async function count(source: string): Promise<number> {
+  const { count: n } = await supabaseAdmin.from("logic_training_examples").select("id", { count: "exact", head: true }).eq("source", source);
+  return n ?? 0;
+}
+
+export async function loadAiLab(): Promise<AiLabSnapshot> {
+  const [conversation, rating, teacher, opted, last, days] = await Promise.all([
+    count("conversation"),
+    count("rating"),
+    count("teacher"),
+    supabaseAdmin.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true"),
+    supabaseAdmin.from("logic_training_examples").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabaseAdmin.storage.from("logic-models").list("", { limit: 20, sortBy: { column: "name", order: "desc" } }),
+  ]);
+  const checkpoints: AiLabSnapshot["checkpoints"] = [];
+  const scores: AiLabSnapshot["scores"] = [];
+  for (const d of (days.data ?? []).slice(0, 12)) {
+    const { data: files } = await supabaseAdmin.storage.from("logic-models").list(d.name, { limit: 20 });
+    for (const f of files ?? []) checkpoints.push({ name: `${d.name}/${f.name}`, size: Number(f.metadata?.size ?? 0), updatedAt: f.updated_at ?? null });
+    const scoreFile = (files ?? []).find((f) => f.name.endsWith("score.json"));
+    let score: number | null = null;
+    if (scoreFile) {
+      const { data: blob } = await supabaseAdmin.storage.from("logic-models").download(`${d.name}/${scoreFile.name}`);
+      try {
+        score = blob ? (JSON.parse(await blob.text()) as { score?: number }).score ?? null : null;
+      } catch {
+        score = null;
+      }
+    }
+    scores.push({ day: d.name, score });
+  }
+  return {
+    examples: { conversation, rating, teacher },
+    optedIn: opted.count ?? 0,
+    lastExampleAt: (last.data?.created_at as string | undefined) ?? null,
+    checkpoints,
+    scores,
+  };
+}

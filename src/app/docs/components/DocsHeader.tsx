@@ -11,7 +11,6 @@ import { cn } from "@/features/groundline/lib/utils";
 export const DOCS_HEADER_NAV = [
   { href: "/docs", label: "Overview" },
   { href: "/docs/quickstart", label: "Quickstart" },
-  { href: "/docs/concepts", label: "Concepts" },
   { href: "/docs/mcp", label: "Universal MCP" },
   { href: "/docs/auth", label: "Auth & API Keys" },
   { href: "/docs/api", label: "API Reference" },

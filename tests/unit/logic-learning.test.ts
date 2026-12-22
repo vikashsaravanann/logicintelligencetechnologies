@@ -40,3 +40,9 @@ test("teacher topics cover LIT's services and core AI concepts", () => {
   assert.ok(TEACHER_TOPICS.length >= 40);
   assert.ok(TEACHER_TOPICS.some((t) => /backpropagation/i.test(t)));
 });
+
+test("teacher topics include Tamil script and Tanglish questions", () => {
+  assert.ok(TEACHER_TOPICS.some((t) => /[\u0B80-\u0BFF]/.test(t)));
+  assert.ok(TEACHER_TOPICS.some((t) => /\bevlo\b|\bpanna\b/.test(t)));
+  assert.equal(new Set(TEACHER_TOPICS).size, TEACHER_TOPICS.length);
+});

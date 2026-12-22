@@ -54,9 +54,21 @@ PRESETS: dict[str, LogicConfig] = {
     "logic-nano": LogicConfig("logic-nano", context=256, n_layer=4, n_head=4, n_embd=256),
     # ~30M params: a few hours on one T4.
     "logic-micro": LogicConfig("logic-micro", context=512, n_layer=8, n_head=8, n_embd=512),
-    # ~110M params (GPT-2 small scale): about 1-2 days on 2x T4 with a public corpus.
+    # ~110M params (GPT-2 small scale): ~2.5B tokens, roughly one week of free Kaggle T4 time.
     "logic-small": LogicConfig("logic-small", vocab_size=16384, context=1024, n_layer=12, n_head=12, n_embd=768),
+    # ~350M params (GPT-2 medium scale): ~7B tokens; needs a rented GPU (about 100 T4-hours).
+    "logic-medium": LogicConfig("logic-medium", vocab_size=32768, context=1024, n_layer=24, n_head=16, n_embd=1024),
 }
+# Names by size, for the AI Lab and docs.
+PRESETS["logic-30m"] = PRESETS["logic-micro"]
+PRESETS["logic-125m"] = PRESETS["logic-small"]
+PRESETS["logic-350m"] = PRESETS["logic-medium"]
+
+
+def tokens_needed(cfg: LogicConfig) -> int:
+    """About 20 training tokens per parameter (Chinchilla rule of thumb)."""
+    approx = 12 * cfg.n_layer * cfg.n_embd**2 + cfg.vocab_size * cfg.n_embd
+    return 20 * approx
 
 
 # ----------------------------------------------------------------- §8 attention

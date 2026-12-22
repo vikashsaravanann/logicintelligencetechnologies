@@ -80,3 +80,12 @@ def test_eval_scores_facts_and_never_rewards_empty_or_unrelated_answers():
     assert score("Business Website starts from ₹25,000.", "It costs ₹9,999") == 0.0
     assert score("Backpropagation computes gradients through layers using the chainrule", "") == 0.0
     assert score("Backpropagation computes gradients through layers", "bananas are yellow") == 0.0
+
+
+def test_size_presets_match_their_names():
+    for name, low, high in [("logic-30m", 20e6, 45e6), ("logic-125m", 90e6, 140e6), ("logic-350m", 300e6, 420e6)]:
+        n = LogicLM(PRESETS[name]).n_params()
+        assert low < n < high, (name, n)
+    from lit_llm.model import tokens_needed
+
+    assert 1.5e9 < tokens_needed(PRESETS["logic-125m"]) < 3.5e9

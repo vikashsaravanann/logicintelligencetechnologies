@@ -1,14 +1,4 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { DocsShell } from "../components/DocsShell";
-
-export const metadata: Metadata = {
-  title: "Core Concepts: From a Neuron to an AI Agent | Logic Intelligence Technologies",
-  description:
-    "How Logic Super Intelligence is built: neurons, neural networks, training, transformers, LLMs, retrieval, tools, memory, guardrails and AI agents — and how LIT trains its own Logic models.",
-  alternates: { canonical: "/docs/concepts" },
-};
-
+/* The neuron → agent guide (moved from the public docs to Admin › AI Lab). */
 const CHAIN = ["Numbers", "Weighted sum", "Neuron", "Layer", "Neural network", "Training", "Transformer", "LLM", "Assistant", "Tools + memory + planning", "AI agent", "Guarded production system"];
 
 const FIFTEEN: ReadonlyArray<[string, string]> = [
@@ -49,14 +39,9 @@ function Section({ id, n, title, children }: { id: string; n: number; title: str
   );
 }
 
-export default function ConceptsPage() {
+export function ConceptsGuide() {
   return (
-    <DocsShell
-      activeHref="/docs/concepts"
-      eyebrow="Documentation · Core Concepts"
-      title="From a Neuron to an AI Agent"
-      subtitle="The complete path behind Logic Super Intelligence, in plain language: how a single neuron becomes a language model, how a model becomes an agent, and how LIT trains Logic models of its own."
-    >
+    <div className="space-y-8">
       <ol className="flex flex-wrap items-center gap-2 text-xs font-medium" aria-label="Creation chain">
         {CHAIN.map((step, i) => (
           <li key={step} className="flex items-center gap-2">
@@ -136,11 +121,6 @@ export default function ConceptsPage() {
         <p>LIT runs levels 3 and 4 in its internal training kit, so Logic Super Intelligence is not tied to any one outside provider. Our first from-scratch model was trained on LIT&apos;s own published content; an internal evaluation set decides when a LIT-trained model is good enough to answer users. Until one passes, the public Logic Swift, Core, Prism, Forge and Apex models keep running on proven hosted open models, with automatic fallback between engines.</p>
       </Section>
 
-      <div className="rounded-2xl border border-[var(--lit-border,#DFE7EF)] bg-[var(--lit-surface,#F8FAFC)] p-5 text-sm text-neutral-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-400">
-        Next: try the models in{" "}
-        <Link href="/logic" className="font-semibold text-sky-600 underline dark:text-sky-400">Logic Super Intelligence</Link>, or call them from code with the{" "}
-        <Link href="/docs/quickstart" className="font-semibold text-sky-600 underline dark:text-sky-400">Developer Quickstart</Link>.
-      </div>
-    </DocsShell>
+    </div>
   );
 }

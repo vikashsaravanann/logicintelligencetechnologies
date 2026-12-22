@@ -71,6 +71,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { label: "System Status", href: "/admin/status", capability: "status.read", match: startsWith("/admin/status") },
       { label: "Live AI Activity", href: "/admin/ai-live", capability: "status.read", match: startsWith("/admin/ai-live") },
+      { label: "AI Lab", href: "/admin/ai-lab", capability: "status.read", match: startsWith("/admin/ai-lab") },
       { label: "SEO & Indexing", href: "/admin/seo", capability: "seo.read", match: (p) => p === "/admin/seo" || p.startsWith("/admin/seo/") },
     ],
   },

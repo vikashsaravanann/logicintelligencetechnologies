@@ -93,4 +93,15 @@ export const TEACHER_TOPICS: ReadonlyArray<string> = [
   "How do I book a consultation with Logic Intelligence Technologies?",
   "What can Logic Super Intelligence do?",
   ...CONCEPTS,
+  // Tamil and Tanglish, the way many LIT users write.
+  "லாஜிக் இன்டெலிஜென்ஸ் டெக்னாலஜிஸ் என்ன சேவைகளை வழங்குகிறது?",
+  "ஒரு பிசினஸ் வெப்சைட் செய்ய LIT-இல் எவ்வளவு செலவாகும்?",
+  "LIT-இல் ஒரு கன்சல்டேஷன் எப்படி புக் செய்வது?",
+  "Logic Super Intelligence-ஆல் என்ன செய்ய முடியும்?",
+  "செயற்கை நியூரான் என்றால் என்ன? எளிமையாக விளக்கவும்.",
+  "LIT la business website panna evlo aagum?",
+  "LIT oda products enna enna?",
+  "Mobile app develop panna LIT la evlo days aagum, evlo cost?",
+  "AI agent na enna? Simple ah sollunga.",
+  "LIT la job ku eppadi apply panradhu?",
 ];

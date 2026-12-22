@@ -90,7 +90,7 @@ export async function teachExamples(perRun = 6): Promise<{ added: number; skippe
   for (const question of todo) {
     const system = [
       "You are writing a model answer that will teach Logic Intelligence Technologies' own language model.",
-      "Answer accurately, clearly and concisely in professional English, using only the facts below for anything about LIT. Use exact prices and page paths when they appear. No greetings, no questions back.",
+      "Answer accurately, clearly and concisely, in the same language and script as the question (English, Tamil script, or Tanglish), using only the facts below for anything about LIT. Use exact prices and page paths when they appear. No greetings, no questions back.",
       companyDigest(),
       topicDetail(question, 2000),
       sharedKnowledge(question, 1500, 1),
@@ -134,4 +134,37 @@ export async function checkpointUploadUrl(name: string): Promise<string | null> 
   if (!safe) return null;
   const { data } = await supabaseAdmin.storage.from("logic-models").createSignedUploadUrl(`${new Date().toISOString().slice(0, 10)}/${safe}`, { upsert: true });
   return data?.signedUrl ?? null;
+}
+
+/**
+ * Good/bad reply labels for feedback training (KTO), as JSONL
+ * {"prompt","completion","label"}: replies rated with per-reply consent, plus
+ * thumbs up/down from opted-in users on chats sent after they opted in.
+ * Redacted; no user ids.
+ */
+export async function exportFeedback(): Promise<string> {
+  const db = supabaseAdmin;
+  const picked = new Map<string, boolean>(); // message id → label
+  const { data: rated } = await db.from("logic_message_ratings").select("message_id, value").eq("consent", true).in("value", [1, -1]).limit(5000);
+  for (const r of rated ?? []) picked.set(r.message_id as string, r.value === 1);
+  const { data: settings } = await db.from("user_settings").select("user_id, prefs").eq("prefs->>improveModel", "true").limit(5000);
+  for (const s of settings ?? []) {
+    const p = (s.prefs ?? {}) as Prefs;
+    if (p.improveModel !== true) continue;
+    let q = db.from("logic_messages").select("id, feedback").eq("user_id", s.user_id).eq("role", "assistant").in("feedback", [1, -1]).limit(2000);
+    if (p.improveAskedAt) q = q.gte("created_at", p.improveAskedAt);
+    const { data } = await q;
+    for (const m of data ?? []) if (!picked.has(m.id as string)) picked.set(m.id as string, m.feedback === 1);
+  }
+  const lines: string[] = [];
+  for (const [id, label] of picked) {
+    const { data: reply } = await db.from("logic_messages").select("conversation_id, created_at, content").eq("id", id).maybeSingle();
+    if (!reply) continue;
+    const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const prompt = redactPersonalData(String(prev?.content ?? "")).slice(0, 4000);
+    const completion = redactPersonalData(String(reply.content)).slice(0, 8000);
+    if (prompt.trim().split(/\s+/).length < 3 || completion.trim().length < 20) continue;
+    lines.push(JSON.stringify({ prompt, completion, label }));
+  }
+  return lines.join("\n") + (lines.length ? "\n" : "");
 }

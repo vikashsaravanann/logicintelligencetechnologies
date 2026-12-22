@@ -1,0 +1,134 @@
+name: LIT — Logic GPU Fine-tune (Kaggle)
+
+# Fine-tunes Qwen3 on LIT's data using Kaggle's free T4 GPU, every week after
+# the auto-learning job, or by hand. Needs two GitHub secrets from your Kaggle
+# account (kaggle.com → Settings → API → Create New Token):
+#   KAGGLE_USERNAME, KAGGLE_KEY
+# Data goes to a PRIVATE Kaggle dataset; the kernel is PRIVATE; the trained
+# adapter comes back here and is stored in the private logic-models bucket.
+# Nothing with chat text is printed (this repository is public).
+
+on:
+  schedule:
+    - cron: "0 1 * * 1" # Monday 06:30 IST, after LIT — Logic Auto-Learning
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Base model"
+        default: "Qwen/Qwen3-4B"
+        type: choice
+        options: ["Qwen/Qwen3-4B", "Qwen/Qwen3-1.7B"]
+
+concurrency:
+  group: logic-gpu-finetune
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  finetune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      SITE: https://www.logicintelligencetechnologies.in
+      SECRET: ${{ secrets.CRON_SECRET || secrets.OUTBOX_DRAIN_SECRET }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      BASE: ${{ inputs.base || 'Qwen/Qwen3-4B' }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "${KAGGLE_USERNAME:-}" ] || [ -z "${KAGGLE_KEY:-}" ]; then
+            echo "::notice::Add KAGGLE_USERNAME and KAGGLE_KEY to GitHub secrets to turn on GPU fine-tuning. Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          [ -n "${SECRET:-}" ] || { echo "::error::CRON_SECRET missing"; exit 1; }
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build training data
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir -p training/data
+          curl -sSf --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=export" -o training/data/learned.jsonl
+          curl -sSf --max-time 290 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=feedback" -o training/data/feedback.jsonl
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run training:corpus
+          echo "$(wc -l < training/data/lit_instructions.jsonl) Q&A rows · $(wc -l < training/data/feedback.jsonl) feedback rows"
+
+      - name: Upload private Kaggle dataset
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          pip install --quiet kaggle
+          D=kaggle-data; mkdir -p $D
+          cp training/data/lit_instructions.jsonl training/data/feedback.jsonl $D/
+          cat > $D/dataset-metadata.json <<EOF
+          {"title": "lit-training-data", "id": "${KAGGLE_USERNAME}/lit-training-data", "licenses": [{"name": "other"}]}
+          EOF
+          if kaggle datasets status "${KAGGLE_USERNAME}/lit-training-data" >/dev/null 2>&1; then
+            kaggle datasets version -p $D -m "weekly $(date -u +%F)" -q >/dev/null
+          else
+            kaggle datasets create -p $D -q >/dev/null   # private by default
+          fi
+          sleep 60   # let Kaggle finish processing the new version
+
+      - name: Run the fine-tune on Kaggle's GPU
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          K=kaggle-kernel; mkdir -p $K
+          cat > $K/kernel-metadata.json <<EOF
+          {"id": "${KAGGLE_USERNAME}/lit-logic-finetune", "title": "lit-logic-finetune", "code_file": "run.py",
+           "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true,
+           "enable_internet": true, "dataset_sources": ["${KAGGLE_USERNAME}/lit-training-data"]}
+          EOF
+          cat > $K/run.py <<EOF
+          import glob, shutil, subprocess
+          run = lambda c: subprocess.run(c, shell=True, check=True)
+          run("git clone --depth 1 https://github.com/${GITHUB_REPOSITORY}.git repo")
+          run("mkdir -p repo/training/data")
+          for f in glob.glob("/kaggle/input/*/*.jsonl"):
+              shutil.copy(f, "repo/training/data/")
+          run("pip -q install 'transformers>=4.51' 'peft>=0.13' 'trl>=0.19' 'datasets>=3.0' accelerate")
+          run("cd repo/training && python finetune_lora.py --base ${BASE} --epochs 2")
+          run("cd repo/training && python finetune_feedback.py --adapter checkpoints/logic-lora/adapter || true")
+          src = "repo/training/checkpoints/logic-kto/adapter" if glob.glob("repo/training/checkpoints/logic-kto/adapter/*") else "repo/training/checkpoints/logic-lora/adapter"
+          shutil.make_archive("/kaggle/working/logic-adapter", "zip", src)
+          EOF
+          kaggle kernels push -p $K
+          for i in $(seq 1 64); do
+            sleep 300
+            s=$(kaggle kernels status "${KAGGLE_USERNAME}/lit-logic-finetune" 2>&1 | tr 'A-Z' 'a-z')
+            echo "$(date -u +%T) $s" | sed 's/.*has status/status/'
+            case "$s" in *complete*) break;; *error*|*cancel*) echo "::error::Kaggle run failed — open the kernel on kaggle.com to see why"; exit 1;; esac
+          done
+          mkdir -p out && kaggle kernels output "${KAGGLE_USERNAME}/lit-logic-finetune" -p out -q
+          ls -la out | grep -i adapter
+
+      - name: Store adapter in private bucket
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          name="qwen3-$(echo "$BASE" | sed 's#.*/##;s/[^A-Za-z0-9.-]//g')-adapter.zip"
+          # Supabase's free plan caps files at 50 MB: store 45 MB parts (join with: cat name.part-* > name)
+          split -b 45m -d out/logic-adapter.zip "out/$name.part-"
+          for part in out/$name.part-*; do
+            pn=$(basename "$part")
+            url=$(curl -sS --max-time 60 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=upload&name=$pn" | python -c "import sys,json;print(json.load(sys.stdin).get('url',''))")
+            [ -n "$url" ] || { echo "::error::no upload URL for $pn"; exit 1; }
+            code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT -H "content-type: application/octet-stream" -H "x-upsert: true" --data-binary "@$part" "$url")
+            echo "$pn -> HTTP $code"; [ "$code" = "200" ] || exit 1
+          done
+          echo "### Qwen3 adapter stored: $name ($BASE)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove local data
+        if: always()
+        run: rm -rf training/data/*.jsonl kaggle-data kaggle-kernel out

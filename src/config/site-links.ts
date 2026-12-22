@@ -51,6 +51,7 @@ export const PUBLIC_PAGES = [
 /** Wrong paths the model tends to invent, mapped to the real page. */
 export const PATH_ALIASES: Readonly<Record<string, string>> = {
   "/career": "/jobs",
+  "/docs/concepts": "/docs",
   "/careers": "/jobs",
   "/job": "/jobs",
   "/hiring": "/jobs",
@@ -103,6 +104,7 @@ export function canonicalPath(rawPath: string): string {
   let path = (pathOnly || "/").replace(/\/{2,}/g, "/").toLowerCase();
   if (path.length > 1) path = path.replace(/\/+$/, "");
   if (!path.startsWith("/")) path = `/${path}`;
+  if (PATH_ALIASES[path]) return PATH_ALIASES[path]; // exact multi-part alias, e.g. /docs/concepts
   const first = `/${path.split("/")[1] ?? ""}`;
   const aliasedFirst = PATH_ALIASES[first];
   if (aliasedFirst) return aliasedFirst; // drop invented children of a wrong section

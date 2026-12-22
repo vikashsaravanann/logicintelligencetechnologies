@@ -13,3 +13,11 @@ test("every wrong path a visitor might type redirects to a real page", () => {
     assert.ok(!existsSync(`src/app/(marketing)/${seg}/page.tsx`) && !existsSync(`src/app/${seg}/page.tsx`), `${source} is a real page`);
   }
 });
+
+test("the Concepts guide is admin-only: public links to it go to /docs", async () => {
+  const { canonicalPath } = await import("../../src/config/site-links");
+  assert.equal(canonicalPath("/docs/concepts"), "/docs");
+  assert.equal(canonicalPath("/docs/quickstart"), "/docs/quickstart");
+  assert.ok(!existsSync("src/app/docs/concepts/page.tsx"));
+  assert.ok(existsSync("src/app/admin/ai-lab/page.tsx"));
+});

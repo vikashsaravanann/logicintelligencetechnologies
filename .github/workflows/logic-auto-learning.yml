@@ -123,7 +123,7 @@ jobs:
             url=$(curl -sS --max-time 60 -H "Authorization: Bearer $SECRET" "$SITE/api/cron/logic-learning?step=upload&name=logic-nano-$f" | python -c "import sys,json;print(json.load(sys.stdin).get('url',''))")
             [ -n "$url" ] || { echo "::error::no upload URL for $f"; exit 1; }
             code=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT -H "content-type: application/octet-stream" -H "x-upsert: true" --data-binary "@$f" "$url")
-            echo "$f -> HTTP $code"
+            echo "$f -> HTTP $code"; [ "$code" = "200" ] || exit 1
           done
 
       - name: Remove local data
