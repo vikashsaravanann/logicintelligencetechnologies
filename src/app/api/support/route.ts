@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { autoAnswerTicket } from "@/lib/support/auto-answer";
 import { z } from "zod";
 import * as React from "react";
 import { insertLead } from "@/lib/forms/persist";
@@ -126,6 +127,12 @@ export async function POST(req: NextRequest) {
     } catch (emailErr) {
       console.error("[Support Email]", emailErr);
     }
+
+    // After responding: Logic answers simple product questions itself and closes
+    // the ticket; everything else stays with the founder (already alerted above).
+    after(() =>
+      autoAnswerTicket({ id: stored.id, ticketRef, name, email, category, priority, subject, message }).then(() => undefined),
+    );
 
     return NextResponse.json(
       {

@@ -63,6 +63,9 @@ export async function fulfilPaidOrder(order: PaymentOrderRow): Promise<void> {
 
   await sendClientConfirmation(order, docs, followUp);
   await sendAdminAlert(order);
+  // Copy the invoice and receipt PDFs to the founder's Google Drive (if connected).
+  const { archivePaymentDocs } = await import("@/lib/google/drive");
+  await archivePaymentDocs(docs, order.company_name || order.customer_name).catch(() => undefined);
 
   await supabaseAdmin
     .from("payment_orders")

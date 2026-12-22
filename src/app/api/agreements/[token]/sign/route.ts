@@ -206,6 +206,10 @@ export async function POST(
       }).catch((err) => console.error("[api/agreements/sign] staff welcome email error:", err));
     }
 
+    // Keep a record in the founder's Google Drive (if connected); job agreements go to Careers.
+    const { archiveAgreement } = await import("@/lib/google/drive");
+    await archiveAgreement(rec, provisionResult.provisioned ? "Careers" : "Agreements").catch(() => false);
+
     return NextResponse.json({
       ok: true,
       agreement: rec,

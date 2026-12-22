@@ -25,10 +25,21 @@ test("Meet link is read only from a real meet.google.com address", () => {
   assert.equal(meetLinkOf({ hangoutLink: "https://evil.example/meet" }), null);
 });
 
-test("scopes cover Calendar and Search Console only", () => {
+test("scopes: Calendar, Search Console and only the Drive files LIT creates", () => {
   assert.ok(GOOGLE_SCOPES.includes("https://www.googleapis.com/auth/calendar.events"));
   assert.ok(GOOGLE_SCOPES.includes("https://www.googleapis.com/auth/webmasters"));
-  assert.ok(!GOOGLE_SCOPES.some((s) => /gmail|drive/.test(s)));
+  assert.ok(GOOGLE_SCOPES.includes("https://www.googleapis.com/auth/drive.file"));
+  // Never the whole Drive or Gmail.
+  assert.ok(!GOOGLE_SCOPES.some((s) => /gmail|\/auth\/drive$|drive\.readonly/.test(s)));
+});
+
+test("agreement record markdown carries the verification details", async () => {
+  const { agreementMarkdown, driveFileName } = await import("../../src/lib/google/meet-pure");
+  const md = agreementMarkdown({ title: "Internship Agreement", reference_code: "LIT-AGR-1", signed_name: "Asha", recipient_email: "a@x.in", signed_role: "Intern", signed_org: null, signed_at_utc: "2026-12-23T05:00:00Z", sha256_hash: "abc123" });
+  assert.match(md, /# Internship Agreement/);
+  assert.match(md, /LIT-AGR-1/);
+  assert.match(md, /abc123/);
+  assert.equal(driveFileName("LIT-AGR-1", "Internship / Agreement", "md"), "LIT-AGR-1 - Internship Agreement.md");
 });
 
 test("founder gets the Meet link on WhatsApp", () => {

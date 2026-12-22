@@ -48,6 +48,14 @@ jobs:
             "https://www.logicintelligencetechnologies.in/api/admin/seo/v1/cycle/request")
           echo "HTTP ${status}"; head -c 300 /tmp/seo.json; echo
           [ "${status}" = "200" ]
+      - name: Send sitemaps to Google (daily, 05:30 IST)
+        env:
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          [ "$(date -u +%H)" = "00" ] && [ "$(date -u +%M)" -lt 10 ] || { echo "runs once a day"; exit 0; }
+          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || exit 0
+          curl -sS --max-time 120 -X POST -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/admin/seo/v1/cycle/request?task=sitemaps" | head -c 300; echo
 
   keep-logic-voice-awake:
     name: Keep Logic Voice backend warm

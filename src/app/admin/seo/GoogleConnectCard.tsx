@@ -23,8 +23,8 @@ export async function GoogleConnectCard({ status, canManage }: { status?: string
           <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Google account</h2>
           <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
             {conn
-              ? <>Connected as <strong className="text-[var(--lit-navy,#0B2545)]">{conn.email}</strong>. Search Console data and automatic Google Meet links use this account.</>
-              : "Connect the Google account that owns Search Console. It is also used to create Google Meet links when you confirm a consultation."}
+              ? <>Connected as <strong className="text-[var(--lit-navy,#0B2545)]">{conn.email}</strong>. Search Console, automatic Google Meet links and the Drive record folder (“LIT Records”) use this account.</>
+              : "Connect the Google account that owns Search Console. It also creates Google Meet links for consultations and saves signed agreements, invoices and receipts to a “LIT Records” folder in your Drive (only files it creates)."}
           </p>
           {msg && <p className={`mt-2 text-sm font-medium ${status === "connected" ? "text-emerald-700" : "text-amber-800"}`} role="status">{msg}</p>}
         </div>

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth/require-admin";
 import { timingSafeEqual } from "node:crypto";
 import { calculate72hSlot, executeCycle } from "@/lib/seo/scheduler";
+import { ALL_SITE_CODES, CANONICAL_GSC_SITES, submitSitemap } from "@/lib/seo/gsc-client";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 /** The scheduled GitHub job calls this with the same secret as the other cron jobs. */
@@ -22,6 +23,17 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   if (cronAuthorized(request)) {
+    // Daily: tell Google about the latest sitemaps (main site + Health Care).
+    if (request.nextUrl.searchParams.get("task") === "sitemaps") {
+      const results: Record<string, boolean> = {};
+      for (const sc of ALL_SITE_CODES) {
+        const site = CANONICAL_GSC_SITES[sc];
+        if (site.section) continue;
+        const r = await submitSitemap(sc, site.sitemapUrl).catch(() => null);
+        results[sc] = Boolean(r && (r as { ok?: boolean }).ok);
+      }
+      return NextResponse.json({ success: true, submitted: results });
+    }
     // Scheduled run: at most once per 72-hour window.
     const slot = calculate72hSlot();
     const { count } = await supabaseAdmin

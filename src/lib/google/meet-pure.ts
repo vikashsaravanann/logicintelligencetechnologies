@@ -10,7 +10,43 @@ export const GOOGLE_SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
   // Read Search Console data and submit sitemaps.
   "https://www.googleapis.com/auth/webmasters",
+  // Save LIT records (agreements, invoices, receipts) to Drive. drive.file only
+  // reaches files this app creates, never the rest of the Drive.
+  "https://www.googleapis.com/auth/drive.file",
 ] as const;
+
+/** Safe Drive file name: "<ref> - <title>.<ext>". */
+export function driveFileName(ref: string, title: string, ext: string): string {
+  const clean = (v: string) => v.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+  return `${clean(ref)} - ${clean(title)}`.slice(0, 180) + `.${ext}`;
+}
+
+export type AgreementRecord = Readonly<{
+  title: string;
+  reference_code: string;
+  signed_name: string | null;
+  recipient_email: string;
+  signed_role: string | null;
+  signed_org: string | null;
+  signed_at_utc: string | null;
+  sha256_hash: string | null;
+}>;
+
+/** Markdown record of a signed agreement, for the Drive archive. */
+export function agreementMarkdown(a: AgreementRecord): string {
+  return [
+    `# ${a.title}`,
+    "",
+    `- Reference: ${a.reference_code}`,
+    `- Signed by: ${a.signed_name ?? "—"}${a.signed_role ? ` (${a.signed_role})` : ""}${a.signed_org ? `, ${a.signed_org}` : ""}`,
+    `- Email: ${a.recipient_email}`,
+    `- Signed at (UTC): ${a.signed_at_utc ?? "—"}`,
+    `- SHA-256: ${a.sha256_hash ?? "—"}`,
+    "",
+    `Verify at https://www.logicintelligencetechnologies.in/verify`,
+    "",
+  ].join("\n");
+}
 
 export type MeetBooking = Readonly<{
   id: string;
