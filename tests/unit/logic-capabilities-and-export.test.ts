@@ -99,9 +99,9 @@ test("identity rule hides the provider's name but never claims no outside models
   const { DEFAULT_SETTINGS: defaults } = require("../../src/config/logic-ai") as typeof import("../../src/config/logic-ai");
   const sys = build(defaults, "Student");
   assert.match(sys, /Never name or guess any third-party AI provider/);
-  assert.match(sys, /built on leading open models/);
+  assert.match(sys, /hosted open AI models that Logic Intelligence Technologies configures/);
   assert.doesNotMatch(sys, /own Logic models and infrastructure\.?"?$/m);
   assert.match(sys, /never claim that no outside model or provider is involved/i);
-  assert.match(sys, /never say the model answering now was trained or fine-tuned by LIT/);
+  assert.match(sys, /never say the model answering now was trained, fine-tuned or refined by LIT/);
   assert.match(sys, /still in testing/);
 });
