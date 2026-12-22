@@ -102,4 +102,6 @@ test("identity rule hides the provider's name but never claims no outside models
   assert.match(sys, /built on leading open models/);
   assert.doesNotMatch(sys, /own Logic models and infrastructure\.?"?$/m);
   assert.match(sys, /never claim that no outside model or provider is involved/i);
+  assert.match(sys, /never say the model answering now was trained or fine-tuned by LIT/);
+  assert.match(sys, /still in testing/);
 });
