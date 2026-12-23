@@ -31,6 +31,17 @@ jobs:
           echo "HTTP ${status}"
           head -c 400 /tmp/outbox.json; echo
           [ "${status}" = "200" ]
+      - name: Remind about unanswered "talk to a person" requests
+        if: always()
+        env:
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
+          status=$(curl -sS -o /tmp/handoff.json -w "%{http_code}" --max-time 60 \
+            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/cron/handoff-reminders")
+          echo "HTTP ${status}"; head -c 200 /tmp/handoff.json; echo
+          [ "${status}" = "200" ]
 
   seo-check:
     name: Website search check (every 72 hours)

@@ -50,13 +50,13 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     },
   );
 
-  // 1. logic_ask — Inference across Logic Swift 1.0 / Core 1.0 / Apex 1.0
+  // 1. logic_ask — Inference across the five Logic models
   server.registerTool(
     "logic_ask",
     {
       title: "Ask Logic Super Intelligence",
       description:
-        "Run inference with Logic Swift 1.0, Logic Core 1.0, or Logic Apex 1.0 (subject to user's plan tier) with optional live web research.",
+        "Run inference with Logic Swift 1.0, Logic Core 1.0, Logic Prism 1.0, Logic Forge 1.0 or Logic Apex 1.0 (subject to the user's plan) with optional live web research.",
       inputSchema: {
         prompt: z.string().min(1).max(24_000).describe("Question or instruction for Logic Super Intelligence."),
         model: z

@@ -51,7 +51,8 @@ export type FounderAlert =
   | { kind: "support"; ticketRef: string; name: string; subject: string }
   | { kind: "proposal"; reference: string; customer: string; email: string; channel: string; services: string }
   | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string }
-  | { kind: "meeting"; customer: string; topic: string; when: string; link: string };
+  | { kind: "meeting"; customer: string; topic: string; when: string; link: string }
+  | { kind: "handoff"; channel: string; name: string; message: string; waitingHours?: number };
 
 const line = (label: string, value?: string | null) => (value ? `${label}: ${value}` : "");
 
@@ -70,6 +71,8 @@ export function founderAlertText(a: FounderAlert): string {
         ? [`📩 New lead: ${a.name}`, line("Email", a.email), line("Phone", a.phone), line("Company", a.company), line("About", a.topic)]
         : a.kind === "support"
           ? [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)]
+          : a.kind === "handoff"
+            ? [a.waitingHours ? `⏰ Still waiting ${a.waitingHours} h for a person on ${a.channel}: ${a.name}` : `🙋 A customer asked for a person on ${a.channel}: ${a.name}`, line("Message", a.message.slice(0, 300)), a.waitingHours ? "\nNobody has replied yet. At 24 h the AI apologises and takes the chat back." : "\nThe AI is paused for this chat. Reply from Admin → Inbox."]
           : a.kind === "meeting"
             ? [`📅 Consultation booked: ${a.customer}`, line("About", a.topic), line("When", a.when), `\nJoin Google Meet: ${a.link}`, "The client has the invite by email."]
           : a.kind === "proposal"

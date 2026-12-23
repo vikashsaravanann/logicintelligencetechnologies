@@ -12,28 +12,22 @@ Read this first. It says exactly what was and was not extracted.
 
 | Measure | Result |
 |---|---|
-| Profile reached | Yes, read-only, on 23 Dec 2026. It showed 88.2K followers, 2 following, the bio "Master Machine Learning from First Principles", and a payhip.com link plus 2 more |
-| Total post count on profile | **Not shown** to a logged-out visitor |
-| Grid items listed | **12**, then Instagram showed a login wall. I stopped there, as the rules require |
-| Seed posts known from earlier notes | 4 (Dgw_LggiDn3, DhDQew9oG5r, Dg907lqI-Ue, DhA0tVlIWhX). None of them were among the 12 grid items |
-| Carousel known only from screenshots | 1 ("AI wasn't built in Silicon Valley", 12 Dec 2026). Its shortcode is unknown |
-| Total inventoried | **17** posts (12 + 4 + 1) |
-| Deep-extracted, every slide | **2 carousels, 21 slides** (9 + 12), from the founder's phone screenshots |
-| Caption only / earlier notes only | 3 seed reels |
-| Cover date only | 12 grid items |
-| Reels watched in full | 0 (no access to video playback) |
-| Gated items | 3 e-book or code offers behind comment keywords (DEEP, MINDS, EBOOK). **Not obtained**; no comments were made |
+| Profile reached | Yes, logged in as the founder's own account, read-only, on 23 Dec 2026. 88.5K followers |
+| Total post count on profile | **293** |
+| Grid items listed | **293 of 293**, from 7 Oct 2026 (oldest) to 22 Dec 2026 (newest). The two items at the top are probably pinned |
+| Inventory count reconciled | 293 listed = 293 on the profile. No duplicate links |
+| Posts by type | 170 photo or carousel posts, 123 reels |
+| Captions read | **293 of 293**, from each post's public page description. Captions are paraphrased below, never copied |
+| Deep-extracted, every slide | **2 carousels, 21 slides**: #39 (9 slides) and #34 (12 slides), from the founder's phone screenshots |
+| Other carousels | Caption only. Their slide counts were **not** verified |
+| Reels watched in full | 0. All 123 reels are covered by caption only |
+| Gated or call-to-action items | 134 captions ask for a comment keyword, a DM, the link in bio or the e-book. **None were followed** and nothing gated was obtained |
+| Near-duplicate captions | 5 pairs, probably reposts: #99/#135, #164/#170, #188/#198, #209/#280, #256/#284 |
 | Interactions made | None. No likes, comments, follows, saves, shares or messages |
-| Duplicates found | None |
 
-**Not complete.** The full profile was not enumerated: a login wall stopped the listing after 12 items, and the total post count was not visible. Everything below that refers to "the page" means only these 17 items.
+**What this covers:** every post is listed with its link, type, date, likes, comments and topic, and every caption was read. Only 2 carousels were read slide by slide. **It does not cover** the slides of the other carousels or the video content of any reel, so formulas and numbers that appear only on slides or in videos are missing.
 
-### What would finish the job
-
-Either of these lets the remaining posts be listed and read, still read-only:
-
-- **(a)** Log in to Instagram in the Chrome profile Claude uses.
-- **(b)** Send screenshots of each remaining post, as was done for the two carousels.
+Topic labels in §4 were assigned automatically by counting topic keywords in each caption, then spot-checked. A few are imprecise: for example #208 is a meme, but it is labelled "History of AI".
 
 ---
 
@@ -53,69 +47,341 @@ Either of these lets the remaining posts be listed and read, still read-only:
 |---|---|
 | Username | neuron.machinelearning |
 | Display name | Neuron · Learn Machine Learning |
-| Followers / following | 88.2K / 2 |
+| Followers / following | 88.5K / 2 (23 Dec 2026) |
 | Bio substance | Teaches machine learning and data science from first principles. Offers an e-book and a practice playground |
 | Bio links | payhip.com/b/DIPMX (e-book store) plus 2 more (not expanded) |
 | Author named on e-book | Ahmet Duyar |
 | Visual style | Dark or warm-paper backgrounds, orange accent, condensed bold headings, monospace labels, "NEURON." wordmark, small source line at the foot of each slide |
-| Method | Claude in Chrome, logged out, page read and scrolled only |
-| Limitation | A login wall appeared after 12 grid items |
+| Method | Claude in Chrome, logged in as the founder's account, page read and scrolled only; each post's public page fetched for its caption |
+| Limitation | Reels not watched; carousel slides read for 2 posts only |
 
 ---
 
 ## 4. Complete post inventory
 
-The order is as the grid returned it. The first two items appear above newer posts, so they are probably pinned; that is not confirmed.
+Grid order, newest first, as the profile returned it (#1 and #2 are probably pinned). Likes and comments are a snapshot from 23 Dec 2026 and will change. The "Earlier no." column maps the numbers used in §6 to this list.
 
-| # | URL | Type | Date | Cover topic (from image alt text or screenshots) | Deep status |
-|---|---|---|---|---|---|
-| 1 | instagram.com/p/Dg-nZZ6iCJt/ | Photo or carousel | 15 Dec 2026 | Not visible (likely pinned) | Cover only |
-| 2 | instagram.com/p/DgXBLfSiFaK/ | Photo or carousel | 30 Nov 2026 | Not visible (likely pinned) | Cover only |
-| 3 | instagram.com/reel/DhQYOerIkQK/ | Reel | 22 Dec 2026 | Laptop and screen with text | Cover only |
-| 4 | instagram.com/p/DhQTEDooMEM/ | Photo or carousel | 22 Dec 2026 | Poster with text | Cover only |
-| 5 | instagram.com/p/DhPz6DUCECE/ | Photo or carousel | 22 Dec 2026 | Not visible | Cover only |
-| 6 | instagram.com/reel/DhPyzOLo2XR/ | Reel | 22 Dec 2026 | Poster, radar-style graphic | Cover only |
-| 7 | instagram.com/p/DhOBTtei1HW/ | Photo or carousel | 21 Dec 2026 | Illustration, crossword-like poster | Cover only |
-| 8 | instagram.com/reel/DhNNUw8IxWd/ | Reel | 21 Dec 2026 | Screen, radar-style graphic | Cover only |
-| 9 | instagram.com/reel/DhNHLNdIGIl/ | Reel | 21 Dec 2026 | Poster, space imagery | Cover only |
-| 10 | instagram.com/p/DhNFhDRiMnr/ | Photo or carousel | 21 Dec 2026 | Not visible | Cover only |
-| 11 | instagram.com/reel/DhIdRvNo7ni/ | Reel | 19 Dec 2026 | Poster graphic | Cover only |
-| 12 | instagram.com/p/DhF1p9SCPYK/ | Photo or carousel | 18 Dec 2026 | Text image | Cover only |
-| 13 | instagram.com/reel/DhDQew9oG5r/ | Reel | Dec 2026 | Backpropagation, 784 → 128 → 10 | Earlier notes only |
-| 14 | instagram.com/reel/DhA0tVlIWhX/ | Reel | Dec 2026 | Visual cortex vs CNN | Earlier notes only |
-| 15 | unknown shortcode | Carousel, 12 slides | 12 Dec 2026 | "AI wasn't built in Silicon Valley" | **Complete (12/12)** |
-| 16 | instagram.com/p/Dgw_LggiDn3/ | Carousel, 9 slides | 10 Dec 2026 | "What is Deep Learning" | **Complete (9/9)** |
-| 17 | instagram.com/reel/Dg907lqI-Ue/ | Reel | Dec 2026 | 26 equations every model is built from | Earlier notes only |
-
-On the logged-out profile, one more cover was visible but could not be opened before the login wall: "YOU ONLY NEED THIS" with a table, and a cover with a neuron drawing and "NASA..." text. They are probably among items 1–12.
+| # | Link | Type | Date (2026) | Likes | Comments | Topic | Deep status | Earlier no. |
+|---|---|---|---|---|---|---|---|---|
+| 1 | instagram.com/p/Dg-nZZ6iCJt/ | Post | Dec 15 | 222 | 36 | Training: backprop & optimisers | Caption read |  |
+| 2 | instagram.com/p/DgXBLfSiFaK/ | Post | Nov 30 | 198 | 13 | Training: backprop & optimisers | Caption read |  |
+| 3 | instagram.com/reel/DhQYOerIkQK/ | Reel | Dec 22 | 13K | 96 | Maths & statistics | Caption read |  |
+| 4 | instagram.com/p/DhQTEDooMEM/ | Post | Dec 22 | 565 | 7 | Transformers & LLMs | Caption read |  |
+| 5 | instagram.com/p/DhPz6DUCECE/ | Post | Dec 22 | 788 | 14 | Neurons & the brain | Caption read |  |
+| 6 | instagram.com/reel/DhPyzOLo2XR/ | Reel | Dec 22 | 316 | 27 | Built from scratch (projects) | Caption read |  |
+| 7 | instagram.com/p/DhOBTtei1HW/ | Post | Dec 21 | 3,197 | 31 | AI news & culture | Caption read |  |
+| 8 | instagram.com/reel/DhNNUw8IxWd/ | Reel | Dec 21 | 427 | 14 | Neurons & the brain | Caption read |  |
+| 9 | instagram.com/reel/DhNHLNdIGIl/ | Reel | Dec 21 | 384 | 10 | Training: backprop & optimisers | Caption read |  |
+| 10 | instagram.com/p/DhNFhDRiMnr/ | Post | Dec 21 | 256 | 19 | Learning roadmaps | Caption read |  |
+| 11 | instagram.com/reel/DhIdRvNo7ni/ | Reel | Dec 19 | 783 | 5 | Transformers & LLMs | Caption read |  |
+| 12 | instagram.com/p/DhF1p9SCPYK/ | Post | Dec 18 | 185 | 61 | Learning roadmaps | Caption read |  |
+| 13 | instagram.com/reel/DhFt5_hoga_/ | Reel | Dec 18 | 9,168 | 56 | Neurons & the brain | Caption read |  |
+| 14 | instagram.com/p/DhDvM-6iPKX/ | Post | Dec 17 | 917 | 102 | Learning roadmaps | Caption read |  |
+| 15 | instagram.com/reel/DhDQew9oG5r/ | Reel | Dec 17 | 22K | 448 | Training: backprop & optimisers | Caption read | old 13 |
+| 16 | instagram.com/reel/DhC-yQKo4S4/ | Reel | Dec 17 | 419 | 12 | Training: backprop & optimisers | Caption read |  |
+| 17 | instagram.com/reel/DhA_bo2IBqt/ | Reel | Dec 16 | 689 | 6 | Neurons & the brain | Caption read |  |
+| 18 | instagram.com/reel/DhA0tVlIWhX/ | Reel | Dec 16 | 2,307 | 20 | Neurons & the brain | Caption read | old 14 |
+| 19 | instagram.com/p/DhAg8LkI3bV/ | Post | Dec 16 | 513 | 4 | Transformers & LLMs | Caption read |  |
+| 20 | instagram.com/reel/DhAbZs3IzxY/ | Reel | Dec 16 | 866 | 7 | Neurons & the brain | Caption read |  |
+| 21 | instagram.com/reel/Dg-OcpWISWE/ | Reel | Dec 15 | 1,338 | 23 | Neurons & the brain | Caption read |  |
+| 22 | instagram.com/p/Dg-HvPlIGtD/ | Post | Dec 15 | 606 | 6 | Neurons & the brain | Caption read |  |
+| 23 | instagram.com/reel/Dg907lqI-Ue/ | Reel | Dec 15 | 21K | 136 | Training: backprop & optimisers | Caption read | old 17 |
+| 24 | instagram.com/p/Dg8IBlAo_32/ | Post | Dec 14 | 280 | 7 | Built from scratch (projects) | Caption read |  |
+| 25 | instagram.com/p/Dg74DJQiNgK/ | Post | Dec 14 | 701 | 46 | Learning roadmaps | Caption read |  |
+| 26 | instagram.com/reel/Dg7nLrSohyI/ | Reel | Dec 14 | 16K | 178 | Neurons & the brain | Caption read |  |
+| 27 | instagram.com/reel/Dg7jHmgo-41/ | Reel | Dec 14 | 596 | 18 | Training: backprop & optimisers | Caption read |  |
+| 28 | instagram.com/p/Dg7TgrOIfQI/ | Post | Dec 14 | 23K | 65 | Maths & statistics | Caption read |  |
+| 29 | instagram.com/p/Dg5hn2hCBju/ | Post | Dec 13 | 851 | 31 | Vision & CNNs | Caption read |  |
+| 30 | instagram.com/reel/Dgzjtyioji3/ | Reel | Dec 11 | 739 | 45 | Training: backprop & optimisers | Caption read |  |
+| 31 | instagram.com/p/Dg437qGIE-Q/ | Post | Dec 13 | 397 | 17 | Built from scratch (projects) | Caption read |  |
+| 32 | instagram.com/p/Dg2hfoqCOAd/ | Post | Dec 12 | 528 | 61 | Maths & statistics | Caption read |  |
+| 33 | instagram.com/reel/Dg2Na80IrEj/ | Reel | Dec 12 | 415 | 23 | Built from scratch (projects) | Caption read |  |
+| 34 | instagram.com/p/Dg2KXhaCNHp/ | Post | Dec 12 | 758 | 36 | Training: backprop & optimisers | **Complete (12/12 slides)** | old 15 |
+| 35 | instagram.com/p/Dgzu3KVIFzN/ | Post | Dec 11 | 6,457 | 20 | Training: backprop & optimisers | Caption read |  |
+| 36 | instagram.com/reel/DgzjmbxoBVl/ | Reel | Dec 11 | 870 | 62 | Training: backprop & optimisers | Caption read |  |
+| 37 | instagram.com/p/DgxbpQrowtA/ | Post | Dec 10 | 1,970 | 48 | Transformers & LLMs | Caption read |  |
+| 38 | instagram.com/p/DgxXDo3omIb/ | Post | Dec 10 | 1,970 | 141 | Maths & statistics | Caption read |  |
+| 39 | instagram.com/p/Dgw_LggiDn3/ | Post | Dec 10 | 682 | 15 | Neurons & the brain | **Complete (9/9 slides)** | old 16 |
+| 40 | instagram.com/p/DgvZKtzoIdH/ | Post | Dec 9 | 4,507 | 110 | History of AI | Caption read |  |
+| 41 | instagram.com/reel/DgvDuRdOVh3/ | Reel | Dec 9 | 1,435 | 35 | Neurons & the brain | Caption read |  |
+| 42 | instagram.com/p/Dgu9_JHCOy5/ | Post | Dec 9 | 1,922 | 142 | Built from scratch (projects) | Caption read |  |
+| 43 | instagram.com/p/Dgunp93iEHs/ | Post | Dec 9 | 647 | 149 | Learning roadmaps | Caption read |  |
+| 44 | instagram.com/reel/DgsHhE5uZ-a/ | Reel | Dec 8 | 701 | 42 | Training: backprop & optimisers | Caption read |  |
+| 45 | instagram.com/p/Dgr_tAXuK1q/ | Post | Dec 8 | 2,156 | 16 | Neurons & the brain | Caption read |  |
+| 46 | instagram.com/p/DgrxX6nCBOc/ | Post | Dec 8 | 711 | 64 | Built from scratch (projects) | Caption read |  |
+| 47 | instagram.com/reel/Dgpi0NGu_ON/ | Reel | Dec 7 | 2,950 | 178 | Training: backprop & optimisers | Caption read |  |
+| 48 | instagram.com/p/DgpQT7HiCfB/ | Post | Dec 7 | 556 | 30 | Generative models | Caption read |  |
+| 49 | instagram.com/reel/DgpPt5auyWW/ | Reel | Dec 7 | 191 | 8 | Neurons & the brain | Caption read |  |
+| 50 | instagram.com/p/DgnSBahuzvG/ | Post | Dec 6 | 1,151 | 25 | Transformers & LLMs | Caption read |  |
+| 51 | instagram.com/p/Dgm9lq3uace/ | Post | Dec 6 | 2,835 | 26 | Transformers & LLMs | Caption read |  |
+| 52 | instagram.com/p/DgmoD2ACJ0V/ | Post | Dec 6 | 407 | 53 | Generative models | Caption read |  |
+| 53 | instagram.com/reel/Dgk7IDuOIAc/ | Reel | Dec 5 | 5,908 | 117 | Training: backprop & optimisers | Caption read |  |
+| 54 | instagram.com/p/DgkYdGguVAl/ | Post | Dec 5 | 4,916 | 91 | Transformers & LLMs | Caption read |  |
+| 55 | instagram.com/p/DgiK7NxiJaR/ | Post | Dec 4 | 1,523 | 129 | Built from scratch (projects) | Caption read |  |
+| 56 | instagram.com/p/DghqMkUuSI_/ | Post | Dec 4 | 4,140 | 10 | Transformers & LLMs | Caption read |  |
+| 57 | instagram.com/reel/DgfWWkruqBx/ | Reel | Dec 3 | 34K | 176 | Training: backprop & optimisers | Caption read |  |
+| 58 | instagram.com/reel/DgfANngIvFN/ | Reel | Dec 3 | 987 | 17 | Built from scratch (projects) | Caption read |  |
+| 59 | instagram.com/p/Dgeym9_OqP-/ | Post | Dec 3 | 2,515 | 57 | Training: backprop & optimisers | Caption read |  |
+| 60 | instagram.com/p/DgdchikCDw6/ | Post | Dec 2 | 3,711 | 44 | Built from scratch (projects) | Caption read |  |
+| 61 | instagram.com/p/Dgc79NFI-3_/ | Post | Dec 2 | 6,297 | 19 | Built from scratch (projects) | Caption read |  |
+| 62 | instagram.com/p/DgckU3DoK1C/ | Post | Dec 2 | 813 | 25 | Training: backprop & optimisers | Caption read |  |
+| 63 | instagram.com/p/DgcXfr7CCZg/ | Post | Dec 2 | 1,094 | 29 | Neurons & the brain | Caption read |  |
+| 64 | instagram.com/reel/DgcPhKoo60_/ | Reel | Dec 2 | 9,772 | 80 | Training: backprop & optimisers | Caption read |  |
+| 65 | instagram.com/p/DgamV4ZCB8Z/ | Post | Dec 1 | 1,030 | 50 | Generative models | Caption read |  |
+| 66 | instagram.com/p/DgaMBgxCJOz/ | Post | Dec 1 | 1,737 | 61 | Neurons & the brain | Caption read |  |
+| 67 | instagram.com/p/DgaHSe_iEV9/ | Post | Dec 1 | 401 | 27 | Vision & CNNs | Caption read |  |
+| 68 | instagram.com/reel/DgYGBbkohVL/ | Reel | Nov 30 | 993 | 10 | Training: backprop & optimisers | Caption read |  |
+| 69 | instagram.com/p/DgXSFlNojQO/ | Post | Nov 30 | 539 | 0 | Transformers & LLMs | Caption read |  |
+| 70 | instagram.com/p/DgW9TisCKaQ/ | Post | Nov 30 | 398 | 48 | Transformers & LLMs | Caption read |  |
+| 71 | instagram.com/reel/DgW88c0on24/ | Reel | Nov 30 | 597 | 29 | Built from scratch (projects) | Caption read |  |
+| 72 | instagram.com/p/DgVcPDaCJ3X/ | Post | Nov 29 | 1,596 | 103 | Transformers & LLMs | Caption read |  |
+| 73 | instagram.com/p/DgU6HERI-de/ | Post | Nov 29 | 21K | 315 | Transformers & LLMs | Caption read |  |
+| 74 | instagram.com/p/DgUqMH0iCQU/ | Post | Nov 29 | 487 | 34 | Training: backprop & optimisers | Caption read |  |
+| 75 | instagram.com/reel/DgUnpWboK26/ | Reel | Nov 29 | 828 | 52 | Transformers & LLMs | Caption read |  |
+| 76 | instagram.com/p/DgTJQomiLRV/ | Post | Nov 28 | 510 | 38 | Training: backprop & optimisers | Caption read |  |
+| 77 | instagram.com/p/DgSlY__IzUz/ | Post | Nov 28 | 1,806 | 15 | Neurons & the brain | Caption read |  |
+| 78 | instagram.com/reel/DgSccpnIdkp/ | Reel | Nov 28 | 7,308 | 36 | Transformers & LLMs | Caption read |  |
+| 79 | instagram.com/p/DgSJabQCPBO/ | Post | Nov 28 | 307 | 12 | Training: backprop & optimisers | Caption read |  |
+| 80 | instagram.com/p/DgSIOkOCI3f/ | Post | Nov 28 | 1,186 | 22 | Other | Caption read |  |
+| 81 | instagram.com/p/DgRue_HCBLA/ | Post | Nov 27 | 2,413 | 174 | Transformers & LLMs | Caption read |  |
+| 82 | instagram.com/p/DgQNIX0oncC/ | Post | Nov 27 | 14K | 156 | Transformers & LLMs | Caption read |  |
+| 83 | instagram.com/reel/DgPmUTqoiGY/ | Reel | Nov 27 | 608 | 12 | Generative models | Caption read |  |
+| 84 | instagram.com/p/DgPVogIiGzx/ | Post | Nov 27 | 390 | 12 | Neurons & the brain | Caption read |  |
+| 85 | instagram.com/reel/DgNpvFDIHRQ/ | Reel | Nov 26 | 21K | 106 | Training: backprop & optimisers | Caption read |  |
+| 86 | instagram.com/p/DgNJFj4CKZp/ | Post | Nov 26 | 3,321 | 401 | Training: backprop & optimisers | Caption read |  |
+| 87 | instagram.com/p/DgMzwB2iGq4/ | Post | Nov 26 | 560 | 7 | Other | Caption read |  |
+| 88 | instagram.com/p/DgMnmpWIl3w/ | Post | Nov 25 | 906 | 12 | Neurons & the brain | Caption read |  |
+| 89 | instagram.com/p/DgLJAyrIBzH/ | Post | Nov 25 | 1,682 | 11 | Training: backprop & optimisers | Caption read |  |
+| 90 | instagram.com/p/DgKoFgQiDxg/ | Post | Nov 25 | 246 | 9 | Maths & statistics | Caption read |  |
+| 91 | instagram.com/p/DgKhfcPIZpr/ | Post | Nov 25 | 1,572 | 11 | Maths & statistics | Caption read |  |
+| 92 | instagram.com/reel/DgKPTApIriW/ | Reel | Nov 25 | 557 | 13 | Neurons & the brain | Caption read |  |
+| 93 | instagram.com/p/DgKI6fJCPJa/ | Post | Nov 25 | 533 | 8 | Neurons & the brain | Caption read |  |
+| 94 | instagram.com/p/DgJ6pFvCGFZ/ | Post | Nov 24 | 1,613 | 49 | Transformers & LLMs | Caption read |  |
+| 95 | instagram.com/p/DgIJWjNCDVx/ | Post | Nov 24 | 1,198 | 202 | Built from scratch (projects) | Caption read |  |
+| 96 | instagram.com/reel/DgH5UqtIqXa/ | Reel | Nov 24 | 553 | 15 | Neurons & the brain | Caption read |  |
+| 97 | instagram.com/p/DgHnwwQiOkg/ | Post | Nov 24 | 1,178 | 103 | Built from scratch (projects) | Caption read |  |
+| 98 | instagram.com/p/DgHg_WzozuN/ | Post | Nov 24 | 2,488 | 15 | Generative models | Caption read |  |
+| 99 | instagram.com/p/DgFx_IwCImS/ | Post | Nov 23 | 4,355 | 82 | Neurons & the brain | Caption read |  |
+| 100 | instagram.com/p/DgFW8cyIpPu/ | Post | Nov 23 | 2,490 | 14 | Other | Caption read |  |
+| 101 | instagram.com/reel/DgFAamjIV2T/ | Reel | Nov 23 | 527 | 49 | Training: backprop & optimisers | Caption read |  |
+| 102 | instagram.com/p/DgEykmJIepf/ | Post | Nov 22 | 364 | 1 | Training: backprop & optimisers | Caption read |  |
+| 103 | instagram.com/reel/DgExYMOoBzy/ | Reel | Nov 22 | 396 | 24 | Built from scratch (projects) | Caption read |  |
+| 104 | instagram.com/reel/DgDOqRtoSvp/ | Reel | Nov 22 | 983 | 19 | Other | Caption read |  |
+| 105 | instagram.com/p/DgDHc2GiFa7/ | Post | Nov 22 | 432 | 28 | Learning roadmaps | Caption read |  |
+| 106 | instagram.com/reel/DgCrNS_o-a5/ | Reel | Nov 22 | 249 | 124 | Transformers & LLMs | Caption read |  |
+| 107 | instagram.com/reel/DgCeKYUI5TK/ | Reel | Nov 22 | 392 | 11 | Neurons & the brain | Caption read |  |
+| 108 | instagram.com/p/DgCbVLviFC9/ | Post | Nov 22 | 854 | 18 | Neurons & the brain | Caption read |  |
+| 109 | instagram.com/p/DgBR72tCPL3/ | Post | Nov 21 | 509 | 11 | Training: backprop & optimisers | Caption read |  |
+| 110 | instagram.com/p/DgA68BaiFtH/ | Post | Nov 21 | 314 | 7 | Built from scratch (projects) | Caption read |  |
+| 111 | instagram.com/p/DgAHRquiM_7/ | Post | Nov 21 | 271 | 24 | Transformers & LLMs | Caption read |  |
+| 112 | instagram.com/reel/Df_9I5MIDI7/ | Reel | Nov 21 | 875 | 16 | Neurons & the brain | Caption read |  |
+| 113 | instagram.com/p/Df-krnWiFwi/ | Post | Nov 20 | 4,009 | 292 | Built from scratch (projects) | Caption read |  |
+| 114 | instagram.com/reel/Df9cshZIqGB/ | Reel | Nov 20 | 1,219 | 55 | Built from scratch (projects) | Caption read |  |
+| 115 | instagram.com/p/Df5JeEeIC8b/ | Post | Nov 18 | 60 | 11 | Neurons & the brain | Caption read |  |
+| 116 | instagram.com/p/Df41qhUCHdI/ | Post | Nov 18 | 436 | 6 | Training: backprop & optimisers | Caption read |  |
+| 117 | instagram.com/p/Df4CPp_CE83/ | Post | Nov 18 | 922 | 124 | Built from scratch (projects) | Caption read |  |
+| 118 | instagram.com/reel/Df1qhSLo6TX/ | Reel | Nov 17 | 1,035 | 42 | Built from scratch (projects) | Caption read |  |
+| 119 | instagram.com/p/Df2bDuoiPxK/ | Post | Nov 17 | 1,404 | 24 | Training: backprop & optimisers | Caption read |  |
+| 120 | instagram.com/reel/Df1zMf4oNbj/ | Reel | Nov 17 | 951 | 16 | Training: backprop & optimisers | Caption read |  |
+| 121 | instagram.com/p/Df1mQ_iiLiD/ | Post | Nov 17 | 574 | 27 | Vision & CNNs | Caption read |  |
+| 122 | instagram.com/p/DfzoAkNCGKp/ | Post | Nov 16 | 901 | 75 | Transformers & LLMs | Caption read |  |
+| 123 | instagram.com/p/DfzKFQCCD0w/ | Post | Nov 16 | 322 | 39 | Neurons & the brain | Caption read |  |
+| 124 | instagram.com/p/DfyvvA2COvQ/ | Post | Nov 15 | 3,504 | 172 | Generative models | Caption read |  |
+| 125 | instagram.com/p/DfwukGLiPV7/ | Post | Nov 15 | 1,708 | 63 | Neurons & the brain | Caption read |  |
+| 126 | instagram.com/p/DfwlghzCM4Q/ | Post | Nov 15 | 66 | 8 | Built from scratch (projects) | Caption read |  |
+| 127 | instagram.com/p/DfuQnEYiFRx/ | Post | Nov 14 | 890 | 35 | Maths & statistics | Caption read |  |
+| 128 | instagram.com/p/Dfti42tiHxa/ | Post | Nov 13 | 3,695 | 58 | Built from scratch (projects) | Caption read |  |
+| 129 | instagram.com/reel/Dfrbdv3IQgU/ | Reel | Nov 13 | 491 | 6 | Neurons & the brain | Caption read |  |
+| 130 | instagram.com/p/DfrGpRIiDbQ/ | Post | Nov 12 | 468 | 14 | Training: backprop & optimisers | Caption read |  |
+| 131 | instagram.com/p/DfpesBKiI9V/ | Post | Nov 12 | 2,146 | 31 | Neurons & the brain | Caption read |  |
+| 132 | instagram.com/p/DfowdSMiPzc/ | Post | Nov 12 | 3,896 | 355 | Maths & statistics | Caption read |  |
+| 133 | instagram.com/p/DfmUVDBCDj3/ | Post | Nov 11 | 19K | 176 | Neurons & the brain | Caption read |  |
+| 134 | instagram.com/p/Dfl-22_sWuB/ | Post | Nov 10 | 5,719 | 17 | Training: backprop & optimisers | Caption read |  |
+| 135 | instagram.com/p/DfkTVRiCAG9/ | Post | Nov 10 | 4,348 | 57 | Built from scratch (projects) | Caption read; repeat of #99 |  |
+| 136 | instagram.com/reel/DfkCGVLI73W/ | Reel | Nov 10 | 450 | 23 | Built from scratch (projects) | Caption read |  |
+| 137 | instagram.com/p/DfjkvmqiIvx/ | Post | Nov 10 | 739 | 16 | Training: backprop & optimisers | Caption read |  |
+| 138 | instagram.com/p/DfjbcNMCKZN/ | Post | Nov 10 | 1,156 | 67 | Learning roadmaps | Caption read |  |
+| 139 | instagram.com/p/Dfh7sNIiKjM/ | Post | Nov 9 | 341 | 14 | Maths & statistics | Caption read |  |
+| 140 | instagram.com/p/Dfhra2kiJLR/ | Post | Nov 9 | 132 | 13 | Neurons & the brain | Caption read |  |
+| 141 | instagram.com/p/DfhOlNkCF5B/ | Post | Nov 9 | 1,117 | 26 | Transformers & LLMs | Caption read |  |
+| 142 | instagram.com/p/Dfg40swiPeu/ | Post | Nov 9 | 409 | 15 | Built from scratch (projects) | Caption read |  |
+| 143 | instagram.com/reel/Dfgo6kyoNSQ/ | Reel | Nov 8 | 239 | 9 | Training: backprop & optimisers | Caption read |  |
+| 144 | instagram.com/p/DfcaN-8CHbs/ | Post | Nov 7 | 20K | 368 | Neurons & the brain | Caption read |  |
+| 145 | instagram.com/reel/DfbyCTIo6sU/ | Reel | Nov 7 | 651 | 39 | Built from scratch (projects) | Caption read |  |
+| 146 | instagram.com/p/DfbtXMLCI-y/ | Post | Nov 7 | 2,201 | 46 | Built from scratch (projects) | Caption read |  |
+| 147 | instagram.com/p/DfaI9TxiDeI/ | Post | Nov 6 | 678 | 89 | Transformers & LLMs | Caption read |  |
+| 148 | instagram.com/reel/DfZjDfdok6_/ | Reel | Nov 6 | 1,916 | 8 | Training: backprop & optimisers | Caption read |  |
+| 149 | instagram.com/p/DfZgfUkiFlv/ | Post | Nov 6 | 717 | 76 | Training: backprop & optimisers | Caption read |  |
+| 150 | instagram.com/p/DfXU6t4CHhr/ | Post | Nov 5 | 257 | 146 | Neurons & the brain | Caption read |  |
+| 151 | instagram.com/p/DfWwd0EiPWy/ | Post | Nov 5 | 400 | 69 | Maths & statistics | Caption read |  |
+| 152 | instagram.com/reel/DfWjGbLIAmy/ | Reel | Nov 4 | 4,730 | 23 | Neurons & the brain | Caption read |  |
+| 153 | instagram.com/p/DfWf0D6iKgA/ | Post | Nov 4 | 218 | 19 | Vision & CNNs | Caption read |  |
+| 154 | instagram.com/p/DfU0Fl_iAJU/ | Post | Nov 4 | 166 | 3 | Built from scratch (projects) | Caption read |  |
+| 155 | instagram.com/p/DfUw4RTI8Ip/ | Post | Nov 4 | 2,412 | 49 | Transformers & LLMs | Caption read |  |
+| 156 | instagram.com/p/DfUuTPHCDp9/ | Post | Nov 4 | 72 | 0 | Built from scratch (projects) | Caption read |  |
+| 157 | instagram.com/p/DfUL-CeCOKA/ | Post | Nov 4 | 729 | 83 | Training: backprop & optimisers | Caption read |  |
+| 158 | instagram.com/p/DfT6NLVoSh5/ | Post | Nov 3 | 651 | 4 | Built from scratch (projects) | Caption read |  |
+| 159 | instagram.com/reel/DfSsSQ3oxvH/ | Reel | Nov 3 | 287 | 22 | Neurons & the brain | Caption read |  |
+| 160 | instagram.com/p/DfSi7ywIDUa/ | Post | Nov 3 | 636 | 2 | Vision & CNNs | Caption read |  |
+| 161 | instagram.com/reel/DfSbjjyoplY/ | Reel | Nov 3 | 197 | 1 | Training: backprop & optimisers | Caption read |  |
+| 162 | instagram.com/p/DfRmMGlIgc7/ | Post | Nov 3 | 490 | 5 | Transformers & LLMs | Caption read |  |
+| 163 | instagram.com/reel/DfLAhp2I3HR/ | Reel | Oct 31 | 278 | 10 | Maths & statistics | Caption read |  |
+| 164 | instagram.com/reel/DfPBOeCId4W/ | Reel | Nov 2 | 1,020 | 40 | Neurons & the brain | Caption read |  |
+| 165 | instagram.com/p/DfRXtu7I4rB/ | Post | Nov 2 | 763 | 5 | Training: backprop & optimisers | Caption read |  |
+| 166 | instagram.com/p/DfROJ2siOnH/ | Post | Nov 2 | 204 | 2 | Maths & statistics | Caption read |  |
+| 167 | instagram.com/p/DfRGKYDCB0w/ | Post | Nov 2 | 355 | 12 | Built from scratch (projects) | Caption read |  |
+| 168 | instagram.com/p/DfP-m3iiOGS/ | Post | Nov 2 | 305 | 42 | Built from scratch (projects) | Caption read |  |
+| 169 | instagram.com/p/DfPkz_LCJqk/ | Post | Nov 2 | 774 | 47 | Other | Caption read |  |
+| 170 | instagram.com/reel/DfPBTVtoF50/ | Reel | Nov 2 | 329 | 31 | Neurons & the brain | Caption read; repeat of #164 |  |
+| 171 | instagram.com/reel/DfO86sCIism/ | Reel | Nov 2 | 403 | 11 | Transformers & LLMs | Caption read |  |
+| 172 | instagram.com/p/DfOwiDnCDzc/ | Post | Nov 1 | 899 | 31 | Neurons & the brain | Caption read |  |
+| 173 | instagram.com/reel/DfOr7-ToQx-/ | Reel | Nov 1 | 332 | 13 | Maths & statistics | Caption read |  |
+| 174 | instagram.com/reel/DfNKbxYoQm_/ | Reel | Nov 1 | 416 | 19 | Training: backprop & optimisers | Caption read |  |
+| 175 | instagram.com/p/DfMlBY_CFeN/ | Post | Nov 1 | 607 | 44 | Learning roadmaps | Caption read |  |
+| 176 | instagram.com/reel/DfMkD7uotAM/ | Reel | Nov 1 | 369 | 9 | Training: backprop & optimisers | Caption read |  |
+| 177 | instagram.com/p/DfMj3JCiDn2/ | Post | Nov 1 | 804 | 46 | Learning roadmaps | Caption read |  |
+| 178 | instagram.com/p/DfKeZhQCLau/ | Post | Oct 31 | 530 | 21 | Transformers & LLMs | Caption read |  |
+| 179 | instagram.com/reel/DfKLIfToVXr/ | Reel | Oct 31 | 253 | 15 | Training: backprop & optimisers | Caption read |  |
+| 180 | instagram.com/p/DfKCOtyiM22/ | Post | Oct 31 | 637 | 89 | Built from scratch (projects) | Caption read |  |
+| 181 | instagram.com/p/DfJ6FjGiMNu/ | Post | Oct 31 | 410 | 1 | Training: backprop & optimisers | Caption read |  |
+| 182 | instagram.com/p/DfJ4tCiiAEp/ | Post | Oct 31 | 247 | 15 | Built from scratch (projects) | Caption read |  |
+| 183 | instagram.com/reel/DfIQKuRoPx6/ | Reel | Oct 30 | 845 | 20 | Neurons & the brain | Caption read |  |
+| 184 | instagram.com/reel/DfIFhoaoE8I/ | Reel | Oct 30 | 3,960 | 148 | Built from scratch (projects) | Caption read |  |
+| 185 | instagram.com/p/DfIAjK9CGMt/ | Post | Oct 30 | 352 | 67 | Built from scratch (projects) | Caption read |  |
+| 186 | instagram.com/p/DfHzJrwiG4q/ | Post | Oct 30 | 1,447 | 336 | Training: backprop & optimisers | Caption read |  |
+| 187 | instagram.com/reel/DfHXO6VIhwa/ | Reel | Oct 30 | 536 | 3 | Training: backprop & optimisers | Caption read |  |
+| 188 | instagram.com/reel/DfG9TXhIJiu/ | Reel | Oct 29 | 431 | 14 | Other | Caption read |  |
+| 189 | instagram.com/p/DfG2KQUiAGh/ | Post | Oct 29 | 433 | 29 | Training: backprop & optimisers | Caption read |  |
+| 190 | instagram.com/p/DfFJTzLiPLI/ | Post | Oct 29 | 1,231 | 166 | Training: backprop & optimisers | Caption read |  |
+| 191 | instagram.com/p/DfEoAVBiON7/ | Post | Oct 29 | 194 | 8 | Generative models | Caption read |  |
+| 192 | instagram.com/p/DfEYoi2oRKj/ | Post | Oct 28 | 1,093 | 7 | Maths & statistics | Caption read |  |
+| 193 | instagram.com/p/DfDNRDho5xS/ | Post | Oct 28 | 473 | 2 | Training: backprop & optimisers | Caption read |  |
+| 194 | instagram.com/p/DfC0ICuIFt4/ | Post | Oct 28 | 1,475 | 6 | Training: backprop & optimisers | Caption read |  |
+| 195 | instagram.com/reel/DfCGZ6iI53-/ | Reel | Oct 28 | 465 | 19 | Other | Caption read |  |
+| 196 | instagram.com/p/DfBuuhXCIVO/ | Post | Oct 27 | 1,008 | 58 | Vision & CNNs | Caption read |  |
+| 197 | instagram.com/p/DfAi0SkCHtR/ | Post | Oct 27 | 320 | 8 | Built from scratch (projects) | Caption read |  |
+| 198 | instagram.com/reel/DfAZp-_IqCr/ | Reel | Oct 27 | 284 | 14 | Other | Caption read; repeat of #188 |  |
+| 199 | instagram.com/p/DfATDuUCJ9O/ | Post | Oct 27 | 122 | 0 | Other | Caption read |  |
+| 200 | instagram.com/reel/De_s22jotWa/ | Reel | Oct 27 | 456 | 20 | Training: backprop & optimisers | Caption read |  |
+| 201 | instagram.com/p/De_hqjhiLZn/ | Post | Oct 27 | 106 | 23 | Learning roadmaps | Caption read |  |
+| 202 | instagram.com/reel/De91HDFIfim/ | Reel | Oct 26 | 358 | 17 | Built from scratch (projects) | Caption read |  |
+| 203 | instagram.com/p/De9wEJ4iA-8/ | Post | Oct 26 | 325 | 31 | Built from scratch (projects) | Caption read |  |
+| 204 | instagram.com/reel/De9dcHMIb-D/ | Reel | Oct 26 | 338 | 5 | Neurons & the brain | Caption read |  |
+| 205 | instagram.com/p/De9ROEKCEUn/ | Post | Oct 26 | 2,071 | 39 | Neurons & the brain | Caption read |  |
+| 206 | instagram.com/reel/De9Gfaeo04A/ | Reel | Oct 26 | 571 | 2 | Maths & statistics | Caption read |  |
+| 207 | instagram.com/p/De7NdikiAZv/ | Post | Oct 25 | 381 | 11 | Vision & CNNs | Caption read |  |
+| 208 | instagram.com/p/De6-FvWI1nH/ | Post | Oct 25 | 6,390 | 35 | History of AI | Caption read |  |
+| 209 | instagram.com/p/De6u2GBImIT/ | Post | Oct 25 | 726 | 10 | Training: backprop & optimisers | Caption read |  |
+| 210 | instagram.com/p/De6so6TiFGk/ | Post | Oct 25 | 85 | 5 | Training: backprop & optimisers | Caption read |  |
+| 211 | instagram.com/p/De48KISiFD9/ | Post | Oct 24 | 3,281 | 59 | Neurons & the brain | Caption read |  |
+| 212 | instagram.com/p/De4ILgDiNyu/ | Post | Oct 24 | 953 | 92 | Built from scratch (projects) | Caption read |  |
+| 213 | instagram.com/reel/De4FQ_HIlHr/ | Reel | Oct 24 | 114 | 3 | Other | Caption read |  |
+| 214 | instagram.com/reel/De4Cpz9oGVc/ | Reel | Oct 24 | 327 | 6 | Neurons & the brain | Caption read |  |
+| 215 | instagram.com/reel/De2luHlo6Fs/ | Reel | Oct 23 | 510 | 6 | Training: backprop & optimisers | Caption read |  |
+| 216 | instagram.com/reel/De0_lzroqI5/ | Reel | Oct 23 | 1,098 | 9 | Neurons & the brain | Caption read |  |
+| 217 | instagram.com/p/De06oNkiGTs/ | Post | Oct 22 | 66 | 4 | Built from scratch (projects) | Caption read |  |
+| 218 | instagram.com/reel/DezFU_2IIxU/ | Reel | Oct 22 | 3,649 | 28 | Training: backprop & optimisers | Caption read |  |
+| 219 | instagram.com/p/DeyqZurITR-/ | Post | Oct 22 | 369 | 8 | Training: backprop & optimisers | Caption read |  |
+| 220 | instagram.com/p/DeybQI6I8gW/ | Post | Oct 22 | 422 | 9 | Maths & statistics | Caption read |  |
+| 221 | instagram.com/p/DewvKgRoFRv/ | Post | Oct 21 | 1,975 | 4 | Neurons & the brain | Caption read |  |
+| 222 | instagram.com/p/Dewg18LiFEw/ | Post | Oct 21 | 98 | 8 | Learning roadmaps | Caption read |  |
+| 223 | instagram.com/p/Dev2MKTCPxu/ | Post | Oct 21 | 76 | 0 | Maths & statistics | Caption read |  |
+| 224 | instagram.com/reel/DevsykNol12/ | Reel | Oct 20 | 467 | 11 | Neurons & the brain | Caption read |  |
+| 225 | instagram.com/reel/Deuf6V6oLD8/ | Reel | Oct 20 | 341 | 17 | Built from scratch (projects) | Caption read |  |
+| 226 | instagram.com/p/Det-knICDVe/ | Post | Oct 20 | 700 | 144 | Built from scratch (projects) | Caption read |  |
+| 227 | instagram.com/p/DetLvaeCMn0/ | Post | Oct 19 | 297 | 25 | Neurons & the brain | Caption read |  |
+| 228 | instagram.com/reel/DesSEnqI0tk/ | Reel | Oct 19 | 424 | 28 | Built from scratch (projects) | Caption read |  |
+| 229 | instagram.com/reel/Derz_uNoyCl/ | Reel | Oct 19 | 457 | 35 | Maths & statistics | Caption read |  |
+| 230 | instagram.com/p/DerzqqviEq4/ | Post | Oct 19 | 148 | 3 | Training: backprop & optimisers | Caption read |  |
+| 231 | instagram.com/p/DerkjO3iCzc/ | Post | Oct 19 | 144 | 3 | Built from scratch (projects) | Caption read |  |
+| 232 | instagram.com/reel/DerOLxFoAIu/ | Reel | Oct 19 | 181 | 2 | Training: backprop & optimisers | Caption read |  |
+| 233 | instagram.com/reel/DerNpoJompd/ | Reel | Oct 19 | 142 | 2 | Built from scratch (projects) | Caption read |  |
+| 234 | instagram.com/reel/DerMRuGIezu/ | Reel | Oct 19 | 122 | 3 | Neurons & the brain | Caption read |  |
+| 235 | instagram.com/reel/DerJnq8IKF4/ | Reel | Oct 19 | 183 | 3 | Neurons & the brain | Caption read |  |
+| 236 | instagram.com/reel/Deqq73FIgkt/ | Reel | Oct 18 | 1,276 | 58 | Built from scratch (projects) | Caption read |  |
+| 237 | instagram.com/p/Depd2_6iP81/ | Post | Oct 18 | 106 | 18 | Transformers & LLMs | Caption read |  |
+| 238 | instagram.com/p/DepEbR-iNnY/ | Post | Oct 18 | 203 | 3 | Training: backprop & optimisers | Caption read |  |
+| 239 | instagram.com/reel/Deo5vSxIfKg/ | Reel | Oct 18 | 289 | 10 | Neurons & the brain | Caption read |  |
+| 240 | instagram.com/reel/Deom910o0zF/ | Reel | Oct 18 | 350 | 8 | Neurons & the brain | Caption read |  |
+| 241 | instagram.com/p/DeodghxI9QE/ | Post | Oct 18 | 440 | 0 | Built from scratch (projects) | Caption read |  |
+| 242 | instagram.com/reel/DeoLWUeIc1x/ | Reel | Oct 18 | 179 | 6 | Built from scratch (projects) | Caption read |  |
+| 243 | instagram.com/reel/DeoJvUoIi8V/ | Reel | Oct 18 | 194 | 5 | Built from scratch (projects) | Caption read |  |
+| 244 | instagram.com/reel/Dem2WydoJbv/ | Reel | Oct 17 | 251 | 17 | Learning roadmaps | Caption read |  |
+| 245 | instagram.com/p/DemiGkpCPOa/ | Post | Oct 17 | 120 | 6 | Built from scratch (projects) | Caption read |  |
+| 246 | instagram.com/reel/DemVZWQIKPf/ | Reel | Oct 17 | 210 | 6 | Transformers & LLMs | Caption read |  |
+| 247 | instagram.com/reel/DeljvbKIhQ-/ | Reel | Oct 17 | 7,402 | 164 | Maths & statistics | Caption read |  |
+| 248 | instagram.com/p/DekbX1eiGLn/ | Post | Oct 16 | 254 | 10 | Maths & statistics | Caption read |  |
+| 249 | instagram.com/reel/DekDr_nIzvR/ | Reel | Oct 16 | 204 | 7 | Built from scratch (projects) | Caption read |  |
+| 250 | instagram.com/p/DejgPXfiEvk/ | Post | Oct 16 | 206 | 8 | Neurons & the brain | Caption read |  |
+| 251 | instagram.com/p/DejSYdxIvhX/ | Post | Oct 16 | 3,809 | 36 | Vision & CNNs | Caption read |  |
+| 252 | instagram.com/p/DejNuY5Idty/ | Post | Oct 16 | 322 | 1 | Training: backprop & optimisers | Caption read |  |
+| 253 | instagram.com/reel/DeiuPZJI_jt/ | Reel | Oct 15 | 111 | 1 | Transformers & LLMs | Caption read |  |
+| 254 | instagram.com/reel/DehdUUNowHM/ | Reel | Oct 15 | 143 | 0 | Transformers & LLMs | Caption read |  |
+| 255 | instagram.com/p/Deg_xbDIAOt/ | Post | Oct 15 | 815 | 5 | Maths & statistics | Caption read |  |
+| 256 | instagram.com/reel/DegQUODIjVo/ | Reel | Oct 14 | 497 | 3 | Built from scratch (projects) | Caption read |  |
+| 257 | instagram.com/reel/DegO4Iho_gx/ | Reel | Oct 14 | 191 | 0 | Built from scratch (projects) | Caption read |  |
+| 258 | instagram.com/reel/DegK_29IP-M/ | Reel | Oct 14 | 118 | 0 | Training: backprop & optimisers | Caption read |  |
+| 259 | instagram.com/p/DegFp34iI8Q/ | Post | Oct 14 | 377 | 9 | Maths & statistics | Caption read |  |
+| 260 | instagram.com/p/DeedXW4o7Ny/ | Post | Oct 14 | 1,658 | 7 | Vision & CNNs | Caption read |  |
+| 261 | instagram.com/reel/Dedo1jTowRj/ | Reel | Oct 13 | 200 | 0 | Built from scratch (projects) | Caption read |  |
+| 262 | instagram.com/reel/DedhDYTs0oc/ | Reel | Oct 13 | 433 | 11 | Built from scratch (projects) | Caption read |  |
+| 263 | instagram.com/reel/Deb7B8sI2WP/ | Reel | Oct 13 | 375 | 5 | Training: backprop & optimisers | Caption read |  |
+| 264 | instagram.com/reel/DebcYtWILW7/ | Reel | Oct 13 | 567 | 8 | Built from scratch (projects) | Caption read |  |
+| 265 | instagram.com/p/DeZCkpPiJ-O/ | Post | Oct 12 | 340 | 13 | Built from scratch (projects) | Caption read |  |
+| 266 | instagram.com/reel/DeYzZkkItbW/ | Reel | Oct 12 | 554 | 13 | Training: backprop & optimisers | Caption read |  |
+| 267 | instagram.com/p/DeYba-ICKsC/ | Post | Oct 11 | 151 | 0 | Built from scratch (projects) | Caption read |  |
+| 268 | instagram.com/reel/DeYXMwjISjV/ | Reel | Oct 11 | 1,125 | 29 | Built from scratch (projects) | Caption read |  |
+| 269 | instagram.com/p/DeXDG2QiHRe/ | Post | Oct 11 | 352 | 1 | Maths & statistics | Caption read |  |
+| 270 | instagram.com/reel/DeWjfRlIrmR/ | Reel | Oct 11 | 548 | 4 | Training: backprop & optimisers | Caption read |  |
+| 271 | instagram.com/reel/DeWOspyIzO4/ | Reel | Oct 11 | 742 | 3 | Built from scratch (projects) | Caption read |  |
+| 272 | instagram.com/reel/DeWMjVvoYZ0/ | Reel | Oct 11 | 1,817 | 4 | Built from scratch (projects) | Caption read |  |
+| 273 | instagram.com/reel/DeWLDTusQLR/ | Reel | Oct 11 | 359 | 1 | Built from scratch (projects) | Caption read |  |
+| 274 | instagram.com/p/DeUoYfqCCRD/ | Post | Oct 10 | 943 | 19 | Built from scratch (projects) | Caption read |  |
+| 275 | instagram.com/p/DeUULjBoeGm/ | Post | Oct 10 | 274 | 5 | Vision & CNNs | Caption read |  |
+| 276 | instagram.com/reel/DeTz-CCoVKm/ | Reel | Oct 10 | 392 | 2 | Vision & CNNs | Caption read |  |
+| 277 | instagram.com/reel/DeTg5TfId6l/ | Reel | Oct 10 | 3,071 | 7 | Built from scratch (projects) | Caption read |  |
+| 278 | instagram.com/reel/DeTgfEfIzn-/ | Reel | Oct 10 | 338 | 3 | Neurons & the brain | Caption read |  |
+| 279 | instagram.com/reel/DeSLZK9oUky/ | Reel | Oct 9 | 1,298 | 7 | Neurons & the brain | Caption read |  |
+| 280 | instagram.com/p/DeRrU-7I_an/ | Post | Oct 9 | 3,727 | 38 | Training: backprop & optimisers | Caption read; repeat of #209 |  |
+| 281 | instagram.com/reel/DeRNXXMoH--/ | Reel | Oct 9 | 8,727 | 23 | Neurons & the brain | Caption read |  |
+| 282 | instagram.com/reel/DeRKkzYoudO/ | Reel | Oct 9 | 163 | 0 | Transformers & LLMs | Caption read |  |
+| 283 | instagram.com/reel/DeQum2VoWNb/ | Reel | Oct 8 | 705 | 4 | Training: backprop & optimisers | Caption read |  |
+| 284 | instagram.com/reel/DeQuUyPo8pR/ | Reel | Oct 8 | 28K | 181 | Built from scratch (projects) | Caption read; repeat of #256 |  |
+| 285 | instagram.com/reel/DePKLH8otCO/ | Reel | Oct 8 | 2,153 | 15 | Neurons & the brain | Caption read |  |
+| 286 | instagram.com/reel/DeOngHptjQl/ | Reel | Oct 8 | 15K | 40 | Neurons & the brain | Caption read |  |
+| 287 | instagram.com/reel/DeOIa4Iozxo/ | Reel | Oct 7 | 240 | 0 | Other | Caption read |  |
+| 288 | instagram.com/reel/DeOINmVoUIf/ | Reel | Oct 7 | 307 | 0 | Maths & statistics | Caption read |  |
+| 289 | instagram.com/reel/DeOH_7NoCyD/ | Reel | Oct 7 | 870 | 1 | Other | Caption read |  |
+| 290 | instagram.com/reel/DeOGjvzI7Y6/ | Reel | Oct 7 | 513 | 1 | Learning roadmaps | Caption read |  |
+| 291 | instagram.com/reel/DeM8itcoifS/ | Reel | Oct 7 | 212 | 0 | Transformers & LLMs | Caption read |  |
+| 292 | instagram.com/reel/DeMd7x-oyKl/ | Reel | Oct 7 | 1,075 | 2 | Training: backprop & optimisers | Caption read |  |
+| 293 | instagram.com/reel/DeMLlA6oEXP/ | Reel | Oct 7 | 291 | 1 | Neurons & the brain | Caption read |  |
 
 ---
 
 ## 5. Topic map
 
-| Group | Items | Main ideas |
+| Topic | Posts | Main ideas (paraphrased) |
 |---|---|---|
-| Biological vs artificial neurons | 16 (slides 1–2), 14 | Dendrites, soma and axon versus a weighted sum, bias and activation. The brain has about 86 billion neurons |
-| Activation functions | 16 (2, 3) | sigmoid, tanh, softmax |
-| Layers, "deep" | 16 (3), 13 | Many layers build up features: lines, then curves, then whole shapes |
-| Loss functions | 16 (4), 15 (3, 7, 11) | Cross-entropy −log p; least squares; entropy |
-| Backpropagation | 16 (5), 15 (9), 13 | Chain rule; ∂L/∂wᵢⱼ = δⱼaᵢ |
-| Gradient descent and optimisers | 16 (6), 15 (4) | θ ← θ − η∇L; Adam |
-| Generalisation | 16 (7) | Held-out points; accuracy dips before it improves |
-| Scale | 16 (8) | 1,141 → ~60 million → 175 billion weights |
-| Probability and statistics | 15 (2, 5, 6) | Bayes; the Markov property; maximum likelihood |
-| CNNs and vision | 14 | V1 orientation cells vs 3×3 filters; 589/597 correct |
-| Transformers and attention | 15 (10, 11), 17 | softmax(QKᵀ/√dₖ)V |
-| History of ML | 15 (all) | Nine people across 254 years |
-| Promotional or gated | 16 (9), 15 (12), 13, 14, 17 | E-book with comment keywords |
+| Training: backprop & optimisers | 67 | Learning starts from random weights: forward pass, loss, backpropagation, then a gradient step, repeated. Adam, learning rates, loss curves and gradient descent worked by hand. Posters of the core equations (#23, #9) |
+| Built from scratch (projects) | 65 | Networks written in plain NumPy and trained on real data: 8×8 handwritten digits (#284), breast-cancer tumours (#33), diabetes progression (#24), clothing photos (#44), NASA Kepler signals (#5, #6). Lists of projects worth building. A recurring point: on small tabular data a linear model often beats a deep one (#31) |
+| Neurons & the brain | 59 | The biological neuron against the artificial one (#26, #39). Leaky integrate-and-fire spiking (#17). Visual-cortex orientation cells as the first CNN (#18). Live animations of networks growing. Memes about dropout and dead ReLUs (#22) |
+| Transformers & LLMs | 32 | y = wx + b as the basic building block (#73). Attention: every token scores every other, softmax turns the scores into weights, and the output is a weighted sum (#82). How the next word is sampled (#38). The papers behind modern AI (#81). A critique of thin API-wrapper startups (#69) |
+| Maths & statistics | 24 | The four maths pillars: linear algebra, calculus, probability and statistics (#32). Statistics behind the losses: expectation gives MSE, maximum likelihood gives cross-entropy (#48, #49). Symbol glossaries (#78, #68). Softmax intuition (#91) |
+| Learning roadmaps | 13 | Learning plans of 15 and 30 days (#10, #14), 6-stage roadmaps (#138, #70) and a short ordered list of courses (#177) |
+| Other | 12 | Gradient boosting on tabular competitions (#100), R packages (#80), physics side projects (#104) and plain-language explainers of algorithms (#289) |
+| Vision & CNNs | 11 | Convolution filters that learn edges and textures (#260). Backpropagation through a convolution by hand (#67). Single-page algorithm cheat sheets (#251, #196) |
+| Generative models | 7 | Bias and variance (#98). Diffusion as gradual noise removal. Project lists that include generative models (#124, #65) |
+| History of AI | 2 | Linear regression from 1805 as the root of today's models (#40). One meme (#208) |
+| AI news & culture | 1 | A story about AI agents that, by the creator's account, drifted off their assigned task (#7). This is a creator claim, not independently verified |
 
-**Gaps in the page** (from what was seen): tokenisation, embeddings, pre-training data, instruction tuning, RLHF/DPO, LoRA, RAG, memory, tools/MCP, agents, evaluation, safety and serving. Sections 9–13 fill these from primary sources.
+**Gaps in the page**: tokenisation, embeddings, pre-training data, instruction tuning, RLHF/DPO, LoRA, RAG, memory, tools/MCP, agents, evaluation, safety and serving. They get little or no coverage in the captions. Sections 9–13 fill them from primary sources.
 
 ---
 
 ## 6. Post-by-post deep extraction
 
-### Post 16 — "What is Deep Learning, and how does it actually work?" (carousel, 9 slides)
+### Post #39 (earlier no. 16) — "What is Deep Learning, and how does it actually work?" (carousel, 9 slides)
 
 - URL: https://www.instagram.com/p/Dgw_LggiDn3/ (the link supplied opens at slide 9)
 - Date: 10 December 2026
@@ -242,7 +508,7 @@ On the logged-out profile, one more cover was visible but could not be opened be
 - **Call to action:** comment the keyword DEEP to receive the e-book link and the carousel's code by DM.
 - **Gated / not obtained:** no comment was made.
 
-### Post 15 — "AI wasn't built in Silicon Valley" (carousel, 12 slides)
+### Post #34 (earlier no. 15) — "AI wasn't built in Silicon Valley" (carousel, 12 slides), instagram.com/p/Dg2KXhaCNHp/
 
 - Date: 12 December 2026. The shortcode was not captured, because the post comes from the founder's screenshots.
 - Engagement in the screenshots: 36 comments, 62 reposts.
@@ -292,7 +558,7 @@ On the logged-out profile, one more cover was visible but could not be opened be
 - Adam, a descendant of Cauchy's gradient descent;
 - attention (the Eight).
 
-### Posts 13, 14, 17 — earlier seed reels (from earlier notes; not re-watched)
+### Posts #15, #18, #23 (earlier nos. 13, 14, 17) — earlier seed reels (from earlier notes; not re-watched)
 
 - **13 · Backpropagation reel** (DhDQew9oG5r):
   - inputs × weights + bias, then prediction, loss, backprop and gradient descent;
@@ -383,8 +649,8 @@ On the logged-out profile, one more cover was visible but could not be opened be
 
 Defined in `src/lib/logic/learning/pure.ts` as `SKILL_CURRICULUM`. The teacher engine is an open model, not Claude. It answers the questions in order, so each unit finishes before the next starts. Progress shows on Admin › AI Lab › Skill curriculum.
 
-1. Neurons and deep learning (from post 16)
-2. History of machine learning (from post 15)
+1. Neurons and deep learning (from post #39)
+2. History of machine learning (from post #34)
 3. Places (Coimbatore, Tamil Nadu, temples, hill stations; how to answer when there is no live address data)
 4. Food (South Indian dishes, Chettinad cuisine, balanced plates; send medical diet questions to a professional)
 5. Colours (RGB/HEX/HSL, colour schemes, contrast for accessibility)
@@ -410,10 +676,10 @@ Memory figures are estimates for the weights alone. Training needs several times
 
 | Model | Params | Context | Modality | Licence | BF16 weights | 4-bit weights | LoRA/QLoRA fit | Logic SI role |
 |---|---|---|---|---|---|---|---|---|
-| Qwen3-0.6B | 0.6B | 32K | Text | Apache 2.0 | ~1.2 GB | ~0.4 GB | Easy (free Kaggle T4) | Router, classifier, CPU serving |
+| Qwen3-0.6B | 0.6B | 32K | Text | Apache 2.0 | ~1.2 GB | ~0.4 GB | Easy (Kaggle's no-cost T4) | Router, classifier, CPU serving |
 | Qwen3-1.7B | 1.7B | 32K | Text | Apache 2.0 | ~3.4 GB | ~1.1 GB | Easy (**trained 23 Dec**) | Fast assistant |
 | Qwen3-4B | 4B | 32K (longer with YaRN) | Text | Apache 2.0 | ~8 GB | ~2.5 GB | QLoRA on a T4/P100 | Main small Logic model |
-| Qwen3-8B | 8B | 32K (longer with YaRN) | Text | Apache 2.0 | ~16 GB | ~5 GB | QLoRA, tight on a free GPU | Reasoning and coding |
+| Qwen3-8B | 8B | 32K (longer with YaRN) | Text | Apache 2.0 | ~16 GB | ~5 GB | QLoRA, tight on a no-cost GPU | Reasoning and coding |
 | Gemma 3 270M | 0.27B | 32K | Text | Gemma Terms | ~0.5 GB | ~0.2 GB | Easy | Tiny router, on-device |
 | Gemma 3 1B | 1B | 32K | Text | Gemma Terms | ~2 GB | ~0.7 GB | Easy | Fast assistant |
 | Gemma 3 4B | 4B | 128K | Text + image | Gemma Terms | ~8 GB | ~2.6 GB | QLoRA | Vision-capable small model |
@@ -506,9 +772,10 @@ Sources: public announcements known up to mid-2026. Capabilities change fast, so
 
 ## 14. Sources and exact post links
 - Profile: https://www.instagram.com/neuron.machinelearning/
-- Post 16: https://www.instagram.com/p/Dgw_LggiDn3/
-- Posts 13, 14, 17: https://www.instagram.com/reel/DhDQew9oG5r/ · https://www.instagram.com/reel/DhA0tVlIWhX/ · https://www.instagram.com/reel/Dg907lqI-Ue/
-- Grid items 1–12: see §4.
+- Post #39: https://www.instagram.com/p/Dgw_LggiDn3/
+- Post #34: https://www.instagram.com/p/Dg2KXhaCNHp/
+- Posts #15, #18, #23: https://www.instagram.com/reel/DhDQew9oG5r/ · https://www.instagram.com/reel/DhA0tVlIWhX/ · https://www.instagram.com/reel/Dg907lqI-Ue/
+- All 293 posts: see §4. The same list is saved as `training/neuron/inventory.tsv`.
 - Papers named on slides:
   - Rumelhart, Hinton & Williams, *Nature* 323 (1986);
   - Vaswani et al., arXiv 1706.03762 (2017);
@@ -518,7 +785,7 @@ Sources: public announcements known up to mid-2026. Capabilities change fast, so
 - Verification script: `training/neuron/verify_carousels.py` (19/19 checks pass).
 
 ## 15. Final completeness statement
-- Two carousels are fully extracted, all 21 slides with every formula and number; 19 numeric claims were recomputed and all match.
-- 12 more grid items are listed by link, type and date only. 3 seed reels are known from earlier notes only.
-- The full profile is **not** covered: a login wall stopped the listing at 12 items, and the total post count was not visible.
-- Gated e-books and code were not obtained, by design.
+- **Listing: complete.** All 293 posts on the profile are inventoried with link, type, date, likes, comments and topic, and every caption was read and paraphrased.
+- **Slides: partial.** Two carousels (#34 and #39) are extracted slide by slide: 21 slides, with every formula and number. 19 numeric claims were recomputed, and all match. The other 168 photo and carousel posts are covered by caption only.
+- **Reels: caption only.** None of the 123 reels was watched.
+- Gated e-books and code were not obtained, by design. No interactions were made.

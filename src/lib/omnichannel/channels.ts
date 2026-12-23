@@ -10,6 +10,7 @@ import { channelLeadSignal, formatForChannel, stripTelegramHtml } from "./format
 import { liveLookupRich, liveNeed } from "@/lib/logic/live-search";
 import { fixSiteLinks, siteLinksPromptLine } from "@/config/site-links";
 import { agreementCheckReply, asksToVerify, extractAgreementCodes, NO_CODE_IN_DOCUMENT } from "./media-pure";
+import { botResumedReply, handoffFallbackReply, handoffNextStep, handoffReply, wantsBot, wantsHuman } from "./handoff-pure";
 import { decideLanguage, LANGUAGE_QUESTION, languageInstruction, languageSavedReply, type ReplyLanguage } from "./language";
 import type { InboundMedia } from "./media";
 
@@ -314,6 +315,7 @@ const CHANNEL_RULES = (channel: LiveChannel) =>
     channel === "instagram" ? "Instagram messages must stay under 900 characters." : "Keep each reply under 1,200 characters.",
     "FORMAT: start with a short **bold title** when the answer has structure; use **bold** for key words, short bullet lists (- item) or numbered steps; one idea per line; no tables, no # headings, no long paragraphs. Greetings and one-line answers need no title.",
     "Reply in the same language and style the person uses (English, Tamil or Tanglish).",
+    "HUMAN HELP: if someone is frustrated or asks for a person, tell them they can type HUMAN at any time and a LIT team member will reply within 24 hours.",
     "SALES FLOW: answer exactly what they asked first, then move the conversation forward one step at a time: understand their business and the problem they want solved, ask ONE short question at a time (what they need, who it is for, timeline, budget range), show how LIT solves it with the relevant service and starting price, and when they are interested offer the ₹49 consultation (https://www.logicintelligencetechnologies.in/book-consultation) or a quotation. Never pressure, never invent prices or promises, never say anything is free.",
     "PROPOSAL → QUOTATION: when someone clearly wants to go ahead with a project, collect their name, business name and email (one question at a time), then tell them a written **proposal** (scope, deliverables and timeline, no prices) will be emailed to them. The system emails the proposal and its link automatically; never paste proposal or quotation links yourself and never put amounts in a proposal. After they have seen the proposal and are happy, ask: \"Shall I send you the quotation with pricing, maintenance plans and the online payment link?\" A yes starts the quotation; it reaches their email within **24 hours**.",
     "SUPPORT (existing clients): be calm and helpful, collect what went wrong, the website or product, and their email, then point them to https://www.logicintelligencetechnologies.in/support for a ticket; urgent issues are reviewed within **24 hours**.",
@@ -513,7 +515,35 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   // The founder replying with a Meet link confirms a consultation instead of chatting with the AI.
   const { handleFounderCommand } = await import("./founder");
   if (await handleFounderCommand(msg)) return;
-  if (await humanTakeover(msg.channel, msg.chatId)) return;
+  const paused = await humanTakeover(msg.channel, msg.chatId);
+  if (paused && wantsBot(msg.text)) {
+    await db
+      .from("channel_chats")
+      .update({ ai_paused: false, handoff_requested_at: null, handoff_answered_at: null, handoff_reminders: 0 })
+      .eq("channel", msg.channel)
+      .eq("chat_id", msg.chatId);
+    const body = formatForChannel(botResumedReply(msg.text), msg.channel);
+    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
+    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+    return;
+  }
+  if (paused) return;
+  if (wantsHuman(msg.text)) {
+    await db
+      .from("channel_chats")
+      .update({ ai_paused: true, handoff_requested_at: new Date().toISOString(), handoff_answered_at: null, handoff_reminders: 0 })
+      .eq("channel", msg.channel)
+      .eq("chat_id", msg.chatId);
+    const body = formatForChannel(handoffReply(msg.text), msg.channel);
+    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
+    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+    const { notifyFounder } = await import("./founder");
+    await notifyFounder(
+      { kind: "handoff", channel: CHANNEL_NAME[msg.channel], name: msg.senderName || msg.chatId, message: msg.text },
+      `handoff:${msg.channel}:${msg.chatId}:${msg.externalId}`,
+    );
+    return;
+  }
   if (await overLimit(msg.channel, msg.chatId)) return;
   if (msg.channel === "telegram") await telegramTyping(msg.chatId);
   // Reply language: mirror the person, ask once if they switch, then keep to their choice.
@@ -586,4 +616,81 @@ async function raiseEnquiryIfInterested(msg: InboundMessage): Promise<void> {
     { kind: "lead", name: who, email: signal.email ?? "not shared yet", phone: signal.phone, topic: `${signal.topic} (via ${CHANNEL_NAME[msg.channel]})` },
     `enquiry:${msg.channel}:${msg.chatId}:${month}`,
   );
+}
+
+
+/**
+ * Open handoffs nobody has answered: remind the founder at 2 h and 20 h, and at
+ * 24 h apologise to the customer and give the chat back to the AI. Called by
+ * /api/cron/handoff-reminders every 10 minutes. Idempotent per step.
+ */
+export async function runHandoffReminders(now = new Date()): Promise<{ open: number; reminded: number; fellBack: number }> {
+  const { data } = await db
+    .from("channel_chats")
+    .select("channel, chat_id, display_name, handoff_requested_at, handoff_answered_at, handoff_reminders")
+    .not("handoff_requested_at", "is", null)
+    .is("handoff_answered_at", null)
+    .limit(100);
+  const rows = (data ?? []) as Array<{
+    channel: LiveChannel;
+    chat_id: string;
+    display_name: string | null;
+    handoff_requested_at: string;
+    handoff_answered_at: string | null;
+    handoff_reminders: number | null;
+  }>;
+  let reminded = 0;
+  let fellBack = 0;
+  const { notifyFounder } = await import("./founder");
+  for (const r of rows) {
+    const reminders = r.handoff_reminders ?? 0;
+    const requestedAt = new Date(r.handoff_requested_at);
+    const step = handoffNextStep({ requestedAt, answeredAt: null, reminders }, now);
+    if (step === "remind") {
+      const { data: last } = await db
+        .from("channel_messages")
+        .select("body")
+        .eq("channel", r.channel)
+        .eq("chat_id", r.chat_id)
+        .eq("direction", "in")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const { count } = await db
+        .from("channel_chats")
+        .update({ handoff_reminders: reminders + 1 }, { count: "exact" })
+        .eq("channel", r.channel)
+        .eq("chat_id", r.chat_id)
+        .eq("handoff_reminders", reminders);
+      if (!count) continue; // another run took this step
+      const waitingHours = Math.floor((now.getTime() - requestedAt.getTime()) / 3_600_000);
+      await notifyFounder(
+        { kind: "handoff", channel: CHANNEL_NAME[r.channel], name: r.display_name || r.chat_id, message: (last as { body?: string } | null)?.body ?? "", waitingHours },
+        `handoff-remind:${r.channel}:${r.chat_id}:${r.handoff_requested_at}:${reminders + 1}`,
+      );
+      reminded++;
+    } else if (step === "fallback") {
+      const { count } = await db
+        .from("channel_chats")
+        .update({ ai_paused: false, handoff_requested_at: null, handoff_answered_at: null, handoff_reminders: 0 }, { count: "exact" })
+        .eq("channel", r.channel)
+        .eq("chat_id", r.chat_id)
+        .eq("handoff_requested_at", r.handoff_requested_at);
+      if (!count) continue;
+      const { data: lastIn } = await db
+        .from("channel_messages")
+        .select("body")
+        .eq("channel", r.channel)
+        .eq("chat_id", r.chat_id)
+        .eq("direction", "in")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const body = formatForChannel(handoffFallbackReply((lastIn as { body?: string } | null)?.body ?? ""), r.channel);
+      const ok = await sendChannelMessage(r.channel, r.chat_id, body);
+      await recordMessage({ channel: r.channel, chat_id: r.chat_id, direction: "out", body, status: ok ? "sent" : "failed" });
+      fellBack++;
+    }
+  }
+  return { open: rows.length, reminded, fellBack };
 }

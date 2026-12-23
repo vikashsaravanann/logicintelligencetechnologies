@@ -29,6 +29,15 @@ export async function staffReplyInChannel(formData: FormData): Promise<void> {
     status: sent ? "sent" : "failed",
     sent_by: ctx.userId,
   });
+  if (sent) {
+    await supabaseAdmin
+      .from("channel_chats")
+      .update({ handoff_answered_at: new Date().toISOString() })
+      .eq("channel", channel)
+      .eq("chat_id", chatId)
+      .not("handoff_requested_at", "is", null)
+      .is("handoff_answered_at", null);
+  }
   await recordAdminAction({
     actor: { userId: ctx.userId, email: ctx.email, role: ctx.role },
     action: "inbox.reply",
@@ -50,7 +59,11 @@ export async function staffSetAiPaused(formData: FormData): Promise<void> {
   });
   if (!parsed.success) throw new Error("Invalid request");
   const { channel, chatId, paused } = parsed.data;
-  await supabaseAdmin.from("channel_chats").update({ ai_paused: paused === "true" }).eq("channel", channel).eq("chat_id", chatId);
+  await supabaseAdmin
+    .from("channel_chats")
+    .update(paused === "true" ? { ai_paused: true } : { ai_paused: false, handoff_requested_at: null, handoff_answered_at: null, handoff_reminders: 0 })
+    .eq("channel", channel)
+    .eq("chat_id", chatId);
   await recordAdminAction({
     actor: { userId: ctx.userId, email: ctx.email, role: ctx.role },
     action: "inbox.takeover",

@@ -4,7 +4,21 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminEmpty, AdminPill, adminButton } from "@/components/portal/ui";
 
-type Chat = { channel: "telegram" | "whatsapp" | "instagram"; chat_id: string; display_name: string | null; ai_paused: boolean; last_message_at: string };
+type Chat = {
+  channel: "telegram" | "whatsapp" | "instagram";
+  chat_id: string;
+  display_name: string | null;
+  ai_paused: boolean;
+  last_message_at: string;
+  handoff_requested_at: string | null;
+  handoff_answered_at: string | null;
+};
+
+/** Hours a customer has waited for a person, or null when no request is open. */
+function waitingHours(c: Chat, now: number): number | null {
+  if (!c.handoff_requested_at || c.handoff_answered_at) return null;
+  return Math.max(0, Math.floor((now - new Date(c.handoff_requested_at).getTime()) / 3_600_000));
+}
 type Msg = { id: string; direction: "in" | "out"; body: string; status: string; sent_by: string | null; created_at: string };
 
 const CHANNEL_LABEL = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram" } as const;
@@ -27,10 +41,12 @@ export async function ChannelInboxView({
 }) {
   const { data } = await supabaseAdmin
     .from("channel_chats")
-    .select("channel, chat_id, display_name, ai_paused, last_message_at")
+    .select("channel, chat_id, display_name, ai_paused, last_message_at, handoff_requested_at, handoff_answered_at")
     .order("last_message_at", { ascending: false })
     .limit(100);
-  const chats = (data ?? []) as Chat[];
+  const now = Date.now();
+  // Customers waiting for a person come first, longest wait at the top.
+  const chats = [...((data ?? []) as Chat[])].sort((a, b) => (waitingHours(b, now) ?? -1) - (waitingHours(a, now) ?? -1));
   const keyOf = (c: Chat) => `${c.channel}:${c.chat_id}`;
   const selected = chats.find((c) => keyOf(c) === selectedKey) ?? null;
 
@@ -69,7 +85,11 @@ export async function ChannelInboxView({
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       <span className="flex items-center gap-1.5">
                         <AdminPill tone={c.channel === "whatsapp" ? "green" : "blue"}>{CHANNEL_LABEL[c.channel]}</AdminPill>
-                        {c.ai_paused ? <AdminPill tone="amber">Team replying</AdminPill> : null}
+                        {waitingHours(c, now) !== null ? (
+                          <AdminPill tone="red">Waiting for a person · {waitingHours(c, now)} h</AdminPill>
+                        ) : c.ai_paused ? (
+                          <AdminPill tone="amber">Team replying</AdminPill>
+                        ) : null}
                       </span>
                       <span className="shrink-0 text-[11px] text-slate-400">{formatIST(c.last_message_at, "date")}</span>
                     </div>
