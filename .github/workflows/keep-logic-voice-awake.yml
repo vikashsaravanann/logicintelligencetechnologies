@@ -1,0 +1,31 @@
+name: LIT — Keep Logic Voice awake
+
+# Render's no-cost tier sleeps a service after 15 idle minutes. This ping goes to Render only,
+# never to the Vercel site, so it spends no Vercel Active CPU. (GitHub Actions minutes are
+# unlimited on this public repository.)
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: lit-keep-logic-voice-awake
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping Logic Voice backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        env:
+          URL: https://logicvoice-backend.onrender.com/health
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 --retry 1 --retry-delay 5 "$URL" || echo 000)
+          echo "GET $URL -> $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning title=Logic Voice backend::/health returned $code"
+          fi

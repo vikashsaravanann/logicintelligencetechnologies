@@ -8,8 +8,8 @@ import { RoleApplyFormClient } from "./RoleApplyFormClient";
 import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
-// Filled-role badges refresh every 5 minutes; no per-request rendering.
-export const revalidate = 300;
+// Filled-role badges refresh hourly, and at once when a role is filled (see invalidateFilledRolesCache).
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return OPEN_ROLES.map((role) => ({ roleId: role.id }));

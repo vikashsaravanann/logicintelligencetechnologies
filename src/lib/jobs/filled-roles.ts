@@ -29,11 +29,19 @@ function matchRoleId(jobTitle: string): string | null {
 }
 
 export async function invalidateFilledRolesCache(): Promise<void> {
-  if (!redis) return;
+  if (redis) {
+    try {
+      await redis.del(CACHE_KEY);
+    } catch {
+      // non-fatal
+    }
+  }
+  // The jobs pages are cached for an hour; show a newly filled role now.
   try {
-    await redis.del(CACHE_KEY);
+    const { revalidatePath } = await import("next/cache");
+    revalidatePath("/jobs", "layout");
   } catch {
-    // non-fatal
+    // outside a request (scripts, tests): the hourly refresh catches up
   }
 }
 

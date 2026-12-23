@@ -3,8 +3,8 @@ import { jobPostings, SITE } from "@/lib/seo/schema";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import JobsClient from "./jobs-client";
 
-// Filled-role badges refresh every 5 minutes; no per-request rendering.
-export const revalidate = 300;
+// Filled-role badges refresh hourly, and at once when a role is filled (see invalidateFilledRolesCache).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Careers: 24 Hybrid Roles | Logic Intelligence Technologies",

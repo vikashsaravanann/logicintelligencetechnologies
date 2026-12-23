@@ -9,7 +9,7 @@ Logic Intelligence Technologies website (Next.js on Vercel, Supabase, Upstash Re
 | Supabase Auth / sessions / RLS | Must work now | Fail closed: private pages redirect to login, Super Admin routes return 404. Never served from a shared cache (`private, no-store`). |
 | Cashfree order creation | Must work now | 10 s timeout + circuit breaker. Checkout shows an honest error, keeps the typed details, offers WhatsApp. Never marks an order paid without a verified webhook or a server-side order check. |
 | Cashfree webhook verification | Must work now | Bad or missing signature → rejected. The reconcile cron re-checks unpaid orders with Cashfree directly. |
-| Transactional email (SMTP) | Can wait | Written to `email_outbox` (idempotency key per email). Drained every 10 min (GitHub Actions) plus daily (Vercel cron). Backoff with jitter, max 5 attempts, then marked failed for review in Admin. |
+| Transactional email (SMTP) | Can wait | Written to `email_outbox` (idempotency key per email). Drained every 30 min (GitHub Actions) plus daily (Vercel cron). Backoff with jitter, max 5 attempts, then marked failed for review in Admin. |
 | AI chatbot providers | Degradable | 22 s timeout. Circuit breaker opens after 5 failures in 60 s for 30 s; the chat then answers instantly from its built-in knowledge fallback (with phone/WhatsApp contact) instead of waiting. |
 | Upstash Redis (rate limits) | Must work now in production | Rate limiter fails closed in production (requests are refused rather than left unlimited). The circuit breaker fails open (never blocks a call on its own). |
 

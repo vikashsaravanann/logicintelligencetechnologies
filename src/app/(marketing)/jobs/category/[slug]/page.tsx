@@ -13,7 +13,7 @@ import { jobPostings, SITE } from "@/lib/seo/schema";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import { RoleCard } from "@/components/jobs/role-card";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

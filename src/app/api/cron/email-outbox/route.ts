@@ -106,7 +106,7 @@ async function recoverStuckRows(): Promise<number> {
 }
 
 export async function GET(request: Request) {
-  // Vercel cron sends CRON_SECRET; the 10-minute GitHub Actions drain sends
+  // Vercel cron sends CRON_SECRET; the 30-minute GitHub Actions drain sends
   // its own OUTBOX_DRAIN_SECRET. Either is accepted; nothing else is.
   const secrets = [process.env.CRON_SECRET, process.env.OUTBOX_DRAIN_SECRET].filter(
     (s): s is string => Boolean(s && s.length >= 16)

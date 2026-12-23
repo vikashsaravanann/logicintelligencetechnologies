@@ -143,7 +143,8 @@ type WhatsAppPayload = {
   }>;
 };
 
-const SILENT_WHATSAPP_TYPES: ReadonlySet<string> = new Set(["revoke", "reaction", "system", "unsupported", "ephemeral", "request_welcome"]);
+// "edit": the person corrected a message we already answered; replying again would double up.
+const SILENT_WHATSAPP_TYPES: ReadonlySet<string> = new Set(["revoke", "reaction", "system", "unsupported", "ephemeral", "request_welcome", "edit"]);
 
 export function parseWhatsApp(body: unknown): InboundMessage[] {
   const out: InboundMessage[] = [];
@@ -155,7 +156,7 @@ export function parseWhatsApp(body: unknown): InboundMessage[] {
       if (ownNumber && v.metadata?.phone_number_id && v.metadata.phone_number_id !== ownNumber) continue;
       for (const msg of v.messages) {
         if (!msg.id || !msg.from) continue;
-        // Deleted messages, reactions and system notices are not questions: never answer them.
+        // Deleted or edited messages, reactions and system notices are not new questions: never answer them.
         if (msg.type && SILENT_WHATSAPP_TYPES.has(msg.type)) continue;
         const contact = v.contacts?.find((c) => c.wa_id === msg.from);
         const kind = (["image", "document", "sticker", "audio", "video"] as const).find((k) => msg[k]?.id);
@@ -634,7 +635,7 @@ async function raiseEnquiryIfInterested(msg: InboundMessage): Promise<void> {
 /**
  * Open handoffs nobody has answered: remind the founder at 2 h and 20 h, and at
  * 24 h apologise to the customer and give the chat back to the AI. Called by
- * /api/cron/handoff-reminders every 10 minutes. Idempotent per step.
+ * /api/cron/handoff-reminders every 30 minutes. Idempotent per step.
  */
 export async function runHandoffReminders(now = new Date()): Promise<{ open: number; reminded: number; fellBack: number }> {
   const { data } = await db
