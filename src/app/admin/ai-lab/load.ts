@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { SKILL_CURRICULUM } from "@/lib/logic/learning/pure";
 
 export type AiLabSnapshot = {
   examples: { conversation: number; rating: number; teacher: number; correction: number };
@@ -7,6 +8,7 @@ export type AiLabSnapshot = {
   lastExampleAt: string | null;
   checkpoints: { name: string; size: number; updatedAt: string | null }[];
   scores: { day: string; score: number | null }[];
+  curriculum: { unit: string; done: number; total: number }[];
 };
 
 async function count(source: string): Promise<number> {
@@ -15,7 +17,7 @@ async function count(source: string): Promise<number> {
 }
 
 export async function loadAiLab(): Promise<AiLabSnapshot> {
-  const [conversation, rating, teacher, correction, opted, last, days] = await Promise.all([
+  const [conversation, rating, teacher, correction, opted, last, days, taught] = await Promise.all([
     count("conversation"),
     count("rating"),
     count("teacher"),
@@ -23,7 +25,10 @@ export async function loadAiLab(): Promise<AiLabSnapshot> {
     supabaseAdmin.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true"),
     supabaseAdmin.from("logic_training_examples").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.storage.from("logic-models").list("", { limit: 20, sortBy: { column: "name", order: "desc" } }),
+    supabaseAdmin.from("logic_training_examples").select("question").eq("source", "teacher").limit(5000),
   ]);
+  const have = new Set((taught.data ?? []).map((r) => r.question as string));
+  const curriculum = SKILL_CURRICULUM.map((u) => ({ unit: u.unit, done: u.questions.filter((q) => have.has(q)).length, total: u.questions.length }));
   const checkpoints: AiLabSnapshot["checkpoints"] = [];
   const scores: AiLabSnapshot["scores"] = [];
   for (const d of (days.data ?? []).slice(0, 12)) {
@@ -47,5 +52,6 @@ export async function loadAiLab(): Promise<AiLabSnapshot> {
     lastExampleAt: (last.data?.created_at as string | undefined) ?? null,
     checkpoints,
     scores,
+    curriculum,
   };
 }

@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logicModel } from "@/config/logic-models";
 import { streamReply } from "@/lib/logic/providers";
 import { companyDigest, topicDetail, sharedKnowledge } from "@/lib/logic/knowledge";
-import { TEACHER_TOPICS, correctionInstruction, isUsable, pairExamples, redactPersonalData, type ChatRow } from "./pure";
+import { TEACHER_TOPICS, correctionInstruction, isTrainableReply, isUsable, pairExamples, redactPersonalData, type ChatRow } from "./pure";
 
 /**
  * Auto-learning, I/O part. Runs from /api/cron/logic-learning:
@@ -60,7 +60,7 @@ export async function collectExamples(sinceDays = 8): Promise<{ users: number; a
   for (const [userId, from] of optedIn) {
     const { data: rows } = await db
       .from("logic_messages")
-      .select("id, conversation_id, role, content, feedback, created_at")
+      .select("id, conversation_id, role, content, feedback, created_at, model")
       .eq("user_id", userId)
       .gte("created_at", from)
       .order("created_at")
@@ -78,8 +78,8 @@ export async function collectExamples(sinceDays = 8): Promise<{ users: number; a
   const { data: rated } = await db.from("logic_message_ratings").select("message_id, user_id, value").eq("consent", true).eq("value", 1).gte("created_at", since).limit(2000);
   let ratings = 0;
   for (const r of rated ?? []) {
-    const { data: reply } = await db.from("logic_messages").select("id, conversation_id, created_at, content").eq("id", r.message_id).maybeSingle();
-    if (!reply) continue;
+    const { data: reply } = await db.from("logic_messages").select("id, conversation_id, created_at, content, model").eq("id", r.message_id).maybeSingle();
+    if (!reply || !isTrainableReply(reply.model as string | null)) continue;
     const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const names = await namesOf(r.user_id as string);
     const question = redactPersonalData(String(prev?.content ?? ""), names).slice(0, 4000);
@@ -183,8 +183,8 @@ export async function exportFeedback(): Promise<string> {
   }
   const lines: string[] = [];
   for (const [id, label] of picked) {
-    const { data: reply } = await db.from("logic_messages").select("conversation_id, created_at, content, user_id").eq("id", id).maybeSingle();
-    if (!reply) continue;
+    const { data: reply } = await db.from("logic_messages").select("conversation_id, created_at, content, user_id, model").eq("id", id).maybeSingle();
+    if (!reply || !isTrainableReply(reply.model as string | null)) continue;
     const { data: prev } = await db.from("logic_messages").select("content").eq("conversation_id", reply.conversation_id).eq("role", "user").lt("created_at", reply.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
     const names = await namesOf(reply.user_id as string);
     const prompt = redactPersonalData(String(prev?.content ?? ""), names).slice(0, 4000);

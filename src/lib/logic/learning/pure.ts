@@ -11,7 +11,19 @@ export type ChatRow = Readonly<{
   content: string;
   feedback: number | null;
   created_at: string;
+  /** Who served the reply: a Logic model label, or a user's own provider model. */
+  model?: string | null;
 }>;
+
+/**
+ * Only replies served by Logic's own models (open engines behind a "Logic …"
+ * label) may become training data. Replies from a user's own key (Claude,
+ * ChatGPT, Gemini…) are excluded: those providers' terms forbid training
+ * competing models on their outputs.
+ */
+export function isTrainableReply(model: string | null | undefined): boolean {
+  return typeof model === "string" && /^Logic [A-Z][A-Za-z]+ \d/.test(model.trim());
+}
 
 export type Example = Readonly<{ messageId: string; question: string; answer: string; quality: 0 | 1 | 2 }>;
 
@@ -61,6 +73,7 @@ export function pairExamples(rows: ReadonlyArray<ChatRow>): Example[] {
     const a = sorted[i + 1];
     if (q.role !== "user" || a.role !== "assistant" || q.conversation_id !== a.conversation_id) continue;
     if (a.feedback === -1) continue;
+    if (!isTrainableReply(a.model)) continue;
     const question = redactPersonalData(q.content).slice(0, 4000);
     const answer = redactPersonalData(a.content).slice(0, 8000);
     if (!isUsable(question, answer)) continue;
@@ -92,6 +105,134 @@ const CONCEPTS = [
   "What is prompt injection and how do you defend against it?",
 ];
 
+/**
+ * Skill curriculum, taught one unit at a time: the teacher answers questions in
+ * list order, so a unit is finished before the next one starts. General
+ * knowledge only — no personal data — in English, Tamil and Tanglish.
+ */
+export const SKILL_CURRICULUM: ReadonlyArray<Readonly<{ unit: string; questions: ReadonlyArray<string> }>> = [
+  {
+    unit: "Neurons and deep learning",
+    questions: [
+      "A neuron has inputs x = [0.5, 0.8], weights w = [1.2, -0.4] and bias 0.1. Compute its sigmoid output step by step.",
+      "Why does a network with many layers learn shapes that a single layer cannot? Explain with lines, curves and a ring.",
+      "What is cross-entropy loss, and why is -log(0.5) = 0.693 called the coin-flip loss?",
+      "Input 2, weight 3, target 10, loss (z - 10)^2. Compute the gradient with the chain rule, then one step with learning rate 0.1.",
+      "What does the Adam optimiser add on top of plain gradient descent?",
+      "Why can validation accuracy get worse in the first few training steps before it improves?",
+      "How is the training loop of a 1,000-weight network the same as the loop behind GPT-3, and what is different?",
+      "Neural network la backpropagation epdi work aagudhu? Simple ah sollunga.",
+    ],
+  },
+  {
+    unit: "History of machine learning",
+    questions: [
+      "What did Thomas Bayes contribute to machine learning, and where is Bayes' theorem used today?",
+      "What is least squares, and why is there a priority dispute between Legendre and Gauss?",
+      "What did Cauchy's 1847 note have to do with training neural networks today?",
+      "How did Markov's study of letters in Eugene Onegin lead to next-token prediction?",
+      "What is maximum likelihood, and how does it give us the loss most classifiers use?",
+      "What is Shannon entropy, and how does it appear in cross-entropy loss?",
+      "What was Rosenblatt's perceptron learning rule, and why did interest in it fade after 1969?",
+      "What did the 1986 backpropagation paper by Rumelhart, Hinton and Williams show?",
+      "What did the 2017 paper 'Attention Is All You Need' introduce?",
+    ],
+  },
+  {
+    unit: "Places",
+    questions: [
+      "What are the best-known places to visit in Coimbatore and around it?",
+      "Name the districts of Tamil Nadu and what a few of them are known for.",
+      "What is the difference between a state capital and a district headquarters in India? Give Tamil Nadu examples.",
+      "Ooty, Kodaikanal and Valparai: how do these hill stations differ for a weekend trip?",
+      "What are the major temples of Tamil Nadu and the cities they are in?",
+      "If someone asks for a shop's exact address or phone number, how should an assistant answer when it has no live search result?",
+      "சென்னையில் பார்க்க வேண்டிய முக்கியமான இடங்கள் எவை?",
+      "Madurai la enna enna famous places irukku?",
+    ],
+  },
+  {
+    unit: "Food",
+    questions: [
+      "What is a traditional South Indian breakfast, and what goes into idli, dosa and pongal?",
+      "Explain the difference between sambar, rasam and kuzhambu.",
+      "What is Chettinad cuisine known for?",
+      "Give a simple vegetarian meal plan for one day using Tamil Nadu home food.",
+      "What are the main food groups, and how do you build a balanced plate?",
+      "What should an assistant say when someone asks for medical diet advice for a health condition?",
+      "தமிழ்நாட்டின் பாரம்பரிய இனிப்பு வகைகள் என்ன?",
+      "Coimbatore la famous food enna? Konjam list pannunga.",
+    ],
+  },
+  {
+    unit: "Colours",
+    questions: [
+      "What are primary, secondary and tertiary colours?",
+      "How do RGB, HEX and HSL describe the same colour? Convert #0EA5E9 to RGB.",
+      "What are complementary, analogous and triadic colour schemes? Give one example of each.",
+      "How do you check that text colour has enough contrast on a background for accessibility?",
+      "What feelings do warm and cool colours usually suggest in a design?",
+      "Pick a calm, professional colour palette for a technology company website and explain why.",
+      "Website ku dark mode colours epdi choose pannanum?",
+    ],
+  },
+  {
+    unit: "Image creation",
+    questions: [
+      "How do you write a good prompt for an image-generation model? Show the parts: subject, style, lighting, composition.",
+      "Write an image prompt for a poster announcing a tech workshop in Coimbatore.",
+      "What is the difference between a photo, an illustration and a 3D render, and how do you ask for each in a prompt?",
+      "What aspect ratios suit an Instagram post, a story and a YouTube thumbnail?",
+      "When a user asks Logic to draw an image, what should it say and offer if it can only write the prompt?",
+      "How do you describe an image clearly for someone who cannot see it?",
+      "Instagram post ku oru image prompt eluthi kudunga, topic: AI for small business.",
+    ],
+  },
+  {
+    unit: "Reading documents and PDFs",
+    questions: [
+      "Summarise this text in three bullet points: 'The council approved a new bus route connecting Gandhipuram and Saravanampatti. Buses will run every 15 minutes from 6 am to 10 pm. Fares stay the same. The route starts on 1 March.'",
+      "From this invoice text, list the line items and the total: 'Website design ₹12,000; Hosting (1 year) ₹3,000; Domain ₹800. Total ₹15,800.'",
+      "How should an assistant answer when a question asks about something the uploaded document does not contain?",
+      "How do you summarise a long PDF: what to keep, what to drop, and how to cite page numbers?",
+      "What should an assistant do when a PDF is a scanned image with no selectable text?",
+      "Turn these notes into a short email: 'meeting moved to Friday 4 pm, bring the signed agreement, venue same as before'.",
+    ],
+  },
+  {
+    unit: "Web search answers",
+    questions: [
+      "Here are three search results with different dates for the same news. How should an answer pick and cite the most recent one?",
+      "How do you answer a 'latest news' question when the search results are older than a week?",
+      "What makes a source trustworthy, and how should an assistant show where an answer came from?",
+      "Two search results disagree on a price. How should the answer handle that?",
+      "When is a question better answered from knowledge, and when does it need a live web search?",
+      "How should an assistant answer 'what is the time and date now' for a user in India?",
+    ],
+  },
+  {
+    unit: "Coding",
+    questions: [
+      "Write a Python function that checks if a string is a palindrome, with tests.",
+      "Explain the difference between let, const and var in JavaScript with examples.",
+      "Write a SQL query that returns the top 5 customers by total order value.",
+      "What is a REST API? Show a simple fetch call in TypeScript with error handling.",
+      "How do you find and fix a bug when a function returns undefined?",
+      "Python la list comprehension na enna? Example kudunga.",
+    ],
+  },
+  {
+    unit: "Maths and reasoning",
+    questions: [
+      "A shop gives 20% off and then 10% off the new price. What is the total discount?",
+      "Explain percentages, ratios and proportions with one Indian rupee example each.",
+      "What is the probability of getting at least one six in two dice rolls? Show the working.",
+      "How do you calculate simple and compound interest on ₹10,000 at 8% for 2 years?",
+      "Solve 3x + 7 = 22 and explain each step.",
+    ],
+  },
+];
+
 /** Questions the teacher model answers to create LIT-focused practice data. */
 export const TEACHER_TOPICS: ReadonlyArray<string> = [
   ...SERVICE_STARTER_PLANS.flatMap((p) => [
@@ -113,6 +254,8 @@ export const TEACHER_TOPICS: ReadonlyArray<string> = [
   "Mobile app develop panna LIT la evlo days aagum, evlo cost?",
   "AI agent na enna? Simple ah sollunga.",
   "LIT la job ku eppadi apply panradhu?",
+  // Then the skill curriculum, unit by unit.
+  ...SKILL_CURRICULUM.flatMap((u) => u.questions),
 ];
 
 /**

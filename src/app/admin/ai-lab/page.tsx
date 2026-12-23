@@ -38,6 +38,25 @@ export default async function AiLabPage() {
 
       <NeuralNetwork />
 
+      <AdminCard title="Skill curriculum">
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {lab.curriculum.map((u) => {
+            const pct = u.total ? Math.round((100 * u.done) / u.total) : 0;
+            return (
+              <li key={u.unit} className="text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span>{u.unit}</span>
+                  <span className="font-mono text-xs text-neutral-500">{u.done}/{u.total}</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-white/10" role="progressbar" aria-label={u.unit} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="h-full rounded-full bg-sky-500" style={{ width: `${pct}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </AdminCard>
+
       <AdminCard title="Weekly training runs">
         {lab.scores.length === 0 ? (
           <AdminEmpty title="No runs yet" body="The first run starts automatically on Monday at 02:30 IST, or run “LIT — Logic Auto-Learning” from GitHub Actions." />
