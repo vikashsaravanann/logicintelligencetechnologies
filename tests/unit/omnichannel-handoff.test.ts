@@ -72,3 +72,11 @@ test("the reminder job refuses callers without the cron secret", async () => {
   assert.equal((await GET(new Request("https://example.test/api/cron/handoff-reminders"))).status, 401);
   delete process.env.CRON_SECRET;
 });
+
+test("the first message tells a new customer they are chatting with an AI and can type HUMAN", async () => {
+  const { LANGUAGE_QUESTION } = await import("../../src/lib/omnichannel/language");
+  assert.match(LANGUAGE_QUESTION, /LIT's AI assistant/);
+  assert.match(LANGUAGE_QUESTION, /Type HUMAN/);
+  assert.match(LANGUAGE_QUESTION, /HUMAN என/);
+  assert.match(LANGUAGE_QUESTION, /Just reply 1, 2 or 3\./);
+});

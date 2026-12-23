@@ -46,6 +46,7 @@ export function parseLanguageChoice(text: string): ReplyLanguage | null {
 }
 
 export const LANGUAGE_QUESTION =
+  "Hi! You're chatting with LIT's AI assistant. Type HUMAN any time to reach a person.\nவணக்கம்! நீங்கள் LIT-இன் AI உதவியாளருடன் பேசுகிறீர்கள். ஒரு நபருடன் பேச HUMAN என டைப் செய்யுங்கள்.\n\n" +
   "Which language would you like me to reply in?\nஎந்த மொழியில் பதில் வேண்டும்?\n\n1. English\n2. தமிழ் (Tamil)\n3. Tanglish (Tamil in English letters)\n\nJust reply 1, 2 or 3.";
 
 export function languageSavedReply(lang: ReplyLanguage): string {

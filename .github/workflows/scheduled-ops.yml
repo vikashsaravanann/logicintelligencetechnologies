@@ -76,11 +76,11 @@ jobs:
           fi
 
   google-health:
-    name: Google connection check (daily)
+    name: Google and Instagram connection check (daily)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Search Console, Calendar/Meet and Drive respond
+      - name: Search Console, Calendar/Meet, Drive and Instagram respond
         env:
           OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
         run: |
@@ -90,8 +90,25 @@ jobs:
             -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
             "https://www.logicintelligencetechnologies.in/api/cron/google-health")
           echo "HTTP ${status}"
-          node -e 'const j=require("/tmp/google.json");for(const k of ["searchConsole","calendarMeet","drive"])console.log(k, j[k]?.state ?? "unknown")'
+          node -e 'const j=require("/tmp/google.json");for(const k of ["searchConsole","calendarMeet","drive","instagram"])console.log(k, j[k]?.state ?? "unknown")'
           if [ "${status}" != "200" ]; then
-            echo "::error title=Google connection::A Google service is not working. Open Admin › SEO and press Reconnect Google."
+            if node -e 'process.exit(require("/tmp/google.json").instagram?.state === "OK" ? 0 : 1)'; then :; else
+              echo "::error title=Instagram connection::The Instagram token is not working. Generate a new one in Meta Business Settings and update INSTAGRAM_ACCESS_TOKEN in Vercel."
+            fi
+            if node -e 'const j=require("/tmp/google.json");process.exit(["searchConsole","calendarMeet","drive"].every(k=>j[k]?.state==="OK")?0:1)'; then :; else
+              echo "::error title=Google connection::A Google service is not working. Open Admin › SEO and press Reconnect Google."
+            fi
             exit 1
           fi
+      - name: Resubmit sitemaps to Google Search Console
+        if: always()
+        env:
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          [ "$(date -u +%H%M | cut -c1-3)" = "033" ] || { echo "runs once a day (09:00 IST)"; exit 0; }
+          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
+          status=$(curl -sS -o /tmp/sitemaps.json -w "%{http_code}" --max-time 120 -X POST \
+            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/admin/seo/v1/cycle/request?task=sitemaps")
+          echo "HTTP ${status}"; head -c 300 /tmp/sitemaps.json; echo
+          [ "${status}" = "200" ]
