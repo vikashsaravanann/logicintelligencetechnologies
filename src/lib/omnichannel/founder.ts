@@ -7,6 +7,7 @@ import {
   chooseBooking,
   extractBookingRef,
   extractMeetLink,
+  founderAlertForChannel,
   founderAlertText,
   founderWhatsApp,
   isFounderInstagram,
@@ -75,12 +76,12 @@ export async function notifyFounder(alert: FounderAlert, key: string): Promise<v
         .from("channel_messages")
         .insert({ channel: "whatsapp", chat_id: to, direction: "out", body: text, external_id: `alert:${key}`, status: "failed" });
       if (error) return; // already sent for this event
-      const sent = (await sendChannelMessage("whatsapp", to, text)) || (await sendAlertTemplate(to, text));
+      const sent = (await sendChannelMessage("whatsapp", to, founderAlertForChannel(alert, "whatsapp"))) || (await sendAlertTemplate(to, text));
       if (sent) await db.from("channel_messages").update({ status: "sent" }).eq("external_id", `alert:${key}`);
     }
     const ig = await founderInstagramChat();
     if (ig) {
-      const ok = await sendChannelMessage("instagram", ig, text.slice(0, 990));
+      const ok = await sendChannelMessage("instagram", ig, founderAlertForChannel(alert, "instagram").slice(0, 990));
       await db
         .from("channel_messages")
         .insert({ channel: "instagram", chat_id: ig, direction: "out", body: text, external_id: `alert-ig:${key}`, status: ok ? "sent" : "failed" });

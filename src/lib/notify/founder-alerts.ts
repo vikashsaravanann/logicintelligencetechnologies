@@ -3,6 +3,8 @@
  * Pure helpers only: no network or database access here.
  */
 
+import { formatForChannel, type FormatChannel } from "@/lib/omnichannel/format";
+
 /** Short booking reference shown in alerts, e.g. LIT-3F9A12BC (first 8 hex of the uuid). */
 export function bookingRef(bookingId: string): string {
   return `LIT-${bookingId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
@@ -122,4 +124,12 @@ export function meetFlowReply(o: MeetFlowOutcome): string {
         ...o.options.slice(0, 8).map((b) => `• ${bookingRef(b.id)}: ${b.name}${b.consultation_type ? ` (${b.consultation_type})` : ""}`),
       ].join("\n");
   }
+}
+
+/** The alert in each chat app's own style: the first line (the title) in bold. */
+export function founderAlertForChannel(a: FounderAlert, channel: FormatChannel): string {
+  const text = founderAlertText(a);
+  const nl = text.indexOf("\n");
+  const title = (nl < 0 ? text : text.slice(0, nl)).replace(/\*\*/g, "");
+  return formatForChannel(`**${title}**${nl < 0 ? "" : text.slice(nl)}`, channel);
 }

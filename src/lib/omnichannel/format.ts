@@ -8,23 +8,36 @@ export type FormatChannel = "telegram" | "whatsapp" | "instagram";
 const BOLD_UPPER = 0x1d5d4 - 65; // 𝗔 (Mathematical Sans-Serif Bold)
 const BOLD_LOWER = 0x1d5ee - 97; // 𝗮
 const BOLD_DIGIT = 0x1d7ec - 48; // 𝟬
+const ITALIC_UPPER = 0x1d608 - 65; // 𝘈 (Mathematical Sans-Serif Italic)
+const ITALIC_LOWER = 0x1d622 - 97; // 𝘢
 
-/** Unicode sans-serif bold, used where an app has no bold markup (Instagram). */
-export function unicodeBold(s: string): string {
+function mapLetters(s: string, upper: number, lower: number, digit?: number): string {
   return Array.from(s)
     .map((ch) => {
       const c = ch.charCodeAt(0);
-      if (c >= 65 && c <= 90) return String.fromCodePoint(BOLD_UPPER + c);
-      if (c >= 97 && c <= 122) return String.fromCodePoint(BOLD_LOWER + c);
-      if (c >= 48 && c <= 57) return String.fromCodePoint(BOLD_DIGIT + c);
+      if (c >= 65 && c <= 90) return String.fromCodePoint(upper + c);
+      if (c >= 97 && c <= 122) return String.fromCodePoint(lower + c);
+      if (digit !== undefined && c >= 48 && c <= 57) return String.fromCodePoint(digit + c);
       return ch;
     })
     .join("");
 }
 
+/** Unicode sans-serif bold, used where an app has no bold markup (Instagram). */
+export function unicodeBold(s: string): string {
+  return mapLetters(s, BOLD_UPPER, BOLD_LOWER, BOLD_DIGIT);
+}
+
+/** Unicode sans-serif italic (letters only), for emphasis on Instagram. */
+export function unicodeItalic(s: string): string {
+  return mapLetters(s, ITALIC_UPPER, ITALIC_LOWER);
+}
+
+/** Struck-through text for Instagram, using the combining long stroke. */
+const unicodeStrike = (s: string) => Array.from(s).map((ch) => (ch.trim() ? `${ch}\u0336` : ch)).join("");
+
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Common clean-up: code fences, bullets, blank lines. */
 /** Chat apps can't show tables: "| A | B |" rows become "• A: B" lines (header and divider dropped). */
 function tablesToBullets(markdown: string): string {
   const lines = markdown.split("\n");
@@ -41,36 +54,85 @@ function tablesToBullets(markdown: string): string {
   return out.join("\n");
 }
 
-function base(markdown: string): string {
-  return tablesToBullets(markdown)
-    .replace(/```[a-z]*\n?/gi, "")
-    .replace(/^\s*[-*]\s+/gm, "• ")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+/** Words that mean a number is a count, not money ("from 25,000 users"). */
+const NOT_MONEY = "(?!\\s*(?:users|followers|people|students|members|views|likes|downloads|customers|clients|connections|messages|words|tokens|rows|records|pages|km|kg|sq|units|calls|visitors|leads|neurons|parameters|images|photos)\\b)";
+/** "from 25,000", ": 1,25,000 ·", "at 999/month": a price the model wrote without its currency. */
+const BARE_PRICE = new RegExp(
+  `(\\b(?:from|at|costs?|only|just|price[sd]?|fees?|budget|pay|for)\\s+|:\\s+|·\\s+)(\\d{1,3}(?:,\\d{2})*,\\d{3}(?:\\.\\d{2})?|\\d+(?=\\s*\\/\\s*(?:month|mo|year|yr|hour|hr)\\b))(?![\\d,])${NOT_MONEY}`,
+  "gi",
+);
+
+/** Put the ₹ back on rupee prices; leaves ₹, Rs, INR, $ and plain counts alone. */
+export function restoreRupee(text: string): string {
+  return text.replace(BARE_PRICE, "$1₹$2");
 }
+
+function base(markdown: string): string {
+  return restoreRupee(
+    tablesToBullets(markdown)
+      .replace(/```[a-z]*\n?/gi, "")
+      .replace(/<(https?:\/\/[^\s<>]+)>/g, "$1") // <https://…> autolinks: chat apps show the brackets
+      .replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, "") // horizontal rules
+      .replace(/^(?: {2,}|\t+)[-*•]\s+/gm, "  ◦ ")
+      .replace(/^[ \t]*[-*][ \t]+/gm, "• ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim(),
+  );
+}
+
+// Private-use markers: style is decided first, then drawn in each app's own way.
+const B0 = "\u0001", B1 = "\u0002", I0 = "\u0003", I1 = "\u0004", S0 = "\u0005", S1 = "\u0006", Q = "\u0007";
+
+function markStyles(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      const h = /^#{1,6}\s+(.+)$/.exec(line);
+      if (h) return `${B0}${h[1].replace(/\*\*|__/g, "").trim()}${B1}`;
+      const q = /^[ \t]*>[ \t]?(.*)$/.exec(line);
+      return q ? `${Q}${q[1]}` : line;
+    })
+    .join("\n")
+    .replace(/\*\*(.+?)\*\*/g, `${B0}$1${B1}`)
+    .replace(/__(?=\S)(.+?)__/g, `${B0}$1${B1}`)
+    .replace(/~~(.+?)~~/g, `${S0}$1${S1}`)
+    .replace(/(^|[^\w*])\*(?=\S)([^*\n]+?)\*(?![\w*])/g, (m, pre: string, inner: string) => (/\s$/.test(inner) ? m : `${pre}${I0}${inner}${I1}`))
+    .replace(/(^|[^\w])_(?=\S)([^_\n]+?)_(?!\w)/g, (m, pre: string, inner: string) => (/\s$/.test(inner) ? m : `${pre}${I0}${inner}${I1}`));
+}
+
+const LINK = /\[([^\]]+)\]\((https?:[^)\s]+)\)/g;
 
 export function formatForChannel(markdown: string, channel: FormatChannel): string {
   // Markdown hard breaks ("two spaces + newline") show up as stray spaces in chat apps.
-  const text = base(markdown).replace(/[ \t]+\n/g, "\n").replace(/[ \t]+$/, "");
+  const text = markStyles(base(markdown).replace(/[ \t]+\n/g, "\n").replace(/[ \t]+$/, ""));
   if (channel === "telegram") {
-    return escapeHtml(text)
-      .replace(/^#{1,6}\s+(.+)$/gm, "<b>$1</b>")
-      .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-      .replace(/(^|\s)_(\S[^_]*?)_(?=\s|$|[.,!?])/g, "$1<i>$2</i>")
+    const html = escapeHtml(text)
+      .replace(new RegExp(`${B0}([^]*?)${B1}`, "g"), "<b>$1</b>")
+      .replace(new RegExp(`${I0}([^]*?)${I1}`, "g"), "<i>$1</i>")
+      .replace(new RegExp(`${S0}([^]*?)${S1}`, "g"), "<s>$1</s>")
       .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+      .replace(LINK, '<a href="$2">$1</a>');
+    // Consecutive quoted lines become one <blockquote>.
+    return html.replace(new RegExp(`(?:^${Q}.*(?:\\n|$))+`, "gm"), (block) => {
+      const body = block.replace(/\n$/, "").split("\n").map((l) => l.slice(1)).join("\n");
+      return `<blockquote>${body}</blockquote>${block.endsWith("\n") ? "\n" : ""}`;
+    });
   }
   if (channel === "whatsapp") {
     return text
-      .replace(/^#{1,6}\s+(.+)$/gm, "*$1*")
-      .replace(/\*\*(.+?)\*\*/g, "*$1*")
-      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1: $2");
+      .replace(new RegExp(`${B0}([^]*?)${B1}`, "g"), (_m, b: string) => `*${b.trim()}*`)
+      .replace(new RegExp(`${I0}([^]*?)${I1}`, "g"), "_$1_")
+      .replace(new RegExp(`${S0}([^]*?)${S1}`, "g"), "~$1~")
+      .replace(new RegExp(`^${Q}`, "gm"), "> ")
+      .replace(LINK, "$1: $2");
   }
   return text
-    .replace(/^#{1,6}\s+(.+)$/gm, (_m, h: string) => unicodeBold(h))
-    .replace(/\*\*(.+?)\*\*/g, (_m, b: string) => unicodeBold(b))
+    .replace(new RegExp(`${B0}([^]*?)${B1}`, "g"), (_m, b: string) => unicodeBold(b))
+    .replace(new RegExp(`${I0}([^]*?)${I1}`, "g"), (_m, i: string) => unicodeItalic(i))
+    .replace(new RegExp(`${S0}([^]*?)${S1}`, "g"), (_m, x: string) => unicodeStrike(x))
+    .replace(new RegExp(`^${Q}`, "gm"), "▎ ")
     .replace(/`([^`]+)`/g, "$1")
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "$1: $2");
+    .replace(LINK, "$1: $2");
 }
 
 /** Telegram HTML failed? Send the same text without tags. */

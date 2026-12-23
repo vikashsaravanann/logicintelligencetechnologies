@@ -6,6 +6,7 @@ import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendChannelMessage } from "@/lib/omnichannel/channels";
+import { formatForChannel } from "@/lib/omnichannel/format";
 
 const chatSchema = z.object({
   channel: z.enum(["telegram", "whatsapp", "instagram"]),
@@ -20,7 +21,8 @@ export async function staffReplyInChannel(formData: FormData): Promise<void> {
     .safeParse({ channel: formData.get("channel"), chatId: formData.get("chatId"), content: formData.get("content") });
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Invalid message");
   const { channel, chatId, content } = parsed.data;
-  const sent = await sendChannelMessage(channel, chatId, content);
+  // Same styling as the AI's replies; also keeps Telegram's HTML mode safe for "<" and "&".
+  const sent = await sendChannelMessage(channel, chatId, formatForChannel(content, channel));
   await supabaseAdmin.from("channel_messages").insert({
     channel,
     chat_id: chatId,

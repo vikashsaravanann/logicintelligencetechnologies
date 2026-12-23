@@ -174,7 +174,7 @@ const PILL_TONES = {
 
 export function AdminPill({ children, tone = "neutral" }: { children: ReactNode; tone?: keyof typeof PILL_TONES }) {
   return (
-    <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[11px] font-semibold ${PILL_TONES[tone]}`}>
+    <span className={`inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold ${PILL_TONES[tone]}`}>
       {children}
     </span>
   );
