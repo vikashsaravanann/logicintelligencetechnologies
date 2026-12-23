@@ -589,6 +589,8 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
  * alerts the founder. Chit-chat never creates enquiries.
  */
 async function raiseEnquiryIfInterested(msg: InboundMessage): Promise<void> {
+  const { isFounderChat } = await import("@/lib/notify/founder-alerts");
+  if (isFounderChat(msg, process.env)) return; // the founder's own chats are not leads
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const { data } = await db
     .from("channel_messages")

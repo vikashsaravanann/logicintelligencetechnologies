@@ -66,3 +66,15 @@ test("founder alerts get a bold title in each app's own style", async () => {
 test("the blank line between a heading and its list is kept", () => {
   assert.equal(formatForChannel("## Plans\n\n- one\n- two", "whatsapp"), "*Plans*\n\n• one\n• two");
 });
+
+test("<br> line breaks inside table cells become sub-bullets, never literal tags", () => {
+  const md = "| Package | Price | Includes | Link |\n|---|---|---|---|\n| **Digital Launch Pack** | ₹29,999 | • 5-page website <br>• Mobile-responsive design<br/>• Basic SEO | https://x.in/p |";
+  for (const ch of CH) {
+    const out = formatForChannel(md, ch);
+    assert.ok(!/<br|&lt;br/i.test(out), `${ch}: ${out}`);
+    assert.match(out, /₹29,999/);
+    assert.match(out, /\n {2}◦ 5-page website\n {2}◦ Mobile-responsive design\n {2}◦ Basic SEO/, ch);
+    assert.match(out, /https:\/\/x\.in\/p/, ch);
+  }
+  assert.equal(formatForChannel("Line one<br>Line two", "whatsapp"), "Line one\nLine two");
+});

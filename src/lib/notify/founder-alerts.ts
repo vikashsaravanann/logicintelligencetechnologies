@@ -99,11 +99,30 @@ export function isFounderWhatsApp(chatId: string, env: Readonly<Record<string, s
   return Boolean(founder) && chatId.replace(/\D/g, "") === founder;
 }
 
-/** True when an Instagram username is the founder's (env FOUNDER_INSTAGRAM_USERNAME). */
+/** "@Name", "name" or "https://instagram.com/name/?igsh=…" → "name". */
+const igHandle = (s: string): string =>
+  s
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/^(?:www\.)?instagram\.com\//i, "")
+    .replace(/[/?#].*$/, "")
+    .replace(/^@/, "")
+    .toLowerCase();
+
+/** True when an Instagram username is the founder's (env FOUNDER_INSTAGRAM_USERNAME: a handle, @handle or profile URL). */
 export function isFounderInstagram(username: string | null | undefined, env: Readonly<Record<string, string | undefined>>): boolean {
-  const norm = (s: string) => s.trim().replace(/^@/, "").toLowerCase();
-  const founder = norm(env.FOUNDER_INSTAGRAM_USERNAME ?? "");
-  return Boolean(founder && username) && norm(username as string) === founder;
+  const founder = igHandle(env.FOUNDER_INSTAGRAM_USERNAME ?? "");
+  return Boolean(founder && username) && igHandle(username as string) === founder;
+}
+
+/** True when a chat-app message comes from the founder's own WhatsApp number or Instagram account. */
+export function isFounderChat(
+  msg: Readonly<{ channel: string; chatId: string; senderName: string | null }>,
+  env: Readonly<Record<string, string | undefined>>,
+): boolean {
+  if (msg.channel === "whatsapp") return isFounderWhatsApp(msg.chatId, env);
+  if (msg.channel === "instagram") return isFounderInstagram(msg.senderName, env);
+  return false;
 }
 
 export type MeetFlowOutcome =

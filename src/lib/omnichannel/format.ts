@@ -49,7 +49,18 @@ function tablesToBullets(markdown: string): string {
     if (/^\|?\s*:?-{2,}/.test(next)) { i++; continue; } // header row + divider
     if (/^\|?\s*:?-{2,}/.test(row)) continue;
     const cells = row.slice(1, -1).split("|").map((c) => c.trim()).filter(Boolean);
-    if (cells.length) out.push(`• ${cells[0]}${cells.length > 1 ? `: ${cells.slice(1).join(" · ")}` : ""}`);
+    if (!cells.length) continue;
+    // A cell holding a "<br>" list becomes indented sub-bullets under the row.
+    const BR = /<br\s*\/?>/i;
+    const inline = cells.slice(1).filter((c) => !BR.test(c));
+    const lists = cells.slice(1).filter((c) => BR.test(c));
+    out.push(`• ${cells[0]}${inline.length ? `: ${inline.join(" · ")}` : ""}`);
+    for (const c of lists) {
+      for (const item of c.split(/<br\s*\/?>/i)) {
+        const t = item.trim().replace(/^[•*-]\s*/, "");
+        if (t) out.push(`  ◦ ${t}`);
+      }
+    }
   }
   return out.join("\n");
 }
@@ -70,6 +81,7 @@ export function restoreRupee(text: string): string {
 function base(markdown: string): string {
   return restoreRupee(
     tablesToBullets(markdown)
+      .replace(/<br\s*\/?>/gi, "\n")
       .replace(/```[a-z]*\n?/gi, "")
       .replace(/<(https?:\/\/[^\s<>]+)>/g, "$1") // <https://…> autolinks: chat apps show the brackets
       .replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, "") // horizontal rules
