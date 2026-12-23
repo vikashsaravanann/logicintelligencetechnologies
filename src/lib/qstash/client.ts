@@ -36,9 +36,9 @@ export function qstashJobUrl(path: string): string {
 type PublishOptions = { notBefore?: number; retries?: number; deduplicationId?: string };
 
 /**
- * The option sets tried in order. The first uses our preferred retries and
- * backoff; if QStash rejects it (plan caps on retries / retry-delay
- * expressions, a notBefore in milliseconds), the second is plan-safe.
+ * The option sets tried in order. The first uses up to 3 retries (QStash's own
+ * exponential backoff; a custom retry-delay expression is rejected with 400 on
+ * our plan, so it is never sent). If that is refused, the second uses 1 retry.
  * notBefore is always sent in Unix seconds.
  */
 export function publishAttempts(options: Readonly<PublishOptions>): Array<Record<string, unknown>> {
@@ -48,7 +48,7 @@ export function publishAttempts(options: Readonly<PublishOptions>): Array<Record
     ...(notBefore ? { notBefore } : {}),
   };
   return [
-    { ...common, retries: Math.min(options.retries ?? 3, 3), retryDelay: "1000 * (2 ** retried)" },
+    { ...common, retries: Math.min(options.retries ?? 3, 3) },
     { ...common, retries: 1 },
   ];
 }

@@ -18,3 +18,10 @@ test("retries stay within the plan cap and a plan-safe fallback exists", () => {
   assert.equal(second.retryDelay, undefined);
   assert.equal(second.deduplicationId, "x");
 });
+
+test("no attempt sends a custom retry-delay expression (the plan rejects it with 400)", () => {
+  for (const attempt of publishAttempts({ retries: 3, deduplicationId: "y" })) {
+    assert.equal(attempt.retryDelay, undefined);
+    assert.equal(attempt.deduplicationId, "y");
+  }
+});
