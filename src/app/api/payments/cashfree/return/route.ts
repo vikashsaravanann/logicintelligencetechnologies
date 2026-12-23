@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getOrderByReference, settleCashfreePayment } from "@/lib/payments/checkout";
+import { recordFailure } from "@/lib/ops/failure";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
     return back(request, order.order_reference, status);
   } catch (err) {
     console.error("[cashfree-return] settle failed:", order.order_reference, err);
+    await recordFailure("Cashfree payment return", `${order.order_reference}: ${err instanceof Error ? err.message : String(err)}`);
     return back(request, order.order_reference, "processing");
   }
 }

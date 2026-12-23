@@ -560,6 +560,8 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
     reply = await generateChannelReply(msg, { language: lang.language });
   } catch (error) {
     console.warn("[omnichannel] reply failed", msg.channel, error instanceof Error ? error.message : "unknown");
+    const { recordFailure } = await import("@/lib/ops/failure");
+    await recordFailure(`${CHANNEL_NAME[msg.channel]} reply`, error);
     reply = "Sorry, I'm having trouble answering right now. Please try again in a few minutes, or email hello@logicintelligencetechnologies.in.";
   }
   const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);

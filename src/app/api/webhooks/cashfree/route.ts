@@ -5,6 +5,7 @@ import { isCashfreeConfigured, verifyWebhookSignature, PaymentProviderUnavailabl
 import { findOrderByCashfreeId, settleCashfreePayment } from "@/lib/payments/checkout";
 import { log, requestId } from "@/lib/ops/log";
 import { recordApiMetric } from "@/lib/ops/metrics";
+import { recordFailure } from "@/lib/ops/failure";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -46,6 +47,7 @@ export async function POST(request: NextRequest) {
   if (insertError) {
     if (insertError.code !== "23505") {
       console.error("[cashfree-webhook] store failed:", insertError.message);
+      await recordFailure("Cashfree webhook (store)", insertError.message);
       return NextResponse.json({ ok: false }, { status: 500 });
     }
     const { data: prior } = await supabaseAdmin
@@ -84,6 +86,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "settle failed";
     await markDone(message);
+    await recordFailure("Cashfree webhook (settle)", `${order.order_reference}: ${message}`);
     void recordApiMetric("webhooks.cashfree", false, Date.now() - started);
     log("error", "cashfree_webhook.settle_failed", { request_id: rid, order_ref: order.order_reference, error: err });
     const retryable = err instanceof PaymentProviderUnavailableError;

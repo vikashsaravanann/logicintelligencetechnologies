@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { checkpointUploadUrl, collectExamples, exportExamples, exportFeedback, teachExamples, correctMistakes } from "@/lib/logic/learning/collect";
+import { recordFailure } from "@/lib/ops/failure";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -47,6 +48,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "step must be collect, teach, correct, export, feedback or upload" }, { status: 400 });
   } catch (error) {
     console.error("[logic-learning]", step, error instanceof Error ? error.message : error);
+    await recordFailure(`Logic learning job (${step})`, error);
     return NextResponse.json({ error: "step failed" }, { status: 500 });
   }
 }

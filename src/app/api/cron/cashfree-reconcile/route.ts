@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isCashfreeConfigured } from "@/lib/payments/cashfree";
 import { settleCashfreePayment, type PaymentOrderRow } from "@/lib/payments/checkout";
+import { recordFailure } from "@/lib/ops/failure";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -63,6 +64,7 @@ export async function GET(request: Request) {
     } catch (err) {
       summary.errors++;
       console.error("[cron/cashfree-reconcile] settle failed", row.order_reference, err instanceof Error ? err.message : err);
+      await recordFailure("Cashfree nightly reconcile", `${row.order_reference}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 

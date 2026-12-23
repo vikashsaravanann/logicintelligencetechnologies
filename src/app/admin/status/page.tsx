@@ -66,7 +66,7 @@ function StatusIcon({ state }: { state: string }) {
 
 export default async function StatusPage() {
   await requireCapabilityPage("status.read", "/admin/status");
-  const [results, db, ops, deadOutboxRes, deadAutoRes, killSwitch, outboxQueue] = await Promise.all([
+  const [results, db, ops, deadOutboxRes, deadAutoRes, killSwitch, outboxQueue, failuresRes] = await Promise.all([
     checkAllServices(),
     checkDatabase(),
     getHourlyOpsSnapshot(),
@@ -74,7 +74,9 @@ export default async function StatusPage() {
     supabaseAdmin.from("automation_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
     getAiKillSwitchStatus(),
     getOutboxQueueMetrics(),
+    supabaseAdmin.from("app_errors").select("id, area, message, created_at").order("created_at", { ascending: false }).limit(20),
   ]);
+  const failures = (failuresRes.data ?? []) as Array<{ id: number; area: string; message: string; created_at: string }>;
   const deadCount = (deadOutboxRes.count ?? 0) + (deadAutoRes.count ?? 0);
   const overall = overallState(results);
   const config = runConfigChecks();
@@ -335,6 +337,39 @@ export default async function StatusPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* LIT's own failure log (Vercel Hobby keeps runtime logs for one hour) */}
+      <section
+        aria-labelledby="failures-heading"
+        className="overflow-hidden rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs"
+      >
+        <div className="flex items-center justify-between border-b border-[var(--lit-border-light,#DFE7EF)] bg-slate-50/50 px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <h2 id="failures-heading" className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)]">
+              Failure log
+            </h2>
+          </div>
+          <span className="font-mono text-xs text-[var(--lit-text-muted,#52677C)]">Last 20 · founder alerted on WhatsApp, once per hour per area</span>
+        </div>
+        {failures.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-[var(--lit-text-muted,#52677C)]">No failures recorded.</p>
+        ) : (
+          <ul className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
+            {failures.map((f) => (
+              <li key={f.id} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[var(--lit-navy,#0B2545)]">{f.area}</p>
+                  <p className="break-words font-mono text-xs text-[var(--lit-text-muted,#52677C)]">{f.message}</p>
+                </div>
+                <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                  {new Date(f.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );
