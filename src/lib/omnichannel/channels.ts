@@ -192,6 +192,8 @@ type InstagramPayload = {
       sender?: { id?: string };
       recipient?: { id?: string };
       message?: { mid?: string; text?: string; is_echo?: boolean; attachments?: Array<{ type?: string; payload?: { url?: string } }> };
+      /** A tapped ice breaker or button: Meta sends the shown question as `title`. */
+      postback?: { mid?: string; title?: string; payload?: string };
     }>;
   }>;
 };
@@ -202,8 +204,13 @@ export function parseInstagram(body: unknown): InboundMessage[] {
   if (p?.object !== "instagram") return out;
   for (const entry of p.entry ?? []) {
     for (const ev of entry.messaging ?? []) {
-      const m = ev.message;
       const from = ev.sender?.id;
+      const pb = ev.postback;
+      if (pb?.mid && from && from !== entry.id && (pb.title || pb.payload)) {
+        out.push({ channel: "instagram", chatId: from, externalId: `ig:${pb.mid}`, senderName: null, text: (pb.title || pb.payload || "").trim() });
+        continue;
+      }
+      const m = ev.message;
       // Echoes of our own replies, reads and reactions carry no new message from a person.
       if (!m?.mid || m.is_echo || !from || from === entry.id) continue;
       const att = m.attachments?.[0];
