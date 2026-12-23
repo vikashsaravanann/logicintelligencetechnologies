@@ -63,3 +63,24 @@ jobs:
           if [ "$code" != "200" ]; then
             echo "::warning title=Logic Voice backend::/health returned $code"
           fi
+
+  google-health:
+    name: Google connection check (daily)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Search Console, Calendar/Meet and Drive respond
+        env:
+          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+        run: |
+          [ "$(date -u +%H%M | cut -c1-3)" = "033" ] || { echo "runs once a day (09:00 IST)"; exit 0; }
+          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
+          status=$(curl -sS -o /tmp/google.json -w "%{http_code}" --max-time 60 \
+            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/cron/google-health")
+          echo "HTTP ${status}"
+          node -e 'const j=require("/tmp/google.json");for(const k of ["searchConsole","calendarMeet","drive"])console.log(k, j[k]?.state ?? "unknown")'
+          if [ "${status}" != "200" ]; then
+            echo "::error title=Google connection::A Google service is not working. Open Admin › SEO and press Reconnect Google."
+            exit 1
+          fi
