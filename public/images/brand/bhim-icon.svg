@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- Official BHIM iOS App Icon White Background -->
-  <rect width="64" height="64" rx="15" fill="#FFFFFF"/>
-  <rect width="64" height="64" rx="15" fill="none" stroke="#E2E8F0" stroke-width="0.75"/>
-  <!-- Official NPCI Saffron Chevron -->
-  <path d="M 29.00 12.00 L 39.05 32.00 L 17.90 52.00 Z" fill="#F47920"/>
-  <!-- Official NPCI Green Chevron -->
-  <path d="M 36.05 12.00 L 46.11 32.00 L 24.96 52.00 Z" fill="#008C44"/>
-</svg>
