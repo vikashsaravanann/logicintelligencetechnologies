@@ -181,6 +181,15 @@ export default function PrivacyPolicyPage() {
           </div>
 
           {/* Data Principal Rights & Grievance Officer */}
+          <div className="space-y-3">
+            <h2 className="text-lg font-bold text-[#121826]">Children and people under 18</h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              Our accounts are for people aged 18 or older. A person under 18 may use them only when a parent or guardian agrees.
+              We do not track children, watch their behaviour or show them targeted advertising. If you believe that a child gave us
+              personal data without this agreement, write to {COMPANY.supportEmail} and we will delete it.
+            </p>
+          </div>
+
           <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
             <h2 className="text-lg font-bold text-[#121826]">
               5. Your Statutory Rights &amp; Grievance Redressal Officer

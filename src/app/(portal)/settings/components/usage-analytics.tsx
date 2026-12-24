@@ -37,7 +37,8 @@ export type UsageAnalyticsProps = {
   };
   days: UsageDayPoint[];
   canUpgrade: boolean;
-  userEmail?: string | null;
+  /** This account has no limits: only the use is shown. */
+  unlimited?: boolean;
 };
 
 function fmtCount(n: number): string {
@@ -46,7 +47,7 @@ function fmtCount(n: number): string {
   return String(n);
 }
 
-export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade, userEmail }: UsageAnalyticsProps) {
+export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade, unlimited = false }: UsageAnalyticsProps) {
   const [mounted, setMounted] = useState(false);
   const [metric, setMetric] = useState<"tokens" | "messages">("tokens");
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
@@ -71,14 +72,14 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade,
           {
             label: "Session tokens",
             value: kpis.sessionTokensFmt,
-            sub: `of ${kpis.sessionBudgetFmt} budget`,
+            sub: unlimited ? "No limit" : `of ${kpis.sessionBudgetFmt} budget`,
             icon: Clock,
             accent: "from-sky-400/20 to-indigo-400/20 text-[#1565C0]",
           },
           {
             label: "Weekly tokens",
             value: kpis.weekTokensFmt,
-            sub: `of ${kpis.weekBudgetFmt} budget`,
+            sub: unlimited ? "No limit" : `of ${kpis.weekBudgetFmt} budget`,
             icon: Cpu,
             accent: "from-violet-400/20 to-fuchsia-400/20 text-[#6D28D9]",
           },
@@ -124,8 +125,8 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade,
 
       {/* Animated Plan Limit Bars */}
       <Panel
-        title="Plan usage limits"
-        description={`Logic Super Intelligence · ${tier === "plan" ? `${planName} plan` : planName} · token-governed limits`}
+        title={unlimited ? "Your use" : "Plan usage limits"}
+        description={unlimited ? "Logic Super Intelligence · this account has no limits" : `Logic Super Intelligence · ${tier === "plan" ? `${planName} plan` : planName} · token-governed limits`}
         footer={
           canUpgrade ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -146,6 +147,14 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade,
       >
         <div className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
           {limits.map((l, idx) => {
+            if (unlimited) {
+              return (
+                <div key={l.label} className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 sm:px-6">
+                  <p className="text-[14.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{l.label}</p>
+                  <p className="font-mono text-[14px] font-bold tabular-nums text-[var(--lit-navy,#0B2545)]">{l.usedLabel} · No limit</p>
+                </div>
+              );
+            }
             const pct = Math.max(0, Math.min(100, l.pct));
             const statusTone =
               pct >= 80
@@ -286,10 +295,10 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade,
         </div>
       </Panel>
 
-      {userEmail?.toLowerCase() === "createwithvikash@gmail.com" ? (
+      {unlimited ? (
         <Panel
-          title="Founder Quota & Checkout Preview"
-          description="Your founder account always remains on unlimited Max access. Use these shortcuts to inspect the 80%, 100%, and Pure In-App Cashfree modals in /logic."
+          title="Quota and checkout preview"
+          description="Your account has no limits. These shortcuts show what customers see at 80% and 100% of their limit, and the plans window."
         >
           <div className="flex flex-wrap gap-2.5 px-5 py-4 sm:px-6">
             <Link

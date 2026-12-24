@@ -421,7 +421,7 @@ export function DesktopLogin({
       )}
 
       <p className="mt-5 text-center text-[11px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-        By continuing, you agree to {COMPANY.legalName}&apos;{" "}
+        By continuing, you agree to the {COMPANY.legalName}{" "}
         <Link href="/terms" className="underline hover:text-[var(--lit-ink)]">
           Terms
         </Link>{" "}
@@ -429,7 +429,7 @@ export function DesktopLogin({
         <Link href="/privacy" className="underline hover:text-[var(--lit-ink)]">
           Privacy Policy
         </Link>
-        .
+        . You must be 18 or older, or a parent or guardian must agree for you.
       </p>
     </motion.div>
   );

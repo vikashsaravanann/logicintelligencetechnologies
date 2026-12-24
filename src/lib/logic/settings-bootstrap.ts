@@ -447,6 +447,7 @@ export async function loadSettingsBootstrap(user: SettingsAuthUser): Promise<Set
     usageAnalytics: {
       planName: quota.planName,
       tier: quota.tier,
+      unlimited: quota.unlimited,
       limits,
       kpis: {
         sessionTokensFmt: fmtTok(quota.session.tokensUsed).replace(" tok", ""),

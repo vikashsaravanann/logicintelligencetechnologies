@@ -818,7 +818,7 @@ export default function LoginPage() {
               <Link href="/privacy" className="underline hover:text-[#141413]">
                 Privacy Policy
               </Link>
-              .
+              . You must be 18 or older, or a parent or guardian must agree for you.
             </p>
           </div>
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function StaffInboxPage({ searchParams }: { searchParams: Promise<{ chat?: string }> }) {
-  await requireStaffCapability("support.reply", "/staff/inbox");
+  const ctx = await requireStaffCapability("support.reply", "/staff/inbox");
   const { chat } = await searchParams;
   return (
     <div className="space-y-6">
@@ -21,7 +21,7 @@ export default async function StaffInboxPage({ searchParams }: { searchParams: P
           Telegram and WhatsApp chats. Logic Super Intelligence replies automatically; take over any chat to answer yourself.
         </p>
       </div>
-      <ChannelInboxView basePath="/staff/inbox" selectedKey={chat} replyAction={staffReplyInChannel} pauseAction={staffSetAiPaused} />
+      <ChannelInboxView basePath="/staff/inbox" selectedKey={chat} replyAction={staffReplyInChannel} pauseAction={staffSetAiPaused} viewerId={ctx.userId} />
     </div>
   );
 }

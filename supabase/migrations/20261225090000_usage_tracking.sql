@@ -69,3 +69,9 @@ grant execute on function public.claim_job(text, integer) to service_role;
 drop policy if exists company_credentials_anon_select on public.company_credentials;
 drop policy if exists company_credentials_staff_select on public.company_credentials;
 revoke all on public.company_credentials from anon;
+
+-- A chat that needs a person can be given to one team member.
+alter table public.channel_chats
+  add column if not exists assigned_to uuid references auth.users(id) on delete set null,
+  add column if not exists assigned_at timestamptz;
+create index if not exists channel_chats_assigned_to_idx on public.channel_chats (assigned_to) where assigned_to is not null;

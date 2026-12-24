@@ -185,7 +185,7 @@ function TabPanel({ activeTab, data }: { activeTab: string; data: SettingsBootst
       return <SupportTab tickets={data.portal.supportTickets} />;
 
     case "usage":
-      return <UsageAnalytics {...data.usageAnalytics} userEmail={data.account.email} />;
+      return <UsageAnalytics {...data.usageAnalytics} />;
 
     case "notifications":
       return <NotificationsTab initialDesktopPrefs={data.prefs.desktop} />;

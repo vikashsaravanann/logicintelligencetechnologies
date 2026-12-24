@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { STAFF_ROLES } from "@/config/roles";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminEmpty, AdminPill, adminButton } from "@/components/portal/ui";
 
@@ -12,6 +13,7 @@ type Chat = {
   last_message_at: string;
   handoff_requested_at: string | null;
   handoff_answered_at: string | null;
+  assigned_to: string | null;
 };
 
 /** Hours a customer has waited for a person, or null when no request is open. */
@@ -20,6 +22,14 @@ function waitingHours(c: Chat, now: number): number | null {
   return Math.max(0, Math.floor((now - new Date(c.handoff_requested_at).getTime()) / 3_600_000));
 }
 type Msg = { id: string; direction: "in" | "out"; body: string; status: string; sent_by: string | null; created_at: string };
+
+type TeamMember = { id: string; name: string };
+
+/** Everyone who can answer customers. */
+async function loadTeam(): Promise<TeamMember[]> {
+  const { data } = await supabaseAdmin.from("profiles").select("id, full_name, email, role").in("role", [...STAFF_ROLES]).order("full_name");
+  return (data ?? []).map((p) => ({ id: p.id as string, name: (p.full_name as string | null) || (p.email as string | null) || "Team member" }));
+}
 
 const CHANNEL_LABEL = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram" } as const;
 
@@ -33,15 +43,20 @@ export async function ChannelInboxView({
   selectedKey,
   replyAction,
   pauseAction,
+  assignAction,
+  viewerId,
 }: {
   basePath: string;
   selectedKey?: string;
   replyAction: (formData: FormData) => Promise<void>;
   pauseAction: (formData: FormData) => Promise<void>;
+  /** Give a chat to a team member. Without it, the assignment is shown but cannot be changed. */
+  assignAction?: (formData: FormData) => Promise<void>;
+  viewerId?: string;
 }) {
   const { data } = await supabaseAdmin
     .from("channel_chats")
-    .select("channel, chat_id, display_name, ai_paused, last_message_at, handoff_requested_at, handoff_answered_at")
+    .select("channel, chat_id, display_name, ai_paused, last_message_at, handoff_requested_at, handoff_answered_at, assigned_to")
     .order("last_message_at", { ascending: false })
     .limit(100);
   const now = Date.now();
@@ -56,10 +71,13 @@ export async function ChannelInboxView({
         .select("id, direction, body, status, sent_by, created_at")
         .eq("channel", selected.channel)
         .eq("chat_id", selected.chat_id)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(300)
     : { data: [] as Msg[] };
-  const messages = (msgData ?? []) as Msg[];
+  // The newest 300, shown oldest first.
+  const messages = [...((msgData ?? []) as Msg[])].reverse();
+  const team = await loadTeam();
+  const nameOf = (id: string | null) => (id ? team.find((m) => m.id === id)?.name ?? "Former team member" : null);
 
   return (
     <>
@@ -82,6 +100,9 @@ export async function ChannelInboxView({
                     className={`block px-4 py-3 ${on ? "bg-[#EFF6FF]" : "hover:bg-slate-50"}`}
                   >
                     <p className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{c.display_name || c.chat_id}</p>
+                    {c.assigned_to ? (
+                      <p className="mt-0.5 truncate text-xs text-slate-500">{c.assigned_to === viewerId ? "Assigned to you" : `Assigned to ${nameOf(c.assigned_to)}`}</p>
+                    ) : null}
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       <span className="flex items-center gap-1.5">
                         <AdminPill tone={c.channel === "whatsapp" ? "green" : "blue"}>{CHANNEL_LABEL[c.channel]}</AdminPill>
@@ -106,9 +127,27 @@ export async function ChannelInboxView({
                   <p className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">{selected.display_name || selected.chat_id}</p>
                   <p className="truncate text-xs text-slate-500">
                     {CHANNEL_LABEL[selected.channel]} · {selected.ai_paused ? "AI paused, team is replying" : "AI is replying automatically"}
+                    {selected.assigned_to ? ` · assigned to ${selected.assigned_to === viewerId ? "you" : nameOf(selected.assigned_to)}` : ""}
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {assignAction ? (
+                    <form action={assignAction} className="flex items-center gap-2">
+                      <input type="hidden" name="channel" value={selected.channel} />
+                      <input type="hidden" name="chatId" value={selected.chat_id} />
+                      <label className="sr-only" htmlFor="assign-to">Assign to</label>
+                      <select id="assign-to" key={`${keyOf(selected)}:${selected.assigned_to ?? ""}`} name="assignedTo" defaultValue={selected.assigned_to ?? ""} className="h-9 max-w-44 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white px-2 text-sm text-slate-700">
+                        <option value="">Nobody assigned</option>
+                        {team.map((m) => (
+                          <option key={m.id} value={m.id}>{m.name}</option>
+                        ))}
+                      </select>
+                      <button type="submit" className={adminButton("secondary", "sm")}>
+                        <FormPendingSpinner />
+                        Assign
+                      </button>
+                    </form>
+                  ) : null}
                   <form action={pauseAction}>
                     <input type="hidden" name="channel" value={selected.channel} />
                     <input type="hidden" name="chatId" value={selected.chat_id} />

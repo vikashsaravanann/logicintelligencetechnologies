@@ -2,11 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { isStaffRole } from "@/config/roles";
 import { requireCapabilityAction } from "@/lib/auth/session";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendChannelMessage } from "@/lib/omnichannel/channels";
+import { notifyStaff } from "@/lib/staff/notifications";
 import { formatForChannel } from "@/lib/omnichannel/format";
+
+const CHANNEL_NAMES = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram" } as const;
 
 const chatSchema = z.object({
   channel: z.enum(["telegram", "whatsapp", "instagram"]),
@@ -73,6 +77,51 @@ export async function setAiPaused(formData: FormData): Promise<void> {
     capability: "support.reply",
     target: { type: "channel_chat", id: `${channel}:${chatId}` },
     outcome: "succeeded",
+  });
+  revalidatePath("/admin/inbox");
+}
+
+/** Give a chat to one team member, who gets a notice in the staff workspace. An empty choice removes the assignment. */
+export async function assignChat(formData: FormData): Promise<void> {
+  const session = await requireCapabilityAction("support.reply", "inbox.assign");
+  const parsed = chatSchema.extend({ assignedTo: z.union([z.literal(""), z.string().uuid()]) }).safeParse({
+    channel: formData.get("channel"),
+    chatId: formData.get("chatId"),
+    assignedTo: formData.get("assignedTo") ?? "",
+  });
+  if (!parsed.success) throw new Error("Invalid request");
+  const { channel, chatId } = parsed.data;
+  const assignee = parsed.data.assignedTo || null;
+  if (assignee) {
+    const { data: member } = await supabaseAdmin.from("profiles").select("role").eq("id", assignee).maybeSingle();
+    if (!isStaffRole(member?.role)) throw new Error("Choose a member of the team.");
+  }
+  const at = new Date().toISOString();
+  const { data: chat, error } = await supabaseAdmin
+    .from("channel_chats")
+    .update({ assigned_to: assignee, assigned_at: assignee ? at : null })
+    .eq("channel", channel)
+    .eq("chat_id", chatId)
+    .select("display_name")
+    .maybeSingle();
+  if (error || !chat) throw new Error("The chat could not be assigned. Please try again.");
+  if (assignee && assignee !== session.userId) {
+    await notifyStaff({
+      recipientUserId: assignee,
+      eventType: "client.message",
+      title: `A ${CHANNEL_NAMES[channel]} chat was assigned to you`,
+      summary: `Please answer ${chat.display_name || "the customer"}.`,
+      actionUrl: `/staff/inbox?chat=${encodeURIComponent(`${channel}:${chatId}`)}`,
+      idempotencyKey: `chat-assign:${channel}:${chatId}:${assignee}:${at}`,
+    });
+  }
+  await recordAdminAction({
+    actor: { userId: session.userId, email: session.email, role: session.role },
+    action: "inbox.assign",
+    capability: "support.reply",
+    target: { type: "channel_chat", id: `${channel}:${chatId}` },
+    outcome: "succeeded",
+    metadata: { assignedTo: assignee },
   });
   revalidatePath("/admin/inbox");
 }
