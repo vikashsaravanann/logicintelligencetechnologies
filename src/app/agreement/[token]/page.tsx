@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getDigitalAgreementByToken, recordDigitalAgreementView } from "@/lib/agreements/db";
 import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
+import { agreementClauses } from "@/lib/agreements/agreement-clauses";
 import ClientAgreementSignView from "./ClientAgreementSignView";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -29,19 +30,7 @@ export default async function DigitalAgreementTokenPage({
   }
 
   // A signed agreement always shows the exact text that was signed.
-  const clauses =
-    record.status === "signed" && Array.isArray(record.signed_clauses) && record.signed_clauses.length
-      ? record.signed_clauses
-      : def.roleSpecificClauses({
-    referenceCode: record.reference_code,
-    recipientName: record.recipient_name,
-    recipientEmail: record.recipient_email,
-    recipientOrg: record.recipient_org,
-    recipientRole: record.recipient_role,
-    effectiveDate: record.effective_date,
-    compensationOrFee: record.compensation_or_fee,
-    customTerms: record.custom_terms,
-  });
+  const clauses = agreementClauses(record);
 
   // Signing is limited to the recipient, signed in with the email the agreement was sent to.
   const supabase = await createServerClient();

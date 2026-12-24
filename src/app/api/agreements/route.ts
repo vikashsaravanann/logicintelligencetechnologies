@@ -3,6 +3,8 @@ import { z } from "zod";
 import * as React from "react";
 import { getStaffSession } from "@/lib/auth/session";
 import { createDigitalAgreement, listDigitalAgreements, listDigitalAgreementsForStaff } from "@/lib/agreements/db";
+import { agreementFile } from "@/lib/agreements/agreement-file";
+import { recordFailure } from "@/lib/ops/failure";
 import { sendEmail } from "@/lib/email/send-email";
 import DigitalAgreementDispatchEmail from "../../../../emails/digital-agreement-dispatch-email";
 import { COMPANY } from "@/config/company";
@@ -88,6 +90,7 @@ export async function POST(req: NextRequest) {
         eventType: "digital-agreement-dispatch",
         templateKey: "digital-agreement-dispatch-email",
         idempotencyKey: `agreement:${rec.id}:dispatch`,
+        attachments: await agreementFile(rec).then((file) => [file], async (error) => { await recordFailure("agreement PDF", error); return undefined; }),
         react: React.createElement(DigitalAgreementDispatchEmail, {
           recipientName: rec.recipient_name,
           agreementTitle: rec.title,

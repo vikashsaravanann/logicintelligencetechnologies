@@ -416,7 +416,6 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
   // Left Column: Issuer (Verified LIT Credentials)
   const issuer = {
     name: LIT_CREDENTIALS.legalEntity,
-    msme: `MSME / Udyam: ${LIT_CREDENTIALS.msmeUdyamNumber}`,
     category: LIT_CREDENTIALS.msmeCategory,
     address: LIT_CREDENTIALS.registeredAddress,
     email: LIT_CREDENTIALS.officialEmail,
@@ -446,7 +445,6 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
 
   // Render Issuer details (left) & Client details (right)
   const issuerLines = [
-    issuer.msme,
     `Eachanari, Coimbatore`,
     `Tamil Nadu 641021, India`,
     issuer.email,
@@ -796,7 +794,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
 
   // Left Footer Notice
   page.drawText(
-    `MSME Registration: ${LIT_CREDENTIALS.msmeUdyamNumber} (${LIT_CREDENTIALS.msmeCategory}) · ${LIT_CREDENTIALS.officialEmail}`,
+    LIT_CREDENTIALS.officialEmail,
     {
       x: leftMargin,
       y: footerLineY - 12,
@@ -930,7 +928,6 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
   // Left Column: Issuer (Verified LIT Credentials)
   const issuer = {
     name: LIT_CREDENTIALS.legalEntity,
-    msme: `MSME / Udyam: ${LIT_CREDENTIALS.msmeUdyamNumber}`,
     category: LIT_CREDENTIALS.msmeCategory,
     address: LIT_CREDENTIALS.registeredAddress,
     email: LIT_CREDENTIALS.officialEmail,
@@ -959,7 +956,6 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
   cursorY -= 14;
 
   const issuerLines = [
-    issuer.msme,
     `Eachanari, Coimbatore`,
     `Tamil Nadu 641021, India`,
     issuer.email,
@@ -1435,7 +1431,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
 
   // Left Footer Notice
   page.drawText(
-    `MSME Registration: ${LIT_CREDENTIALS.msmeUdyamNumber} (${LIT_CREDENTIALS.msmeCategory}) · ${LIT_CREDENTIALS.officialEmail}`,
+    LIT_CREDENTIALS.officialEmail,
     {
       x: leftMargin,
       y: footerLineY - 12,

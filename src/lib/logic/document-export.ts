@@ -1,6 +1,4 @@
 import "server-only";
-import fs from "fs";
-import path from "path";
 import {
   AlignmentType,
   BorderStyle,
@@ -15,8 +13,7 @@ import {
   TextRun,
   WidthType,
 } from "docx";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
+import { widthOf, wrap } from "@/lib/pdf/branded/kit";
 
 export type ExportFormat = "md" | "docx" | "pdf";
 
@@ -323,184 +320,79 @@ export async function generateDocxBytes(content: string, title?: string): Promis
   return new Uint8Array(await Packer.toBuffer(doc));
 }
 
-function loadFontBytes(name: string): Uint8Array | null {
-  try {
-    const full = path.join(process.cwd(), "src/lib/pdf/fonts", name);
-    if (fs.existsSync(full)) return fs.readFileSync(full);
-  } catch {
-    /* fallback to standard fonts */
-  }
-  return null;
-}
+const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1");
+/** Bold where the text has **bold**, normal everywhere else. */
+const runs = (text: string) => text.split(/\*\*(.+?)\*\*/g).flatMap((part, i) => (part ? [{ text: plain(part), strong: i % 2 === 1 }] : []));
 
-/** Strip/replace glyphs unencodable by the chosen font so PDF serialization never fails. */
-function makeSafeText(font: PDFFont): (text: string) => string {
-  const cache = new Map<string, string>();
-  return (raw: string) => {
-    const clean = raw
-      .replace(/[\t]/g, "  ")
-      .replace(/[•◦]/g, "-")
-      .replace(/[“”]/g, '"')
-      .replace(/[‘’]/g, "'")
-      .replace(/[–—]/g, "-");
-    if (cache.has(clean)) return cache.get(clean)!;
-    let out = "";
-    for (const ch of clean) {
-      if (ch === "\n" || ch === "\r") continue;
-      try {
-        font.encodeText(ch);
-        out += ch;
-      } catch {
-        out += ch === "₹" ? "Rs." : " ";
-      }
-    }
-    cache.set(clean, out);
-    return out;
-  };
-}
-
-function wrapLines(text: string, font: PDFFont, size: number, maxWidth: number, sanitize: (s: string) => string): string[] {
-  const safe = sanitize(text);
-  const words = safe.split(/\s+/).filter(Boolean);
-  if (!words.length) return [""];
-  const lines: string[] = [];
-  let line = words[0];
-  for (let i = 1; i < words.length; i++) {
-    const next = `${line} ${words[i]}`;
-    if (font.widthOfTextAtSize(next, size) <= maxWidth) {
-      line = next;
-    } else {
-      lines.push(line);
-      line = words[i];
-    }
-  }
-  lines.push(line);
-  return lines;
-}
-
+/** A chat answer as a PDF in the company's document design. Tamil is printed with its own font. */
 export async function generatePdfBytes(content: string, title?: string): Promise<{ bytes: Uint8Array; indicNotice: boolean }> {
-  const indicNotice = INDIC_RE.test(content) || (title ? INDIC_RE.test(title) : false);
-  const doc = await PDFDocument.create();
-  doc.setTitle(title?.trim() || "Logic Super Intelligence Document");
-  doc.setCreator("Logic Intelligence Technologies");
-  doc.registerFontkit(fontkit);
-
-  const regularBytes = loadFontBytes("DejaVuSans.ttf") ?? loadFontBytes("Poppins-Regular.ttf");
-  const boldBytes = loadFontBytes("DejaVuSans-Bold.ttf") ?? loadFontBytes("Poppins-Bold.ttf");
-  const regular = regularBytes ? await doc.embedFont(regularBytes) : await doc.embedFont(StandardFonts.Helvetica);
-  const bold = boldBytes ? await doc.embedFont(boldBytes) : await doc.embedFont(StandardFonts.HelveticaBold);
-  const sanitizeRegular = makeSafeText(regular);
-  const sanitizeBold = makeSafeText(bold);
-
-  const width = 595.28;
-  const height = 841.89;
-  const margin = 48;
-  const bodyWidth = width - margin * 2;
-  const navy = rgb(11 / 255, 37 / 255, 69 / 255);
-  const teal = rgb(31 / 255, 169 / 255, 162 / 255);
-  const ink = rgb(18 / 255, 24 / 255, 38 / 255);
-  const muted = rgb(82 / 255, 103 / 255, 124 / 255);
-  const lineClr = rgb(223 / 255, 231 / 255, 239 / 255);
-  const codeBg = rgb(241 / 255, 245 / 255, 249 / 255);
-
-  const pages: PDFPage[] = [];
-  let page = doc.addPage([width, height]);
-  pages.push(page);
-  // Top accent bar
-  page.drawRectangle({ x: 0, y: height - 6, width, height: 6, color: teal });
-  let y = height - 48;
-
-  const ensureSpace = (needed: number) => {
-    if (y - needed >= 56) return;
-    page = doc.addPage([width, height]);
-    pages.push(page);
-    page.drawRectangle({ x: 0, y: height - 4, width, height: 4, color: navy });
-    y = height - 48;
-  };
-
+  const { BrandedDocument, newDocument, BAND, CW, GREY, INK, L, NAVY, EDGE } = await import("@/lib/pdf/branded/document");
+  const { table, title: documentTitle } = await import("@/lib/pdf/branded/blocks");
   const blocks = parseMarkdownBlocks(content);
-  if (title && !(blocks[0]?.type === "heading" && blocks[0].level === 1)) {
-    for (const ln of wrapLines(title.trim(), bold, 17, bodyWidth, sanitizeBold)) {
-      ensureSpace(24);
-      page.drawText(ln, { x: margin, y, size: 17, font: bold, color: navy });
-      y -= 24;
-    }
-    y -= 6;
-  }
+  const first = blocks[0]?.type === "heading" && blocks[0].level === 1 ? blocks[0].text : null;
+  const name = plain(title?.trim() || first || "Document");
+  // Tamil can be printed. For the other Indian scripts the reader is told to use the Word file.
+  const indicNotice = INDIC_RE.test(`${title ?? ""}${content}`.replace(/[\u0b80-\u0bff]/g, ""));
+  const { doc, f, lit } = await newDocument([content, title]);
+  const r = new BrandedDocument(doc, f, lit);
+  documentTitle(r, name);
+  r.y += 6;
 
-  for (const b of blocks) {
+  const lines = (parts: { text: string; strong: boolean }[], x: number, size = 9, leading = 13.4, color = INK, before?: () => void) => {
+    r.rich(parts, size, CW - (x - L)).forEach((line, i) => {
+      r.ensure(leading);
+      if (i === 0) before?.();
+      r.drawLine(line, x, r.y + 10, size, color);
+      r.y += leading;
+    });
+  };
+  for (const b of first === null ? blocks : blocks.slice(1)) {
     if (b.type === "heading") {
-      const sz = b.level === 1 ? 16 : b.level === 2 ? 13 : 11.5;
-      const step = sz + 7;
-      y -= 4;
-      for (const ln of wrapLines(b.text.replace(/\*\*/g, ""), bold, sz, bodyWidth, sanitizeBold)) {
-        ensureSpace(step + 4);
-        page.drawText(ln, { x: margin, y, size: sz, font: bold, color: navy });
-        y -= step;
+      if (b.level <= 2) {
+        r.heading(plain(b.text), 28);
+        r.y += 3;
+      } else {
+        r.ensure(34);
+        r.y += 5;
+        lines([{ text: plain(b.text), strong: true }], L, 9.5, 14, NAVY);
       }
-      y -= 4;
-    } else if (b.type === "paragraph" || b.type === "quote") {
-      const plain = b.text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1");
-      const indent = b.type === "quote" ? 14 : 0;
-      for (const ln of wrapLines(plain, regular, 10.5, bodyWidth - indent, sanitizeRegular)) {
-        ensureSpace(16);
-        if (b.type === "quote") {
-          page.drawRectangle({ x: margin, y: y - 2, width: 2.5, height: 12, color: teal });
-        }
-        page.drawText(ln, { x: margin + indent, y, size: 10.5, font: regular, color: b.type === "quote" ? muted : ink });
-        y -= 15.5;
-      }
-      y -= 6;
+    } else if (b.type === "paragraph") {
+      lines(runs(b.text), L);
+      r.y += 5;
+    } else if (b.type === "quote") {
+      const top = r.y;
+      const pages = r.pages.length;
+      lines(runs(b.text), L + 12, 9, 13.4, GREY);
+      if (pages === r.pages.length) r.c.rect(L, top + 1, 2.25, r.y - top, { fill: NAVY });
+      r.y += 5;
     } else if (b.type === "bullet" || b.type === "numbered") {
-      const plain = b.text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1");
-      const prefix = b.type === "bullet" ? "-" : b.num;
-      const wrapped = wrapLines(plain, regular, 10.5, bodyWidth - 18, sanitizeRegular);
-      wrapped.forEach((ln, idx) => {
-        ensureSpace(16);
-        if (idx === 0) page.drawText(sanitizeBold(prefix), { x: margin + 2, y, size: 10.5, font: bold, color: navy });
-        page.drawText(ln, { x: margin + 18, y, size: 10.5, font: regular, color: ink });
-        y -= 15;
-      });
-      y -= 3;
+      lines(runs(b.text), L + 18, 9, 13.4, INK, () => r.text(b.type === "bullet" ? "•" : b.num, L + 4, r.y + 10, { font: f.bold, size: 9, color: NAVY }));
+      r.y += 2;
     } else if (b.type === "code") {
-      const rawLines = b.code.split("\n").flatMap((l) => wrapLines(l || " ", regular, 9, bodyWidth - 16, sanitizeRegular));
-      const boxH = rawLines.length * 13 + 12;
-      if (boxH < 500) ensureSpace(boxH + 8);
-      for (const ln of rawLines) {
-        ensureSpace(16);
-        page.drawRectangle({ x: margin, y: y - 3, width: bodyWidth, height: 14, color: codeBg });
-        page.drawText(ln, { x: margin + 8, y, size: 9, font: regular, color: navy });
-        y -= 13.5;
+      const code = b.code.split("\n").flatMap((line) => {
+        const indent = (line.length - line.trimStart().length) * widthOf(" ", f.regular, 8);
+        return wrap(line.trim(), f.regular, 8, CW - 18 - indent).map((text) => ({ text, indent }));
+      });
+      for (const { text: line, indent } of code) {
+        r.ensure(12);
+        r.c.rect(L, r.y, CW, 12.2, { fill: BAND });
+        r.text(line, L + 9 + indent, r.y + 8.8, { font: f.regular, size: 8, color: NAVY });
+        r.y += 12;
       }
-      y -= 8;
+      r.y += 8;
     } else if (b.type === "hr") {
-      ensureSpace(14);
-      page.drawLine({ start: { x: margin, y: y + 4 }, end: { x: width - margin, y: y + 4 }, thickness: 0.8, color: lineClr });
-      y -= 12;
+      r.ensure(12);
+      r.c.rect(L, r.y + 5, CW, 0.75, { fill: EDGE });
+      r.y += 12;
     } else if (b.type === "table" && b.rows.length > 0) {
-      for (let rIdx = 0; rIdx < b.rows.length; rIdx++) {
-        const line = b.rows[rIdx].map((c) => c.replace(/\*\*/g, "")).join("  |  ");
-        const font = rIdx === 0 ? bold : regular;
-        const sanitize = rIdx === 0 ? sanitizeBold : sanitizeRegular;
-        for (const ln of wrapLines(line, font, 9.5, bodyWidth - 12, sanitize)) {
-          ensureSpace(16);
-          if (rIdx === 0) page.drawRectangle({ x: margin, y: y - 3, width: bodyWidth, height: 14.5, color: codeBg });
-          page.drawText(ln, { x: margin + 6, y, size: 9.5, font, color: rIdx === 0 ? navy : ink });
-          y -= 14.5;
-        }
-      }
-      y -= 8;
+      const cells = b.rows.map((row) => row.map(plain));
+      const widths = cells[0].map((_, i) => Math.min(48, Math.max(7, ...cells.map((row) => (row[i] ?? "").length))));
+      table(r, cells[0].map((head, i) => ({ title: head, width: widths[i] })), cells.slice(1), 8);
     }
   }
-
-  pages.forEach((p, idx) => {
-    p.drawLine({ start: { x: margin, y: 38 }, end: { x: width - margin, y: 38 }, thickness: 0.6, color: lineClr });
-    p.drawText(
-      sanitizeRegular(`Logic Super Intelligence · Logic Intelligence Technologies     Page ${idx + 1} of ${pages.length}`),
-      { x: margin, y: 24, size: 8.5, font: regular, color: muted },
-    );
-  });
-
+  r.footers("Prepared by Logic Super Intelligence");
+  doc.setTitle(name);
+  doc.setCreator("Logic Intelligence Technologies");
   return { bytes: new Uint8Array(await doc.save()), indicNotice };
 }
 

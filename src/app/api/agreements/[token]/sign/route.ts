@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import * as React from "react";
 import { getDigitalAgreementByToken, markDigitalAgreementSigned } from "@/lib/agreements/db";
-import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
+import { agreementClauses } from "@/lib/agreements/agreement-clauses";
+import { agreementFile } from "@/lib/agreements/agreement-file";
+import { recordFailure } from "@/lib/ops/failure";
 import { computeAgreementSha256Hex } from "@/lib/agreements/tamper-hash";
 import { sendEmail } from "@/lib/email/send-email";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
@@ -65,19 +67,7 @@ export async function POST(
     }
 
     const d = parsed.data;
-    const def = getExtendedAgreement(existing.agreement_type);
-    const clauses = def
-      ? def.roleSpecificClauses({
-          referenceCode: existing.reference_code,
-          recipientName: existing.recipient_name,
-          recipientEmail: existing.recipient_email,
-          recipientOrg: existing.recipient_org,
-          recipientRole: existing.recipient_role,
-          effectiveDate: existing.effective_date,
-          compensationOrFee: existing.compensation_or_fee,
-          customTerms: existing.custom_terms,
-        })
-      : [];
+    const clauses = agreementClauses(existing);
 
     const missing = missingClauseAcceptances(clauses.map((c, idx) => clauseKey(c, idx)), d.acceptedClauseIds);
     if (clauses.length === 0 || missing.length > 0) {
@@ -130,6 +120,9 @@ export async function POST(
     const signedViewUrl = `${siteBase}${signPath}`;
     const adminAgreementsUrl = `${siteBase}/admin/agreements`;
 
+    // The signature is saved by now, so a problem with the PDF only means emails without an attachment.
+    const attachments = await agreementFile(rec).then((file) => [file], async (error) => { await recordFailure("agreement PDF", error); return undefined; });
+
     // Notify Founder / Admin immediately
     await sendEmail({
       to: getLeadNotificationRecipients(),
@@ -140,6 +133,7 @@ export async function POST(
       eventType: "digital-agreement-signed-internal",
       templateKey: "digital-agreement-signed-email",
       idempotencyKey: `agreement:${rec.id}:signed:internal`,
+      attachments,
       react: React.createElement(DigitalAgreementSignedEmail, {
         mode: "internal",
         agreementTitle: rec.title,
@@ -168,6 +162,7 @@ export async function POST(
       eventType: "digital-agreement-signed-confirmation",
       templateKey: "digital-agreement-signed-email",
       idempotencyKey: `agreement:${rec.id}:signed:external`,
+      attachments,
       react: React.createElement(DigitalAgreementSignedEmail, {
         mode: "signer",
         agreementTitle: rec.title,

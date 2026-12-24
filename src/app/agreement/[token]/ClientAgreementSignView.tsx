@@ -98,6 +98,7 @@ export default function ClientAgreementSignView(props: ClientAgreementSignViewPr
           onExecuteAgreement={handleExecute}
           currentUserEmail={props.currentUserEmail}
           loginHref={props.loginHref}
+          pdfHref={`/api/agreements/${props.token}/pdf`}
         />
       </div>
     </main>

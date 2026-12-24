@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Loader2, LogIn, LogOut, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Download, Loader2, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import type { AgreementClauseSection } from '@/lib/agreements/agreement-catalog';
@@ -36,6 +36,8 @@ export interface DigitalAgreementWorkspaceProps {
   requiresSignature?: boolean;
   onExecuteAgreement?: (cert: DigitalAgreementAuditCertificate, acceptedClauseIds: string[]) => Promise<void> | void;
   className?: string;
+  /** Address of the PDF of this agreement. */
+  pdfHref?: string;
   /** When set, only a user signed in with recipientEmail can accept clauses and sign. */
   loginHref?: string;
   currentUserEmail?: string | null;
@@ -68,9 +70,8 @@ function emphasize(text: string): React.ReactNode {
 
 /**
  * 100% Interactive Digital Web Agreement Workspace
- * - Zero static agreement PDFs: full terms, tables, and checklists live cleanly on the web.
  * - Cryptographic SHA-256 canonical digest + Section 10A IT Act / ESIGN electronic signature.
- * - Native browser Save-as-PDF (@media print) with clean white editorial layout.
+ * - The same text as a PDF in the company's document design, before and after signing.
  */
 export function DigitalAgreementWorkspace({
   referenceCode,
@@ -89,6 +90,7 @@ export function DigitalAgreementWorkspace({
   requiresSignature = true,
   onExecuteAgreement,
   className = '',
+  pdfHref,
   loginHref,
   currentUserEmail = null,
 }: DigitalAgreementWorkspaceProps) {
@@ -180,13 +182,12 @@ export function DigitalAgreementWorkspace({
                 {certificate ? 'Digitally Executed' : 'Awaiting Digital Signature'}
               </span>
             )}
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="px-4 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-[#DFE7EF] text-xs font-bold text-[#121826] cursor-pointer transition-colors"
-            >
-              Print / Save as PDF
-            </button>
+            {pdfHref ? (
+              <a href={pdfHref} className={adminButton('secondary', 'sm')}>
+                <Download aria-hidden className="mr-1.5 inline-block h-4 w-4" />
+                Download PDF
+              </a>
+            ) : null}
           </div>
         </div>
 
