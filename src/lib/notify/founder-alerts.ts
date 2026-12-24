@@ -55,7 +55,8 @@ export type FounderAlert =
   | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string }
   | { kind: "meeting"; customer: string; topic: string; when: string; link: string }
   | { kind: "handoff"; channel: string; name: string; message: string; waitingHours?: number }
-  | { kind: "failure"; area: string; message: string };
+  | { kind: "failure"; area: string; message: string }
+  | { kind: "usage"; message: string };
 
 const line = (label: string, value?: string | null) => (value ? `${label}: ${value}` : "");
 
@@ -76,6 +77,8 @@ export function founderAlertText(a: FounderAlert): string {
           ? [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)]
           : a.kind === "failure"
             ? [`⚠️ Something failed: ${a.area}`, line("Error", a.message), "\nDetails: Admin → System Status → Failure log."]
+          : a.kind === "usage"
+            ? [`📈 Unusual AI use`, a.message, "\nDetails: Admin → Live AI Activity."]
           : a.kind === "handoff"
             ? [a.waitingHours ? `⏰ Still waiting ${a.waitingHours} h for a person on ${a.channel}: ${a.name}` : `🙋 A customer asked for a person on ${a.channel}: ${a.name}`, line("Message", a.message.slice(0, 300)), a.waitingHours ? "\nNobody has replied yet. At 24 h the AI apologises and takes the chat back." : "\nThe AI is paused for this chat. Reply from Admin → Inbox."]
           : a.kind === "meeting"

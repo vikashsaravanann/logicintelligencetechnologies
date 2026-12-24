@@ -98,6 +98,24 @@ export async function scheduleConsultationReminders(input: {
   return true;
 }
 
+/** Someone asked for a person: look at that chat again at 2, 20 and 24 hours, whatever the hourly jobs do. */
+export async function scheduleHandoffChecks(chat: Readonly<{ channel: string; chatId: string }>, requestedAt: Date): Promise<boolean> {
+  if (!isQStashConfigured()) return false;
+  await Promise.all(
+    [2, 20, 24].map((hours) =>
+      publishJsonJob(
+        "/api/jobs/handoff-check",
+        { hours },
+        {
+          notBefore: requestedAt.getTime() + hours * 3_600_000 + 60_000,
+          deduplicationId: `handoff-${chat.channel}-${chat.chatId.replace(/[^A-Za-z0-9_-]/g, "")}-${requestedAt.getTime()}-${hours}`,
+        },
+      ),
+    ),
+  );
+  return true;
+}
+
 export async function syncScheduledTask(task: {
   id: string;
   userId: string;

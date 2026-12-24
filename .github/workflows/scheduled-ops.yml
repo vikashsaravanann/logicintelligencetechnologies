@@ -1,8 +1,10 @@
 name: LIT — Scheduled Operations
 
+# GitHub starts this late and skips runs (often only a few times a day). That is fine: the website remembers when each
+# job last ran and catches up on whatever is due. Reminders that must be on time are sent by QStash instead.
 on:
   schedule:
-    - cron: "*/30 * * * *" # every 30 min: each run wakes Vercel functions (Hobby: 4 h Active CPU a month)
+    - cron: "7,37 * * * *" # Each run wakes Vercel functions twice (Hobby: 4 h Active CPU in 30 days).
   workflow_dispatch:
 
 concurrency:
@@ -12,89 +14,23 @@ concurrency:
 permissions: {}
 
 jobs:
-  email-outbox-drain:
-    name: Drain queued transactional emails
+  run:
+    name: Send queued emails and run what is due
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
+    env:
+      OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
     steps:
-      - name: Drain due emails
-        env:
-          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
+      - name: Send queued emails
         run: |
-          if [ -z "${OUTBOX_DRAIN_SECRET:-}" ]; then
-            echo "OUTBOX_DRAIN_SECRET is not configured in GitHub secrets; skipping."
-            exit 0
-          fi
-          status=$(curl -sS -o /tmp/outbox.json -w "%{http_code}" --max-time 60 \
-            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "::error::OUTBOX_DRAIN_SECRET is not set in GitHub"; exit 1; }
+          status=$(curl -sS -o /tmp/outbox.json -w "%{http_code}" --max-time 60 -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
             "https://www.logicintelligencetechnologies.in/api/cron/email-outbox")
-          echo "HTTP ${status}"
-          head -c 400 /tmp/outbox.json; echo
-          [ "${status}" = "200" ]
-      - name: Remind about unanswered "talk to a person" requests
+          echo "HTTP ${status}"; [ "${status}" = "200" ]
+      - name: Handoff reminders, connection check, sitemaps and search check
         if: always()
-        env:
-          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
         run: |
-          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
-          [ "$(date -u +%M)" -lt 10 ] || { echo "runs once an hour"; exit 0; }
-          status=$(curl -sS -o /tmp/handoff.json -w "%{http_code}" --max-time 60 \
-            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
-            "https://www.logicintelligencetechnologies.in/api/cron/handoff-reminders")
-          echo "HTTP ${status}"; head -c 200 /tmp/handoff.json; echo
-          [ "${status}" = "200" ]
-
-  seo-check:
-    name: Website search check (every 72 hours)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Run the check if this 72-hour window has none yet
-        env:
-          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
-        run: |
-          [ "$(date -u +%M)" -lt 10 ] || { echo "runs once an hour"; exit 0; }
-          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
-          status=$(curl -sS -o /tmp/seo.json -w "%{http_code}" --max-time 240 -X POST \
-            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
-            "https://www.logicintelligencetechnologies.in/api/admin/seo/v1/cycle/request")
-          echo "HTTP ${status}"; head -c 300 /tmp/seo.json; echo
-          [ "${status}" = "200" ]
-
-  google-health:
-    name: Google and Instagram connection check (daily)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Search Console, Calendar/Meet, Drive and Instagram respond
-        env:
-          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
-        run: |
-          [ "$(date -u +%H%M | cut -c1-3)" = "033" ] || { echo "runs once a day (09:00 IST)"; exit 0; }
-          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
-          status=$(curl -sS -o /tmp/google.json -w "%{http_code}" --max-time 60 \
-            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
-            "https://www.logicintelligencetechnologies.in/api/cron/google-health")
-          echo "HTTP ${status}"
-          node -e 'const j=require("/tmp/google.json");for(const k of ["searchConsole","calendarMeet","drive","instagram"])console.log(k, j[k]?.state ?? "unknown")'
-          if [ "${status}" != "200" ]; then
-            if node -e 'process.exit(require("/tmp/google.json").instagram?.state === "OK" ? 0 : 1)'; then :; else
-              echo "::error title=Instagram connection::The Instagram token is not working. Generate a new one in Meta Business Settings and update INSTAGRAM_ACCESS_TOKEN in Vercel."
-            fi
-            if node -e 'const j=require("/tmp/google.json");process.exit(["searchConsole","calendarMeet","drive"].every(k=>j[k]?.state==="OK")?0:1)'; then :; else
-              echo "::error title=Google connection::A Google service is not working. Open Admin › SEO and press Reconnect Google."
-            fi
-            exit 1
-          fi
-      - name: Resubmit sitemaps to Google Search Console
-        if: always()
-        env:
-          OUTBOX_DRAIN_SECRET: ${{ secrets.OUTBOX_DRAIN_SECRET }}
-        run: |
-          [ "$(date -u +%H%M | cut -c1-3)" = "033" ] || { echo "runs once a day (09:00 IST)"; exit 0; }
-          [ -n "${OUTBOX_DRAIN_SECRET:-}" ] || { echo "secret not set; skipping"; exit 0; }
-          status=$(curl -sS -o /tmp/sitemaps.json -w "%{http_code}" --max-time 120 -X POST \
-            -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
-            "https://www.logicintelligencetechnologies.in/api/admin/seo/v1/cycle/request?task=sitemaps")
-          echo "HTTP ${status}"; head -c 300 /tmp/sitemaps.json; echo
+          status=$(curl -sS -o /tmp/due.json -w "%{http_code}" --max-time 300 -H "Authorization: Bearer ${OUTBOX_DRAIN_SECRET}" \
+            "https://www.logicintelligencetechnologies.in/api/cron/due")
+          echo "HTTP ${status}"; head -c 900 /tmp/due.json; echo
           [ "${status}" = "200" ]

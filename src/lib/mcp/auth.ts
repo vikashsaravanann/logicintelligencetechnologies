@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hashApiKey, looksLikeApiKey } from "@/lib/logic/api-keys";
 import { log } from "@/lib/ops/log";
+import { usageAlerts, type UsageAfter } from "@/lib/billing/usage-alert";
 import { usageLimitsFor, type UsageLimits } from "@/lib/logic/server";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -145,7 +146,7 @@ export async function recordDeveloperUsage(opts: {
 }): Promise<void> {
   const whole = (n: number | undefined) => Math.max(0, Math.round(n ?? 0));
   try {
-    const { error } = await db.rpc("logic_record_usage", {
+    const { data, error } = await db.rpc("logic_record_usage", {
       p_user: opts.userId,
       p_api_key: opts.apiKeyId ?? null,
       p_source: opts.source,
@@ -158,7 +159,12 @@ export async function recordDeveloperUsage(opts: {
       p_latency_ms: whole(opts.latencyMs),
       p_status: opts.statusCode,
     });
-    if (error) log("error", "usage.record_failed", { endpoint: opts.endpoint, error: error.message });
+    if (error) return log("error", "usage.record_failed", { endpoint: opts.endpoint, error: error.message });
+    for (const alert of data ? usageAlerts(data as UsageAfter) : []) {
+      const { notifyFounder } = await import("@/lib/omnichannel/founder");
+      const today = new Date(Date.now() + 330 * 60_000).toISOString();
+      await notifyFounder({ kind: "usage", message: alert.message }, `usage:${alert.key}:${opts.apiKeyId ?? "all"}:${today.slice(0, alert.key === "key-hour" ? 13 : 10)}`);
+    }
   } catch (error) {
     log("error", "usage.record_failed", { endpoint: opts.endpoint, error });
   }

@@ -68,8 +68,8 @@ test("a reminder says how long the customer has waited", () => {
 test("the reminder job refuses callers without the cron secret", async () => {
   require.cache[require.resolve("server-only")] = { id: require.resolve("server-only"), filename: require.resolve("server-only"), loaded: true, exports: {} } as unknown as NodeModule;
   process.env.CRON_SECRET = "y".repeat(32);
-  const { GET } = require("../../src/app/api/cron/handoff-reminders/route") as typeof import("../../src/app/api/cron/handoff-reminders/route");
-  assert.equal((await GET(new Request("https://example.test/api/cron/handoff-reminders"))).status, 401);
+  const { GET } = require("../../src/app/api/cron/due/route") as typeof import("../../src/app/api/cron/due/route");
+  assert.equal((await GET(new Request("https://example.test/api/cron/due"))).status, 401);
   delete process.env.CRON_SECRET;
 });
 

@@ -538,9 +538,10 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   }
   if (paused) return;
   if (wantsHuman(msg.text)) {
+    const requestedAt = new Date();
     await db
       .from("channel_chats")
-      .update({ ai_paused: true, handoff_requested_at: new Date().toISOString(), handoff_answered_at: null, handoff_reminders: 0 })
+      .update({ ai_paused: true, handoff_requested_at: requestedAt.toISOString(), handoff_answered_at: null, handoff_reminders: 0 })
       .eq("channel", msg.channel)
       .eq("chat_id", msg.chatId);
     const body = formatForChannel(handoffReply(msg.text), msg.channel);
@@ -551,6 +552,11 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
       { kind: "handoff", channel: CHANNEL_NAME[msg.channel], name: msg.senderName || msg.chatId, message: msg.text },
       `handoff:${msg.channel}:${msg.chatId}:${msg.externalId}`,
     );
+    const { scheduleHandoffChecks } = await import("@/lib/qstash/client");
+    await scheduleHandoffChecks(msg, requestedAt).catch(async (error) => {
+      const { recordFailure } = await import("@/lib/ops/failure");
+      await recordFailure("handoff reminders", error);
+    });
     return;
   }
   if (await overLimit(msg.channel, msg.chatId)) return;

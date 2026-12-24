@@ -13,21 +13,23 @@ test("jobs pages refresh at most hourly (a filled role refreshes them on demand)
   assert.match(readFileSync("src/lib/jobs/filled-roles.ts", "utf8"), /revalidatePath\("\/jobs", "layout"\)/);
 });
 
-test("the scheduled-ops workflow wakes the site at most every 30 minutes", () => {
+test("the schedule wakes the site at most every 30 minutes, and no job depends on the minute it starts", () => {
   const yml = readFileSync(".github/workflows/scheduled-ops.yml", "utf8");
-  const cron = /cron:\s*"([^"]+)"/.exec(yml)?.[1] ?? "";
-  const step = /^\*\/(\d+) /.exec(cron);
-  assert.ok(step && Number(step[1]) >= 30, cron);
-  // The once-a-day (03:3x UTC) and once-an-hour (minute < 10) gates must still be hit by the schedule.
-  assert.match(yml, /cut -c1-3\)" = "033"/);
-  assert.match(yml, /date -u \+%M\)" -lt 10/);
+  const minutes = (/cron:\s*"([\d,]+) \* \* \* \*"/.exec(yml)?.[1] ?? "").split(",").map(Number);
+  assert.equal(minutes.length, 2, "two runs an hour");
+  assert.ok(minutes[1] - minutes[0] >= 30);
+  assert.ok(!/date -u/.test(yml), "GitHub starts runs late, so a clock check would skip almost every one");
+  assert.equal(yml.match(/www\.logicintelligencetechnologies\.in\/api/g)?.length, 2, "two calls per run");
 });
 
-test("handoff reminders run once an hour; the Logic Voice ping (Render, not Vercel) has its own schedule", () => {
-  const yml = readFileSync(".github/workflows/scheduled-ops.yml", "utf8");
-  const handoff = yml.slice(yml.indexOf("handoff-reminders") - 600, yml.indexOf("handoff-reminders") + 100);
-  assert.match(handoff, /date -u \+%M\)" -lt 10/);
-  assert.ok(!yml.includes("logicvoice-backend.onrender.com"));
+test("the live board asks for data, not for the whole page, and stops when nobody uses it", () => {
+  const board = readFileSync("src/app/admin/ai-live/AiLiveBoard.tsx", "utf8");
+  assert.ok(!board.includes("router.refresh"));
+  assert.ok(Number(/POLL_MS = ([\d_]+)/.exec(board)![1].replace("_", "")) >= 15_000);
+  assert.match(board, /IDLE_STOP_MS/);
+});
+
+test("the Logic Voice ping goes to Render, not Vercel", () => {
   const awake = readFileSync(".github/workflows/keep-logic-voice-awake.yml", "utf8");
   assert.match(awake, /logicvoice-backend\.onrender\.com\/health/);
   assert.ok(!awake.includes("logicintelligencetechnologies.in"), "the keep-awake ping must never call Vercel");
