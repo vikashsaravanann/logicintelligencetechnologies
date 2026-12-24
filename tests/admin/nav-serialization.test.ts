@@ -60,8 +60,5 @@ test("AdminShell passes the serializable view, and client nav never calls match(
   const shell = read("src/app/admin/components/AdminShell.tsx");
   assert.ok(shell.includes("navViewForRole"), "AdminShell must use navViewForRole");
   assert.ok(!/\bnavForRole\(/.test(shell), "AdminShell must not pass navForRole() (carries functions)");
-  for (const f of ["AdminNavLinks.tsx", "AdminMobileNav.tsx"]) {
-    const src = read(`src/app/admin/components/${f}`);
-    assert.ok(!/item\.match\(/.test(src), `${f} must not call item.match() across the boundary`);
-  }
+  assert.ok(!/item\.match\(/.test(read("src/components/portal-shell/PortalFullScreenShell.tsx")), "the client menu must not call item.match()");
 });

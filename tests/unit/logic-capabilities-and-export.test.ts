@@ -77,7 +77,9 @@ test("Document exporter creates valid .md, .docx, and .pdf binaries cleanly", as
     content: "வணக்கம் மாணவர்களே! Electrostatics summary: **Rs. 499** guide.",
   });
   assert.equal(String.fromCharCode(...tamilPdf.bytes.slice(0, 5)), "%PDF-");
-  assert.equal(tamilPdf.indicNotice, true);
+  // Tamil is printed properly now, so nobody is told to choose another format. Other Indian scripts still get the notice.
+  assert.equal(tamilPdf.indicNotice, false);
+  assert.equal((await generateExportDocument({ format: "pdf", title: "Hindi", content: "नमस्ते" })).indicNotice, true);
 });
 
 test("System prompt & company digest include clarify-first, exam weightage, CLI cards, and fee facts", () => {
