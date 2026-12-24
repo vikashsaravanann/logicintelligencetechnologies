@@ -15,12 +15,13 @@ WEB   = "logicintelligencetechnologies.in"
 EMAIL = "support@logicintelligencetechnologies.in"
 PHONE = "+91 93428 77474"
 
-NAVY=HexColor("#0D1B3E"); NAVY2=HexColor("#142255"); NAVY3=HexColor("#1C2D6B")
-PAPER=HexColor("#FAF9F6"); PAPER2=HexColor("#F3F1EA"); LINE=HexColor("#DEDACB")
-GOLD=HexColor("#C99A3D"); GOLD_DK=HexColor("#A87C25"); CREAM=HexColor("#EDEAE0")
-CREAM_DIM=HexColor("#B9BEDD"); SLATE=HexColor("#4B5170"); SLATE_LT=HexColor("#8890B0")
-INK=HexColor("#101425"); WHITE=HexColor("#FFFFFF"); CYAN=HexColor("#45D9D2")
-AZURE=HexColor("#0B94DE")
+# The colours of the company's document design (the same as in the agreements and quotations).
+NAVY=HexColor("#0B2A5B"); NAVY2=HexColor("#F3F5FA"); NAVY3=HexColor("#E1E5EE")
+PAPER=HexColor("#FFFFFF"); PAPER2=HexColor("#FAFBFD"); LINE=HexColor("#E1E5EE")
+GOLD=HexColor("#0B2A5B"); GOLD_DK=HexColor("#0B2A5B"); CREAM=HexColor("#FFFFFF")
+CREAM_DIM=HexColor("#D9E2F2"); SLATE=HexColor("#4A5568"); SLATE_LT=HexColor("#6B7686")
+INK=HexColor("#1B2433"); WHITE=HexColor("#FFFFFF"); CYAN=HexColor("#0B2A5B")
+AZURE=HexColor("#1E3A8A")
 
 def reg_fonts():
     pdfmetrics.registerFont(TTFont("PP",  f"{FONT_DIR}/Poppins-Regular.ttf"))

@@ -4,7 +4,7 @@ import os, re, json, argparse
 from docsys import *
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OWNER = "Vikash Saravanan, Founder & Lead Engineer"
+OWNER = "Vikash Saravanan, Founder & CEO"
 
 
 def cover_meta(ref, status="[Draft / Issued / Signed]", version="[Version]", cls="Client-Confidential"):
@@ -60,10 +60,10 @@ def sow(d):
     d.table(["", "Service Provider", "Client"], [
         ["Legal name", LEGAL_NAME, "[Client Company Legal Name]"],
         ["Registered address", "Coimbatore, Tamil Nadu, India", "[Registered Address]"],
-        ["Represented by", "Vikash Saravanan, Founder & Lead Engineer", "[Authorized Signatory, Title]"],
+        ["Represented by", "Vikash Saravanan, Founder & CEO", "[Authorized Signatory, Title]"],
         ["Email", EMAIL, "[Client Email]"],
         ["Phone", PHONE, "[Client Phone]"],
-        ["Tax / GST ID", "[LIT GSTIN]", "[Client GSTIN, if applicable]"],
+        ["Tax / GST ID", "Not registered for GST", "[Client GSTIN, if applicable]"],
         ["Project contact", "Vikash Saravanan", "[Single Point of Contact]"],
     ], [0.22, 0.39, 0.39])
 
@@ -244,7 +244,7 @@ def sow(d):
         "and that the signatory is authorized to bind the party they represent.")
     d.signatures()
     d.p("Reference: LIT-SOW-[YEAR]-[PROJECT-ID]-[CLIENT]  ·  Version [Version]  ·  Signed copies are stored in private "
-        "storage with a SHA-256 integrity record.", sz=7.8, col=SLATE_LT, font="LI")
+        "storage with a SHA-256 integrity record.", sz=7.8, col=SLATE_LT, font="PP")
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -276,7 +276,7 @@ def proposal(d):
                "[Pain point 3 — e.g. current website does not convert visitors]"])
     d.h1(3, "Proposed LIT Solution")
     d.p("[Proposed Solution]", col=AZURE)
-    d.callout("How LIT works", "Free working prototype before any payment commitment  ·  The founder writes production "
+    d.callout("How LIT works", "The founder writes production "
               "code on every project  ·  Transparent, published pricing  ·  Deterministic AI with strict validation "
               "on every LLM integration.", tone="navy")
     d.h1(4, "Solution Architecture", keep=350)
@@ -307,7 +307,7 @@ def proposal(d):
              ("Launch", "Production release, handover and warranty period.")])
     d.h1(9, "Timeline", keep=180)
     d.gantt([("Discover", 1, 1), ("Design", 2, 2), ("Build", 3, 5), ("Test", 7, 2), ("Launch & handover", 9, 2)], weeks=10)
-    d.p("Indicative timeline. Confirmed dates are set in the Statement of Work.", sz=7.8, col=SLATE_LT, font="LI")
+    d.p("Indicative timeline. Confirmed dates are set in the Statement of Work.", sz=7.8, col=SLATE_LT, font="PP")
     d.h1(10, "Commercial Proposal")
     d.table(["Item", "Description", "Amount"], [
         ["Core implementation", "[Description]", "[₹ / $]"], ["Integration", "[Description]", "[₹ / $]"],
@@ -718,7 +718,7 @@ def support(d):
                         "All service levels in this template are placeholders. " + TEMPLATE_NOTE)
     d.new_page()
     d.h1(1, "Agreement Summary")
-    d.kv([["Provider", LEGAL_NAME], ["Client", "[Client Company]"], ["Plan", "[Free Trial / Standard / Basic / Pro / Enterprise]"],
+    d.kv([["Provider", LEGAL_NAME], ["Client", "[Client Company]"], ["Plan", "[Standard / Basic / Pro / Enterprise]"],
           ["Start date", "[Date]"], ["Term", "[12 months]"], ["Related project", "[PROJECT-ID]"]])
     d.h1(2, "Covered Systems")
     d.table(["System", "Environment", "Platform"], [["[Web application]", "Production", "[Vercel]"],
@@ -772,11 +772,10 @@ def support(d):
     d.bullets(["Uptime checks on production URLs.", "Error and log review [weekly].", "Database advisories reviewed [monthly]."])
     d.h1(15, "Monthly / Annual Charges")
     d.table(["Plan", "Includes", "Monthly", "Annual"], [
-        ["Free Trial", "30-day trial, S3-S4 email support, 0h enhancement (₹20 refundable verification)", "₹0 (₹20 verif.)", "N/A"],
-        ["Standard", "Business hrs support, S2-S4 SLA, security patches, 0h enhancement", "₹999 + GST", "₹11,988 + GST"],
-        ["Basic", "Priority email, S2-S4 SLA, monthly audit, 1 hr/mo enhancement", "₹4,999 + GST", "₹59,988 + GST"],
-        ["Pro", "Phone & email support, S1-S4 SLA, bi-weekly audit, 3 hrs/mo enhancement", "₹9,999 + GST", "₹1,19,988 + GST"],
-        ["Enterprise", "24/7 critical coverage, dedicated engineer, weekly audit, 6 hrs/mo enhancement", "₹19,999 + GST", "₹2,39,988 + GST"]],
+        ["Standard", "Business hrs support, S2-S4 SLA, security patches, 0h enhancement", "₹999", "₹11,988"],
+        ["Basic", "Priority email, S2-S4 SLA, monthly audit, 1 hr/mo enhancement", "₹4,999", "₹59,988"],
+        ["Pro", "Phone & email support, S1-S4 SLA, bi-weekly audit, 3 hrs/mo enhancement", "₹9,999", "₹1,19,988"],
+        ["Enterprise", "24/7 critical coverage, dedicated engineer, weekly audit, 6 hrs/mo enhancement", "₹19,999", "₹2,39,988"]],
         [0.18, 0.46, 0.18, 0.18], align=["left", "left", "right", "right"])
     d.h1(16, "Payment Terms")
     d.p("Charges are invoiced [monthly / annually in advance] and payable within [__] days. Fees exclude applicable taxes. "

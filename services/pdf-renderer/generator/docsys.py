@@ -6,11 +6,11 @@ from reportlab.lib.utils import ImageReader
 
 reg_fonts()
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOGO = ImageReader(os.path.join(HERE, "assets", "lit_logo_circle.png"))
-TEAL = HexColor("#000000")
-MIST = HexColor("#F5F5F5")
-RED  = HexColor("#000000")
-GREEN = HexColor("#000000")
+LOGO = ImageReader(os.path.join(HERE, "assets", "lit_logo_round.png"))
+TEAL = HexColor("#0B2A5B")
+MIST = HexColor("#F3F5FA")
+RED  = HexColor("#B3261E")
+GREEN = HexColor("#1E7A4C")
 COMPANY = "LOGIC INTELLIGENCE TECHNOLOGIES"
 LEGAL_NAME = "Logic Intelligence Technologies"
 
@@ -201,8 +201,8 @@ def arrow_right(c, x1, x2, y, col=SLATE_LT):
 
 CHIP = {"PASS": (GREEN, WHITE), "FAIL": (RED, WHITE), "PENDING": (HexColor("#D9DCE6"), SLATE),
         "N/A": (PAPER2, SLATE), "MUST": (NAVY, CREAM), "SHOULD": (HexColor("#2F4A8A"), CREAM),
-        "COULD": (HexColor("#D9DCE6"), SLATE), "OPEN": (HexColor("#F4E6C8"), GOLD_DK),
-        "S1": (RED, WHITE), "S2": (HexColor("#C77B30"), WHITE), "S3": (GOLD, WHITE), "S4": (HexColor("#D9DCE6"), SLATE)}
+        "COULD": (HexColor("#D9DCE6"), SLATE), "OPEN": (HexColor("#E1E5EE"), GOLD_DK),
+        "S1": (RED, WHITE), "S2": (HexColor("#B45309"), WHITE), "S3": (GOLD, WHITE), "S4": (HexColor("#D9DCE6"), SLATE)}
 
 
 class Doc:
@@ -232,22 +232,18 @@ class Doc:
 
     def header(self):
         c = self.c
-        logo(c, A4W / 2, A4H - 40, 20, ring=GOLD, rw=0.9)
-        T(c, A4W / 2, A4H - 76, COMPANY, f="PPB", sz=8.4, col=NAVY, a="center", tr=1.9)
-        T(c, ML, A4H - 36, self.short.upper(), f="PPM", sz=7, col=SLATE, tr=1.2)
-        T(c, ML, A4H - 48, fillin(self.ref, 6, count=False), f="PP", sz=7, col=SLATE_LT)
-        T(c, A4W - MR, A4H - 36, f"LIT / {self.num:02d}", f="PPB", sz=8, col=GOLD_DK, a="right", tr=1.0)
-        T(c, A4W - MR, A4H - 48, f"Version {fillin(self.version, 6, count=False)}", f="PP", sz=7, col=SLATE_LT, a="right")
-        hl(c, ML, A4H - 90, CW, col=LINE, sw=0.7)
-        hl(c, A4W / 2 - 22, A4H - 90, 44, col=GOLD, sw=1.6)
+        logo(c, ML + 22, A4H - 62, 22, ring=HexColor("#D9DEE8"), rw=0.75)
+        T(c, A4W - MR, A4H - 56, COMPANY, f="PPB", sz=7.5, col=NAVY, a="right", tr=0.9)
+        T(c, A4W - MR, A4H - 67.5, f"{self.short}  |  LIT / {self.num:02d}", f="PP", sz=7, col=SLATE_LT, a="right")
+        T(c, A4W - MR, A4H - 77.5, f"{fillin(self.ref, 6, count=False)}  |  Version {fillin(self.version, 6, count=False)}", f="PP", sz=7, col=SLATE_LT, a="right")
 
     def footer(self, dark=False):
-        c = self.c; col = CREAM_DIM if dark else SLATE_LT
-        hl(c, ML, 46, CW, col=HexColor("#2A3266") if dark else LINE)
-        T(c, ML, 31, self.cls, f="PPM", sz=7.2, col=GOLD if dark else GOLD_DK, tr=1.2)
-        T(c, A4W / 2, 31, WEB, f="PP", sz=7.2, col=col, a="center")
-        tot = self.total or 0
-        T(c, A4W - MR, 31, f"Page {self.page:02d} of {tot:02d}", f="PPM", sz=7.2, col=col, a="right")
+        c = self.c
+        hl(c, ML, 60, CW, col=LINE, sw=0.75)
+        logo(c, A4W / 2, 42, 12, ring=HexColor("#D9DEE8"), rw=0.75)
+        T(c, A4W / 2, 23, "Logic Intelligence Technologies, Coimbatore, India", f="PPM", sz=5.6, col=NAVY, a="center", tr=0.6)
+        T(c, ML, 23, self.cls, f="PP", sz=6, col=SLATE_LT)
+        T(c, A4W - MR, 23, f"Page {self.page} of {self.total or 0}", f="PP", sz=6, col=SLATE_LT, a="right")
 
     def new_page(self):
         self._new(); bgp(self.c); self.header(); self.footer(); self.y = BODY_TOP
@@ -261,66 +257,54 @@ class Doc:
 
     # ── cover ──
     def cover(self, kicker, lines, tagline, meta, note=None):
-        self._new(); c = self.c; bgn(c)
-        c.saveState(); c.setStrokeColor(HexColor("#1D2450")); c.setLineWidth(0.8)
-        c.circle(A4W + 20, 60, 230, stroke=1, fill=0); c.circle(A4W - 10, 20, 150, stroke=1, fill=0)
-        c.restoreState()
-        c.setFillColor(CYAN); c.rect(0, 0, 4, A4H, stroke=0, fill=1)
-        logo(c, A4W / 2, A4H - 84, 38, ring=GOLD, rw=1.6)
-        T(c, A4W / 2, A4H - 146, COMPANY, f="PPB", sz=12, col=CREAM, a="center", tr=2.6)
-        T(c, A4W / 2, A4H - 164, "Where Logic Meets Innovation", f="LI", sz=9.5, col=CREAM_DIM, a="center")
-        hl(c, A4W / 2 - 30, A4H - 178, 60, col=GOLD, sw=1.6)
-        y = A4H - 228
-        T(c, ML, y, kicker.upper(), f="PPM", sz=8.5, col=GOLD, tr=2.0)
+        self._new(); c = self.c; bgp(c); self.header()
+        y = A4H - 172
+        T(c, A4W / 2, y, kicker.upper(), f="PPM", sz=7.5, col=SLATE, a="center", tr=1.6)
         y -= 40
-        for i, ln in enumerate(lines):
-            T(c, ML, y, ln, f="PPB", sz=28, col=GOLD if i == len(lines) - 1 else CREAM); y -= 34
-        hl(c, ML, y + 14, 180, col=GOLD, sw=2)
-        T(c, ML, y - 6, tagline, f="LI", sz=11, col=CREAM_DIM)
-        # metadata panel
-        top = y - 34; rows = (len(meta) + 1) // 2; rh = 40; ph = rows * rh + 22
-        RR(c, ML, top - ph, CW, ph, 6, fill=NAVY2)
-        RR(c, ML, top - ph, 3, ph, 1, fill=GOLD)
+        for ln in lines:
+            size = 26
+            while c.stringWidth(ln.upper(), "PPB", size) + len(ln) * 1.2 > CW: size -= 0.5
+            T(c, A4W / 2, y, ln.upper(), f="PPB", sz=size, col=NAVY, a="center", tr=1.2); y -= 34
+        T(c, A4W / 2, y + 6, tagline, f="PP", sz=9, col=SLATE, a="center")
+        # details
+        top = y - 22; rows = (len(meta) + 1) // 2; rh = 40; ph = rows * rh + 18
+        RR(c, ML, top - ph, CW, ph, 6, fill=PAPER2, stroke=LINE, sw=0.75)
         colw = (CW - 40) / 2
         for i, (k, v) in enumerate(meta):
-            cx = ML + 22 + (i % 2) * (colw + 10); cy = top - 24 - (i // 2) * rh
-            T(c, cx, cy, k.upper(), f="PPM", sz=6.8, col=GOLD, tr=1.4)
+            cx = ML + 16 + (i % 2) * (colw + 10); cy = top - 20 - (i // 2) * rh
+            T(c, cx, cy, k.upper(), f="PPM", sz=5.8, col=SLATE_LT, tr=0.9)
             v = val(v, 8)
-            if not v: hl(c, cx, cy - 18, colw - 40, col=HexColor("#4A5590"), sw=0.8)
-            else: T(c, cx, cy - 15, v, f="PP", sz=9.6, col=CREAM)
-            if i // 2 < rows - 1: hl(c, cx, cy - 25, colw - 10, col=HexColor("#24306A"))
-        # confidentiality band
-        by = top - ph - 30
-        T(c, ML, by, "CONFIDENTIAL", f="PPB", sz=10, col=GOLD, tr=3.0)
-        B(c, ML + 128, by + 1, note or "This document contains confidential commercial and technical information "
+            if not v: hl(c, cx, cy - 18, colw - 30, col=HexColor("#CFD5E1"), sw=0.8)
+            else: T(c, cx, cy - 15, v, f="PPM", sz=9, col=INK)
+        by = top - ph - 26
+        T(c, ML, by, "CONFIDENTIAL", f="PPB", sz=8.6, col=NAVY, tr=0.9)
+        hl(c, ML, by - 7, CW, col=NAVY, sw=1.5)
+        B(c, ML, by - 22, note or "This document contains confidential commercial and technical information "
           "intended solely for the named client. Do not distribute without written consent from "
-          "Logic Intelligence Technologies.", f="PP", sz=7.8, ld=11.5, col=CREAM_DIM, mw=CW - 128)
-        # LIT document-system pathway
-        py = 132
-        T(c, ML, py + 24, "LIT CORPORATE DOCUMENT SYSTEM", f="PPM", sz=6.8, col=GOLD, tr=1.6)
+          "Logic Intelligence Technologies.", f="PP", sz=8, ld=12, col=INK, mw=CW)
+        # where this document stands among the seven
         names = ["Proposal", "SOW", "Onboarding", "Tech Spec", "Change Req.", "Delivery", "Support"]
         order = [2, 1, 3, 4, 6, 5, 7]
-        gw = 6; pw = (CW - gw * 6) / 7
+        py = 108; gw = 6; pw = (CW - gw * 6) / 7
+        T(c, ML, py + 26, "THE SEVEN CLIENT DOCUMENTS", f="PPM", sz=5.8, col=SLATE_LT, tr=0.9)
         for i, (nm, n) in enumerate(zip(names, order)):
             x = ML + i * (pw + gw); cur = n == self.num
-            RR(c, x, py - 20, pw, 28, 4, fill=GOLD if cur else NAVY2)
-            T(c, x + pw / 2, py - 2, f"{n:02d}", f="PPB", sz=7, col=NAVY if cur else GOLD, a="center")
-            T(c, x + pw / 2, py - 13, nm, f="PPM", sz=6.8, col=NAVY if cur else CREAM_DIM, a="center")
-        self.footer(dark=True)
+            RR(c, x, py - 12, pw, 28, 4, fill=NAVY if cur else PAPER2, stroke=NAVY if cur else LINE, sw=0.75)
+            T(c, x + pw / 2, py + 5, f"{n:02d}", f="PPB", sz=7, col=WHITE if cur else NAVY, a="center")
+            T(c, x + pw / 2, py - 6, nm, f="PPM", sz=6.4, col=WHITE if cur else SLATE, a="center")
+        self.footer()
 
     # ── text blocks ──
     def h1(self, num, title, intro=None, keep=96):
         if self.y < BODY_TOP - 4: self.y -= SGAP
         self.ensure(keep)
         c = self.c; y = self.y
-        RR(c, ML, y - 7, 26, 22, 4, fill=NAVY)
-        T(c, ML + 13, y, f"{num:02d}", f="PPB", sz=9.5, col=GOLD, a="center")
-        T(c, ML + 38, y, title, f="PPB", sz=14, col=NAVY)
-        hl(c, ML, y - 16, CW, col=LINE)
+        T(c, ML, y, f"{num}. {title.upper()}", f="PPB", sz=9.6, col=NAVY, tr=0.9)
+        hl(c, ML, y - 8, CW, col=NAVY, sw=1.5)
         self.toc[num] = self.page
         CTX["section"] = f"{num:02d} {title}"
-        self.y = y - 36
-        if intro: self.p(intro, col=SLATE, font="LI", sz=9.4)
+        self.y = y - 26
+        if intro: self.p(intro, col=SLATE, font="PP", sz=8.6)
 
     def h2(self, title):
         if self.y < BODY_TOP - 4: self.y -= 6
@@ -332,7 +316,7 @@ class Doc:
         self.ensure(n * ld + 4)
         for _ in range(n):
             self.y -= ld - 12
-            hl(self.c, x, self.y, w, col=HexColor("#C9C4B4"), sw=0.6)
+            hl(self.c, x, self.y, w, col=HexColor("#CFD5E1"), sw=0.6)
             self.y -= 12
         self.y -= GAP
 
@@ -351,7 +335,7 @@ class Doc:
             if not it:
                 self.ensure(ld + 6)
                 DIA(self.c, x + 4, self.y + 3, r=2.8, col=mark)
-                hl(self.c, x + 16, self.y - 2, w - 16, col=HexColor("#C9C4B4"), sw=0.6)
+                hl(self.c, x + 16, self.y - 2, w - 16, col=HexColor("#CFD5E1"), sw=0.6)
                 self.y -= ld + 6; continue
             lines = wrap(self.c, it, "PP", sz, w - 18)
             self.ensure(ld * min(2, len(lines)))
@@ -398,11 +382,11 @@ class Doc:
         self.ensure(h + 4)
         y = self.y + 8
         if tone == "navy":
-            RR(c, ML, y - h, CW, h, 6, fill=NAVY); tc, bc, hc = CREAM_DIM, GOLD, GOLD
+            RR(c, ML, y - h, CW, h, 6, fill=NAVY); tc, bc, hc = WHITE, WHITE, WHITE
         elif tone == "note":
-            RR(c, ML, y - h, CW, h, 6, fill=HexColor("#FBF4E4"), stroke=GOLD, sw=0.8); tc, bc, hc = INK, GOLD, GOLD_DK
+            RR(c, ML, y - h, CW, h, 6, fill=HexColor("#F3F5FA"), stroke=GOLD, sw=0.8); tc, bc, hc = INK, GOLD, GOLD_DK
         else:
-            RR(c, ML, y - h, CW, h, 6, fill=MIST, stroke=HexColor("#C9D0E2"), sw=0.6); tc, bc, hc = INK, TEAL, NAVY
+            RR(c, ML, y - h, CW, h, 6, fill=MIST, stroke=HexColor("#CFD5E1"), sw=0.6); tc, bc, hc = INK, TEAL, NAVY
         RR(c, ML, y - h, 4, h, 2, fill=bc)
         tx = ML + 20
         if icon:
@@ -440,7 +424,7 @@ class Doc:
             if self.y - h < BODY_BOT:
                 self.new_page(); draw_header()
             top = self.y + 8
-            fill = HexColor("#F4E6C8") if is_total else (WHITE if ri % 2 == 0 else PAPER2)
+            fill = HexColor("#E1E5EE") if is_total else (WHITE if ri % 2 == 0 else PAPER2)
             c.saveState(); c.setFillColor(fill); c.rect(ML, top - h, CW, h, stroke=0, fill=1); c.restoreState()
             hl(c, ML, top - h, CW, col=LINE, sw=0.5)
             x = ML
@@ -471,7 +455,7 @@ class Doc:
     # ── signature block ──
     def signatures(self, left_title="FOR LOGIC INTELLIGENCE TECHNOLOGIES",
                    right_title="FOR [CLIENT COMPANY]",
-                   left=(("Name", "Vikash Saravanan"), ("Title", "Founder & Lead Engineer")),
+                   left=(("Name", "Vikash Saravanan"), ("Title", "Founder & CEO")),
                    right=(("Name", "[Authorized Signatory]"), ("Title", "[Title]")),
                    extra=None):
         c = self.c; h = 196; self.ensure(h + 10)
@@ -481,7 +465,7 @@ class Doc:
             RR(c, x, top - h, bw, h, 6, fill=WHITE, stroke=LINE, sw=0.8)
             RR(c, x, top - 30, bw, 30, 6, fill=NAVY); c.saveState(); c.setFillColor(NAVY)
             c.rect(x, top - 30, bw, 8, stroke=0, fill=1); c.restoreState()
-            T(c, x + 14, top - 19, fillin(ttl, 14), f="PPM", sz=7.4, col=GOLD, tr=1.1)
+            T(c, x + 14, top - 19, fillin(ttl, 14), f="PPM", sz=7.4, col=WHITE, tr=1.1)
             yy = top - 54
             for lab, val_ in vals:
                 T(c, x + 14, yy, lab.upper(), f="PPM", sz=6.6, col=SLATE_LT, tr=1.0)
@@ -495,7 +479,7 @@ class Doc:
         self.y = top - h - SGAP
 
     # ── diagrams ──
-    def steps(self, items, fill=NAVY, accent=GOLD):
+    def steps(self, items, fill=NAVY, accent=WHITE):
         """Horizontal numbered process: items=[(title, sub)]."""
         items = [(t, fillin(sx, 4)) for t, sx in items]
         c = self.c; n = len(items); gap = 14; bw = (CW - gap * (n - 1)) / n
@@ -544,7 +528,7 @@ class Doc:
         vl(c, cx, top - 106, top - 122, col=SLATE_LT, sw=1)
         for i, (t, s) in enumerate(names):
             arrow_down(c, bx[i] + 55, top - 122, top - 140)
-            self.node(bx[i], top - 176, 110, 36, t, s, fill=NAVY2)
+            self.node(bx[i], top - 176, 110, 36, t, s, fill=NAVY)
         hl(c, bx[0] + 55, top - 194, bx[2] - bx[0], col=SLATE_LT, sw=1)
         for i in range(3): vl(c, bx[i] + 55, top - 176, top - 194, col=SLATE_LT, sw=1)
         arrow_down(c, cx, top - 194, top - 212)
@@ -552,7 +536,7 @@ class Doc:
         arrow_down(c, cx, top - 250, top - 266)
         self.node(cx - 90, top - 290, 180, 24, L.get("ext", "EXTERNAL SERVICES"), fill=PAPER2, tc=NAVY, stroke=LINE)
         self.y = top - H - 10
-        if caption: self.p(caption, sz=7.8, col=SLATE_LT, font="LI")
+        if caption: self.p(caption, sz=7.8, col=SLATE_LT, font="PP")
         self.y -= SGAP - GAP
 
     def gantt(self, phases, weeks=10):
@@ -600,7 +584,6 @@ class Doc:
             if pg: T(c, x + cw, y, f"{pg:02d}", f="PPM", sz=8, col=SLATE_LT, a="right")
             hl(c, x, y - 5, cw, col=HexColor("#ECE9DF"), sw=0.5)
         self.y = y0 - half * ld - SGAP
-        if note: self.callout("Internal template note — remove before issue", note, tone="note", icon="!")
 
     def contact(self):
         self.ensure(90)
