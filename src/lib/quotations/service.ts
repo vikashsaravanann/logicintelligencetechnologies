@@ -1,3 +1,4 @@
+import { generateQuotationRef } from "@/lib/quotations/db";
 import "server-only";
 import crypto from "crypto";
 import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
@@ -79,232 +80,10 @@ export interface QuotationDetailsResponse {
   } | null;
 }
 
-// In-memory fallback cache to ensure zero-downtime and flawless local demo/testing
-const inMemoryQuotations: QuotationRecord[] = [
-  {
-    id: "qt-sample-001",
-    quotation_ref: "LIT-QT-2026-0001",
-    company_name: "Apex Global Health",
-    recipient_name: "Dr. Arvind Swaminathan",
-    recipient_email: "arvind@apexhealth.in",
-    recipient_phone: "+91 98401 22345",
-    billing_address: "12 Healthcare Avenue, Anna Nagar",
-    city_state_pin: "Chennai, Tamil Nadu 600040",
-    project_title: "Enterprise Clinical Portal & Next.js Interface",
-    project_brief: "Modernizing core patient web experience with enterprise grade Next.js 16 frontend and Vercel cloud deployment.",
-    timeline_estimate: "3 to 5 weeks",
-    currency: "INR",
-    status: "published",
-    delivery_state: "link_shared",
-    subtotal_paise: 5000000,
-    discount_paise: 0,
-    discount_label: null,
-    tax_paise: 0,
-    tax_label: "GST Exempt / Composition",
-    total_payable_paise: 5000000,
-    milestone_1_paise: 2500000,
-    milestone_2_paise: 2500000,
-    terms: STANDARD_QUOTATION_TERMS,
-    internal_notes: "Initial launch proposal for Q4. Approved by Founder.",
-    secure_token: "qt-apex-tok-99a1",
-    secure_token_hash: "hash-001",
-    valid_until: new Date(Date.now() + 14 * 86400000).toISOString(),
-    issued_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-    accepted_at: null,
-    version_number: 1,
-    latest_version_id: "ver-001",
-    created_by: null,
-    approved_by: null,
-    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-  },
-  {
-    id: "qt-sample-002",
-    quotation_ref: "LIT-QT-2026-0002",
-    company_name: "FinPulse Logistics",
-    recipient_name: "Kavitha Ranganathan",
-    recipient_email: "kavitha@finpulse.co",
-    recipient_phone: "+91 97910 88765",
-    billing_address: "45 Peelamedu Industrial Estate",
-    city_state_pin: "Coimbatore, Tamil Nadu 641004",
-    project_title: "Freight Telemetry Dashboard & Webhook Engine",
-    project_brief: "Custom high-throughput telemetry UI with real-time API integrations and cloud hosting.",
-    timeline_estimate: "4 to 6 weeks",
-    currency: "INR",
-    status: "draft",
-    delivery_state: "not_sent",
-    subtotal_paise: 8500000,
-    discount_paise: 500000,
-    discount_label: "Manual Founder Goodwill (₹5,000.00)",
-    tax_paise: 0,
-    tax_label: "GST Exempt / Composition",
-    total_payable_paise: 8000000,
-    milestone_1_paise: 4000000,
-    milestone_2_paise: 4000000,
-    terms: STANDARD_QUOTATION_TERMS,
-    internal_notes: "Awaiting final scope confirmation for Category G webhook integration.",
-    secure_token: "qt-finpulse-tok-88b2",
-    secure_token_hash: "hash-002",
-    valid_until: new Date(Date.now() + 12 * 86400000).toISOString(),
-    issued_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-    accepted_at: null,
-    version_number: 1,
-    latest_version_id: "ver-002",
-    created_by: null,
-    approved_by: null,
-    created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-  },
-  {
-    id: "qt-sample-003",
-    quotation_ref: "LIT-QT-2026-0003",
-    company_name: "Kovai Agro Mills",
-    recipient_name: "Muthu Kumar",
-    recipient_email: "muthu@kovaimills.com",
-    recipient_phone: "+91 94432 11009",
-    billing_address: "Trichy Road, Singanallur",
-    city_state_pin: "Coimbatore, Tamil Nadu 641005",
-    project_title: "Corporate B2B Catalog & Customer Enquiry Interface",
-    project_brief: "Full responsive corporate frontend and digital product strategy.",
-    timeline_estimate: "2 to 3 weeks",
-    currency: "INR",
-    status: "accepted",
-    delivery_state: "email_sent",
-    subtotal_paise: 6500000,
-    discount_paise: 0,
-    discount_label: null,
-    tax_paise: 0,
-    tax_label: "GST Exempt / Composition",
-    total_payable_paise: 6500000,
-    milestone_1_paise: 3250000,
-    milestone_2_paise: 3250000,
-    terms: STANDARD_QUOTATION_TERMS,
-    internal_notes: "Accepted digitally on Oct 14. Proceeding to SOW execution.",
-    secure_token: "qt-kovai-tok-77c3",
-    secure_token_hash: "hash-003",
-    valid_until: new Date(Date.now() + 25 * 86400000).toISOString(),
-    issued_at: new Date(Date.now() - 5 * 86400000).toISOString(),
-    accepted_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-    version_number: 1,
-    latest_version_id: "ver-003",
-    created_by: null,
-    approved_by: null,
-    created_at: new Date(Date.now() - 5 * 86400000).toISOString(),
-    updated_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-  },
-];
+// Used only where no database is connected (tests). Always empty otherwise.
+const inMemoryQuotations: QuotationRecord[] = [];
 
-const inMemoryLines: Record<string, QuotationLineItem[]> = {
-  "qt-sample-001": [
-    {
-      id: "line-001",
-      quotation_id: "qt-sample-001",
-      service_code: "FE-01",
-      category_code: "B",
-      category_name: "Frontend & Interactive Web Application Engineering",
-      title: "Enterprise Frontend Engineering — Next.js 16, React 19 & TypeScript",
-      scope_summary: "Client-approved frontend interface implementation; default quoted starting value ₹50,000 for the specifically scoped project; does NOT imply bespoke backend, database, admin portal, AI, hosting or domain services",
-      deliverables: ["Next.js 16 & React 19 Application Architecture", "Responsive Interface Components", "Production Build & Asset Optimization"],
-      unit: "project",
-      quantity: 1,
-      quoted_unit_price_paise: 5000000,
-      extended_amount_paise: 5000000,
-      included_at_no_additional_charge: false,
-      is_selected: true,
-      sort_order: 1,
-    },
-    {
-      id: "line-002",
-      quotation_id: "qt-sample-001",
-      service_code: "CL-02",
-      category_code: "F",
-      category_name: "Cloud, Hosting, DevOps & Web Infrastructure",
-      title: "Vercel Frontend Deployment & Configuration",
-      scope_summary: "Existing/new authorized Vercel project integration, build settings and release validation",
-      deliverables: ["Vercel Project Setup & Build Configuration", "Continuous Deployment Pipeline Integration"],
-      unit: "project",
-      quantity: 1,
-      quoted_unit_price_paise: 0,
-      extended_amount_paise: 0,
-      included_at_no_additional_charge: true,
-      inclusion_rationale: "Complimentary launch deployment configuration",
-      is_selected: true,
-      sort_order: 2,
-    },
-  ],
-  "qt-sample-002": [
-    {
-      id: "line-003",
-      quotation_id: "qt-sample-002",
-      service_code: "FE-01",
-      category_code: "B",
-      category_name: "Frontend & Interactive Web Application Engineering",
-      title: "Enterprise Frontend Engineering — Next.js 16, React 19 & TypeScript",
-      scope_summary: "Client-approved frontend interface implementation; default quoted starting value ₹50,000",
-      deliverables: ["Next.js 16 Application Shell", "Responsive Component Architecture"],
-      unit: "project",
-      quantity: 1,
-      quoted_unit_price_paise: 5000000,
-      extended_amount_paise: 5000000,
-      included_at_no_additional_charge: false,
-      is_selected: true,
-      sort_order: 1,
-    },
-    {
-      id: "line-004",
-      quotation_id: "qt-sample-002",
-      service_code: "FE-05",
-      category_code: "B",
-      category_name: "Frontend & Interactive Web Application Engineering",
-      title: "Business Operations Dashboard Interface Development",
-      scope_summary: "Operational KPI visualization UI; actual data connectors separately scoped",
-      deliverables: ["Interactive Metric Visualizations", "Filter Controls & Responsive Viewports"],
-      unit: "project",
-      quantity: 1,
-      quoted_unit_price_paise: 3500000,
-      extended_amount_paise: 3500000,
-      included_at_no_additional_charge: false,
-      is_selected: true,
-      sort_order: 2,
-    },
-  ],
-  "qt-sample-003": [
-    {
-      id: "line-005",
-      quotation_id: "qt-sample-003",
-      service_code: "DS-02",
-      category_code: "A",
-      category_name: "Discovery, Website Strategy & Experience Design",
-      title: "Website Strategy & Information Architecture",
-      scope_summary: "Sitemap, content hierarchy, user journeys and page-level scope",
-      deliverables: ["Visual Sitemap & Content Hierarchy", "User Journey Flowcharts"],
-      unit: "project",
-      quantity: 1,
-      quoted_unit_price_paise: 1500000,
-      extended_amount_paise: 1500000,
-      included_at_no_additional_charge: false,
-      is_selected: true,
-      sort_order: 1,
-    },
-    {
-      id: "line-006",
-      quotation_id: "qt-sample-003",
-      service_code: "FE-01",
-      category_code: "B",
-      category_name: "Frontend & Interactive Web Application Engineering",
-      title: "Enterprise Frontend Engineering — Next.js 16, React 19 & TypeScript",
-      scope_summary: "Client-approved frontend interface implementation",
-      deliverables: ["Next.js 16 Multi-Page Website", "Responsive Layouts & Speed Optimization"],
-      unit: "project",
-      quantity: 1,
-      quoted_unit_price_paise: 5000000,
-      extended_amount_paise: 5000000,
-      included_at_no_additional_charge: false,
-      is_selected: true,
-      sort_order: 2,
-    },
-  ],
-};
+const inMemoryLines: Record<string, QuotationLineItem[]> = {};
 
 const inMemoryCoupons: QuotationCoupon[] = [
   {
@@ -348,64 +127,9 @@ const inMemoryAuditLogs: Record<string, Array<{
   actor_email?: string | null;
   details: Record<string, unknown>;
   created_at: string;
-}>> = {
-  "qt-sample-001": [
-    {
-      id: "log-001",
-      quotation_id: "qt-sample-001",
-      action: "quotation_created",
-      actor_email: "vikash@logicintelligencetechnologies.in",
-      details: { ref: "LIT-QT-2026-0001", lines_count: 2 },
-      created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
-    },
-    {
-      id: "log-002",
-      quotation_id: "qt-sample-001",
-      action: "quotation_published",
-      actor_email: "vikash@logicintelligencetechnologies.in",
-      details: { version: 1, total_payable_paise: 5000000 },
-      created_at: new Date(Date.now() - 2 * 86400000 + 3600000).toISOString(),
-    },
-    {
-      id: "log-003",
-      quotation_id: "qt-sample-001",
-      action: "secure_link_generated",
-      actor_email: "vikash@logicintelligencetechnologies.in",
-      details: { token_prefix: "qt-apex" },
-      created_at: new Date(Date.now() - 1 * 86400000).toISOString(),
-    },
-  ],
-};
+}>> = {};
 
-const inMemoryVersions: Record<string, QuotationVersion[]> = {
-  "qt-sample-001": [
-    {
-      id: "ver-001",
-      quotation_id: "qt-sample-001",
-      version_number: 1,
-      version_hash: "hash_qt_001_v1",
-      status: "published",
-      subtotal_paise: 5000000,
-      discount_paise: 0,
-      discount_label: null,
-      tax_paise: 0,
-      tax_label: "GST Exempt / Composition",
-      total_payable_paise: 5000000,
-      milestone_1_paise: 2500000,
-      milestone_2_paise: 2500000,
-      lines_snapshot: inMemoryLines["qt-sample-001"],
-      terms: STANDARD_QUOTATION_TERMS,
-      created_at: new Date(Date.now() - 2 * 86400000 + 3600000).toISOString(),
-    },
-  ],
-};
-
-function generateQuotationRef(): string {
-  const year = new Date().getFullYear();
-  const count = inMemoryQuotations.length + 1;
-  const seq = String(count).padStart(4, "0");
-  return `LIT-QT-${year}-${seq}`;
-}
+const inMemoryVersions: Record<string, QuotationVersion[]> = {};
 
 function generateSecureToken(): string {
   return "qt_" + crypto.randomBytes(16).toString("hex");
@@ -610,7 +334,7 @@ export async function createQuotation(
 ): Promise<{ ok: boolean; quotation?: QuotationRecord; error?: string }> {
   try {
     const quoteId = crypto.randomUUID();
-    const quotationRef = generateQuotationRef();
+    const quotationRef = await generateQuotationRef();
     const secureToken = generateSecureToken();
     const tokenHash = crypto.createHash("sha256").update(secureToken).digest("hex");
     const validityDays = input.validityDays || 14;
@@ -794,8 +518,8 @@ export async function createQuotation(
       }
     }
 
-    // Persist in-memory
-    inMemoryQuotations.unshift(record);
+    // Without a database (tests) the record lives in memory.
+    if (!isAdminClientConfigured()) inMemoryQuotations.unshift(record);
     inMemoryLines[record.id] = mappedLines;
     inMemoryAuditLogs[record.id] = [
       {

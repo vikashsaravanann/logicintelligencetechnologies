@@ -121,7 +121,7 @@ export default function ProfileManagerClient({ workspace }: Props) {
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch(`/api/admin/workspaces/${workspace.workspaceId}/profile/photo`, {
+      const res = await fetch(`/api/admin/workspaces/${workspace.workspaceId}/profile`, {
         method: "POST",
         body: formData,
       });

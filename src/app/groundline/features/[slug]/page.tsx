@@ -18,7 +18,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const feature = features.find((item) => item.slug === slug);
   if (!feature) notFound();
-  const tone = feature.status === "Available" ? "success" : feature.status === "Planned" ? "purple" : "mock";
+  const tone = feature.status === "Available" ? "success" : "purple";
   return <DetailPage eyebrow="Feature details" title={feature.title} summary={feature.summary} status={{ label: feature.status, tone }}>
     <DetailSection title="What this feature does"><p>{feature.whatItDoes}</p></DetailSection>
     <DetailSection title="How it works"><ol className="list-decimal space-y-2 pl-5">{feature.howItWorks.map((step) => <li key={step}>{step}</li>)}</ol></DetailSection>

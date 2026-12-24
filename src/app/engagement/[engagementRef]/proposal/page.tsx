@@ -45,7 +45,7 @@ export default async function ProposalStagePage({ params }: ProposalPageProps) {
         versionLabel={mainDoc?.version_label || "Official Page"}
         fileUrl={mainDoc?.file_url || "/assets/docs/masters/LIT-02 Digital Commercial Proposal"}
         fileSizeBytes={mainDoc?.file_size_bytes || 602897}
-        sha256={mainDoc?.sha256_hash || "b4c5d6e7...quotation-master"}
+        sha256={mainDoc?.sha256_hash ?? undefined}
       />
 
       <ProposalStageClient

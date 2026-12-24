@@ -42,8 +42,8 @@ export function Architecture() {
           ))}
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-center">
-          <StatusPill tone="mock">Public demo currently uses MOCK while live-use safeguards are finalized</StatusPill>
-          <span className="text-xs text-gl-muted">Sample cards on this page never call a model.</span>
+          <StatusPill tone="success">Studio results come from a live vision AI model</StatusPill>
+          <span className="text-xs text-gl-muted">Images are processed for the request and are not stored.</span>
         </div>
       </div>
     </section>

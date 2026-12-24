@@ -1,3 +1,4 @@
+import { newTicketRef } from '@/lib/support/ticket-ref';
 import { createClient } from '@supabase/supabase-js';
 import { hasCapability, type StaffRole } from '@/config/roles';
 import { recordAdminAction } from '@/lib/admin/audit';
@@ -1410,9 +1411,7 @@ export async function createCanonicalSupportTicket(input: {
         : severity === 'S3'
           ? 12
           : 24);
-  const year = new Date().getFullYear();
-  const randNum = Math.floor(10000 + Math.random() * 90000);
-  const ticketRef = `TKT-${year}-${randNum}`;
+  const ticketRef = newTicketRef();
   const now = new Date().toISOString();
 
   const ticket: CanonicalSupportTicket = {

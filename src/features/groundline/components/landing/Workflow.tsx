@@ -6,7 +6,7 @@ import { SectionHeading } from "@/features/groundline/components/design/SectionH
 import { StatusPill } from "@/features/groundline/components/design/StatusPill";
 import { cn } from "@/features/groundline/lib/utils";
 
-type StageStatus = "available" | "mock" | "planned";
+type StageStatus = "available" | "planned";
 
 interface Stage {
   icon: LucideIcon;
@@ -25,25 +25,25 @@ const STAGES: Stage[] = [
   {
     icon: Eye,
     title: "Understand",
-    body: "The image-understanding flow returns structured visible facts for review. The public demo currently uses a clearly labelled MOCK fixture while live-use safeguards are completed; prior controlled LIVE verification is documented.",
-    status: "mock",
+    body: "A vision AI model reads your image and returns the visible facts as structured fields, each with a confidence value for you to check.",
+    status: "available",
   },
   {
     icon: Crosshair,
     title: "Ground",
-    body: "The relevant region is highlighted so you can see exactly what informed the result.",
+    body: "The relevant region will be highlighted so you can see exactly what informed the result.",
     status: "planned",
   },
   {
     icon: ClipboardCheck,
     title: "Prepare",
-    body: "Groundline drafts a constrained, fictional digital action — never a real purchase or submission.",
+    body: "Groundline will draft a digital action for you to check. It will never buy or submit anything by itself.",
     status: "planned",
   },
   {
     icon: UserCheck,
     title: "Review",
-    body: "You approve, edit, or reject every step. Approved actions are recorded in an audit timeline.",
+    body: "You will approve, edit, or reject every step, and approved actions will be recorded in an audit timeline.",
     status: "planned",
   },
 ];
@@ -78,9 +78,6 @@ export function Workflow() {
                   </span>
                   {stage.status === "available" && (
                     <StatusPill tone="success">Available</StatusPill>
-                  )}
-                  {stage.status === "mock" && (
-                    <StatusPill tone="blue">Available · MOCK</StatusPill>
                   )}
                   {stage.status === "planned" && (
                     <StatusPill tone="purple">Planned</StatusPill>

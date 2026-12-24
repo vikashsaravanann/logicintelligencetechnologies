@@ -97,7 +97,7 @@ export default async function ChecklistStagePage({ params }: ChecklistPageProps)
         versionLabel={mainDoc?.version_label || "Current version"}
         fileUrl={mainDoc?.file_url || "/assets/docs/LIT-00 Enterprise Readiness Checklist"}
         fileSizeBytes={mainDoc?.file_size_bytes || 700198}
-        sha256={mainDoc?.sha256_hash || "9a8d29b0f4c3...canonical-enterprise"}
+        sha256={mainDoc?.sha256_hash ?? undefined}
       />
 
       <ChecklistStageClient

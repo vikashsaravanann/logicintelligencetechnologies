@@ -34,8 +34,8 @@ export function PortraitUpload({ currentUrl }: { currentUrl: string | null }) {
       setError("Use JPEG, PNG, or WebP.");
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setError("Max 10 MB.");
+    if (file.size > 4 * 1024 * 1024) {
+      setError("The photo must be smaller than 4 MB.");
       return;
     }
     setError(null);

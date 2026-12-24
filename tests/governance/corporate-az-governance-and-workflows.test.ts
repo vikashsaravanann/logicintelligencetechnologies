@@ -7,7 +7,7 @@ require.cache[require.resolve("server-only")] = {
   exports: {},
 } as unknown as NodeJS.Module;
 
-import { describe, it } from 'node:test';
+import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 function expect(actual: any) {
@@ -171,6 +171,7 @@ const {
   buildStaffSupportBanner,
 } = require('@/lib/support/staff-support');
 const {
+  createQuotation,
   listCoupons,
   toggleCoupon,
   validateQuotationCoupon,
@@ -1026,8 +1027,20 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
       expect(wakeup?.discount_paise).toBeNull();
     });
 
+    // The website holds no sample quotation, so the cases use one made here: one line of ₹50,000.
+    let couponToken = '';
+    before(async () => {
+      const made = await createQuotation({
+        companyName: 'Coupon Test', contactName: 'Test Person', contactEmail: 'coupon@example.com', projectTitle: 'Coupon test',
+        lines: [{ serviceCode: 'FE-01', title: 'Frontend', unit: 'project', quantity: 1, unitPriceRupees: 50000, isSelected: true }],
+        publishImmediately: true,
+      });
+      if (!made.ok) throw new Error(made.error);
+      couponToken = made.quotation.secure_token;
+    });
+
     it('Case 35: validateQuotationCoupon rejects inactive WAKEUPINDIA with 422', async () => {
-      const result = await validateQuotationCoupon('qt-apex-tok-99a1', 'WAKEUPINDIA');
+      const result = await validateQuotationCoupon(couponToken, 'WAKEUPINDIA');
       expect(result.valid).toBe(false);
       expect(result.statusCode).toBe(422);
       expect(result.error).toMatch(/inactive/i);
@@ -1080,7 +1093,7 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
       });
       expect(toggled.ok).toBe(true);
 
-      const applied = await validateQuotationCoupon('qt-apex-tok-99a1', 'WAKEUPINDIA');
+      const applied = await validateQuotationCoupon(couponToken, 'WAKEUPINDIA');
       expect(applied.valid).toBe(true);
       expect(applied.discountPaise).toBe(500000); // 10% of 5000000
 

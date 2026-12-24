@@ -8,7 +8,7 @@ import { HeroPreview } from "./HeroPreview";
 const TRUST = [
   { icon: Camera, label: "Explicit camera consent" },
   { icon: ShieldCheck, label: "You approve every action" },
-  { icon: Sparkles, label: "AI and fixtures clearly labelled" },
+  { icon: Sparkles, label: "Every result names its AI model" },
 ];
 
 export function Hero() {

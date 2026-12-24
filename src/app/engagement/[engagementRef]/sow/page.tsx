@@ -45,7 +45,7 @@ export default async function SowStagePage({ params }: SowPageProps) {
         versionLabel={sowDoc?.version_label || "Official Page"}
         fileUrl={sowDoc?.file_url || "/assets/docs/masters/LIT-01 Digital SOW & Service Agreement"}
         fileSizeBytes={sowDoc?.file_size_bytes || 620485}
-        sha256={sowDoc?.sha256_hash || "c8d9e0f1...sow-binding-master"}
+        sha256={sowDoc?.sha256_hash ?? undefined}
         requiresSignature={true}
       />
 

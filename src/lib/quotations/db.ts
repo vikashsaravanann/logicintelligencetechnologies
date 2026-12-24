@@ -23,7 +23,6 @@ import {
   validatePublishReadiness,
 } from "@/lib/quotations/pricing";
 import { CANONICAL_SERVICES_CATALOG } from "@/lib/quotations/catalog-seed-data";
-import { findSeedQuotation, findSeedLineItems } from "@/lib/quotations/seed-records";
 
 // ── Database Row Mappers ─────────────────────────────────────────────────────
 
@@ -159,22 +158,13 @@ function mapDbRowToVersion(row: any): QuotationVersion {
 // ── Reference Generation ─────────────────────────────────────────────────────
 
 export async function generateQuotationRef(): Promise<string> {
-  const year = new Date().getFullYear();
+  // The database counter gives every quotation its own number, also when two are created at once.
   if (isAdminClientConfigured()) {
-    try {
-      const { count, error } = await supabaseAdmin
-        .from("quotations")
-        .select("id", { count: "exact", head: true });
-      if (!error && typeof count === "number") {
-        const seq = (count + 1).toString().padStart(4, "0");
-        return `LIT-QT-${year}-${seq}`;
-      }
-    } catch {
-      // Fall through to random generator
-    }
+    const { data, error } = await supabaseAdmin.rpc("next_reference", { p_prefix: "LIT-QT" });
+    if (error || typeof data !== "string") throw new Error("Could not reserve a quotation number. Please try again.");
+    return data;
   }
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  return `LIT-QT-${year}-${randomSuffix}`;
+  return `LIT-QT-${new Date().getFullYear()}-${crypto.randomInt(1000, 10_000)}`;
 }
 
 export function generateSecureToken(): string {
@@ -398,7 +388,7 @@ export async function getQuotationById(id: string): Promise<QuotationRecord | nu
     }
   }
 
-  return findSeedQuotation(cleanId);
+  return null;
 }
 
 export async function getQuotationByToken(token: string): Promise<QuotationRecord | null> {
@@ -423,7 +413,7 @@ export async function getQuotationByToken(token: string): Promise<QuotationRecor
     }
   }
 
-  return findSeedQuotation(safeToken);
+  return null;
 }
 
 export async function getQuotationLineItems(
@@ -458,7 +448,7 @@ export async function getQuotationLineItems(
     }
   }
 
-  return findSeedLineItems(cleanId);
+  return [];
 }
 
 // ── 3. Draft Lifecycle & Mutation ────────────────────────────────────────────

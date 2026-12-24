@@ -33,30 +33,8 @@ export async function sendEngagementInvitationEmail(
     }
   }
 
-  // Fallback lookup strictly for canonical sample only
   if (!engagement) {
-    if (engagementIdOrRef.toUpperCase() === 'ENG-2026-LIT-SAMPLE') {
-      engagement = {
-        id: '8acad856-9840-4646-b42d-f8bf12ea47f8',
-        engagement_ref: engagementIdOrRef.toUpperCase(),
-        client_id: null,
-        proposal_id: null,
-        checklist_invitation_id: null,
-        company_name: 'Apex Meridian Technologies Pvt Ltd',
-        contact_name: 'Dr. Rajesh Krishnan',
-        contact_email: 'rajesh.krishnan@apexmeridian.com',
-        contact_phone: '+91 98401 23456',
-        project_title: 'Enterprise Multi-Tenant AI Platform & HIPAA Hospital Infrastructure',
-        status: 'active',
-        current_stage: 'checklist',
-        notes: null,
-        metadata: {},
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-    } else {
-      return { ok: false, message: 'Engagement record not found.' };
-    }
+    return { ok: false, message: 'Engagement record not found.' };
   }
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || COMPANY.websiteUrl).replace(/\/$/, '');

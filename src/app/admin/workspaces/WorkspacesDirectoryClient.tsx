@@ -118,7 +118,7 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
     setActionLoadingId(wsId);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/admin/workspaces/${wsId}/status`, {
+      const res = await fetch(`/api/admin/workspaces/${wsId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: nextStatus, reason }),

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 type WorkflowStage = {
   number: string;
   title: string;
-  status: "available" | "mock" | "restricted" | "planned";
+  status: "available" | "planned";
   icon: LucideIcon;
   intro: string;
   details: string[];
@@ -68,7 +68,7 @@ const stages: WorkflowStage[] = [
     title: "Prepare",
     status: "planned",
     icon: ClipboardCheck,
-    intro: "A future stage may organize reviewed details into a safe, fictional digital task draft.",
+    intro: "A future stage may organize reviewed details into a safe digital task draft.",
     details: [
       "Groundline does not currently fill external websites or submit forms.",
       "Any future action preparation will be constrained and shown to the user before it proceeds.",
@@ -89,8 +89,6 @@ const stages: WorkflowStage[] = [
 
 function stageStatus(status: WorkflowStage["status"]) {
   if (status === "available") return <StatusPill tone="success">Available</StatusPill>;
-  if (status === "mock") return <StatusPill tone="mock">Available · MOCK demo</StatusPill>;
-  if (status === "restricted") return <StatusPill tone="purple">Restricted preview</StatusPill>;
   return <StatusPill tone="purple">Planned</StatusPill>;
 }
 
@@ -107,13 +105,12 @@ export default function WorkflowPage() {
             <SectionHeading
               eyebrow="The Groundline workflow"
               title="From a physical label to a result you can review"
-              subtitle="Capture and Understand are the core flow. Ground has a restricted, exact-fixture MOCK preview; Prepare and the full approval timeline remain Planned."
+              subtitle="Capture and Understand work today. Ground, Prepare and the full approval timeline are planned."
             />
           </Reveal>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3" aria-label="Workflow status legend">
             <StatusPill tone="success">Available</StatusPill>
-            <StatusPill tone="mock">MOCK sample</StatusPill>
             <StatusPill tone="purple">Planned</StatusPill>
           </div>
 
@@ -156,7 +153,7 @@ export default function WorkflowPage() {
           </div>
           <p className="mx-auto mt-5 flex max-w-xl items-center justify-center gap-2 text-center text-xs text-gl-muted">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            A fixture is labelled MOCK. It never stands in for a failed LIVE request.
+            If the AI model is unavailable, you see an error and never an invented result.
           </p>
         </div>
       </main>

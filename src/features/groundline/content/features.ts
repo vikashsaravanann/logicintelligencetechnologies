@@ -2,7 +2,7 @@ export type FeatureDetail = {
   slug: string;
   title: string;
   summary: string;
-  status: "Available" | "Available · MOCK demo" | "Available · restricted preview" | "Planned";
+  status: "Available" | "Planned";
   whatItDoes: string;
   howItWorks: string[];
   limits: string[];
@@ -41,10 +41,10 @@ export const features: FeatureDetail[] = [
     limits: ["Groundline does not currently submit forms, make purchases, or carry out other external transactions.", "A complete approval timeline is a planned capability."], nextStep: { label: "Open Studio", href: "/groundline/studio" },
   },
   {
-    slug: "source-labeling", title: "Source and mode labels", summary: "See whether an analysis is a sample fixture or an actual model result.", status: "Available",
-    whatItDoes: "Source labels communicate the provenance of a response so a fixture is not mistaken for an actual model call.",
-    howItWorks: ["The server records which model produced each result.", "The Studio shows a LIVE label with the model name for real results.", "The homepage example is marked SAMPLE · MOCK and makes no model request."],
-    limits: ["A LIVE label means that a provider returned the specific result; it is not a guarantee that the result is correct.", "Sample examples are always labelled MOCK."], nextStep: { label: "Review the safety approach", href: "/groundline#safety" },
+    slug: "source-labeling", title: "Source and mode labels", summary: "See which AI model produced each result.", status: "Available",
+    whatItDoes: "Source labels show where a response came from, so you always know that a real model read your image.",
+    howItWorks: ["The server records which model produced each result.", "The Studio shows a LIVE label with the model name for real results.", "If the model is unavailable, the Studio shows an error and no result."],
+    limits: ["A LIVE label means that a provider returned the specific result; it is not a guarantee that the result is correct.", "The label does not replace your own check of each field."], nextStep: { label: "Review the safety approach", href: "/groundline#safety" },
   },
   {
     slug: "credential-safety", title: "Backend-only provider credentials", summary: "Keep model-provider credentials on the API server rather than in browser code.", status: "Available",

@@ -1,3 +1,4 @@
+import { MAX_PORTRAIT_BYTES, portraitType } from "@/lib/pure/portrait";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
@@ -112,20 +113,20 @@ export async function POST(
       return NextResponse.json({ error: "No photo provided" }, { status: 400 });
     }
 
-    if (file.size > 10 * 1024 * 1024) {
-      return NextResponse.json({ error: "Portrait photo must be under 10 MB" }, { status: 400 });
+    // The hosting accepts at most 4.5 MB per request.
+    if (file.size > MAX_PORTRAIT_BYTES) {
+      return NextResponse.json({ error: "The photo must be smaller than 4 MB." }, { status: 400 });
     }
-
-    const ext = file.name.split(".").pop() || "jpg";
     const buffer = Buffer.from(await file.arrayBuffer());
-    const storagePath = `${ws.ownerUserId}/portrait_${Date.now()}.${ext}`;
+    const type = portraitType(buffer);
+    if (!type) {
+      return NextResponse.json({ error: "Please choose a JPG, PNG or WebP photo." }, { status: 400 });
+    }
+    const storagePath = `${ws.ownerUserId}/portrait_${Date.now()}.${type.ext}`;
 
     const { error: uploadErr } = await supabaseAdmin.storage
       .from("staff-avatars")
-      .upload(storagePath, buffer, {
-        contentType: file.type || "image/jpeg",
-        upsert: true,
-      });
+      .upload(storagePath, buffer, { contentType: type.mime, upsert: true });
 
     if (uploadErr) {
       return NextResponse.json({ error: `Upload failed: ${uploadErr.message}` }, { status: 500 });
@@ -139,7 +140,7 @@ export async function POST(
       portraitUrl: publicUrl,
     });
 
-    return NextResponse.json({ portraitUrl: publicUrl, profile: updated });
+    return NextResponse.json({ success: true, url: publicUrl, portraitUrl: publicUrl, profile: updated });
   } catch (err: any) {
     const msg = String(err?.message || "Failed to upload portrait");
     return NextResponse.json({ error: msg }, { status: 500 });

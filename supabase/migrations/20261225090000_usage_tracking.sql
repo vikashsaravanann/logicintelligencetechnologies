@@ -64,3 +64,8 @@ language sql security definer set search_path = '' as $$
 $$;
 revoke all on function public.claim_job(text, integer) from public, anon, authenticated;
 grant execute on function public.claim_job(text, integer) to service_role;
+
+-- The company's registration record is read by the server only. Visitors and signed-in customers have no reason to read it.
+drop policy if exists company_credentials_anon_select on public.company_credentials;
+drop policy if exists company_credentials_staff_select on public.company_credentials;
+revoke all on public.company_credentials from anon;

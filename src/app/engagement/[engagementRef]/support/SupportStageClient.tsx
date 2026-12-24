@@ -6,7 +6,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import StageDocumentCard from '../components/StageDocumentCard';
 import { MAINTENANCE_TIERS } from '@/config/catalog';
-import CorrectionRequestModal from '@/components/maintenance/CorrectionRequestModal';
 
 interface SupportStageClientProps {
   engagementRef: string;
@@ -48,7 +47,6 @@ export default function SupportStageClient({
   document,
 }: SupportStageClientProps) {
   const [activeTab, setActiveTab] = useState<'plans' | 'agreement' | 'tickets' | 'new-ticket'>('plans');
-  const [isCorrectionModalOpen, setIsCorrectionModalOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState<number | null>(1);
 
   // Ticket Form States
@@ -101,11 +99,10 @@ export default function SupportStageClient({
     setIsSubmitting(true);
     setErrorMessage(null);
 
-    const generatedId = `TKT-LIT-${Math.floor(100000 + Math.random() * 900000)}`;
     const slaTarget = severity === 'S1' ? '< 1 Hour' : severity === 'S2' ? '< 4 Hours' : severity === 'S3' ? '< 12 Hours' : '< 24 Hours';
 
     const newTicket: SupportTicket = {
-      id: generatedId,
+      id: '',
       subject: ticketSubject.trim(),
       severity,
       component,
@@ -129,7 +126,6 @@ export default function SupportStageClient({
           action: 'submit_ticket',
           payload: {
             ticket: newTicket,
-            ticketId: generatedId,
             subject: ticketSubject.trim(),
             severity,
             component,
@@ -152,6 +148,7 @@ export default function SupportStageClient({
       }
 
       newTicket.auditHash = data.auditHash;
+      newTicket.id = data.stage?.snapshot?.ticketId || data.ticketRef || '';
       setTickets((prev) => [newTicket, ...prev]);
       setSubmissionSuccess(newTicket);
       setTicketSubject('');
@@ -931,16 +928,15 @@ export default function SupportStageClient({
 
         {/* Phase 8 Structured Change Control Action Button */}
         <div className="pb-2.5 sm:pb-0 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsCorrectionModalOpen(true)}
+          <Link
+            href={`/engagement/${engagementRef}/request-correction`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors"
           >
             <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
             </svg>
             Request Data Correction
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -958,16 +954,6 @@ export default function SupportStageClient({
           <p className="text-xs text-slate-500 mt-3">Questions? Reply to any LIT email or contact {contactEmail || 'support'}.</p>
         </div>
       )}
-
-      {/* Phase 8 Structured Correction Request Modal */}
-      <CorrectionRequestModal
-        isOpen={isCorrectionModalOpen}
-        onClose={() => setIsCorrectionModalOpen(false)}
-        engagementId={engagementId || engagementRef}
-        stageNumber={13}
-        documentRef="LIT-07-Maintenance-Agreement"
-        companyName={companyName}
-      />
 
       {/* Tab 1: Log New Ticket */}
       {activeTab === 'new-ticket' && (

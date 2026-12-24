@@ -23,6 +23,7 @@ const eslintConfig = defineConfig([
     "scripts/**",
     "coverage/**",
     "ml-from-scratch/**",
+    "training/**",
     "*.js",
     "*.mjs",
   ]),

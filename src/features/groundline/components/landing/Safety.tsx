@@ -20,12 +20,12 @@ const POINTS: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ShieldCheck,
     title: "No purchases, no real submissions",
-    body: "The demo never buys anything or submits to a real external service. Actions are fictional and require your approval.",
+    body: "Groundline never buys anything and never submits to an outside service. It returns information for you to check.",
   },
   {
     icon: FlaskConical,
-    title: "AI and fixtures are labelled",
-    body: "A live model result is marked LIVE; a canned example is clearly marked MOCK. A fixture is never passed off as a real inference.",
+    title: "Every result is labelled",
+    body: "Each result is marked LIVE with the name of the AI model that produced it. If the model is unavailable, you see an error and never an invented result.",
   },
   {
     icon: Lock,

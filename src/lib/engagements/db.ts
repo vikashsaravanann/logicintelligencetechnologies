@@ -16,6 +16,8 @@ import { sendEngagementInvitationEmail } from './invitations';
 import { notifyStageSubmitted, notifyStageApproved } from './stage-notifications';
 import { calculateEngagementFinancials } from './financials';
 import { generateTaxInvoicePdf, generatePaymentReceiptPdf } from '@/lib/pdf/invoice-receipt-generator';
+import { newTicketRef } from '@/lib/support/ticket-ref';
+import { DOCUMENT_TYPES } from '@/config/documents';
 import { DOCUMENTS_BUCKET } from '@/lib/documents/storage';
 import type { EmailAttachment, AttachmentRef } from '@/lib/email/send-email';
 
@@ -26,6 +28,12 @@ export function isUuid(val: string): boolean {
 }
 
 export { CANONICAL_STAGE_UUIDS };
+
+const masterSeal = (code: string): string | null =>
+  Object.values(DOCUMENT_TYPES).find((type) => type.masterFile.startsWith(code))?.masterSha256 ?? null;
+
+/** The sample engagement exists for tests, where no database is connected. The live site never shows it. */
+const sampleAllowed = () => !isAdminClientConfigured();
 
 // Canonical fallback sample engagement for demo and resilient client rendering
 export const FALLBACK_SAMPLE_ENGAGEMENT: ClientEngagement = {
@@ -85,9 +93,9 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     document_title: 'Official 50-Point Enterprise Deployment Checklist',
     master_id: 'LIT-00',
     version_label: 'v2.4',
-    file_url: '/assets/docs/LIT_50_Point_Enterprise_Deployment_Checklist.pdf',
-    file_size_bytes: 700198,
-    sha256_hash: '9a8d29b0f4c3...enterprise',
+    file_url: '/checklist',
+    file_size_bytes: null,
+    sha256_hash: null,
     is_client_visible: true,
     requires_signature: false,
     signature_status: 'none',
@@ -103,8 +111,8 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-01',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-01-SOW-Service-Agreement.pdf',
-    file_size_bytes: 620485,
-    sha256_hash: 'a1b2c3d4...sow',
+    file_size_bytes: 141585,
+    sha256_hash: masterSeal('LIT-01'),
     is_client_visible: true,
     requires_signature: true,
     signature_status: 'pending',
@@ -120,8 +128,8 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-03',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf',
-    file_size_bytes: 598441,
-    sha256_hash: 'b2c3d4e5...onb',
+    file_size_bytes: 118374,
+    sha256_hash: masterSeal('LIT-03'),
     is_client_visible: true,
     requires_signature: false,
     signature_status: 'none',
@@ -137,8 +145,8 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-04',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-04-Technical-Specification.pdf',
-    file_size_bytes: 616085,
-    sha256_hash: 'c3d4e5f6...tech',
+    file_size_bytes: 134521,
+    sha256_hash: masterSeal('LIT-04'),
     is_client_visible: true,
     requires_signature: false,
     signature_status: 'none',
@@ -154,8 +162,8 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-07',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-07-Maintenance-Support-Agreement.pdf',
-    file_size_bytes: 602708,
-    sha256_hash: 'd4e5f6a7...sup',
+    file_size_bytes: 122591,
+    sha256_hash: masterSeal('LIT-07'),
     is_client_visible: true,
     requires_signature: true,
     signature_status: 'none',
@@ -196,7 +204,7 @@ export async function getEngagementByRef(ref: string): Promise<ClientEngagement 
   }
 
   // Fallback match: Strictly ONLY the canonical sample engagement reference is supported
-  if (cleanRef.toUpperCase() === 'ENG-2026-LIT-SAMPLE' || cleanRef.toLowerCase() === 'sample') {
+  if (sampleAllowed() && (cleanRef.toUpperCase() === 'ENG-2026-LIT-SAMPLE' || cleanRef.toLowerCase() === 'sample')) {
     return {
       ...FALLBACK_SAMPLE_ENGAGEMENT,
       engagement_ref: 'ENG-2026-LIT-SAMPLE',
@@ -241,7 +249,7 @@ export async function submitStageAction(input: {
   if (!engagement && engagementRef) {
     engagement = await getEngagementByRef(engagementRef);
   }
-  if (!engagement && engagementRef === FALLBACK_SAMPLE_ENGAGEMENT.engagement_ref) {
+  if (!engagement && sampleAllowed() && engagementRef === FALLBACK_SAMPLE_ENGAGEMENT.engagement_ref) {
     engagement = FALLBACK_SAMPLE_ENGAGEMENT;
   }
 
@@ -449,6 +457,12 @@ export async function submitStageAction(input: {
   }
 
   const existingTickets = Array.isArray(currentStage.snapshot?.tickets) ? currentStage.snapshot.tickets : [];
+  // The server gives the ticket its number, so two tickets can never share one.
+  if (stageKey === 'support' && action === 'submit_ticket' && payload.ticket) {
+    const ticketRef = newTicketRef();
+    payload.ticket = { ...payload.ticket, id: ticketRef, submittedAt: new Date().toISOString() };
+    payload.ticketId = ticketRef;
+  }
   const updatedSnapshot: Record<string, any> = {
     ...(currentStage.snapshot || {}),
     ...payload,
@@ -630,7 +644,7 @@ export async function submitStageAction(input: {
                   .delete()
                   .eq('response_id', existingResp.id);
               } else {
-                const confRef = `LIT-CHK-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+                const confRef = `LIT-CHK-${crypto.randomBytes(3).toString('hex').toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
                 const { data: newResp } = await supabaseAdmin
                   .from('enterprise_checklist_responses')
                   .insert({
@@ -676,8 +690,12 @@ export async function submitStageAction(input: {
       // 6. If stage 13 support ticket submission, insert into canonical support_tickets table
       if (stageKey === 'support' && action === 'submit_ticket' && payload.ticket) {
         try {
-          await supabaseAdmin.from('support_tickets').insert({
+          const { error: ticketErr } = await supabaseAdmin.from('support_tickets').insert({
             user_id: engagement.client_id || null,
+            ticket_ref: payload.ticket.id,
+            engagement_id: isUuid(engagement.id) ? engagement.id : null,
+            component: payload.ticket.component || null,
+            severity: payload.ticket.severity || null,
             requester_name: engagement.contact_name || payload.ticket.requesterName || 'Client Representative',
             requester_email: engagement.contact_email || payload.ticket.requesterEmail || null,
             subject: payload.ticket.subject || payload.ticket.title || `Step 9 Support: ${engagement.project_title}`,
@@ -686,8 +704,10 @@ export async function submitStageAction(input: {
             source: 'engagement-stage-13',
             status: 'Open',
           });
+          if (ticketErr) throw ticketErr;
         } catch (ticketErr) {
-          console.warn('[submitStageAction] Canonical support ticket insert error:', ticketErr);
+          console.error('[submitStageAction] support ticket not saved:', ticketErr);
+          throw new Error('Your ticket could not be saved. Please try again or email support.');
         }
       }
     } catch (err: any) {
@@ -1015,25 +1035,7 @@ export async function listIdentityChangeRequests(engagementId?: string): Promise
     }
   }
 
-  return [
-    {
-      id: 'req-sample-01',
-      engagement_id: FALLBACK_SAMPLE_ENGAGEMENT.id,
-      client_id: null,
-      target_field: 'company_name',
-      current_value: 'Apex Meridian Technologies Pvt Ltd',
-      proposed_value: 'Apex Meridian Healthcare Systems Private Limited',
-      change_reason: 'Updated registered legal entity name as per new MCA certificate of incorporation.',
-      supporting_doc_url: null,
-      status: 'pending',
-      requested_by: 'Dr. Rajesh Krishnan',
-      reviewed_by: null,
-      reviewed_at: null,
-      review_notes: null,
-      rejection_reason: null,
-      created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
-    },
-  ];
+  return [];
 }
 
 /**
@@ -1078,7 +1080,7 @@ export async function generateEngagementRef(): Promise<string> {
     attempts++;
     let randomPart = '';
     for (let i = 0; i < 5; i++) {
-      randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+      randomPart += chars.charAt(crypto.randomInt(chars.length));
     }
     ref = `ENG-${year}-${randomPart}`;
 
@@ -1234,9 +1236,9 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           document_title: 'Official 50-Point Enterprise Deployment Checklist',
           master_id: 'LIT-00',
           version_label: 'v2.4',
-          file_url: '/assets/docs/LIT_50_Point_Enterprise_Deployment_Checklist.pdf',
-          file_size_bytes: 700198,
-          sha256_hash: '9a8d29b0f4c3...enterprise',
+          file_url: '/checklist',
+          file_size_bytes: null,
+          sha256_hash: null,
           is_client_visible: true,
           requires_signature: false,
           signature_status: 'none',
@@ -1248,8 +1250,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-01',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-01-SOW-Service-Agreement.pdf',
-          file_size_bytes: 620485,
-          sha256_hash: 'a1b2c3d4...sow',
+          file_size_bytes: 141585,
+          sha256_hash: masterSeal('LIT-01'),
           is_client_visible: true,
           requires_signature: true,
           signature_status: 'pending',
@@ -1261,8 +1263,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-03',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf',
-          file_size_bytes: 598441,
-          sha256_hash: 'b2c3d4e5...onb',
+          file_size_bytes: 118374,
+          sha256_hash: masterSeal('LIT-03'),
           is_client_visible: true,
           requires_signature: false,
           signature_status: 'none',
@@ -1274,8 +1276,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-04',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-04-Technical-Specification.pdf',
-          file_size_bytes: 616085,
-          sha256_hash: 'c3d4e5f6...tech',
+          file_size_bytes: 134521,
+          sha256_hash: masterSeal('LIT-04'),
           is_client_visible: true,
           requires_signature: false,
           signature_status: 'none',
@@ -1287,8 +1289,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-07',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-07-Maintenance-Support-Agreement.pdf',
-          file_size_bytes: 602708,
-          sha256_hash: 'd4e5f6a7...sup',
+          file_size_bytes: 122591,
+          sha256_hash: masterSeal('LIT-07'),
           is_client_visible: true,
           requires_signature: true,
           signature_status: 'none',
@@ -1311,7 +1313,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
   // In fallback/in-memory mode if DB is unconfigured
   if (!createdEngagement) {
     createdEngagement = {
-      id: `eng-mock-${Date.now()}`,
+      id: crypto.randomUUID(),
       client_id: null,
       proposal_id: null,
       checklist_invitation_id: null,

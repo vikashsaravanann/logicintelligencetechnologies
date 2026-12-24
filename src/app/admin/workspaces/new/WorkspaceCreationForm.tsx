@@ -1,5 +1,6 @@
 "use client";
 
+import { generatePassword } from "@/lib/pure/password";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -90,18 +91,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
 
   // Password generator
   const generateSecurePassword = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()_+";
-    let pwd = "";
-    // Ensure at least 1 upper, 1 lower, 1 digit, 1 symbol
-    pwd += "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)];
-    pwd += "abcdefghijkmnopqrstuvwxyz"[Math.floor(Math.random() * 24)];
-    pwd += "23456789"[Math.floor(Math.random() * 8)];
-    pwd += "!@#$%^&*()_+"[Math.floor(Math.random() * 12)];
-    for (let i = 4; i < 16; i++) {
-      pwd += chars[Math.floor(Math.random() * chars.length)];
-    }
-    // Shuffle
-    const shuffled = pwd.split("").sort(() => 0.5 - Math.random()).join("");
+    const shuffled = generatePassword();
     setTemporaryPassword(shuffled);
     setConfirmPassword(shuffled);
   };

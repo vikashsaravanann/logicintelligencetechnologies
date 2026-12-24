@@ -11,17 +11,21 @@ import assert from "node:assert/strict";
 import crypto from "crypto";
 
 /* eslint-disable @typescript-eslint/no-require-imports */
-const {
-  getQuotationByToken,
-  getQuotationById,
-  getQuotationLineItems,
-} = require("../../src/lib/quotations/db");
+import { findSeedQuotation, findSeedLineItems } from "../fixtures/sample-quotations";
+const getQuotationByToken = async (token: string) => findSeedQuotation(token);
+const getQuotationLineItems = async (id: string) => findSeedLineItems(id);
+const db = require("../../src/lib/quotations/db");
 
 import { projectPublicQuotation } from "../../src/lib/quotations/pricing";
 import type { QuotationPdfData } from "../../src/lib/pdf";
 const { generateQuotationPdf, LIT_QUOTATION_ISSUER } = require("../../src/lib/pdf");
 
 describe("Kovai Quotation (qt-kovai-tok-77c3) Resolution & PDF Generation Tests", () => {
+  it("the website code contains no sample quotation", async () => {
+    assert.equal(await db.getQuotationByToken("qt-kovai-tok-77c3"), null);
+    assert.equal(await db.getQuotationById("qt-sample-001"), null);
+  });
+
   it("resolves Kovai quotation record by secure token qt-kovai-tok-77c3", async () => {
     const quote = await getQuotationByToken("qt-kovai-tok-77c3");
     assert.ok(quote, "Quotation must be found for token qt-kovai-tok-77c3");
