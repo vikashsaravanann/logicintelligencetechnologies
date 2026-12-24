@@ -1,24 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Code2, Cpu, Download, KeyRound, PlugZap, Terminal } from "lucide-react";
+import { LOGIC_MODELS, modelPlanLabel } from "@/config/logic-models";
+import { AGENT_DOCS, API_REF_DOCS, SDK_DOCS } from "@/app/docs/data/docs-catalog";
 import { DocsShell } from "./components/DocsShell";
 
 export const metadata: Metadata = {
-  title: "Developer Platform & Documentation | Logic Intelligence Technologies",
+  title: "Developer Platform & Documentation | LIT",
   description:
     "Build with Logic Super Intelligence using Universal MCP (OAuth 2.1 + Streamable HTTP), Logic CLI, TypeScript & Python SDKs, and REST /api/v1 endpoints.",
   alternates: { canonical: "/docs" },
   openGraph: {
     type: "website",
-    title: "Developer Platform & Documentation | Logic Intelligence Technologies",
+    title: "Developer Platform & Documentation | LIT",
     description: "Build with Universal MCP, Logic CLI, SDKs & REST APIs.",
     images: [{ url: "/og/docs.jpg", width: 1200, height: 630, alt: "Logic Developer Documentation" }],
   },
   twitter: { card: "summary_large_image", images: ["/og/docs.jpg"] },
 };
 
-const CARDS = [
+const DOC_INDEX: ReadonlyArray<{ title: string; links: ReadonlyArray<{ href: string; title: string }> }> = [
+  { title: "API reference", links: [{ href: "/docs/api-reference", title: "Overview" }, ...API_REF_DOCS.map((d) => ({ href: `/docs/api-reference/${d.slug}`, title: d.title }))] },
+  { title: "Agent frameworks", links: AGENT_DOCS.map((d) => ({ href: `/docs/agents/${d.slug}`, title: d.title })) },
+  { title: "SDKs and tools", links: [...SDK_DOCS.map((d) => ({ href: `/docs/sdks/${d.slug}`, title: d.title })), { href: "/docs/tools/coding-agents", title: "Coding agents and IDE tools" }] },
+  {
+    title: "Pricing, trust and programmes",
+    links: [
+      { href: "/docs/pricing", title: "API pricing" },
+      { href: "/docs/trust-center", title: "Trust Center" },
+      { href: "/docs/legal/sla", title: "Service availability" },
+      { href: "/docs/legal/refund-policy", title: "Refund policy" },
+      { href: "/docs/programs/startup-program", title: "Startup programme" },
+      { href: "/docs/programs/reseller-program", title: "Reseller programme" },
+    ],
+  },
+];
 
+const CARDS = [
   {
     href: "/docs/quickstart",
     title: "Developer Quickstart",
@@ -75,7 +93,7 @@ export default function DocsOverviewPage() {
       activeHref="/docs"
       eyebrow="Logic Super Intelligence · Developer Ecosystem"
       title="Build with Logic Super Intelligence"
-      subtitle="Connect editors, autonomous agents, terminal workflows, and backend applications directly to Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 using your unified Logic Intelligence Technologies account."
+      subtitle="Connect editors, autonomous agents, terminal workflows, and backend applications directly to Logic Swift, Core, Prism, Forge and Apex using your unified Logic Intelligence Technologies account."
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {CARDS.map((card) => {
@@ -112,26 +130,34 @@ export default function DocsOverviewPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-gl-line,#DFE7EF)]">
-              <tr>
-                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-swift-1.0</td>
-                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Swift 1.0</td>
-                <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+</td>
-                <td className="py-3 text-gl-ink-soft">Low-latency coding, tool execution, writing, and live research</td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-core-1.0</td>
-                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Core 1.0</td>
-                <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+</td>
-                <td className="py-3 text-gl-ink-soft">Structured multi-step reasoning, architecture, and Tamil / Tanglish fluency</td>
-              </tr>
-              <tr>
-                <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">logic-apex-1.0</td>
-                <td className="py-3 pr-4 font-semibold text-gl-ink">Logic Apex 1.0</td>
-                <td className="py-3 pr-4 text-gl-ink-soft">Account / Plus+ (Expanded limits on Pro &amp; Max)</td>
-                <td className="py-3 text-gl-ink-soft">Deep codebase synthesis, large PDF extraction, exhaustive technical deliverables</td>
-              </tr>
+              {LOGIC_MODELS.map((model) => (
+                <tr key={model.id}>
+                  <td className="py-3 pr-4 font-mono font-semibold text-gl-navy">{model.apiId}</td>
+                  <td className="py-3 pr-4 font-semibold text-gl-ink">{model.label}</td>
+                  <td className="py-3 pr-4 text-gl-ink-soft">{model.minPlan === "included" ? "Every account" : modelPlanLabel(model)}</td>
+                  <td className="py-3 text-gl-ink-soft">{model.description}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="glass-panel rounded-[28px] p-6 sm:p-8">
+        <h2 className="text-lg font-bold text-gl-ink">All documentation pages</h2>
+        <div className="mt-5 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {DOC_INDEX.map((group) => (
+            <div key={group.title}>
+              <h3 className="text-sm font-bold text-gl-ink">{group.title}</h3>
+              <ul className="mt-3 space-y-2">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="text-sm text-gl-navy underline-offset-4 hover:underline">{link.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
     </DocsShell>

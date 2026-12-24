@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/seo/metadata";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import { packagesData } from "@/data/packagesData";
 import { servicesData } from "@/data/servicesData";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const ogUrl = "/assets/og-banner.jpg";
   const description = `${pkg.subtitle}. ${pkg.price}${GST_REGISTERED ? " + GST" : ""}. ${pkg.delivery}.`;
   return {
-    title: `${pkg.title} | Logic Intelligence Technologies`,
+    title: pageTitle(pkg.title),
     description,
     alternates: { canonical: `/packages/${slug}` },
     openGraph: {

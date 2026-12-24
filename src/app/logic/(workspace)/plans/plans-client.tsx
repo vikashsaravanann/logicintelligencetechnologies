@@ -1,5 +1,6 @@
 "use client";
 
+import { canUseModel } from "@/config/logic-models";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,8 +20,8 @@ const FAQS = [
     a: "Logic Super Intelligence balances capacity using two transparent token-consumption windows. First, a rolling session window begins with your first prompt and resets automatically after 12 hours on the Account tier, 10 hours on Plus, or every 5 hours on Pro and Max. Second, a weekly token allowance runs from Monday through Sunday and resets every Monday at 12:00 am IST. Longer PDFs, scanned document analysis and Deep Research consume proportionally more tokens based on input and output size. You can track real-time session percentages, weekly token usage and reset countdowns anytime in Settings › Usage.",
   },
   {
-    q: "Are Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0 available on every plan?",
-    a: "Yes — all three specialized models (Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0) are accessible across every plan so you can choose the best engine for your question, governed transparently by your session and weekly token allowance. For complex multi-step architectures or deep research prompts on the included Account plan, Logic Swift 1.0 provides a helpful starter overview and recommends upgrading to Plus or Pro for complete end-to-end depth and expanded token capacity.",
+    q: "Which Logic models come with each plan?",
+    a: "Logic Swift, Core, Prism and Forge come with every account. Logic Apex 1.0, the model for the hardest problems, comes with Pro, Max, Team and Enterprise. Every plan has its own session and weekly token allowance.",
   },
   {
     q: "When does my plan start?",
@@ -203,7 +204,7 @@ export default function PlansClient({ current, prefill }: Props) {
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">Plans that grow with you</h1>
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
-            Every tier unlocks Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0 with the verified knowledge of Logic Intelligence Technologies, live web &amp; document OCR search and your account workspace. Paid plans are billed in INR through Logic Intelligence Technologies for 30 days with no auto-debit and activate the moment payment is confirmed.
+            Every plan includes Logic Swift, Core, Prism and Forge; Logic Apex 1.0 starts with Pro. All plans come with the verified knowledge of Logic Intelligence Technologies, live web &amp; document OCR search and your account workspace. Paid plans are billed in INR through Logic Intelligence Technologies for 30 days with no auto-debit and activate the moment payment is confirmed.
           </p>
           <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-[#F5F9FD] px-4 py-1.5 text-xs sm:text-sm text-slate-700">
             <Sparkles className="h-4 w-4 text-[#1FA9A2]" aria-hidden />
@@ -276,7 +277,8 @@ export default function PlansClient({ current, prefill }: Props) {
                   { k: "Usage session resets every", v: cards.map((p) => `${p.limits?.sessionHours} hours`) },
                   { k: "Weekly limit resets", v: cards.map(() => "Monday 12:00 am IST") },
                   { k: "Reply priority", v: ["Standard", "Faster", "Priority", "Highest"] },
-                  { k: "Logic Swift, Core, Prism, Forge and Apex", v: cards.map(() => true) },
+                  { k: "Logic Swift, Core, Prism and Forge", v: cards.map(() => true) },
+                  { k: "Logic Apex 1.0", v: cards.map((p) => canUseModel(p.id, "apex")) },
                   { k: "Deep exhaustive task & exam synthesis", v: ["Starter", true, true, true] },
                   { k: "PDF, scanned document OCR & image reading", v: cards.map(() => true) },
                   { k: "Cross-device Voice Input & Neural Read-Aloud", v: cards.map(() => true) },

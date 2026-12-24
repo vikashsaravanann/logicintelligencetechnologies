@@ -1,3 +1,4 @@
+import { clampDescription, pageTitle } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const item = LEGAL[slug];
   return item
-    ? { title: `${item.title} | Logic Intelligence Technologies`, alternates: { canonical: `/docs/legal/${slug}` } }
+    ? { title: pageTitle(item.title), description: clampDescription(item.body), alternates: { canonical: `/docs/legal/${slug}` } }
     : { title: "Legal | Logic Intelligence Technologies", robots: { index: false } };
 }
 

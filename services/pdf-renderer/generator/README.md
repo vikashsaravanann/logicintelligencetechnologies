@@ -134,7 +134,7 @@ line to the `DOCS` list at the bottom of `build_templates.py`.
 | Legal name, page header (round logo + name), footer, cover page layout | `docsys.py` → `COMPANY`, `LEGAL_NAME`, `Doc.header()`, `Doc.footer()`, `Doc.cover()` |
 | Margins and spacing | `helpers.py` → `ML`, `MR`; `docsys.py` → `BODY_TOP`, `BODY_BOT`, `GAP`, `SGAP` |
 | Fonts (Poppins, Lora) | `fonts/` — registered in `helpers.reg_fonts()` |
-| Round logo | `assets/lit_logo_circle.png` (re-create with `python make_logo.py [image]`) |
+| Round logo | `assets/lit_logo_round.png` (re-create with `python make_logo.py [image]`) |
 
 > Note: Poppins has no `→` or `●` characters — avoid them in text.
 

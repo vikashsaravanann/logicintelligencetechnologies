@@ -33,6 +33,7 @@ export const metadata: Metadata = {
       "Authoritative operating update for Logic Intelligence Technologies. Bootstrapped, production-first engineering studio in Coimbatore with disciplined unit economics.",
     type: "website",
     url: "https://www.logicintelligencetechnologies.in/investors",
+    images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "Logic Intelligence Technologies" }],
   },
 };
 

@@ -30,7 +30,7 @@ export const QUICK_ANSWERS: Array<{ q: string; a: string }> = [
   },
   {
     q: "What is Logic Super Intelligence?",
-    a: "Logic Super Intelligence (Logic SI) is the multimodal AI workspace built by Logic Intelligence Technologies. Powered by Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0, it reads PDFs and scanned exam or business documents, handles English and Tamil voice queries, runs live research, writes code and operates under token-based plan limits.",
+    a: "Logic Super Intelligence (Logic SI) is the multimodal AI workspace built by Logic Intelligence Technologies. Powered by Logic Swift, Core, Prism, Forge and Apex, it reads PDFs and scanned exam or business documents, handles English and Tamil voice queries, runs live research, writes code and operates under token-based plan limits.",
   },
   {
     q: "Is LIT a partner of the Coimbatore Startup Community?",

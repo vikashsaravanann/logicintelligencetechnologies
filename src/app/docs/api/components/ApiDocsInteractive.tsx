@@ -94,7 +94,7 @@ print(completion["choices"][0]["message"]["content"])`,
   "logic": { "web_search": false, "sources": [], "files": [] }
 }`,
     parameters: [
-      { name: "model", type: "string", required: true, description: "logic-swift-1.0, logic-core-1.0, or logic-apex-1.0." },
+      { name: "model", type: "string", required: true, description: "logic-swift-1.0, logic-core-1.0, logic-prism-1.0, logic-forge-1.0 or logic-apex-1.0." },
       { name: "messages", type: "Message[]", required: true, description: "Messages with system, user, or assistant roles; the final message must be from the user." },
       { name: "stream", type: "boolean", required: false, description: "Stream the reply as server-sent events. Defaults to false." },
       { name: "web_search", type: "boolean", required: false, description: "Force live search with true, disable with false, or omit for automatic detection." },

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { default: "Logic Super Intelligence", template: "%s | Logic Super Intelligence" },
   description:
-    "Logic Super Intelligence by Logic Intelligence Technologies — multimodal AI workspace with Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0.",
+    "Logic Super Intelligence by Logic Intelligence Technologies — multimodal AI workspace with Logic Swift, Core, Prism, Forge and Apex.",
   openGraph: {
     type: "website",
     locale: "en_IN",

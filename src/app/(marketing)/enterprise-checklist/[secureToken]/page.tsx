@@ -11,7 +11,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
-    title: "50-Point Enterprise Deployment Checklist | Logic Intelligence Technologies",
+    title: "50-Point Enterprise Deployment Checklist | LIT",
     description: "Confidential technical scope validation and architectural requirements checklist.",
     robots: {
       index: false,

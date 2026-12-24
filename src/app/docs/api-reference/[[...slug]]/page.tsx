@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug?: st
   const key = slug?.[0];
   const doc = key ? API_REF_DOCS.find((d) => d.slug === key) : null;
   return {
-    title: doc ? `${doc.title} | API Reference | Logic Intelligence Technologies` : "API Reference | Logic Intelligence Technologies",
+    title: doc ? pageTitle(doc.title) : "API Reference | Logic Intelligence Technologies",
     description: doc?.summary ?? "Complete REST API reference for https://api.logicintelligencetechnologies.in/v1.",
     alternates: { canonical: doc ? `/docs/api-reference/${doc.slug}` : "/docs/api-reference" },
   };

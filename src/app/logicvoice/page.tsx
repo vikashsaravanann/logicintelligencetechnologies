@@ -7,7 +7,7 @@ import { LvCardGrid, LvCta, LvHero, LvPage, LvSectionHeading, LvSteps } from "@/
 export const metadata = lvMetadata(
   "/logicvoice",
   "Voice-First AI Assistant with Human Approval",
-  "Logic Voice is a voice-first AI assistant by Logic Intelligence Technologies. Speak naturally, review every action before it runs, and keep full control of your data.",
+  "Logic Voice is a voice-first AI assistant by Logic Intelligence Technologies. Speak naturally and review every action before it runs.",
 );
 
 export default function LogicVoiceHomePage() {

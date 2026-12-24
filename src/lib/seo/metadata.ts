@@ -3,6 +3,16 @@ import { COMPANY } from "@/config/company";
 
 const OG_IMAGE = "/assets/og-banner.jpg";
 
+/** Search results show about 65 characters. The company name is added in full when it fits, otherwise as LIT. */
+export function pageTitle(name: string, max = 65): string {
+  const clean = name.replace(/\s+/g, " ").trim();
+  for (const end of [" | Logic Intelligence Technologies", " | LIT", ""]) {
+    if (clean.length + end.length <= max) return clean + end;
+  }
+  const cut = clean.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[\s:,&|–-]+$/, "");
+}
+
 type PageMetaInput = {
   /** Path from the site root, e.g. "/pricing". Becomes the canonical URL. */
   path: string;

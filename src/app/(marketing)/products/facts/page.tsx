@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Authoritative Product Register & Fact Sheet | Logic Intelligence Technologies",
+  title: "Authoritative Product Register & Fact Sheet | LIT",
   description:
     "Authoritative public technical and governance register for Logic Voice and Health Care — proprietary products developed by Logic Intelligence Technologies.",
   alternates: {

@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const item = PROGRAMS[slug];
   return item
-    ? { title: `${item.title} | Logic Intelligence Technologies`, description: item.summary, alternates: { canonical: `/docs/programs/${slug}` } }
+    ? { title: pageTitle(item.title), description: item.summary, alternates: { canonical: `/docs/programs/${slug}` } }
     : { title: "Programs | Logic Intelligence Technologies", robots: { index: false } };
 }
 

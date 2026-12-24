@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/seo/metadata";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogUrl = "/assets/og-banner.jpg";
 
   return {
-    title: `${ind.title} | Vertical Architecture | Logic Intelligence Technologies`,
+    title: pageTitle(ind.title),
     description: ind.summary,
     alternates: {
       canonical: `/industries/${slug}`,

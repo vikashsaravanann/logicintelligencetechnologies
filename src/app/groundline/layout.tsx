@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const TITLE = "Groundline — Human-Guided Vision-to-Action AI | Logic Intelligence Technologies";
+const TITLE = "Groundline: Vision-to-Action AI for Labels and Photos | LIT";
 const DESCRIPTION =
   "Groundline by Logic Intelligence Technologies turns a product photo and a typed goal into structured, reviewable results. You stay in control of every action.";
 

@@ -256,20 +256,14 @@ export function wrapText(text: string, maxWidth: number, font: any, fontSize: nu
   return lines.length > 0 ? lines : [sanitized];
 }
 
-function resolveAssetPath(relativePath: string): string | null {
-  const baseName = path.basename(relativePath);
-  const candidates = [
-    path.join(__dirname, relativePath),
-    path.join(__dirname, "../pdf", relativePath),
-    path.join(/*turbopackIgnore: true*/ process.cwd(), "public/fonts", baseName),
-    path.join(/*turbopackIgnore: true*/ process.cwd(), "public", relativePath),
-    path.join(/*turbopackIgnore: true*/ process.cwd(), "src/lib/pdf", relativePath),
-  ];
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
-  }
-  return null;
-}
+// Fixed file names, so that the build copies these few files and not the whole project into every function.
+const PROJECT = /*turbopackIgnore: true*/ process.cwd();
+const FONT_FILES = {
+  bold: path.join(/*turbopackIgnore: true*/ PROJECT, "src/lib/pdf/fonts/Poppins-Bold.ttf"),
+  medium: path.join(/*turbopackIgnore: true*/ PROJECT, "src/lib/pdf/fonts/Poppins-Medium.ttf"),
+  regular: path.join(/*turbopackIgnore: true*/ PROJECT, "src/lib/pdf/fonts/Poppins-Regular.ttf"),
+};
+const LOGO_FILE = path.join(/*turbopackIgnore: true*/ PROJECT, "public/images/logos/circular/lit-company-pdf.png");
 
 interface LoadedAssets {
   fontBold: any;
@@ -288,17 +282,9 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
   let isStandardFont = false;
 
   try {
-    const boldPath = resolveAssetPath("fonts/Poppins-Bold.ttf") || resolveAssetPath("fonts/Poppins-Bold.ttf");
-    const medPath = resolveAssetPath("fonts/Poppins-Medium.ttf") || resolveAssetPath("fonts/Poppins-Medium.ttf");
-    const regPath = resolveAssetPath("fonts/Poppins-Regular.ttf") || resolveAssetPath("fonts/Poppins-Regular.ttf");
-
-    if (boldPath && medPath && regPath) {
-      fontBold = await doc.embedFont(fs.readFileSync(boldPath), { subset: true });
-      fontMedium = await doc.embedFont(fs.readFileSync(medPath), { subset: true });
-      fontRegular = await doc.embedFont(fs.readFileSync(regPath), { subset: true });
-    } else {
-      throw new Error("Poppins fonts not found");
-    }
+    fontBold = await doc.embedFont(fs.readFileSync(/*turbopackIgnore: true*/ FONT_FILES.bold), { subset: true });
+    fontMedium = await doc.embedFont(fs.readFileSync(/*turbopackIgnore: true*/ FONT_FILES.medium), { subset: true });
+    fontRegular = await doc.embedFont(fs.readFileSync(/*turbopackIgnore: true*/ FONT_FILES.regular), { subset: true });
   } catch (err) {
     console.warn("Falling back to standard fonts:", err);
     isStandardFont = true;
@@ -309,10 +295,7 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
 
   let logoImage: any = null;
   try {
-    const logoPath = resolveAssetPath("images/logos/circular/lit-company-pdf.png");
-    if (logoPath) {
-      logoImage = await doc.embedPng(fs.readFileSync(logoPath));
-    }
+    logoImage = await doc.embedPng(fs.readFileSync(/*turbopackIgnore: true*/ LOGO_FILE));
   } catch {
     logoImage = null;
   }

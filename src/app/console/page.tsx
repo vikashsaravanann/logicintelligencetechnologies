@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/console" },
-  title: "Logic Console — Developer Platform & Telemetry | Logic Intelligence Technologies",
+  title: "Logic Console — Developer Platform & Telemetry | LIT",
   description:
     "Manage scoped API keys, monitor real-time token & latency graphs, test models in Workbench, and verify Universal MCP connections.",
   openGraph: {

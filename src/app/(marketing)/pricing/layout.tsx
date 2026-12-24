@@ -7,7 +7,7 @@ const LOWEST = Math.min(...SERVICE_STARTER_PLANS.map((p) => p.startingPricePaise
 
 export const metadata = pageMetadata({
   path: "/pricing",
-  title: `Pricing: ${SERVICE_COUNT} Services from ${formatPaise(LOWEST)} | Logic Intelligence Technologies`,
+  title: `Pricing: ${SERVICE_COUNT} Services from ${formatPaise(LOWEST)} | LIT`,
   description: `Starting prices for all ${SERVICE_COUNT} services, Logic Super Intelligence subscriptions, AI chatbots, AI agents, voice agents, Health Care and maintenance plans.`,
   image: "/og/pricing.jpg",
 });

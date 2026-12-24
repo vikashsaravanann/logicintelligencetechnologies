@@ -17,7 +17,7 @@ const ENDPOINTS = [
   ["POST", "/api/v1/messages/count_tokens", "auth", "Compute exact input token estimate before calling /messages."],
   ["POST", "/api/v1/chat", "api_key", "OpenAI-compatible /chat completions endpoint supporting stream, file parts, and image_url."],
   ["POST", "/api/v1/chat/completions", "api_key", "Compatible alias for OpenAI SDKs using the /api/v1 base path."],
-  ["GET", "/api/v1/models", "public", "List active models (Logic Swift 1.0, Logic Core 1.0, Logic Apex 1.0) & capabilities."],
+  ["GET", "/api/v1/models", "public", "List active models (Logic Swift, Core, Prism, Forge and Apex) & capabilities."],
   ["POST", "/v1/chat/completions", "api_key", "OpenAI-compatible chat completions path for the api.logicintelligencetechnologies.in/v1 base URL."],
   ["GET", "/v1/models", "public", "List the active model catalog from the unified /v1 API base URL."],
   ["GET / POST", "/api/v1/files", "files", "List or upload multipart documents (PDF, DOCX, CSV, TXT, images) with magic-byte verification."],
@@ -32,7 +32,7 @@ export default function ApiDocsPage() {
       activeHref="/docs/api"
       eyebrow="API Reference · /api/v1"
       title="Logic Super Intelligence REST API"
-      subtitle="Build with Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 using scoped API keys, streaming SSE, rate limits, and account quotas."
+      subtitle="Build with Logic Swift, Core, Prism, Forge and Apex using scoped API keys, streaming SSE, rate limits, and account quotas."
     >
       {/* Endpoint Index */}
       <section className="glass-panel rounded-[28px] p-6 sm:p-8">

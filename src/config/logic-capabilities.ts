@@ -1,6 +1,6 @@
 /**
  * Centralized capability & "Beta" boundary rules shared across
- * Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0.
+ * Logic Swift, Core, Prism, Forge and Apex.
  */
 
 export type ComingSoonCapability = {

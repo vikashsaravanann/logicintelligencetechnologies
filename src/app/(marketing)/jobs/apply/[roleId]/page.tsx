@@ -5,7 +5,7 @@ import { OPEN_ROLES } from "@/data/jobsRolesData";
 import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import { RoleApplyFormClient } from "./RoleApplyFormClient";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { pageMetadata, pageTitle } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
 // Filled-role badges refresh hourly, and at once when a role is filled (see invalidateFilledRolesCache).
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ roleId: s
   if (!role) return { robots: { index: false, follow: false } };
   return pageMetadata({
     path: `/jobs/apply/${role.id}`,
-    title: `${role.title} | Careers at Logic Intelligence Technologies`,
+    title: pageTitle(`${role.title} Job`),
     description: role.summary.length > 160 ? `${role.summary.slice(0, 157).trimEnd()}…` : role.summary,
   });
 }

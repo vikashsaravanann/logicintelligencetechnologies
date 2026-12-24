@@ -1,6 +1,6 @@
 import JsonLd from "@/components/seo/json-ld";
 import { productNode, organizationNode } from "@/lib/seo/schema";
-import { clampDescription } from "@/lib/seo/metadata";
+import { clampDescription, pageTitle } from "@/lib/seo/metadata";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogUrl = "/assets/og-banner.jpg";
 
   return {
-    title: `${prod.name} | Enterprise AI Platform | Logic Intelligence Technologies`,
+    title: pageTitle(prod.name),
     description: clampDescription(prod.description),
     alternates: {
       canonical: `/products/${slug}`,

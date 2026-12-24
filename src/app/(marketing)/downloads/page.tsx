@@ -3,7 +3,7 @@ import PageShell from "@/components/layout/page-shell";
 import { DownloadsClient } from "./DownloadsClient";
 
 export const metadata: Metadata = {
-  title: "Download Logic Super Intelligence — Desktop, CLI & MCP | Logic Intelligence Technologies",
+  title: "Download Logic Super Intelligence — Desktop, CLI & MCP | LIT",
   description:
     "Download Logic Super Intelligence for macOS (.dmg) and Windows (.exe), install Logic CLI, connect Universal MCP, or request iOS & Android Beta.",
   alternates: { canonical: "/downloads" },

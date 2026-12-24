@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/seo/metadata";
 import { Metadata } from "next";
 import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogUrl = "/assets/og-banner.jpg";
 
   return {
-    title: `${service.title} | Enterprise Engineering | Logic Intelligence Technologies`,
+    title: pageTitle(service.title),
     description: service.description.slice(0, 145).trimEnd(),
     alternates: {
       canonical: `/services/${slug}`,

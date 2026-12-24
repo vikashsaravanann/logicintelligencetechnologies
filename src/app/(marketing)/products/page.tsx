@@ -19,7 +19,7 @@ import CTASection from "@/components/ui/cta-section";
 export const metadata: Metadata = {
   title: "Products & Platforms | Logic Intelligence Technologies",
   description:
-    "Explore proprietary AI products and enterprise platforms developed by Logic Intelligence Technologies, including Logic Voice, Groundline, Health Care and Campus Drivers.",
+    "AI products built by Logic Intelligence Technologies: Logic Super Intelligence, Logic Voice, Groundline, Health Care and Campus Drivers.",
   alternates: {
     canonical: "/products",
   },

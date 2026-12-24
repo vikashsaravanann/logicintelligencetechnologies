@@ -4,7 +4,7 @@ import { DocsShell } from "@/app/docs/components/DocsShell";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/docs/tools/coding-agents" },
-  title: "Coding Agents & IDE Tools | Developer Docs | Logic Intelligence Technologies",
+  title: "Coding Agents & IDE Tools | Developer Docs | LIT",
   description: "Connect Logic CLI, VS Code, Cursor, Cline, Continue, and Universal MCP to https://api.logicintelligencetechnologies.in/v1.",
 };
 

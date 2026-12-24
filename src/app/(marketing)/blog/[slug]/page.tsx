@@ -1,3 +1,4 @@
+import { pageTitle } from "@/lib/seo/metadata";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -25,7 +26,7 @@ export async function generateMetadata({
   const ogUrl = "/assets/og-banner.jpg";
 
   return {
-    title: `${post.title} | Logic Intelligence Technologies`,
+    title: pageTitle(post.title),
     description: post.excerpt,
     alternates: {
       canonical: `/blog/${slug}`,

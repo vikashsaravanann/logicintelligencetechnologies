@@ -56,7 +56,7 @@ export const LOGIC_PLANS: LogicPlan[] = [
     usageLine: "Token-based · resets every 12 hours · weekly limit",
     tagline: "Start exploring Logic Super Intelligence, included with your account.",
     features: [
-      "Chat with Logic Swift, Core, Prism, Forge and Apex",
+      "Chat with Logic Swift, Core, Prism and Forge",
       "Upload PDFs, scanned docs, DOCX, CSV, HTML and images",
       "Answers about our services, prices, products and careers",
       "Your bookings, invoices, projects and tickets in one place",
@@ -64,7 +64,7 @@ export const LOGIC_PLANS: LogicPlan[] = [
     ],
     specs: [
       { title: "Usage", items: ["Token-consumption limits reset every 12 hours", "Weekly token allowance resets every Monday 12:00 am IST", "Tracked live in Settings › Usage"] },
-      { title: "Models and intelligence", items: ["Access to Logic Swift 1.0, Logic Core 1.0 & Logic Apex 1.0", "Full Logic Intelligence Technologies knowledge: 20 services, pricing, products, partners, careers", "Live web & academic/exam research alongside uploaded PDFs", "Starter summaries on deep tasks with optional upgrade for full exhaustive depth"] },
+      { title: "Models and intelligence", items: ["Access to Logic Swift, Core, Prism and Forge 1.0", "Full Logic Intelligence Technologies knowledge: 20 services, pricing, products, partners, careers", "Live web & academic/exam research alongside uploaded PDFs", "Starter summaries on deep tasks with optional upgrade for full exhaustive depth"] },
       { title: "Capabilities", items: ["PDF table parsing + automatic scanned-page vision OCR", "Universal microphone capture + natural neural voice output", "Canvas, Deep Research & Guided Learning modes", "Projects with custom instructions; rate, share & edit replies"] },
       { title: "Account and support", items: ["Your Logic Intelligence Technologies account details and history", "Help centre and support tickets"] },
     ],
@@ -87,7 +87,7 @@ export const LOGIC_PLANS: LogicPlan[] = [
     ],
     specs: [
       { title: "Usage", items: ["4× the weekly token allowance of the Account plan", "Rolling session window resets every 10 hours", "Weekly token limit resets every Monday 12:00 am IST", "Faster response throughput when traffic is high"] },
-      { title: "Models and intelligence", items: ["Full depth across Logic Swift, Core, Prism, Forge and Apex", "Full Logic Intelligence Technologies knowledge & live web research", "Scans & reads multi-page documents and exam question papers end-to-end", "Today's date, time and local place/news lookups (IST)"] },
+      { title: "Models and intelligence", items: ["Full depth across Logic Swift, Core, Prism and Forge", "Full Logic Intelligence Technologies knowledge & live web research", "Scans & reads multi-page documents and exam question papers end-to-end", "Today's date, time and local place/news lookups (IST)"] },
       { title: "Capabilities", items: ["Everything in your account", "Longer multi-turn context retained cleanly", "5 custom assistants with tailored instructions", "Drafts for email, WhatsApp, Instagram DM, Telegram and LinkedIn"] },
       { title: "Billing", items: ["₹499 for 30 days via secure online payment with Logic Intelligence Technologies", "No auto-debit: renew manually anytime (recurring plans coming soon)", "Activates immediately on confirmation; receipt and invoice by email"] },
     ],
@@ -110,7 +110,7 @@ export const LOGIC_PLANS: LogicPlan[] = [
     ],
     specs: [
       { title: "Usage", items: ["10× the weekly token allowance of the Account plan", "Rapid session window resets every 5 hours", "Weekly token limit resets every Monday 12:00 am IST", "Priority response queue during peak traffic"] },
-      { title: "Models and intelligence", items: ["Priority execution across Logic Swift, Core, Prism, Forge and Apex", "Personal Intelligence long-term typed memory (semantic, episodic & procedural)", "400K and 1M context window compaction support", "Live web research with grounded source citations"] },
+      { title: "Models and intelligence", items: ["All five models with priority, including Logic Apex 1.0", "Personal Intelligence long-term typed memory (semantic, episodic & procedural)", "400K and 1M context window compaction support", "Live web research with grounded source citations"] },
       { title: "Capabilities", items: ["Everything in Plus", "Task orchestration, Voice & Browser workspace settings unlocked", "Up to 100 custom assistants & importable memory/chat archives", "Project scoping estimates grounded in official pricing"] },
       { title: "Billing", items: ["₹1,099 for 30 days via Logic Intelligence Technologies", "No auto-debit: renew manually anytime (recurring plans coming soon)", "Activates immediately on confirmation; receipt and invoice by email"] },
     ],

@@ -18,7 +18,7 @@ import {
 import BackButton from "@/components/navigation/back-button";
 
 export const metadata: Metadata = {
-  title: "CSC Circle — Official Technology Partner | Logic Intelligence Technologies",
+  title: "CSC Circle — Official Technology Partner | LIT",
   description:
     "LIT is the official technology partner of the Coimbatore Startup Community (CSC Circle) and built its member, event, ticketing and payments platform.",
   alternates: { canonical: "/partners/csc-circle" },

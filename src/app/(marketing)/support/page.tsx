@@ -24,14 +24,14 @@ import TicketLookupBar from "./components/TicketLookupBar";
 import InlineTicketForm from "./InlineTicketForm";
 
 export const metadata: Metadata = {
-  title: "Enterprise Support & SLA Resolution | Logic Intelligence Technologies",
+  title: "Enterprise Support & SLA Resolution | LIT",
   description:
     "Direct access to enterprise technical support, 24/7 SLA incident resolution, ticket tracking, and L3 Site Reliability Engineering escalation desks.",
   alternates: {
     canonical: "/support",
   },
   openGraph: {
-    title: "Enterprise Support & SLA Resolution | Logic Intelligence Technologies",
+    title: "Enterprise Support & SLA Resolution | LIT",
     description:
       "Enterprise support queue, SLA resolution timelines, priority engineering escalation desks, and active ticket tracking.",
     images: [

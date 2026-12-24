@@ -7,9 +7,9 @@ import { db, getSignedInUser } from "@/lib/logic/server";
 import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
-  title: "Logic Super Intelligence — Multimodal AI Workspace | Logic Intelligence Technologies",
+  title: { absolute: "Logic Super Intelligence — Multimodal AI Workspace | LIT" },
   description:
-    "Use Logic Super Intelligence (Logic Swift 1.0, Logic Core 1.0 & Logic Apex 1.0) by Logic Intelligence Technologies for PDF/OCR reading, voice AI, deep research & coding.",
+    "Logic Super Intelligence is the AI assistant by Logic Intelligence Technologies: chat, documents, voice, research and coding with five Logic models.",
   keywords: [
     "Logic Super Intelligence",
     "Logic SI",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     url: `${COMPANY.websiteUrl}/logic`,
     title: "Logic Super Intelligence | Logic Intelligence Technologies",
     description:
-      "Multimodal AI assistant featuring Logic Swift 1.0, Logic Core 1.0 and Logic Apex 1.0 with scanned PDF reading, voice input, live research and token-based plans.",
+      "Multimodal AI assistant with five Logic models (Swift, Core, Prism, Forge and Apex), scanned PDF reading, voice input, live research and token-based plans.",
     images: [
       {
         url: `${COMPANY.websiteUrl}/assets/logic-og-banner.jpg`,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Logic Super Intelligence | Logic Intelligence Technologies",
     description:
-      "Logic Swift 1.0, Logic Core 1.0 & Logic Apex 1.0 with PDF/OCR, voice & live research by Logic Intelligence Technologies.",
+      "Logic Swift, Core, Prism, Forge and Apex with PDF/OCR, voice & live research by Logic Intelligence Technologies.",
     images: [`${COMPANY.websiteUrl}/assets/logic-og-banner.jpg`],
   },
   robots: {

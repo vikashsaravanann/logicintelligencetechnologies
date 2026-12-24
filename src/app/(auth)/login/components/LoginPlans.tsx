@@ -15,7 +15,7 @@ const INDIVIDUAL_CARDS = [
     isPurple: false as const,
     features: [
       "Chat on web, CLI & desktop",
-      "Access Logic Swift, Core, Prism, Forge and Apex",
+      "Access Logic Swift, Core, Prism and Forge",
       "Analyze PDFs, specifications & cited live web research",
       "Structured Markdown, DOCX & PDF technical reports",
       "Developer quickstart API keys (up to 2 scoped keys)",
@@ -79,7 +79,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How much does it cost to use?",
-    a: "Every verified Logic Intelligence Technologies account includes starter access to Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 under rolling 12-hour session and weekly token budgets. Upgrading to Plus (₹499/mo), Pro (₹1,099/mo), or Max (₹4,999/mo) increases weekly token throughput up to 9M tokens/wk, shortens reset windows to 5 hours, and unlocks Personal Intelligence memory and up to 25 scoped developer API keys. Paid individual plans use clean 30-day one-time billing with no automatic debit surprises.",
+    a: "Every verified Logic Intelligence Technologies account includes starter access to Logic Swift, Core, Prism and Forge under rolling 12-hour session and weekly token budgets. Upgrading to Plus (₹499/mo), Pro (₹1,099/mo), or Max (₹4,999/mo) increases weekly token throughput up to 9M tokens/wk, shortens reset windows to 5 hours, and, from Pro, unlocks Logic Apex 1.0, Personal Intelligence memory and up to 25 scoped developer API keys. Paid individual plans use clean 30-day one-time billing with no automatic debit surprises.",
   },
   {
     q: "How do I download and install the desktop app or connect MCP?",
@@ -87,7 +87,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Which AI models power Logic Super Intelligence and how do they differ?",
-    a: "Logic Swift 1.0 delivers low-latency responses for everyday engineering, drafting, and quick lookups. Logic Core 1.0 focuses on structured multi-step reasoning, clear technical documentation, and fluent Tamil/Tanglish synthesis. Logic Apex 1.0 is built for deep architectural planning, large codebases, and exhaustive technical evaluations.",
+    a: "Logic Swift 1.0 delivers low-latency responses for everyday engineering, drafting, and quick lookups. Logic Core 1.0 focuses on structured multi-step reasoning, clear technical documentation, and fluent Tamil/Tanglish synthesis. Logic Prism 1.0 is made for images and long documents, Logic Forge 1.0 for live web research and tools, and Logic Apex 1.0 (Pro and above) for deep architectural planning, large codebases, and exhaustive technical evaluations.",
   },
   {
     q: "How is my data protected (Privacy, RLS & DPDP Act 2023)?",
@@ -222,7 +222,7 @@ export function LoginPlans({
               </div>
               <ul className="mt-5 flex-1 space-y-2.5 text-[13px] text-[#334155]">
                 {[
-                  "All Logic Super Intelligence models (Swift, Core, Prism, Forge and Apex)",
+                  "Logic models Swift, Core, Prism and Forge (Apex from Pro)",
                   "Shared team access to logic CLI, Desktop & Docs cookbook",
                   "MCP Server & Scoped Developer Keys up to 25 keys",
                   "Custom project onboarding via Logic Intelligence Technologies",

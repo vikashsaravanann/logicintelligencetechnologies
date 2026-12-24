@@ -103,6 +103,7 @@ export default function WorkflowPage() {
           </Link>
           <Reveal>
             <SectionHeading
+              as="h1"
               eyebrow="The Groundline workflow"
               title="From a physical label to a result you can review"
               subtitle="Capture and Understand work today. Ground, Prepare and the full approval timeline are planned."

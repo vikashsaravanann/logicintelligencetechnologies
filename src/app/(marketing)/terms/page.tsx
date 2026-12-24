@@ -10,7 +10,7 @@ import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 export const metadata: Metadata = {
   title: "Terms of Service | Logic Intelligence Technologies",
   description:
-    "Terms for LIT projects: starting prices, ₹49 consultations, online payments with Logic Intelligence Technologies, e-contracts under the IT Act 2000, and IP that passes to you at handover.",
+    "Terms for LIT projects: starting prices, ₹49 consultations, online payments, e-contracts under the IT Act 2000, and ownership that passes to you at handover.",
   alternates: { canonical: "/terms" },
 };
 

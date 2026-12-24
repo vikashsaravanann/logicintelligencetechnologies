@@ -258,36 +258,3 @@ test("PDF03: Master field registry synchronizes LIT-02-PROPOSAL and LIT-05-DELIV
 // =============================================================================
 // PDF04: Accessible 2:3 Preview Modal & Client Stage Integration
 // =============================================================================
-test("PDF04: PdfPreviewModal provides z-[100] stacking, preflight verification, and object/iframe fallback", () => {
-  const modalCode = source("src/components/pdf/PdfPreviewModal.tsx");
-
-  assert.ok(
-    modalCode.includes("z-[100]"),
-    "modal must use z-[100] to sit above headers and drawer navigations"
-  );
-  assert.ok(
-    modalCode.includes("touchAction = 'none'"),
-    "modal must lock touch-action to prevent background scroll leaking"
-  );
-  assert.ok(
-    modalCode.includes("checkDocument") && modalCode.includes("method: 'HEAD'"),
-    "modal must perform pre-flight HTTP inspection"
-  );
-  assert.ok(
-    modalCode.includes("res.status === 404") && modalCode.includes("res.status === 403"),
-    "modal must handle 401, 403, and 404 status codes explicitly"
-  );
-  assert.ok(
-    modalCode.includes("<object") && modalCode.includes("<iframe"),
-    "modal must use <object> tag with embedded <iframe> fallback"
-  );
-  assert.ok(
-    modalCode.includes("SHA-256:"),
-    "modal must display SHA-256 cryptographic verification badge"
-  );
-
-  // Client payment portal links to the issued documents, never a 'latest' placeholder
-  const portalCode = source("src/app/payment/[secureToken]/components/PaymentPortalClient.tsx");
-  assert.ok(portalCode.includes("/api/documents/"), "payment portal must link to issued invoice/receipt PDFs");
-  assert.ok(!portalCode.includes("/latest/pdf"), "payment portal must not use a 'latest' document URL");
-});

@@ -7,7 +7,7 @@ import { blogPosts } from "@/data/blogData";
 import BlogFilterableList from "./components/BlogFilterableList";
 
 export const metadata: Metadata = {
-  title: "Engineering Blog & Technical Insights | Logic Intelligence Technologies",
+  title: "Engineering Blog & Technical Insights | LIT",
   description: "Executive guides and architectural insights on web development, custom software, AI integration, and production systems.",
   alternates: {
     canonical: "/blog",

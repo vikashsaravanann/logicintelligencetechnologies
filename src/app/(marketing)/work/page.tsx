@@ -9,14 +9,14 @@ import { Sparkles } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {
-  title: "Engineered Systems & Case Studies | Logic Intelligence Technologies",
+  title: "Engineered Systems & Case Studies | LIT",
   description:
     "Inspect our production AI SaaS platforms, omnichannel agent routers, headless commerce storefronts, and ABDM-ready Health Care architectures.",
   alternates: {
     canonical: "/work",
   },
   openGraph: {
-    title: "Engineered Systems & Case Studies | Logic Intelligence Technologies",
+    title: "Engineered Systems & Case Studies | LIT",
     description:
       "Inspect our production AI SaaS platforms, omnichannel agent routers, headless commerce storefronts, and Health Care systems.",
     images: [{ url: COMPANY.bannerPath, width: 1200, height: 630, alt: "Logic Intelligence Technologies" }],

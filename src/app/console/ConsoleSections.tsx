@@ -529,7 +529,7 @@ export function SupportAndCommsSection({
           <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] p-4">
             <div className="font-semibold">Unified LIT Gateway Live (`api.logicintelligencetechnologies.in/v1`)</div>
             <p className="mt-1 text-neutral-600 dark:text-neutral-400">
-              Single endpoint serving Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 with prompt caching, `/v1/tokens/count`, and `/v1/audio/transcriptions`.
+              Single endpoint serving Logic Swift, Core, Prism, Forge and Apex with prompt caching, `/v1/tokens/count`, and `/v1/audio/transcriptions`.
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] p-4">

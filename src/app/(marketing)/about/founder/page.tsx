@@ -25,7 +25,7 @@ import { FOUNDER } from "@/config/founder";
 import { SITE, cscNode, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
 
 export const metadata: Metadata = {
-  title: `${FOUNDER.name} — ${FOUNDER.title} | ${FOUNDER.company}`,
+  title: `${FOUNDER.name}, ${FOUNDER.title} | ${FOUNDER.company}`,
   description:
     "Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies. AI systems engineer and full-stack architect in Coimbatore.",
   alternates: { canonical: "/about/founder" },

@@ -8,7 +8,7 @@ import { LegalContactCard } from "@/components/legal/LegalContactCard";
 import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — DPDP Act 2023 Compliance | Logic Intelligence Technologies",
+  title: "Privacy Policy — DPDP Act 2023 Compliance | LIT",
   description:
     "How Logic Intelligence Technologies collects, isolates, and protects personal and enterprise data under India's DPDP Act, 2023.",
   alternates: { canonical: "/privacy" },

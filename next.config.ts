@@ -254,12 +254,13 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react', 'framer-motion', 'recharts'],
   },
   outputFileTracingIncludes: {
-    '/api/**/*': [
-      './public/fonts/**/*',
-      './src/lib/pdf/fonts/**/*',
-      './src/lib/pdf/assets/**/*',
-      './src/lib/pdf/branded/assets/**/*',
+    // Invoices, receipts and agreements are also created from page actions, not only from /api.
+    '/**/*': [
+      './src/lib/pdf/fonts/*',
+      './src/lib/pdf/branded/assets/*',
       './public/images/logos/circular/lit-company-pdf.png',
+    ],
+    '/api/**/*': [
       './node_modules/pdfjs-dist/legacy/build/pdf.mjs',
       './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
       // Canvas globals pdfjs needs (DOMMatrix); its native Linux build is loaded at runtime.

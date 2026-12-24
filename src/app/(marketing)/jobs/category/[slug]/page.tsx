@@ -9,7 +9,8 @@ import {
   ROLE_WORK_MODE,
   getJobCategory,
 } from "@/data/jobsRolesData";
-import { jobPostings, SITE } from "@/lib/seo/schema";
+import { clampDescription, pageMetadata, pageTitle } from "@/lib/seo/metadata";
+import { jobPostings } from "@/lib/seo/schema";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import { RoleCard } from "@/components/jobs/role-card";
 
@@ -25,14 +26,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = getJobCategory(slug);
   if (!c) return {};
   const n = OPEN_ROLES.filter((r) => r.tier === c.key).length;
-  const title = `${c.label} Jobs (${n} ${n === 1 ? "role" : "roles"}) | Logic Intelligence Technologies`;
-  const description = `${c.blurb} ${n} hybrid ${n === 1 ? "role" : "roles"} at Logic Intelligence Technologies, open to applicants across India and worldwide.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `/jobs/category/${c.slug}` },
-    openGraph: { title, description, url: `${SITE}/jobs/category/${c.slug}`, type: "website" },
-  };
+  return pageMetadata({
+    path: `/jobs/category/${c.slug}`,
+    title: pageTitle(`${c.label} Jobs (${n} ${n === 1 ? "role" : "roles"})`),
+    description: clampDescription(`${n} hybrid ${n === 1 ? "role" : "roles"} at Logic Intelligence Technologies, open to applicants across India and worldwide. ${c.blurb}`),
+    image: "/og/jobs.jpg",
+  });
 }
 
 export default async function JobCategoryPage({ params }: { params: Promise<{ slug: string }> }) {

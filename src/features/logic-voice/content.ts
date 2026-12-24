@@ -13,7 +13,7 @@ export const LOGIC_VOICE_NAV = [
 
 /** Metadata for a Logic Voice page; canonical paths are relative to the site metadataBase. */
 export function lvMetadata(path: string, title: string, description: string): Metadata {
-  const fullTitle = `${title} | Logic Voice by Logic Intelligence Technologies`;
+  const fullTitle = title.length > 45 ? `${title} | LIT` : `${title} | Logic Voice by LIT`;
   return {
     title: fullTitle,
     description,

@@ -55,7 +55,7 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
       { href: "/healthcare", label: "HEALTH CARE", description: "HOSPITAL & CLINIC PLATFORM", highlight: true },
       { href: "/logicvoice", label: "LOGIC VOICE", description: "VOICE-FIRST AI ASSISTANT" },
       { href: "/groundline", label: "GROUNDLINE", description: "VISION-TO-ACTION AI" },
-      { href: "/logic", label: "LOGIC SUPER INTELLIGENCE", description: "OPUS, CADENCE & SYMPHONY" },
+      { href: "/logic", label: "LOGIC SUPER INTELLIGENCE", description: "SWIFT, CORE, PRISM, FORGE & APEX" },
       { href: "/downloads", label: "DOWNLOAD CLI & APPS", description: "DESKTOP, CLI & MCP BRIDGE" },
       { href: "/products/facts", label: "PRODUCT OVERVIEW", description: "PUBLIC FACT SHEET" },
     ],

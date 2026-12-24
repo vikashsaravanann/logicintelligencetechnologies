@@ -28,7 +28,7 @@ resp = client.chat.completions.create(
 )
 print(resp.choices[0].message.content)`,
     notes: [
-      "Approved public models: logic-swift-1.0, logic-core-1.0, and logic-apex-1.0.",
+      "Approved public models: logic-swift-1.0, logic-core-1.0, logic-prism-1.0, logic-forge-1.0 and logic-apex-1.0 (Pro and above).",
       "Pre-flight token estimation is available at POST /v1/tokens/count.",
     ],
   },
@@ -135,7 +135,7 @@ llm = OpenAILike(model="logic-core-1.0", api_base="https://api.logicintelligence
     slug: "crewai",
     title: "CrewAI",
     category: "Agent & Framework SDKs",
-    summary: "Run multi-agent CrewAI pipelines against LIT's single endpoint.",
+    summary: "Run multi-agent CrewAI pipelines against LIT's single OpenAI-compatible endpoint.",
     codeTitle: "crewai_lit.py",
     code: `OPENAI_API_BASE="https://api.logicintelligencetechnologies.in/v1" OPENAI_MODEL_NAME="logic-apex-1.0"`,
     notes: ["Use Smart Routing in Logic Console to balance cost and reasoning depth."],
@@ -190,13 +190,13 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
   -H "Authorization: Bearer $LOGIC_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"model":"logic-swift-1.0","stream":true,"messages":[{"role":"user","content":"Hello"}]}'`,
-    notes: ["Supports logic-swift-1.0, logic-core-1.0, and logic-apex-1.0."],
+    notes: ["Supports logic-swift-1.0, logic-core-1.0, logic-prism-1.0, logic-forge-1.0 and logic-apex-1.0 (Pro and above)."],
   },
   {
     slug: "streaming",
     title: "SSE Streaming",
     category: "API Reference",
-    summary: "Server-Sent Events streaming with final token usage telemetry.",
+    summary: "Stream answers with Server-Sent Events and read the token usage at the end.",
     codeTitle: "stream=true",
     code: `data: {"id":"chatcmpl_...","choices":[{"delta":{"content":"Hello"}}]}\n\ndata: [DONE]`,
     notes: ["Pass stream: true on /v1/chat/completions."],
@@ -232,7 +232,7 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
     slug: "pricing",
     title: "Pricing & FX Reference",
     category: "API Reference",
-    summary: "Integer minor-unit billing across INR paise and USD micro-cents.",
+    summary: "Prices per million tokens, billed exactly in whole paise and USD micro-cents.",
     codeTitle: "GET /docs/pricing",
     code: `See /docs/pricing for the interactive INR/USD Rate Card and Workload Estimator.`,
     notes: ["All billing math uses exact integer minor units with zero floating-point drift."],
@@ -241,7 +241,7 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
     slug: "api-keys",
     title: "Virtual API Keys (lsi_live_)",
     category: "API Reference",
-    summary: "256-bit scoped API keys stored strictly as salted SHA-256 hashes.",
+    summary: "Create scoped 256-bit API keys. Logic stores only their SHA-256 hash, never the key.",
     codeTitle: "Authorization Header",
     code: `Authorization: Bearer lsi_live_...`,
     notes: ["Create, scope, and revoke keys in Logic Console -> Virtual Keys."],

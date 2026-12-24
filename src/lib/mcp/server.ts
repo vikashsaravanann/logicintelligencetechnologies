@@ -496,7 +496,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
     "logic://models/active",
     {
       title: "Active 3-Model Lineup",
-      description: "Capabilities and plan eligibility for Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0.",
+      description: "Capabilities and plan eligibility for Logic Swift, Core, Prism, Forge and Apex.",
       mimeType: "application/json",
     },
     async () => ({

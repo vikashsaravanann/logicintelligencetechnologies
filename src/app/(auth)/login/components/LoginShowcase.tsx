@@ -7,7 +7,7 @@ const SHOWCASE_ITEMS = [
   {
     id: "create",
     title: "Create with Logic",
-    desc: "Architect full-stack systems, generate clean `.docx`/`.pdf` project proposals, and author verified TypeScript or Python implementations using Logic Swift 1.0, Core 1.0, or Apex 1.0.",
+    desc: "Architect full-stack systems, generate clean `.docx`/`.pdf` project proposals, and author verified TypeScript or Python implementations with the Logic models.",
     icon: Layers,
     video: "/videos/landscape/lit-rebrand-720.mp4",
     poster: "/videos/posters/lit-rebrand.jpg",

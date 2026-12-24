@@ -216,7 +216,7 @@ export default function PricingPage() {
             id="logic-si-heading"
             eyebrow="Logic Super Intelligence"
             title="AI Workspace Subscriptions (Free, Plus, Pro, Max, Team & Enterprise)"
-            body="Uniting Logic Swift 1.0, Logic Core 1.0, and Logic Apex 1.0 with scanned PDF/exam solving, Tamil & English voice, API access, and transparent token budgets."
+            body="Uniting Logic Swift, Core, Prism, Forge and Apex with scanned PDF/exam solving, Tamil & English voice, API access, and transparent token budgets."
           />
           <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {LOGIC_PLANS.slice(0, 4).map((p) => {

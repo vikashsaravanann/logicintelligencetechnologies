@@ -23,7 +23,7 @@ export const features: FeatureDetail[] = [
     limits: ["Use images you have the right to share and avoid including unrelated sensitive information.", "The current application does not provide a database-backed image library."], nextStep: { label: "Open Studio", href: "/groundline/studio" },
   },
   {
-    slug: "typed-objectives", title: "Your typed objective", summary: "Tell Groundline what you want to learn from the selected image.", status: "Available",
+    slug: "typed-objectives", title: "Your typed objective", summary: "Tell Groundline what you want to learn from the selected image, in your own words.", status: "Available",
     whatItDoes: "The objective gives image analysis a clear task, such as asking for a model number or identifying which visible field is missing.",
     howItWorks: ["Enter a short, specific goal in the Studio composer.", "Groundline sends the objective with the selected image when you submit.", "The returned information is presented for your review."],
     limits: ["The current objective is bounded in length and is not a command to perform external actions.", "Do not enter passwords, payment details, or other secrets."], nextStep: { label: "Open Studio", href: "/groundline/studio" },
@@ -41,7 +41,7 @@ export const features: FeatureDetail[] = [
     limits: ["Groundline does not currently submit forms, make purchases, or carry out other external transactions.", "A complete approval timeline is a planned capability."], nextStep: { label: "Open Studio", href: "/groundline/studio" },
   },
   {
-    slug: "source-labeling", title: "Source and mode labels", summary: "See which AI model produced each result.", status: "Available",
+    slug: "source-labeling", title: "Source and mode labels", summary: "See which AI model produced each result, so you always know where an answer came from.", status: "Available",
     whatItDoes: "Source labels show where a response came from, so you always know that a real model read your image.",
     howItWorks: ["The server records which model produced each result.", "The Studio shows a LIVE label with the model name for real results.", "If the model is unavailable, the Studio shows an error and no result."],
     limits: ["A LIVE label means that a provider returned the specific result; it is not a guarantee that the result is correct.", "The label does not replace your own check of each field."], nextStep: { label: "Review the safety approach", href: "/groundline#safety" },

@@ -4,7 +4,7 @@ import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { DocsShell } from "../components/DocsShell";
 
 export const metadata: Metadata = {
-  title: "Authentication & Scoped API Keys | Logic Intelligence Technologies",
+  title: "Authentication & Scoped API Keys | LIT",
   description:
     "Configure OAuth 2.1 + PKCE discovery and SHA-256 hashed scoped API keys (lsi_live_) for Logic Super Intelligence APIs and Universal MCP.",
   alternates: { canonical: "/docs/auth" },

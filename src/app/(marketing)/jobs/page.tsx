@@ -9,7 +9,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Careers: 24 Hybrid Roles | Logic Intelligence Technologies",
   description:
-    "Apply for Co-Founder, Executive Leadership, Director, Manager, Engineering, AI, Design, Sales, Marketing and HR roles at Logic Intelligence Technologies. All roles are hybrid.",
+    "24 hybrid roles at Logic Intelligence Technologies: leadership, engineering, AI, design, sales, marketing and HR. Apply online from anywhere in India.",
   alternates: { canonical: "/jobs" },
   openGraph: {
     title: "Careers at Logic Intelligence Technologies",

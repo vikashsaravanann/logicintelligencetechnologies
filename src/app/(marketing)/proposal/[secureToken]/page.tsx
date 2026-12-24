@@ -12,7 +12,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { secureToken } = await params;
   return {
-    title: "Client Proposal & Statement of Work | Logic Intelligence Technologies",
+    title: "Client Proposal & Statement of Work | LIT",
     description: "Confidential technical proposal and implementation specification.",
     robots: {
       index: false,

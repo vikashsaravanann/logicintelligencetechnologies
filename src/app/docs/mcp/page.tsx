@@ -4,7 +4,7 @@ import { DocsShell } from "../components/DocsShell";
 import { McpConfigCopy } from "./McpConfigCopy";
 
 export const metadata: Metadata = {
-  title: "Universal MCP Server & OAuth 2.1 | Logic Intelligence Technologies",
+  title: "Universal MCP Server & OAuth 2.1 | LIT",
   description:
     "Connect Claude, Cursor, Antigravity, VS Code, Windsurf, ChatGPT, and Codex via Streamable HTTP MCP (/api/mcp) with OAuth 2.1 PKCE.",
   alternates: { canonical: "/docs/mcp" },
