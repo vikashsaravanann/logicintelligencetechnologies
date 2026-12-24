@@ -4,6 +4,7 @@ import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminCard, AdminEmpty, AdminPageHeader, AdminStat } from "../components/ui";
 import { NeuralNetwork } from "./NeuralNetwork";
 import { loadAiLab } from "./load";
+import { buildTrainingNetwork } from "@/lib/admin/ai-lab-network";
 
 export const metadata: Metadata = {
   title: "AI Lab | Admin | Logic Intelligence Technologies",
@@ -36,7 +37,7 @@ export default async function AiLabPage() {
         <AdminStat label="Best fact score" value={best === null ? "—" : best.toFixed(3)} tone={best !== null && best >= 0.5 ? "good" : "default"} />
       </div>
 
-      <NeuralNetwork />
+      <NeuralNetwork network={buildTrainingNetwork(lab)} />
 
       <AdminCard title="Skill curriculum">
         <ul className="grid gap-3 sm:grid-cols-2">

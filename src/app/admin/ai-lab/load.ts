@@ -16,6 +16,16 @@ async function count(source: string): Promise<number> {
   return n ?? 0;
 }
 
+/** The curriculum questions that have a teacher answer. Read in pages, because one request returns at most 1,000 rows. */
+async function taughtQuestions(): Promise<Set<string>> {
+  const found = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabaseAdmin.from("logic_training_examples").select("question").eq("source", "teacher").order("id").range(from, from + 999);
+    for (const row of data ?? []) found.add(row.question as string);
+    if (!data || data.length < 1000) return found;
+  }
+}
+
 export async function loadAiLab(): Promise<AiLabSnapshot> {
   const [conversation, rating, teacher, correction, opted, last, days, taught] = await Promise.all([
     count("conversation"),
@@ -25,9 +35,9 @@ export async function loadAiLab(): Promise<AiLabSnapshot> {
     supabaseAdmin.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true"),
     supabaseAdmin.from("logic_training_examples").select("created_at").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.storage.from("logic-models").list("", { limit: 20, sortBy: { column: "name", order: "desc" } }),
-    supabaseAdmin.from("logic_training_examples").select("question").eq("source", "teacher").limit(5000),
+    taughtQuestions(),
   ]);
-  const have = new Set((taught.data ?? []).map((r) => r.question as string));
+  const have = taught;
   const curriculum = SKILL_CURRICULUM.map((u) => ({ unit: u.unit, done: u.questions.filter((q) => have.has(q)).length, total: u.questions.length }));
   const checkpoints: AiLabSnapshot["checkpoints"] = [];
   const scores: AiLabSnapshot["scores"] = [];
