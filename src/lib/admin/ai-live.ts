@@ -20,11 +20,14 @@ export type UsageRow = Readonly<{
   status_code: number | null;
   input_tokens: number | null;
   output_tokens: number | null;
+  endpoint?: string | null;
+  /** Name of the developer key that was used. */
+  key_name?: string | null;
 }>;
 export type ChannelRow = Readonly<{ created_at: string; channel: string; status: string }>;
 
 export type ModelLive = {
-  id: LogicModelId | "byok";
+  id: LogicModelId | "byok" | "tools";
   label: string;
   engines: ReadonlyArray<string>;
   last5m: number;
@@ -43,11 +46,13 @@ export type AiLiveSnapshot = {
   sources: Array<{ id: AiSource; label: string; last1h: number; last24h: number }>;
   /** Source → model request counts in the last hour (drives the animated links). */
   links: Array<{ source: AiSource; model: ModelLive["id"]; count: number }>;
-  recent: Array<{ at: string; source: AiSource; model: string; latencyMs: number | null; ok: boolean }>;
+  recent: Array<{ at: string; source: AiSource; model: string; latencyMs: number | null; ok: boolean; tokens: number; keyName: string | null; status: number | null }>;
   totals: { last5m: number; last1h: number; last24h: number; errors24h: number };
 };
 
 const MIN = 60_000;
+/** Search and lookup tools answer without a model. */
+const TOOLS = new Set(["live-search", "rag-hybrid"]);
 const asSource = (s: string | null): AiSource => (s === "api" || s === "cli" || s === "mcp" ? s : "web");
 
 /** Pure: turns raw usage and channel rows into the live board's numbers. */
@@ -57,6 +62,8 @@ export function summarizeAiActivity(usage: ReadonlyArray<UsageRow>, channel: Rea
     models.set(m.id, { id: m.id, label: m.label, engines: m.engines, last5m: 0, last1h: 0, last24h: 0, avgLatencyMs: null, errorRate: 0, tokens24h: 0, perMinute: Array(30).fill(0), lastAt: null, latSum: 0, latN: 0, errors: 0 });
   }
   models.set("byok", { id: "byok", label: "Your own key (BYOK)", engines: ["user's provider"], last5m: 0, last1h: 0, last24h: 0, avgLatencyMs: null, errorRate: 0, tokens24h: 0, perMinute: Array(30).fill(0), lastAt: null, latSum: 0, latN: 0, errors: 0 });
+
+  models.set("tools", { id: "tools", label: "Search tools", engines: ["LIT search"], last5m: 0, last1h: 0, last24h: 0, avgLatencyMs: null, errorRate: 0, tokens24h: 0, perMinute: Array(30).fill(0), lastAt: null, latSum: 0, latN: 0, errors: 0 });
 
   const srcCount = new Map<AiSource, { last1h: number; last24h: number }>(AI_SOURCES.map((s) => [s.id, { last1h: 0, last24h: 0 }]));
   const linkCount = new Map<string, number>();
@@ -69,7 +76,7 @@ export function summarizeAiActivity(usage: ReadonlyArray<UsageRow>, channel: Rea
     if (!Number.isFinite(t)) continue;
     const age = nowMs - t;
     if (age < 0 || age > 24 * 60 * MIN) continue;
-    const id: ModelLive["id"] = resolveModelId(r.model ?? "") ?? "byok";
+    const id: ModelLive["id"] = resolveModelId(r.model ?? "") ?? (TOOLS.has(r.model ?? "") ? "tools" : "byok");
     const m = models.get(id)!;
     const ok = r.status_code === null || r.status_code < 400;
     const source = asSource(r.source);
@@ -86,7 +93,7 @@ export function summarizeAiActivity(usage: ReadonlyArray<UsageRow>, channel: Rea
     }
     if (age <= 5 * MIN) { m.last5m += 1; totals.last5m += 1; }
     if (age < 30 * MIN) m.perMinute[29 - Math.floor(age / MIN)] += 1;
-    if (recent.length < 15) recent.push({ at: r.created_at, source, model: m.label, latencyMs: r.latency_ms, ok });
+    if (recent.length < 15) recent.push({ at: r.created_at, source, model: m.label, latencyMs: r.latency_ms, ok, tokens: (r.input_tokens ?? 0) + (r.output_tokens ?? 0), keyName: r.key_name ?? null, status: r.status_code });
   }
 
   // Telegram, WhatsApp and Instagram replies are answered by Logic Core 1.0.
@@ -109,7 +116,7 @@ export function summarizeAiActivity(usage: ReadonlyArray<UsageRow>, channel: Rea
   }
 
   const outModels: ModelLive[] = [...models.values()]
-    .filter((m) => m.id !== "byok" || m.last24h > 0)
+    .filter((m) => (m.id !== "byok" && m.id !== "tools") || m.last24h > 0)
     .map(({ latSum, latN, errors, ...m }) => ({
       ...m,
       avgLatencyMs: latN ? Math.round(latSum / latN) : null,

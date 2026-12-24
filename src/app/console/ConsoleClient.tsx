@@ -1,7 +1,7 @@
 "use client";
 
 import { useLogicTheme, useSyncDocumentTheme } from "@/features/logic-ai/logic-theme";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -71,8 +71,12 @@ export type ConsoleUsageRow = {
   source: string;
   model: string | null;
   endpoint: string;
+  api_key_id: string | null;
   input_tokens: number;
+  /** Part of the prompt that the engine had cached. */
+  cached_tokens: number;
   output_tokens: number;
+  cost_paise: number;
   latency_ms: number;
   status_code: number;
   created_at: string;
@@ -155,8 +159,9 @@ export function ConsoleClient({
   initialKeys,
   keyLimit,
   initialUsage,
-  sessionPctUsed,
-  weekPctUsed,
+  unlimited = false,
+  sessionPctUsed: initialSessionPct,
+  weekPctUsed: initialWeekPct,
   walletBalancePaise = 0,
 }: {
   userId?: string;
@@ -167,6 +172,8 @@ export function ConsoleClient({
   initialKeys: ConsoleKeyRecord[];
   keyLimit: number;
   initialUsage: ConsoleUsageRow[];
+  /** The account has no plan limits. */
+  unlimited?: boolean;
   sessionPctUsed: number;
   weekPctUsed: number;
   walletBalancePaise?: number;
@@ -192,7 +199,28 @@ export function ConsoleClient({
   const [windowFilter, setWindowFilter] = useState<"24h" | "7d" | "30d">("7d");
   const [sourceFilter, setSourceFilter] = useState<"all" | "api" | "mcp" | "cli">("all");
   const [keys, setKeys] = useState<ConsoleKeyRecord[]>(initialKeys);
-  const [usage] = useState<ConsoleUsageRow[]>(initialUsage);
+  const [usage, setUsage] = useState<ConsoleUsageRow[]>(initialUsage);
+  const [sessionPctUsed, setSessionPct] = useState(initialSessionPct);
+  const [weekPctUsed, setWeekPct] = useState(initialWeekPct);
+  const [refreshState, setRefreshState] = useState<"idle" | "loading" | "failed">("idle");
+  const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+
+  const refreshUsage = useCallback(async () => {
+    setRefreshState("loading");
+    try {
+      const res = await fetch("/api/logic/api-keys", { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = (await res.json()) as { keys: ConsoleKeyRecord[]; usage: ConsoleUsageRow[]; sessionPercent: number; weekPercent: number };
+      setKeys(data.keys);
+      setUsage(data.usage);
+      setSessionPct(data.sessionPercent);
+      setWeekPct(data.weekPercent);
+      setUpdatedAt(Date.now());
+      setRefreshState("idle");
+    } catch {
+      setRefreshState("failed");
+    }
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -208,6 +236,19 @@ export function ConsoleClient({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  // Keeps the numbers current while someone looks at them. Hidden tabs and other sections cost nothing.
+  const showsUsage = ["overview", "usage", "usage-minimal", "logs", "keys", "cost-optimization"].includes(activeTab);
+  useEffect(() => {
+    if (!showsUsage) return;
+    const tick = () => !document.hidden && void refreshUsage();
+    const id = window.setInterval(tick, 30_000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [showsUsage, refreshUsage]);
 
   // API key form
   const [name, setName] = useState("");
@@ -245,12 +286,14 @@ export function ConsoleClient({
     const count = filteredUsage.length;
     const inputTok = filteredUsage.reduce((a, r) => a + (r.input_tokens || 0), 0);
     const outputTok = filteredUsage.reduce((a, r) => a + (r.output_tokens || 0), 0);
+    const cachedTok = filteredUsage.reduce((a, r) => a + (r.cached_tokens || 0), 0);
+    const costPaise = filteredUsage.reduce((a, r) => a + (r.cost_paise || 0), 0);
     const latencies = filteredUsage.map((r) => r.latency_ms || 0).sort((a, b) => a - b);
     const p50 = count ? latencies[Math.floor(count * 0.5)] : 0;
     const p95 = count ? latencies[Math.min(count - 1, Math.floor(count * 0.95))] : 0;
     const errs = filteredUsage.filter((r) => r.status_code >= 400).length;
     const errRate = count ? ((errs / count) * 100).toFixed(1) : "0.0";
-    return { count, totalTokens: inputTok + outputTok, p50, p95, errRate };
+    return { count, inputTok, outputTok, cachedTok, costPaise, totalTokens: inputTok + outputTok, p50, p95, errRate };
   }, [filteredUsage]);
 
   const chartSeries = useMemo(() => {
@@ -283,15 +326,18 @@ export function ConsoleClient({
     }
     return buckets.size > 0
       ? Array.from(buckets.values())
-      : [
-          { label: "Mon", requests: 0, tokens: 0, avgLatency: 0 },
-          { label: "Wed", requests: 0, tokens: 0, avgLatency: 0 },
-          { label: "Today", requests: 0, tokens: 0, avgLatency: 0 },
-        ];
+      : [{ label: "Today", requests: 0, tokens: 0, avgLatency: 0 }];
   }, [filteredUsage, windowFilter]);
 
   // All five models (plus "Other" for unknown ids), in catalogue order.
   const modelSeries = useMemo(() => modelMixFromUsage(filteredUsage), [filteredUsage]);
+
+  /** Recorded tokens and their price for one key. */
+  const keyUse = (id: string) => {
+    const rows = usage.filter((r) => r.api_key_id === id);
+    const tokens = rows.reduce((a, r) => a + r.input_tokens + r.output_tokens, 0);
+    return `${tokens.toLocaleString("en-IN")} tokens · ${fmtMoney(rows.reduce((a, r) => a + r.cost_paise, 0), currency)}`;
+  };
 
   async function createKey(e: React.FormEvent) {
     e.preventDefault();
@@ -735,7 +781,7 @@ export function ConsoleClient({
                     {
                       label: "Total Tokens",
                       value: kpis.totalTokens.toLocaleString("en-IN"),
-                      sub: "input + output",
+                      sub: `${kpis.inputTok.toLocaleString("en-IN")} in · ${kpis.outputTok.toLocaleString("en-IN")} out · ${fmtMoney(kpis.costPaise, currency)}`,
                     },
                     {
                       label: "p50 / p95 Latency",
@@ -745,17 +791,17 @@ export function ConsoleClient({
                     {
                       label: "Error / 429 Rate",
                       value: `${kpis.errRate}%`,
-                      sub: "30 RPM REST · 60 MCP",
+                      sub: unlimited ? "No per-minute limit" : "30 a minute · MCP 60",
                     },
                     {
                       label: "Active API Keys",
-                      value: `${keys.length} / ${keyLimit}`,
+                      value: unlimited ? String(keys.length) : `${keys.length} / ${keyLimit}`,
                       sub: `${planName} tier`,
                     },
                     {
                       label: "Quota Remaining",
-                      value: `${Math.max(0, 100 - weekPctUsed)}%`,
-                      sub: `Session ${sessionPctUsed}% used`,
+                      value: unlimited ? "No limit" : `${Math.max(0, 100 - weekPctUsed)}%`,
+                      sub: unlimited ? "Founder account" : `Session ${sessionPctUsed}% used`,
                     },
                   ].map((card, i) => (
                     <motion.div
@@ -780,7 +826,7 @@ export function ConsoleClient({
                         <Activity className="h-4 w-4 text-[#6D4AFF]" />
                         <h2 className="text-sm font-bold text-[var(--lit-ink)]">Token &amp; Request Volume ({windowFilter})</h2>
                       </div>
-                      <span className="text-xs text-neutral-500">Filterable live telemetry</span>
+                      <span className="text-xs text-neutral-500" role="status">{refreshState === "failed" ? "Could not refresh. Trying again by itself." : refreshState === "loading" ? "Refreshing…" : updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}` : "Refreshes every 30 seconds"}</span>
                     </div>
                     <div className="h-64 w-full">
                       <ResponsiveContainer width="100%" height="100%">
@@ -854,7 +900,7 @@ export function ConsoleClient({
                     <h2 className="text-lg font-bold text-[var(--lit-ink)]">Create Scoped API Key</h2>
                   </div>
                   <span className="text-xs text-neutral-500">
-                    {keys.length} of {keyLimit} keys used
+                    {unlimited ? `${keys.length} keys` : `${keys.length} of ${keyLimit} keys used`}
                   </span>
                 </div>
 
@@ -951,7 +997,9 @@ export function ConsoleClient({
                           </code>
                         </div>
                         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-neutral-500">
-                          <span>Requests: {k.requests}</span>
+                          <span>Requests: {k.requests.toLocaleString("en-IN")}</span>
+                          <span>Last 30 days: {keyUse(k.id)}</span>
+                          <span>Last used: {k.last_used_at ? new Date(k.last_used_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "never"}</span>
                           <span>Scopes: {(k.scopes?.length ? k.scopes : ["messages", "mcp"]).join(", ")}</span>
                         </div>
                       </div>
@@ -1088,14 +1136,18 @@ export function ConsoleClient({
                   <p className="text-xs text-neutral-500">No API/MCP requests logged in the selected filter window yet.</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[600px] text-left text-xs">
+                    <table className="w-full min-w-[900px] text-left text-xs">
                       <thead>
                         <tr className="border-b border-[var(--lit-border-light,#DFE7EF)] text-neutral-500">
                           <th className="py-2 pr-4">Time</th>
                           <th className="py-2 pr-4">Source</th>
                           <th className="py-2 pr-4">Endpoint / Tool</th>
                           <th className="py-2 pr-4">Model</th>
-                          <th className="py-2 pr-4">Tokens</th>
+                          <th className="py-2 pr-4">API key</th>
+                          <th className="py-2 pr-4 text-right">Input</th>
+                          <th className="py-2 pr-4 text-right">Cached</th>
+                          <th className="py-2 pr-4 text-right">Output</th>
+                          <th className="py-2 pr-4 text-right">API price</th>
                           <th className="py-2 pr-4">Latency</th>
                           <th className="py-2">Status</th>
                         </tr>
@@ -1107,7 +1159,11 @@ export function ConsoleClient({
                             <td className="py-2 pr-4 font-mono uppercase">{r.source}</td>
                             <td className="py-2 pr-4 font-mono">{r.endpoint}</td>
                             <td className="py-2 pr-4">{r.model || "—"}</td>
-                            <td className="py-2 pr-4">{r.input_tokens + r.output_tokens}</td>
+                            <td className="py-2 pr-4">{keys.find((k) => k.id === r.api_key_id)?.name ?? (r.api_key_id ? "Revoked key" : "—")}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{r.input_tokens.toLocaleString("en-IN")}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{r.cached_tokens.toLocaleString("en-IN")}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{r.output_tokens.toLocaleString("en-IN")}</td>
+                            <td className="py-2 pr-4 text-right tabular-nums">{fmtMoney(r.cost_paise, currency)}</td>
                             <td className="py-2 pr-4">{r.latency_ms} ms</td>
                             <td className="py-2 font-mono">{r.status_code}</td>
                           </tr>

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticateDeveloperRequest, hasDeveloperScope, recordDeveloperUsage } from "@/lib/mcp/auth";
-import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
+import { checkPersonRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 
-const estimateTokens = (txt: string) => Math.max(1, Math.ceil(txt.length / 4));
+import { estimateTokens } from "@/lib/logic/token-estimate";
+import { splitUsage, type EngineUsage } from "@/lib/logic/usage-split";
 import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
 import { buildSystemPrompt, db, loadSettings, recordSessionUse, resetLabel } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
@@ -72,36 +73,60 @@ export async function POST(req: Request) {
   if (!hasDeveloperScope(auth, "messages")) {
     return apiErr(403, "permission_error", "This token does not carry the `messages` scope.");
   }
+  let used: { id?: LogicModelId; label: string } = { label: "unknown" };
+  /** Every request made with a valid key is recorded, also a refused or failed one. */
+  const record = (statusCode: number, usage?: EngineUsage, text = "") => {
+    const split = usage ? splitUsage(usage, { input: promptEstimate, output: estimateTokens(text) }) : undefined;
+    return recordDeveloperUsage({
+      userId: auth.userId,
+      apiKeyId: auth.apiKeyId,
+      source: "api",
+      model: used.label,
+      modelId: used.id,
+      endpoint: "/api/v1/messages",
+      inputTokens: split?.input,
+      cachedTokens: split?.cached,
+      outputTokens: split?.output,
+      latencyMs: Date.now() - started,
+      statusCode,
+    });
+  };
+  let promptEstimate = 0;
+  const refuse = async (...args: Parameters<typeof apiErr>) => {
+    await record(args[0]);
+    return apiErr(...args);
+  };
   if (!auth.quota.quotaStoreAvailable) {
-    return apiErr(503, "api_error", "Usage protection is temporarily unavailable. Please try again shortly.");
+    return refuse(503, "api_error", "Usage protection is temporarily unavailable. Please try again shortly.");
   }
 
-  const rl = await checkRateLimit(`api:v1:messages:${auth.userId}`, 30, 60_000);
+  const rl = await checkPersonRateLimit(auth.quota.unlimited, `api:v1:messages:${auth.userId}`, 30, 60_000);
   if (!rl.allowed) {
-    return apiErr(429, "rate_limit_error", "Rate limit exceeded (30 requests/min).", rateLimitHeaders(rl));
+    return refuse(429, "rate_limit_error", "Rate limit exceeded (30 requests/min).", rateLimitHeaders(rl));
   }
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return apiErr(400, "invalid_request_error", parsed.error.issues[0]?.message ?? "Invalid request payload.");
+    return refuse(400, "invalid_request_error", parsed.error.issues[0]?.message ?? "Invalid request payload.");
   }
 
   const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
   if (!modelId) {
-    return apiErr(404, "not_found_error", `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0, or logic-apex-1.0.`);
+    return refuse(404, "not_found_error", `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0, or logic-apex-1.0.`);
   }
+  used = { id: modelId, label: LOGIC_MODELS.find((m) => m.id === modelId)!.label };
   if (!canUseModel(auth.planId, modelId)) {
-    return apiErr(403, "permission_error", `${parsed.data.model} requires a higher subscription plan.`);
+    return refuse(403, "permission_error", `${parsed.data.model} requires a higher subscription plan.`);
   }
   if (auth.quota.blocked) {
-    return apiErr(429, "rate_limit_error", `Plan quota reached; resets ${resetLabel(auth.quota.blocked.resetsAt)} IST.`);
+    return refuse(429, "rate_limit_error", `Plan quota reached; resets ${resetLabel(auth.quota.blocked.resetsAt)} IST.`);
   }
 
   const modelSpec = LOGIC_MODELS.find((m) => m.id === modelId)!;
   const msgs = parsed.data.messages;
   const last = msgs[msgs.length - 1];
   if (last.role !== "user") {
-    return apiErr(400, "invalid_request_error", 'Last message must have role "user".');
+    return refuse(400, "invalid_request_error", 'Last message must have role "user".');
   }
 
   const question = textFromMessage(last.content);
@@ -154,7 +179,7 @@ export async function POST(req: Request) {
     ...(idx === msgs.length - 1 && images.length ? { images } : {}),
   }));
 
-  const inputTokens = estimateTokens(fullSystem + turns.map((t) => t.content).join("\n"));
+  promptEstimate = estimateTokens(fullSystem + turns.map((t) => t.content).join("\n"));
   const msgId = `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 24)}`;
   const modelSlug = modelSpec.label.toLowerCase().replace(/ /g, "-");
 
@@ -170,39 +195,26 @@ export async function POST(req: Request) {
       maxOutput: parsed.data.max_tokens,
     });
 
-  const persistMetrics = async (outputTokens: number, statusCode: number) => {
+  const finish = async (usage: EngineUsage, text: string) => {
+    const split = splitUsage(usage, { input: promptEstimate, output: estimateTokens(text) });
     await Promise.all([
-      db.rpc("logic_increment_usage", {
-        p_user: auth.userId,
-        p_messages: 1,
-        p_byok_messages: 0,
-        p_tokens: inputTokens + outputTokens,
-      }),
-      recordSessionUse(auth.userId, auth.quota.limits.sessionHours),
-      recordDeveloperUsage({
-        userId: auth.userId,
-        apiKeyId: auth.apiKeyId,
-        source: "api",
-        model: modelSpec.label,
-        endpoint: "/api/v1/messages",
-        inputTokens,
-        outputTokens,
-        latencyMs: Date.now() - started,
-        statusCode,
-      }),
+      db.rpc("logic_increment_usage", { p_user: auth.userId, p_messages: 1, p_byok_messages: 0, p_tokens: split.total }),
+      recordSessionUse(auth.userId, auth.quota.limits.sessionHours, split.total),
+      record(200, usage, text),
     ]);
+    return { input_tokens: split.input, cache_read_input_tokens: split.cached, output_tokens: split.output };
   };
 
   if (!parsed.data.stream) {
     try {
       let text = "";
-      let outputTokens = 0;
+      let usage: EngineUsage = { tokens: 0 };
       for await (const ev of run()) {
         if (ev.type === "text") text += ev.text;
-        else outputTokens = ev.tokens;
+        else usage = ev;
       }
       if (!text.trim()) throw new ProviderError(502, "Empty response");
-      await persistMetrics(outputTokens || estimateTokens(text), 200);
+      const reported = await finish(usage, text);
       return NextResponse.json(
         {
           id: msgId,
@@ -211,26 +223,13 @@ export async function POST(req: Request) {
           model: modelSlug,
           content: [{ type: "text", text }],
           stop_reason: "end_turn",
-          usage: {
-            input_tokens: inputTokens,
-            output_tokens: outputTokens || estimateTokens(text),
-          },
+          usage: reported,
           sources,
         },
         { headers: { "Cache-Control": "no-store", ...rateLimitHeaders(rl) } },
       );
     } catch {
-      await recordDeveloperUsage({
-        userId: auth.userId,
-        apiKeyId: auth.apiKeyId,
-        source: "api",
-        model: modelSpec.label,
-        endpoint: "/api/v1/messages",
-        inputTokens,
-        latencyMs: Date.now() - started,
-        statusCode: 503,
-      });
-      return apiErr(503, "api_error", "Logic Super Intelligence is temporarily busy. Please retry shortly.");
+      return refuse(503, "api_error", "Logic Super Intelligence is temporarily busy. Please retry shortly.");
     }
   }
 
@@ -240,7 +239,7 @@ export async function POST(req: Request) {
       const sendEvent = (event: string, data: unknown) =>
         controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
       let full = "";
-      let outputTokens = 0;
+      let usage: EngineUsage = { tokens: 0 };
       try {
         sendEvent("message_start", {
           type: "message_start",
@@ -249,7 +248,7 @@ export async function POST(req: Request) {
             type: "message",
             role: "assistant",
             model: modelSlug,
-            usage: { input_tokens: inputTokens, output_tokens: 0 },
+            usage: { input_tokens: promptEstimate, output_tokens: 0 },
           },
         });
         sendEvent("content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } });
@@ -262,19 +261,21 @@ export async function POST(req: Request) {
               delta: { type: "text_delta", text: ev.text },
             });
           } else {
-            outputTokens = ev.tokens;
+            usage = ev;
           }
         }
+        if (!full.trim()) throw new ProviderError(502, "Empty response");
+        const reported = await finish(usage, full);
         sendEvent("content_block_stop", { type: "content_block_stop", index: 0 });
         sendEvent("message_delta", {
           type: "message_delta",
           delta: { stop_reason: "end_turn" },
-          usage: { output_tokens: outputTokens || estimateTokens(full) },
+          usage: reported,
           sources,
         });
         sendEvent("message_stop", { type: "message_stop" });
-        await persistMetrics(outputTokens || estimateTokens(full), 200);
       } catch {
+        await record(req.signal.aborted ? 499 : 503);
         sendEvent("error", { type: "error", error: { type: "api_error", message: "Stream interrupted." } });
       } finally {
         controller.close();

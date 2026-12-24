@@ -416,7 +416,7 @@ export async function loadSettingsBootstrap(user: SettingsAuthUser): Promise<Set
     fetchedAt: Date.now(),
     pro: hasProFeatures(quota.planId),
     assistantMax: assistantLimit(quota.planId),
-    apiKeyMax: apiKeyLimit(quota.planId),
+    apiKeyMax: apiKeyLimit(quota.planId, quota.unlimited),
     byokConfigured: isByokConfigured(),
     emailConfirmed: Boolean(user.email_confirmed_at),
     settings,

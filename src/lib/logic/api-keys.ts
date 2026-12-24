@@ -30,7 +30,8 @@ export type LogicApiKeyScope = (typeof VALID_KEY_SCOPES)[number];
  * Developer API key limits per tier (governed by each plan's token allowance so developers
  * on Account Included/Plus/Pro can connect CLI & MCP immediately, while Max unlocks 25 keys).
  */
-export function apiKeyLimit(plan: LogicPlanId): number {
+export function apiKeyLimit(plan: LogicPlanId, unlimited = false): number {
+  if (unlimited) return Number.MAX_SAFE_INTEGER;
   if (plan === "max" || plan === "enterprise") return 25;
   if (plan === "pro") return 10;
   return 2;

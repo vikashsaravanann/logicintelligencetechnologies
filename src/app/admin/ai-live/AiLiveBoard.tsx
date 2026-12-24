@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Activity, AlertTriangle, Bot, Code2, Gauge, Globe, MessageCircle, MessagesSquare, Plug, Send, Terminal } from "lucide-react";
 import type { AiLiveSnapshot, AiSource, ModelLive } from "@/lib/admin/ai-live";
 
-const POLL_MS = 10_000;
+const POLL_MS = 15_000;
+/** Every refresh costs a little server time, so an open but unused page stops by itself. */
+const IDLE_STOP_MS = 10 * 60_000;
 
 const SOURCE_ICON: Record<AiSource, typeof Globe> = {
   web: Globe,
@@ -22,6 +23,7 @@ const ENGINE_LABEL: Record<string, string> = {
   "openai/gpt-oss-120b": "GPT-OSS 120B",
   "qwen/qwen3.8-27b": "Qwen 3.8 27B",
   "user's provider": "User's provider",
+  "LIT search": "LIT search sources",
 };
 
 const nf = new Intl.NumberFormat("en-IN");
@@ -36,15 +38,48 @@ type Path = { key: string; d: string; count: number; active: boolean };
  * animate in proportion to the last hour's traffic, plus per-model cards and a
  * recent-requests feed. Polls a server action; pauses while the tab is hidden.
  */
-export function AiLiveBoard({ initial: snap }: { initial: AiLiveSnapshot }) {
-  const router = useRouter();
-  const [refreshing, startRefresh] = useTransition();
+export function AiLiveBoard({ initial }: { initial: AiLiveSnapshot }) {
+  const [snap, setSnap] = useState(initial);
+  const [refreshing, setRefreshing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const lastUse = useRef(0);
   const [ago, setAgo] = useState(0);
 
-  // Re-render the (permission-checked) server page every 10 s; skip while the tab is hidden.
+  const load = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const res = await fetch("/api/admin/ai-live", { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      setSnap((await res.json()) as AiLiveSnapshot);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  // Skips hidden tabs, and pauses when nobody has touched the page for a while.
   const refresh = useCallback(() => {
-    if (!document.hidden) startRefresh(() => router.refresh());
-  }, [router]);
+    if (document.hidden) return;
+    if (Date.now() - lastUse.current > IDLE_STOP_MS) return setPaused(true);
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    lastUse.current = Date.now();
+    const used = () => {
+      lastUse.current = Date.now();
+      setPaused((was) => {
+        if (was) void load();
+        return false;
+      });
+    };
+    const events = ["pointermove", "keydown", "scroll", "touchstart"] as const;
+    events.forEach((name) => window.addEventListener(name, used, { passive: true }));
+    return () => events.forEach((name) => window.removeEventListener(name, used));
+  }, [load]);
 
   useEffect(() => {
     const id = window.setInterval(refresh, POLL_MS);
@@ -84,10 +119,10 @@ export function AiLiveBoard({ initial: snap }: { initial: AiLiveSnapshot }) {
             <span className="lit-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
           </span>
-          Live
+          {failed ? "Not updating" : paused ? "Paused" : "Live"}
         </span>
         <span className="text-[var(--lit-text-muted,#52677C)]">
-          {refreshing ? "Refreshing…" : `Updated ${ago}s ago`} · refreshes every 10 s
+          {failed ? "The numbers could not be refreshed. Trying again by itself." : paused ? "Move the mouse to continue." : refreshing ? "Refreshing…" : `Updated ${ago}s ago · refreshes every 15 s`}
         </span>
       </div>
 
@@ -124,7 +159,8 @@ export function AiLiveBoard({ initial: snap }: { initial: AiLiveSnapshot }) {
                 <li key={`${r.at}-${i}`} className="lit-rise flex items-center gap-3 py-2.5 text-sm" style={{ animationDelay: `${i * 25}ms` }}>
                   <span className={`h-2 w-2 shrink-0 rounded-full ${r.ok ? "bg-emerald-500" : "bg-rose-500"}`} aria-label={r.ok ? "Succeeded" : "Failed"} />
                   <Icon className="h-4 w-4 shrink-0 text-sky-600" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate font-medium text-[var(--lit-navy,#0B2545)]">{r.model}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-[var(--lit-navy,#0B2545)]">{r.model}{r.keyName ? <span className="font-normal text-[var(--lit-text-muted,#52677C)]"> · key “{r.keyName}”</span> : null}</span>
+                  <span className="hidden tabular-nums text-[var(--lit-text-muted,#52677C)] md:inline">{r.ok ? `${nf.format(r.tokens)} tokens` : `Error ${r.status ?? ""}`}</span>
                   <span className="hidden text-[var(--lit-text-muted,#52677C)] sm:inline">
                     {r.latencyMs !== null ? `${(r.latencyMs / 1000).toFixed(1)} s` : "—"}
                   </span>

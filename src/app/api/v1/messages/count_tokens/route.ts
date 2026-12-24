@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticateDeveloperRequest } from "@/lib/mcp/auth";
 
-const estimateTokens = (txt: string) => Math.max(1, Math.ceil(txt.length / 4));
+import { estimateTokens } from "@/lib/logic/token-estimate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

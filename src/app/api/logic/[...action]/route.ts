@@ -1,3 +1,4 @@
+import { CONSOLE_USAGE_DAYS, CONSOLE_USAGE_FIELDS, CONSOLE_USAGE_ROWS } from "@/config/console-usage";
 import { MODEL_ID_VALUES, normalizeModelInput } from "@/config/logic-models";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -68,12 +69,13 @@ export async function GET(_request: Request, { params }: Ctx) {
       usageLimitsFor(user),
       db
         .from("api_usage_logs")
-        .select("id, source, model, endpoint, input_tokens, output_tokens, latency_ms, status_code, created_at")
+        .select(CONSOLE_USAGE_FIELDS)
         .eq("user_id", user.id)
+        .gte("created_at", new Date(Date.now() - CONSOLE_USAGE_DAYS * 86_400_000).toISOString())
         .order("created_at", { ascending: false })
-        .limit(100),
+        .limit(CONSOLE_USAGE_ROWS),
     ]);
-    return ok({ keys: data ?? [], limit: apiKeyLimit(quota.planId), planId: quota.planId, usage: usage ?? [] });
+    return ok({ keys: data ?? [], limit: apiKeyLimit(quota.planId, quota.unlimited), planId: quota.planId, usage: usage ?? [], unlimited: quota.unlimited, sessionPercent: quota.session.percent, weekPercent: quota.week.percent });
   }
   if (action === "training-export") {
     if (!(await isRouteCallerSuperAdmin())) return fail(404, "Not found");
@@ -423,7 +425,7 @@ export async function POST(request: Request, { params }: Ctx) {
         usageLimitsFor(user),
         db.from("logic_api_keys").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("revoked_at", null),
       ]);
-      const limit = apiKeyLimit(quota.planId);
+      const limit = apiKeyLimit(quota.planId, quota.unlimited);
       if (limit === 0) return fail(403, "API keys are unavailable on this plan.", { code: "upgrade" });
       // Like other AI consoles: add funds (or hold a paid plan) before creating an API key.
       if (quota.planId === "included" && !(await isRouteCallerSuperAdmin())) {

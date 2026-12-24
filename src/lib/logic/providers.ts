@@ -140,8 +140,9 @@ async function* gemini(apiKey: string, model: string, system: string, turns: Cha
     );
     if (!res.ok || !res.body) throw new ProviderError(res.status, await res.text().catch(() => ""));
     let tokens = 0;
+    let tokensIn = 0;
     for await (const data of sseData(res.body, s.bump)) {
-      let json: { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: { totalTokenCount?: number } };
+      let json: { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number } };
       try {
         json = JSON.parse(data);
       } catch {
@@ -149,8 +150,9 @@ async function* gemini(apiKey: string, model: string, system: string, turns: Cha
       }
       for (const p of json.candidates?.[0]?.content?.parts ?? []) if (p.text && !p.thought) yield { type: "text", text: p.text };
       if (json.usageMetadata?.totalTokenCount) tokens = json.usageMetadata.totalTokenCount;
+      if (json.usageMetadata?.promptTokenCount) tokensIn = json.usageMetadata.promptTokenCount;
     }
-    yield { type: "done", tokens, model };
+    yield { type: "done", tokens, tokensIn, model };
   } finally {
     s.clear();
   }
@@ -182,7 +184,7 @@ async function* anthropic(apiKey: string, model: string, system: string, turns: 
     }
     const final = await stream.finalMessage();
     if (final.stop_reason === "refusal") yield { type: "text", text: "\n\n_The model declined to answer this request._" };
-    yield { type: "done", tokens: (final.usage.input_tokens ?? 0) + (final.usage.output_tokens ?? 0), model: final.model };
+    yield { type: "done", tokens: (final.usage.input_tokens ?? 0) + (final.usage.output_tokens ?? 0), tokensIn: final.usage.input_tokens ?? 0, model: final.model };
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) throw new ProviderError(401, "invalid key");
     if (error instanceof Anthropic.RateLimitError) throw new ProviderError(429, "rate limited");

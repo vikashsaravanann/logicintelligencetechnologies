@@ -3,6 +3,8 @@ import { RESEARCH_KINDS, researchKinds } from "./research-kinds";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { LOGIC_MODELS, canUseModel, type LogicModelId, LEGACY_MODEL_ALIASES } from "@/config/logic-models";
+import { estimateTokens } from "@/lib/logic/token-estimate";
+import { splitUsage, type EngineUsage } from "@/lib/logic/usage-split";
 import { buildSystemPrompt, db, loadSettings, recordSessionUse, resetLabel } from "@/lib/logic/server";
 import { streamReply } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
@@ -115,7 +117,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
       );
 
       let text = "";
-      let tokens = 0;
+      let usage: EngineUsage = { tokens: 0 };
       try {
         for await (const ev of streamReply({
           provider: "lit",
@@ -127,7 +129,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
           maxOutput: max_tokens,
         })) {
           if (ev.type === "text") text += ev.text;
-          else tokens = ev.tokens;
+          else usage = ev;
         }
       } catch (err) {
         await recordDeveloperUsage({
@@ -135,6 +137,7 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
           apiKeyId: ctx.apiKeyId,
           source: "mcp",
           model: spec.label,
+          modelId,
           endpoint: "tool:logic_ask",
           latencyMs: Date.now() - started,
           statusCode: 503,
@@ -142,6 +145,8 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
         return mcpErr(err instanceof Error ? err.message : "Logic Super Intelligence failed to respond.");
       }
 
+      const split = splitUsage(usage, { input: estimateTokens(fullSystem + prompt), output: estimateTokens(text) });
+      const tokens = split.total;
       await Promise.all([
         db.rpc("logic_increment_usage", {
           p_user: ctx.userId,
@@ -155,8 +160,11 @@ export function createLogicMcpServer(ctx: McpAuthContext): McpServer {
           apiKeyId: ctx.apiKeyId,
           source: "mcp",
           model: spec.label,
+          modelId,
           endpoint: "tool:logic_ask",
-          outputTokens: tokens,
+          inputTokens: split.input,
+          cachedTokens: split.cached,
+          outputTokens: split.output,
           latencyMs: Date.now() - started,
           statusCode: 200,
         }),

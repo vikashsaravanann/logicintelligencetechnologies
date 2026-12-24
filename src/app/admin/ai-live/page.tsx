@@ -21,7 +21,7 @@ export default async function AiLivePage() {
       <AdminBackLink />
       <AdminPageHeader
         title="Live AI Activity"
-        description="Every request to Logic Super Intelligence: where it came from, which model answered, which engine ran it, and how it went. Updates every 10 seconds."
+        description="Every request to Logic Super Intelligence: where it came from, which model answered, which engine ran it, and how it went. Updates every 15 seconds while you use the page."
       />
       <AiLiveBoard initial={initial} />
     </div>

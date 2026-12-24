@@ -1,7 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { authenticateDeveloperBearer, unauthorizedMcpHeaders } from "@/lib/mcp/auth";
 import { createLogicMcpServer } from "@/lib/mcp/server";
-import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
+import { checkPersonRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,7 +64,7 @@ async function handleMcpRequest(req: Request): Promise<Response> {
       );
     }
 
-    const rl = await checkRateLimit(`mcp:user:${auth.userId}`, 60, 60_000);
+    const rl = await checkPersonRateLimit(auth.quota.unlimited, `mcp:user:${auth.userId}`, 60, 60_000);
     if (!rl.allowed) {
       return new Response(
         JSON.stringify({

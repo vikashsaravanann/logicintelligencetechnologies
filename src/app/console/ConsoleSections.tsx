@@ -1,5 +1,6 @@
 "use client";
 
+import { logicModel, resolveModelId } from "@/config/logic-models";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -226,23 +227,20 @@ export function CostOptimizationSection({
 
     for (const r of usage) {
       totalTokens += r.input_tokens + r.output_tokens;
-      const model = r.model?.toLowerCase() ?? "logic-swift-1.0";
-      const cur = computeApiUsageCost({
-        model,
-        promptTokens: r.input_tokens,
-        completionTokens: r.output_tokens,
-      });
-      if (cur.ok) currentCostPaise += cur.value.retailCostPaise;
+      const id = resolveModelId(r.model);
+      if (!id) continue; // Search tools have no token price.
+      const model = logicModel(id).apiId;
+      currentCostPaise += r.cost_paise;
 
       const isRoutine = r.output_tokens < 400 && model.includes("apex");
       if (isRoutine) apexCalls += 1;
       const opt = computeApiUsageCost({
         model: isRoutine ? "logic-swift-1.0" : model,
         promptTokens: r.input_tokens,
-        cachedInputTokens: Math.floor(r.input_tokens * 0.4),
+        cachedInputTokens: r.cached_tokens,
         completionTokens: r.output_tokens,
       });
-      if (opt.ok) optimizedCostPaise += opt.value.retailCostPaise;
+      optimizedCostPaise += isRoutine && opt.ok ? Math.min(opt.value.retailCostPaise, r.cost_paise) : r.cost_paise;
     }
 
     const savingsPaise = Math.max(0, currentCostPaise - optimizedCostPaise);

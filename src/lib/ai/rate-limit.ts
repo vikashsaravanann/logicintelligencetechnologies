@@ -9,6 +9,8 @@ export function clientIp(request: Request): string {
 
 export type RateLimitStatus = {
   allowed: boolean;
+  /** This account has no per-minute limit, so the numbers below mean nothing. */
+  unlimited?: boolean;
   limit: number;
   remaining: number;
   resetAt: number;
@@ -16,6 +18,7 @@ export type RateLimitStatus = {
 };
 
 export function rateLimitHeaders(status: RateLimitStatus): Record<string, string> {
+  if (status.unlimited) return {};
   const headers: Record<string, string> = {
     "X-RateLimit-Limit": String(status.limit),
     "X-RateLimit-Remaining": String(Math.max(0, status.remaining)),
@@ -25,6 +28,12 @@ export function rateLimitHeaders(status: RateLimitStatus): Record<string, string
     headers["Retry-After"] = String(Math.max(1, status.resetSeconds));
   }
   return headers;
+}
+
+/** The per-minute check for one person. An account without limits is never counted or stopped. */
+export async function checkPersonRateLimit(unlimited: boolean, key: string, limit: number, windowMs: number): Promise<RateLimitStatus> {
+  if (unlimited) return { allowed: true, unlimited: true, limit: 0, remaining: 0, resetAt: Date.now(), resetSeconds: 0 };
+  return checkRateLimit(key, limit, windowMs);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
+import { checkPersonRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 import { buildSystemPrompt, db, loadSettings, logicQuotaHeaders, recordSessionUse, resetLabel } from "@/lib/logic/server";
 import { ProviderError, streamReply, type ChatTurn } from "@/lib/logic/providers";
 import { clip, companyDigest } from "@/lib/logic/knowledge";
@@ -9,7 +9,9 @@ import { attachmentsBlock, readFileBuffer, type ReadAttachment } from "@/lib/log
 import { log, requestId } from "@/lib/ops/log";
 import { reserveEstimatePaise, usageCostPaise, type RateCard } from "@/lib/billing/wallet";
 import { LIVE_STATUS, PLACE_RULES, liveLookup, liveNeed } from "@/lib/logic/live-search";
-import { authenticateDeveloperRequest, hasDeveloperScope } from "@/lib/mcp/auth";
+import { authenticateDeveloperRequest, hasDeveloperScope, recordDeveloperUsage } from "@/lib/mcp/auth";
+import { splitUsage, type EngineUsage, type TokenSplit } from "@/lib/logic/usage-split";
+import { estimateTokens } from "@/lib/logic/token-estimate";
 
 /**
  * Logic API: POST /api/v1/chat with `Authorization: Bearer lsi_live_…`.
@@ -56,22 +58,46 @@ export async function POST(request: Request) {
   if (!auth) return err(401, "Missing or invalid developer credential. Send a scoped LSI API key or OAuth token.", "authentication_error");
   if (!hasDeveloperScope(auth, "messages")) return err(403, "This credential does not carry the `messages` scope.", "permission_error");
 
-  const rate = await checkRateLimit(`logic:api:${auth.apiKeyId ?? auth.userId}`, 30, 60_000);
+  const started = Date.now();
+  let used: { id?: LogicModelId; label: string } = { label: "unknown" };
+  /** Every request made with a valid key is recorded, also a refused or failed one. */
+  const record = (statusCode: number, split?: TokenSplit) =>
+    recordDeveloperUsage({
+      userId: auth.userId,
+      apiKeyId: auth.apiKeyId,
+      source: "api",
+      model: used.label,
+      modelId: used.id,
+      endpoint: "/api/v1/chat",
+      inputTokens: split?.input,
+      cachedTokens: split?.cached,
+      outputTokens: split?.output,
+      latencyMs: Date.now() - started,
+      statusCode,
+    });
+  const refuse = async (...args: Parameters<typeof err>) => {
+    await record(args[0]);
+    return err(...args);
+  };
+
+  const rate = await checkPersonRateLimit(auth.quota.unlimited, `logic:api:${auth.apiKeyId ?? auth.userId}`, 30, 60_000);
   if (!rate.allowed) {
-    return err(429, "Too many requests for this key. The limit is 30 per minute.", "rate_limit_error", {}, rateLimitHeaders(rate));
+    return refuse(429, "Too many requests for this key. The limit is 30 per minute.", "rate_limit_error", {}, rateLimitHeaders(rate));
   }
 
   const parsed = LogicApiChatBody.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return err(400, "Invalid request body. Send { model, messages: [{ role, content }] }.");
+  if (!parsed.success) return refuse(400, "Invalid request body. Send { model, messages: [{ role, content }] }.");
   const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
-  if (!modelId) return err(404, `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0 or logic-apex-1.0.`, "not_found_error");
+  if (!modelId) return refuse(404, `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0 or logic-apex-1.0.`, "not_found_error");
+
+  used = { id: modelId, label: LOGIC_MODELS.find((m) => m.id === modelId)!.label };
 
   const quota = auth.quota;
   if (!quota.quotaStoreAvailable) {
-    return err(503, "Usage protection is temporarily unavailable. Please try again shortly.", "api_error");
+    return refuse(503, "Usage protection is temporarily unavailable. Please try again shortly.", "api_error");
   }
   const responseHeaders = { ...rateLimitHeaders(rate), ...logicQuotaHeaders(quota) };
-  if (!canUseModel(quota.planId, modelId)) return err(403, `${LOGIC_MODELS.find((m) => m.id === modelId)!.label} needs a higher plan. See https://www.logicintelligencetechnologies.in/logic/plans`, "permission_error", { code: "upgrade" });
+  if (!canUseModel(quota.planId, modelId)) return refuse(403, `${LOGIC_MODELS.find((m) => m.id === modelId)!.label} needs a higher plan. See https://www.logicintelligencetechnologies.in/logic/plans`, "permission_error", { code: "upgrade" });
   // Plan allowance used up → continue pay-as-you-go from the Logic Console wallet, if it has funds.
   let walletHold: string | null = null;
   let walletCard: RateCard | null = null;
@@ -82,7 +108,7 @@ export async function POST(request: Request) {
       walletHold = await reserveWallet(auth.userId, `api:${crypto.randomUUID()}`, reserveEstimatePaise(parsed.data.max_tokens, walletCard), modelId);
     }
     if (!walletHold) {
-      return err(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST. Add funds at https://www.logicintelligencetechnologies.in/console/billing/add-funds to keep going now.`, "rate_limit_error", {}, responseHeaders);
+      return refuse(429, `Your ${quota.blocked.kind === "week" ? "weekly" : "session"} limit is used up. It resets ${resetLabel(quota.blocked.resetsAt)} IST. Add funds at https://www.logicintelligencetechnologies.in/console/billing/add-funds to keep going now.`, "rate_limit_error", {}, responseHeaders);
     }
   }
   const settleHold = async (tokens: number, failed: boolean) => {
@@ -101,7 +127,7 @@ export async function POST(request: Request) {
   const chat = msgs.filter((m) => m.role !== "system");
   if (!chat.length || chat[chat.length - 1].role !== "user") {
     await settleHold(0, true);
-    return err(400, "The last message must have role \"user\".");
+    return refuse(400, "The last message must have role \"user\".");
   }
   const last = chat[chat.length - 1];
   const question = textOf(last);
@@ -150,42 +176,37 @@ export async function POST(request: Request) {
   const label = model.label.toLowerCase().replace(/ /g, "-");
   const run = () =>
     streamReply({ provider: "lit", model: "auto", system, turns, signal: request.signal, engines: images.length ? [model.visionEngine] : model.engines, effort: model.effort, maxOutput: parsed.data.max_tokens });
-  const finish = async (tokens: number) => {
-    const writes = [
+  const finish = async (usage: EngineUsage, text: string) => {
+    const split = splitUsage(usage, { input: estimateTokens(system + turns.map((t) => t.content).join("\n")), output: estimateTokens(text) });
+    const tokens = split.total;
+    await Promise.all([
       db.rpc("logic_increment_usage", { p_user: auth.userId, p_messages: 1, p_byok_messages: 0, p_tokens: tokens }),
-      recordSessionUse(auth.userId, quota.limits.sessionHours),
-    ];
-    if (auth.apiKeyId) {
-      writes.push(
-        db
-          .from("logic_api_keys")
-          .update({ last_used_at: new Date().toISOString(), requests: (auth.apiKeyRequests ?? 0) + 1 })
-          .eq("id", auth.apiKeyId)
-          .is("revoked_at", null),
-      );
-    }
-    await Promise.all(writes);
+      recordSessionUse(auth.userId, quota.limits.sessionHours, tokens),
+      record(200, split),
+    ]);
     await settleHold(tokens, false);
+    return split;
   };
+  const apiUsage = (split: TokenSplit) => ({ prompt_tokens: split.input, completion_tokens: split.output, total_tokens: split.total, prompt_tokens_details: { cached_tokens: split.cached } });
 
   if (!parsed.data.stream) {
     try {
       let text = "";
-      let tokens = 0;
+      let usage: EngineUsage = { tokens: 0 };
       for await (const ev of run()) {
         if (ev.type === "text") text += ev.text;
-        else tokens = ev.tokens;
+        else usage = ev;
       }
       if (!text.trim()) throw new ProviderError(502, "empty reply");
-      await finish(tokens);
+      const split = await finish(usage, text);
       return NextResponse.json(
-        { id, object: "chat.completion", created, model: label, choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" }], usage: { total_tokens: tokens }, logic: { web_search: !!need, sources, files: files.map((f) => ({ name: f.name, read: !!f.text, error: f.error })) } },
+        { id, object: "chat.completion", created, model: label, choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" }], usage: apiUsage(split), logic: { web_search: !!need, sources, files: files.map((f) => ({ name: f.name, read: !!f.text, error: f.error })) } },
         { headers: { "Cache-Control": "no-store", ...responseHeaders } },
       );
     } catch (e) {
       log("error", "logic_api.reply_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
       await settleHold(0, true);
-      return err(503, "Logic Super Intelligence is busy right now. Please try again in a moment.", "api_error");
+      return refuse(503, "Logic Super Intelligence is busy right now. Please try again in a moment.", "api_error");
     }
   }
 
@@ -193,18 +214,23 @@ export async function POST(request: Request) {
   const stream = new ReadableStream({
     async start(controller) {
       const send = (obj: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`));
-      let tokens = 0;
+      let usage: EngineUsage = { tokens: 0 };
+      let text = "";
       try {
         send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: { role: "assistant" }, finish_reason: null }] });
         for await (const ev of run()) {
-          if (ev.type === "text") send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: { content: ev.text }, finish_reason: null }] });
-          else tokens = ev.tokens;
+          if (ev.type === "text") {
+            text += ev.text;
+            send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: { content: ev.text }, finish_reason: null }] });
+          } else usage = ev;
         }
-        send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], logic: { web_search: !!need, sources } });
-        await finish(tokens);
+        if (!text.trim()) throw new ProviderError(502, "empty reply");
+        const split = await finish(usage, text);
+        send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage: apiUsage(split), logic: { web_search: !!need, sources } });
       } catch (e) {
         log("error", "logic_api.stream_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
         await settleHold(0, true);
+        await record(request.signal.aborted ? 499 : 503);
         send({ error: { message: "Logic Super Intelligence is busy right now. Please try again in a moment.", type: "api_error" } });
       }
       controller.enqueue(enc.encode("data: [DONE]\n\n"));

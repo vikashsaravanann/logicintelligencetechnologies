@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { db, getSignedInUser, usageLimitsFor } from "@/lib/logic/server";
+import { CONSOLE_USAGE_DAYS, CONSOLE_USAGE_FIELDS, CONSOLE_USAGE_ROWS } from "@/config/console-usage";
 import { apiKeyLimit } from "@/lib/logic/api-keys";
 import { logicPlan } from "@/config/logic-plans";
 import { ConsoleLanding } from "./ConsoleLanding";
@@ -40,10 +41,11 @@ export default async function ConsolePage() {
       .order("created_at", { ascending: false }),
     db
       .from("api_usage_logs")
-      .select("id, source, model, endpoint, input_tokens, output_tokens, latency_ms, status_code, created_at")
+      .select(CONSOLE_USAGE_FIELDS)
       .eq("user_id", user.id)
+      .gte("created_at", new Date(Date.now() - CONSOLE_USAGE_DAYS * 86_400_000).toISOString())
       .order("created_at", { ascending: false })
-      .limit(200),
+      .limit(CONSOLE_USAGE_ROWS),
     db
       .from("credit_wallets")
       .select("prepaid_balance_paise, promo_balance_paise")
@@ -64,8 +66,9 @@ export default async function ConsolePage() {
         planId={quota.planId}
         planName={plan.name}
         initialKeys={(keyRows ?? []) as ConsoleKeyRecord[]}
-        keyLimit={apiKeyLimit(quota.planId)}
+        keyLimit={apiKeyLimit(quota.planId, quota.unlimited)}
         initialUsage={(usageRows ?? []) as ConsoleUsageRow[]}
+        unlimited={quota.unlimited}
         sessionPctUsed={quota.session.percent}
         weekPctUsed={quota.week.percent}
         walletBalancePaise={walletBalancePaise}

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { hashApiKey, looksLikeApiKey } from "@/lib/logic/api-keys";
+import { log } from "@/lib/ops/log";
 import { usageLimitsFor, type UsageLimits } from "@/lib/logic/server";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -123,30 +124,42 @@ export function hasDeveloperScope(ctx: McpAuthContext, required: string): boolea
   return ctx.scopes.includes(required) || ctx.scopes.includes("*");
 }
 
+/**
+ * Saves one request for the Console and the Live AI Activity page, and raises the key's counter in the same step.
+ * It never fails the reply itself, but a problem with saving is always logged.
+ */
 export async function recordDeveloperUsage(opts: {
   userId: string;
   apiKeyId?: string | null;
   source: "web" | "cli" | "mcp" | "api";
+  /** Model label, or the name of the tool that ran. */
   model: string;
+  /** Id of the price card (swift, core, …). Leave out for work that has no token price. */
+  modelId?: string;
   endpoint: string;
   inputTokens?: number;
+  cachedTokens?: number;
   outputTokens?: number;
   latencyMs: number;
   statusCode: number;
 }): Promise<void> {
+  const whole = (n: number | undefined) => Math.max(0, Math.round(n ?? 0));
   try {
-    await db.from("api_usage_logs").insert({
-      user_id: opts.userId,
-      api_key_id: opts.apiKeyId ?? null,
-      source: opts.source,
-      model: opts.model,
-      endpoint: opts.endpoint,
-      input_tokens: Math.max(0, Math.round(opts.inputTokens ?? 0)),
-      output_tokens: Math.max(0, Math.round(opts.outputTokens ?? 0)),
-      latency_ms: Math.max(0, Math.round(opts.latencyMs)),
-      status_code: opts.statusCode,
+    const { error } = await db.rpc("logic_record_usage", {
+      p_user: opts.userId,
+      p_api_key: opts.apiKeyId ?? null,
+      p_source: opts.source,
+      p_model: opts.model,
+      p_rate_card: opts.modelId ?? null,
+      p_endpoint: opts.endpoint,
+      p_input: whole(opts.inputTokens),
+      p_cached: whole(opts.cachedTokens),
+      p_output: whole(opts.outputTokens),
+      p_latency_ms: whole(opts.latencyMs),
+      p_status: opts.statusCode,
     });
-  } catch {
-    /* non-fatal usage logging */
+    if (error) log("error", "usage.record_failed", { endpoint: opts.endpoint, error: error.message });
+  } catch (error) {
+    log("error", "usage.record_failed", { endpoint: opts.endpoint, error });
   }
 }

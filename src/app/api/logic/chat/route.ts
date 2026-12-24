@@ -1,7 +1,11 @@
 import { MODEL_ID_VALUES, normalizeModelInput } from "@/config/logic-models";
 import { z } from "zod";
 import { after } from "next/server";
-import { checkRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
+import { recordDeveloperUsage } from "@/lib/mcp/auth";
+import { isUnlimitedAccount } from "@/lib/logic/plans";
+import { splitUsage } from "@/lib/logic/usage-split";
+import { estimateTokens } from "@/lib/logic/token-estimate";
+import { checkPersonRateLimit, rateLimitHeaders } from "@/lib/ai/rate-limit";
 import { LOGIC_AI, type ProviderId } from "@/config/logic-ai";
 import { embedQuery, formatRetrievedContext, retrieveKnowledge } from "@/lib/ai/rag";
 import { buildPromptParts, buildSystemPrompt, db, logicQuotaHeaders, recordSessionUse, resetLabel, usageLimitsFor, getProviderKey, getSignedInUser, loadSettings, usageToday } from "@/lib/logic/server";
@@ -176,7 +180,7 @@ export async function POST(request: Request) {
   const lit = logicModel(parsed.data.modelId);
   const mode = parsed.data.mode;
 
-  const rl = await checkRateLimit(`logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000);
+  const rl = await checkPersonRateLimit(isUnlimitedAccount(user), `logic:chat:${user.id}`, LOGIC_AI.perMinute, 60_000);
   if (!rl.allowed) {
     return json(429, { error: "Please wait before retrying your message.", code: "rate_limit" }, rateLimitHeaders(rl));
   }
@@ -223,7 +227,7 @@ export async function POST(request: Request) {
     userId: user.id,
     planId: quota.planId,
     feature: featureKind,
-    isComplimentary: quota.planId === "max" || quota.planId === "enterprise",
+    isComplimentary: quota.unlimited || quota.planId === "max" || quota.planId === "enterprise",
   });
   if (process.env.NODE_ENV === "production" && !featureBudget.allowed && featureBudget.usedTokens === 0) {
     return json(503, { error: "Usage protection is temporarily unavailable. Please try again shortly." });
@@ -443,6 +447,19 @@ export async function POST(request: Request) {
   // Run LangChain + LangGraph orchestration with durable Supabase checkpoints.
   const runId = requestId(request);
   const startedAt = Date.now();
+  const recordWebUse = (statusCode: number, split: ReturnType<typeof splitUsage>) =>
+    recordDeveloperUsage({
+      userId: user.id,
+      source: "web",
+      model: lit.label,
+      modelId: lit.id,
+      endpoint: "/api/logic/chat",
+      inputTokens: split.input,
+      cachedTokens: split.cached,
+      outputTokens: split.output,
+      latencyMs: Date.now() - startedAt,
+      statusCode,
+    });
   const threadId = conversationId ?? `ephemeral:${user.id}`;
   const checkpointer = new SupabaseCheckpointSaver({ userId: user.id });
   const isHitlReply = /^\s*(confirm|yes|approve|proceed|go ahead|cancel|no|stop)\s*[.!]?\s*$/i.test(message);
@@ -714,11 +731,13 @@ export async function POST(request: Request) {
           await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
           if (messageId) await finalizeReplacedHistory();
         }
-        const consumedTokens = Math.max(1, tokensIn + tokens);
+        const split = splitUsage({ tokens, tokensIn, cachedTokens }, { output: estimateTokens(full) });
+        const consumedTokens = Math.max(1, split.total);
         await Promise.all([
           db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: consumedTokens }),
           usesLit ? recordSessionUse(user.id, quota.limits.sessionHours, consumedTokens) : Promise.resolve(),
-          recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn, tokensOut: tokens }),
+          recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn: split.input, tokensOut: split.output }),
+          recordWebUse(200, split),
           faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
           memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
           traceHandle.finish({
@@ -731,8 +750,8 @@ export async function POST(request: Request) {
             success: true,
             steps: Math.max(1, trace.length),
             toolCalls: wfResult?.toolCalls ?? 0,
-            tokensIn,
-            tokensOut: tokens,
+            tokensIn: split.input,
+            tokensOut: split.output,
             latencyMs: Date.now() - startedAt,
             groundedSourcesCount: sources.length,
             traceSteps: [...trace, ...(ttftMs ? [`TTFT ${ttftMs}ms, cached ${cachedTokens} tok`] : [])],
@@ -776,6 +795,8 @@ export async function POST(request: Request) {
         });
       } catch (error) {
         const aborted = request.signal.aborted;
+        const partial = splitUsage({ tokens, tokensIn, cachedTokens }, { output: full ? estimateTokens(full) : 0 });
+        await recordWebUse(aborted ? 499 : 503, partial);
         void traceHandle.finish({
           runId,
           userId: user.id,
@@ -810,7 +831,7 @@ export async function POST(request: Request) {
           if (saving && conversationId) {
             await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full, model: servedBy, tokens });
           }
-          const abortedTokens = Math.max(0, tokensIn + tokens);
+          const abortedTokens = partial.total;
           await Promise.all([
             db.rpc("logic_increment_usage", { p_user: user.id, p_messages: usesLit ? 1 : 0, p_byok_messages: usesLit ? 0 : 1, p_tokens: abortedTokens }),
             usesLit ? recordSessionUse(user.id, quota.limits.sessionHours, abortedTokens) : Promise.resolve(),

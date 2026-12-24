@@ -9,6 +9,11 @@ export type ActiveLogicPlan = { id: LogicPlanId; name: string; until: string | n
 
 const FOUNDER_MAX_EMAIL = "createwithvikash@gmail.com";
 
+/** The founder's own account has no plan, session, weekly or per-minute limit. Only a confirmed address counts. */
+export function isUnlimitedAccount(user: Readonly<{ email?: string | null; email_confirmed_at?: string | null }>): boolean {
+  return Boolean(user.email_confirmed_at) && user.email?.trim().toLowerCase() === FOUNDER_MAX_EMAIL;
+}
+
 /** Resolve the authenticated founder entitlement or the plan in its protected subscription row. */
 export async function activeLogicPlan(userId: string, email?: string | null): Promise<ActiveLogicPlan> {
   if (email?.trim().toLowerCase() === FOUNDER_MAX_EMAIL) {

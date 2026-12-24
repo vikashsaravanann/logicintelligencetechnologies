@@ -59,7 +59,8 @@ function exactIlike(v: string): string {
  * (a paid order or an active engagement) get at least the Plus limits.
  */
 export async function usageLimitsFor(user: User): Promise<UsageLimits> {
-  const { activeLogicPlan } = await import("./plans");
+  const { activeLogicPlan, isUnlimitedAccount } = await import("./plans");
+  const unlimited = isUnlimitedAccount(user);
   const email = exactIlike((user.email ?? "").trim().toLowerCase());
   const { redis, withRedisTimeout } = await import("@/lib/ai/redis");
   const [plan, client, windowRow, weekUsage] = await Promise.all([
@@ -113,15 +114,17 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const weekResets = new Date(new Date(`${weekStartIST()}T00:00:00+05:30`).getTime() + 7 * 86_400_000).toISOString();
 
   let blocked: UsageLimits["blocked"] = null;
-  if (weekTokensUsed >= limits.tokensPerWeek || weekUsed >= limits.perWeek) blocked = { kind: "week", resetsAt: weekResets };
+  if (unlimited) blocked = null;
+  else if (weekTokensUsed >= limits.tokensPerWeek || weekUsed >= limits.perWeek) blocked = { kind: "week", resetsAt: weekResets };
   else if (sessionTokensUsed >= limits.tokensPerSession || sessionUsed >= limits.perSession) blocked = { kind: "session", resetsAt: new Date(sessionEnds).toISOString() };
 
-  const sessionPercent = Math.max(pct(sessionTokensUsed, limits.tokensPerSession), pct(sessionUsed, limits.perSession));
-  const weekPercent = Math.max(pct(weekTokensUsed, limits.tokensPerWeek), pct(weekUsed, limits.perWeek));
+  const sessionPercent = unlimited ? 0 : Math.max(pct(sessionTokensUsed, limits.tokensPerSession), pct(sessionUsed, limits.perSession));
+  const weekPercent = unlimited ? 0 : Math.max(pct(weekTokensUsed, limits.tokensPerWeek), pct(weekUsed, limits.perWeek));
 
   return {
     tier,
-    quotaStoreAvailable,
+    unlimited,
+    quotaStoreAvailable: quotaStoreAvailable || unlimited,
     planId: plan.id,
     planName,
     until: plan.until,
@@ -133,6 +136,8 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
 }
 
 export type UsageLimits = {
+  /** No plan, session, weekly or per-minute limit (the founder's account). Percentages are then 0. */
+  unlimited: boolean;
   tier: "account" | "client" | "plan";
   quotaStoreAvailable: boolean;
   planId: LogicPlanId;
