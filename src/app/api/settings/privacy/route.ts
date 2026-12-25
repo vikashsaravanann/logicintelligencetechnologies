@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendAccountDeletionRequestedEmail } from "@/lib/email/send-ecosystem-email";
@@ -8,9 +9,6 @@ import { COMPANY } from "@/config/company";
 
 export const dynamic = "force-dynamic";
 
-function exactIlike(v: string): string {
-  return v.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 /** GET = download everything we hold for this account as one JSON file (DPDP Act 2023). */
 export async function GET() {

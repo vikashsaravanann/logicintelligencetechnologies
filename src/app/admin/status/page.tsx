@@ -1,6 +1,7 @@
 import { AdminPageHeader, AdminPill, adminButton } from "@/components/portal/ui";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
 import { Metadata } from "next";
+import type { ReactNode } from "react";
 import {
   Activity,
   Database,
@@ -17,7 +18,7 @@ import {
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { checkAllServices, overallState, type ServiceState } from "@/lib/status/service-checks";
 import { runConfigChecks, type CheckStatus } from "@/lib/status/config-checks";
-import { checkDatabase, type LiveState } from "@/lib/status/live-checks";
+import { checkDatabase, checkRedis, type LiveState } from "@/lib/status/live-checks";
 import { getHourlyOpsSnapshot } from "@/lib/ops/metrics";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getAiKillSwitchStatus } from "@/lib/governance/kill-switch";
@@ -64,20 +65,43 @@ function StatusIcon({ state }: { state: string }) {
   return <HelpCircle className="h-3.5 w-3.5 text-slate-500" />;
 }
 
+function StatusTile({ icon, title, value, state, hint }: { icon: ReactNode; title: string; value: string; state: LiveState; hint: string }) {
+  return (
+    <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs">
+      <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
+        <span>{title}</span>
+        {icon}
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <div className="text-2xl font-bold tabular-nums text-[var(--lit-navy,#0B2545)]">{value}</div>
+        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${LIVE_TONE[state]}`}>
+          <StatusIcon state={state} />
+          {state === "PASS" ? "OK" : state === "FAIL" ? "CHECK" : "NOT SET UP"}
+        </span>
+      </div>
+      <p className="mt-1.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">{hint}</p>
+    </div>
+  );
+}
+
 export default async function StatusPage() {
   await requireCapabilityPage("status.read", "/admin/status");
-  const [results, db, ops, deadOutboxRes, deadAutoRes, killSwitch, outboxQueue, failuresRes] = await Promise.all([
+  const [results, db, redis, ops, deadOutboxRes, deadAutoRes, killSwitch, outboxQueue, failuresRes, dayRes] = await Promise.all([
     checkAllServices(),
     checkDatabase(),
+    checkRedis(),
     getHourlyOpsSnapshot(),
     supabaseAdmin.from("email_outbox").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
     supabaseAdmin.from("automation_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
     getAiKillSwitchStatus(),
     getOutboxQueueMetrics(),
     supabaseAdmin.from("app_errors").select("id, area, message, created_at").order("created_at", { ascending: false }).limit(20),
+    supabaseAdmin.from("app_errors").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 86_400_000).toISOString()),
   ]);
   const failures = (failuresRes.data ?? []) as Array<{ id: number; area: string; message: string; created_at: string }>;
+  const deadKnown = !deadOutboxRes.error && !deadAutoRes.error;
   const deadCount = (deadOutboxRes.count ?? 0) + (deadAutoRes.count ?? 0);
+  const dayFailures = dayRes.error ? null : dayRes.count ?? 0;
   const overall = overallState(results);
   const config = runConfigChecks();
 
@@ -111,91 +135,12 @@ export default async function StatusPage() {
         </div>
       </div>
 
-      {/* 4 Health Overview Cards (DB, Cache, Workers, Uptime 99.99%) */}
+      {/* Everything here is measured or counted when the page loads. */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Card 1: Database */}
-        <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-            <span>Primary Database</span>
-            <Database className="h-4 w-4 text-blue-600" />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <div className="text-2xl font-bold font-mono text-[var(--lit-navy,#0B2545)]">
-              {db.latencyMs !== undefined ? `${db.latencyMs} ms` : "Connected"}
-            </div>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold font-mono uppercase ${
-                LIVE_TONE[db.state]
-              }`}
-            >
-              <StatusIcon state={db.state} />
-              {db.state}
-            </span>
-          </div>
-          <p className="mt-1.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Supabase PostgreSQL cluster
-          </p>
-        </div>
-
-        {/* Card 2: Cache & Edge */}
-        <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-            <span>Edge Cache &amp; CDN</span>
-            <Globe className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <div className="text-2xl font-bold font-mono text-[var(--lit-navy,#0B2545)]">
-              &lt; 20 ms
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold font-mono uppercase text-emerald-700">
-              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-              OPERATIONAL
-            </span>
-          </div>
-          <p className="mt-1.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Distributed edge delivery points
-          </p>
-        </div>
-
-        {/* Card 3: Workers & Queues */}
-        <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-            <span>Async Workers &amp; DLQ</span>
-            <Server className="h-4 w-4 text-purple-600" />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <div className="text-2xl font-bold font-mono text-purple-700">
-              {deadCount === 0 ? "Active" : `${deadCount} DLQ`}
-            </div>
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold font-mono uppercase ${deadCount === 0 ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>
-              <CheckCircle2 className={`h-3 w-3 ${deadCount === 0 ? "text-emerald-600" : "text-amber-600"}`} />
-              {deadCount === 0 ? "OPERATIONAL" : "ATTENTION"}
-            </span>
-          </div>
-          <p className="mt-1.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            {ops.redisConfigured ? `${ops.requestsLastHour} req / ${ops.errorsLastHour} err (this hr)` : "Cron engine & queue dispatch"}
-          </p>
-        </div>
-
-        {/* Card 4: Uptime SLA 99.99% */}
-        <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-            <span>Uptime SLA</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <div className="text-2xl font-bold font-mono text-emerald-700">
-              99.99%
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold font-mono uppercase text-emerald-700">
-              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-              PASS
-            </span>
-          </div>
-          <p className="mt-1.5 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            High availability fault tolerance
-          </p>
-        </div>
+        <StatusTile icon={<Database className="h-4 w-4 text-blue-600" />} title="Database" value={db.state === "PASS" && db.latencyMs !== undefined ? `${db.latencyMs} ms` : "No answer"} state={db.state} hint="Time for one question to Supabase" />
+        <StatusTile icon={<Globe className="h-4 w-4 text-emerald-600" />} title="Redis" value={redis.latencyMs !== null ? `${redis.latencyMs} ms` : "No answer"} state={redis.state} hint={ops.redisConfigured ? `${ops.requestsLastHour} requests, ${ops.errorsLastHour} errors this hour` : "Limits and short-term storage"} />
+        <StatusTile icon={<Server className="h-4 w-4 text-purple-600" />} title="Failed emails and jobs" value={deadKnown ? String(deadCount) : "Unknown"} state={!deadKnown || deadCount > 0 ? "FAIL" : "PASS"} hint="Not delivered after every attempt" />
+        <StatusTile icon={<ShieldCheck className="h-4 w-4 text-emerald-600" />} title="Problems in 24 hours" value={dayFailures === null ? "Unknown" : String(dayFailures)} state={dayFailures === 0 ? "PASS" : "FAIL"} hint="Listed below under recorded failures" />
       </section>
 
       {/* Services Probes Section */}

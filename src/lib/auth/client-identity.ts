@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin, isAdminClientConfigured } from '@/lib/supabase/admin';
 import { isStaffRole } from '@/config/roles';
 
@@ -40,7 +41,7 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
   // 1. Fetch user profile to determine authoritative role
   const { data: profile } = await supabaseAdmin
     .from('profiles')
-    .select('id, role, email')
+    .select('id, role')
     .eq('id', cleanUserId)
     .maybeSingle();
 
@@ -83,6 +84,10 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
     };
   }
 
+  // The address comes from the sign-in account and must be confirmed. The profile is only a copy.
+  const { data: account } = await supabaseAdmin.auth.admin.getUserById(cleanUserId);
+  const email = account?.user?.email_confirmed_at && !account.user.is_anonymous ? account.user.email?.trim() ?? '' : '';
+
   // 2. Client role: resolve client organization via clients.user_id = authUserId
   let { data: client } = await supabaseAdmin
     .from('clients')
@@ -91,11 +96,11 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
     .maybeSingle();
 
   // Fallback lookup by profile email if user_id was not populated on clients row
-  if (!client && profile?.email) {
+  if (!client && email) {
     const { data: clientByEmail } = await supabaseAdmin
       .from('clients')
       .select('id, legal_name, display_name, user_id, contact_email')
-      .ilike('contact_email', profile.email.trim())
+      .ilike('contact_email', exactIlike(email))
       .maybeSingle();
 
     if (clientByEmail) {
@@ -122,11 +127,11 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
     }
   }
 
-  if (profile?.email) {
+  if (email) {
     const { data: engagementsByEmail } = await supabaseAdmin
       .from('client_engagements')
       .select('id')
-      .ilike('contact_email', profile.email.trim());
+      .ilike('contact_email', exactIlike(email));
 
     if (engagementsByEmail) {
       engagementsByEmail.forEach((e) => {
@@ -154,6 +159,7 @@ export async function assertClientEngagementAccess(
 ): Promise<boolean> {
   if (!authUserId || !engagementId) return false;
 
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(engagementId)) return false;
   const identity = await resolveClientIdentity(authUserId);
 
   if (identity.role === 'super_admin') return true;

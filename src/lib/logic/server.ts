@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { siteLinksPromptLine } from "@/config/site-links";
 import type { User } from "@supabase/supabase-js";
@@ -48,9 +49,6 @@ export async function loadSettings(userId: string): Promise<UserSettings> {
   };
 }
 
-function exactIlike(v: string): string {
-  return v.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 /** Paying clients (a paid order or an engagement) get the higher daily limit. */
 /**

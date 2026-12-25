@@ -1,3 +1,4 @@
+import { CHANNEL_PLACEHOLDER_DOMAIN } from "./contact-email";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { DEFAULT_SETTINGS } from "@/config/logic-ai";
@@ -618,7 +619,7 @@ async function raiseEnquiryIfInterested(msg: InboundMessage): Promise<void> {
   const who = msg.senderName || (msg.channel === "whatsapp" ? `+${msg.chatId}` : msg.chatId);
   const { error: leadError } = await db.from("contact_leads").insert({
     name: clip(who, 120),
-    email: signal.email ?? `${msg.channel}-${msg.chatId}@channel.invalid`,
+    email: signal.email ?? `${msg.channel}-${msg.chatId}${CHANNEL_PLACEHOLDER_DOMAIN}`,
     phone: signal.phone ?? (msg.channel === "whatsapp" ? `+${msg.chatId}` : null),
     project_type: signal.topic,
     source: `${msg.channel}-chat`,

@@ -1,3 +1,4 @@
+import { listClientDocuments, listClientInvoices } from "@/lib/client-portal/documents";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -56,9 +57,9 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
 
   const [projects, invoices, tickets, files, userEngagements] = await Promise.all([
     listOwnRows(portal, "projects", 4),
-    listOwnRows(portal, "invoices", 4),
+    listClientInvoices(portal.user, 4),
     listOwnRows(portal, "support_tickets", 4),
-    listOwnRows(portal, "client_files", 4),
+    listClientDocuments(portal.user).then((r) => r.documents),
     getEngagementsByEmail(portal.user.email || ""),
   ]);
 
@@ -322,14 +323,14 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
         <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] font-mono">
-              Vault Documents
+              Documents
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[var(--lit-blue,#1565C0)] border border-blue-200">
               <FileText className="w-4 h-4" />
             </div>
           </div>
           <div className="text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-            {files?.length || 0}
+            {files.length}
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1.5 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>

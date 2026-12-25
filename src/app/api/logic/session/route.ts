@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { NextResponse } from "next/server";
 import { db, getSignedInUser, loadSettings, usageLimitsFor } from "@/lib/logic/server";
 import { getRedisCache, setRedisCache } from "@/lib/redis/cache";
@@ -39,9 +40,6 @@ async function isNeuralTtsReady(): Promise<boolean> {
   }
 }
 
-function exactIlike(v: string): string {
-  return v.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 type BriefItem = { kind: "ticket" | "invoice" | "booking" | "quotation"; label: string; href: string };
 

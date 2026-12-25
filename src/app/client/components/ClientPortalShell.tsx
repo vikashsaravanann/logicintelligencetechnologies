@@ -24,7 +24,7 @@ const CLIENT_GROUPS: PortalNavGroup[] = [
       { label: "Projects", href: "/client/projects", iconKey: "briefcase" },
       { label: "Meetings & Scoping", href: "/client/meetings", iconKey: "calendar" },
       { label: "Change Requests (RFC)", href: "/client/change-requests", iconKey: "file-edit" },
-      { label: "Documents Vault", href: "/client/documents", iconKey: "file-text" },
+      { label: "Documents", href: "/client/documents", iconKey: "file-text" },
       { label: "Invoices & Billing", href: "/client/invoices", iconKey: "receipt" },
     ],
   },
@@ -79,7 +79,7 @@ export function ClientPortalShell({
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span className="font-mono text-[10.5px] font-semibold text-[var(--lit-navy,#0B2545)]">
-              Tenant Isolated (RLS)
+              Only you see this portal
             </span>
           </div>
           <div className="flex items-center justify-between text-[10.5px]">

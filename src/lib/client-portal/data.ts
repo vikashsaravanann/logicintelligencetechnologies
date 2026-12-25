@@ -34,7 +34,7 @@ export async function getPortalContext(currentPath: string): Promise<PortalConte
   return { supabase, user: data.user };
 }
 
-export type PortalTable = "projects" | "invoices" | "support_tickets" | "client_files";
+export type PortalTable = "projects" | "invoices" | "support_tickets";
 
 export async function listOwnRows(
   { supabase, user }: PortalContext,

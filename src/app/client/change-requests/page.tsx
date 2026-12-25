@@ -338,7 +338,7 @@ export default function ClientChangeRequestsPage() {
                 Submit Request for Change (RFC)
               </h3>
               <p className="text-xs text-slate-200/90 mt-1 leading-relaxed">
-                Log technical change requests, architectural modifications, or feature adjustments into the immutable audit queue.
+                Log technical change requests, architectural modifications, or feature adjustments so that they are recorded and answered.
               </p>
             </div>
 

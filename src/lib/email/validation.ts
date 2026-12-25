@@ -35,6 +35,8 @@ export function isValidEmail(value: string): boolean {
   if (!email || email.length > 254) return false;
   if (containsHeaderInjection(email)) return false;
   if (email.includes(" ") || email.includes(",")) return false;
+  // ".invalid" never exists; it marks chat contacts who gave no address.
+  if (email.endsWith(".invalid")) return false;
   return EMAIL_RE.test(email);
 }
 

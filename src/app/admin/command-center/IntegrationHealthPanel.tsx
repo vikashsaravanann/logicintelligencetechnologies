@@ -29,18 +29,15 @@ const LABELS: Record<string, string> = {
   supabase: "Supabase PostgreSQL",
   redis: "Upstash Redis",
   qstash: "Upstash QStash",
-  sentry: "Sentry",
+  sentry: "Sentry error reports",
   email: "Email outbox",
-  resend: "Resend",
   cashfree: "Cashfree",
   aiProvider: "AI provider",
-  prismaPostgres: "Prisma Postgres",
-  scheduledTasks: "Scheduled tasks",
-  aws: "AWS",
-  axiom: "Axiom",
-  vercelBlob: "Vercel Blob",
-  edgeConfig: "Vercel Edge Config",
+  scheduledTasks: "Tasks scheduled by users",
 };
+
+/** "NOT_CONFIGURED" as a person would say it. */
+const readable = (value: string) => ({ PASS: "Working", HEALTHY: "Working", OK: "Working", CONFIGURED: "Set up", FAIL: "Not working", DEGRADED: "Has problems", UNKNOWN: "Unknown" })[value] ?? "Not set up";
 
 function statusTone(value?: string): string {
   if (["HEALTHY", "PASS", "CONFIGURED", "OK"].includes(value ?? "")) {
@@ -100,22 +97,19 @@ export function IntegrationHealthPanel() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="integration-health-heading" className="text-base font-semibold text-[var(--lit-navy,#0B2545)] dark:text-slate-100">
-            Live integration health
+            Connected services
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Secret-free live checks. {health ? `Updated ${new Date(health.timestamp).toLocaleTimeString()}.` : ""}
+            Checked when this page opens. {health ? `Updated ${new Date(health.timestamp).toLocaleTimeString()}.` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => void refresh()} disabled={loading} className="min-h-9 rounded-lg border px-3 text-xs font-medium disabled:opacity-50">
             {loading ? "Refreshing…" : "Refresh"}
           </button>
-          <button type="button" onClick={() => void refresh()} disabled={loading} className="min-h-9 rounded-lg border px-3 text-xs font-medium disabled:opacity-50">
-            Test QStash ping
-          </button>
-          <button type="button" onClick={() => void sendSentryTest()} disabled={testingSentry} className="min-h-9 rounded-lg bg-[#1565C0] px-3 text-xs font-semibold text-white disabled:opacity-50">
+          {health?.services.sentry ? <button type="button" onClick={() => void sendSentryTest()} disabled={testingSentry} className="min-h-9 rounded-lg bg-[#1565C0] px-3 text-xs font-semibold text-white disabled:opacity-50">
             {testingSentry ? "Sending…" : "Send test Sentry event"}
-          </button>
+          </button> : null}
         </div>
       </div>
 
@@ -129,7 +123,7 @@ export function IntegrationHealthPanel() {
               <li key={key} className="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{LABELS[key] ?? key}</h3>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusTone(state)}`}>{state}</span>
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusTone(state)}`}>{readable(state)}</span>
                 </div>
                 <dl className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
                   {service.latencyMs != null ? <div className="flex justify-between gap-2"><dt>Latency</dt><dd>{service.latencyMs} ms</dd></div> : null}

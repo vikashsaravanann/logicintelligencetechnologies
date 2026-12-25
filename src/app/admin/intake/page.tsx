@@ -1,5 +1,6 @@
 import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { ExportButtons } from "@/app/admin/components/ExportButtons";
+import { realEmail } from "@/lib/omnichannel/contact-email";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search, Mail, Phone, Building2, ArrowUpRight } from "lucide-react";
@@ -107,7 +108,7 @@ async function loadSubmissions(): Promise<{ items: Submission[]; failed: string[
             : `Website · ${l.source || "contact form"}`,
       reference: `${career ? "LIT-APP" : "LIT-LEAD"}-${shortId(l.id)}`,
       name: l.name || "—",
-      email: l.email || "—",
+      email: realEmail(l.email) || "—",
       phone: l.phone || null,
       company: l.company || null,
       summary: l.project_type ? `${career ? "Role" : kind === "general" ? "Topic" : "Needs"}: ${l.project_type}` : l.message?.slice(0, 120) || "",

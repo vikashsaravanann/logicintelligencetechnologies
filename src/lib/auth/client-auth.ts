@@ -23,7 +23,7 @@ export async function getVerifiedClientUser(): Promise<VerifiedClient | null> {
     );
     const { data, error } = await supabase.auth.getUser();
     const user = data?.user;
-    if (error || !user || user.is_anonymous || !user.email) {
+    if (error || !user || user.is_anonymous || !user.email || !user.email_confirmed_at) {
       return null;
     }
     return {

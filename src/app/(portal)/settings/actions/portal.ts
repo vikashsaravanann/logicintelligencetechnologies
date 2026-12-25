@@ -1,5 +1,6 @@
 "use server";
 
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { cookies } from "next/headers";
 import { createServerActionClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
@@ -7,10 +8,6 @@ import { Database } from "@/types/database";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-/** Escape a value for an exact, case-insensitive ilike match. */
-function exactIlike(v: string): string {
-  return v.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 /**
  * Everything the signed-in client owns, matched by their user id or their

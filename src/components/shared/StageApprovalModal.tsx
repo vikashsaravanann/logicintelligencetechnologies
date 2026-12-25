@@ -141,7 +141,7 @@ function StageApprovalModalDialog({
               <p className="text-[11px] text-slate-600 mt-0.5">
                 {isPaymentStage
                   ? 'Verifying bank statement reconciliation will unlock the subsequent milestone and generate compliant tax documents.'
-                  : 'Approving this stage records your signature into the immutable audit ledger and unlocks the next milestone for the client.'}
+                  : 'Approving this stage records your approval with the date and time and unlocks the next milestone for the client.'}
               </p>
             </div>
           </div>

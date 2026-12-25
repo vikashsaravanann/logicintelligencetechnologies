@@ -1,3 +1,4 @@
+import { realEmail } from "@/lib/omnichannel/contact-email";
 import { formatPaise } from "@/config/catalog";
 import type { ExportReport } from "./types";
 
@@ -73,11 +74,11 @@ export function enquiriesReport(leads: Row[], now = new Date()): ExportReport {
       title: "Every enquiry",
       empty: "No enquiry has been received yet.",
       columns: [{ title: "Date", width: 12 }, { title: "Person", width: 30, lead: true }, { title: "Request", width: 40, lead: true }, { title: "Stage", width: 18, lead: true }],
-      rows: rows.map((l) => [istDate(l.created_at), lines(l.name, l.company, l.email, l.phone), lines(str(l.project_type) || str(l.service_interest) || "General", str(l.message).slice(0, 400), l.budget ? `Budget: ${str(l.budget)}` : ""), lines(stage(l), source(l))]),
+      rows: rows.map((l) => [istDate(l.created_at), lines(l.name, l.company, realEmail(l.email), l.phone), lines(str(l.project_type) || str(l.service_interest) || "General", str(l.message).slice(0, 400), l.budget ? `Budget: ${str(l.budget)}` : ""), lines(stage(l), source(l))]),
     },
     csv: {
       headers: ["Received (IST)", "Name", "Company", "Email", "Phone", "Request", "Message", "Budget", "Timeline", "Source", "Stage", "Owner", "Next follow-up (IST)"],
-      rows: rows.map((l) => [istStamp(l.created_at), str(l.name), str(l.company), str(l.email), str(l.phone), str(l.project_type) || str(l.service_interest), str(l.message), str(l.budget), str(l.timeline), source(l), stage(l), str(l.assigned_owner), istStamp(l.next_follow_up_at)]),
+      rows: rows.map((l) => [istStamp(l.created_at), str(l.name), str(l.company), realEmail(l.email), str(l.phone), str(l.project_type) || str(l.service_interest), str(l.message), str(l.budget), str(l.timeline), source(l), stage(l), str(l.assigned_owner), istStamp(l.next_follow_up_at)]),
     },
   };
 }

@@ -124,3 +124,50 @@ describe("staff activation", () => {
     assert.match(s, /if \(empError\) return null;/);
   });
 });
+
+describe("only real information", () => {
+  it("the status page and the dashboard show nothing that is not measured or not in use", () => {
+    const status = read("src/app/admin/status/page.tsx");
+    assert.doesNotMatch(status, /99\.9|Uptime SLA|&lt; 20 ms/);
+    assert.match(status, /checkRedis\(\)/);
+    assert.doesNotMatch(read("src/app/api/admin/system-health/route.ts"), /prismaPostgres|axiom|vercelBlob|edgeConfig|OBSERVABILITY/);
+  });
+  it("a chat contact without an address never gets an email and shows none", () => {
+    const { realEmail } = req(process.cwd() + "/src/lib/omnichannel/contact-email.ts") as typeof import("../../src/lib/omnichannel/contact-email");
+    const { isValidEmail } = req(process.cwd() + "/src/lib/email/validation.ts") as typeof import("../../src/lib/email/validation");
+    assert.equal(realEmail("whatsapp-91@channel.invalid"), "");
+    assert.equal(realEmail("a@example.com"), "a@example.com");
+    assert.equal(isValidEmail("whatsapp-91@channel.invalid"), false);
+    assert.equal(isValidEmail("a@example.com"), true);
+  });
+});
+
+describe("a client sees all of their own records and nobody else's", () => {
+  it("the identity comes from the confirmed sign-in email, and special letters are not wildcards", () => {
+    const { exactIlike } = req(process.cwd() + "/src/lib/supabase/exact-ilike.ts") as typeof import("../../src/lib/supabase/exact-ilike");
+    assert.equal(exactIlike("a_b%c\\@x.in"), "a\\_b\\%c\\\\@x.in");
+    const identity = read("src/lib/auth/client-identity.ts");
+    assert.doesNotMatch(identity, /profile\?*\.email/);
+    assert.match(identity, /email_confirmed_at/);
+    assert.match(read("src/lib/auth/client-auth.ts"), /!user\.email_confirmed_at/);
+    assert.match(read("supabase/migrations/20261225190000_profile_email_on_insert.sql"), /before insert on public\.profiles/);
+  });
+  it("no query matches a typed address without escaping it", () => {
+    const { execSync } = req("node:child_process") as typeof import("node:child_process");
+    const hits = execSync("grep -rnE \"\\.ilike\\(['\\\"][a-z_]*email['\\\"], *(email|userEmail|normalizedEmail|profile)\" src || true").toString().split("\n").filter(Boolean);
+    const raw = hits.filter((l) => !/exactIlike/.test(l) && !/exactIlike/.test(read(l.split(":")[0])));
+    assert.deepEqual(raw, []);
+  });
+  it("the documents page lists agreements, invoices, receipts, project documents and issued files", () => {
+    const s = read("src/lib/client-portal/documents.ts");
+    for (const table of ["digital_agreements", "financial_documents", "client_documents", "client_engagements"]) assert.ok(s.includes(`"${table}"`), table);
+    assert.match(s, /identity\.role === "client" \? identity\.engagementIds : \[\]/);
+    const route = read("src/app/api/client/documents/[id]/route.ts");
+    assert.match(route, /\.eq\("client_id", clientId\)\.eq\("status", "issued"\)/);
+  });
+  it("clients read no security promise that the company cannot prove", () => {
+    for (const file of ["src/app/client/documents/page.tsx", "src/app/client/components/ClientPortalShell.tsx", "src/app/client/support/page.tsx", "src/lib/leads/service-taxonomy.ts"]) {
+      assert.doesNotMatch(read(file).replace(/\/\\b.*\\b\/i?/g, ""), /SOC-2 Ready|SOC2-ready|Zero-knowledge|Tenant Isolated|HIPAA compliance|Strict HIPAA/, file);
+    }
+  });
+});

@@ -384,7 +384,7 @@ export async function createChangeRequest(payload: {
   justification?: string;
   impactSummary?: string;
 }): Promise<{ ok: boolean; rfcRef?: string; error?: string }> {
-  const rfcRef = `RFC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const rfcRef = `RFC-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
 
   const { error } = await supabaseAdmin.from("client_change_requests").insert([
     {

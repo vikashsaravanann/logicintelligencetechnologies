@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default async function ClientMeetingsPage() {
     const { data, error } = await supabaseAdmin
       .from("bookings")
       .select("*")
-      .ilike("email", userEmail)
+      .ilike("email", exactIlike(userEmail))
       .order("created_at", { ascending: false });
 
     if (!error && Array.isArray(data)) {

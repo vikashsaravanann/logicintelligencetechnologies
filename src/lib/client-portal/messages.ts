@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
@@ -162,7 +163,7 @@ export async function postClientMessage(
     const { data: eng } = await supabaseAdmin
       .from("client_engagements")
       .select("id")
-      .ilike("contact_email", normalizedEmail)
+      .ilike("contact_email", exactIlike(normalizedEmail))
       .order("updated_at", { ascending: false })
       .limit(1)
       .maybeSingle();

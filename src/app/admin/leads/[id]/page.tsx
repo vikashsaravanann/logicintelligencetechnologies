@@ -1,3 +1,4 @@
+import { realEmail } from "@/lib/omnichannel/contact-email";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -51,8 +52,9 @@ export default async function AdminLeadDetailPage({ params }: Props) {
     notFound();
   }
 
+  const email = realEmail(lead.email);
   const scoring = calculateLeadScore({
-    email: lead.email,
+    email,
     company: lead.company,
     phone: lead.phone,
     message: lead.message,
@@ -75,7 +77,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
             {lead.name}
           </h1>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-1 font-mono">
-            {lead.email} {lead.company ? `· ${lead.company}` : ""}
+            {[email || lead.phone, lead.company].filter(Boolean).join(" · ")}
           </p>
         </div>
 
@@ -86,7 +88,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
             const agreementMatch = msg.match(/^AGREEMENT_TYPE:\s*(.+)$/m);
             const resumePath = resumeMatch?.[1]?.trim();
             const agreementType = agreementMatch?.[1]?.trim() || "employment-agreement";
-            const acceptHref = `/admin/agreements/new/${encodeURIComponent(agreementType)}?name=${encodeURIComponent(String(lead.name || ""))}&email=${encodeURIComponent(String(lead.email || ""))}&phone=${encodeURIComponent(String(lead.phone || ""))}&role=${encodeURIComponent(String(lead.company || ""))}&leadId=${encodeURIComponent(String(lead.id))}`;
+            const acceptHref = `/admin/agreements/new/${encodeURIComponent(agreementType)}?name=${encodeURIComponent(String(lead.name || ""))}&email=${encodeURIComponent(email)}&phone=${encodeURIComponent(String(lead.phone || ""))}&role=${encodeURIComponent(String(lead.company || ""))}&leadId=${encodeURIComponent(String(lead.id))}`;
             return (
               <>
                 {resumePath && (
@@ -110,7 +112,11 @@ export default async function AdminLeadDetailPage({ params }: Props) {
               </>
             );
           })()}
-          <LeadActions email={lead.email} name={lead.name} />
+          {email ? (
+            <LeadActions email={email} name={lead.name} />
+          ) : (
+            <Link href="/admin/inbox" className={adminButton("secondary", "md", "w-full sm:w-auto")}>Reply in Channel Inbox</Link>
+          )}
 
           <Link
             href="/admin/proposals/new"
@@ -146,7 +152,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
             Pipeline Stage
           </span>
           <div className="text-2xl font-black text-[var(--lit-navy,#0B2545)] uppercase tracking-tight mt-2">
-            {lead.pipeline_stage || "New Lead"}
+            {String(lead.pipeline_stage || "new lead").replace(/_/g, " ")}
           </div>
           <span className="text-[11px] text-[var(--lit-text-muted,#52677C)] font-medium block mt-1">
             Owner: <strong className="text-[var(--lit-navy,#0B2545)]">{lead.assigned_owner || "Unassigned"}</strong>
@@ -179,12 +185,13 @@ export default async function AdminLeadDetailPage({ params }: Props) {
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] block">
                 Email Address
               </span>
-              <a
-                href={`mailto:${lead.email}`}
-                className="text-[var(--lit-navy,#0B2545)] font-semibold hover:text-[var(--lit-teal,#1FA9A2)] hover:underline break-all"
-              >
-                {lead.email}
-              </a>
+              {email ? (
+                <a href={`mailto:${email}`} className="text-[var(--lit-navy,#0B2545)] font-semibold hover:text-[var(--lit-teal,#1FA9A2)] hover:underline break-all">
+                  {email}
+                </a>
+              ) : (
+                <span className="text-[var(--lit-navy,#0B2545)] font-semibold">Not given (wrote in chat)</span>
+              )}
             </div>
           </div>
 

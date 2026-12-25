@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { requireAdminApi } from "@/lib/auth/require-admin";
-import { checkDatabase } from "@/lib/status/live-checks";
-import { redis } from "@/lib/ai/redis";
-import { withRedisTimeout } from "@/lib/ai/redis";
+import { checkDatabase, checkRedis } from "@/lib/status/live-checks";
 import { isSmtpConfigured } from "@/lib/email/smtp";
 import { getOutboxQueueMetrics } from "@/lib/email/outbox";
 import { getQStashHealth, isQStashConfigured } from "@/lib/qstash/client";
@@ -14,17 +12,6 @@ export const dynamic = "force-dynamic";
 
 function isFounderSuperAdmin(auth: { role: string; email: string | null }): boolean {
   return auth.role === "super_admin" && auth.email?.toLowerCase() === "createwithvikash@gmail.com";
-}
-
-async function redisHealth(): Promise<{ status: string; latencyMs: number | null }> {
-  if (!redis) return { status: "NOT_CONFIGURED", latencyMs: null };
-  const started = Date.now();
-  try {
-    await withRedisTimeout(redis.ping());
-    return { status: "HEALTHY", latencyMs: Date.now() - started };
-  } catch {
-    return { status: "DEGRADED", latencyMs: Date.now() - started };
-  }
 }
 
 async function handle(request: Request): Promise<Response> {
@@ -57,7 +44,7 @@ async function handle(request: Request): Promise<Response> {
     failedTaskRuns,
   ] = await Promise.all([
     checkDatabase(),
-    redisHealth(),
+    checkRedis(),
     getQStashHealth(),
     getOutboxQueueMetrics(),
     supabaseAdmin
@@ -90,12 +77,12 @@ async function handle(request: Request): Promise<Response> {
       latencyMs: Date.now() - started,
       services: {
         supabase: { status: database.state, latencyMs: database.latencyMs ?? null },
-        redis: redisResult,
+        redis: { status: redisResult.state, latencyMs: redisResult.latencyMs },
         qstash: { ...qstash, configured: isQStashConfigured() },
-        sentry: {
-          configured: Boolean(process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN),
-          release: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? null,
-        },
+        // Shown only when it is in use.
+        ...(process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN
+          ? { sentry: { configured: true, release: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? null } }
+          : {}),
         email: {
           provider: "SMTP",
           status: smtpConfigured ? "CONFIGURED" : "NOT_CONFIGURED",
@@ -104,23 +91,13 @@ async function handle(request: Request): Promise<Response> {
           deadLetters: emailDeadLetters.count ?? null,
           sentLast24h: emailSentLast24h.count ?? null,
         },
-        resend: { status: "ISOLATED", note: "The application currently delivers email through SMTP." },
         cashfree: { status: cashfreeConfigured ? "CONFIGURED" : "NOT_CONFIGURED", mode: cashfreeMode },
         aiProvider: { name: "Logic AI engine", status: process.env.GROQ_API_KEY ? "CONFIGURED" : "NOT_CONFIGURED" },
-        prismaPostgres: {
-          status: "ISOLATED",
-          configured: Boolean(process.env.PRISMA_DATABASE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL),
-          note: "Supabase PostgreSQL remains the application data source; Prisma Postgres is not queried.",
-        },
         scheduledTasks: {
-          status: "OBSERVABILITY",
+          status: completedTaskRuns.error || failedTaskRuns.error ? "UNKNOWN" : failedTaskRuns.count ? "DEGRADED" : "OK",
           completedLast24h: completedTaskRuns.count ?? null,
           failedLast24h: failedTaskRuns.count ?? null,
         },
-        aws: { status: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY ? "CONFIGURED" : "NOT_CONFIGURED" },
-        axiom: { status: process.env.AXIOM_TOKEN ? "CONFIGURED" : "NOT_CONFIGURED" },
-        vercelBlob: { status: process.env.BLOB_READ_WRITE_TOKEN ? "CONFIGURED" : "NOT_CONFIGURED" },
-        edgeConfig: { status: process.env.EDGE_CONFIG ? "CONFIGURED" : "NOT_CONFIGURED" },
       },
     },
     { headers: { "Cache-Control": "no-store" } },

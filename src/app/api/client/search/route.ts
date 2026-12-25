@@ -1,3 +1,5 @@
+import { listClientDocuments, listClientInvoices } from "@/lib/client-portal/documents";
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { getVerifiedClientUser } from "@/lib/auth/client-auth";
@@ -46,7 +48,7 @@ export async function GET(req: NextRequest) {
       const { data: engagements } = await supabaseAdmin
         .from("client_engagements")
         .select("id, engagement_ref, project_title, company_name, current_stage")
-        .ilike("contact_email", email);
+        .ilike("contact_email", exactIlike(email));
 
       if (Array.isArray(engagements)) {
         for (const eng of engagements) {
@@ -108,7 +110,7 @@ export async function GET(req: NextRequest) {
       const { data: actions } = await supabaseAdmin
         .from("client_action_items")
         .select("id, title, description, category, status, action_url, engagement_ref")
-        .ilike("client_email", email);
+        .ilike("client_email", exactIlike(email));
 
       if (Array.isArray(actions)) {
         for (const act of actions) {
@@ -135,7 +137,7 @@ export async function GET(req: NextRequest) {
       const { data: rfcs } = await supabaseAdmin
         .from("client_change_requests")
         .select("id, rfc_ref, title, description, status")
-        .ilike("client_email", email);
+        .ilike("client_email", exactIlike(email));
 
       if (Array.isArray(rfcs)) {
         for (const rfc of rfcs) {
@@ -163,7 +165,7 @@ export async function GET(req: NextRequest) {
       const { data: decisions } = await supabaseAdmin
         .from("client_shared_decisions")
         .select("id, title, decision_text, status")
-        .ilike("client_email", email);
+        .ilike("client_email", exactIlike(email));
 
       if (Array.isArray(decisions)) {
         for (const dec of decisions) {
@@ -185,49 +187,20 @@ export async function GET(req: NextRequest) {
       console.warn("Search decisions query error:", e);
     }
 
-    // 6. Search Document Vault (client_files)
+    // 6. Documents: the same list as on the Documents page
     try {
-      if (userId) {
-        const { data: files } = await supabaseAdmin
-          .from("client_files")
-          .select("id, file_name, file_path, size, created_at")
-          .eq("user_id", userId);
-
-        if (Array.isArray(files)) {
-          for (const f of files) {
-            const matchName = (f.file_name || "").toLowerCase().includes(query);
-            const matchPath = (f.file_path || "").toLowerCase().includes(query);
-            if (matchName || matchPath) {
-              const sizeKb = (Number(f.size || 0) / 1024).toFixed(1);
-              results.push({
-                id: f.id,
-                category: "document",
-                title: f.file_name,
-                snippet: `Encrypted Document Vault · ${sizeKb} KB`,
-                link: "/client/documents",
-                statusBadge: "AES-256",
-              });
-            }
-          }
-        }
+      const { documents } = await listClientDocuments(user);
+      for (const d of documents) {
+        if (![d.name, d.reference, d.kind].some((v) => v.toLowerCase().includes(query))) continue;
+        results.push({ id: d.id, category: "document", title: d.name, snippet: `${d.kind} ${d.reference}`.trim(), link: "/client/documents", statusBadge: d.status });
       }
     } catch (e) {
-      console.warn("Search document vault query error:", e);
+      console.warn("Search documents error:", e);
     }
 
     // 7. Search Invoices & Billing Records
     try {
-      let invQuery = supabaseAdmin
-        .from("invoices")
-        .select("id, invoice_code, client_name, amount, status, due_date");
-
-      if (userId) {
-        invQuery = invQuery.eq("user_id", userId);
-      } else {
-        invQuery = invQuery.ilike("client_name", `%${email}%`);
-      }
-
-      const { data: invList } = await invQuery;
+      const invList = await listClientInvoices(user);
       if (Array.isArray(invList)) {
         for (const inv of invList) {
           const matchCode = (inv.invoice_code || "").toLowerCase().includes(query);
@@ -282,7 +255,7 @@ export async function GET(req: NextRequest) {
       const { data: bookings } = await supabaseAdmin
         .from("bookings")
         .select("id, consultation_type, slot_time, notes, status")
-        .ilike("email", email);
+        .ilike("email", exactIlike(email));
 
       if (Array.isArray(bookings)) {
         for (const b of bookings) {

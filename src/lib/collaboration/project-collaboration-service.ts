@@ -9,6 +9,7 @@
  * - Complete isolation of individual private staff workspaces
  */
 
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import crypto from "crypto";
 import React from "react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -108,7 +109,7 @@ export async function createProjectInvitation(params: {
   const { data: recipientProfile, error: profErr } = await supabaseAdmin
     .from("profiles")
     .select("id, email, full_name, role")
-    .ilike("email", normalizedEmail)
+    .ilike("email", exactIlike(normalizedEmail))
     .maybeSingle();
 
   if (profErr || !recipientProfile) {

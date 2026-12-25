@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
     const { data: existing } = await db
       .from("beta_requests")
       .select("id")
-      .ilike("email", email)
+      .ilike("email", exactIlike(email))
       .eq("feature_slug", payload.feature_slug)
       .maybeSingle();
     if (existing?.id) {

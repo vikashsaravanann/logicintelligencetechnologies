@@ -1,3 +1,4 @@
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -116,7 +117,7 @@ export async function resolveStaffUserIdsForClientEmail(clientEmail: string): Pr
   const { data: engs } = await supabaseAdmin
     .from("client_engagements")
     .select("id, contact_email")
-    .ilike("contact_email", email)
+    .ilike("contact_email", exactIlike(email))
     .limit(20);
 
   const engIds = (engs || []).map((e) => e.id as string);

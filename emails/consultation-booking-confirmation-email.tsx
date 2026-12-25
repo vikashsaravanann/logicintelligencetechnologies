@@ -218,7 +218,7 @@ export const ConsultationBookingConfirmationEmail = ({
               desc: "You will collaborate directly with our solutions architects to scrutinize database modeling, LLM pipelines, and cloud topology.",
             },
             {
-              title: "NDA Standard Guaranteed",
+              title: "NDA on request",
               desc: "All discussions and proprietary architecture patterns are conducted under strict mutual confidentiality.",
             },
             {

@@ -41,3 +41,16 @@ export async function checkDatabase(): Promise<LiveCheck> {
     return { state: "FAIL", note: err instanceof Error ? err.message : "query failed" };
   }
 }
+
+/** Asks Redis once and measures the answer. */
+export async function checkRedis(): Promise<{ state: LiveState; latencyMs: number | null }> {
+  const { redis, withRedisTimeout } = await import("@/lib/ai/redis");
+  if (!redis) return { state: "NOT CONFIGURED", latencyMs: null };
+  const started = Date.now();
+  try {
+    await withRedisTimeout(redis.ping());
+    return { state: "PASS", latencyMs: Date.now() - started };
+  } catch {
+    return { state: "FAIL", latencyMs: null };
+  }
+}

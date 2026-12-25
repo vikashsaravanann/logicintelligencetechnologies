@@ -149,10 +149,10 @@ export default async function ClientSupportPage() {
         <div className="p-5 sm:p-6 border-b border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-              Incident &amp; Inquiry Queue
+              Your tickets
             </h2>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Row-Level Security isolated ticket records for your organization.
+              Your support tickets, newest first.
             </p>
           </div>
           <span className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono">

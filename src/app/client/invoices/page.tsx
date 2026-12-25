@@ -13,7 +13,8 @@ import {
   AlertCircle,
   FolderOpen,
 } from "lucide-react";
-import { getPortalContext, listOwnRows } from "@/lib/client-portal/data";
+import { listClientInvoices } from "@/lib/client-portal/documents";
+import { getPortalContext } from "@/lib/client-portal/data";
 import { formatINR, formatIST } from "@/lib/format/datetime";
 import { GST_REGISTERED, GSTIN } from "@/config/tax";
 import { COMPANY } from "@/config/company";
@@ -27,7 +28,7 @@ export const revalidate = 0;
 
 export default async function ClientInvoicesPage() {
   const portal = await getPortalContext("/client/invoices");
-  const invoices = await listOwnRows(portal, "invoices");
+  const invoices = await listClientInvoices(portal.user);
 
   const totalInvoices = invoices?.length || 0;
   const totalBilled = invoices?.filter((i) => i.status !== "Cancelled").reduce((acc, i) => acc + (Number(i.amount) || 0), 0) || 0;
@@ -64,7 +65,7 @@ export default async function ClientInvoicesPage() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/client/support?subject=Billing%20Inquiry"
+            href="/client/support"
             className={adminButton("secondary", "md")}
           >
             <Receipt className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
@@ -157,7 +158,7 @@ export default async function ClientInvoicesPage() {
                 <th className="py-3.5 px-6">Amount</th>
                 <th className="py-3.5 px-6">Due Date</th>
                 <th className="py-3.5 px-6">Status</th>
-                <th className="py-3.5 px-6 text-right">Settlement</th>
+                <th className="py-3.5 px-6 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
@@ -203,22 +204,17 @@ export default async function ClientInvoicesPage() {
                         </span>
                       </td>
                       <td className="py-4 px-6 text-right">
-                        {isPaid ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-semibold font-mono">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Paid in Full</span>
-                          </span>
-                        ) : isCancelled ? (
-                          <span className="text-xs text-[var(--lit-text-muted,#52677C)]">Nothing to pay</span>
-                        ) : (
-                          <Link
-                            href={`/contact?subject=Invoice%20Settlement%20${encodeURIComponent(inv.invoice_code || inv.id)}`}
-                            className={adminButton("primary", "sm")}
-                          >
-                            <CreditCard className="w-3.5 h-3.5 text-cyan-300" />
-                            <span>Settle Now</span>
-                          </Link>
-                        )}
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <a href={`/api/documents/invoice/${inv.id}/pdf`} target="_blank" rel="noopener noreferrer" className={adminButton("secondary", "sm")}>
+                            Open PDF
+                          </a>
+                          {!isPaid && !isCancelled ? (
+                            <Link href="/client/messages" className={adminButton("primary", "sm")}>
+                              <CreditCard className="h-3.5 w-3.5" />
+                              Ask for payment link
+                            </Link>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );
