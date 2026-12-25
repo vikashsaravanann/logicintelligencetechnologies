@@ -46,7 +46,7 @@ jobs:
           [ -n "${SECRET:-}" ] || { echo "::error::CRON_SECRET missing"; exit 1; }
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.ready == 'true'
 
       - uses: actions/setup-node@v4
