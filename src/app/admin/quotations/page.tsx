@@ -3,6 +3,8 @@ import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../components/AdminBackLink";
+import { StaffWorkPanel } from "../components/StaffWorkPanel";
+import { listStaffWork } from "@/lib/staff/work";
 import { listQuotations } from "@/lib/quotations/db";
 import { QuotationRegistryClient } from "./quotation-registry-client";
 
@@ -20,7 +22,7 @@ export const revalidate = 0;
 export default async function AdminQuotationsPage() {
   await requireCapabilityPage("proposals.read", "/admin/quotations");
 
-  const { quotations } = await listQuotations({ limit: 500 });
+  const [{ quotations }, staffDrafts] = await Promise.all([listQuotations({ limit: 500 }), listStaffWork("draft")]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -42,6 +44,8 @@ export default async function AdminQuotationsPage() {
           </>
         }
       />
+
+      <StaffWorkPanel kind="draft" items={staffDrafts} />
 
       {/* Main Registry Client View */}
       <QuotationRegistryClient initialQuotations={quotations} />

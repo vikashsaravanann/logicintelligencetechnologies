@@ -118,3 +118,12 @@ describe("notices after the answer", () => {
     assert.deepEqual(loose, []);
   });
 });
+
+describe("dates on the pages", () => {
+  it("are always written in Indian time, never in the time and style of the server", () => {
+    const { readdirSync, readFileSync, statSync } = require("node:fs") as typeof import("node:fs");
+    const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => (statSync(`${dir}/${name}`).isDirectory() ? files(`${dir}/${name}`) : [`${dir}/${name}`]));
+    const plain = files("src/app").filter((file) => /\.tsx$/.test(file) && /new Date\([^\n]*\)\.toLocale(?:Date|Time)?String\(\)/.test(readFileSync(file, "utf8")));
+    assert.deepEqual(plain, []);
+  });
+});

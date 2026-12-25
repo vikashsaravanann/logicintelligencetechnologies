@@ -5,6 +5,7 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
+import { DeleteSubmissionButton } from "../intake/DeleteSubmissionButton";
 import { formatIST } from "@/lib/format/datetime";
 import {
   ArrowRight,
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminCareersPage() {
-  await requireCapabilityPage("leads.read", "/admin/careers");
+  const session = await requireCapabilityPage("leads.read", "/admin/careers");
 
   const applications = await must(supabaseAdmin
     .from("contact_leads")
@@ -215,6 +216,7 @@ export default async function AdminCareersPage() {
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     )}
+                    {session.role === "super_admin" ? <DeleteSubmissionButton kind="application" id={String(app.id)} name={String(app.name || "applicant")} /> : null}
                   </div>
                 </div>
 

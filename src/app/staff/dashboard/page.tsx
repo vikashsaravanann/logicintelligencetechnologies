@@ -1,3 +1,4 @@
+import { taskState } from "@/lib/staff/work-status";
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -277,7 +278,7 @@ export default async function StaffDashboardPage({
                 <li key={t.id} className="rounded-lg border border-slate-100 px-3 py-2 text-sm">
                   <p className="font-medium text-slate-800">{t.title}</p>
                   <p className="text-xs text-slate-500">
-                    {t.state} &middot; {t.priority}
+                    {taskState(t.state)} &middot; {t.priority} priority
                   </p>
                 </li>
               ))}

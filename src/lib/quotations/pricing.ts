@@ -33,13 +33,18 @@ export const DEFAULT_LIT_ISSUER = {
   gstin_notice: 'Not registered under GST. No GST is charged.',
 } as const;
 
+/** Shown while nobody has named a timeline. A timeline is never invented. */
+export const TIMELINE_NOT_SET = 'To be agreed';
+
+/** The terms on the client's page and in the PDF: one list, so that both always say the same. */
 export const STANDARD_QUOTATION_TERMS: string[] = [
-  'This quotation is valid for 30 calendar days from the date of issue.',
-  'Project execution requires an executed Statement of Work (SOW) prior to active engineering commencement.',
-  'Payment structure comprises exactly two 50% milestones: Milestone 1 upon SOW execution prior to active development, and Milestone 2 upon formal delivery acceptance prior to source code and IP access transfer.',
-  'Quotation acceptance confirms agreed scope and pricing, but does not constitute a payment receipt or executed contract.',
-  'Any scope modifications requested during execution will be evaluated and governed by formal change requests.',
-  'Client is responsible for providing necessary brand assets, content, third-party API credentials, and required environment access in a timely manner.',
+  'This quotation is valid until the date shown on it. After that date, we confirm the price and the scope again.',
+  'Only the services listed in this quotation are included. Cloud subscriptions, domains and other third-party costs are separate.',
+  'Accepting this quotation confirms the services, the deliverables and the price. It is not a payment and not a signed agreement.',
+  'Work starts after both parties have signed the agreement and the first half has been paid.',
+  'The price is paid in two halves: the first before the work starts, and the second after the delivery has been accepted and before the source code and the rights are handed over.',
+  'Changes to the scope during the project are agreed in writing as a change request.',
+  'The client provides the content, the brand files, the third-party accounts and the access that the work needs in good time.',
 ];
 
 /**

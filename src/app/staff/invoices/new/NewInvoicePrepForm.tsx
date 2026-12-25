@@ -1,5 +1,6 @@
 "use client";
 
+import { MILESTONES } from "@/lib/staff/work-status";
 import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
@@ -10,7 +11,7 @@ type ProjectOpt = { id: string; label: string; clientId: string | null };
 export function NewInvoicePrepForm({ projects }: { projects: ProjectOpt[] }) {
   const router = useRouter();
   const [engagementId, setEngagementId] = useState(projects[0]?.id || "");
-  const [milestoneKey, setMilestoneKey] = useState("stage_10_delivery");
+  const [milestoneKey, setMilestoneKey] = useState<string>("initial_50_advance");
   const [summary, setSummary] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,26 +74,29 @@ export function NewInvoicePrepForm({ projects }: { projects: ProjectOpt[] }) {
         </select>
       </label>
       <label className="block text-xs font-medium text-slate-700">
-        Milestone key
-        <input
-          className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+        Which payment is it for?
+        <select
+          className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
           value={milestoneKey}
           onChange={(e) => setMilestoneKey(e.target.value)}
           required
-        />
+        >
+          {Object.entries(MILESTONES).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </select>
       </label>
       <label className="block text-xs font-medium text-slate-700">
-        Deliverable summary
+        What was completed?
         <textarea
           className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
           rows={4}
+          minLength={5}
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           required
         />
       </label>
       <label className="block text-xs font-medium text-slate-700">
-        Stage verification notes
+        Notes for the founder (optional)
         <textarea
           className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
           rows={3}
@@ -105,7 +109,7 @@ export function NewInvoicePrepForm({ projects }: { projects: ProjectOpt[] }) {
         type="submit"
         disabled={busy}
         className={adminButton("primary", "md")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
-        {busy ? "Saving…" : "Save preparation request"}
+        {busy ? "Sending…" : "Send to the founder"}
       </button>
     </form>
   );

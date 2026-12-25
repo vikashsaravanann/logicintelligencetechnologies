@@ -6,6 +6,7 @@ import { env } from "@/config/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getWalletDocumentSignedUrl, WALLET_BUCKET } from "@/lib/workspaces/wallet-service";
 import { getSelfStaffWorkspace } from "@/lib/workspaces/service";
+import { staffModules } from "@/lib/workspaces/modules";
 
 export const runtime = "nodejs";
 
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest) {
     const self = await getSelfStaffWorkspace(user.id);
     if (!self.hasActiveWorkspace) {
       return NextResponse.json({ error: "NO_WORKSPACE" }, { status: 403 });
+    }
+    if (!self.isSuperAdmin && !(await staffModules(user.id)).includes("documents.upload")) {
+      return NextResponse.json({ error: "Uploading is not part of your workspace. Please ask the founder to add it." }, { status: 403 });
     }
 
     const form = await req.formData();

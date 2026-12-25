@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
 import { Wallet, Upload, FileText, FileCheck, Download, Trash2, ShieldCheck, AlertCircle, Loader2, Search, Filter } from "lucide-react";
@@ -370,7 +371,7 @@ export default function WalletManagerClient({ workspace }: Props) {
                 <div className="flex items-center gap-3 font-medium">
                   <span>{formatBytes(doc.file_size_bytes)}</span>
                   <span>•</span>
-                  <span>{new Date(doc.created_at).toLocaleDateString()}</span>
+                  <span>{formatIST(doc.created_at, "date")}</span>
                 </div>
 
                 <div className="flex items-center gap-2">

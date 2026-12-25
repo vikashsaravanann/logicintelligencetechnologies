@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useState } from "react";
 
@@ -101,7 +102,7 @@ export function IntegrationHealthPanel() {
             Connected services
           </h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Checked when this page opens. {health ? `Updated ${new Date(health.timestamp).toLocaleTimeString()}.` : ""}
+            Checked when this page opens. {health ? `Updated ${formatIST(health.timestamp, "time")}.` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

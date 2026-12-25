@@ -1,5 +1,6 @@
 'use client';
 
+import { formatIST } from "@/lib/format/datetime";
 import { errorText } from "@/lib/ui/error-text";
 import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
@@ -193,7 +194,7 @@ export default function EngagementsAdminClient({
                     Field: <code className="font-mono bg-slate-100 px-1 py-0.5 rounded text-slate-700">{req.target_field}</code>
                   </span>
                   <span className="text-[11px] text-slate-500">
-                    Requested by: <strong>{req.requested_by}</strong> · {new Date(req.created_at).toLocaleString()}
+                    Requested by: <strong>{req.requested_by}</strong> · {formatIST(req.created_at, "datetime")}
                   </span>
                 </div>
 

@@ -4,7 +4,7 @@ import { everyRow, must } from "@/lib/supabase/read";
 import { logicModel } from "@/config/logic-models";
 import { streamReply } from "@/lib/logic/providers";
 import { companyDigest, topicDetail, sharedKnowledge } from "@/lib/logic/knowledge";
-import { TEACHER_TOPICS, correctionInstruction, isTrainableReply, isUsable, pairExamples, redactPersonalData, type ChatRow } from "./pure";
+import { TEACHER_TOPICS, correctionInstruction, isGoodLesson, isTrainableReply, isUsable, pairExamples, redactPersonalData, teacherInstruction, type ChatRow } from "./pure";
 
 /**
  * Auto-learning, I/O part. Runs from /api/cron/logic-learning:
@@ -117,13 +117,7 @@ export async function teachExamples(perRun = 6): Promise<{ added: number; skippe
   let added = 0;
   let skipped = 0;
   for (const question of todo) {
-    const system = [
-      "You are writing a model answer that will teach Logic Intelligence Technologies' own language model.",
-      "Answer accurately, clearly and concisely, in the same language and script as the question (English, Tamil script, or Tanglish), using only the facts below for anything about LIT. Use exact prices and page paths when they appear. No greetings, no questions back.",
-      companyDigest(),
-      topicDetail(question, 2000),
-      sharedKnowledge(question, 1500, 1),
-    ].join("\n\n");
+    const system = teacherInstruction(question, () => [companyDigest(), topicDetail(question, 2000), sharedKnowledge(question, 1500, 1)].join("\n\n"));
     let answer = "";
     try {
       for await (const ev of streamReply({ provider: "lit", model: m.id, system, turns: [{ role: "user", content: question }], engines, effort: "medium", maxOutput: 900 })) {
@@ -134,7 +128,7 @@ export async function teachExamples(perRun = 6): Promise<{ added: number; skippe
       continue;
     }
     answer = redactPersonalData(answer.trim()).slice(0, 8000);
-    if (!isUsable(question, answer)) {
+    if (!isGoodLesson(question, answer)) {
       skipped++;
       continue;
     }

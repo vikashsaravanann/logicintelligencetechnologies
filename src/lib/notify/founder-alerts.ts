@@ -67,6 +67,7 @@ export type FounderAlert =
   | { kind: "quotation"; event: "accepted" | "changes"; reference: string; customer: string; total: string; notes?: string }
   | { kind: "meeting"; customer: string; topic: string; when: string; link: string }
   | { kind: "handoff"; channel: string; name: string; message: string; waitingHours?: number }
+  | { kind: "staff_work"; name: string; reference: string; staff: string; project: string | null; summary: string; place: string }
   | { kind: "failure"; area: string; message: string }
   | { kind: "usage"; message: string };
 
@@ -95,6 +96,8 @@ export function founderAlertText(a: FounderAlert): string {
                 line(CLIENT_REQUESTS[a.request].about, a.summary.slice(0, 300)),
                 `\nAnswer it in Admin → ${CLIENT_REQUESTS[a.request].place}.`,
               ]
+          : a.kind === "staff_work"
+            ? [`🧑‍💻 ${a.name} from ${a.staff}`, line("Number", a.reference), line("Project", a.project), line("About", a.summary.slice(0, 300)), `\nAnswer it in Admin → ${a.place}.`]
           : a.kind === "failure"
             ? [`⚠️ Something failed: ${a.area}`, line("Error", a.message), "\nDetails: Admin → System Status → Failure log."]
           : a.kind === "usage"

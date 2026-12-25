@@ -1,3 +1,4 @@
+import { TIMELINE_NOT_SET } from "@/lib/quotations/pricing";
 import "server-only";
 import crypto from "node:crypto";
 import { logicModel } from "@/config/logic-models";
@@ -171,7 +172,7 @@ async function prepareQuotation(msg: Msg, a: DealAssessment, proposalId: string,
     recipient_phone: msg.channel === "whatsapp" ? `+${msg.chatId}` : null,
     project_title: clip(String(proposal?.title || a.need || "Project"), 200),
     project_brief: a.need,
-    timeline_estimate: String(proposal?.timeline || a.timeline || "2 to 4 weeks"),
+    timeline_estimate: String(proposal?.timeline || a.timeline || TIMELINE_NOT_SET),
     internal_notes: `Raised from ${CHANNEL_NAME[msg.channel]} chat ${msg.chatId}. Prices are the public starting prices; adjust before sending.`,
     currency: "INR",
     line_items: lines,

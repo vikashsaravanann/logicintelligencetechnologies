@@ -1,3 +1,4 @@
+import { formatIST } from "@/lib/format/datetime";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -75,7 +76,7 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
             {inv.recipient_company || inv.recipient_name}
           </h1>
           <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
-            {inv.recipient_email} · Issued: {new Date(inv.created_at).toLocaleDateString()}
+            {inv.recipient_email} · Issued: {formatIST(inv.created_at, "date")}
           </p>
         </div>
 
@@ -112,9 +113,9 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
             Client Interaction Lifecycle
           </span>
           <div className="text-[11px] text-[var(--lit-navy,#0B2545)] space-y-0.5">
-            <div>Sent: {inv.sent_at ? new Date(inv.sent_at).toLocaleDateString() : "Not sent yet"} ({inv.sent_count}x)</div>
-            <div>Viewed: {inv.viewed_at ? new Date(inv.viewed_at).toLocaleDateString() : "Not viewed yet"}</div>
-            <div>Submitted: {inv.submitted_at ? new Date(inv.submitted_at).toLocaleDateString() : "Not submitted"}</div>
+            <div>Sent: {inv.sent_at ? formatIST(inv.sent_at, "date") : "Not sent yet"} ({inv.sent_count}x)</div>
+            <div>Viewed: {inv.viewed_at ? formatIST(inv.viewed_at, "date") : "Not viewed yet"}</div>
+            <div>Submitted: {inv.submitted_at ? formatIST(inv.submitted_at, "date") : "Not submitted"}</div>
           </div>
         </div>
 
@@ -126,7 +127,7 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
             Cryptographic SHA-256 Digest
           </span>
           <span className="text-[11px] text-[var(--lit-text-muted,#52677C)] block">
-            Expires: {new Date(inv.expires_at).toLocaleDateString()}
+            Expires: {formatIST(inv.expires_at, "date")}
           </span>
         </div>
       </div>

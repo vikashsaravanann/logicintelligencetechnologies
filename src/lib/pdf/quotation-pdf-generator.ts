@@ -1,3 +1,4 @@
+import { STANDARD_QUOTATION_TERMS } from "@/lib/quotations/pricing";
 import crypto from "crypto";
 import { BrandedDocument, NAVY, newDocument, WHITE } from "./branded/document";
 import { factBoxes, parties, sentence, subject, table, title } from "./branded/blocks";
@@ -158,12 +159,6 @@ export function paiseToIndianRupeesWords(paise: number): string {
 
 const TAX_NOTE = "Not applicable: not registered for GST";
 
-const DEFAULT_TERMS: ReadonlyArray<string> = [
-  "Quotation Acceptance: Acceptance confirms the services, the deliverables and the price. It is not a payment.",
-  "Scope: Only the services listed above are included. Cloud subscriptions, domains and other third-party costs are separate.",
-  "Agreement: Work starts after both parties have signed the digital agreement.",
-  "Payments: Both payments are made online through Cashfree and confirmed automatically. The invoice and the receipt come by email.",
-];
 
 /** The quotation as a PDF, in the design of the company's agreements. */
 export async function generateQuotationPdf(data: QuotationPdfData): Promise<GeneratedQuotationPdfResult> {
@@ -221,7 +216,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   if (data.timelineEstimate) sentence(r, `Estimated duration: ${data.timelineEstimate}`);
 
   r.heading("Terms", 40);
-  const terms = data.terms?.length ? data.terms : DEFAULT_TERMS;
+  const terms = data.terms?.length ? data.terms : STANDARD_QUOTATION_TERMS;
   terms.forEach((term, i) => r.clause(r.layoutClause(`1.${i + 1} ${term.replace(/^\d+[.)]\s*/, "")}`)));
   if (data.notes?.trim()) {
     r.heading("Notes", 24);

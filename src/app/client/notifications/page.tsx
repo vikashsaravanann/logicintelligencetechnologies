@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -383,7 +384,7 @@ export default function ClientNotificationsPage() {
                       </p>
                       <div className="flex items-center gap-2 pt-1 text-[11px] text-[var(--lit-text-muted,#52677C)]">
                         <Clock className="w-3 h-3" />
-                        <span>{notif.formattedDate || new Date(notif.createdAt).toLocaleDateString()}</span>
+                        <span>{notif.formattedDate || formatIST(notif.createdAt, "date")}</span>
                       </div>
                     </div>
                   </div>

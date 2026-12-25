@@ -54,12 +54,14 @@ export async function createInvoicePreparationRequest(params: {
   actorUserId: string;
   actorEmail: string | null;
   actorRole: StaffRole;
+  /** Set by the staff workspace, where the granted module decides instead of the base role. */
+  moduleGranted?: boolean;
   rawPayload: Record<string, unknown>;
 }): Promise<
   | { ok: true; request: InvoicePreparationRequest }
   | { ok: false; status: 400 | 403 | 500; message: string; forbiddenFields?: string[] }
 > {
-  if (!hasCapability(params.actorRole, 'invoice.preparation.create')) {
+  if (!(params.moduleGranted ?? hasCapability(params.actorRole, 'invoice.preparation.create'))) {
     return {
       ok: false,
       status: 403,
@@ -145,6 +147,7 @@ export async function createInvoicePreparationRequest(params: {
     const check = await verifyStaffClientAssignment({
       staffUserId: params.actorUserId,
       staffRole: params.actorRole,
+      moduleGranted: params.moduleGranted,
       clientId,
       engagementId,
       requireInvoicePrep: true,

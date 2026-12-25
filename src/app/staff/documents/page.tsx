@@ -27,6 +27,7 @@ export default async function StaffDocumentsPage() {
         </p>
       </div>
       <DocumentWalletClient
+        canUpload={ctx.isSuperAdmin || ctx.capabilities.includes("documents.upload")}
         initialDocs={(docs || []).map((d) => ({
           id: d.id,
           fileName: d.file_name,

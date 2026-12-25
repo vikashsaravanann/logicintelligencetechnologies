@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -271,7 +272,7 @@ export default function ClientActionsPage() {
                   {item.dueAt && (
                     <div className="flex items-center gap-1.5 text-[11px] text-amber-700 font-mono">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>Due: {new Date(item.dueAt).toLocaleDateString()}</span>
+                      <span>Due: {formatIST(item.dueAt, "date")}</span>
                     </div>
                   )}
                 </div>

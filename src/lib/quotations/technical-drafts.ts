@@ -166,6 +166,8 @@ export async function createQuotationTechnicalDraft(params: {
   actorUserId: string;
   actorEmail: string | null;
   actorRole: StaffRole;
+  /** Set by the staff workspace, where the granted module decides instead of the base role. */
+  moduleGranted?: boolean;
   clientId?: string | null;
   engagementId?: string | null;
   rawPayload: Record<string, unknown>;
@@ -173,7 +175,7 @@ export async function createQuotationTechnicalDraft(params: {
   | { ok: true; draft: QuotationTechnicalDraft }
   | { ok: false; status: 400 | 403 | 500; message: string; forbiddenFields?: string[] }
 > {
-  if (!hasCapability(params.actorRole, 'quotation.technical_draft.create')) {
+  if (!(params.moduleGranted ?? hasCapability(params.actorRole, 'quotation.technical_draft.create'))) {
     return {
       ok: false,
       status: 403,
@@ -225,6 +227,7 @@ export async function createQuotationTechnicalDraft(params: {
     const assignmentCheck = await verifyStaffClientAssignment({
       staffUserId: params.actorUserId,
       staffRole: params.actorRole,
+      moduleGranted: params.moduleGranted,
       clientId,
       engagementId,
       requireTechnicalQuotationPrep: true,

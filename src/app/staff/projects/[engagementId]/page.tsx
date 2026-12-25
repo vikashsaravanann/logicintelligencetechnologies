@@ -1,3 +1,4 @@
+import { taskState } from "@/lib/staff/work-status";
 import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,7 +75,7 @@ export default async function StaffProjectDetailPage({
                 <li key={t.id} className="rounded-lg border border-slate-100 px-3 py-2 text-sm">
                   <p className="font-medium">{t.title}</p>
                   <p className="text-xs text-slate-500">
-                    {t.state} · {t.priority}
+                    {taskState(t.state)} · {t.priority} priority
                   </p>
                 </li>
               ))}

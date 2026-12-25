@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getStaffSession } from "@/lib/auth/session";
+import { requireCapabilityApi } from "@/lib/auth/session";
 import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const session = await getStaffSession();
-  if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  // A résumé is private: only people who may read applications can open it, not every member of staff.
+  const auth = await requireCapabilityApi(req, "leads.read");
+  if (!auth.ok) return NextResponse.json({ error: auth.message }, { status: auth.status });
 
   const path = req.nextUrl.searchParams.get("path");
   if (!path || path.includes("..") || !path.startsWith("resumes/")) {

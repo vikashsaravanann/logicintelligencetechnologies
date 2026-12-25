@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
@@ -238,7 +239,7 @@ export default function TasksManagerClient({ workspaceId, initialTasks }: Props)
                       {task.dueAt && (
                         <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] flex items-center gap-1 font-mono pt-1">
                           <Calendar className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)]" />
-                          <span>Due: {new Date(task.dueAt).toLocaleDateString()}</span>
+                          <span>Due: {formatIST(task.dueAt, "date")}</span>
                         </p>
                       )}
                     </div>

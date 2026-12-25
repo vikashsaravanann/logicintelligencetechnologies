@@ -9,6 +9,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseLive } from "@/lib/email/config";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminBackLink } from "../components/AdminBackLink";
+import { DeleteSubmissionButton } from "./DeleteSubmissionButton";
+import { DELETABLE, type DeletableKind } from "./deletable";
 import {
   AdminEmpty,
   AdminPageHeader,
@@ -58,6 +60,11 @@ const TABS: { id: "all" | Kind; label: string }[] = [
 ];
 
 const LIMIT = 150;
+/** "lead-1234…" → the kind and the id, or null for entries that are not deleted here (bookings, tickets, newsletter). */
+const deletable = (key: string): { kind: DeletableKind; id: string } | null => {
+  const kind = key.slice(0, key.indexOf("-"));
+  return kind in DELETABLE ? { kind: kind as DeletableKind, id: key.slice(kind.length + 1) } : null;
+};
 const shortId = (id: unknown) => String(id).slice(0, 8).toUpperCase();
 
 /** Each source is read on its own so one failing table never blanks the whole inbox. */
@@ -230,7 +237,11 @@ export default async function AdminIntakePage({
 }: {
   searchParams: Promise<{ tab?: string; q?: string }>;
 }) {
-  await requireCapabilityPage("leads.read", "/admin/intake");
+  const session = await requireCapabilityPage("leads.read", "/admin/intake");
+  const deleteButton = (i: Submission) => {
+    const target = session.role === "super_admin" ? deletable(i.key) : null;
+    return target ? <DeleteSubmissionButton {...target} name={i.name} /> : null;
+  };
   const params = await searchParams;
   const tab = (TABS.find((t) => t.id === params.tab)?.id ?? "all") as "all" | Kind;
   const q = (params.q || "").toLowerCase().trim();
@@ -321,15 +332,18 @@ export default async function AdminIntakePage({
                 <p className="mt-2 break-all text-xs text-slate-600">{i.email}</p>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500">{formatIST(i.at)}</span>
-                  {i.href ? (
-                    <Link href={i.href} className={adminButton("secondary", "sm")}>
-                      Open
-                    </Link>
-                  ) : i.email !== "—" ? (
-                    <a href={`mailto:${i.email}`} className={adminButton("secondary", "sm")}>
-                      Email
-                    </a>
-                  ) : null}
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    {i.href ? (
+                      <Link href={i.href} className={adminButton("secondary", "sm")}>
+                        Open
+                      </Link>
+                    ) : i.email !== "—" ? (
+                      <a href={`mailto:${i.email}`} className={adminButton("secondary", "sm")}>
+                        Email
+                      </a>
+                    ) : null}
+                    {deleteButton(i)}
+                  </div>
                 </div>
               </li>
             ))}
@@ -381,16 +395,19 @@ export default async function AdminIntakePage({
                       <AdminPill tone={statusTone(i.status)}>{i.status}</AdminPill>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">{formatIST(i.at)}</td>
-                    <td className="px-4 py-3 text-right">
-                      {i.href ? (
-                        <Link href={i.href} className={adminButton("secondary", "sm")}>
-                          Open <ArrowUpRight className="h-3.5 w-3.5" />
-                        </Link>
-                      ) : i.email !== "—" ? (
-                        <a href={`mailto:${i.email}`} className={adminButton("secondary", "sm")}>
-                          Email
-                        </a>
-                      ) : null}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-2">
+                        {i.href ? (
+                          <Link href={i.href} className={adminButton("secondary", "sm")}>
+                            Open <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                          </Link>
+                        ) : i.email !== "—" ? (
+                          <a href={`mailto:${i.email}`} className={adminButton("secondary", "sm")}>
+                            Email
+                          </a>
+                        ) : null}
+                        {deleteButton(i)}
+                      </div>
                     </td>
                   </tr>
                 ))}

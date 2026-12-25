@@ -258,6 +258,49 @@ export const TEACHER_TOPICS: ReadonlyArray<string> = [
   ...SKILL_CURRICULUM.flatMap((u) => u.questions),
 ];
 
+const TAMIL = /[\u0B80-\u0BFF]/;
+/** Tamil written with English letters, the way many people type on a phone. */
+const TANGLISH = /\b(?:enna|epdi|eppadi|evlo|ku|oda|panna|pannanum|pannunga|kudunga|sollunga|konjam|irukku|aagum|aagudhu|panradhu|illa|venum)\b/i;
+/** Letters of languages that no lesson is written in. They appear when the teacher model slips. */
+const OTHER_SCRIPT = /[\u0400-\u04FF\u0600-\u06FF\u0900-\u0B7F\u0C00-\u0DFF\u0E00-\u0E7F\u1100-\u11FF\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/;
+const REFUSAL = /\b(?:do not|don['’]t|does not|doesn['’]t) (?:have|contain|include|provide)\b[^.]{0,60}\b(?:information|guidance|details|data)\b|^\s*(?:i['’]m |i am )?sorry\b|^\s*மன்னிக்கவும்/i;
+
+type LessonLanguage = "Tamil" | "Tanglish" | "English";
+export function lessonLanguage(question: string): LessonLanguage {
+  return TAMIL.test(question) ? "Tamil" : TANGLISH.test(question) ? "Tanglish" : "English";
+}
+
+const LANGUAGE_RULE: Record<LessonLanguage, string> = {
+  English: "Write in clear, professional English.",
+  Tamil: "Write in simple, correct Tamil script. Technical words may stay in English.",
+  Tanglish: "Write in Tanglish: Tamil sentences written only with English letters, the way friends chat, for example \"Idha ippadi pannunga\". Never use Tamil script.",
+};
+
+const SKILL_QUESTIONS: ReadonlySet<string> = new Set(SKILL_CURRICULUM.flatMap((u) => u.questions));
+
+/**
+ * What the teacher model is told before it writes a lesson. The skill curriculum is general knowledge: with the company
+ * facts in front of it, the teacher refused to answer or turned a food question into an advertisement.
+ */
+export function teacherInstruction(question: string, companyFacts: () => string): string {
+  const general = SKILL_QUESTIONS.has(question);
+  return [
+    "You are writing a model answer that will teach Logic Intelligence Technologies' own language model.",
+    general
+      ? "Answer from general knowledge: accurate, clear, complete and concise. Name only things you are certain of; a short correct list is better than a long one. Do not mention Logic Intelligence Technologies, its services or its prices. Never answer that information is missing."
+      : "Answer accurately, clearly and concisely, using only the facts below for anything about LIT. Use exact prices and page paths when they appear.",
+    LANGUAGE_RULE[lessonLanguage(question)],
+    "No greetings, no questions back.",
+    general ? "" : companyFacts(),
+  ].filter(Boolean).join("\n\n");
+}
+
+/** A lesson must answer the question, in the language of the question. Anything else would teach a mistake. */
+export function isGoodLesson(question: string, answer: string): boolean {
+  if (!isUsable(question, answer) || REFUSAL.test(answer) || OTHER_SCRIPT.test(answer)) return false;
+  return lessonLanguage(question) === "Tamil" ? TAMIL.test(answer) : !TAMIL.test(answer);
+}
+
 /**
  * Teacher instruction for learning from a mistake: shows the reply a user rated
  * down so the teacher writes the answer that should have been given.

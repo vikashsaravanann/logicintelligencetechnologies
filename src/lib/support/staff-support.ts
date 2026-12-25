@@ -656,6 +656,8 @@ export async function listStaffClientAssignments(filter?: {
 export async function verifyStaffClientAssignment(params: {
   staffUserId: string;
   staffRole: StaffRole;
+  /** True when the workspace module for this work was already checked. The assignment itself is always checked. */
+  moduleGranted?: boolean;
   clientId?: string | null;
   engagementId?: string | null;
   requireTechnicalQuotationPrep?: boolean;
@@ -664,7 +666,7 @@ export async function verifyStaffClientAssignment(params: {
   | { allowed: true; assignment: StaffClientAssignment }
   | { allowed: false; status: 403; reason: string }
 > {
-  if (!hasCapability(params.staffRole, 'support.assigned_client.read')) {
+  if (!params.moduleGranted && !hasCapability(params.staffRole, 'support.assigned_client.read')) {
     return {
       allowed: false,
       status: 403,

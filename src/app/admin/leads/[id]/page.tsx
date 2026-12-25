@@ -9,6 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calculateLeadScore } from "@/lib/crm/scoring";
 import { LeadActions } from "./lead-actions";
 import { AdminBackLink } from "../../components/AdminBackLink";
+import { DeleteSubmissionButton } from "../../intake/DeleteSubmissionButton";
 import { formatIST } from "@/lib/format/datetime";
 
 interface Props {
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLeadDetailPage({ params }: Props) {
-  await requireCapabilityPage("leads.read", "/admin/leads");
+  const session = await requireCapabilityPage("leads.read", "/admin/leads");
   const { id } = await params;
 
   const { data: lead, error } = await supabaseAdmin
@@ -111,6 +112,9 @@ export default async function AdminLeadDetailPage({ params }: Props) {
             <Plus className="w-4 h-4" />
             <span>Generate Proposal</span>
           </Link>
+          {session.role === "super_admin" ? (
+            <DeleteSubmissionButton kind={lead.source === "careers" ? "application" : "lead"} id={lead.id} name={lead.name || "this person"} backTo="/admin/intake" />
+          ) : null}
         </div>
       </div>
 

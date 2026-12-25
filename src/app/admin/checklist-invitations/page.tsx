@@ -1,3 +1,4 @@
+import { formatIST } from "@/lib/format/datetime";
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -280,9 +281,9 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
 
                       <td className="py-3.5 px-4 text-[11px] text-[var(--lit-text-muted,#52677C)]">
                         <div>
-                          <span>Issued: {new Date(inv.created_at).toLocaleDateString()}</span>
+                          <span>Issued: {formatIST(inv.created_at, "date")}</span>
                           <span className="block text-[10px] font-mono">
-                            Expires: {new Date(inv.expires_at).toLocaleDateString()}
+                            Expires: {formatIST(inv.expires_at, "date")}
                           </span>
                         </div>
                       </td>

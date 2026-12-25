@@ -40,11 +40,9 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
   const [contactPhone, setContactPhone] = useState<string>("");
   const [billingAddress, setBillingAddress] = useState<string>("");
   const [cityStatePin, setCityStatePin] = useState<string>("");
-  const [projectTitle, setProjectTitle] = useState<string>("Enterprise Next.js Web Platform");
-  const [projectBrief, setProjectBrief] = useState<string>(
-    "Modern, high-performance web platform built with Next.js 16, React 19, TypeScript, and cloud deployment."
-  );
-  const [timelineEstimate, setTimelineEstimate] = useState<string>("3 to 5 weeks");
+  const [projectTitle, setProjectTitle] = useState<string>("");
+  const [projectBrief, setProjectBrief] = useState<string>("");
+  const [timelineEstimate, setTimelineEstimate] = useState<string>("");
   const [validityDays, setValidityDays] = useState<number>(14);
   const [internalNotes, setInternalNotes] = useState<string>("");
 
@@ -742,7 +740,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           <div className="p-3.5 rounded-lg bg-white border border-slate-200">
             <span className="text-[11px] font-semibold text-slate-500 uppercase">Taxes (GST)</span>
             <div className="text-xl font-bold text-slate-700 mt-1 font-mono">₹0.00</div>
-            <span className="text-[10px] text-slate-400">GST Exempt / Composition</span>
+            <span className="text-[10px] text-slate-400">Not registered under GST</span>
           </div>
 
           <div className="p-3.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white">
@@ -903,7 +901,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
               }`}
             >
               <Send className="w-4 h-4" />
-              <span>Publish & Generate Portal</span>
+              <span>{submitting ? "Working…" : "Publish and email it"}</span>
             </button>
           </div>
         </div>

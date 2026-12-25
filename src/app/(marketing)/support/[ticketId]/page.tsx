@@ -1,3 +1,4 @@
+import { formatIST } from "@/lib/format/datetime";
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -111,7 +112,7 @@ export default async function TicketDetailPage({ params }: Props) {
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-slate-400" />
-                <span>Opened: {new Date(ticket.created_at).toLocaleString()}</span>
+                <span>Opened: {formatIST(ticket.created_at, "datetime")}</span>
               </div>
             </div>
 

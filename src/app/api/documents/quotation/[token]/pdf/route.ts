@@ -4,7 +4,7 @@ import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getQuotationByToken, getQuotationById, getQuotationLineItems } from "@/lib/quotations/db";
-import { isClientVisible, projectPublicQuotation } from "@/lib/quotations/pricing";
+import { isClientVisible, projectPublicQuotation, STANDARD_QUOTATION_TERMS, TIMELINE_NOT_SET } from "@/lib/quotations/pricing";
 import {
   generateQuotationPdf,
   LIT_QUOTATION_ISSUER,
@@ -99,12 +99,7 @@ export async function GET(
         totalPayablePaise: 5000000,
         milestone1Paise: 2500000,
         milestone2Paise: 2500000,
-        terms: [
-          "This quotation is valid for 30 calendar days from the date of issue.",
-          "Project execution requires an executed Statement of Work (SOW) prior to active engineering commencement.",
-          "Payment structure comprises exactly two 50% milestones: Milestone 1 upon SOW execution prior to active development, and Milestone 2 upon formal delivery acceptance prior to source code and IP access transfer.",
-          "Quotation acceptance confirms agreed scope and pricing, but does not constitute a payment receipt or executed contract.",
-        ],
+        terms: STANDARD_QUOTATION_TERMS,
       };
 
       const res = await generateQuotationPdf(samplePdfData);
@@ -215,7 +210,7 @@ export async function GET(
       validUntil: formatDate(projection.valid_until),
       projectTitle: projection.project_title,
       projectBrief: projection.project_brief,
-      timelineEstimate: projection.timeline_estimate || "2 to 4 weeks",
+      timelineEstimate: projection.timeline_estimate || TIMELINE_NOT_SET,
       currency: projection.currency || "INR",
       issuer: {
         legalName: projection.issuer.legal_name || LIT_QUOTATION_ISSUER.legalEntity,

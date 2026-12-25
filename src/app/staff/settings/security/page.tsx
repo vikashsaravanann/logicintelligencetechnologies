@@ -1,3 +1,4 @@
+import { formatIST } from "@/lib/format/datetime";
 import { adminButton } from "@/components/portal/ui";
 import Image from "next/image";
 import Link from "next/link";
@@ -126,9 +127,9 @@ export default async function StaffAccountSecurityPage() {
           <ul className="divide-y divide-slate-100">
             {events.map((e) => (
               <li key={e.id} className="py-2.5 text-sm">
-                <p className="font-medium text-slate-800">{e.event_key}</p>
+                <p className="font-medium text-slate-800 first-letter:uppercase">{String(e.event_key).replace(/^workspace\./, "").replace(/[._]/g, " ")}</p>
                 <p className="text-xs text-slate-500">
-                  {e.created_at ? new Date(e.created_at).toLocaleString() : ""}
+                  {e.created_at ? formatIST(e.created_at, "datetime") : ""}
                   {(e.details as { event_reference?: string } | null)?.event_reference
                     ? ` · ${(e.details as { event_reference?: string }).event_reference}`
                     : ""}

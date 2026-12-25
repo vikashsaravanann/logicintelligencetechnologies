@@ -117,7 +117,7 @@ export function NewTechnicalDraftForm({ projects }: { projects: ProjectOpt[] }) 
         type="submit"
         disabled={busy}
         className={adminButton("primary", "md")} aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
-        {busy ? "Saving…" : "Save technical draft"}
+        {busy ? "Sending…" : "Send to the founder"}
       </button>
     </form>
   );

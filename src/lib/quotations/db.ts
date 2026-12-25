@@ -21,6 +21,7 @@ import {
   couponHasDiscount,
   couponProblem,
   validatePublishReadiness,
+  TIMELINE_NOT_SET,
 } from "@/lib/quotations/pricing";
 import { CANONICAL_SERVICES_CATALOG } from "@/lib/quotations/catalog-seed-data";
 
@@ -44,7 +45,7 @@ function mapDbRowToQuotation(row: any): QuotationRecord {
     city_state_pin: row.city_state_pin ?? null,
     project_title: row.project_title ?? "",
     project_brief: row.project_brief ?? null,
-    timeline_estimate: row.timeline_estimate ?? "2 to 4 weeks",
+    timeline_estimate: row.timeline_estimate || TIMELINE_NOT_SET,
     currency: row.currency ?? "INR",
     status: row.status as QuotationStatus,
     delivery_state: (row.delivery_state as DeliveryState) ?? "not_sent",
@@ -461,7 +462,7 @@ export async function createQuotationDraft(
     contact_phone: input.recipient_phone?.trim() || null,
     project_title: input.project_title.trim(),
     project_brief: input.project_brief?.trim() || null,
-    timeline_estimate: input.timeline_estimate?.trim() || "2 to 4 weeks",
+    timeline_estimate: input.timeline_estimate?.trim() || TIMELINE_NOT_SET,
     billing_address: Array.isArray(input.billing_address) ? input.billing_address.join(", ") : input.billing_address?.trim() || null,
     city_state_pin: input.city_state_pin?.trim() || null,
     status: "draft",

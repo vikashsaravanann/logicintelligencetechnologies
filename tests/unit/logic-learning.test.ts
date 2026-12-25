@@ -92,3 +92,19 @@ test("the skill curriculum is taught unit by unit after the LIT topics", async (
   assert.deepEqual(TEACHER_TOPICS.slice(-all.length), all);
   for (const q of all) assert.ok(q.length >= 10 && q.length <= 600);
 });
+
+test("a lesson answers the question in its own language, and general lessons are not advertisements", async () => {
+  const { isGoodLesson, lessonLanguage, teacherInstruction } = await import("../../src/lib/logic/learning/pure");
+  const english = "What is Chettinad cuisine known for?", tamil = "தமிழ்நாட்டின் பாரம்பரிய இனிப்பு வகைகள் என்ன?", tanglish = "Coimbatore la famous food enna? Konjam list pannunga.";
+  assert.deepEqual([english, tamil, tanglish].map(lessonLanguage), ["English", "Tamil", "Tanglish"]);
+  const good = "It is known for freshly ground spices, black pepper and star anise.";
+  assert.equal(isGoodLesson(english, good), true);
+  assert.equal(isGoodLesson(english, "I’m sorry, but I don’t have information on that topic."), false);
+  assert.equal(isGoodLesson(tamil, "மன்னிக்கவும், சென்னையின் சுற்றுலா இடங்கள் பற்றிய தகவல் எங்களிடம் இல்லை."), false);
+  assert.equal(isGoodLesson(tamil, good), false, "Tamil question, English answer");
+  assert.equal(isGoodLesson(tanglish, "கோயம்புத்தூரில் பல உணவுகள் பிரபலமானவை, அவற்றில் சில இங்கே உள்ளன."), false, "Tanglish question, Tamil letters");
+  assert.equal(isGoodLesson(tanglish, "Coimbatore la arisi paruppu sadam, kaalaan, elaneer paayasam romba famous."), true);
+  assert.equal(isGoodLesson(english, `${good} 그대로`), false, "a slip into another language");
+  assert.ok(!teacherInstruction(english, () => "Prices: ₹25,000").includes("₹25,000"));
+  assert.ok(teacherInstruction("What can Logic Super Intelligence do?", () => "Prices: ₹25,000").includes("₹25,000"));
+});

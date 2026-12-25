@@ -1,3 +1,4 @@
+import { workStatus } from "@/lib/staff/work-status";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
@@ -31,8 +32,11 @@ export default async function StaffDraftDetailPage({
       </Link>
       <h1 className="text-xl font-bold text-slate-900">{snap.project_title || draft.draft_number}</h1>
       <p className="text-xs text-slate-500">
-        {snap.company_name} · Status: <strong>{draft.status}</strong>
+        {snap.company_name} · Status: <strong>{workStatus(draft.status)}</strong>
       </p>
+      {draft.review_notes ? (
+        <p className="whitespace-pre-wrap rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong>Note from the founder:</strong> {draft.review_notes}</p>
+      ) : null}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 text-sm">
         <div>
           <p className="text-xs font-semibold text-slate-500">Scope</p>
@@ -47,7 +51,7 @@ export default async function StaffDraftDetailPage({
           <p className="whitespace-pre-wrap text-slate-800">{draft.timeline_notes || "—"}</p>
         </div>
         <p className="text-xs text-slate-500">
-          Commercial pricing is not editable here. Submit review is handled through Super Admin quotation workflow.
+          The founder decides about the price and sends the quotation to the client.
         </p>
       </section>
     </div>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
+import { formatIST } from "@/lib/format/datetime";
+import { workStatus } from "@/lib/staff/work-status";
 
 export const dynamic = "force-dynamic";
 
@@ -65,8 +67,8 @@ export default async function StaffQuotationsPage() {
                       {snap.project_title || d.draft_number || d.id.slice(0, 8)}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {snap.company_name || "—"} · {d.status}
-                      {d.updated_at ? ` · ${new Date(d.updated_at).toLocaleString()}` : ""}
+                      {snap.company_name || "—"} · {workStatus(d.status)}
+                      {d.updated_at ? ` · ${formatIST(d.updated_at, "datetime")}` : ""}
                     </p>
                   </Link>
                 </li>

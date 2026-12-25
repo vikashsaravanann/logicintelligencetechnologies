@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { useEffect, useState } from "react";
 
 type HealthResponse = {
@@ -105,7 +106,7 @@ export function StatusBoard() {
           </ul>
           <p className="mt-5 text-xs text-slate-500">
             {health
-              ? `Last checked ${new Date(health.timestamp).toLocaleString()} · refreshes every 60 seconds`
+              ? `Last checked ${formatIST(health.timestamp, "datetime")} · refreshes every 60 seconds`
               : "Health checks refresh automatically every 60 seconds."}
           </p>
         </div>

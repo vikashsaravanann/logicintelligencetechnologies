@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { useState } from "react";
 
 type Doc = {
@@ -12,7 +13,7 @@ type Doc = {
   createdAt: string | null;
 };
 
-export function DocumentWalletClient({ initialDocs }: { initialDocs: Doc[] }) {
+export function DocumentWalletClient({ initialDocs, canUpload }: { initialDocs: Doc[]; canUpload: boolean }) {
   const [docs, setDocs] = useState(initialDocs);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,10 +46,12 @@ export function DocumentWalletClient({ initialDocs }: { initialDocs: Doc[] }) {
 
   return (
     <div className="space-y-4">
-      <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
-        <input type="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" className="hidden" onChange={onUpload} disabled={busy} />
-        {busy ? "Uploading…" : "Upload document"}
-      </label>
+      {canUpload ? (
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 focus-within:ring-2 focus-within:ring-teal-600 hover:bg-slate-50">
+          <input type="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" className="sr-only" onChange={onUpload} disabled={busy} />
+          {busy ? "Uploading…" : "Upload document"}
+        </label>
+      ) : null}
       {error ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>
       ) : null}
@@ -64,7 +67,7 @@ export function DocumentWalletClient({ initialDocs }: { initialDocs: Doc[] }) {
                 <p className="text-xs text-slate-500">
                   {d.mimeType || "file"}
                   {d.sizeBytes != null ? ` · ${(d.sizeBytes / 1024).toFixed(1)} KB` : ""}
-                  {d.createdAt ? ` · ${new Date(d.createdAt).toLocaleString()}` : ""}
+                  {d.createdAt ? ` · ${formatIST(d.createdAt, "datetime")}` : ""}
                 </p>
               </div>
               <a

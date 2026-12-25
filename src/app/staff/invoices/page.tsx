@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
+import { formatIST } from "@/lib/format/datetime";
+import { milestoneName, workStatus } from "@/lib/staff/work-status";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,7 @@ export default async function StaffInvoicesPage() {
   const rows = await must(supabaseAdmin
     .from("invoice_preparation_requests")
     .select(
-      "id, request_number, status, engagement_id, milestone_key, deliverable_summary, created_at, updated_at, prepared_by"
+      "id, request_number, status, engagement_id, milestone_key, deliverable_summary, created_at, updated_at, prepared_by, approval_notes"
     )
     .eq("prepared_by", ctx.userId)
     .order("updated_at", { ascending: false })
@@ -44,12 +46,13 @@ export default async function StaffInvoicesPage() {
               <li key={r.id} className="px-4 py-3 text-sm">
                 <p className="font-semibold text-slate-900">{r.request_number || r.id.slice(0, 8)}</p>
                 <p className="text-xs text-slate-500">
-                  {r.milestone_key || "Milestone"} · {r.status}
-                  {r.updated_at ? ` · ${new Date(r.updated_at).toLocaleString()}` : ""}
+                  {milestoneName(r.milestone_key)} · {workStatus(r.status)}
+                  {r.updated_at ? ` · ${formatIST(r.updated_at, "datetime")}` : ""}
                 </p>
                 {r.deliverable_summary ? (
                   <p className="mt-1 text-xs text-slate-600">{r.deliverable_summary}</p>
                 ) : null}
+                {r.approval_notes ? <p className="mt-1 text-xs font-semibold text-amber-800">Note from the founder: {r.approval_notes}</p> : null}
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIST } from "@/lib/format/datetime";
 import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -417,7 +418,7 @@ export default function StaffProjectDetailClient({
                   </div>
 
                   <span className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-                    Assigned: {new Date(member.assignedAt).toLocaleDateString()}
+                    Assigned: {formatIST(member.assignedAt, "date")}
                   </span>
                 </div>
               </div>
@@ -476,7 +477,7 @@ export default function StaffProjectDetailClient({
                       <Lock className="w-3 h-3 text-amber-700" />
                       <span>Commercial Cost: Restricted to Founder</span>
                     </span>
-                    <span>Requested: {new Date(rfc.created_at).toLocaleDateString()}</span>
+                    <span>Requested: {formatIST(rfc.created_at, "date")}</span>
                   </div>
                 </div>
               ))}

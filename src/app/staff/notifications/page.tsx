@@ -1,3 +1,4 @@
+import { formatIST } from "@/lib/format/datetime";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
@@ -50,7 +51,7 @@ export default async function StaffNotificationsPage() {
                 >
                   <p className="font-semibold text-slate-900">{n.title}</p>
                   <p className="text-xs text-slate-500">
-                    {n.event_type} · {new Date(n.created_at).toLocaleString()}
+                    {formatIST(n.created_at, "datetime")}
                     {n.summary ? ` · ${n.summary}` : ""}
                   </p>
                 </a>
@@ -63,9 +64,9 @@ export default async function StaffNotificationsPage() {
               const d = (e.details || {}) as Record<string, string>;
               return (
                 <li key={e.id} className="px-4 py-3 text-sm">
-                  <p className="font-medium text-slate-900">{e.event_key}</p>
+                  <p className="font-medium text-slate-900 first-letter:uppercase">{String(e.event_key).replace(/^workspace\./, "").replace(/[._]/g, " ")}</p>
                   <p className="text-xs text-slate-500">
-                    {new Date(e.created_at).toLocaleString()}
+                    {formatIST(e.created_at, "datetime")}
                     {d.preview ? ` · ${d.preview}` : ""}
                   </p>
                 </li>

@@ -7,6 +7,8 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatINR, formatIST } from "@/lib/format/datetime";
 import { AdminBackLink } from "../components/AdminBackLink";
+import { StaffWorkPanel } from "../components/StaffWorkPanel";
+import { listStaffWork } from "@/lib/staff/work";
 import { markInvoicePaid } from "./actions";
 
 export const metadata: Metadata = {
@@ -85,6 +87,8 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
   const statusFilter = resolvedParams.status?.trim() || "";
   const query = resolvedParams.q?.trim().toLowerCase() || "";
 
+  const staffRequests = await listStaffWork("invoice");
+
   const { data, error } = await supabaseAdmin
     .from("invoices")
     .select("id, invoice_code, client_name, client_email, amount, currency, status, due_date, paid_at, created_at, description")
@@ -155,6 +159,8 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
           <Link href="/admin/invoices/new" className={adminButton("primary")}>New invoice</Link>
         }
       />
+
+      <StaffWorkPanel kind="invoice" items={staffRequests} />
 
       {/* Stats / KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

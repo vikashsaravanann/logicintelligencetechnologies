@@ -1,5 +1,6 @@
 'use client';
 
+import { formatIST } from "@/lib/format/datetime";
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useMemo } from 'react';
@@ -558,7 +559,7 @@ export default function EngagementHubClient({
                           </span>
                         )}
                         <span className="block text-[10px] font-mono text-slate-400 mt-0.5">
-                          Created: {new Date(eng.created_at).toLocaleDateString()}
+                          Created: {formatIST(eng.created_at, "date")}
                         </span>
                       </td>
 
