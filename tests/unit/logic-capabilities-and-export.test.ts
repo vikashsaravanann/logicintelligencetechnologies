@@ -6,6 +6,7 @@ require.cache[require.resolve("server-only")] = {
   exports: {},
 } as unknown as NodeModule;
 
+import { CANONICAL_SERVICES_CATALOG } from "../../src/lib/quotations/catalog-seed-data.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -90,7 +91,7 @@ test("System prompt & company digest include clarify-first, exam weightage, CLI 
   assert.match(sys, /```prompt/);
 
   const digest = companyDigest();
-  assert.match(digest, /77 billable service items/i);
+  assert.ok(digest.includes(`${CANONICAL_SERVICES_CATALOG.length} billable service items`), "the number comes from the real service list");
   assert.match(digest, /USD/);
   assert.match(digest, /4\.0%/);
   assert.match(digest, /₹49/);

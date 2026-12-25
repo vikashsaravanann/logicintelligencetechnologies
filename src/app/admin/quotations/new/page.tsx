@@ -27,11 +27,11 @@ export default async function AdminNewQuotationPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
-          <AdminBackLink href="/admin/quotations" label="Quotation Registry" />
+          <AdminBackLink href="/admin/quotations" label="Quotations" />
           <div className="mt-3 flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-blue-50 text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
               <FilePlus className="w-3 h-3" />
-              Quotation Wizard
+              7 steps
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-mono font-medium">
               <ShieldCheck className="w-3 h-3" />
@@ -39,10 +39,10 @@ export default async function AdminNewQuotationPage() {
             </span>
           </div>
           <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            Create Client Quotation
+            New quotation
           </h1>
           <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Author an itemized IT service quotation across the 77-service catalog with dual 50% milestone billing.
+            Choose from {catalog.length} services, set the prices and send the quotation. The client pays in two halves.
           </p>
         </div>
       </div>

@@ -18,6 +18,7 @@ import {
 import { productsData, productHref } from "@/data/productsData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { industriesData } from "@/data/industriesData";
+import { CANONICAL_SERVICES_CATALOG } from "@/lib/quotations/catalog-seed-data";
 import { blogPosts } from "@/data/blogData";
 import { OPEN_ROLES, JOB_CATEGORIES, ROLE_LOCATION_NOTE, ROLE_WORK_MODE } from "@/data/jobsRolesData";
 import { LOGIC_PLANS } from "@/config/logic-plans";
@@ -79,7 +80,7 @@ export function companyDigest(): string {
   const lines = [
     `WEBSITE A–Z DIGEST (paths are on ${SITE}):`,
     "## Company",
-    `Logic Intelligence Technologies (LIT), ${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}. MSME Udyam ${COMPANY.registration.msmeUdyamNumber}. Founder & CEO ${FOUNDER.name} (/about/founder; also CTO of the Coimbatore Startup Community). Email ${COMPANY.email}, phone/WhatsApp ${COMPANY.phone}. Payments online through Logic Intelligence Technologies, in INR (with USD equivalents shown for international reference on /pricing); GST is not charged until LIT registers for GST. No free demos, trials or free tiers. Custom written quotations cover all 77 billable service items across 20 core services. Contact: /contact. Paid consultation ${p(CONSULTATION_FEE_PAISE)} (/book-consultation). Paid project enquiry ${p(PROJECT_ENQUIRY_FEE_PAISE)}, credited to the first invoice. Agreements carry a SHA-256 fingerprint, verifiable at /verify.`,
+    `Logic Intelligence Technologies (LIT), ${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}. MSME Udyam ${COMPANY.registration.msmeUdyamNumber}. Founder & CEO ${FOUNDER.name} (/about/founder; also CTO of the Coimbatore Startup Community). Email ${COMPANY.email}, phone/WhatsApp ${COMPANY.phone}. Payments online through Logic Intelligence Technologies, in INR (with USD equivalents shown for international reference on /pricing); GST is not charged until LIT registers for GST. No free demos, trials or free tiers. Custom written quotations cover all ${CANONICAL_SERVICES_CATALOG.length} billable service items across 20 core services. Contact: /contact. Paid consultation ${p(CONSULTATION_FEE_PAISE)} (/book-consultation). Paid project enquiry ${p(PROJECT_ENQUIRY_FEE_PAISE)}, credited to the first invoice. Agreements carry a SHA-256 fingerprint, verifiable at /verify.`,
     `## Services (${SERVICE_COUNT}) — starting prices; final price comes from a quotation (/pricing)`,
     ...SERVICE_STARTER_PLANS.map((x) => `- ${x.name}: from ${p(x.startingPricePaise)}${x.unit === "month" ? "/month" : ""} (/services/${x.slug}); maintenance ${p(x.maintenance.essential)}–${p(x.maintenance.priority)}/month`),
     "## Packages",

@@ -303,7 +303,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           </div>
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Client Profile & Recipient</h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">Recipient organization details for quotation projection.</p>
+            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">Who the quotation is for.</p>
           </div>
         </div>
 
@@ -314,7 +314,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
               <Building className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="e.g. Apex Global Health Pvt Ltd"
+                placeholder="Company name"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -329,7 +329,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
               <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="e.g. Dr. Arvind Swaminathan"
+                placeholder="Name of the person"
                 value={contactName}
                 onChange={(e) => setContactName(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -344,7 +344,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
               <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="email"
-                placeholder="e.g. arvind@apexhealth.in"
+                placeholder="name@company.com"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -359,7 +359,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
               <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="+91 98401 22345"
+                placeholder="+91 and 10 digits"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -371,7 +371,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
             <label className="block text-xs font-semibold text-slate-700 mb-1">Billing Street Address</label>
             <input
               type="text"
-              placeholder="12 Healthcare Avenue, Anna Nagar"
+              placeholder="Door number, street, area"
               value={billingAddress}
               onChange={(e) => setBillingAddress(e.target.value)}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -382,7 +382,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
             <label className="block text-xs font-semibold text-slate-700 mb-1">City, State & PIN Code</label>
             <input
               type="text"
-              placeholder="Chennai, Tamil Nadu 600040"
+              placeholder="City, state and PIN code"
               value={cityStatePin}
               onChange={(e) => setCityStatePin(e.target.value)}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -399,7 +399,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           </div>
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Project Title, Brief & Timeline</h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">High-level commercial identity displayed on header and contract.</p>
+            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">The title the client sees on the quotation.</p>
           </div>
         </div>
 
@@ -419,7 +419,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
             <label className="block text-xs font-semibold text-slate-700 mb-1">Timeline Estimate</label>
             <input
               type="text"
-              placeholder="e.g. 3 to 5 weeks"
+              placeholder="For example: 3 to 5 weeks"
               value={timelineEstimate}
               onChange={(e) => setTimelineEstimate(e.target.value)}
               className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -630,7 +630,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
                                 {cfg.isIncludedNoCharge ? (
                                   <input
                                     type="text"
-                                    placeholder="Waiver rationale (e.g. Complimentary launch setup)"
+                                    placeholder="Why it is free, for example: launch setup"
                                     value={cfg.chargeWaiverReason}
                                     onChange={(e) =>
                                       updateLine(item.service_code, { chargeWaiverReason: e.target.value })
@@ -689,7 +689,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           </div>
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Discounts & Coupon Application</h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">Founder direct goodwill discount or authorized promotional coupon.</p>
+            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">A discount from you, or one of your coupons.</p>
           </div>
         </div>
 
@@ -823,7 +823,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           </div>
           <div>
             <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Issuer Profile & Terms</h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">Canonical issuer credentials embedded in the official PDF & portal.</p>
+            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">These company details are printed on the PDF.</p>
           </div>
         </div>
 
@@ -846,7 +846,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           <label className="block text-xs font-semibold text-slate-700 mb-1">Internal Staff Notes</label>
           <textarea
             rows={2}
-            placeholder="Confidential notes for internal sales records (never leaked to client portal)..."
+            placeholder="Notes for yourself. The client never sees them."
             value={internalNotes}
             onChange={(e) => setInternalNotes(e.target.value)}
             className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--lit-border-light,#DFE7EF)] focus:ring-2 focus:ring-blue-500"
@@ -861,8 +861,8 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
             7
           </div>
           <div>
-            <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Validation & Publication Gate</h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">Ensure invariant compliance before issuing secure link.</p>
+            <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Check and publish</h2>
+            <p className="text-xs text-[var(--lit-text-muted,#52677C)]">Check the points below, then publish.</p>
           </div>
         </div>
 
@@ -877,7 +877,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5">
             <div className="flex items-center gap-2 text-amber-900 font-semibold text-xs">
               <AlertTriangle className="w-4 h-4 text-amber-700" />
-              <span>Cannot Publish: {calculations.validationErrors.length} Requirement(s) Pending</span>
+              <span>Still missing before you can publish</span>
             </div>
             <ul className="list-disc list-inside text-xs text-amber-800 space-y-1">
               {calculations.validationErrors.map((err, i) => (
@@ -885,13 +885,13 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
               ))}
             </ul>
             <p className="text-[11px] text-amber-700 pt-1">
-              * Note: You may still save as a Draft and finalize pricing later.
+              You can save a draft now and finish the prices later.
             </p>
           </div>
         ) : (
           <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>All publication checks passed! Ready to issue quotation with verified MSME credentials.</span>
+            <span>Everything is filled in. You can publish.</span>
           </div>
         )}
 
@@ -900,7 +900,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
             href="/admin/quotations"
             className="text-xs text-slate-500 hover:text-slate-800 transition-colors"
           >
-            ← Cancel & Return to Registry
+            Cancel
           </Link>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
