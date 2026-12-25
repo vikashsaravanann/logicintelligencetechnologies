@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
+import { canHandleTicket } from "@/lib/support/ticket-access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { TicketReplyForm } from "./TicketReplyForm";
 
@@ -23,7 +24,7 @@ export default async function StaffTicketDetailPage({
     .maybeSingle();
 
   if (!ticket) notFound();
-  if (ticket.assigned_staff_id && ticket.assigned_staff_id !== ctx.userId && !ctx.isSuperAdmin) {
+  if (!canHandleTicket(ctx, ticket.assigned_staff_id)) {
     notFound();
   }
 

@@ -123,7 +123,7 @@ export const DIGITAL_AGREEMENT_CATALOG: Record<AgreementCategoryKey, DigitalAgre
         id: 'sow-07',
         number: '07',
         title: 'Commercial Terms, Invoicing & Payment',
-        body: 'All amounts are payable online through Cashfree Payments against formal LIT Tax Invoices. A payment counts as received once Cashfree confirms it; LIT then issues the invoice and receipt automatically and releases the next milestone. Prices are exclusive of GST unless stated otherwise.',
+        body: 'All amounts are payable online through Cashfree Payments against invoices issued by LIT. A payment counts as received once Cashfree confirms it; LIT then issues the invoice and receipt automatically and releases the next milestone. Prices are exclusive of GST unless stated otherwise.',
       },
       {
         id: 'sow-08',

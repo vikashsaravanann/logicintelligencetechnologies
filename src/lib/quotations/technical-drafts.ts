@@ -122,7 +122,6 @@ const FORBIDDEN_COMMERCIAL_INPUT_KEYS = [
 
 const inMemoryTechnicalDrafts = new Map<string, QuotationTechnicalDraft>();
 const inMemoryCommercialApprovals = new Map<string, QuotationCommercialApprovalRecord>();
-let draftCounter = 100;
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -280,14 +279,14 @@ export async function createQuotationTechnicalDraft(params: {
     (params.rawPayload.client_snapshot as Record<string, unknown>) ??
     {};
 
-  draftCounter += 1;
   const now = new Date().toISOString();
   const draft: QuotationTechnicalDraft = {
     id: crypto.randomUUID(),
     quotation_id: null,
     engagement_id: engagementId,
     client_id: clientId,
-    draft_number: `LIT-TECH-DRAFT-2026-${String(draftCounter).padStart(4, '0')}`,
+    // Random part: every server keeps its own counter, so a counted number could repeat.
+    draft_number: `LIT-TECH-DRAFT-${now.slice(0, 4)}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
     status: 'technical_draft',
     client_snapshot: {
       company_name: String(snapshotRaw.company_name ?? snapshotRaw.companyName ?? ''),
@@ -426,7 +425,7 @@ export async function getQuotationTechnicalDraftById(params: {
     }
   }
 
-  if (!draft) {
+  if (!draft && !supabase) {
     draft = inMemoryTechnicalDrafts.get(params.draftId) ?? null;
   }
 
@@ -680,6 +679,9 @@ export async function submitQuotationTechnicalDraftForApproval(params: {
   if (!found.ok) return found;
 
   const draft = found.draft;
+  if (draft.status !== 'technical_draft' && draft.status !== 'changes_requested') {
+    return { ok: false, status: 409, message: 'This draft was already submitted or decided.' };
+  }
   if (draft.technical_line_items.length === 0) {
     return {
       ok: false,
@@ -791,7 +793,13 @@ export async function approveAndPriceQuotationBySuperAdmin(params: {
 
   let draft: QuotationTechnicalDraft | null = null;
   if (params.technicalDraftId) {
-    draft = inMemoryTechnicalDrafts.get(params.technicalDraftId) ?? null;
+    const found = await getQuotationTechnicalDraftById({
+      actorUserId: params.actorUserId,
+      actorRole: params.actorRole,
+      draftId: params.technicalDraftId,
+    });
+    if (found.ok) draft = found.draft;
+    else if (getServiceClient()) return { ok: false, status: 404, message: found.message };
   }
 
   const now = new Date().toISOString();

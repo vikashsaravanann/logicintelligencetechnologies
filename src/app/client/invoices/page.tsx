@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { getPortalContext, listOwnRows } from "@/lib/client-portal/data";
 import { formatINR, formatIST } from "@/lib/format/datetime";
+import { GST_REGISTERED, GSTIN } from "@/config/tax";
 import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
@@ -29,10 +30,10 @@ export default async function ClientInvoicesPage() {
   const invoices = await listOwnRows(portal, "invoices");
 
   const totalInvoices = invoices?.length || 0;
-  const totalBilled = invoices?.reduce((acc, i) => acc + (Number(i.amount) || 0), 0) || 0;
+  const totalBilled = invoices?.filter((i) => i.status !== "Cancelled").reduce((acc, i) => acc + (Number(i.amount) || 0), 0) || 0;
   const paidInvoices = invoices?.filter((i) => i.status === "Paid") || [];
   const paidAmount = paidInvoices.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
-  const pendingInvoices = invoices?.filter((i) => i.status !== "Paid") || [];
+  const pendingInvoices = invoices?.filter((i) => i.status !== "Paid" && i.status !== "Cancelled") || [];
   const pendingAmount = pendingInvoices.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
 
   return (
@@ -57,7 +58,7 @@ export default async function ClientInvoicesPage() {
             Invoices & Billing History
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Real-time milestone accounts, verified GST compliance receipts, and electronic settlement records.
+            Your invoices, what is paid and what is still due.
           </p>
         </div>
 
@@ -119,14 +120,14 @@ export default async function ClientInvoicesPage() {
         {/* Compliance */}
         <div className="p-4 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
           <div className="flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)] font-mono mb-1">
-            <span>Tax Compliance</span>
+            <span>GST</span>
             <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
           </div>
           <div className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] font-mono mt-0.5">
-            GST Verified
+            {GST_REGISTERED ? "18% GST" : "No GST"}
           </div>
           <p className="text-[10px] text-[var(--lit-text-muted,#52677C)] mt-0.5">
-            SAC Code 998314
+            {GST_REGISTERED ? `GSTIN ${GSTIN}` : "Not registered under GST"}
           </p>
         </div>
       </div>
@@ -139,7 +140,7 @@ export default async function ClientInvoicesPage() {
               Commercial Invoices
             </h2>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Structured milestone disbursements with itemized taxation and delivery verification.
+              Every invoice issued to you, newest first.
             </p>
           </div>
           <span className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
@@ -163,6 +164,7 @@ export default async function ClientInvoicesPage() {
               {invoices && invoices.length > 0 ? (
                 invoices.map((inv) => {
                   const isPaid = inv.status === "Paid";
+                  const isCancelled = inv.status === "Cancelled";
                   return (
                     <tr key={inv.id} className="hover:bg-[var(--lit-cloud,#F7F9FC)]/60 transition-colors">
                       <td className="py-4 px-6 font-mono font-bold text-[var(--lit-navy,#0B2545)] text-xs">
@@ -170,7 +172,7 @@ export default async function ClientInvoicesPage() {
                       </td>
                       <td className="py-4 px-6">
                         <span className="text-xs font-semibold text-[var(--lit-ink,#121826)] block">
-                          Milestone Engineering Disbursement
+                          {inv.description || "Project services"}
                         </span>
                         {inv.client_name && (
                           <span className="text-[10px] text-[var(--lit-text-muted,#52677C)]">
@@ -182,7 +184,7 @@ export default async function ClientInvoicesPage() {
                         {formatINR(inv.amount)}
                       </td>
                       <td className="py-4 px-6 text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
-                        {inv.due_date ? formatIST(inv.due_date, "date") : "Net 15 Days"}
+                        {inv.due_date ? formatIST(inv.due_date, "date") : "Not set"}
                       </td>
                       <td className="py-4 px-6">
                         <span
@@ -206,6 +208,8 @@ export default async function ClientInvoicesPage() {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Paid in Full</span>
                           </span>
+                        ) : isCancelled ? (
+                          <span className="text-xs text-[var(--lit-text-muted,#52677C)]">Nothing to pay</span>
                         ) : (
                           <Link
                             href={`/contact?subject=Invoice%20Settlement%20${encodeURIComponent(inv.invoice_code || inv.id)}`}
@@ -237,7 +241,7 @@ export default async function ClientInvoicesPage() {
                           href="/client/projects"
                           className={adminButton("secondary", "sm")}
                         >
-                          <span>Review Active Sprints</span>
+                          <span>View your projects</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                       </div>

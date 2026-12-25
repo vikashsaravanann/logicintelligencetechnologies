@@ -1,7 +1,7 @@
 import { CONSOLE_USAGE_DAYS, CONSOLE_USAGE_FIELDS, CONSOLE_USAGE_ROWS } from "@/config/console-usage";
 import { MODEL_ID_VALUES, normalizeModelInput } from "@/config/logic-models";
 import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { db, getSignedInUser, usageLimitsFor } from "@/lib/logic/server";
@@ -389,11 +389,17 @@ export async function POST(request: Request, { params }: Ctx) {
       if (!convo) return fail(404, "Conversation not found");
       const { data: upto } = await db.from("logic_messages").select("created_at").eq("id", b.messageId).eq("conversation_id", b.conversationId).maybeSingle();
       if (!upto) return fail(404, "Message not found");
-      const { data: msgs } = await db.from("logic_messages").select("role, content, model, created_at").eq("conversation_id", b.conversationId).lte("created_at", upto.created_at).order("created_at").limit(400);
+      const { data: msgs } = await db.from("logic_messages").select("role, content, model, created_at").eq("conversation_id", b.conversationId).lte("created_at", upto.created_at).order("created_at", { ascending: false }).limit(400);
       const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: `Branch · ${convo.title}`.slice(0, 120), project_id: convo.project_id }).select("id").single();
       if (error || !created) return fail(500, "Could not branch the chat");
-      const rows = ((msgs ?? []) as { role: string; content: string; model: string | null; created_at: string }[]).map((m) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, model: m.model, created_at: m.created_at }));
-      if (rows.length) await db.from("logic_messages").insert(rows);
+      const rows = ((msgs ?? []) as { role: string; content: string; model: string | null; created_at: string }[]).reverse().map((m) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, model: m.model, created_at: m.created_at }));
+      if (rows.length) {
+        const { error: copyError } = await db.from("logic_messages").insert(rows);
+        if (copyError) {
+          await db.from("logic_conversations").delete().eq("id", created.id).eq("user_id", user.id);
+          return fail(500, "Could not copy the chat");
+        }
+      }
       return ok({ conversationId: created.id });
     }
 
@@ -402,11 +408,17 @@ export async function POST(request: Request, { params }: Ctx) {
       if (!b) return fail(422, "Invalid link");
       const { data: share } = await db.from("logic_shares").select("conversation_id, title").eq("slug", b.slug).is("revoked_at", null).maybeSingle();
       if (!share) return fail(404, "This shared chat is no longer available.");
-      const { data: msgs } = await db.from("logic_messages").select("role, content, model, created_at").eq("conversation_id", share.conversation_id).order("created_at").limit(400);
+      const { data: msgs } = await db.from("logic_messages").select("role, content, model, created_at").eq("conversation_id", share.conversation_id).order("created_at", { ascending: false }).limit(400);
       const { data: created, error } = await db.from("logic_conversations").insert({ user_id: user.id, title: `Shared · ${share.title ?? "chat"}`.slice(0, 120) }).select("id").single();
       if (error || !created) return fail(500, "Could not copy the chat");
-      const rows = ((msgs ?? []) as { role: string; content: string; model: string | null; created_at: string }[]).map((m) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, model: m.model, created_at: m.created_at }));
-      if (rows.length) await db.from("logic_messages").insert(rows);
+      const rows = ((msgs ?? []) as { role: string; content: string; model: string | null; created_at: string }[]).reverse().map((m) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, model: m.model, created_at: m.created_at }));
+      if (rows.length) {
+        const { error: copyError } = await db.from("logic_messages").insert(rows);
+        if (copyError) {
+          await db.from("logic_conversations").delete().eq("id", created.id).eq("user_id", user.id);
+          return fail(500, "Could not copy the chat");
+        }
+      }
       return ok({ conversationId: created.id });
     }
 
@@ -453,11 +465,11 @@ export async function POST(request: Request, { params }: Ctx) {
         .select("id, name, prefix, last4, requests, scopes, expires_at, source_label, created_at, last_used_at")
         .single();
       if (error || !data) return fail(500, "Could not create the key");
-      void notifyApiKeyCreated({
+      after(() => notifyApiKeyCreated({
         userId: user.id,
         email: user.email,
         keyName: b.name,
-      }).catch(() => undefined);
+      }).catch(() => undefined));
       // The full key is returned once and never stored.
       return ok({ key: k.key, record: data });
     }
@@ -470,9 +482,14 @@ export async function POST(request: Request, { params }: Ctx) {
         const { data: created } = await db.from("logic_conversations").insert({ user_id: user.id, title: `Imported · ${c.title}`.slice(0, 120) }).select("id").single();
         if (!created) continue;
         const base = Date.now() - c.messages.length * 1000;
-        await db.from("logic_messages").insert(c.messages.map((m, i) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, created_at: new Date(base + i * 1000).toISOString() })));
+        const { error: importError } = await db.from("logic_messages").insert(c.messages.map((m, i) => ({ conversation_id: created.id, user_id: user.id, role: m.role, content: m.content, created_at: new Date(base + i * 1000).toISOString() })));
+        if (importError) {
+          await db.from("logic_conversations").delete().eq("id", created.id).eq("user_id", user.id);
+          continue;
+        }
         made++;
       }
+      if (!made) return fail(500, "Could not import these chats. Please try again.");
       return ok({ imported: made });
     }
 
@@ -531,29 +548,32 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   if (!user) return fail(401, "Sign in required");
   const [action, id] = (await params).action;
   if (action === "shares" && id) {
-    await db.from("logic_shares").update({ revoked_at: new Date().toISOString() }).eq("slug", id).eq("user_id", user.id);
+    const { error } = await db.from("logic_shares").update({ revoked_at: new Date().toISOString() }).eq("slug", id).eq("user_id", user.id);
+    if (error) return fail(500, "Could not turn off this link. It still works; please try again.");
     return ok();
   }
   if (action === "memories") {
+    if (id && !uuid.safeParse(id).success) return fail(422, "Invalid id");
     const q = db.from("logic_memories").delete().eq("user_id", user.id);
-    if (id) {
-      if (!uuid.safeParse(id).success) return fail(422, "Invalid id");
-      await q.eq("id", id);
-    } else await q;
+    const { error } = await (id ? q.eq("id", id) : q);
+    if (error) return fail(500, "Could not delete. Please try again.");
     return ok();
   }
   if (action === "api-keys" && id && uuid.safeParse(id).success) {
-    await db.from("logic_api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
+    const { error } = await db.from("logic_api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id).eq("user_id", user.id);
+    if (error) return fail(500, "Could not delete this key. It still works; please try again.");
     return ok();
   }
   if (action === "assistants" && id && uuid.safeParse(id).success) {
-    await db.from("logic_assistants").delete().eq("id", id).eq("user_id", user.id);
+    const { error } = await db.from("logic_assistants").delete().eq("id", id).eq("user_id", user.id);
+    if (error) return fail(500, "Could not delete this assistant. Please try again.");
     return ok();
   }
   if (action === "task-data") {
     const { data } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
     const prefs = { ...((data?.prefs ?? {}) as Record<string, unknown>), task: { enabled: false, network: false } };
-    await db.from("user_settings").upsert({ user_id: user.id, prefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    const { error } = await db.from("user_settings").upsert({ user_id: user.id, prefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (error) return fail(500, "Could not save. Please try again.");
     return ok();
   }
   return fail(404, "Not found");

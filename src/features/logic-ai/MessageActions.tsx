@@ -317,7 +317,7 @@ export function MessageActions({
       {sheet === "thinking" ? (
         <GlassSheet title="Thinking steps" theme={theme} onClose={() => setSheet(null)}>
           <ol className="relative ml-2 border-l-2 border-sky-200 pl-5">
-            {(msg.trace?.length ? msg.trace : ["Read your message", "Checked Logic Intelligence Technologies knowledge", `Wrote the answer with ${msg.model ?? "Logic Swift 1.0"}`]).map((t, i) => (
+            {(msg.trace?.length ? msg.trace : ["No steps were recorded for this reply."]).map((t, i) => (
               <li key={i} className="relative pb-4 text-[14.5px] text-[var(--lit-ink,#0F172A)]">
                 <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-sky-500" />
                 {t}

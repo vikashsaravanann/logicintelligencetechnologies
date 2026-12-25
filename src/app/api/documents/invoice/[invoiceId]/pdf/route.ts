@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
 import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
+import { GST_REGISTERED } from "@/config/tax";
 import { DOCUMENTS_BUCKET } from "@/lib/documents/storage";
 import { generateTaxInvoicePdf, TaxInvoiceData } from "@/lib/pdf/invoice-receipt-generator";
 
@@ -47,7 +48,7 @@ export async function GET(
 
   if (!user || user.is_anonymous) {
     return NextResponse.json(
-      { error: "Authentication required to view tax invoice" },
+      { error: "Authentication required to view this invoice" },
       { status: 401 }
     );
   }
@@ -166,7 +167,7 @@ export async function GET(
         const cgstINR = Number(paymentReq.cgst_paise || 0) / 100;
         const sgstINR = Number(paymentReq.sgst_paise || 0) / 100;
         const igstINR = Number(paymentReq.igst_paise || 0) / 100;
-        const taxRate = paymentReq.gst_rate_bps ? paymentReq.gst_rate_bps / 100 : 18;
+        const taxRate = Number(paymentReq.gst_rate_bps || 0) / 100;
         const isInterstate = Boolean(paymentReq.is_interstate);
         const isApproved = paymentReq.status === "approved";
 
@@ -183,7 +184,7 @@ export async function GET(
             attentionName: billing?.contact_name !== billing?.legal_name ? billing?.contact_name : undefined,
             billingAddress: billing
               ? [billing.address_line1, billing.address_line2].filter(Boolean)
-              : "Client Billing Address",
+              : [],
             cityStatePin: billing ? `${billing.city}, ${billing.state} ${billing.postal_code}, ${billing.country}` : undefined,
             email: billing?.email || "",
             phone: billing?.phone || undefined,
@@ -191,7 +192,7 @@ export async function GET(
           },
           items: [
             {
-              description: paymentReq.milestone_title || "Enterprise Architecture & Discovery Milestone",
+              description: paymentReq.milestone_title || "Project payment",
               subDescription: `Stage ${paymentReq.stage_number || 6} Payment · Project Milestone Services`,
               quantity: 1,
               unitPrice: subtotalINR,
@@ -240,7 +241,11 @@ export async function GET(
       const { data: legacyInv } = await legacyQuery.maybeSingle();
 
       if (legacyInv) {
-        if (!isStaffAdmin && legacyInv.user_id !== user.id && legacyInv.client_id !== user.id) {
+        const isOwnEmail =
+          Boolean(user.email_confirmed_at) &&
+          Boolean(userEmail) &&
+          String(legacyInv.client_email || "").trim().toLowerCase() === userEmail;
+        if (!isStaffAdmin && legacyInv.user_id !== user.id && !isOwnEmail) {
           return NextResponse.json(
             { error: "Forbidden: You do not have permission to view this invoice" },
             { status: 403 }
@@ -248,7 +253,8 @@ export async function GET(
         }
 
         const invAmount = Number(legacyInv.amount || 0);
-        const subtotal = Number((invAmount / 1.18).toFixed(2));
+        // GST is part of the amount only once the company is registered for it.
+        const subtotal = GST_REGISTERED ? Number((invAmount / 1.18).toFixed(2)) : invAmount;
         const taxTotal = Number((invAmount - subtotal).toFixed(2));
         const halfTax = Number((taxTotal / 2).toFixed(2));
         const docNum = legacyInv.invoice_code || `LIT-INV-${legacyInv.id.slice(0, 8).toUpperCase()}`;
@@ -258,22 +264,22 @@ export async function GET(
           dateIssued: formatDate(legacyInv.created_at),
           dueDate: formatDate(legacyInv.due_date),
           placeOfSupply: "Tamil Nadu (Code 33)",
-          milestoneRef: "Information Technology & Software Services",
+          milestoneRef: legacyInv.description || "Information Technology & Software Services",
           client: {
             legalName: legacyInv.client_name || "Client",
-            billingAddress: "Registered Office Address",
-            email: "",
+            billingAddress: [],
+            email: legacyInv.client_email || "",
           },
           items: [
             {
-              description: "Professional IT & Cloud Infrastructure Services",
+              description: legacyInv.description || "Information Technology & Software Services",
               quantity: 1,
               unitPrice: subtotal,
-              taxRatePercent: 18,
+              taxRatePercent: GST_REGISTERED ? 18 : 0,
               amount: subtotal,
             },
           ],
-          taxType: "INTRA_STATE",
+          taxType: GST_REGISTERED ? "INTRA_STATE" : "EXEMPT",
           subtotal: subtotal,
           cgstAmount: halfTax,
           sgstAmount: Number((taxTotal - halfTax).toFixed(2)),

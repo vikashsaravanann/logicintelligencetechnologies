@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runLogicWorkflow } from "../../src/lib/lang/agent-graph";
-import { SupabaseCheckpointSaver, createTestCheckpointBackend } from "../../src/lib/lang/checkpointer";
+import { SupabaseCheckpointSaver, createMemoryCheckpointBackend } from "../../src/lib/lang/checkpointer";
 import { extractCandidateMemories } from "../../src/lib/lang/memory";
 import { extractGroundedFacts } from "../../src/lib/lang/extract";
 import { toSpokenText } from "../../src/features/logic-ai/speech";
@@ -29,7 +29,7 @@ async function runScenarioSimulation(opts: {
   turns: ScenarioTurn[];
   rubric: JudgeRubric;
 }) {
-  const checkpointer = new SupabaseCheckpointSaver({ userId: "sim-user-1", backend: createTestCheckpointBackend() });
+  const checkpointer = new SupabaseCheckpointSaver({ userId: "sim-user-1", backend: createMemoryCheckpointBackend() });
   for (let i = 0; i < opts.turns.length; i++) {
     const t = opts.turns[i];
     const out = await runLogicWorkflow({

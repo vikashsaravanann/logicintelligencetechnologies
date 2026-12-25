@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
+import { getStaffSession } from "@/lib/auth/session";
 import { env } from "@/config/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getWalletDocumentSignedUrl, WALLET_BUCKET } from "@/lib/workspaces/wallet-service";
 import { getSelfStaffWorkspace } from "@/lib/workspaces/service";
 
 export const runtime = "nodejs";
 
-const MAX = 15 * 1024 * 1024;
+// The hosting platform accepts at most 4.5 MB per request.
+const MAX = 4 * 1024 * 1024;
 const ALLOWED = new Set([
   "application/pdf",
   "image/jpeg",
@@ -17,6 +20,20 @@ const ALLOWED = new Set([
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
+
+/** Open one of your own documents: a private link that works for 15 minutes. */
+export async function GET(req: NextRequest) {
+  const session = await getStaffSession();
+  if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  const id = req.nextUrl.searchParams.get("id") || "";
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+  try {
+    const { signedUrl } = await getWalletDocumentSignedUrl(id, session.userId, false);
+    return NextResponse.redirect(signedUrl, { status: 302, headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "This document could not be opened." }, { status: 404 });
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,34 +61,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "FILE_REQUIRED" }, { status: 400 });
     }
     if (file.size > MAX) {
-      return NextResponse.json({ error: "FILE_TOO_LARGE" }, { status: 400 });
+      return NextResponse.json({ error: "The file must be smaller than 4 MB." }, { status: 400 });
     }
-    if (file.type && !ALLOWED.has(file.type)) {
-      return NextResponse.json({ error: "INVALID_TYPE" }, { status: 400 });
+    if (!ALLOWED.has(file.type)) {
+      return NextResponse.json({ error: "Please choose a PDF, Word, text, JPG, PNG or WebP file." }, { status: 400 });
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
     const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(0, 120);
     const path = `${user.id}/${Date.now()}-${safeName}`;
 
-    // Prefer staff-documents bucket; fall back to staff-avatars path namespace if needed
-    let bucket = "staff-documents";
-    let up = await supabaseAdmin.storage.from(bucket).upload(path, bytes, {
-      contentType: file.type || "application/octet-stream",
+    // Private bucket only. Staff photos live in a public one, so documents never go there.
+    const up = await supabaseAdmin.storage.from(WALLET_BUCKET).upload(path, bytes, {
+      contentType: file.type,
       upsert: false,
     });
     if (up.error) {
-      bucket = "staff-avatars";
-      up = await supabaseAdmin.storage.from(bucket).upload(`docs/${path}`, bytes, {
-        contentType: file.type || "application/octet-stream",
-        upsert: false,
-      });
-      if (up.error) {
-        return NextResponse.json({ error: up.error.message }, { status: 500 });
-      }
+      console.error("[staff/documents] upload failed:", up.error.message);
+      return NextResponse.json({ error: "Could not store the document. Please try again." }, { status: 500 });
     }
-
-    const storagePath = bucket === "staff-documents" ? path : `docs/${path}`;
     const { data: row, error: insErr } = await supabaseAdmin
       .from("staff_document_wallet")
       .insert({
@@ -79,14 +87,15 @@ export async function POST(req: NextRequest) {
         file_name: file.name,
         file_size_bytes: file.size,
         mime_type: file.type || null,
-        storage_path: storagePath,
-        category: "personal",
+        storage_path: path,
+        category: "other",
         description: null,
       })
       .select("id, file_name, file_size_bytes, mime_type, category, description, created_at")
       .single();
 
     if (insErr || !row) {
+      await supabaseAdmin.storage.from(WALLET_BUCKET).remove([path]);
       return NextResponse.json({ error: insErr?.message || "INSERT_FAILED" }, { status: 500 });
     }
 

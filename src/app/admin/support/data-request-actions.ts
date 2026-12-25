@@ -1,5 +1,6 @@
 "use server";
 
+import { deleteChats } from "@/lib/logic/delete-chats";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireCapabilityAction } from "@/lib/auth/session";
@@ -27,12 +28,15 @@ export async function completeDeletionRequest(formData: FormData): Promise<void>
   const uid = req.user_id as string | null;
   let note = "Logic Super Intelligence data, keys and settings deleted.";
   if (uid) {
-    await db.from("logic_conversations").delete().eq("user_id", uid);
-    await db.from("logic_usage_daily").delete().eq("user_id", uid);
-    await db.from("user_provider_keys").delete().eq("user_id", uid);
-    await db.from("user_settings").delete().eq("user_id", uid);
+    // The request stays open if any step fails, so it can be run again.
+    if (!(await deleteChats(uid))) throw new Error("The chats could not be deleted. Nothing was marked complete; please try again.");
+    for (const table of ["logic_usage_daily", "user_provider_keys", "user_settings"]) {
+      const { error } = await db.from(table).delete().eq("user_id", uid);
+      if (error) throw new Error("Some account data could not be deleted. The request is still open; please try again.");
+    }
     const { error } = await supabaseAdmin.auth.admin.deleteUser(uid);
-    note = error ? `${note} Sign-in account could not be deleted automatically (${error.message.slice(0, 120)}); remove it in Supabase Auth.` : `${note} Sign-in account deleted.`;
+    if (error && error.status !== 404) throw new Error(`The sign-in account could not be deleted (${error.message.slice(0, 120)}). The request is still open.`);
+    note = `${note} Sign-in account deleted.`;
   }
   await db.from("data_requests").update({ status: "completed", handled_by: session.userId, handled_at: new Date().toISOString(), note }).eq("id", id);
   await recordAdminAction({ actor, action: "data_request.complete", capability: "clients.write", target: { type: "data_request", id }, outcome: "succeeded", metadata: { note } });

@@ -88,7 +88,7 @@ export async function POST(request: Request) {
   const parsed = LogicApiChatBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return refuse(400, "Invalid request body. Send { model, messages: [{ role, content }] }.");
   const modelId = MODEL_IDS[parsed.data.model.toLowerCase()];
-  if (!modelId) return refuse(404, `Unknown model "${parsed.data.model}". Use logic-swift-1.0, logic-core-1.0 or logic-apex-1.0.`, "not_found_error");
+  if (!modelId) return refuse(404, `Unknown model "${parsed.data.model}". Use ${LOGIC_MODELS.map((m) => m.apiId).join(", ")}.`, "not_found_error");
 
   used = { id: modelId, label: LOGIC_MODELS.find((m) => m.id === modelId)!.label };
 
@@ -176,13 +176,13 @@ export async function POST(request: Request) {
   const label = model.label.toLowerCase().replace(/ /g, "-");
   const run = () =>
     streamReply({ provider: "lit", model: "auto", system, turns, signal: request.signal, engines: images.length ? [model.visionEngine] : model.engines, effort: model.effort, maxOutput: parsed.data.max_tokens });
-  const finish = async (usage: EngineUsage, text: string) => {
+  const finish = async (usage: EngineUsage, text: string, statusCode = 200) => {
     const split = splitUsage(usage, { input: estimateTokens(system + turns.map((t) => t.content).join("\n")), output: estimateTokens(text) });
     const tokens = split.total;
     await Promise.all([
       db.rpc("logic_increment_usage", { p_user: auth.userId, p_messages: 1, p_byok_messages: 0, p_tokens: tokens }),
       recordSessionUse(auth.userId, quota.limits.sessionHours, tokens),
-      record(200, split),
+      record(statusCode, split),
     ]);
     await settleHold(tokens, false);
     return split;
@@ -229,12 +229,21 @@ export async function POST(request: Request) {
         send({ id, object: "chat.completion.chunk", created, model: label, choices: [{ index: 0, delta: {}, finish_reason: "stop" }], usage: apiUsage(split), logic: { web_search: !!need, sources } });
       } catch (e) {
         log("error", "logic_api.stream_failed", { request_id: requestId(request), key_id: auth.apiKeyId ?? null, model: model.id, error: e });
-        await settleHold(0, true);
-        await record(request.signal.aborted ? 499 : 503);
-        send({ error: { message: "Logic Super Intelligence is busy right now. Please try again in a moment.", type: "api_error" } });
+        const failedStatus = request.signal.aborted ? 499 : 503;
+        // Text already sent counts, also when the caller hangs up before the end.
+        if (text.trim()) await finish(usage, text, failedStatus);
+        else {
+          await settleHold(0, true);
+          await record(failedStatus);
+        }
+        if (!request.signal.aborted) send({ error: { message: "Logic Super Intelligence is busy right now. Please try again in a moment.", type: "api_error" } });
       }
-      controller.enqueue(enc.encode("data: [DONE]\n\n"));
-      controller.close();
+      try {
+        controller.enqueue(enc.encode("data: [DONE]\n\n"));
+        controller.close();
+      } catch {
+        /* the caller already hung up */
+      }
     },
   });
   return new Response(stream, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", Connection: "keep-alive", ...responseHeaders } });

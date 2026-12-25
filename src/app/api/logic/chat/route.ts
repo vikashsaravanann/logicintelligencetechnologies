@@ -26,7 +26,8 @@ import { buildAttachmentReplay, type StoredAttachment } from "@/lib/logic/attach
 import { toGroundedSourceItems } from "@/lib/lang/extract";
 import { OPUS_COMPLEX_UPGRADE_PITCH, isComplexOpusPrompt } from "@/lib/ai/prompt-contracts";
 import { formatTypedMemoriesBlock, loadUserLangMemories, storeExtractedLangMemories } from "@/lib/lang/memory";
-import { SupabaseCheckpointSaver } from "@/lib/lang/checkpointer";
+import { SupabaseCheckpointSaver, createMemoryCheckpointBackend } from "@/lib/lang/checkpointer";
+import { resolveRetry } from "@/lib/logic/retry";
 import { runLogicWorkflow } from "@/lib/lang/agent-graph";
 import { startLogicTrace } from "@/lib/lang/observability";
 import { log, requestId } from "@/lib/ops/log";
@@ -77,7 +78,8 @@ function dispatchProjectMemoryUpdate(input: {
   userMessage: string;
   assistantReply: string;
 }): void {
-  void import("@/lib/qstash/client")
+  // Runs after the reply is sent; without after() the server can stop before it finishes.
+  after(() => import("@/lib/qstash/client")
     .then(async ({ isQStashPublishConfigured, publishJsonJob }) => {
       if (isQStashPublishConfigured()) {
         await publishJsonJob("/api/jobs/project-memory", {
@@ -95,8 +97,9 @@ function dispatchProjectMemoryUpdate(input: {
         project_id: input.projectId,
         conversation_id: input.conversationId,
       });
-      void updateConversationProjectMemory(input);
-    });
+      return updateConversationProjectMemory(input);
+    })
+    .catch(() => undefined));
 }
 
 function scheduleResponseReady(input: {
@@ -121,7 +124,6 @@ function scheduleResponseReady(input: {
         await notifyConversationReplyReady(input);
       } catch {
         // Fall back to sending the "reply ready" notice directly.
-        await notifyConversationReplyReady(input).catch(() => undefined);
         appLog("warn", "response_ready.qstash_dispatch_failed", {
           user_id: input.userId,
           conversation_id: input.conversationId,
@@ -170,7 +172,8 @@ export async function POST(request: Request) {
 
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(422, { error: parsed.error.issues[0]?.message ?? "Invalid request" });
-  const { message, regenerate, editFrom } = parsed.data;
+  const { message, editFrom } = parsed.data;
+  let regenerate = parsed.data.regenerate === true;
   let { conversationId } = parsed.data;
   let projectId: string | null = null;
   // One model for now: Logic Swift 1.0 (LIT's own). Saved provider keys stay in
@@ -294,9 +297,13 @@ export async function POST(request: Request) {
       content: string;
       attachments?: StoredAttachment[] | null;
     }[]);
-    if (regenerate && historyRows[0]?.role === "assistant") {
-      replaceMessageIds.push(historyRows[0].id);
-      historyRows.shift();
+    if (regenerate) {
+      const retry = resolveRetry(historyRows, message);
+      regenerate = retry.isRetry;
+      if (retry.replaceId) {
+        replaceMessageIds.push(retry.replaceId);
+        historyRows.shift();
+      }
     }
     const replay = buildAttachmentReplay(historyRows.reverse());
     turns = replay.turns;
@@ -304,6 +311,9 @@ export async function POST(request: Request) {
   } else if (!saving) {
     turns = (parsed.data.history ?? []).slice(-LOGIC_AI.historyTurns * 2);
     conversationId = null;
+  } else {
+    // A new chat has no saved answer to replace.
+    regenerate = false;
   }
 
   if (!conversationId && parsed.data.projectId) {
@@ -315,8 +325,11 @@ export async function POST(request: Request) {
     if (error || !created) return json(500, { error: "Could not start a conversation." });
     conversationId = created.id as string;
   }
+  let userMessageId: string | null = null;
   const finalizeReplacedHistory = async () => {
     if (!saving || !conversationId || replaceMessageIds.length === 0) return;
+    // Never remove the old question unless the edited one was saved.
+    if (editBefore && !userMessageId) return;
     const { error } = await db
       .from("logic_messages")
       .delete()
@@ -371,7 +384,6 @@ export async function POST(request: Request) {
   const replayedImages = !images.length && replayImagePaths.length ? await readKeptVisuals(user.id, replayImagePaths) : [];
   images.push(...replayedImages);
 
-  let userMessageId: string | null = null;
   const prefs = ((await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle()).data?.prefs ?? {}) as {
     memoryEnabled?: boolean;
     improveModel?: boolean;
@@ -445,6 +457,8 @@ export async function POST(request: Request) {
   }
 
   // Run LangChain + LangGraph orchestration with durable Supabase checkpoints.
+  // Anything added so far (memories, a custom assistant, plan notes) is for this person only.
+  const hasPersonalExtras = extras.length > 0;
   const runId = requestId(request);
   const startedAt = Date.now();
   const recordWebUse = (statusCode: number, split: ReturnType<typeof splitUsage>) =>
@@ -461,7 +475,11 @@ export async function POST(request: Request) {
       statusCode,
     });
   const threadId = conversationId ?? `ephemeral:${user.id}`;
-  const checkpointer = new SupabaseCheckpointSaver({ userId: user.id });
+  const checkpointer = new SupabaseCheckpointSaver({
+    userId: user.id,
+    // Chat history off: the workflow state stays in memory and is never written to the database.
+    ...(saving ? {} : { backend: createMemoryCheckpointBackend() }),
+  });
   const isHitlReply = /^\s*(confirm|yes|approve|proceed|go ahead|cancel|no|stop)\s*[.!]?\s*$/i.test(message);
   let wfResult: Awaited<ReturnType<typeof runLogicWorkflow>> | null = null;
   try {
@@ -537,7 +555,7 @@ export async function POST(request: Request) {
     mode,
     model: usesLit ? lit.label : model,
     planId: quota.planId,
-    inputPreview: message,
+    inputPreview: saving ? message : "",
   });
   traceHandle.span("workflow_route", {
     routeKind: wfResult?.routeKind ?? "standard",
@@ -556,10 +574,29 @@ export async function POST(request: Request) {
   const notes = sharedKnowledge(message, detail ? 1200 : 1800);
   const knowledge = [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 30_000), account, digest, detail, clip(retrieved, 1400), notes].filter(Boolean).join("\n\n");
   const sysOpts = { modelLabel: lit.label, extra };
+  // A shared answer is written without the person's name, role, instructions or memories.
+  const profile = settings.ai_profile;
+  const personalised =
+    hasPersonalExtras ||
+    Boolean(usageNote || wfResult?.interrupted || profile.callMe.trim() || profile.role.trim() || profile.instructions.trim()) ||
+    !settings.capabilities.tables;
+  const faqCacheEligible = isCacheablePublicFaq({
+    message,
+    modelId: lit.id,
+    mode,
+    hasAttachments: files.length > 0,
+    asksAccount: Boolean(account),
+    needsLiveWeb: Boolean(liveNeed(message)),
+    hasProject: Boolean(projectId),
+    hasAssistant: Boolean(parsed.data.assistantId),
+    historyLen: Math.max(0, turns.length - 1),
+    personalised,
+  });
+  const promptName = faqCacheEligible ? "" : displayName;
   // Static prefix stays identical inside `system` for KV prompt-cache efficiency; dynamic context follows in the user prompt.
-  const promptParts = buildPromptParts(settings, displayName, knowledge, sysOpts);
+  const promptParts = buildPromptParts(settings, promptName, knowledge, sysOpts);
   let system = promptParts.staticSystem;
-  let leanSystem = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 18_000), account && clip(account, 1200), clip(digest, 1800)].filter(Boolean).join("\n\n"), sysOpts);
+  let leanSystem = buildSystemPrompt(settings, promptName, [usageNote, projectNote, compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 18_000), account && clip(account, 1200), clip(digest, 1800)].filter(Boolean).join("\n\n"), sysOpts);
   if (promptParts.dynamicBlock && turns.length) {
     const tail = turns[turns.length - 1];
     turns[turns.length - 1] = {
@@ -572,18 +609,6 @@ export async function POST(request: Request) {
   trace.push(`Hybrid RRF + CRAG (${cragVerdictTag}) checked Logic Intelligence Technologies knowledge`);
   const encoder = new TextEncoder();
   const send = (controller: ReadableStreamDefaultController, ev: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(ev)}\n\n`));
-
-  const faqCacheEligible = isCacheablePublicFaq({
-    message,
-    modelId: lit.id,
-    mode,
-    hasAttachments: files.length > 0,
-    asksAccount: Boolean(account),
-    needsLiveWeb: Boolean(liveNeed(message)),
-    hasProject: Boolean(projectId),
-    hasAssistant: Boolean(parsed.data.assistantId),
-    historyLen: Math.max(0, turns.length - 1),
-  });
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -624,12 +649,25 @@ export async function POST(request: Request) {
         return;
       }
 
-      if (faqCacheEligible) {
-        const hit = await getPublicFaqCache(lit.id, message);
+      // Retry always writes a new answer.
+      if (faqCacheEligible && !regenerate) {
+        const hit = await getPublicFaqCache(lit.id, settings.language, message);
         if (hit) {
           trace.push("Served instant verified response from non-personal public FAQ cache");
+          const hitSources = [...sources, ...hit.sources];
+          let messageId: string | null = null;
+          if (saving && conversationId) {
+            const { data: saved } = await db
+              .from("logic_messages")
+              .insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: hit.text, model: hit.model, tokens: 0, sources: hitSources.length ? hitSources : null, trace })
+              .select("id")
+              .single();
+            messageId = saved?.id ?? null;
+            await db.from("logic_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+            if (messageId) await finalizeReplacedHistory();
+          }
           send(controller, { type: "delta", text: hit.text });
-          send(controller, { type: "done", messageId: null, model: hit.model, sources: [...sources, ...hit.sources], trace, createdAt: new Date().toISOString() });
+          send(controller, { type: "done", messageId, model: hit.model, sources: hitSources, trace, createdAt: new Date().toISOString() });
           controller.close();
           return;
         }
@@ -668,8 +706,8 @@ export async function POST(request: Request) {
           ENTERTAINMENT_WEB.test(message) ? ENTERTAINMENT_RULES : "",
         ].filter(Boolean).join("\n");
         const rulesSuffix = liveRules ? `\n${liveRules}` : "";
-        system = buildSystemPrompt(settings, displayName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + rulesSuffix].filter(Boolean).join("\n\n"), sysOpts);
-        leanSystem = buildSystemPrompt(settings, displayName, [projectNote && clip(projectNote, 6000), compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + rulesSuffix].filter(Boolean).join("\n\n"), sysOpts);
+        system = buildSystemPrompt(settings, promptName, [usageNote, projectNote, compacted.summary, filesText && clip(filesText, 48_000), account && clip(account, 1200), clip(digest, 3000), liveBlock + rulesSuffix].filter(Boolean).join("\n\n"), sysOpts);
+        leanSystem = buildSystemPrompt(settings, promptName, [projectNote && clip(projectNote, 6000), compacted.summary && clip(compacted.summary, 600), filesText && clip(filesText, 16_000), clip(digest, 1500), liveBlock + rulesSuffix].filter(Boolean).join("\n\n"), sysOpts);
       }
       if (!files.length && !need) {
         if (lit.deep || mode === "deep") {
@@ -738,8 +776,8 @@ export async function POST(request: Request) {
           usesLit ? recordSessionUse(user.id, quota.limits.sessionHours, consumedTokens) : Promise.resolve(),
           recordFeatureCost({ userId: user.id, feature: featureKind, modelId: lit.id, tokensIn: split.input, tokensOut: split.output }),
           recordWebUse(200, split),
-          faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
-          memoryActive ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
+          faqCacheEligible && validation.ok ? setPublicFaqCache(lit.id, settings.language, message, { text: finalText, model: servedBy, sources: [], cachedAt: new Date().toISOString() }) : Promise.resolve(),
+          memoryActive && saving ? storeExtractedLangMemories({ userId: user.id, userMessage: message, conversationId }).catch(() => 0) : Promise.resolve(0),
           traceHandle.finish({
             runId,
             userId: user.id,
@@ -826,10 +864,13 @@ export async function POST(request: Request) {
           log("warn", "logic_chat.reply_failed", { request_id: requestId(request), provider, model: usesLit ? lit.id : model, user_id: user.id, error });
           send(controller, { type: "error", error: msg });
         }
+        // An edited question was already saved, so the old version goes even if the answer failed.
+        if (editBefore) await finalizeReplacedHistory();
         // Keep what was streamed so far if the user pressed Stop.
         if (aborted && full.trim()) {
           if (saving && conversationId) {
             await db.from("logic_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: full, model: servedBy, tokens });
+            if (!editBefore) await finalizeReplacedHistory();
           }
           const abortedTokens = partial.total;
           await Promise.all([

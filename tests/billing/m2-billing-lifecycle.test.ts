@@ -85,8 +85,8 @@ describe('Milestone 2: Maintenance Billing & Payment Lifecycle Behavioral Test S
       assert.ok(issueRes.invoice.id, 'Invoice must have a durable ID');
       assert.match(
         issueRes.invoice.invoice_number,
-        /^LIT-INV-2026-INIT-\d{4}$/,
-        'Invoice number must follow LIT-INV-2026-INIT-XXXX format'
+        /^LIT-INV-\d{4}-[0-9A-F]{8}$/,
+        'Invoice number must be in the single LIT-INV series'
       );
       assert.strictEqual(issueRes.invoice.amount_paise, 5000000);
       assert.strictEqual(issueRes.invoice.milestone_key, 'initial_50_advance');

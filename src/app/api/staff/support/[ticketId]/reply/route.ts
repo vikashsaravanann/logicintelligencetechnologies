@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStaffSession } from "@/lib/auth/session";
+import { canHandleTicket } from "@/lib/support/ticket-access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createElement } from "react";
 import OperationalNoticeEmail from "../../../../../../../emails/operational-notice-email";
@@ -27,7 +28,7 @@ export async function POST(
       .maybeSingle();
 
     if (!ticket) return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
-    if (ticket.assigned_staff_id && ticket.assigned_staff_id !== session.userId) {
+    if (!canHandleTicket(session, ticket.assigned_staff_id)) {
       return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
     }
 

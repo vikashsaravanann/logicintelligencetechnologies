@@ -194,7 +194,7 @@ export default async function StaffDashboardPage({
       const { count } = await supabaseAdmin
         .from("support_tickets")
         .select("*", { count: "exact", head: true })
-        .eq("status", "Open");
+        .ilike("status", "open");
       openTicketsCount = count || 0;
     } catch {
       openTicketsCount = 0;

@@ -235,7 +235,9 @@ export async function enrollEligibleLeads(params: {
       continue;
     }
 
-    const { error } = await supabaseAdmin.from("outreach_enrollments").upsert(
+    // Someone already in this campaign keeps their place: starting it again must not
+    // restart a finished sequence or write to a person who unsubscribed or replied.
+    const { data: added, error } = await supabaseAdmin.from("outreach_enrollments").upsert(
       {
         campaign_id: params.campaignId,
         lead_id: lead.id,
@@ -246,9 +248,9 @@ export async function enrollEligibleLeads(params: {
         next_send_at: nextSend,
         updated_at: new Date().toISOString(),
       },
-      { onConflict: "campaign_id,email" }
-    );
-    if (error) skipped += 1;
+      { onConflict: "campaign_id,email", ignoreDuplicates: true }
+    ).select("id");
+    if (error || !added?.length) skipped += 1;
     else enrolled += 1;
   }
 

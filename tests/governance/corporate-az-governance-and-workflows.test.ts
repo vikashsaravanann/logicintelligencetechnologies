@@ -693,7 +693,7 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
       if (issued.ok) {
         expect(issued.request.status).toBe('approved_and_issued');
         expect(issued.invoice?.amount_paise).toBe(2950000);
-        expect(issued.invoice?.invoice_number).toMatch(/^LIT-INV-2026-INIT-/);
+        expect(issued.invoice?.invoice_number).toMatch(/^LIT-INV-\d{4}-/);
       }
     });
 

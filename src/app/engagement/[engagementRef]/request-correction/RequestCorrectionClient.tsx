@@ -13,7 +13,7 @@ interface RequestCorrectionClientProps {
 }
 
 const FIELD_OPTIONS = [
-  { value: 'company_name', label: 'Legal Company Name', hint: 'Updates Digital Service Agreement & Tax Invoices' },
+  { value: 'company_name', label: 'Legal Company Name', hint: 'Updates your agreement and invoices' },
   { value: 'registered_address', label: 'Registered Corporate Address', hint: 'Statutory address as per MCA / Incorporation records' },
   { value: 'gstin', label: 'GSTIN Tax Identification', hint: '15-digit GSTIN for Input Tax Credit reconciliation' },
   { value: 'pan', label: 'PAN Identification', hint: '10-character corporate Permanent Account Number' },

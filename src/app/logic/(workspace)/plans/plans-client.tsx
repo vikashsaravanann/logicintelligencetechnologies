@@ -334,7 +334,7 @@ export default function PlansClient({ current, prefill }: Props) {
             {[
               { icon: Shield, title: "Private chats", desc: "Only you can view your conversations. Logic Intelligence Technologies sees aggregate token counts, never your private chat text." },
               { icon: Lock, title: "Encrypted checkout", desc: "Card, UPI and netbanking details are entered strictly over encrypted checkout sessions. We never store your card or PIN credentials." },
-              { icon: FileCheck, title: "Invoices", desc: "Every confirmed payment automatically generates a verified receipt and tax invoice emailed to you and archived in Settings › Billing." },
+              { icon: FileCheck, title: "Invoices", desc: "Every confirmed payment automatically generates a receipt and invoice emailed to you and archived in Settings › Billing." },
             ].map((item) => (
               <div key={item.title} className="flex flex-col items-center text-center bg-white border border-[var(--lit-border-light,#DFE7EF)] p-8 rounded-2xl shadow-xs hover:border-[#1565C0]/40 transition-all duration-300 group">
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">

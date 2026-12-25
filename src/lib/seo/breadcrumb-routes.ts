@@ -183,7 +183,7 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
   "/client/invoices": [
     { name: "Home", path: "/" },
     { name: "Client Workspace", path: "/client/dashboard" },
-    { name: "Tax Invoices & Billing", path: "/client/invoices" },
+    { name: "Invoices & Billing", path: "/client/invoices" },
   ],
   "/client/change-requests": [
     { name: "Home", path: "/" },

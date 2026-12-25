@@ -36,7 +36,10 @@ export function isCacheablePublicFaq(opts: {
   hasProject: boolean;
   hasAssistant: boolean;
   historyLen: number;
+  /** The prompt holds the person's name, role, instructions or memories: never share that answer. */
+  personalised: boolean;
 }): boolean {
+  if (opts.personalised) return false;
   if (opts.hasAttachments || opts.asksAccount || opts.needsLiveWeb || opts.hasProject || opts.hasAssistant) return false;
   if (opts.mode !== "default" || opts.historyLen > 0) return false;
   const q = opts.message.trim();
@@ -45,16 +48,16 @@ export function isCacheablePublicFaq(opts: {
   return /\b(logic intelligence|lit|service|services|pack|packs|package|packages|consultation|49|udyam|csc|groundline|logic voice|campus drivers|health care|contact|whatsapp|price|pricing|cost|gst|maintenance)\b/i.test(q);
 }
 
-function cacheKey(modelId: string, query: string): string {
+export function faqCacheKey(modelId: string, language: string, query: string): string {
   const norm = query.toLowerCase().replace(/\s+/g, " ").trim();
-  const digest = createHash("sha256").update(`${modelId}:${norm}`).digest("hex").slice(0, 24);
-  return `lit:faq_cache:v1:${modelId}:${digest}`;
+  const digest = createHash("sha256").update(`${modelId}:${language}:${norm}`).digest("hex").slice(0, 24);
+  return `faq2:${modelId}:${digest}`;
 }
 
-export async function getPublicFaqCache(modelId: string, query: string): Promise<CachedFaqPayload | null> {
+export async function getPublicFaqCache(modelId: string, language: string, query: string): Promise<CachedFaqPayload | null> {
   if (!redis) return null;
   try {
-    const raw = await getRedisCache<CachedFaqPayload>(cacheKey(modelId, query).replace(/^lit:faq_cache:v1:/, "faq:"));
+    const raw = await getRedisCache<CachedFaqPayload>(faqCacheKey(modelId, language, query));
     if (raw?.text) {
       await redis.hincrby(STATS_PREFIX, "hits", 1).catch(() => undefined);
       return raw;
@@ -66,7 +69,7 @@ export async function getPublicFaqCache(modelId: string, query: string): Promise
   }
 }
 
-export async function setPublicFaqCache(modelId: string, query: string, payload: CachedFaqPayload): Promise<void> {
+export async function setPublicFaqCache(modelId: string, language: string, query: string, payload: CachedFaqPayload): Promise<void> {
   if (!redis) return;
-  await setRedisCache(cacheKey(modelId, query).replace(/^lit:faq_cache:v1:/, "faq:"), payload, FAQ_CACHE_TTL_SEC);
+  await setRedisCache(faqCacheKey(modelId, language, query), payload, FAQ_CACHE_TTL_SEC);
 }

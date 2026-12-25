@@ -59,6 +59,7 @@ import AuthNavControl from "@/components/layout/auth-nav-control";
 import { LOGIC_AI } from "@/config/logic-ai";
 import { LogicMarkdown } from "./LogicMarkdown";
 import { ThinkingIndicator } from "./ThinkingIndicator";
+import { useViewTicket } from "./useViewTicket";
 import { useVisualViewportLock } from "./useVisualViewportLock";
 import LogicLoader from "@/components/shared/logic-loader";
 import { UserMessage } from "./UserMessage";
@@ -267,6 +268,7 @@ export default function LogicApp({
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const stickRef = useRef(true);
+  const { nextView, currentView } = useViewTicket(abortRef);
 
   // Keep Safari / mobile browser chrome, safe-area & keyboard backdrop synced with active theme (#000000 pitch black in dark mode).
   useSyncDocumentTheme(resolvedTheme);
@@ -305,6 +307,8 @@ export default function LogicApp({
   }, []);
 
   const openChat = useCallback(async (id: string) => {
+    const ticket = nextView();
+    setHitlPending(null);
     setDrawer(false);
     setView("chat");
     setActiveId(id);
@@ -313,11 +317,13 @@ export default function LogicApp({
     window.history.pushState(null, "", `/logic/chat/${id}`);
     try {
       const res = await fetch(`/api/logic/conversations/${id}`, { cache: "no-store" });
+      if (ticket !== currentView()) return;
       if (!res.ok) {
         setMessages([]);
         setBanner("Could not load this chat. Please try again.");
       } else {
         const json = (await res.json()) as { conversation?: { project_id?: string | null }; messages: Msg[] };
+        if (ticket !== currentView()) return;
         setMessages(json.messages ?? []);
         const nextPid = json.conversation?.project_id ?? null;
         setProjectId(nextPid);
@@ -327,12 +333,13 @@ export default function LogicApp({
         }
       }
     } catch {
+      if (ticket !== currentView()) return;
       setMessages([]);
       setBanner("Could not load this chat right now. Check your connection and try again.");
     } finally {
-      setLoadingChat(false);
+      if (ticket === currentView()) setLoadingChat(false);
     }
-  }, []);
+  }, [nextView, currentView]);
 
   const navigateFromNotification = useCallback((href: string) => {
     const chatMatch = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(href);
@@ -373,11 +380,12 @@ export default function LogicApp({
         if (!targetProjectId) setProject(null);
       }
       try {
-        await fetch(`/api/logic/conversations/${chatId}`, {
+        const res = await fetch(`/api/logic/conversations/${chatId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ project_id: targetProjectId }),
         });
+        if (!res.ok) setBanner("Could not move this chat. Please try again.");
         if (targetProjectId) {
           setExpandedProjects((prev) => ({ ...prev, [targetProjectId]: true }));
         }
@@ -463,7 +471,7 @@ export default function LogicApp({
               resetsAt: s.usage.sessionResetsAt ?? new Date(Date.now() + 4 * 3600_000).toISOString(),
               currentPlanId: plan,
             });
-          } else if (s.email?.toLowerCase() !== "createwithvikash@gmail.com") {
+          } else {
             const pct = Math.max(s.usage.sessionPercent ?? 0, s.usage.weekPercent ?? 0);
             const resetIso = s.usage.blocked?.resetsAt ?? s.usage.sessionResetsAt ?? s.usage.weekResetsAt ?? null;
             if (s.usage.blocked || pct >= 100) {
@@ -652,7 +660,9 @@ export default function LogicApp({
 
   const newChat = useCallback(() => {
     triggerSensory("new_chat");
-    abortRef.current?.abort();
+    nextView();
+    setLoadingChat(false);
+    setHitlPending(null);
     setActiveId(null);
     setMessages([]);
     setBanner(null);
@@ -662,7 +672,7 @@ export default function LogicApp({
     setProject(null);
     window.history.pushState(null, "", "/logic/new");
     setTimeout(() => inputRef.current?.focus(), 30);
-  }, []);
+  }, [nextView]);
 
   // Desktop & TV keyboard shortcuts: Cmd/Ctrl + B (sidebar), Cmd/Ctrl + N (new chat)
   useEffect(() => {
@@ -682,7 +692,8 @@ export default function LogicApp({
   }, [newChat, toggleSidebar]);
 
   const openProjects = () => {
-    abortRef.current?.abort();
+    nextView();
+    setLoadingChat(false);
     setDrawer(false);
     setActiveId(null);
     setMessages([]);
@@ -693,7 +704,8 @@ export default function LogicApp({
   };
 
   const openProject = (id: string) => {
-    abortRef.current?.abort();
+    nextView();
+    setLoadingChat(false);
     setDrawer(false);
     setActiveId(null);
     setMessages([]);
@@ -711,7 +723,8 @@ export default function LogicApp({
       const path = window.location.pathname;
       const m = /^\/logic\/chat\/([0-9a-f-]{36})/.exec(path);
       const p = /^\/logic\/project\/([0-9a-f-]{36})/.exec(path);
-      abortRef.current?.abort();
+      nextView();
+      setLoadingChat(false);
       if (m) void openChat(m[1]);
       else if (p) {
         setActiveId(null);
@@ -735,7 +748,7 @@ export default function LogicApp({
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [openChat]);
+  }, [openChat, nextView]);
 
   const send = async (text: string, opts: { regenerate?: boolean; editIndex?: number } = {}) => {
     const ready = files.filter((f) => f.state === "ready" && f.ref);
@@ -750,7 +763,9 @@ export default function LogicApp({
       setFileNote("One of your attached files failed to upload. Remove it or tap retry before sending.");
       return;
     }
-    const attachments = opts.regenerate || typeof opts.editIndex === "number" ? [] : ready.map((f) => f.ref!);
+    // A question that failed before it was saved is sent again with its files.
+    const resend = !!opts.regenerate && !!messages[messages.length - 1]?.error && !messages[messages.length - 2]?.id;
+    const attachments = (opts.regenerate && !resend) || typeof opts.editIndex === "number" ? [] : ready.map((f) => f.ref!);
     const attachMeta = ready.map((f) => ({ name: f.name, size: f.size }));
     if (attachments.length) setFiles([]);
     setFileNote(null);
@@ -780,7 +795,8 @@ export default function LogicApp({
     const ctrl = new AbortController();
     abortRef.current = ctrl;
 
-    const patchLast = (fn: (m: Msg) => Msg) => setMessages((prev) => (prev.length ? [...prev.slice(0, -1), fn(prev[prev.length - 1])] : prev));
+    const ticket = currentView();
+    const patchLast = (fn: (m: Msg) => Msg) => ticket === currentView() && setMessages((prev) => (prev.length ? [...prev.slice(0, -1), fn(prev[prev.length - 1])] : prev));
     try {
       const res = await fetch("/api/logic/chat", {
         method: "POST",
@@ -804,6 +820,9 @@ export default function LogicApp({
       });
       if (!res.ok || !res.body) {
         const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string; resetsAt?: string; killSwitch?: boolean };
+        if (ticket !== currentView()) return;
+        // Nothing was sent: give the files back so they are not lost.
+        if (attachments.length) setFiles(ready);
         if (body.code === "rate_limit") {
           setMessages(previousMessages);
           if (!opts.regenerate) setDraft((current) => current || message);
@@ -831,6 +850,7 @@ export default function LogicApp({
         return;
       }
       for await (const ev of readEvents(res)) {
+        if (ticket !== currentView()) break;
         if (ev.type === "meta") {
           const cid = ev.conversationId as string | null;
           if (cid && cid !== activeId) {
@@ -893,7 +913,6 @@ export default function LogicApp({
             const topPct = Math.max(sPct, wPct);
             const activePlan = (evQuota.planId ?? session?.usage?.planId ?? "included") as LogicPlanId;
             if (
-              session?.email?.toLowerCase() !== "createwithvikash@gmail.com" &&
               activePlan !== "max" &&
               topPct >= 80 &&
               topPct < 100
@@ -937,8 +956,10 @@ export default function LogicApp({
               : "Network problem: the connection dropped. Check your internet and press Retry.",
         }));
     } finally {
-      setStreaming(false);
-      abortRef.current = null;
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        setStreaming(false);
+      }
       void loadConvos();
     }
   };
@@ -1068,14 +1089,23 @@ export default function LogicApp({
     setRenaming(null);
     if (!title) return;
     setConvos((c) => c.map((x) => (x.id === renaming.id ? { ...x, title } : x)));
-    await fetch(`/api/logic/conversations/${renaming.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) });
+    const res = await fetch(`/api/logic/conversations/${renaming.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) }).catch(() => null);
+    if (!res?.ok) {
+      setBanner("Could not rename this chat. Please try again.");
+      void loadConvos();
+    }
   };
 
   const remove = async (id: string) => {
     setConfirmDelete(null);
     setMenuFor(null);
     setConvos((c) => c.filter((x) => x.id !== id));
-    await fetch(`/api/logic/conversations/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/logic/conversations/${id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      setBanner("Could not delete this chat. Please try again.");
+      void loadConvos();
+      return;
+    }
     if (id === activeId) newChat();
   };
 
@@ -1240,10 +1270,7 @@ export default function LogicApp({
                           <button
                             key={nc.id}
                             type="button"
-                            onClick={() => {
-                              abortRef.current?.abort();
-                              void openChat(nc.id);
-                            }}
+                            onClick={() => void openChat(nc.id)}
                             className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] transition ${
                               nc.id === activeId
                                 ? "lit-liquid-surface font-semibold text-[var(--lit-navy)]"
@@ -1289,10 +1316,7 @@ export default function LogicApp({
                       aria-label="Chat title"
                     />
                   ) : (
-                    <button type="button" onClick={() => {
-                      abortRef.current?.abort();
-                      void openChat(c.id);
-                    }} className="min-w-0 flex-1 truncate px-2.5 py-2 text-left text-[13px] text-[var(--lit-ink)]" title={c.title}>
+                    <button type="button" onClick={() => void openChat(c.id)} className="min-w-0 flex-1 truncate px-2.5 py-2 text-left text-[13px] text-[var(--lit-ink)]" title={c.title}>
                       {c.title}
                     </button>
                   )}
@@ -1859,7 +1883,7 @@ export default function LogicApp({
                   keyboardOpen ? "mb-2 text-[1.45rem]" : "mb-7 text-[clamp(1.65rem,3.4vw,2.6rem)]"
                 }`}
               >
-                {getLogicGreeting()}, {session?.name?.trim() || "Vikash"}
+                {getLogicGreeting()}{session?.name?.trim() ? `, ${session.name.trim()}` : ""}
               </h1>
             </motion.div>
 

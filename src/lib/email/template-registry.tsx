@@ -377,10 +377,10 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     key: "payment-verified-dual-document",
     name: "Payment Verified & Dual Documents",
     category: "billing",
-    description: "Delivers verified Tax Invoice and Payment Receipt PDFs with stage unlocking instructions.",
+    description: "Delivers the Invoice and Payment Receipt PDFs with stage unlocking instructions.",
     defaultSender: "billing@logicintelligencetechnologies.in",
     replyTo: "billing@logicintelligencetechnologies.in",
-    subject: "Payment Verified & Documents Issued (Tax Invoice + Payment Receipt)",
+    subject: "Payment Verified & Documents Issued (Invoice + Payment Receipt)",
     getElement: () => (
       <PaymentVerifiedDualDocumentEmail
         recipientName="Marcus Vance"

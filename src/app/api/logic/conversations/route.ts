@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, getSignedInUser } from "@/lib/logic/server";
+import { deleteChats } from "@/lib/logic/delete-chats";
 import { limitByUser } from "@/lib/security/rate-limit-response";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,6 @@ export async function GET(request: Request) {
 export async function DELETE() {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const { error } = await db.from("logic_conversations").delete().eq("user_id", user.id);
-  if (error) return NextResponse.json({ error: "Could not delete chats" }, { status: 500 });
+  if (!(await deleteChats(user.id))) return NextResponse.json({ error: "Could not delete chats" }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

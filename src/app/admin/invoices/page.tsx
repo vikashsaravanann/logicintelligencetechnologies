@@ -470,7 +470,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                         <p className="text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">
                           {query || statusFilter
                             ? "Try resetting your search query or selecting a different status filter tab."
-                            : "Generate your first verified GST-compliant client invoice with server-generated sequencing and automated settlement tracking."}
+                            : "Create your first client invoice. The invoice number is given automatically."}
                         </p>
                         <div className="pt-2 flex items-center justify-center gap-3">
                           {query || statusFilter ? (

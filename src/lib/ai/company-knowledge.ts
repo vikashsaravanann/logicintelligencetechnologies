@@ -40,7 +40,7 @@ LOGIC INTELLIGENCE TECHNOLOGIES — MASTER ENTERPRISE KNOWLEDGE DOSSIER
   • Outpatient (OPD) & Inpatient (IPD) Workflows: Digital queue management, doctor appointment slotting, automated token displays, and admission/discharge lifecycle.
   • Doctor & Clinical Records (EMR/EHR): Structured clinical notes, digital prescriptions, diagnosis classification, and cryptographic record integrity.
   • Pharmacy & Drug Inventory: Automated dispensing workflows, inventory stock alerts, batch/expiry tracking, and prescription synchronization.
-  • Billing & Insurance Claims: Transparent tariff engines, automated insurance pre-authorization documentation, itemized invoices, and GST-compliant receipts.
+  • Billing & Insurance Claims: Transparent tariff engines, automated insurance pre-authorization documentation, itemized invoices, and receipts.
   • Laboratory & Diagnostic Telemetry: Automated test orders, pathologist digital sign-offs, and structured report release.
   • Clinical Governance & Security: Zero-trust Role-Based Access Control (RBAC) powered by PostgreSQL Row-Level Security (RLS), audit trails designed for DPDP Act 2023 requirements, and cryptographic record integrity.
 

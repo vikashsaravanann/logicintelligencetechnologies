@@ -4,7 +4,7 @@ import * as React from "react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseLive, isEmailDryRun } from "@/lib/email/config";
 import { sendEmail } from "@/lib/email/send-email";
-import { marketingSendGuard } from "@/lib/outreach/send-guard";
+import { isTemporaryStop, marketingSendGuard } from "@/lib/outreach/send-guard";
 import { personalize, firstNameFrom } from "@/lib/outreach/personalize";
 import { escapeHtml } from "@/lib/email/validation";
 import { recordLeadActivity } from "@/lib/outreach/activity";
@@ -42,8 +42,10 @@ export async function GET(request: Request) {
   const now = new Date().toISOString();
   const { data: due } = await supabaseAdmin
     .from("outreach_enrollments")
-    .select("id, campaign_id, lead_id, email, current_step, status")
+    // Only running campaigns, so a paused one never fills the batch.
+    .select("id, campaign_id, lead_id, email, current_step, status, outreach_campaigns!inner(status)")
     .eq("status", "ACTIVE")
+    .eq("outreach_campaigns.status", "ACTIVE")
     .lte("next_send_at", now)
     .order("next_send_at", { ascending: true })
     .limit(20);
@@ -69,11 +71,11 @@ export async function GET(request: Request) {
     if (!guard.ok) {
       await supabaseAdmin
         .from("outreach_enrollments")
-        .update({
-          status: "STOPPED",
-          stop_reason: guard.reason,
-          updated_at: now,
-        })
+        .update(
+          isTemporaryStop(guard.reason)
+            ? { next_send_at: new Date(Date.now() + 86400000).toISOString(), updated_at: now }
+            : { status: "STOPPED", stop_reason: guard.reason, updated_at: now },
+        )
         .eq("id", row.id);
       results.push({ enrollment: row.id, ok: false, reason: guard.reason });
       continue;
@@ -196,15 +198,18 @@ export async function GET(request: Request) {
         .eq("id", row.id);
     }
 
-    if (row.lead_id) {
+    // A trial run contacts nobody, so it must not change the lead.
+    if (row.lead_id && !campaign.dry_run && !isEmailDryRun()) {
       await supabaseAdmin
         .from("contact_leads")
-        .update({
-          communication_status: "SENT",
-          last_contacted_at: now,
-          lifecycle_stage: "CONTACTED",
-        })
+        .update({ communication_status: "SENT", last_contacted_at: now })
         .eq("id", row.lead_id);
+      // Never move a lead back from a later stage such as Meeting booked.
+      await supabaseAdmin
+        .from("contact_leads")
+        .update({ lifecycle_stage: "CONTACTED" })
+        .eq("id", row.lead_id)
+        .or("lifecycle_stage.is.null,lifecycle_stage.in.(NEW,QUALIFIED)");
     }
 
     results.push({ enrollment: row.id, ok: true });

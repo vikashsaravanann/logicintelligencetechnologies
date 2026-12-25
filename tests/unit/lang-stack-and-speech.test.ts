@@ -6,7 +6,7 @@ import { emptyCheckpoint, type CheckpointMetadata } from "@langchain/langgraph-c
 import { chunkSpeechText, toSpokenText } from "../../src/features/logic-ai/speech";
 import { extractGroundedFacts, formatGroundedSummary, toGroundedSourceItems, verifyGroundedExtractions } from "../../src/lib/lang/extract";
 import { classifyMemoryType, deduplicateMemories, extractCandidateMemories, formatTypedMemoriesBlock } from "../../src/lib/lang/memory";
-import { SupabaseCheckpointSaver, createTestCheckpointBackend } from "../../src/lib/lang/checkpointer";
+import { SupabaseCheckpointSaver, createMemoryCheckpointBackend } from "../../src/lib/lang/checkpointer";
 import { CONNECTORS, PLUGINS } from "../../src/config/plugins";
 import { LOGIC_PLANS } from "../../src/config/logic-plans";
 import { OPUS_COMPLEX_UPGRADE_PITCH, isComplexOpusPrompt } from "../../src/lib/ai/prompt-contracts";
@@ -94,7 +94,7 @@ test("langmem: classifies semantic, episodic, procedural memories and filters se
 });
 
 test("langgraph checkpointer: persists checkpoints, intermediate writes sort order, and deletes cleanly", async () => {
-  const saver = new SupabaseCheckpointSaver({ userId: "user-123", backend: createTestCheckpointBackend() });
+  const saver = new SupabaseCheckpointSaver({ userId: "user-123", backend: createMemoryCheckpointBackend() });
   const cp = emptyCheckpoint();
   cp.channel_values = { messages: ["hello"] };
   const metadata: CheckpointMetadata = { source: "loop", step: 1, parents: {} };

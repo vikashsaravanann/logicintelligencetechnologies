@@ -1,14 +1,21 @@
 import { NextResponse } from "next/server";
 import { db, getSignedInUser, loadSettings, usageLimitsFor } from "@/lib/logic/server";
+import { getRedisCache, setRedisCache } from "@/lib/redis/cache";
 import { limitByUser } from "@/lib/security/rate-limit-response";
 
 export const dynamic = "force-dynamic";
 
+const TTS_CACHE_KEY = "logic:tts-ready";
 let orpheusState: { enabled: boolean; checkedAt: number } | null = null;
 
 async function isNeuralTtsReady(): Promise<boolean> {
   if (orpheusState && Date.now() - orpheusState.checkedAt < 5 * 60_000) {
     return orpheusState.enabled;
+  }
+  const shared = await getRedisCache<{ enabled: boolean }>(TTS_CACHE_KEY).catch(() => null);
+  if (shared) {
+    orpheusState = { enabled: shared.enabled, checkedAt: Date.now() };
+    return shared.enabled;
   }
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) {
@@ -24,6 +31,8 @@ async function isNeuralTtsReady(): Promise<boolean> {
     });
     const ok = res.ok;
     orpheusState = { enabled: ok, checkedAt: Date.now() };
+    // Shared by all servers, so opening Logic does not repeat this check each time.
+    await setRedisCache(TTS_CACHE_KEY, { enabled: ok }, ok ? 6 * 3600 : 15 * 60).catch(() => undefined);
     return ok;
   } catch {
     return false;
@@ -75,7 +84,7 @@ export async function GET() {
     const nowIso = new Date().toISOString();
     const [tickets, invoices, bookings, quotes] = await Promise.all([
       db.from("support_tickets").select("ticket_ref, subject, status").or(`user_id.eq.${user.id},requester_email.ilike.${email}`).not("status", "in", "(Resolved,Closed,resolved,closed)").order("created_at", { ascending: false }).limit(3),
-      db.from("invoices").select("invoice_code, amount, currency, status, due_date").or(`user_id.eq.${user.id},client_email.ilike.${email}`).not("status", "in", "(paid,Paid,cancelled,void)").order("due_date", { ascending: true }).limit(2),
+      db.from("invoices").select("invoice_code, amount, currency, status, due_date").or(`user_id.eq.${user.id},client_email.ilike.${email}`).not("status", "in", "(Paid,Cancelled)").order("due_date", { ascending: true }).limit(2),
       db.from("bookings").select("consultation_type, slot_time, status").or(`user_id.eq.${user.id},email.ilike.${email}`).gte("slot_time", nowIso).order("slot_time", { ascending: true }).limit(1),
       db.from("quotations").select("quotation_ref, project_title, status, valid_until").ilike("contact_email", email).in("status", ["sent", "viewed"]).limit(2),
     ]);

@@ -81,8 +81,8 @@ test("rag & cache safety: CRAG grades CORRECT/INCORRECT cleanly & FAQ cache refu
   assert.equal(offTopic.verdict, "INCORRECT");
   assert.equal(offTopic.shouldFallbackWeb, true);
 
-  assert.equal(isCacheablePublicFaq({ message: "What is Digital Launch Pack price?", modelId: "swift", mode: "default", hasAttachments: false, asksAccount: false, needsLiveWeb: false, hasProject: false, hasAssistant: false, historyLen: 0 }), true);
-  assert.equal(isCacheablePublicFaq({ message: "Show my invoices and latest news today", modelId: "swift", mode: "default", hasAttachments: false, asksAccount: true, needsLiveWeb: true, hasProject: false, hasAssistant: false, historyLen: 0 }), false);
+  assert.equal(isCacheablePublicFaq({ message: "What is Digital Launch Pack price?", modelId: "swift", mode: "default", hasAttachments: false, asksAccount: false, needsLiveWeb: false, hasProject: false, hasAssistant: false, historyLen: 0, personalised: false }), true);
+  assert.equal(isCacheablePublicFaq({ message: "Show my invoices and latest news today", modelId: "swift", mode: "default", hasAttachments: false, asksAccount: true, needsLiveWeb: true, hasProject: false, hasAssistant: false, historyLen: 0, personalised: false }), false);
 });
 
 test("evals: confusion matrix computes baseline & 3x release gate blocks critical or missing failures", () => {

@@ -1,4 +1,5 @@
 import "server-only";
+import { logicModel } from "@/config/logic-models";
 
 /**
  * Server side of Groundline Studio's image analysis.
@@ -11,11 +12,8 @@ export const MAX_OBJECTIVE_CHARS = 500;
 export const ALLOWED_IMAGE_MIME = ["image/png", "image/jpeg", "image/webp"] as const;
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
-const FALLBACK_VISION_MODELS = [
-  "meta-llama/llama-4-scout-17b-16e-instruct",
-  "meta-llama/llama-4-maverick-17b-128e-instruct",
-];
+/** The same picture-reading models Logic chat uses, so one change covers both. */
+export const VISION_MODELS = [logicModel("swift").visionEngine, "qwen/qwen3.6-27b"];
 const TIMEOUT_MS = 30_000;
 
 export type Fact = { label: string; value: string; confidence: number };
@@ -93,20 +91,6 @@ export function factsFromText(text: string): { facts: Fact[]; overall: number } 
   return { facts, overall };
 }
 
-async function visionModels(key: string): Promise<string[]> {
-  try {
-    const res = await fetch(GROQ_MODELS_URL, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(5000) });
-    if (res.ok) {
-      const json = (await res.json()) as { data?: { id: string }[] };
-      const ids = (json.data ?? []).map((m) => m.id).filter((id) => /llama-4|vision/i.test(id));
-      if (ids.length) return [...new Set([...FALLBACK_VISION_MODELS.filter((m) => ids.includes(m)), ...ids])];
-    }
-  } catch {
-    /* fall back to the known list */
-  }
-  return FALLBACK_VISION_MODELS;
-}
-
 const SYSTEM_PROMPT = `You are Groundline, a careful vision assistant by Logic Intelligence Technologies.
 Read ONLY what is visible in the image that helps with the user's objective.
 Reply with JSON only, no prose, in exactly this shape:
@@ -128,14 +112,16 @@ export async function analyzeWithVision(input: {
     : `data:${input.mimeType};base64,${input.imageBase64}`;
 
   let lastError = "vision_unavailable";
-  for (const model of await visionModels(key)) {
+  for (const model of VISION_MODELS) {
     const res = await fetch(GROQ_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
         temperature: 0.1,
-        max_completion_tokens: 600,
+        max_completion_tokens: 900,
+        // Read the picture directly; long reasoning would use up the answer.
+        reasoning_effort: "none",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },

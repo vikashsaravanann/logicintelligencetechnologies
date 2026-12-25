@@ -139,20 +139,22 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
     if (normalizedEmail) {
       suppressionChecks.push(
         (async () => {
-          const { data } = await supabaseAdmin
+          const { data, error } = await supabaseAdmin
             .from("email_suppressions")
             .select("email")
             .eq("email", normalizedEmail!)
             .maybeSingle();
+          if (error) throw new Error("suppression_lookup_failed");
           return Boolean(data);
         })(),
         (async () => {
-          const { data } = await supabaseAdmin
+          const { data, error } = await supabaseAdmin
             .from("lead_suppressions")
             .select("id")
             .eq("active", true)
             .eq("email", normalizedEmail!)
             .limit(1);
+          if (error) throw new Error("suppression_lookup_failed");
           return Boolean(data && data.length > 0);
         })()
       );
@@ -161,12 +163,13 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
     if (params.phone) {
       suppressionChecks.push(
         (async () => {
-          const { data } = await supabaseAdmin
+          const { data, error } = await supabaseAdmin
             .from("lead_suppressions")
             .select("id")
             .eq("active", true)
             .eq("phone", params.phone!)
             .limit(1);
+          if (error) throw new Error("suppression_lookup_failed");
           return Boolean(data && data.length > 0);
         })()
       );
@@ -175,12 +178,13 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
     if (params.businessId) {
       suppressionChecks.push(
         (async () => {
-          const { data } = await supabaseAdmin
+          const { data, error } = await supabaseAdmin
             .from("lead_suppressions")
             .select("id")
             .eq("active", true)
             .eq("business_id", params.businessId!)
             .limit(1);
+          if (error) throw new Error("suppression_lookup_failed");
           return Boolean(data && data.length > 0);
         })()
       );

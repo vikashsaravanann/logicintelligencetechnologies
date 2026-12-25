@@ -39,74 +39,6 @@ export async function GET(
 
   const id = receiptId.trim();
 
-  // Test / Sample shortcut strictly gated to non-production environments
-  if (id === "sample" || id === "test") {
-    if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production") {
-      return NextResponse.json(
-        { error: "Sample receipts are disabled in production" },
-        { status: 404 }
-      );
-    }
-
-    const sampleReceipt: PaymentReceiptData = {
-      receiptNumber: "LIT-REC-2026-0001",
-      invoiceNumber: "LIT-INV-2026-0001",
-      datePaid: formatDate(new Date()),
-      placeOfSupply: "Tamil Nadu (Code 33)",
-      milestoneRef: "Stage 6: Initial Project Milestone",
-      client: {
-        legalName: "Acme Healthcare Systems Pvt Ltd",
-        attentionName: "Dr. Rajesh Sundaram, Managing Director",
-        billingAddress: ["42 Cyber Tech Park, Mill Road", "Peelamedu"],
-        cityStatePin: "Coimbatore, Tamil Nadu 641004, India",
-        email: "accounts@acmehealthcare.com",
-        phone: "+91 98421 55678",
-        gstin: "33AABCA1234F1Z8",
-      },
-      items: [
-        {
-          description: "Enterprise Architecture & Discovery Milestone (50-Point Scope)",
-          subDescription: "Stage 6 Initial Payment · Core Cloud Infrastructure, Security Posture & Architecture",
-          quantity: 1,
-          unitPrice: 150000.0,
-          taxRatePercent: 18,
-          amount: 150000.0,
-        },
-      ],
-      taxType: "INTRA_STATE",
-      subtotal: 150000.0,
-      cgstAmount: 13500.0,
-      sgstAmount: 13500.0,
-      totalTaxAmount: 27000.0,
-      totalAmount: 177000.0,
-      amountPaid: 177000.0,
-      paymentHistory: [
-        {
-          paymentMethod: "UPI Manual Transfer",
-          paymentDate: formatDate(new Date()),
-          utrReference: "428910398471",
-          receivingBankRef: "Cashfree Payments",
-          amountPaid: 177000.0,
-          receiptNumber: "LIT-REC-2026-0001",
-        },
-      ],
-    };
-
-    const res = await generatePaymentReceiptPdf(sampleReceipt);
-    return new NextResponse(Buffer.from(res.bytes), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="Receipt-${sampleReceipt.receiptNumber}.pdf"`,
-        "Content-Length": res.bytes.length.toString(),
-        "x-document-sha256": res.sha256,
-        "X-Content-Sha256": res.sha256,
-        "Cache-Control": "private, no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-      },
-    });
-  }
-
   // Authenticate session if available
   let authenticatedUser: { id: string; email?: string; emailVerified?: boolean } | null = null;
   let isStaff = false;
@@ -300,7 +232,7 @@ export async function GET(
         const cgstINR = Number(paymentReq.cgst_paise || 0) / 100;
         const sgstINR = Number(paymentReq.sgst_paise || 0) / 100;
         const igstINR = Number(paymentReq.igst_paise || 0) / 100;
-        const taxRate = paymentReq.gst_rate_bps ? paymentReq.gst_rate_bps / 100 : 18;
+        const taxRate = Number(paymentReq.gst_rate_bps || 0) / 100;
         const isInterstate = Boolean(paymentReq.is_interstate);
 
         const year = new Date(paymentReq.created_at || Date.now()).getFullYear();
@@ -322,7 +254,7 @@ export async function GET(
             attentionName: billing?.contact_name !== billing?.legal_name ? billing?.contact_name : undefined,
             billingAddress: billing
               ? [billing.address_line1, billing.address_line2].filter(Boolean)
-              : "Client Billing Address",
+              : [],
             cityStatePin: billing ? `${billing.city}, ${billing.state} ${billing.postal_code}, ${billing.country}` : undefined,
             email: billing?.email || "",
             phone: billing?.phone || undefined,
@@ -330,7 +262,7 @@ export async function GET(
           },
           items: [
             {
-              description: paymentReq.milestone_title || "Enterprise Architecture & Discovery Milestone",
+              description: paymentReq.milestone_title || "Project payment",
               subDescription: `Stage ${paymentReq.stage_number || 6} Payment · Project Milestone Services`,
               quantity: 1,
               unitPrice: subtotalINR,
@@ -348,7 +280,7 @@ export async function GET(
           amountPaid: totalINR,
           paymentHistory: [
             {
-              paymentMethod: "UPI Transfer",
+              paymentMethod: "Online (Cashfree)",
               paymentDate: paidDate,
               utrReference: utrRef,
               receivingBankRef: receivingBank,

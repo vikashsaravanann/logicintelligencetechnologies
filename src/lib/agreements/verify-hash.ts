@@ -105,9 +105,9 @@ export async function findIssuedDocument(rawHash: string): Promise<VerifiedDocum
     .maybeSingle();
   if (fin) {
     return {
-      documentType: fin.doc_type === "receipt" ? "Payment receipt" : "Tax invoice",
+      documentType: fin.doc_type === "receipt" ? "Payment receipt" : "Invoice",
       reference: fin.document_number,
-      title: fin.doc_type === "receipt" ? "Payment receipt" : "GST tax invoice",
+      title: fin.doc_type === "receipt" ? "Payment receipt" : "Invoice",
       issuedAt: fin.issued_at,
       signatory: null,
       organisation: null,

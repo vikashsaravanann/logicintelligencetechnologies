@@ -324,7 +324,7 @@ export function InAppPlansCheckout({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">GSTIN (Optional · for Business Tax Invoice)</label>
+                <label className="mb-1 block text-xs font-semibold">GSTIN (optional, printed on your invoice)</label>
                 <input
                   type="text"
                   maxLength={15}

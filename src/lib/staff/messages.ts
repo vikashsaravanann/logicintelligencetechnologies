@@ -178,13 +178,14 @@ export async function notifyStaffOfClientMessage(clientEmail: string, content: s
 
   const { data: assigns } = await supabaseAdmin
     .from("staff_client_assignments")
-    .select("staff_user_id, engagement_id")
+    .select("staff_user_id, engagement_id, expires_at")
     .in("engagement_id", engIds)
     .eq("status", "active");
 
   const { notifyStaff } = await import("@/lib/staff/notifications");
   for (const a of assigns || []) {
     if (!a.staff_user_id) continue;
+    if (a.expires_at && new Date(a.expires_at).getTime() <= Date.now()) continue;
     const { data: ws } = await supabaseAdmin
       .from("staff_workspaces")
       .select("id")

@@ -153,8 +153,8 @@ function createSupabaseCheckpointBackend(): CheckpointStorageBackend {
   };
 }
 
-/** Deterministic in-memory backend strictly for isolated unit tests & CI smoke checks. */
-export function createTestCheckpointBackend(): CheckpointStorageBackend {
+/** Keeps workflow state in memory only: for chats with history off, and for tests. */
+export function createMemoryCheckpointBackend(): CheckpointStorageBackend {
   const checkpoints = new Map<string, StoredCheckpointRow>();
   const writes = new Map<string, StoredWriteRow>();
 

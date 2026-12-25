@@ -45,6 +45,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No staff workspace found for this account." }, { status: 404 });
     }
 
+    // First-time setup only. A suspended, revoked or archived workspace must never be
+    // switched back on from here, and an active one changes its password in Settings.
+    if (!["pending_email_verification", "initial_password_change_required"].includes(ws.status)) {
+      return NextResponse.json(
+        {
+          error:
+            ws.status === "active"
+              ? "Your password is already set. Change it in Settings, Security."
+              : "This staff workspace is not active. Please contact the administrator.",
+        },
+        { status: 403 }
+      );
+    }
+
     const { error: updErr } = await supabase.auth.updateUser({ password });
     if (updErr) {
       return NextResponse.json({ error: updErr.message }, { status: 400 });

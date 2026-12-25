@@ -808,7 +808,9 @@ export async function recordStaffSupportAccessEvent(input: {
         metadata: event.metadata,
       })
       .then(
-        () => undefined,
+        ({ error }) => {
+          if (error) console.error('[staff-support] access event not saved:', error.message);
+        },
         () => undefined
       );
   }
@@ -854,24 +856,30 @@ export async function getRedactedStaffSupportContext(params: {
   }
 
   // Load client / engagement metadata from Supabase if available
-  let companyName = 'Assigned Enterprise Client';
-  let contactName = 'Authorized Client Contact';
+  let companyName = 'Company name not recorded';
+  let contactName = 'Contact name not recorded';
   let contactEmail = '';
-  let projectTitle = 'Enterprise Architecture Engagement';
+  let projectTitle = 'No project recorded';
   let engagementRef: string | null = null;
-  let engagementId: string | null = params.engagementId ?? null;
-  let currentStage: number | null = 1;
-  let engagementStatus: string | null = 'active';
+  // Show the project this person is assigned to, not another project of the same client.
+  let engagementId: string | null = params.engagementId ?? check.assignment.engagement_id ?? null;
+  let currentStage: number | null = null;
+  let engagementStatus: string | null = null;
   const technicalStages: StaffSupportTechnicalStageSummary[] = [];
 
   const supabase = getServiceClient();
   if (supabase) {
-    const { data: engagement, error: engErr } = await supabase
+    const projects = supabase
       .from('client_engagements')
       .select(
         'id, engagement_ref, client_id, company_name, contact_name, contact_email, project_title, current_stage, status'
-      )
-      .or(`client_id.eq.${params.clientId},id.eq.${params.clientId}`)
+      );
+    const { data: engagement, error: engErr } = await (engagementId
+      ? projects.eq('id', engagementId)
+      : projects.or(`client_id.eq.${params.clientId},id.eq.${params.clientId}`)
+    )
+      .order('created_at', { ascending: false })
+      .limit(1)
       .maybeSingle();
 
     if (engErr) {
@@ -914,7 +922,7 @@ export async function getRedactedStaffSupportContext(params: {
         console.warn('[staff-support] Failed to fetch engagement stages:', stageErr.message);
       }
 
-      if (Array.isArray(stages)) {
+      if (Array.isArray(stages) && check.assignment.can_view_technical_stages) {
         for (const s of stages) {
           const isFinancialStage = FINANCIAL_STAGE_KEYS.has(s.stage_key);
           technicalStages.push({
@@ -1193,7 +1201,8 @@ export async function addStaffSupportNote(params: {
         id: created.id,
         client_id: params.clientId,
         engagement_id: check.assignment.engagement_id ?? params.engagementId ?? null,
-        assignment_id: check.assignment.id,
+        // The Super Admin works without an assignment row.
+        assignment_id: check.assignment.id === 'super-admin-global-oversight' ? null : check.assignment.id,
         author_user_id: staffUserId,
         author_email: staffEmail,
         author_role: staffRole,
@@ -1328,7 +1337,8 @@ export async function createStaffSupportActionRequest(params: {
         id: created.id,
         client_id: params.clientId,
         engagement_id: check.assignment.engagement_id ?? params.engagementId ?? null,
-        assignment_id: check.assignment.id,
+        // The Super Admin works without an assignment row.
+        assignment_id: check.assignment.id === 'super-admin-global-oversight' ? null : check.assignment.id,
         requested_by: staffUserId,
         requested_by_email: staffEmail,
         requested_by_role: staffRole,
@@ -1478,7 +1488,7 @@ export async function listCanonicalSupportTickets(filter?: {
     if (filter?.clientId) query = query.eq('client_id', filter.clientId);
     if (filter?.engagementId) query = query.eq('engagement_id', filter.engagementId);
     if (filter?.assignedStaffId) query = query.eq('assigned_staff_id', filter.assignedStaffId);
-    if (filter?.customerEmail) query = query.eq('customer_email', filter.customerEmail.trim().toLowerCase());
+    if (filter?.customerEmail) query = query.eq('requester_email', filter.customerEmail.trim().toLowerCase());
 
     const { data, error } = await query;
     if (error) {

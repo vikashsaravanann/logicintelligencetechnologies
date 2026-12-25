@@ -42,7 +42,6 @@ export interface InvoicePreparationRequest {
 }
 
 const inMemoryInvoicePreps = new Map<string, InvoicePreparationRequest>();
-let invoicePrepCounter = 100;
 
 function getServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -58,7 +57,7 @@ export async function createInvoicePreparationRequest(params: {
   rawPayload: Record<string, unknown>;
 }): Promise<
   | { ok: true; request: InvoicePreparationRequest }
-  | { ok: false; status: 400 | 403; message: string; forbiddenFields?: string[] }
+  | { ok: false; status: 400 | 403 | 500; message: string; forbiddenFields?: string[] }
 > {
   if (!hasCapability(params.actorRole, 'invoice.preparation.create')) {
     return {
@@ -161,11 +160,11 @@ export async function createInvoicePreparationRequest(params: {
       ? params.rawPayload.evidence_links.map((e) => String(e))
       : [];
 
-  invoicePrepCounter += 1;
   const now = new Date().toISOString();
   const reqRecord: InvoicePreparationRequest = {
     id: crypto.randomUUID(),
-    request_number: `LIT-INV-PREP-2026-${String(invoicePrepCounter).padStart(4, '0')}`,
+    // Random part: every server keeps its own counter, so a counted number could repeat.
+    request_number: `LIT-INV-PREP-${now.slice(0, 4)}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
     engagement_id: engagementId,
     client_id: clientId,
     quotation_id: quotationId,
@@ -214,6 +213,8 @@ export async function createInvoicePreparationRequest(params: {
       });
     if (insertError) {
       console.error('[invoice-prep] Supabase insert failed:', insertError.message);
+      inMemoryInvoicePreps.delete(reqRecord.id);
+      return { ok: false, status: 500, message: 'The request could not be saved. Please try again.' };
     }
   }
 
@@ -290,7 +291,7 @@ export async function getInvoicePreparationRequestById(params: {
     }
   }
 
-  if (!reqRecord) {
+  if (!reqRecord && !supabase) {
     reqRecord = inMemoryInvoicePreps.get(params.requestId) ?? null;
   }
 
@@ -362,7 +363,7 @@ export async function listInvoicePreparationRequests(params: {
     }
   }
 
-  if (all.length === 0) {
+  if (!supabase) {
     all = Array.from(inMemoryInvoicePreps.values());
   }
 
@@ -401,7 +402,7 @@ export async function updateInvoicePreparationRequest(params: {
   rawPayload: Record<string, unknown>;
 }): Promise<
   | { ok: true; request: InvoicePreparationRequest }
-  | { ok: false; status: 400 | 403 | 404 | 409; message: string; forbiddenFields?: string[] }
+  | { ok: false; status: 400 | 403 | 404 | 409 | 500; message: string; forbiddenFields?: string[] }
 > {
   if (!hasCapability(params.actorRole, 'invoice.preparation.update')) {
     return {
@@ -463,7 +464,7 @@ export async function updateInvoicePreparationRequest(params: {
   const supabase = getServiceClient();
   if (supabase) {
     try {
-      await supabase
+      const { error } = await supabase
         .from('invoice_preparation_requests')
         .update({
           deliverable_summary: reqRecord.deliverable_summary,
@@ -472,8 +473,10 @@ export async function updateInvoicePreparationRequest(params: {
           updated_at: reqRecord.updated_at,
         })
         .eq('id', reqRecord.id);
+      if (error) throw new Error(error.message);
     } catch (e) {
       console.warn('[invoice-prep] Supabase update error:', e);
+      return { ok: false, status: 500, message: 'The change could not be saved. Please try again.' };
     }
   }
 
@@ -493,7 +496,7 @@ export async function submitInvoicePreparationRequest(params: {
   requestId: string;
 }): Promise<
   | { ok: true; request: InvoicePreparationRequest }
-  | { ok: false; status: 400 | 403 | 404 | 409; message: string }
+  | { ok: false; status: 400 | 403 | 404 | 409 | 500; message: string }
 > {
   if (!hasCapability(params.actorRole, 'invoice.preparation.submit_for_approval')) {
     return {
@@ -511,6 +514,13 @@ export async function submitInvoicePreparationRequest(params: {
   if (!found.ok) return found;
 
   const reqRecord = inMemoryInvoicePreps.get(params.requestId)!;
+  if (reqRecord.status !== 'draft' && reqRecord.status !== 'changes_requested') {
+    return {
+      ok: false,
+      status: 409,
+      message: 'This request was already submitted or decided.',
+    };
+  }
   const now = new Date().toISOString();
   reqRecord.status = 'submitted_for_super_admin';
   reqRecord.submitted_at = now;
@@ -520,7 +530,7 @@ export async function submitInvoicePreparationRequest(params: {
   const supabaseClient = getServiceClient();
   if (supabaseClient) {
     try {
-      await supabaseClient
+      const { error } = await supabaseClient
         .from('invoice_preparation_requests')
         .update({
           status: reqRecord.status,
@@ -528,8 +538,10 @@ export async function submitInvoicePreparationRequest(params: {
           updated_at: reqRecord.updated_at,
         })
         .eq('id', reqRecord.id);
+      if (error) throw new Error(error.message);
     } catch (e) {
       console.warn('[invoice-prep] Supabase submit error:', e);
+      return { ok: false, status: 500, message: 'The request could not be submitted. Please try again.' };
     }
   }
 
@@ -581,7 +593,7 @@ export async function approveAndIssueInvoiceFromPreparation(params: {
         issued_at: string;
       };
     }
-  | { ok: false; status: 400 | 403 | 404; message: string }
+  | { ok: false; status: 400 | 403 | 404 | 409 | 500; message: string }
 > {
   if (
     params.actorRole !== 'super_admin' ||
@@ -628,7 +640,7 @@ export async function approveAndIssueInvoiceFromPreparation(params: {
       request: reqRecord,
       invoice: {
         id: reqRecord.issued_invoice_id,
-        invoice_number: reqRecord.issued_invoice_number || `LIT-INV-${reqRecord.id.slice(0, 8)}`,
+        invoice_number: reqRecord.issued_invoice_number || 'See invoices',
         milestone_key: reqRecord.milestone_key,
         amount_paise: reqRecord.issued_amount_paise || (params.approvedAmountPaise ? Math.round(Number(params.approvedAmountPaise)) : 0),
         issued_by: reqRecord.approved_by || params.actorUserId,
@@ -648,7 +660,7 @@ export async function approveAndIssueInvoiceFromPreparation(params: {
 
     if (supabaseClient) {
       try {
-        await supabaseClient
+        const { error } = await supabaseClient
           .from('invoice_preparation_requests')
           .update({
             status: reqRecord.status,
@@ -658,8 +670,10 @@ export async function approveAndIssueInvoiceFromPreparation(params: {
             updated_at: reqRecord.updated_at,
           })
           .eq('id', reqRecord.id);
+        if (error) throw new Error(error.message);
       } catch (e) {
         console.warn('[invoice-prep] Supabase decision error:', e);
+        return { ok: false, status: 500, message: 'The decision could not be saved. Please try again.' };
       }
     }
 
@@ -677,10 +691,15 @@ export async function approveAndIssueInvoiceFromPreparation(params: {
   }
 
   const invoiceId = crypto.randomUUID();
-  const invoiceNumber =
-    reqRecord.milestone_key === 'initial_50_advance'
-      ? `LIT-INV-2026-INIT-${String(invoicePrepCounter).padStart(4, '0')}`
-      : `LIT-INV-2026-FINAL-${String(invoicePrepCounter).padStart(4, '0')}`;
+  let invoiceNumber = `LIT-INV-${now.slice(0, 4)}-${invoiceId.slice(0, 8).toUpperCase()}`;
+  if (supabaseClient) {
+    // One number series for every invoice, given by the database.
+    const { data: nextNumber, error: numberError } = await supabaseClient.rpc('next_reference', { p_prefix: 'LIT-INV' });
+    if (numberError || !nextNumber) {
+      return { ok: false, status: 500, message: 'An invoice number could not be created. Please try again.' };
+    }
+    invoiceNumber = String(nextNumber);
+  }
 
   reqRecord.status = 'approved_and_issued';
   reqRecord.approved_by = params.actorUserId;

@@ -727,7 +727,7 @@ export const MASTER_DOCUMENT_FIELD_REGISTRY: Record<DocumentCode, DocumentFieldS
   'LIT-INVOICE': [
     {
       key: 'invoiceNumber',
-      label: 'Tax Invoice Number',
+      label: 'Invoice Number',
       documentCode: 'LIT-INVOICE',
       stageKey: 'initial-invoice',
       section: 'Invoice Header',

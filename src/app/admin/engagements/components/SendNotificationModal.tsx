@@ -53,7 +53,7 @@ const TEMPLATES: Array<{
     label: 'Invoice Ready',
     category: 'payment',
     title: 'Milestone Invoice Issued',
-    message: 'Your milestone tax invoice has been generated and is ready for settlement. Digital receipts and bank transfer details are available in your portal.',
+    message: 'Your milestone invoice has been generated and is ready for settlement. Digital receipts and bank transfer details are available in your portal.',
     actionLabel: 'View Invoice',
   },
   {

@@ -4,6 +4,11 @@ import { isSupabaseLive } from "@/lib/email/config";
 import { evaluateOutreachEligibility } from "./eligibility";
 import { STOP_LIFECYCLE_STAGES, type LeadLifecycleStage } from "./types";
 
+/** Reasons that pass with time: try again later instead of ending the sequence. */
+export function isTemporaryStop(reason: string): boolean {
+  return ["cooldown", "lead_lookup_failed", "compliance_database_unavailable_fail_closed", "compliance_eligibility_evaluation_exception"].includes(reason);
+}
+
 export type SendGuardResult =
   | { ok: true; email: string; countryCode?: string }
   | { ok: false; reason: string };
@@ -49,7 +54,8 @@ export async function marketingSendGuard(params: {
           .limit(1);
       }
 
-      const { data } = await query.maybeSingle();
+      const { data, error } = await query.maybeSingle();
+      if (error) return { ok: false, reason: "lead_lookup_failed" };
       if (data) {
         if (!resolvedCountry && data.country) {
           resolvedCountry = data.country;

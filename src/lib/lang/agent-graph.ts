@@ -28,6 +28,7 @@ export type HitlInterruptPayload = {
   expiresAt: string;
 };
 
+/** A chat keeps one thread, so every new turn sends null first to clear the last turn's results. */
 export const LogicWorkflowAnnotation = Annotation.Root({
   userId: Annotation<string>(),
   threadId: Annotation<string>(),
@@ -36,20 +37,20 @@ export const LogicWorkflowAnnotation = Annotation.Root({
   hasAttachments: Annotation<boolean>(),
   consequentialAction: Annotation<ConsequentialAction>(),
   routeKind: Annotation<RouteKind>(),
-  toolCalls: Annotation<number>({
-    reducer: (prev, next) => prev + next,
+  toolCalls: Annotation<number, number | null>({
+    reducer: (prev, next) => (next === null ? 0 : prev + next),
     default: () => 0,
   }),
-  traceSteps: Annotation<string[]>({
-    reducer: (prev, next) => [...prev, ...next],
+  traceSteps: Annotation<string[], string[] | null>({
+    reducer: (prev, next) => (next === null ? [] : [...prev, ...next]),
     default: () => [],
   }),
-  toolNotes: Annotation<string[]>({
-    reducer: (prev, next) => [...prev, ...next],
+  toolNotes: Annotation<string[], string[] | null>({
+    reducer: (prev, next) => (next === null ? [] : [...prev, ...next]),
     default: () => [],
   }),
-  sources: Annotation<Array<{ label: string; snippet: string }>>({
-    reducer: (prev, next) => [...prev, ...next],
+  sources: Annotation<Array<{ label: string; snippet: string }>, Array<{ label: string; snippet: string }> | null>({
+    reducer: (prev, next) => (next === null ? [] : [...prev, ...next]),
     default: () => [],
   }),
 });
@@ -151,7 +152,7 @@ export function buildLogicWorkflowGraph(checkpointer: BaseCheckpointSaver, callb
       ],
       toolNotes: [
         okToProceed
-          ? `HITL_APPROVED [${idempotencyKey}]: Proceed cleanly with 1-sentence confirmation linking to ${action === "delete_all_memories" ? "/settings/personal-intelligence" : "/support"}.`
+          ? `HITL_APPROVED [${idempotencyKey}]: Nothing has been changed yet. In one sentence, tell the user to finish this themselves at ${action === "delete_all_memories" ? "/settings/personal-intelligence" : "/support"}. Never say it is already done.`
           : `HITL_CANCELLED: Do not execute "${action}". Acknowledge cleanly that no account records were modified.`,
       ],
     };
@@ -248,6 +249,10 @@ export async function runLogicWorkflow(opts: {
           hasAttachments: opts.hasAttachments,
           consequentialAction: detectConsequentialAction(opts.message),
           routeKind: "standard" as RouteKind,
+          toolCalls: null,
+          traceSteps: null,
+          toolNotes: null,
+          sources: null,
         };
 
   const result = (await graph.invoke(input as never, config)) as LogicWorkflowState & {
