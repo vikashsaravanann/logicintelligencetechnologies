@@ -116,7 +116,7 @@ export function AdminStat({
         tone !== "default" ? `before:absolute before:left-0 before:top-4 before:h-6 before:w-1 before:rounded-r ${toneRing}` : ""
       } ${href ? "transition-colors hover:border-[#1565C0]/50" : ""}`}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] max-[360px]:text-[10px] max-[360px]:tracking-normal">{label}</p>
       <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--lit-navy,#0B2545)]">{value}</p>
       {hint ? <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">{hint}</p> : null}
     </div>

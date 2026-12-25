@@ -308,7 +308,7 @@ function SkillsPanel() {
   return (
     <Panel title="Skills" description="Ready-made expert modes for Logic Super Intelligence. Installing a skill adds it to your Custom Assistants.">
       {note ? <p role="status" className="mx-6 mt-4 rounded-xl bg-sky-50 px-4 py-2.5 text-[13px] text-sky-900 ring-1 ring-sky-200">{note}</p> : null}
-      <ul className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6">
+      <ul className="grid grid-cols-1 gap-3 p-4 lg:grid-cols-2 sm:p-6">
         {LOGIC_SKILLS.map((s) => {
           const done = installed.has(s.name);
           return (
@@ -317,8 +317,8 @@ function SkillsPanel() {
                 <Sparkles className="h-4 w-4" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-[14px] font-semibold text-[var(--lit-navy,#0B2545)]">{s.name}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 text-[14px] font-semibold text-[var(--lit-navy,#0B2545)]">{s.name}</p>
                   <button
                     type="button"
                     disabled={done || busy === s.id}

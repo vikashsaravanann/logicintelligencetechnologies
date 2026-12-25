@@ -62,3 +62,15 @@ describe("page text stays in its place", () => {
     for (const file of ["src/components/blog/blog-hero-console.tsx", "src/components/blog/blog-card-animation.tsx", "src/app/(marketing)/products/page.tsx"]) assert.doesNotMatch(read(file), /Peer[- ]Review|Staff Eng|100% Deterministic/, file);
   });
 });
+
+describe("the client portal and the website say the same", () => {
+  it("answer times come from one place", () => {
+    for (const file of ["src/app/client/support/page.tsx", "src/app/(marketing)/support/page.tsx"]) {
+      assert.match(read(file), /SUPPORT_LEVELS/, file);
+      assert.doesNotMatch(read(file), /Hour Response|< ?2 Hours|SLA/, file);
+    }
+  });
+  it("on tablets the side menu is closed, so that the page has the full width", () => {
+    for (const file of ["src/components/portal-shell/PortalFullScreenShell.tsx", "src/app/(portal)/settings/components/settings-client-shell.tsx"]) assert.doesNotMatch(read(file), /(?<![\w-])md:(flex|block|hidden)/, file);
+  });
+});

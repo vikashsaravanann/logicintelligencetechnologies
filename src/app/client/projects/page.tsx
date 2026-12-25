@@ -40,25 +40,25 @@ export default async function ClientProjectsPage() {
       </div>
 
       {/* Header & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
-              Delivery Telemetry
+              Your projects
             </span>
             <span className="text-xs text-[var(--lit-text-muted,#52677C)]">
               {portal.user.email}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins tracking-tight">
-            Assigned Projects & Sprints
+            Projects
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Real-time sprint progression, milestone verification, and continuous delivery metrics.
+            The step each project is on and what comes next.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/client/support"
             className={adminButton("secondary", "md")}

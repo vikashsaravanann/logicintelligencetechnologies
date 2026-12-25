@@ -1,3 +1,4 @@
+import { SUPPORT_HOURS, SUPPORT_LEVELS } from "@/config/support-levels";
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -55,13 +56,6 @@ const SLA_TIERS = [
   { icon: MessageSquare, title: "Maintenance plans", timeframe: "From 4 business hours", badge: "With a plan",
     description: "With a Maintenance & Care plan, the answer time depends on the level you choose. The table below shows all levels.",
     accentColor: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]", cardBorder: "border-[#D1C4E9]/80 hover:border-[#5E35B1]/40" },
-];
-
-const SEVERITY_MATRIX = [
-  { severity: "Priority", impact: "Maintenance & Care plan, Priority level", sla: "4 business hours", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-rose-50 text-rose-700 border-rose-200" },
-  { severity: "Growth", impact: "Maintenance & Care plan, Growth level", sla: "1 business day", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-amber-50 text-amber-700 border-amber-200" },
-  { severity: "Essential", impact: "Maintenance & Care plan, Essential level", sla: "2 business days", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-blue-50 text-blue-700 border-blue-200" },
-  { severity: "Without a plan", impact: "Questions about a running project or a product", sla: "1 business day", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-slate-100 text-slate-700 border-slate-200" },
 ];
 
 const SUPPORT_FAQS = [
@@ -186,23 +180,23 @@ export default function SupportHubPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {SEVERITY_MATRIX.map((row, idx) => (
+                  {SUPPORT_LEVELS.map((row, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
                       <td data-label="Level" className="py-4 px-4 whitespace-nowrap">
                         <span
                           className={`inline-flex px-2.5 py-1 rounded-md text-xs font-mono font-bold border ${row.badge}`}
                         >
-                          {row.severity}
+                          {row.level}
                         </span>
                       </td>
                       <td data-label="For whom" className="py-4 px-4 text-[var(--lit-text-muted,#52677C)] font-light max-w-md">
-                        {row.impact}
+                        {row.forWhom}
                       </td>
                       <td data-label="First answer within" className="py-4 px-4 font-mono font-bold text-[var(--lit-navy,#0B2545)] lg:whitespace-nowrap">
-                        {row.sla}
+                        {row.firstAnswer}
                       </td>
                       <td data-label="Working hours" className="py-4 px-4 text-slate-600 lg:whitespace-nowrap font-medium">
-                        {row.coverage}
+                        {SUPPORT_HOURS}
                       </td>
                     </tr>
                   ))}

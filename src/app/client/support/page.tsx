@@ -14,35 +14,21 @@ import {
   FolderOpen,
   MessageSquare,
 } from "lucide-react";
-import { getPortalContext, listOwnRows } from "@/lib/client-portal/data";
-import { getEngagementsByEmail } from "@/lib/engagements/db";
+import { listClientTickets } from "@/lib/client-portal/documents";
+import { getPortalContext } from "@/lib/client-portal/data";
+import { SUPPORT_HOURS, SUPPORT_LEVELS } from "@/config/support-levels";
 import { formatIST } from "@/lib/format/datetime";
 
 export const metadata: Metadata = {
   title: "Support Desk | Client Portal | Logic Intelligence Technologies",
-  description: "Track bug reports, engineering requests, and enterprise resolution SLAs.",
+  description: "Your support tickets and how soon you get an answer.",
 };
 
 export const revalidate = 0;
 
 export default async function ClientSupportPage() {
   const portal = await getPortalContext("/client/support");
-  const [tickets, userEngagements] = await Promise.all([
-    listOwnRows(portal, "support_tickets"),
-    portal.user.email ? getEngagementsByEmail(portal.user.email) : Promise.resolve([]),
-  ]);
-
-  const primaryEngagement = userEngagements[0];
-  const metadataTier =
-    (typeof primaryEngagement?.metadata?.tier === "string" && primaryEngagement.metadata.tier) ||
-    (typeof primaryEngagement?.metadata?.package_tier === "string" && primaryEngagement.metadata.package_tier) ||
-    (typeof primaryEngagement?.metadata?.subscription_tier === "string" && primaryEngagement.metadata.subscription_tier) ||
-    (typeof portal.user.user_metadata?.subscription_tier === "string" && (portal.user.user_metadata.subscription_tier as string)) ||
-    null;
-
-  const hasEnterpriseSupport = metadataTier ? metadataTier.toLowerCase().includes("enterprise") : false;
-  const targetResponse = hasEnterpriseSupport ? "< 2 Hours" : "< 24 Hours";
-  const slaLabel = hasEnterpriseSupport ? "Enterprise Tier SLA" : "Standard Warranty / Routine Queue";
+  const tickets = await listClientTickets(portal.user);
 
   const totalTickets = tickets?.length || 0;
   const openTickets = tickets?.filter((t) => t.status === "Open" || t.status === "In Progress") || [];
@@ -60,17 +46,17 @@ export default async function ClientSupportPage() {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
-              {hasEnterpriseSupport ? "Enterprise Support Desk" : "Standard Support Desk"}
+              Support
             </span>
             <span className="text-xs text-[var(--lit-text-muted,#52677C)]">
               {portal.user.email}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins tracking-tight">
-            Support Desk &amp; SLA Tracking
+            Support tickets
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Submit defects, request sprint change orders, and track engineering resolution SLAs in real time.
+            Report a problem or ask for a change, and follow our answers here.
           </p>
         </div>
 
@@ -129,17 +115,17 @@ export default async function ClientSupportPage() {
           </p>
         </div>
 
-        {/* SLA Guarantee */}
+        {/* Usual first answer */}
         <div className="p-4 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
           <div className="flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)] font-mono mb-1">
-            <span>Target Response</span>
+            <span>First answer</span>
             <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
           </div>
           <div className="text-lg sm:text-xl font-bold text-[var(--lit-navy,#0B2545)] font-mono mt-0.5">
-            {targetResponse}
+            1 business day
           </div>
           <p className="text-[10px] text-[var(--lit-text-muted,#52677C)] mt-0.5">
-            {slaLabel}
+            {SUPPORT_HOURS}
           </p>
         </div>
       </div>
@@ -256,51 +242,23 @@ export default async function ClientSupportPage() {
         </div>
       </div>
 
-      {/* Enterprise SLA Tiers Card */}
-      <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-7 space-y-4 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <Headphones className="w-4 h-4 text-teal-600" />
-          <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-            Enterprise Resolution Service-Level Commitments (SLA)
+      {/* The same answer times as on the public support page */}
+      <div className="space-y-4 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-2xs sm:p-7">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-bold text-[var(--lit-navy,#0B2545)]">
+            <Headphones className="h-4 w-4 text-teal-600" aria-hidden />
+            How soon you get the first answer
           </h3>
+          <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">Working hours: {SUPPORT_HOURS}. How long a solution takes depends on the problem.</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-          <div className="p-3.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
-            <span className="font-mono uppercase font-bold text-[10px] text-rose-700 block">
-              Sev-1: Blocker
-            </span>
-            <p className="font-bold text-[var(--lit-navy,#0B2545)] font-mono">&lt; 1 Hour Response</p>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-              Complete production outage or critical security hazard
-            </p>
-          </div>
-          <div className="p-3.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
-            <span className="font-mono uppercase font-bold text-[10px] text-amber-700 block">
-              Sev-2: Major
-            </span>
-            <p className="font-bold text-[var(--lit-navy,#0B2545)] font-mono">&lt; 2 Hours Response</p>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-              Core capability degradation with workaround available
-            </p>
-          </div>
-          <div className="p-3.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
-            <span className="font-mono uppercase font-bold text-[10px] text-blue-700 block">
-              Sev-3: Minor
-            </span>
-            <p className="font-bold text-[var(--lit-navy,#0B2545)] font-mono">&lt; 4 Hours Response</p>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-              Cosmetic glitch, minor bug, or small feature tweak
-            </p>
-          </div>
-          <div className="p-3.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] space-y-1">
-            <span className="font-mono uppercase font-bold text-[10px] text-slate-700 block">
-              Sev-4: Advisory
-            </span>
-            <p className="font-bold text-[var(--lit-navy,#0B2545)] font-mono">&lt; 24 Hours Response</p>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-              General technical advisory or scoping question
-            </p>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {SUPPORT_LEVELS.map((row) => (
+            <div key={row.level} className="space-y-1.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-4">
+              <span className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-bold ${row.badge}`}>{row.level}</span>
+              <p className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">{row.firstAnswer}</p>
+              <p className="text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{row.forWhom}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

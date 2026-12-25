@@ -242,7 +242,7 @@ export function PortalFullScreenShell({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? "Close workspace navigation" : "Open workspace navigation"}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-ink,#121826)] hover:bg-[var(--lit-cloud,#EEF3F8)] md:hidden"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-ink,#121826)] hover:bg-[var(--lit-cloud,#EEF3F8)] lg:hidden"
           >
             {mobileMenuOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
           </button>
@@ -260,8 +260,8 @@ export function PortalFullScreenShell({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="truncate text-[14px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)] sm:text-[15px]">
-                  <span className="md:hidden">{mobileMenuOpen ? portalName : activeItemLabel}</span>
-                  <span className="hidden md:inline">{portalName}</span>
+                  <span className="lg:hidden">{mobileMenuOpen ? portalName : activeItemLabel}</span>
+                  <span className="hidden lg:inline">{portalName}</span>
                 </span>
                 {portalBadge && (
                   <span className="hidden rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] sm:inline-flex">
@@ -305,7 +305,7 @@ export function PortalFullScreenShell({
         {/* Desktop Split Sidebar (272px matching /logic Settings) */}
         <aside
           aria-label={`${portalName} navigation`}
-          className="hidden w-[272px] shrink-0 flex-col border-r border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] p-3 md:flex"
+          className="hidden w-[272px] shrink-0 flex-col border-r border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] p-3 lg:flex"
         >
           <label className="relative mb-3 block shrink-0">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--lit-text-muted)]" />
@@ -363,7 +363,7 @@ export function PortalFullScreenShell({
         {mobileMenuOpen ? (
           <section
             aria-label={`${portalName} menu`}
-            className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F1F4F8)] px-3.5 py-5 md:hidden"
+            className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F1F4F8)] px-3.5 py-5 lg:hidden"
           >
             <div className="mx-auto max-w-lg space-y-5">
               <label className="relative block">

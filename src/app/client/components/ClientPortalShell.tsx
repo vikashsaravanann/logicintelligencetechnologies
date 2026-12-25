@@ -55,7 +55,7 @@ export function ClientPortalShell({
       searchPlaceholder="Search client workspace..."
       headerActions={
         <div className="flex items-center gap-2">
-          <div className="hidden w-56 md:block">
+          <div className="hidden w-56 lg:block">
             <ClientSearchBar />
           </div>
           <SuperAdminInspectButton

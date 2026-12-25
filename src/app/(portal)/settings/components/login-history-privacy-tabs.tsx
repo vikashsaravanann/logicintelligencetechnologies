@@ -170,7 +170,7 @@ export function PublicLinksAndKeysTab() {
         ) : (
           shares.map((r) => (
             <div key={r.slug} className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-6">
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[min(100%,12rem)] flex-1">
                 <a href={`/share/${r.slug}`} target="_blank" rel="noopener" className="block break-words text-[14.5px] font-semibold text-[var(--lit-navy,#0B2545)] hover:underline">
                   {r.title ?? "Shared chat"}
                 </a>

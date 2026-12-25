@@ -80,3 +80,15 @@ export async function listClientInvoices(user: User, limit = 200): Promise<Recor
   const byId = new Map([...(own.data ?? []), ...(sent.data ?? [])].map((row) => [row.id as string, row as Record<string, any>]));
   return [...byId.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
 }
+
+/** Tickets of this account, or opened with its verified email before signing in. */
+export async function listClientTickets(user: User, limit = 100): Promise<Record<string, any>[]> {
+  const email = verifiedEmail(user);
+  const [own, sent] = await Promise.all([
+    supabaseAdmin.from("support_tickets").select("*").eq("user_id", user.id).limit(limit),
+    email ? supabaseAdmin.from("support_tickets").select("*").ilike("requester_email", exactIlike(email)).limit(limit) : Promise.resolve({ data: [], error: null }),
+  ]);
+  for (const { error } of [own, sent]) if (error) console.error("[client-tickets]", error.message);
+  const byId = new Map([...(own.data ?? []), ...(sent.data ?? [])].map((row) => [row.id as string, row as Record<string, any>]));
+  return [...byId.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
+}

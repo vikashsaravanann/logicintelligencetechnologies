@@ -79,27 +79,27 @@ export function SettingsClientShell({
               <button
                 type="button"
                 onClick={() => selectTab("account", { showList: true })}
-                className="grid h-10 w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-[var(--lit-cloud)] md:hidden"
+                className="grid h-10 w-10 place-items-center rounded-full text-[var(--lit-ink)] hover:bg-[var(--lit-cloud)] lg:hidden"
                 aria-label="All settings"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
             ) : null}
-            <h1 className="truncate px-2 text-[18px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)] md:px-0">
-              <span className="md:hidden">{showList ? "Settings" : current.label}</span>
-              <span className="hidden md:inline">Settings</span>
+            <h1 className="truncate px-2 text-[18px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)] lg:px-0">
+              <span className="lg:hidden">{showList ? "Settings" : current.label}</span>
+              <span className="hidden lg:inline">Settings</span>
             </h1>
           </div>
           <SettingsClose inModal={inModal} />
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <aside className="hidden w-[272px] shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] p-3 md:block">
+          <aside className="hidden w-[272px] shrink-0 border-r border-[var(--lit-border-light,#DFE7EF)] p-3 lg:block">
             <SettingsNav active={activeTab} pro={initialBootstrap.pro} onSelect={(id) => selectTab(id)} />
           </aside>
 
           {showList ? (
-            <section className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F1F4F8)]/70 px-3 py-5 backdrop-blur-md md:hidden">
+            <section className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F1F4F8)]/70 px-3 py-5 backdrop-blur-md lg:hidden">
               <SettingsList pro={initialBootstrap.pro} onSelect={(id) => selectTab(id)} />
             </section>
           ) : null}
@@ -107,10 +107,10 @@ export function SettingsClientShell({
           <section
             ref={contentRef}
             aria-labelledby="settings-section-title"
-            className={`${showList ? "hidden md:block" : ""} min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F7F9FC)]/60 px-4 py-5 sm:px-7 sm:py-6`}
+            className={`${showList ? "hidden lg:block" : ""} min-w-0 flex-1 overflow-y-auto overscroll-contain bg-[var(--lit-cloud,#F7F9FC)]/60 px-4 py-5 sm:px-7 sm:py-6`}
           >
             <div className="mx-auto w-full max-w-[760px]">
-              <h2 id="settings-section-title" className="mb-4 hidden text-[20px] font-semibold tracking-tight text-[var(--lit-navy)] md:block">
+              <h2 id="settings-section-title" className="mb-4 hidden text-[20px] font-semibold tracking-tight text-[var(--lit-navy)] lg:block">
                 {current.label}
               </h2>
               <TabPanel activeTab={activeTab} data={initialBootstrap} />
@@ -149,11 +149,11 @@ function TabPanel({ activeTab, data }: { activeTab: string; data: SettingsBootst
       return (
         <div className="space-y-6">
           <Panel title="Plan">
-            <div className="flex items-center gap-4 px-5 py-5 sm:px-6">
+            <div className="flex flex-wrap items-center gap-4 px-5 py-5 sm:px-6">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)]">
                 <Sparkles className="h-5 w-5" />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[min(100%,11rem)] flex-1">
                 <p className="text-[15px] font-semibold text-[var(--lit-navy)]">
                   {data.quota.tier === "plan" ? `Logic Super Intelligence ${data.quota.planName}` : data.quota.planName}
                 </p>
