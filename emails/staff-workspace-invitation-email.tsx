@@ -90,17 +90,17 @@ export default function StaffWorkspaceInvitationEmail({
         </div>
 
         <EmailBody>
-          First, verify your official email using the secure link below. After verification, sign in with your registered email and the <strong>temporary initial password communicated separately by company leadership</strong> (never sent by email). You will then set a personal password and enter your Staff Portal.
+          Open the secure link below. You first see your <strong>role and permissions</strong>, then you choose your <strong>own password</strong>, and your Staff Portal opens. The link works once.
         </EmailBody>
 
         <div style={{ textAlign: "center", margin: "28px 0" }}>
           <EmailButton href={primaryActionUrl}>
-            Verify Account &amp; Access Staff Workspace
+            Activate My Workspace
           </EmailButton>
         </div>
 
         <EmailBody>
-          After verification, you can also sign in directly:
+          After activation, sign in here:
         </EmailBody>
         <div style={{ textAlign: "center", margin: "16px 0 28px" }}>
           <a href={workspaceUrl} style={{ color: EMAIL.colors.primary, fontSize: "13px", fontWeight: 600 }}>
@@ -126,8 +126,8 @@ export default function StaffWorkspaceInvitationEmail({
         >
           <strong>Security Notice:</strong>
           <ul style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>
-            <li>You will be prompted to verify your email and set a new personal password upon your first sign-in.</li>
-            <li>For security compliance, passwords are <em>never</em> sent via email. If you have not received your initial temporary password, please contact the founder or administrator directly.</li>
+            <li>For your security, passwords are <em>never</em> sent via email, and we never ask you for yours.</li>
+            <li>If the link has expired, ask the founder to send the invitation again.</li>
             <li>Do not forward this email or share your workspace link.</li>
           </ul>
         </div>

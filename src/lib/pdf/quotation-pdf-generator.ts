@@ -11,7 +11,7 @@ export const LIT_QUOTATION_ISSUER = {
   officialEmail: "hello@logicintelligencetechnologies.in",
   officialWebsite: "https://www.logicintelligencetechnologies.in",
   founderSignatory: "Vikash Saravanan, Founder",
-  unregisteredGstinNotice: "GSTIN: Unregistered (Composition / Threshold)",
+  unregisteredGstinNotice: "Not registered under GST. No GST is charged.",
   sacCode: "998315",
   sacDescription: "Information Technology & Software Services",
 } as const;
@@ -187,7 +187,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   r.heading("Services and prices", 60);
   table(
     r,
-    [{ title: "No.", width: 5 }, { title: "Service and scope", width: 58 }, { title: "Quantity", width: 9, align: "right" }, { title: "Rate", width: 14, align: "right" }, { title: "Amount", width: 14, align: "right", bold: true }],
+    [{ title: "No.", width: 5 }, { title: "Service and scope", width: 58, lead: true }, { title: "Quantity", width: 9, align: "right" }, { title: "Rate", width: 14, align: "right" }, { title: "Amount", width: 14, align: "right", bold: true }],
     data.items.map((item, i) => [
       String(item.itemNumber || i + 1),
       [`${item.serviceCode ? `${item.serviceCode}  ` : ""}${item.title}`, item.scopeSummary, item.deliverables?.length ? `Includes: ${item.deliverables.join(", ")}` : ""].filter(Boolean).join("\n"),
@@ -201,7 +201,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   if (data.discountPaise > 0) sums.push([`Discount (${(data.discountLabel || "approved").trim()})`, `- ${formatPaiseToINR(data.discountPaise)}`]);
   sums.push(data.taxPaise > 0 ? [data.taxLabel || "GST", formatPaiseToINR(data.taxPaise)] : ["GST", TAX_NOTE]);
   r.ensure(sums.length * 16 + 60);
-  r.facts(sums);
+  r.facts(sums, undefined, true);
   r.y += 6;
   r.box(43.1, r.y, 509.3, 30, { fill: NAVY });
   r.text("TOTAL PAYABLE", 55, r.y + 18.5, { font: f.semi, size: 7.5, color: WHITE, spacing: 0.9 });

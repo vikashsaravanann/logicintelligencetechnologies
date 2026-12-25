@@ -42,7 +42,7 @@ ABOUT YOUR CLIENT WORKSPACE:
 Your workspace dashboard provides continuous access to deliverables, progress, change requests, invoices and project documents.
 
 PAYMENTS & REGISTRATION:
-- All payments are made online through Cashfree Payments. Every payment gets a GST invoice and receipt automatically.
+- All payments are made online through Cashfree Payments. Every payment gets an invoice and a receipt automatically.
 - MSME registered enterprise: ${COMPANY.registration.msmeUdyamNumber} (Eachanari, Coimbatore, Tamil Nadu).
 
 If you have any questions or require revisions, please reply directly to this email or visit your portal at ${portalUrl}.

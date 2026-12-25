@@ -114,7 +114,7 @@ describe("LIT EMAIL v3 Reference-Family Template Suite", () => {
           invoiceNumber="INV-2026-104"
           amount="USD 25,000"
           dueDate="2026-11-15"
-          paymentLink="https://www.logicintelligencetechnologies.in/billing/INV-2026-104"
+          invoiceUrl="https://www.logicintelligencetechnologies.in/billing/INV-2026-104"
         />
       ),
     },

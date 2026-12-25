@@ -1,13 +1,13 @@
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
 import { Metadata } from "next";
-import { Users, Shield, UserCheck, ShieldAlert, AlertCircle, CheckCircle2, Clock } from "lucide-react";
+import Link from "next/link";
+import { UserPlus, Users, Shield, UserCheck, ShieldAlert, AlertCircle, CheckCircle2, Clock } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
-import { hasCapability } from "@/config/roles";
+import { FOUNDER_ONLY_MESSAGE, isFounderAccount } from "@/lib/auth/founder-account";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
 import { TeamRoleControl } from "./team-row";
-import { InviteMemberDialog } from "./invite-dialog";
 
 export const metadata: Metadata = {
   title: "Team & Role Governance | Admin",
@@ -27,7 +27,7 @@ interface Row {
 
 export default async function AdminTeamPage() {
   const session = await requireCapabilityPage("team.read", "/admin/team");
-  const canManage = hasCapability(session.role, "team.manage");
+  const canManage = isFounderAccount(session);
 
   let rows: Row[] = [];
   let loadError = false;
@@ -61,9 +61,14 @@ export default async function AdminTeamPage() {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
         title="Team"
-        description="Everyone with access, and their role."
+        description="Every account and its role. New staff get their own workspace and an activation email."
         actions={
-          <InviteMemberDialog canManage={canManage} />
+          canManage ? (
+            <Link href="/admin/workspaces/new" className={adminButton("primary", "sm")}>
+              <UserPlus className="h-4 w-4" />
+              Add Staff Member
+            </Link>
+          ) : null
         }
       />
 
@@ -126,14 +131,7 @@ export default async function AdminTeamPage() {
       <div className="flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/60 p-4 shadow-2xs">
         <Shield className="h-5 w-5 shrink-0 text-blue-700 mt-0.5" />
         <div className="text-xs text-blue-900 leading-relaxed">
-          <span className="font-bold">Security Constraint Enforcement:</span> Only accounts with the{" "}
-          <span className="font-mono font-bold text-purple-700">super_admin</span> role can reassign
-          staff permissions. The final super administrator account is cryptographically protected by
-          the database trigger{" "}
-          <code className="rounded bg-blue-100/80 px-1.5 py-0.5 font-mono text-[11px] text-blue-900">
-            protect_last_super_admin
-          </code>{" "}
-          and cannot be demoted or removed.
+          <span className="font-bold">Who can change access:</span> {FOUNDER_ONLY_MESSAGE.replace("do this", "change roles and add or remove people")} The last Super Admin account can never be removed.
         </div>
       </div>
 

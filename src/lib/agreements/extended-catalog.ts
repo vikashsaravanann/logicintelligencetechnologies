@@ -1,6 +1,7 @@
 import { COMPANY } from "@/config/company";
 import type { AgreementClauseSection } from "./agreement-catalog";
 import { CSC_TECHNOLOGY_PARTNER_AGREEMENT } from "./csc-partner-agreement";
+import { readableDate } from "./readable-date";
 
 export type ExtendedAgreementCategory =
   | "client_commercial"
@@ -222,11 +223,11 @@ function buildComprehensiveClauses(
       id: `${code}-01`,
       number: "01",
       title: "Parties, Effective Date & Binding Execution",
-      body: `This ${title} ("Agreement", Reference: ${ctx.referenceCode}) is entered into as of ${ctx.effectiveDate} between ${COMPANY.legalName} ("Company" / "LIT", MSME Udyam: ${COMPANY.registration.msmeUdyamNumber}, headquartered at ${COMPANY.address}) and ${ctx.recipientName} (${ctx.recipientEmail}), acting in the capacity of ${ctx.recipientRole} (${ctx.recipientOrg}).`,
+      body: `This ${title} ("Agreement", Reference: ${ctx.referenceCode}) is entered into as of ${readableDate(ctx.effectiveDate)} between ${COMPANY.legalName} ("Company" / "LIT", MSME Udyam: ${COMPANY.registration.msmeUdyamNumber}, headquartered at ${COMPANY.address}) and ${ctx.recipientName} (${ctx.recipientEmail}), acting in the capacity of ${ctx.recipientRole} (${ctx.recipientOrg}).`,
       bullets: [
         `Issuing Entity: ${COMPANY.legalName} — Represented by ${COMPANY.founder.name}, Founder and Chief Executive Officer.`,
         `Counterparty / Signatory: ${ctx.recipientName} (${ctx.recipientEmail}) — ${ctx.recipientRole}.`,
-        `Effective Date: ${ctx.effectiveDate}.`,
+        `Effective Date: ${readableDate(ctx.effectiveDate)}.`,
         "Electronic Validity: Executed electronically under Section 10A of the Information Technology Act, 2000 and the Indian Contract Act, 1872.",
       ],
     },
@@ -340,7 +341,7 @@ function buildComprehensiveClauses(
       id: `${code}-10`,
       number: "10",
       title: "Term, Notice Period & Termination Rights",
-      body: `This Agreement commences on ${ctx.effectiveDate} and remains effective until completion of deliverables or termination in accordance with written notice provisions. Either party may terminate immediately for material breach, security violation, fraud, or breach of confidentiality/IP covenants.`,
+      body: `This Agreement commences on ${readableDate(ctx.effectiveDate)} and remains effective until completion of deliverables or termination in accordance with written notice provisions. Either party may terminate immediately for material breach, security violation, fraud, or breach of confidentiality/IP covenants.`,
       bullets: [
         noticePeriodText,
         "Material breach (including data exfiltration, IP misappropriation, or missed critical milestones after cure notice) permits immediate termination for cause.",
@@ -359,7 +360,7 @@ function buildComprehensiveClauses(
           ["Agreement Type", `${title} (${code})`],
           ["Counterparty", `${ctx.recipientName} (${ctx.recipientEmail})`],
           ["Organization / Capacity", `${ctx.recipientOrg} — ${ctx.recipientRole}`],
-          ["Effective Date", ctx.effectiveDate],
+          ["Effective Date", readableDate(ctx.effectiveDate)],
           ["Compensation / Commercial Schedule", ctx.compensationOrFee],
         ],
       },

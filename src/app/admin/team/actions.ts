@@ -7,6 +7,7 @@ import { getRequestContext } from "@/lib/admin/request-context";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ASSIGNABLE_ROLES } from "@/config/roles";
 import { revalidatePath } from "next/cache";
+import { FOUNDER_ONLY_MESSAGE, isFounderAccount } from "@/lib/auth/founder-account";
 
 const schema = z.object({
   targetId: z.string().uuid(),
@@ -15,7 +16,7 @@ const schema = z.object({
 
 export type ActionResult = { ok: true; message: string } | { ok: false; error: string };
 
-/** Assign a role to an account. super_admin only (capability team.manage). */
+/** Assign a role to an account. Reserved for the founder's own account. */
 export async function setStaffRole(input: { targetId: string; role: string }): Promise<ActionResult> {
   const session = await requireCapabilityAction("team.manage", "team.role_change");
 
@@ -24,17 +25,17 @@ export async function setStaffRole(input: { targetId: string; role: string }): P
     return { ok: false, error: "Invalid role selection." };
   }
 
-  if (session.role !== "super_admin") {
+  if (!isFounderAccount(session)) {
     await recordAdminAction({
       actor: { userId: session.userId, email: session.email, role: session.role },
       action: "team.role_change",
       capability: "team.manage",
       target: { type: "user", id: parsed.data.targetId },
       outcome: "denied",
-      metadata: { attempted_role: parsed.data.role, reason: "Actor is not super_admin" },
+      metadata: { attempted_role: parsed.data.role, reason: "reserved for the founder account" },
       errorCode: "42501",
     });
-    return { ok: false, error: "Only super administrators can change member roles." };
+    return { ok: false, error: FOUNDER_ONLY_MESSAGE };
   }
 
   // Prevent removing the last super admin
@@ -134,66 +135,4 @@ export async function setStaffRole(input: { targetId: string; role: string }): P
 
   revalidatePath("/admin/team");
   return { ok: true, message: `Role successfully updated to ${parsed.data.role}.` };
-}
-
-const inviteSchema = z.object({
-  email: z.string().trim().email("Please enter a valid email address"),
-  role: z.enum(ASSIGNABLE_ROLES),
-});
-
-/** Invite a new member by email with designated role. super_admin only (capability team.manage). */
-export async function inviteTeamMember(input: { email: string; role: string }): Promise<ActionResult> {
-  const session = await requireCapabilityAction("team.manage", "team.member_invite");
-
-  const parsed = inviteSchema.safeParse(input);
-  if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid invitation input." };
-  }
-
-  if (session.role !== "super_admin") {
-    await recordAdminAction({
-      actor: { userId: session.userId, email: session.email, role: session.role },
-      action: "team.member_invite",
-      capability: "team.manage",
-      outcome: "denied",
-      metadata: { email: parsed.data.email, attempted_role: parsed.data.role, reason: "Actor is not super_admin" },
-      errorCode: "42501",
-    });
-    return { ok: false, error: "Only super administrators can invite team members." };
-  }
-
-  const { data, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(parsed.data.email, {
-    data: { role: parsed.data.role },
-  });
-
-  if (error) {
-    await recordAdminAction({
-      actor: { userId: session.userId, email: session.email, role: session.role },
-      action: "team.member_invite",
-      capability: "team.manage",
-      outcome: "failed",
-      metadata: { email: parsed.data.email, attempted_role: parsed.data.role },
-      errorCode: error.code ?? "invite_failed",
-    });
-    return { ok: false, error: error.message || "Could not send member invitation." };
-  }
-
-  if (data?.user?.id) {
-    await supabaseAdmin.from("profiles").upsert({
-      id: data.user.id,
-      role: parsed.data.role,
-    });
-  }
-
-  await recordAdminAction({
-    actor: { userId: session.userId, email: session.email, role: session.role },
-    action: "team.member_invite",
-    capability: "team.manage",
-    target: { type: "user", id: data.user.id },
-    outcome: "succeeded",
-    metadata: { email: parsed.data.email, role: parsed.data.role },
-  });
-
-  revalidatePath("/admin/team");
-  return { ok: true, message: `Invitation successfully sent to ${parsed.data.email}.` };
 }

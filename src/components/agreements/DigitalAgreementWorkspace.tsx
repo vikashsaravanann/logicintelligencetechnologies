@@ -1,5 +1,6 @@
 'use client';
 
+import { readableDate } from "@/lib/agreements/readable-date";
 import { CheckCircle2, Download, Loader2, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
@@ -198,7 +199,7 @@ export function DigitalAgreementWorkspace({
           </div>
           <div>
             <span className="text-[#64748B] block">Effective Date</span>
-            <strong className="text-[#121826]">{effectiveDate}</strong>
+            <strong className="text-[#121826]">{readableDate(effectiveDate)}</strong>
           </div>
           <div>
             <span className="text-[#64748B] block">Issuing Entity</span>

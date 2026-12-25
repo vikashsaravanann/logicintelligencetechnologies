@@ -12,6 +12,8 @@ import {
   type SafeEmployeeWorkspaceDTO,
 } from "./types";
 import type { StaffRole } from "@/config/roles";
+import { FOUNDER_ONLY_MESSAGE, isFounderAccount } from "@/lib/auth/founder-account";
+import { activeGrants, staffActivationLink } from "./activation";
 
 /**
  * Normalizes input phone to standard E.164 (+91... for 10-digit Indian numbers by default).
@@ -61,6 +63,13 @@ async function assertSuperAdmin(actorUserId: string): Promise<{ id: string; emai
   return { id: profile.id, email: profile.email ?? "", role: profile.role };
 }
 
+/** Giving access to a person, or taking it away, is reserved for the founder's own account. */
+async function assertFounder(actorUserId: string) {
+  const actor = await assertSuperAdmin(actorUserId);
+  if (!isFounderAccount(actor)) throw new Error(`FORBIDDEN: ${FOUNDER_ONLY_MESSAGE}`);
+  return actor;
+}
+
 /**
  * Creates a brand new individual Staff Admin Workspace and provisions the employee account.
  */
@@ -70,7 +79,7 @@ export async function createStaffWorkspace(
   request?: Request
 ) {
   // 1. Verify Super Admin privileges
-  const actor = await assertSuperAdmin(actorUserId);
+  const actor = await assertFounder(actorUserId);
 
   // 2. Validate input schema
   const parsed = createStaffWorkspaceSchema.parse(rawInput);
@@ -339,43 +348,10 @@ export async function createStaffWorkspace(
 
   // Staff portal destinations (never Admin Command Center for employees)
   const staffDashboardUrl = `${baseUrl}/staff/dashboard`;
-  const staffSetupUrl = `${baseUrl}/staff/setup-password`;
   const loginRedirectUrl = `${baseUrl}/login?next=${encodeURIComponent("/staff/setup-password")}`;
 
-  // Generate a real Supabase email-verification / invite action link (no password in email)
-  let verificationUrl = loginRedirectUrl;
-  try {
-    const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-      type: "invite",
-      email: normalizedEmail,
-      options: {
-        redirectTo: `${baseUrl}/auth/callback?next=${encodeURIComponent("/staff/setup-password")}`,
-        data: {
-          full_name: parsed.fullName,
-          staff_workspace_id: workspaceId,
-        },
-      },
-    });
-    if (linkErr) {
-      console.warn("[staff-workspace] generateLink(invite) failed, trying magiclink:", linkErr.message);
-      const { data: magicData, error: magicErr } = await supabaseAdmin.auth.admin.generateLink({
-        type: "magiclink",
-        email: normalizedEmail,
-        options: {
-          redirectTo: `${baseUrl}/auth/callback?next=${encodeURIComponent("/staff/setup-password")}`,
-        },
-      });
-      if (magicErr) {
-        console.warn("[staff-workspace] generateLink(magiclink) failed:", magicErr.message);
-      } else if (magicData?.properties?.action_link) {
-        verificationUrl = magicData.properties.action_link;
-      }
-    } else if (linkData?.properties?.action_link) {
-      verificationUrl = linkData.properties.action_link;
-    }
-  } catch (linkEx: any) {
-    console.warn("[staff-workspace] Verification link generation exception:", linkEx?.message);
-  }
+  // The link signs the person in once; without it the email still leads to the sign-in page.
+  const verificationUrl = (await staffActivationLink(normalizedEmail, baseUrl)) ?? loginRedirectUrl;
 
   let invitationStatus: "queued" | "sending" | "provider_accepted" | "delivered" | "failed" = "queued";
   let emailOutboxId: string | undefined;
@@ -479,7 +455,7 @@ export async function listStaffWorkspaces(
   const { data: invitations } = await supabaseAdmin
     .from("staff_workspace_invitations")
     .select("workspace_id, status")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: true }); // a later entry replaces an earlier one below
 
   const invMap = new Map((invitations || []).map((i) => [i.workspace_id, i.status]));
 
@@ -604,10 +580,10 @@ export async function getStaffWorkspace(
   // 4. Fetch capabilities
   const { data: perms } = await supabaseAdmin
     .from("staff_workspace_permissions")
-    .select("capability_id")
+    .select("capability_id, revoked_at, expires_at")
     .eq("workspace_id", workspaceId);
 
-  const capabilities = (perms || []).map((p) => p.capability_id);
+  const capabilities = activeGrants(perms);
 
   // 5. Fetch assigned tasks
   const { data: tasks } = await supabaseAdmin
@@ -767,7 +743,7 @@ export async function updateStaffWorkspaceStatus(
   actorUserId: string,
   request?: Request
 ) {
-  const actor = await assertSuperAdmin(actorUserId);
+  const actor = await assertFounder(actorUserId);
 
   const updates: Record<string, any> = {
     status: newStatus,
@@ -820,11 +796,11 @@ export async function resendStaffWorkspaceInvitation(
   actorUserId: string,
   request?: Request
 ) {
-  const actor = await assertSuperAdmin(actorUserId);
+  const actor = await assertFounder(actorUserId);
 
   const { data: ws } = await supabaseAdmin
     .from("staff_workspaces")
-    .select("id, owner_user_id, status")
+    .select("id, owner_user_id, status, role_snapshot")
     .eq("id", workspaceId)
     .maybeSingle();
 
@@ -845,21 +821,7 @@ export async function resendStaffWorkspaceInvitation(
   ).replace(/\/$/, "");
 
   const loginRedirectUrl = `${baseUrl}/login?next=${encodeURIComponent("/staff/setup-password")}`;
-  let verificationUrl = loginRedirectUrl;
-  try {
-    const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-      type: "magiclink",
-      email: emp.email_normalized,
-      options: {
-        redirectTo: `${baseUrl}/auth/callback?next=${encodeURIComponent("/staff/setup-password")}`,
-      },
-    });
-    if (!linkErr && linkData?.properties?.action_link) {
-      verificationUrl = linkData.properties.action_link;
-    }
-  } catch {
-    /* keep login fallback */
-  }
+  const verificationUrl = (await staffActivationLink(emp.email_normalized, baseUrl)) ?? loginRedirectUrl;
   const idempotencyKey = `staff-ws-invite-${workspaceId}-${Date.now()}`;
 
   const emailResult = await sendEmail({
@@ -874,7 +836,7 @@ export async function resendStaffWorkspaceInvitation(
       recipientEmail: emp.email_normalized,
       jobTitle: emp.job_title,
       department: emp.department,
-      systemRole: "staff",
+      systemRole: ws.role_snapshot,
       workspaceUrl: loginRedirectUrl,
       verificationUrl,
       workspaceUuid: workspaceId,

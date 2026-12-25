@@ -1,3 +1,4 @@
+import { manualInvoiceData } from "@/lib/invoices/manual-invoice";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -252,43 +253,8 @@ export async function GET(
           );
         }
 
-        const invAmount = Number(legacyInv.amount || 0);
-        // GST is part of the amount only once the company is registered for it.
-        const subtotal = GST_REGISTERED ? Number((invAmount / 1.18).toFixed(2)) : invAmount;
-        const taxTotal = Number((invAmount - subtotal).toFixed(2));
-        const halfTax = Number((taxTotal / 2).toFixed(2));
-        const docNum = legacyInv.invoice_code || `LIT-INV-${legacyInv.id.slice(0, 8).toUpperCase()}`;
-
-        const invoiceData: TaxInvoiceData = {
-          invoiceNumber: docNum,
-          dateIssued: formatDate(legacyInv.created_at),
-          dueDate: formatDate(legacyInv.due_date),
-          placeOfSupply: "Tamil Nadu (Code 33)",
-          milestoneRef: legacyInv.description || "Information Technology & Software Services",
-          client: {
-            legalName: legacyInv.client_name || "Client",
-            billingAddress: [],
-            email: legacyInv.client_email || "",
-          },
-          items: [
-            {
-              description: legacyInv.description || "Information Technology & Software Services",
-              quantity: 1,
-              unitPrice: subtotal,
-              taxRatePercent: GST_REGISTERED ? 18 : 0,
-              amount: subtotal,
-            },
-          ],
-          taxType: GST_REGISTERED ? "INTRA_STATE" : "EXEMPT",
-          subtotal: subtotal,
-          cgstAmount: halfTax,
-          sgstAmount: Number((taxTotal - halfTax).toFixed(2)),
-          totalTaxAmount: taxTotal,
-          totalPayable: invAmount,
-          status: legacyInv.status?.toLowerCase() === "paid" ? "paid" : "pending",
-          amountDue: legacyInv.status?.toLowerCase() === "paid" ? 0 : invAmount,
-        };
-
+        const invoiceData = manualInvoiceData(legacyInv);
+        const docNum = invoiceData.invoiceNumber;
         const res = await generateTaxInvoicePdf(invoiceData);
         return new NextResponse(Buffer.from(res.bytes), {
           status: 200,

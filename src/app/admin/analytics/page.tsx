@@ -118,7 +118,7 @@ export default async function AnalyticsPage() {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="Revenue & Analytics"
-        description={`Last ${MONTHS} months. Online payments come from Cashfree; amounts include GST.`}
+        description={`Last ${MONTHS} months. Online payments come from Cashfree; no GST is charged while the company is not registered for it.`}
       />
 
       {anyError ? (

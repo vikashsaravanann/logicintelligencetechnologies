@@ -1,4 +1,5 @@
 import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
+import { ExportButtons } from "@/app/admin/components/ExportButtons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search, Mail, Phone, Building2, ArrowUpRight } from "lucide-react";
@@ -110,7 +111,7 @@ async function loadSubmissions(): Promise<{ items: Submission[]; failed: string[
       phone: l.phone || null,
       company: l.company || null,
       summary: l.project_type ? `${career ? "Role" : kind === "general" ? "Topic" : "Needs"}: ${l.project_type}` : l.message?.slice(0, 120) || "",
-      status: l.status || "new",
+      status: String(l.pipeline_stage || "new").replace(/_/g, " "),
       at: l.created_at,
       href: `/admin/leads/${l.id}`,
     });
@@ -253,6 +254,7 @@ export default async function AdminIntakePage({
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="All Form Submissions"
         description="Every form on the website in one place, newest first. Open a row to reply, update its status or see the full details."
+        actions={<ExportButtons kind="enquiries" />}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

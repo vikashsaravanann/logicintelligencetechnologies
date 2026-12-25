@@ -40,7 +40,7 @@ const issuedBy = { label: "Issued by", name: COMPANY, lines: ["Vikash Saravanan,
 
 function priceSection(r: BrandedDocument, price: PriceLines) {
   r.heading("Price", 110);
-  r.facts(price.rows);
+  r.facts(price.rows, undefined, true);
   r.y += 6;
   r.ensure(40);
   r.box(43.1, r.y, 509.3, 30, { fill: NAVY });
@@ -78,12 +78,12 @@ export async function generateProposalPdf(input: ProposalPdfInput): Promise<Buff
   no += numbered("Scope of work", input.scope, no);
   if (input.deliverables.length) {
     r.heading("Deliverables", 60);
-    table(r, [{ title: "No.", width: 8, bold: true }, { title: "Deliverable", width: 52 }, { title: "Accepted when", width: 40 }],
+    table(r, [{ title: "No.", width: 8, bold: true }, { title: "Deliverable", width: 52, lead: true }, { title: "Accepted when", width: 40 }],
       input.deliverables.map((d) => [d.id, [d.title, d.description, d.format ? `Delivered as: ${d.format}` : ""].filter(Boolean).join("\n"), d.acceptance || "As described"]));
   }
   if (input.phases?.length) {
     r.heading("Plan", 60);
-    table(r, [{ title: "Phase", width: 24, bold: true }, { title: "Work", width: 48 }, { title: "Condition", width: 28 }],
+    table(r, [{ title: "Phase", width: 24, bold: true }, { title: "Work", width: 48, lead: true }, { title: "Condition", width: 28 }],
       input.phases.map((p) => [p.phase, [p.title, p.desc].filter(Boolean).join("\n"), p.gate || "-"]));
   }
   if (input.price) priceSection(r, input.price);

@@ -13,6 +13,15 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { formatINR } from "@/lib/format/datetime";
+import { GST_REGISTERED, GST_STATUS_NOTE } from "@/config/tax";
+import { lineTotalPaise, manualInvoiceTotals, type ManualInvoiceItem } from "@/lib/invoices/manual-invoice";
+
+/** Rupees as typed, for example 1500.50, as whole paise. */
+const toItem = (item: LineItem): ManualInvoiceItem => ({
+  description: item.description.trim(),
+  quantity: typeof item.quantity === "number" ? item.quantity : 0,
+  unitPaise: typeof item.unitPrice === "number" ? Math.round(item.unitPrice * 100) : 0,
+});
 
 interface LineItem {
   id: string;
@@ -37,22 +46,17 @@ export function CreateInvoiceForm() {
   const [lineItems, setLineItems] = useState<LineItem[]>([
     {
       id: "item-1",
-      description: "Full-Stack Development & Architecture Retainer",
+      description: "",
       quantity: 1,
-      unitPrice: 1500,
+      unitPrice: "",
     },
   ]);
 
-  const [taxRate, setTaxRate] = useState<number>(18);
-
-  const subtotal = lineItems.reduce((acc, item) => {
-    const qty = typeof item.quantity === "number" ? item.quantity : 0;
-    const price = typeof item.unitPrice === "number" ? item.unitPrice : 0;
-    return acc + qty * price;
-  }, 0);
-
-  const taxAmount = (subtotal * taxRate) / 100;
-  const grandTotal = subtotal + taxAmount;
+  const items = lineItems.map(toItem);
+  const totals = manualInvoiceTotals(items);
+  const subtotal = totals.subtotalPaise / 100;
+  const taxAmount = totals.gstPaise / 100;
+  const grandTotal = totals.totalPaise / 100;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -67,7 +71,7 @@ export function CreateInvoiceForm() {
         id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         description: "",
         quantity: 1,
-        unitPrice: 0,
+        unitPrice: "",
       },
     ]);
   };
@@ -79,7 +83,7 @@ export function CreateInvoiceForm() {
           id: `item-${Date.now()}`,
           description: "",
           quantity: 1,
-          unitPrice: 0,
+          unitPrice: "",
         },
       ]);
       return;
@@ -139,10 +143,9 @@ export function CreateInvoiceForm() {
         body: JSON.stringify({
           clientName: formData.clientName.trim(),
           clientEmail: formData.clientEmail.trim(),
-          amount: Number(grandTotal.toFixed(2)),
+          items,
           description: finalDescription,
           dueDate: formData.dueDate,
-          status: "Pending",
         }),
       });
 
@@ -172,7 +175,7 @@ export function CreateInvoiceForm() {
           id: `item-${Date.now()}`,
           description: "",
           quantity: 1,
-          unitPrice: 0,
+          unitPrice: "",
         },
       ]);
     } catch (err: any) {
@@ -195,7 +198,7 @@ export function CreateInvoiceForm() {
               Invoice Details
             </h2>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Specify recipient client credentials, delivery schedule, and itemized billing lines.
+              The client, the due date and what is billed. Every line is printed on the invoice.
             </p>
           </div>
         </div>
@@ -268,10 +271,10 @@ export function CreateInvoiceForm() {
             rows={2}
             maxLength={300}
             className="w-full bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] placeholder:text-slate-400 focus:outline-none focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm shadow-2xs"
-            placeholder="e.g. Full-Stack Development & Cloud Architecture Retainer - Milestone Deliverables"
+            placeholder="For example: Website for the Peelamedu showroom, first payment"
           />
           <div className="flex justify-between items-center mt-1 text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            <span>Appears on digital invoice header and automated payment receipts.</span>
+            <span>Shown in the invoice list and in the client portal.</span>
             <span className="font-mono">{formData.description.length}/300</span>
           </div>
         </div>
@@ -310,9 +313,7 @@ export function CreateInvoiceForm() {
               </thead>
               <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
                 {lineItems.map((item, idx) => {
-                  const itemQty = typeof item.quantity === "number" ? item.quantity : 0;
-                  const itemPrice = typeof item.unitPrice === "number" ? item.unitPrice : 0;
-                  const lineTotal = itemQty * itemPrice;
+                  const lineTotal = lineTotalPaise(items[idx]) / 100;
 
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
@@ -379,23 +380,8 @@ export function CreateInvoiceForm() {
         {/* Dynamic Financial Summary & Totals in JetBrains Mono */}
         <div className="flex flex-col sm:flex-row justify-between items-start gap-6 pt-2">
           <div className="w-full sm:max-w-xs space-y-2">
-            <label className="block text-xs font-semibold text-[var(--lit-navy,#0B2545)]">
-              Applicable Tax / GST
-            </label>
-            <select
-              value={taxRate}
-              onChange={(e) => setTaxRate(Number(e.target.value))}
-              className="w-full bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)] focus:outline-none focus:border-blue-500 rounded-xl px-4 py-2.5 text-sm shadow-2xs"
-            >
-              <option value={0}>0% — Exempt / Non-Taxable</option>
-              <option value={5}>5% — Lower Tier Goods / Services</option>
-              <option value={12}>12% — Standard Concessional GST</option>
-              <option value={18}>18% — Standard GST (IT &amp; Tech Services)</option>
-              <option value={28}>28% — Higher Rate Slab</option>
-            </select>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-              Standard Indian GST for IT, software engineering, and consulting services is 18%.
-            </p>
+            <p className="text-xs font-semibold text-[var(--lit-navy,#0B2545)]">GST</p>
+            <p className="text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{GST_STATUS_NOTE}</p>
           </div>
 
           <div className="w-full sm:max-w-sm rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-slate-50/70 p-5 space-y-3">
@@ -409,7 +395,7 @@ export function CreateInvoiceForm() {
             </div>
 
             <div className="flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)]">
-              <span>Tax ({taxRate}% GST)</span>
+              <span>{GST_REGISTERED ? "GST (18%)" : "GST (not charged)"}</span>
               <span className="font-mono text-sm font-semibold text-[var(--lit-navy,#0B2545)]">
                 {formatINR(taxAmount)}
               </span>

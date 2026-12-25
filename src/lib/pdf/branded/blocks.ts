@@ -69,6 +69,8 @@ export interface Column {
   width: number;
   align?: "right";
   bold?: boolean;
+  /** The first line of the text (up to the first line break) is bold, such as the name of a service. */
+  lead?: boolean;
 }
 
 /** A table that repeats its header on every page. A row is never split unless it is longer than a page. */
@@ -85,7 +87,15 @@ export function table(r: BrandedDocument, columns: readonly Column[], rows: read
     cols.forEach((c, i) => headLines[i].forEach((line, n) => cell(line, c, r.y + 11.5 + n * 9, r.f.semi, WHITE, 6.5)));
     r.y += headH;
   };
-  const wrapped = rows.map((row) => cols.map((c, i) => wrap(row[i] ?? "", c.bold ? r.f.semi : r.f.regular, size, c.w - 12)));
+  const wrapped = rows.map((row) => cols.map((c, i) => {
+    const text = row[i] ?? "";
+    const cut = c.lead ? text.indexOf("\n") : -1;
+    const lead = cut > 0 ? wrap(text.slice(0, cut), r.f.semi, size, c.w - 12) : [];
+    return [
+      ...lead.map((line) => ({ line, font: r.f.semi })),
+      ...wrap(cut > 0 ? text.slice(cut + 1) : text, c.bold ? r.f.semi : r.f.regular, size, c.w - 12).map((line) => ({ line, font: c.bold ? r.f.semi : r.f.regular })),
+    ];
+  }));
   r.ensure(headH + (wrapped[0] ? Math.max(...wrapped[0].map((l) => l.length)) * leading + 9 : 0));
   if (r.y === TOP) r.y += 8.5;
   header();
@@ -100,7 +110,7 @@ export function table(r: BrandedDocument, columns: readonly Column[], rows: read
         header();
       }
       const count = Math.min(total - from, Math.max(1, Math.floor((776 - r.y - 9) / leading)));
-      cols.forEach((c, i) => row[i].slice(from, from + count).forEach((line, n) => cell(line, c, r.y + 11.5 + n * leading, c.bold ? r.f.semi : r.f.regular)));
+      cols.forEach((c, i) => row[i].slice(from, from + count).forEach(({ line, font }, n) => cell(line, c, r.y + 11.5 + n * leading, font)));
       r.y += count * leading + 7;
       r.c.rect(L, r.y - 0.75, CW, 0.75, { fill: ROW_LINE });
       from += count;

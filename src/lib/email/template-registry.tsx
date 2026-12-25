@@ -98,7 +98,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     key: "order-paid",
     name: "Online Payment Received (Cashfree)",
     category: "billing",
-    description: "Sent after Cashfree confirms a payment. GST invoice and receipt PDFs attached.",
+    description: "Sent after Cashfree confirms a payment. Invoice and receipt PDFs attached.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
     subject: "Payment received — Logic Intelligence Technologies",
@@ -353,7 +353,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
         invoiceNumber="INV-2026-104"
         amount="USD 25,000"
         dueDate="2026-11-15"
-        paymentLink="https://www.logicintelligencetechnologies.in/billing/INV-2026-104"
+        invoiceUrl="https://www.logicintelligencetechnologies.in/billing/INV-2026-104"
       />
     ),
   },

@@ -29,7 +29,7 @@ export const DEFAULT_LIT_ISSUER = {
   official_email: 'hello@logicintelligencetechnologies.in',
   official_website: 'https://www.logicintelligencetechnologies.in',
   founder_signatory: 'Vikash Saravanan, Founder',
-  gstin_notice: 'GSTIN: Unregistered (Composition / Threshold)',
+  gstin_notice: 'Not registered under GST. No GST is charged.',
 } as const;
 
 export const STANDARD_QUOTATION_TERMS: string[] = [

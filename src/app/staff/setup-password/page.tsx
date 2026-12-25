@@ -2,11 +2,13 @@ import { redirect } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/PortalThemeSwitch";
+import { ROLE_LABELS } from "@/config/roles";
+import { activeGrants, describeGrants } from "@/lib/workspaces/activation";
 import { StaffSetupPasswordForm } from "./SetupPasswordForm";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Set Personal Password | LIT Staff Portal",
+  title: "Activate your workspace | LIT Staff Portal",
 };
 
 export default async function StaffSetupPasswordPage() {
@@ -33,6 +35,22 @@ export default async function StaffSetupPasswordPage() {
     redirect("/staff/dashboard");
   }
 
+  if (!["pending_email_verification", "initial_password_change_required"].includes(ws.status)) {
+    redirect("/login?reason=workspace-inactive");
+  }
+
+  const [{ data: person }, { data: grants }] = await Promise.all([
+    supabaseAdmin.from("staff_employees").select("full_name, job_title, department").eq("auth_user_id", session.userId).maybeSingle(),
+    supabaseAdmin.from("staff_workspace_permissions").select("capability_id, revoked_at, expires_at").eq("workspace_id", ws.id),
+  ]);
+  const facts = ([
+    ["Name", person?.full_name],
+    ["Position", person?.job_title],
+    ["Department", person?.department],
+    ["Role", ROLE_LABELS[session.role]],
+    ["Email", session.email],
+  ] as [string, string | null | undefined][]).filter((f): f is [string, string] => Boolean(f[1]));
+
   return (
     <PortalThemeRoot className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] flex flex-col items-center justify-center px-4 py-12 text-[var(--lit-ink,#121826)]">
       <div className="mb-4 flex w-full max-w-md justify-end">
@@ -42,12 +60,8 @@ export default async function StaffSetupPasswordPage() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--lit-text-muted,#52677C)]">
           LIT Staff Portal
         </p>
-        <h1 className="mt-2 text-xl font-bold text-[var(--lit-navy,#0B2545)]">Set your personal password</h1>
-        <p className="mt-2 text-sm text-[var(--lit-text-muted,#52677C)]">
-          Replace the temporary password provided by leadership. You will then access your Staff Portal.
-        </p>
-        <div className="mt-6">
-          <StaffSetupPasswordForm workspaceId={ws.id} />
+        <div className="mt-3">
+          <StaffSetupPasswordForm workspaceId={ws.id} facts={facts} permissions={describeGrants(activeGrants(grants))} />
         </div>
       </div>
     </PortalThemeRoot>

@@ -109,8 +109,8 @@ export async function POST(req: Request) {
             String(data.invoiceNumber || "INV-000"),
             40
           ),
-          paymentLink: safeUrl(
-            data.invoiceUrl || data.paymentLink,
+          invoiceUrl: safeUrl(
+            data.invoiceUrl,
             `${site}/dashboard`
           ),
         });

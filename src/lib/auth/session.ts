@@ -38,27 +38,30 @@ async function resolveStaff(supabase: SupabaseClient): Promise<StaffSession | nu
   // For non-super_admin staff members, verify workspace and employment status are not suspended/revoked
   if (profile.role !== "super_admin") {
     try {
-      const { data: ws } = await supabase
+      const { data: ws, error: wsError } = await supabase
         .from("staff_workspaces")
         .select("status")
         .eq("owner_user_id", userId)
         .maybeSingle();
 
+      // Without an answer nobody can say that this person is not suspended, so access waits.
+      if (wsError) return null;
       if (ws && ["suspended", "revoked", "archived"].includes(ws.status)) {
         return null;
       }
 
-      const { data: emp } = await supabase
+      const { data: emp, error: empError } = await supabase
         .from("staff_employees")
         .select("employment_status")
         .eq("auth_user_id", userId)
         .maybeSingle();
 
+      if (empError) return null;
       if (emp && ["suspended", "offboarded"].includes(emp.employment_status)) {
         return null;
       }
     } catch {
-      // If table query fails, continue with profile check
+      return null;
     }
   }
 

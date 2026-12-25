@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
+import { hasCapability } from "@/config/roles";
+import { getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DOCUMENTS_BUCKET } from "@/lib/documents/storage";
 import { resolveClientIdentity } from "@/lib/auth/client-identity";
@@ -63,7 +65,9 @@ export async function GET(
 
   // 3. Verify authorization: caller must be super_admin/admin, staff assigned, or document owner
   const clientContext = await resolveClientIdentity(user.id);
-  const isStaffAdmin = clientContext.role === "super_admin" || clientContext.role === "staff";
+  // Staff see invoices and receipts only when their role allows it.
+  const staff = clientContext.role === "staff" ? await getStaffSession() : null;
+  const isStaffAdmin = clientContext.role === "super_admin" || Boolean(staff && hasCapability(staff.role, "invoices.read"));
 
   const isDirectOwner = Boolean(
     (clientContext.clientId && (doc.client_id === clientContext.clientId || doc.client_id === user.id)) ||

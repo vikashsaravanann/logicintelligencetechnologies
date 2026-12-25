@@ -13,7 +13,7 @@ import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email
 import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-email";
 import { COMPANY } from "@/config/company";
 import { clientIp } from "@/lib/ai/rate-limit";
-import { autoProvisionStaffWorkspaceForAgreement } from "@/lib/workspaces/role-provisioning";
+import { autoProvisionStaffWorkspaceForAgreement, provisioningText } from "@/lib/workspaces/role-provisioning";
 import { createServerClient } from "@/lib/supabase/server";
 import { clauseKey, missingClauseAcceptances, signerGate } from "@/lib/agreements/signing-gate";
 
@@ -144,9 +144,7 @@ export async function POST(
         recipientEmail: rec.recipient_email,
         signedAtUtc: rec.signed_at_utc || signedAtUtc,
         sha256Hash: rec.sha256_hash || sha256Hash,
-        workspaceStatus: provisionResult.provisioned
-          ? `Provisioned (${provisionResult.department} · ${provisionResult.systemRole})`
-          : provisionResult.skippedReason || "Not applicable",
+        workspaceStatus: provisioningText(provisionResult),
         actionUrl: adminAgreementsUrl,
       }),
     }).catch((err) => console.error("[api/agreements/sign] internal email error:", err));

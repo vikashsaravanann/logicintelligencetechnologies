@@ -8,6 +8,9 @@ import { requireCapabilityApi } from "@/lib/auth/session";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { isValidEmail, normalizeEmail, sanitizePersonName } from "@/lib/email/validation";
 import { COMPANY } from "@/config/company";
+import { manualInvoiceData, manualInvoiceItems, manualInvoiceTotals } from "@/lib/invoices/manual-invoice";
+import { generateTaxInvoicePdf } from "@/lib/pdf/invoice-receipt-generator";
+import { readableDate } from "@/lib/agreements/readable-date";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,7 +18,7 @@ export const runtime = "nodejs";
 const invoiceSchema = z.object({
   clientName: z.string().trim().min(1).max(120),
   clientEmail: z.string().trim().email().max(200),
-  amount: z.number().finite().positive().max(10_000_000),
+  items: manualInvoiceItems,
   description: z.string().trim().min(1).max(300),
   dueDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "dueDate must be YYYY-MM-DD"),
 });
@@ -34,14 +37,20 @@ export async function POST(req: NextRequest) {
     const parsed = invoiceSchema.safeParse({
       clientName: sanitizePersonName(String(raw?.clientName ?? ""), 120),
       clientEmail: normalizeEmail(String(raw?.clientEmail ?? "")),
-      amount: Number(raw?.amount),
+      items: raw?.items,
       description: sanitizePersonName(String(raw?.description ?? ""), 300),
       dueDate: String(raw?.dueDate ?? ""),
     });
     if (!parsed.success || !isValidEmail(parsed.data.clientEmail)) {
       return NextResponse.json({ error: "Invalid invoice details" }, { status: 400 });
     }
-    const { clientName, clientEmail, amount, description, dueDate } = parsed.data;
+    const { clientName, clientEmail, items, description, dueDate } = parsed.data;
+    // The sum is worked out here from the lines, never taken from the browser.
+    const { totalPaise } = manualInvoiceTotals(items);
+    if (totalPaise < 100 || totalPaise > 1_000_000_000) {
+      return NextResponse.json({ error: "The total must be between ₹1 and ₹1,00,00,000." }, { status: 400 });
+    }
+    const amount = totalPaise / 100;
 
     // Server-generated reference (LIT-INV-YYYY-NNNN). This is the invoice_code.
     const { data: invoiceCode, error: refError } = await supabaseAdmin.rpc("next_reference", {
@@ -60,6 +69,7 @@ export async function POST(req: NextRequest) {
         client_email: clientEmail,
         amount,
         description,
+        line_items: items,
         currency: "INR",
         due_date: dueDate,
         status: "Pending",
@@ -80,8 +90,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Failed to save invoice" }, { status: 500 });
     }
 
-    const origin =
-      process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || COMPANY.websiteUrl;
+    const origin = COMPANY.websiteUrl.replace(/\/$/, "");
+    const attachments = await generateTaxInvoicePdf(manualInvoiceData(invoice)).then(
+      (pdf) => [{ filename: `${invoice.invoice_code}.pdf`, content: pdf.buffer, contentType: "application/pdf" as const }],
+      (error) => {
+        console.error("Invoice PDF for the email failed:", error);
+        return undefined;
+      },
+    );
 
     const emailResult = await sendEmail({
       to: clientEmail,
@@ -92,12 +108,13 @@ export async function POST(req: NextRequest) {
       eventType: "invoice",
       templateKey: "invoice-email",
       idempotencyKey: `invoice:${invoice.id}`,
+      attachments,
       react: React.createElement(InvoiceEmail, {
         fullName: clientName,
         invoiceNumber: invoice.invoice_code,
         amount: `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`,
-        dueDate,
-        paymentLink: `${origin}/contact?invoice=${encodeURIComponent(invoice.invoice_code)}`,
+        dueDate: readableDate(dueDate),
+        invoiceUrl: `${origin}/client/invoices`,
       }),
     });
 

@@ -49,7 +49,7 @@ const FAQS = [
   },
   {
     q: 'What does the ₹49 consultation include?',
-    a: 'A call with a LIT technical lead about your requirements. After the call we send a written, itemised quotation with a secure payment link. The ₹49 includes GST.',
+    a: 'A call with a LIT technical lead about your requirements. After the call we send a written, itemised quotation with a secure payment link.',
   },
   {
     q: 'Is GST included?',

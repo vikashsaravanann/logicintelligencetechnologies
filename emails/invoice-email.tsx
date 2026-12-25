@@ -17,7 +17,8 @@ export interface InvoiceEmailProps {
   invoiceNumber?: string;
   amount?: string;
   dueDate?: string;
-  paymentLink?: string;
+  /** Where the client sees the invoice after signing in. */
+  invoiceUrl?: string;
 }
 
 export default function InvoiceEmail({
@@ -25,7 +26,7 @@ export default function InvoiceEmail({
   invoiceNumber = "INV-000",
   amount = "—",
   dueDate = "Upon receipt",
-  paymentLink,
+  invoiceUrl,
 }: InvoiceEmailProps) {
   return (
     <EmailLayout
@@ -34,9 +35,9 @@ export default function InvoiceEmail({
       design="payment"
       preview={`Invoice ${invoiceNumber} from Logic Intelligence Technologies`}
       heroHeadline="INVOICE ISSUED"
-      heroScriptLine="GST Billing Notice"
-      heroCtaLabel="PAY INVOICE"
-      heroCtaHref={paymentLink || EMAIL.siteUrl}
+      heroScriptLine="Billing Notice"
+      heroCtaLabel="VIEW INVOICE"
+      heroCtaHref={invoiceUrl || EMAIL.siteUrl}
       sectionScriptHeading="Invoice Summary"
       envelopeSlip={{
         title: "OFFICIAL INVOICE SLIP",
@@ -52,9 +53,9 @@ export default function InvoiceEmail({
         <EmailGreeting name={fullName} />
         <EmailBody>
           Invoice <strong>{invoiceNumber}</strong> for <strong>{amount}</strong> is ready.
-          Payment is due by <strong>{dueDate}</strong>.
+          Payment is due by <strong>{dueDate}</strong>. The invoice is attached as a PDF. Reply to this email and we send you a secure Cashfree payment link.
         </EmailBody>
-        <EmailButton href={paymentLink || EMAIL.siteUrl}>Pay invoice</EmailButton>
+        <EmailButton href={invoiceUrl || EMAIL.siteUrl}>View invoice</EmailButton>
         <EmailMuted>— Logic Intelligence Technologies</EmailMuted>
       </EmailContent>
       <EmailFooter />

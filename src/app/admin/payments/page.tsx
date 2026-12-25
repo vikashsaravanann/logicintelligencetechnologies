@@ -1,4 +1,5 @@
 import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
+import { ExportButtons } from "@/app/admin/components/ExportButtons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -85,8 +86,13 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="Payments"
-        description="Every payment made through Cashfree. Paid orders get their GST invoice and receipt issued and emailed automatically."
-        actions={<CashfreeSelfTestButton />}
+        description="Every payment made through Cashfree. Paid orders get their invoice and receipt issued and emailed automatically."
+        actions={
+          <>
+            <ExportButtons kind="payments" />
+            <CashfreeSelfTestButton />
+          </>
+        }
       />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">

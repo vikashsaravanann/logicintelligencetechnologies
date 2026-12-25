@@ -189,7 +189,7 @@ export function ManagePricingModal({
           {/* Real-time Dynamic Breakdown Card */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5 text-xs">
             <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider block">
-              Live Statutory GST & Milestone Breakdown (18%)
+              Price and payments
             </span>
 
             <div className="flex justify-between items-center text-slate-700">

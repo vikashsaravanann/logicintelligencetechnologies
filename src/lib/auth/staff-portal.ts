@@ -1,6 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/session";
 import { getSelfStaffWorkspace } from "@/lib/workspaces/service";
+import { activeGrants } from "@/lib/workspaces/activation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type StaffPortalContext = {
@@ -90,10 +91,10 @@ export async function requireStaffPortal(
 
   const { data: perms } = await supabaseAdmin
     .from("staff_workspace_permissions")
-    .select("capability_id")
+    .select("capability_id, revoked_at, expires_at")
     .eq("workspace_id", self.workspaceId);
 
-  const capabilities = (perms || []).map((p) => p.capability_id as string);
+  const capabilities = activeGrants(perms);
   // Agreements are allowed by role, not by a module grant; expose it to the menu.
   if (["super_admin", "admin", "operations"].includes(session.role) && !capabilities.includes("agreements.staff")) {
     capabilities.push("agreements.staff");

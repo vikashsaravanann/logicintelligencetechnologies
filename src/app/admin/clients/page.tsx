@@ -1,3 +1,4 @@
+import { ExportButtons } from "@/app/admin/components/ExportButtons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
@@ -134,6 +135,7 @@ export default async function ClientsPage({
         description="Every client account, its projects and what it has paid. Accounts are created when a client pays online or accepts a quotation."
         actions={
           <>
+            <ExportButtons kind="clients" />
             <Link href="/admin/engagements" className={adminButton("secondary")}>
               Engagements
             </Link>

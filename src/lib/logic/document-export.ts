@@ -385,6 +385,7 @@ export async function generatePdfBytes(content: string, title?: string): Promise
       r.c.rect(L, r.y + 5, CW, 0.75, { fill: EDGE });
       r.y += 12;
     } else if (b.type === "table" && b.rows.length > 0) {
+      r.y += 5;
       const cells = b.rows.map((row) => row.map(plain));
       const widths = cells[0].map((_, i) => Math.min(48, Math.max(7, ...cells.map((row) => (row[i] ?? "").length))));
       table(r, cells[0].map((head, i) => ({ title: head, width: widths[i] })), cells.slice(1), 8);

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
-import { redis } from "@/lib/ai/redis";
+import { COMPANY } from "@/config/company";
+import { staffActivationLink } from "./activation";
 import { MODULE_CAPABILITIES, type EmploymentType, type StaffSystemRole } from "./types";
 import type { DigitalAgreementRecord } from "@/lib/agreements/db";
 import { invalidateFilledRolesCache } from "@/lib/jobs/filled-roles";
@@ -157,8 +158,7 @@ const NON_ONBOARDING_AGREEMENT_TYPES = new Set([
 ]);
 
 /**
- * Idempotently provisions a Staff Workspace in Supabase + caches role metadata in Redis
- * when an internal/executive/staff/contractor Digital Agreement is signed.
+ * Creates a staff workspace when an internal/executive/staff/contractor Digital Agreement is signed.
  */
 export async function autoProvisionStaffWorkspaceForAgreement(
   agreement: DigitalAgreementRecord
@@ -186,13 +186,24 @@ export async function autoProvisionStaffWorkspaceForAgreement(
     agreement.agreement_category
   );
 
+  let authUserId = "";
+  let createdUser = false;
+  let previousRole: string | null = null;
+  let staffRecordMade = false;
+  const workspaceId = crypto.randomUUID();
+  /** Stops at the first step that was not saved, so that a half-made account is never reported as ready. */
+  const saved = (step: string, error: { message: string } | null) => {
+    if (error) throw new Error(`${step}: ${error.message}`);
+  };
+
   try {
     // Check if staff employee already exists
-    const { data: existingEmp } = await supabaseAdmin
+    const { data: existingEmp, error: empReadError } = await supabaseAdmin
       .from("staff_employees")
       .select("id, auth_user_id")
       .eq("email_normalized", email)
       .maybeSingle();
+    saved("staff record lookup", empReadError);
 
     if (existingEmp?.auth_user_id) {
       await supabaseAdmin
@@ -209,124 +220,75 @@ export async function autoProvisionStaffWorkspaceForAgreement(
       };
     }
 
-    // Check existing profile or create Auth user
-    const { data: existingProfile } = await supabaseAdmin
+    // Use the account that exists already, or create one. Its password is chosen on the activation page.
+    const { data: existingProfile, error: profileReadError } = await supabaseAdmin
       .from("profiles")
       .select("id, role")
       .eq("email", email)
       .maybeSingle();
+    saved("profile lookup", profileReadError);
 
-    let authUserId: string;
     if (existingProfile?.id) {
       if (existingProfile.role === "super_admin") {
         return { provisioned: false, skippedReason: "super_admin_protected" };
       }
       authUserId = existingProfile.id;
+      previousRole = existingProfile.role ?? "user";
     } else {
-      const randomPassword = `${crypto.randomBytes(20).toString("base64url")}!A1`;
       const { data: createdAuth, error: authErr } = await supabaseAdmin.auth.admin.createUser({
         email,
-        password: randomPassword,
-        email_confirm: true,
-        user_metadata: {
-          full_name: fullName,
-          department: blueprint.department,
-          job_title: jobTitle,
-        },
+        password: `${crypto.randomBytes(20).toString("base64url")}!A1`,
+        email_confirm: false,
+        user_metadata: { full_name: fullName, department: blueprint.department, job_title: jobTitle },
       });
       if (authErr || !createdAuth.user) {
         console.error("[role-provisioning] auth.createUser failed:", authErr?.message);
         return { provisioned: false, skippedReason: "auth_create_failed" };
       }
       authUserId = createdAuth.user.id;
+      createdUser = true;
     }
 
-    // Upsert profile
-    await supabaseAdmin.from("profiles").upsert(
-      {
-        id: authUserId,
-        email,
-        full_name: fullName,
-        role: blueprint.systemRole,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" }
-    );
-
-    // Insert staff_employees
-    const empCode = `LIT-${Math.floor(1000 + Math.random() * 9000)}`;
-    const phone = agreement.recipient_phone?.trim() || "+910000000000";
-    await supabaseAdmin.from("staff_employees").insert({
+    saved("staff record", (await supabaseAdmin.from("staff_employees").insert({
       auth_user_id: authUserId,
       full_name: fullName,
-      employee_code: empCode,
+      employee_code: null, // given by the founder in Staff Workspaces
       email_normalized: email,
-      phone_e164: phone,
+      phone_e164: agreement.recipient_phone?.trim() ?? "",
       department: blueprint.department,
       job_title: jobTitle,
       employment_type: blueprint.employmentType,
       employment_status: "active",
-    });
+    })).error);
+    staffRecordMade = true;
 
-    // Insert staff_workspaces
-    const workspaceId = crypto.randomUUID();
-    await supabaseAdmin.from("staff_workspaces").insert({
+    saved("workspace", (await supabaseAdmin.from("staff_workspaces").insert({
       id: workspaceId,
       owner_user_id: authUserId,
       name: `${fullName}'s Workspace`,
-      status: "active",
+      status: "initial_password_change_required",
       role_snapshot: blueprint.systemRole,
-    });
+    })).error);
 
-    // Insert permissions
     if (blueprint.capabilities.length > 0) {
-      await supabaseAdmin.from("staff_workspace_permissions").insert(
-        blueprint.capabilities.map((capId) => ({
-          workspace_id: workspaceId,
-          capability_id: capId,
-        }))
-      );
+      saved("permissions", (await supabaseAdmin.from("staff_workspace_permissions").insert(
+        blueprint.capabilities.map((capId) => ({ workspace_id: workspaceId, capability_id: capId })),
+      )).error);
     }
 
-    // Link agreement to provisioned staff user
-    await supabaseAdmin
+    // The role comes last: until everything else is saved the account has no staff access.
+    saved("role", (await supabaseAdmin.from("profiles").upsert(
+      { id: authUserId, email, full_name: fullName, role: blueprint.systemRole, updated_at: new Date().toISOString() },
+      { onConflict: "id" },
+    )).error);
+
+    const { error: linkError } = await supabaseAdmin
       .from("digital_agreements")
       .update({ provisioned_staff_user_id: authUserId })
       .eq("id", agreement.id);
-
-    // Cache role & capability snapshot in Redis (24h TTL)
-    if (redis) {
-      try {
-        await redis.set(
-          `staff:ws:role:${authUserId}`,
-          JSON.stringify({
-            workspaceId,
-            systemRole: blueprint.systemRole,
-            department: blueprint.department,
-            jobTitle,
-            capabilities: blueprint.capabilities,
-            provisionedAt: new Date().toISOString(),
-          }),
-          { ex: 86400 }
-        );
-      } catch (redisErr) {
-        console.warn("[role-provisioning] Redis cache skipped:", redisErr);
-      }
-    }
+    if (linkError) console.error("[role-provisioning] agreement not linked to the staff account:", linkError.message);
 
     await invalidateFilledRolesCache();
-
-    // Generate password recovery / first-time setup link
-    let loginSetupLink: string | undefined;
-    try {
-      const { data: linkData } = await supabaseAdmin.auth.admin.generateLink({
-        type: "recovery",
-        email,
-      });
-      loginSetupLink = linkData?.properties?.action_link;
-    } catch {
-      loginSetupLink = undefined;
-    }
 
     return {
       provisioned: true,
@@ -334,10 +296,30 @@ export async function autoProvisionStaffWorkspaceForAgreement(
       workspaceId,
       systemRole: blueprint.systemRole,
       department: blueprint.department,
-      loginSetupLink,
+      loginSetupLink: (await staffActivationLink(email, COMPANY.websiteUrl)) ?? undefined,
     };
   } catch (err) {
-    console.error("[role-provisioning] Unexpected error:", err);
-    return { provisioned: false, skippedReason: "unexpected_error" };
+    console.error("[role-provisioning] stopped and undone:", err);
+    if (authUserId) {
+      await supabaseAdmin.from("staff_workspace_permissions").delete().eq("workspace_id", workspaceId);
+      await supabaseAdmin.from("staff_workspaces").delete().eq("id", workspaceId);
+      if (staffRecordMade) await supabaseAdmin.from("staff_employees").delete().eq("auth_user_id", authUserId);
+      if (createdUser) await supabaseAdmin.auth.admin.deleteUser(authUserId).catch(() => undefined);
+      else if (previousRole) await supabaseAdmin.from("profiles").update({ role: previousRole }).eq("id", authUserId);
+    }
+    return { provisioned: false, skippedReason: "failed" };
   }
+}
+
+const SKIPPED: Record<string, string> = {
+  client_commercial_agreement: "Not needed for a client agreement",
+  non_onboarding_agreement: "Not needed for this agreement",
+  already_provisioned: "This person already has a staff workspace",
+  super_admin_protected: "This account already has full access",
+};
+
+/** What the founder reads in the email about a signed agreement. */
+export function provisioningText(result: AutoProvisionResult): string {
+  if (result.provisioned) return `Created (${result.department}, ${result.systemRole})`;
+  return SKIPPED[result.skippedReason ?? ""] ?? "Could not be created. Please add this person in Admin, Staff Workspaces.";
 }

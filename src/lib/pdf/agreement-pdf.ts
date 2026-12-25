@@ -1,7 +1,7 @@
 import "server-only";
 import QRCode from "qrcode";
 import type { AgreementClauseSection } from "@/lib/agreements/agreement-catalog";
-import { BrandedDocument, builtinLogo, newDocument } from "./branded/document";
+import { BOTTOM, BrandedDocument, builtinLogo, newDocument } from "./branded/document";
 import { certificate, factBoxes, parties, sentence, signatures, SIGNATURE_BOX, subject, table, title } from "./branded/blocks";
 import { fullDate } from "./branded/kit";
 
@@ -87,7 +87,8 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
       ["Seal (SHA-256)", signed.hash],
       ["Check the seal at", VERIFY.replace("https://", "")],
     ], qr);
-  } else {
+  } else if (r.y + 16 <= BOTTOM) {
+    // Only where there is room: one line must never open a page of its own.
     r.y += 5;
     sentence(r, "The certificate of the electronic signature and the SHA-256 seal are added here when the second party signs.", true);
   }

@@ -57,7 +57,7 @@ export default function CompanySettingsForm({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Configure statutory GSTIN and PAN numbers for official Tax Invoice and Payment Receipt PDF generation.
+            Configure statutory GSTIN and PAN numbers for the invoice and receipt PDFs.
           </p>
         </div>
 

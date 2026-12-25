@@ -87,7 +87,9 @@ test("no invoice or receipt takes GST out of an amount while LIT is not register
   assert.equal(GST_REGISTERED, false);
   const inv = readFileSync("src/app/api/documents/invoice/[invoiceId]/pdf/route.ts", "utf8");
   const rec = readFileSync("src/app/api/documents/receipt/[receiptId]/pdf/route.ts", "utf8");
-  assert.match(inv, /GST_REGISTERED \? Number\(\(invAmount \/ 1\.18\)/);
+  const { manualInvoiceData } = await import("../../src/lib/invoices/manual-invoice");
+  const old = manualInvoiceData({ id: "1", invoice_code: "X", client_name: "A", client_email: "", amount: 1180, description: "Work", status: "Pending", due_date: null, created_at: "2026-12-25T00:00:00Z" });
+  assert.deepEqual([old.subtotal, old.totalTaxAmount, old.totalPayable], [1180, 0, 1180]);
   for (const src of [inv, rec]) assert.doesNotMatch(src, /: 18;|taxRatePercent: 18,/);
 });
 

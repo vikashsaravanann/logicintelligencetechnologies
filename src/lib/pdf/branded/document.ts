@@ -289,14 +289,15 @@ export class BrandedDocument {
     this.y += h;
   }
 
-  /** Rows with a small label on the left and a value on the right, as in the certificate. */
-  facts(rows: [label: string, value: string][], right = R) {
+  /** Rows with a small label on the left and its value beside it, as in the certificate. Amounts stand at the right edge, above the total. */
+  facts(rows: [label: string, value: string][], right = R, amounts = false) {
     for (const [label, value] of rows) {
       const lines = wrap(value, this.f.regular, 7.5, right - 158);
       const h = lines.length * 10.6 + 6.4;
       this.ensure(h);
       this.text(label, 52.5, this.y + 11.2, { font: this.f.regular, size: 7.125, color: MUTED });
-      lines.forEach((line, i) => this.text(line, 150, this.y + 11.2 + i * 10.6, { font: this.f.semi, size: 7.5, color: INK }));
+      const style: Style = { font: this.f.semi, size: 7.5, color: INK };
+      lines.forEach((line, i) => (amounts ? this.right(line, 541, this.y + 11.2 + i * 10.6, style) : this.text(line, 150, this.y + 11.2 + i * 10.6, style)));
       this.y += h;
       this.c.rect(L, this.y - 0.75, CW, 0.75, { fill: ROW_LINE });
     }
