@@ -370,158 +370,42 @@ export interface ClientDeliveryTeamMember {
 }
 
 /**
- * Resolves the assigned LIT delivery team for a client project view.
- * Guaranteed zero financial/commercial fields are returned.
+ * The people who work on one project, as the client sees them: name, position, photo and skills.
+ * No prices and no contact details are returned. The caller has already checked that the project is the client's own.
  */
-export async function getDeliveryTeamForClientProject(
-  projectId: string,
-  clientId?: string
-): Promise<ClientDeliveryTeamMember[]> {
-  try {
-    let engagementIds: string[] = [];
-    const clientIds: string[] = [];
-
-    if (clientId) {
-      clientIds.push(clientId);
-    }
-
-    // Check project row in projects table
-    const { data: projectRow } = await supabaseAdmin
-      .from("projects")
-      .select("id, client_id, project_code, proposal_id")
-      .eq("id", projectId)
-      .maybeSingle();
-
-    if (projectRow?.client_id) {
-      clientIds.push(projectRow.client_id);
-    }
-
-    if (projectRow?.project_code) {
-      const { data: engs } = await supabaseAdmin
-        .from("client_engagements")
-        .select("id")
-        .eq("engagement_ref", projectRow.project_code);
-      if (engs && engs.length > 0) {
-        engagementIds.push(...engs.map((e: any) => e.id));
-      }
-    }
-
-    if (clientIds.length > 0) {
-      const { data: engsByClient } = await supabaseAdmin
-        .from("client_engagements")
-        .select("id")
-        .in("client_id", clientIds);
-      if (engsByClient) {
-        engagementIds.push(...engsByClient.map((e: any) => e.id));
-      }
-    }
-
-    // Direct engagement ID check
-    const { data: directEng } = await supabaseAdmin
-      .from("client_engagements")
-      .select("id")
-      .eq("id", projectId)
-      .maybeSingle();
-    if (directEng) {
-      engagementIds.push(directEng.id);
-    }
-
-    engagementIds = Array.from(new Set(engagementIds));
-    const uniqueClientIds = Array.from(new Set(clientIds));
-
-    let assignmentsQuery = supabaseAdmin
-      .from("staff_client_assignments")
-      .select(`
-        id,
-        staff_user_id,
-        assignment_role,
-        is_primary_lead,
-        created_at,
-        profiles:staff_user_id (id, full_name, email)
-      `)
-      .eq("status", "active");
-
-    if (engagementIds.length > 0 && uniqueClientIds.length > 0) {
-      assignmentsQuery = assignmentsQuery.or(
-        `engagement_id.in.(${engagementIds.join(",")}),client_id.in.(${uniqueClientIds.join(",")})`
-      );
-    } else if (engagementIds.length > 0) {
-      assignmentsQuery = assignmentsQuery.in("engagement_id", engagementIds);
-    } else if (uniqueClientIds.length > 0) {
-      assignmentsQuery = assignmentsQuery.in("client_id", uniqueClientIds);
-    } else {
-      return [];
-    }
-
-    const { data: assignments, error } = await assignmentsQuery;
-    if (error || !assignments || assignments.length === 0) {
-      return [];
-    }
-
-    const staffMap = new Map<string, any>();
-    for (const a of assignments) {
-      const existing = staffMap.get(a.staff_user_id);
-      if (!existing || (!existing.is_primary_lead && a.is_primary_lead)) {
-        staffMap.set(a.staff_user_id, a);
-      }
-    }
-
-    const uniqueAssignments = Array.from(staffMap.values());
-    const userIds = uniqueAssignments.map((a) => a.staff_user_id).filter(Boolean);
-
-    const profileMap: Record<string, any> = {};
-    if (userIds.length > 0) {
-      const { data: details } = await supabaseAdmin
-        .from("staff_profile_details")
-        .select("user_id, portrait_url, avatar_url, skills, bio")
-        .in("user_id", userIds);
-      if (details) {
-        for (const d of details) {
-          profileMap[d.user_id] = d;
-        }
-      }
-    }
-
-    const formatRole = (r: string, isLead: boolean) => {
-      if (isLead) return "Primary Delivery Lead";
-      switch (r) {
-        case "primary_lead":
-          return "Primary Delivery Lead";
-        case "collaborator":
-          return "Senior Solutions Engineer";
-        case "technical_specialist":
-          return "Principal Technical Specialist";
-        case "technical_support":
-          return "Support & Escalations Lead";
-        case "delivery_engineer":
-          return "Cloud & AI Delivery Engineer";
-        case "project_coordinator":
-          return "Engineering Delivery Coordinator";
-        case "operations_prep":
-          return "Infrastructure Operations Lead";
-        default:
-          return r.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      }
-    };
-
-    return uniqueAssignments
-      .map((row: any) => {
-        const details = profileMap[row.staff_user_id] || {};
-        return {
-          userId: row.staff_user_id,
-          name: row.profiles?.full_name || "LIT Engineering Lead",
-          role: formatRole(row.assignment_role, Boolean(row.is_primary_lead)),
-          isPrimaryLead: Boolean(row.is_primary_lead),
-          portraitUrl: details.portrait_url || null,
-          avatarUrl: details.avatar_url || null,
-          skills: details.skills || [],
-          bio: details.bio || null,
-        };
-      })
-      .sort((a, b) => (b.isPrimaryLead ? 1 : 0) - (a.isPrimaryLead ? 1 : 0));
-  } catch (err) {
-    console.warn("[getDeliveryTeamForClientProject] failed gracefully:", err);
+export async function getDeliveryTeamForClientProject(engagementId: string): Promise<ClientDeliveryTeamMember[]> {
+  const { data: assignments, error } = await supabaseAdmin
+    .from("staff_client_assignments")
+    .select("staff_user_id, is_primary_lead, expires_at")
+    .eq("engagement_id", engagementId)
+    .eq("status", "active");
+  if (error) {
+    console.error("[delivery-team]", error.message);
     return [];
   }
+  const current = (assignments ?? []).filter((a) => !a.expires_at || Date.parse(a.expires_at) > Date.now());
+  const ids = [...new Set(current.map((a) => a.staff_user_id as string))];
+  if (!ids.length) return [];
+  const [people, details] = await Promise.all([
+    supabaseAdmin.from("staff_employees").select("auth_user_id, full_name, job_title, employment_status").in("auth_user_id", ids),
+    supabaseAdmin.from("staff_profile_details").select("user_id, portrait_url, avatar_url, skills, bio").in("user_id", ids),
+  ]);
+  for (const { error: readError } of [people, details]) if (readError) console.error("[delivery-team]", readError.message);
+  return (people.data ?? [])
+    .filter((p) => p.employment_status === "active")
+    .map((p) => {
+      const d = (details.data ?? []).find((x) => x.user_id === p.auth_user_id);
+      return {
+        userId: p.auth_user_id,
+        name: p.full_name,
+        role: p.job_title,
+        isPrimaryLead: current.some((a) => a.staff_user_id === p.auth_user_id && a.is_primary_lead),
+        portraitUrl: d?.portrait_url ?? null,
+        avatarUrl: d?.avatar_url ?? null,
+        skills: d?.skills ?? [],
+        bio: d?.bio ?? null,
+      };
+    })
+    .sort((a, b) => Number(b.isPrimaryLead) - Number(a.isPrimaryLead));
 }
 

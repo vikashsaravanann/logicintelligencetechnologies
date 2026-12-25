@@ -98,7 +98,7 @@ export default async function AdminCareersPage() {
           <span className="font-mono font-bold text-[#1565C0]">STEP 03 · E-SIGN</span>
           <p className="font-bold text-[#0B2545]">Candidate Signs Online</p>
           <p className="text-[#475569]">
-            Candidate signs via private link (/agreement/[token]) with SHA-256 tamper-evident seal.
+            The candidate signs with a private link. The signed text gets a seal.
           </p>
         </div>
         <div className="rounded-2xl bg-white border border-[#DFE7EF] p-4 space-y-1">

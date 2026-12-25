@@ -259,7 +259,7 @@ export function PortalFullScreenShell({
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="truncate text-[14px] font-semibold tracking-tight text-[var(--lit-navy,#0B2545)] sm:text-[15px]">
+                <span className="line-clamp-2 text-[14px] font-semibold leading-tight tracking-tight text-[var(--lit-navy,#0B2545)] sm:text-[15px]">
                   <span className="lg:hidden">{mobileMenuOpen ? portalName : activeItemLabel}</span>
                   <span className="hidden lg:inline">{portalName}</span>
                 </span>

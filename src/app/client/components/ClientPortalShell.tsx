@@ -79,7 +79,7 @@ export function ClientPortalShell({
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span className="font-mono text-[10.5px] font-semibold text-[var(--lit-navy,#0B2545)]">
-              Only you see this portal
+              Your private portal
             </span>
           </div>
           <div className="flex items-center justify-between text-[10.5px]">

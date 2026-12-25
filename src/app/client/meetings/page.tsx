@@ -87,7 +87,7 @@ export default async function ClientMeetingsPage() {
             Meetings &amp; Consultations
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Confirmed architecture discovery sessions, sprint review appointments, and technical consultations.
+            Your confirmed calls with our team.
           </p>
         </div>
 

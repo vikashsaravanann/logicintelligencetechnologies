@@ -257,7 +257,7 @@ export default function ClientNotificationsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
-              Real-Time Feed
+              Newest first
             </span>
             {unreadCount > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 font-mono">
@@ -347,7 +347,7 @@ export default function ClientNotificationsPage() {
             No notifications in this view
           </h3>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-sm mx-auto">
-            You are completely up to date. Relevant stage transitions, verified invoices, and action requests will appear here in real time.
+            There is nothing new. Steps of your project, invoices and requests appear here.
           </p>
         </div>
       ) : (

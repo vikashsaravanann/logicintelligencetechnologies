@@ -247,15 +247,12 @@ test("Client Portal: delivery team display strictly sanitizes commercial exposur
     "Must export getDeliveryTeamForClientProject helper"
   );
 
-  // Client view page
-  const pageCode = readCode("src/app/client/projects/[id]/page.tsx");
-  assert.ok(
-    pageCode.includes("getDeliveryTeamForClientProject"),
-    "Client project detail page must invoke getDeliveryTeamForClientProject"
-  );
-  assert.ok(
-    pageCode.includes("Assigned LIT Delivery Team"),
-    "Client project detail page must render Assigned LIT Delivery Team section"
-  );
+  // The client opens the project page of the engagement; the team is shown there.
+  assert.ok(readCode("src/app/engagement/[engagementRef]/page.tsx").includes("<ProjectTeam engagementId={engagement.id} />"), "The project page must show the team");
+  const team = readCode("src/app/engagement/[engagementRef]/ProjectTeam.tsx");
+  assert.ok(team.includes("getDeliveryTeamForClientProject(engagementId)"));
+  const fn = serviceCode.slice(serviceCode.indexOf("export async function getDeliveryTeamForClientProject"));
+  assert.ok(fn.includes('.eq("engagement_id", engagementId)') && fn.includes("expires_at") && fn.includes('employment_status === "active"'));
+  assert.doesNotMatch(fn.slice(0, 2400), /price|paise|amount|email|phone/i);
 });
 

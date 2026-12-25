@@ -236,7 +236,7 @@ export default function ClientActionsPage() {
             {activeTab === "client"
               ? "No pending approvals requiring your decision"
               : activeTab === "lit"
-              ? "No pending items currently with the LIT squad"
+              ? "Nothing is waiting for our team"
               : "No completed action items recorded yet"}
           </h3>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-sm mx-auto">
@@ -264,7 +264,7 @@ export default function ClientActionsPage() {
                     </span>
                     {item.assignedTo === "lit_team" ? (
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-semibold">
-                        Assigned to LIT Squad
+                        With our team
                       </span>
                     ) : (
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">

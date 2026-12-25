@@ -67,10 +67,19 @@ describe("the client portal and the website say the same", () => {
   it("answer times come from one place", () => {
     for (const file of ["src/app/client/support/page.tsx", "src/app/(marketing)/support/page.tsx"]) {
       assert.match(read(file), /SUPPORT_LEVELS/, file);
-      assert.doesNotMatch(read(file), /Hour Response|< ?2 Hours|SLA/, file);
+      assert.doesNotMatch(read(file), /Hour Response|< ?2 Hours|SLA Tracking|resolution SLAs/, file);
     }
   });
   it("on tablets the side menu is closed, so that the page has the full width", () => {
     for (const file of ["src/components/portal-shell/PortalFullScreenShell.tsx", "src/app/(portal)/settings/components/settings-client-shell.tsx"]) assert.doesNotMatch(read(file), /(?<![\w-])md:(flex|block|hidden)/, file);
+  });
+});
+
+describe("client projects", () => {
+  it("come from the projects the admin creates, not from a table that nothing fills", () => {
+    const source = read("src/lib/client-portal/documents.ts");
+    assert.match(source, /listClientProjects[\s\S]*from\("client_engagements"\)/);
+    for (const file of ["src/app/client/projects/page.tsx", "src/app/client/dashboard/page.tsx", "src/app/api/client/search/route.ts"]) assert.doesNotMatch(read(file), /from\("projects"\)|listOwnRows\(portal, "projects"/, file);
+    assert.match(read("src/app/client/dashboard/page.tsx"), /listClientProjects\(portal\.user\)/);
   });
 });

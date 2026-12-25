@@ -1,4 +1,4 @@
-import { listClientDocuments, listClientInvoices } from "@/lib/client-portal/documents";
+import { listClientDocuments, listClientInvoices, listClientProjects, listClientTickets } from "@/lib/client-portal/documents";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +16,7 @@ import {
   Sparkles,
   GitBranch,
 } from "lucide-react";
-import { getPortalContext, listOwnRows } from "@/lib/client-portal/data";
+import { getPortalContext } from "@/lib/client-portal/data";
 import { getEngagementByRef, getEngagementsByEmail, getEngagementStages } from "@/lib/engagements/db";
 import { ClientEngagement, ENGAGEMENT_STEPS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from "@/lib/engagements/types";
 import { getFinancialsForEngagement } from "@/lib/engagements/financials";
@@ -56,34 +56,16 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
   }
 
   const [projects, invoices, tickets, files, userEngagements] = await Promise.all([
-    listOwnRows(portal, "projects", 4),
+    listClientProjects(portal.user),
     listClientInvoices(portal.user, 4),
-    listOwnRows(portal, "support_tickets", 4),
+    listClientTickets(portal.user),
     listClientDocuments(portal.user).then((r) => r.documents),
     getEngagementsByEmail(portal.user.email || ""),
   ]);
 
-  const activeProjects = projects?.filter((p) => p.status !== "Completed") || [];
+  const activeProjects = projects.filter((p) => p.status === "active");
   const pendingInvoices = invoices?.filter((i) => i.status === "Pending") || [];
-  let openTickets = tickets?.filter((t) => t.status === "Open" || t.status === "In Progress") || [];
-
-  // Fallback: check support_tickets matching user_id or requester_email
-  if (openTickets.length === 0 && portal.user?.email) {
-    try {
-      const { data: emailTickets } = await portal.supabase
-        .from("support_tickets")
-        .select("*")
-        .or(`user_id.eq.${portal.user.id},requester_email.eq.${portal.user.email.toLowerCase()}`)
-        .limit(10);
-      if (emailTickets && emailTickets.length > 0) {
-        openTickets = emailTickets.filter(
-          (t: any) => t.status === "Open" || t.status === "In Progress"
-        );
-      }
-    } catch (ticketErr) {
-      console.warn("[Client Dashboard] Ticket lookup non-critical warning:", ticketErr);
-    }
-  }
+  const openTickets = tickets?.filter((t) => t.status === "Open" || t.status === "In Progress") || [];
 
   let primaryEngagement: ClientEngagement | null = userEngagements[0] || null;
 
@@ -376,17 +358,12 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h3 className="font-bold text-sm text-[var(--lit-navy,#0B2545)] font-poppins">
-                        {proj.name}
+                        {proj.title}
                       </h3>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]">
-                          ID: {proj.project_code || proj.id.slice(0, 8)}
+                          {proj.reference}
                         </span>
-                        {proj.tier && (
-                          <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-navy,#0B2545)]">
-                            {proj.tier}
-                          </span>
-                        )}
                       </div>
                     </div>
                     <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200">
@@ -396,15 +373,15 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
 
                   <div>
                     <div className="flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)] mb-1.5 font-mono">
-                      <span>Milestone Progress</span>
+                      <span>{proj.currentStep}</span>
                       <span className="font-bold text-[var(--lit-navy,#0B2545)]">
-                        {proj.progress ?? 0}%
+                        {proj.stepsDone} of {proj.stepCount} steps done
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-[var(--lit-teal,#1FA9A2)] to-[var(--lit-blue,#1565C0)] transition-all duration-500 rounded-full"
-                        style={{ width: `${Math.min(Math.max(proj.progress || 0, 0), 100)}%` }}
+                        style={{ width: `${Math.round((proj.stepsDone / proj.stepCount) * 100)}%` }}
                       />
                     </div>
                   </div>
@@ -412,13 +389,13 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                   <div className="pt-1 flex items-center justify-between text-[11px] text-[var(--lit-text-muted,#52677C)]">
                     <span className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
-                      <span>Updated {proj.updated_at ? formatIST(proj.updated_at, "date") : "Recently"}</span>
+                      <span>Updated {formatIST(proj.updatedAt, "date")}</span>
                     </span>
                     <Link
-                      href={`/client/projects/${proj.id}`}
+                      href={proj.href}
                       className="font-semibold text-[var(--lit-navy,#0B2545)] hover:text-[var(--lit-teal,#1FA9A2)] transition-colors inline-flex items-center gap-1"
                     >
-                      <span>Milestone Details</span>
+                      <span>See all steps</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>

@@ -7,6 +7,7 @@ import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageKey, StageStatus, ENGAGEM
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { SuperAdminInspectButton } from '@/components/shared/SuperAdminInspectButton';
 import EngagementVisitAllClient from './EngagementVisitAllClient';
+import { ProjectTeam } from './ProjectTeam';
 
 interface EngagementPageProps {
   params: Promise<{ engagementRef: string }>;
@@ -197,6 +198,8 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
         engagementRef={engagementRef}
         stages={stages}
       />
+
+      <ProjectTeam engagementId={engagement.id} />
     </div>
   );
 }

@@ -83,7 +83,7 @@ export default async function ClientSupportPage() {
             {totalTickets}
           </div>
           <p className="text-[10px] text-[var(--lit-text-muted,#52677C)] mt-0.5">
-            Lifetime incident tickets
+            All tickets so far
           </p>
         </div>
 
@@ -97,7 +97,7 @@ export default async function ClientSupportPage() {
             {openTickets.length}
           </div>
           <p className="text-[10px] text-amber-600 mt-0.5 font-medium">
-            Engineering team engaged
+            We are working on these
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export default async function ClientSupportPage() {
                         No Active Support Tickets
                       </h3>
                       <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                        All client deliverables and infrastructure pipelines are running smoothly. If you require architectural assistance, our squad is ready.
+                        You have not opened a ticket. Write to us when something does not work or when you need a change.
                       </p>
                       <div className="pt-2">
                         <Link

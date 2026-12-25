@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { resolveClientIdentity } from "@/lib/auth/client-identity";
 import { getEngagementStages } from "@/lib/engagements/db";
 import { documentRef, releasedProposal } from "@/lib/engagements/project-record";
-import type { ClientEngagement } from "@/lib/engagements/types";
+import { countCompletedSteps, stepForStage, ENGAGEMENT_STEP_COUNT, type ClientEngagement, type StageKey } from "@/lib/engagements/types";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -91,4 +91,44 @@ export async function listClientTickets(user: User, limit = 100): Promise<Record
   for (const { error } of [own, sent]) if (error) console.error("[client-tickets]", error.message);
   const byId = new Map([...(own.data ?? []), ...(sent.data ?? [])].map((row) => [row.id as string, row as Record<string, any>]));
   return [...byId.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
+}
+
+export interface ClientProject {
+  id: string;
+  reference: string;
+  title: string;
+  company: string;
+  status: ClientEngagement["status"];
+  stepsDone: number;
+  stepCount: number;
+  currentStep: string;
+  updatedAt: string;
+  /** The page with all steps of this project. */
+  href: string;
+}
+
+/** Every project of the signed-in client with the step it is on. The company's own accounts see only projects made for their address. */
+export async function listClientProjects(user: User): Promise<ClientProject[]> {
+  const email = verifiedEmail(user);
+  if (!email) return [];
+  const identity = await resolveClientIdentity(user.id);
+  const base = supabaseAdmin.from("client_engagements").select("*").order("created_at", { ascending: false }).limit(50);
+  const { data, error } = identity.role === "client" ? (identity.engagementIds.length ? await base.in("id", identity.engagementIds) : { data: [], error: null }) : await base.ilike("contact_email", exactIlike(email));
+  if (error) console.error("[client-projects]", error.message);
+  const projects = (data ?? []) as ClientEngagement[];
+  if (!projects.length) return [];
+  const { data: stages, error: stageError } = await supabaseAdmin.from("engagement_stages").select("engagement_id, stage_key, status").in("engagement_id", projects.map((e) => e.id));
+  if (stageError) console.error("[client-projects] stages:", stageError.message);
+  return projects.map((e) => ({
+    id: e.id,
+    reference: e.engagement_ref,
+    title: e.project_title || "Project",
+    company: e.company_name,
+    status: e.status,
+    stepsDone: countCompletedSteps((stages ?? []).filter((s) => s.engagement_id === e.id) as { stage_key: StageKey; status: string }[]),
+    stepCount: ENGAGEMENT_STEP_COUNT,
+    currentStep: stepForStage(e.current_stage || "checklist").title,
+    updatedAt: e.updated_at,
+    href: `/engagement/${encodeURIComponent(e.engagement_ref)}`,
+  }));
 }

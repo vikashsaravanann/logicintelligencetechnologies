@@ -71,40 +71,6 @@ export async function GET(req: NextRequest) {
       console.warn("Search engagement query error:", e);
     }
 
-    // 2. Search Assigned Projects & Sprints
-    try {
-      let projectQuery = supabaseAdmin
-        .from("projects")
-        .select("id, project_code, name, client_name, status, progress, due_date");
-
-      if (userId) {
-        projectQuery = projectQuery.eq("user_id", userId);
-      } else {
-        projectQuery = projectQuery.ilike("client_name", `%${email}%`);
-      }
-
-      const { data: projects } = await projectQuery;
-      if (Array.isArray(projects)) {
-        for (const p of projects) {
-          const matchName = (p.name || "").toLowerCase().includes(query);
-          const matchCode = (p.project_code || "").toLowerCase().includes(query);
-          const matchStatus = (p.status || "").toLowerCase().includes(query);
-          if (matchName || matchCode || matchStatus) {
-            results.push({
-              id: p.id,
-              category: "project",
-              title: `${p.name} (${p.project_code || "PRJ"})`,
-              snippet: `Sprint progress: ${p.progress ?? 0}% · Target: ${p.due_date || "Continuous"}`,
-              link: `/client/projects/${p.id}`,
-              statusBadge: p.status || "In Progress",
-            });
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Search projects query error:", e);
-    }
-
     // 3. Search Action Items / Approvals
     try {
       const { data: actions } = await supabaseAdmin
