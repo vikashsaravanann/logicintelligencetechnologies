@@ -82,6 +82,7 @@ export default async function EngagementLayout({ children, params }: EngagementL
       stepCount={ENGAGEMENT_STEP_COUNT}
       progressPercent={progressPercent}
       isSuperAdmin={isSuperAdmin}
+      isClient={!staff}
     >
       {children}
     </EngagementPortalShell>

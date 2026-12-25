@@ -681,25 +681,16 @@ export async function getStaffWorkspace(
  * Used by /api/me/staff-workspace.
  */
 export async function getSelfStaffWorkspace(userId: string) {
-  // Check profile
-  const profile = await must(supabaseAdmin
-    .from("profiles")
-    .select("id, role, full_name, email")
-    .eq("id", userId)
-    .maybeSingle());
+  const [profile, ws] = await Promise.all([
+    must(supabaseAdmin.from("profiles").select("id, role, full_name, email").eq("id", userId).maybeSingle()),
+    must(supabaseAdmin.from("staff_workspaces").select("id, name, status, role_snapshot").eq("owner_user_id", userId).maybeSingle()),
+  ]);
 
   if (!profile) {
     return { hasActiveWorkspace: false, isSuperAdmin: false, workspaceId: null };
   }
 
   const isSuperAdmin = profile.role === "super_admin";
-
-  // Check if user has an active staff workspace
-  const ws = await must(supabaseAdmin
-    .from("staff_workspaces")
-    .select("id, name, status, role_snapshot")
-    .eq("owner_user_id", userId)
-    .maybeSingle());
 
   if (ws && (ws.status === "active" || ws.status === "initial_password_change_required" || ws.status === "pending_email_verification")) {
     const emp = await must(supabaseAdmin

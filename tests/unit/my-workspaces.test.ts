@@ -1,40 +1,53 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { workspacesFor } from "../../src/lib/auth/my-workspaces";
+import { workspaceFor } from "../../src/lib/auth/my-workspaces";
 import { isProtectedPath } from "../../src/lib/routing/public-paths";
 
 const read = (file: string) => readFileSync(file, "utf8");
-const labels = (isSuperAdmin: boolean, hasActiveWorkspace: boolean) => workspacesFor({ isSuperAdmin, hasActiveWorkspace }).map((w) => w.label);
+const label = (isSuperAdmin: boolean, hasActiveWorkspace: boolean) => workspaceFor({ isSuperAdmin, hasActiveWorkspace }).label;
+const all = [[true, true], [true, false], [false, true], [false, false]].map(([isSuperAdmin, hasActiveWorkspace]) => workspaceFor({ isSuperAdmin, hasActiveWorkspace }));
 
 describe("the workspace button beside the profile picture", () => {
-  it("gives every signed-in account its own workspace", () => {
-    assert.deepEqual(labels(false, false), ["Client Workspace"]);
-    assert.deepEqual(labels(false, true), ["Staff Workspace", "Client Workspace"]);
-    assert.deepEqual(labels(true, false), ["Admin Dashboard"]);
-    assert.deepEqual(labels(true, true), ["Admin Dashboard", "Staff Workspace"]);
+  it("gives every signed-in account exactly one workspace", () => {
+    assert.equal(label(true, false), "Admin Dashboard");
+    assert.equal(label(true, true), "Admin Dashboard");
+    assert.equal(label(false, true), "Staff Workspace");
+    assert.equal(label(false, false), "Client Workspace");
   });
 
   it("leads to pages that exist and that need a sign-in", () => {
-    for (const { href } of [...workspacesFor({ isSuperAdmin: true, hasActiveWorkspace: true }), ...workspacesFor({ isSuperAdmin: false, hasActiveWorkspace: false })]) {
+    for (const { href } of all) {
       assert.ok(existsSync(`src/app${href}/page.tsx`), href);
       assert.ok(isProtectedPath(href), href);
     }
   });
 
+  it("is the same rule for the client area, for the page after signing in and after a new password", () => {
+    const layout = read("src/app/client/layout.tsx");
+    assert.match(layout, /own\.kind === "client" \? null : own\.href/);
+    assert.match(layout, /if \(elsewhere\) redirect\(elsewhere\)/);
+    const proxy = read("src/proxy.ts");
+    assert.ok(proxy.indexOf('dest = "/admin/command-center"') < proxy.indexOf('dest = "/staff/dashboard"'), "an admin stays an admin");
+    assert.match(read("src/app/(auth)/reset-password/page.tsx"), /workspaceFor\(/);
+  });
+
   it("is shown on every screen width, in the phone menu and in the profile menu", () => {
     const header = read("src/components/layout/navbar.tsx");
     const button = header.slice(header.indexOf("Every signed-in account sees its own workspace"), header.indexOf("<AuthNavControl />"));
-    assert.match(button, /href=\{mainWorkspace\.href\}/);
+    assert.match(button, /href=\{workspace\.href\}/);
     assert.doesNotMatch(button, /className="[^"]*(?<!-)\bhidden\b/);
-    assert.match(header, /workspaces\.map\(/);
-    assert.match(read("src/components/layout/auth-nav-control.tsx"), /workspaces\.map\(/);
+    assert.equal(header.match(/href=\{workspace\.href\}/g)?.length, 3, "header, large menu and phone menu");
+    assert.match(read("src/components/layout/auth-nav-control.tsx"), /href=\{workspace\.href\}/);
   });
 
   it("asks the server once for a page view and does not take a failed answer for a real one", () => {
     const account = read("src/lib/auth/use-account.ts");
     assert.equal(account.match(/fetch\(/g)?.length, 1);
     assert.match(account, /KEEP_MS/);
+    assert.match(account, /if \(!user\) \{\n\s+remember\(null\);/, "nothing is kept after signing out");
+    assert.match(account, /access \?\? before\?\.access/, "without an answer the last one stays");
+    for (const tab of ["account-tab", "avatar-tab"]) assert.match(read(`src/app/(portal)/settings/components/${tab}.tsx`), /reloadAccount\(\)/, "a new name or picture is shown at once");
     assert.match(read("src/app/api/me/staff-workspace/route.ts"), /status: 503/);
     for (const file of ["src/components/layout/navbar.tsx", "src/components/layout/auth-nav-control.tsx"]) assert.doesNotMatch(read(file), /staff-workspace/);
   });
@@ -73,7 +86,7 @@ describe("the client workspace", () => {
 describe("a project and the workspace of its client", () => {
   it("lead to each other, and never into the admin area", () => {
     const shell = read("src/app/engagement/[engagementRef]/components/EngagementPortalShell.tsx");
-    assert.match(shell, /isSuperAdmin \? \[\] : \[\{ label: "Client Workspace"/);
+    assert.match(shell, /isClient \? \[\{ label: "Client Workspace"/);
     assert.match(read("src/app/engagement/page.tsx"), /redirect\('\/client\/projects'\)/);
     assert.doesNotMatch(read("src/app/client/actions/page.tsx"), /href="\/engagement"/);
   });

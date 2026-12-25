@@ -42,7 +42,7 @@ export async function proxy(req: NextRequest) {
             dest = `/client/dashboard?ref=${encodeURIComponent(refParam)}`;
           }
           if (!dest) {
-            // Prefer staff portal when the user has a staff workspace; else home
+            // Admins go to the Admin Dashboard, employees to the Staff Workspace, clients to the start page
             try {
               const { data: profile } = await supabase
                 .from("profiles")
@@ -54,15 +54,15 @@ export async function proxy(req: NextRequest) {
                 .select("id, status")
                 .eq("owner_user_id", user.id)
                 .maybeSingle();
-              if (
+              if (profile?.role === "super_admin") {
+                dest = "/admin/command-center";
+              } else if (
                 ws &&
                 (ws.status === "active" ||
                   ws.status === "initial_password_change_required" ||
                   ws.status === "pending_email_verification")
               ) {
                 dest = "/staff/dashboard";
-              } else if (profile?.role === "super_admin") {
-                dest = "/admin/command-center";
               } else {
                 dest = "/";
               }

@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BadgeCheck, Camera, Loader2, LogOut, Trash2 } from "lucide-react";
+import { reloadAccount } from "@/lib/auth/use-account";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { updateProfile } from "../actions";
 import { CopyField } from "./copy-field";
@@ -71,6 +72,7 @@ export function AccountTab(props: AccountTabProps) {
       if (settings && !settings.ok) throw new Error("Your profile was saved, but the name Logic Super Intelligence uses was not. Please try again.");
       setSaved(form);
       setState("saved");
+      reloadAccount();
       router.refresh();
       setTimeout(() => setState((s) => (s === "saved" ? "idle" : s)), 1800);
     } catch (err) {
@@ -210,6 +212,7 @@ function ProfilePhoto({ customUrl, providerUrl, name, onError }: { customUrl: st
       const json = (await res.json().catch(() => ({}))) as { avatarUrl?: string; error?: string };
       if (!res.ok || !json.avatarUrl) return setError(json.error || "Upload failed. Please try again.");
       setUrl(json.avatarUrl);
+      reloadAccount();
       router.refresh();
     } catch {
       setError("Upload failed. Check your connection and try again.");
@@ -226,6 +229,7 @@ function ProfilePhoto({ customUrl, providerUrl, name, onError }: { customUrl: st
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });
       if (!res.ok) return setError("Could not remove the photo. Please try again.");
       setUrl(null);
+      reloadAccount();
       router.refresh();
     } finally {
       setBusy(false);

@@ -5,7 +5,6 @@ import { Bell, ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
 import { COMPANY } from "@/config/company";
 import { ClientSearchBar } from "./client-search-bar";
-import { SuperAdminInspectButton } from "@/components/shared/SuperAdminInspectButton";
 import { PortalFullScreenShell, type PortalNavGroup } from "@/components/portal-shell/PortalFullScreenShell";
 
 const CLIENT_GROUPS: PortalNavGroup[] = [
@@ -38,13 +37,7 @@ const CLIENT_GROUPS: PortalNavGroup[] = [
   },
 ];
 
-export function ClientPortalShell({
-  isSuperAdmin,
-  children,
-}: {
-  isSuperAdmin: boolean;
-  children: ReactNode;
-}) {
+export function ClientPortalShell({ children }: { children: ReactNode }) {
   return (
     <PortalFullScreenShell
       portalName="Client Workspace"
@@ -58,13 +51,6 @@ export function ClientPortalShell({
           <div className="hidden w-56 lg:block">
             <ClientSearchBar />
           </div>
-          <SuperAdminInspectButton
-            href="/admin/clients"
-            initialIsSuperAdmin={isSuperAdmin}
-            title="Super Admin: Inspect Clients in Admin Control Center"
-            showBadge
-            iconOnPhones
-          />
           <Link
             href="/client/notifications"
             className="grid h-8 w-8 place-items-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-ink,#121826)] transition hover:bg-[var(--lit-cloud,#EEF3F8)]"

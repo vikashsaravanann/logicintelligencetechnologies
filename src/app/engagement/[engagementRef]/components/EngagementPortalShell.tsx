@@ -14,6 +14,7 @@ export function EngagementPortalShell({
   stepCount,
   progressPercent,
   isSuperAdmin,
+  isClient,
   children,
 }: {
   engagementId: string;
@@ -23,6 +24,7 @@ export function EngagementPortalShell({
   stepCount: number;
   progressPercent: number;
   isSuperAdmin: boolean;
+  isClient: boolean;
   children: ReactNode;
 }) {
   const base = `/engagement/${engagementRef}`;
@@ -31,8 +33,8 @@ export function EngagementPortalShell({
     {
       label: "Engagement Overview",
       items: [
-        // The company looks at projects in the admin area; a client goes back to the own workspace.
-        ...(isSuperAdmin ? [] : [{ label: "Client Workspace", href: `/client/dashboard?ref=${encodeURIComponent(engagementRef)}`, iconKey: "briefcase" }]),
+        // Only a client has a Client Workspace. Admins and employees return to theirs.
+        ...(isClient ? [{ label: "Client Workspace", href: `/client/dashboard?ref=${encodeURIComponent(engagementRef)}`, iconKey: "briefcase" }] : []),
         { label: `All ${stepCount} Steps`, href: base, iconKey: "layout-dashboard" },
         { label: "Request Correction", href: `${base}/request-correction`, iconKey: "file-edit" },
         { label: "Client Support Desk", href: `${base}/support`, iconKey: "life-buoy" },
@@ -85,14 +87,14 @@ export function EngagementPortalShell({
             engagementRef={engagementRef}
             currentCompanyName={companyName}
           />
-          {isSuperAdmin ? null : (
+          {isClient ? (
             <Link
               href={`/client/dashboard?ref=${encodeURIComponent(engagementRef)}`}
               className="hidden h-8 items-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] px-3 text-xs font-semibold text-[var(--lit-navy,#0B2545)] transition hover:bg-[var(--lit-cloud,#EEF3F8)] md:inline-flex"
             >
               Client Workspace
             </Link>
-          )}
+          ) : null}
           <Link
             href={base}
             className="hidden h-8 items-center rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-3 text-xs font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] transition hover:opacity-90 sm:inline-flex"

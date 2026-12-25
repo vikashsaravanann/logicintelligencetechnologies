@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getClientSupabase } from "@/lib/supabase/client";
-import { workspacesFor, type WorkspaceAccess, type WorkspaceLink } from "./my-workspaces";
+import { workspaceFor, type WorkspaceAccess, type WorkspaceLink } from "./my-workspaces";
 
 export interface Account {
   id: string;
@@ -16,12 +16,12 @@ export interface AccountState {
   /** False until the browser knows whether somebody is signed in. */
   ready: boolean;
   user: Account | null;
-  /** Empty until the server has said which workspaces belong to the account. */
-  workspaces: WorkspaceLink[];
+  /** Unknown until the server has said which workspace belongs to the account. */
+  workspace: WorkspaceLink | null;
 }
 
-const UNKNOWN: AccountState = { ready: false, user: null, workspaces: [] };
-const SIGNED_OUT: AccountState = { ready: true, user: null, workspaces: [] };
+const UNKNOWN: AccountState = { ready: false, user: null, workspace: null };
+const SIGNED_OUT: AccountState = { ready: true, user: null, workspace: null };
 
 /** One state for the whole page, so that the header, its menu and the phone menu always agree and ask the server only once. */
 let state = UNKNOWN;
@@ -41,50 +41,83 @@ function nameOf(profileName: unknown, user: User): string {
   return text(profileName) ?? text(meta.full_name) ?? text(meta.name) ?? text(meta.given_name) ?? text(user.email?.split("@")[0]?.replace(/[._]/g, " ")) ?? "Account";
 }
 
-/** The answer is kept for five minutes: supabase-js reports a sign-in every time the browser tab becomes visible again. */
+/**
+ * The browser remembers the last answer, so that the picture and the button are there at once on the next page. It is
+ * asked again after five minutes. This is only a signpost: what somebody may open is always decided on the server.
+ */
 const KEEP_MS = 5 * 60_000;
-let known: { userId: string; at: number; access: Promise<WorkspaceAccess> } | null = null;
-
-function accessOf(userId: string): Promise<WorkspaceAccess> {
-  if (known && known.userId === userId && Date.now() - known.at < KEEP_MS) return known.access;
-  const access = fetch("/api/me/staff-workspace")
-    .then(async (response) => {
-      if (!response.ok) throw new Error(String(response.status));
-      const data = (await response.json()) as Partial<WorkspaceAccess>;
-      return { isSuperAdmin: data.isSuperAdmin === true, hasActiveWorkspace: data.hasActiveWorkspace === true };
-    })
-    .catch(() => {
-      if (known?.userId === userId) known = null; // Ask again next time.
-      return { isSuperAdmin: false, hasActiveWorkspace: false };
-    });
-  known = { userId, at: Date.now(), access };
-  return access;
+const STORE = "lit:account";
+interface Remembered {
+  at: number;
+  account: Account;
+  access: WorkspaceAccess;
 }
 
-async function load() {
+function remembered(userId: string): Remembered | null {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(STORE) ?? "null") as Remembered | null;
+    return value?.account?.id === userId && value.access ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function remember(value: Remembered | null) {
+  try {
+    if (value) window.localStorage.setItem(STORE, JSON.stringify(value));
+    else window.localStorage.removeItem(STORE);
+  } catch {
+    // Without storage the server is asked on every visit.
+  }
+}
+
+async function askAccess(): Promise<WorkspaceAccess | null> {
+  try {
+    const response = await fetch("/api/me/staff-workspace");
+    if (!response.ok) return null;
+    const data = (await response.json()) as Partial<WorkspaceAccess>;
+    return { isSuperAdmin: data.isSuperAdmin === true, hasActiveWorkspace: data.hasActiveWorkspace === true };
+  } catch {
+    return null;
+  }
+}
+
+async function load(fresh = false) {
   const run = ++latest;
   const current = () => run === latest;
   try {
     const supabase = getClientSupabase();
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user;
+    if (!current()) return;
     if (!user) {
-      known = null;
-      if (current()) publish(SIGNED_OUT);
+      remember(null);
+      publish(SIGNED_OUT);
       return;
     }
-    const guest = user.is_anonymous === true;
-    const access = guest ? null : accessOf(user.id);
-    const profile = await supabase.from("profiles").select("full_name, avatar_url").eq("id", user.id).maybeSingle().then((r) => r.data, () => null);
+    const before = remembered(user.id);
+    const account: Account = before?.account ?? { id: user.id, email: user.email ?? null, displayName: nameOf(null, user), avatarUrl: text(user.user_metadata?.avatar_url) };
+    publish({ ready: true, user: account, workspace: before ? workspaceFor(before.access) : null });
+    if (user.is_anonymous === true || (before && !fresh && Date.now() - before.at < KEEP_MS)) return;
+
+    const [access, profile] = await Promise.all([
+      askAccess(),
+      supabase.from("profiles").select("full_name, avatar_url").eq("id", user.id).maybeSingle().then((r) => r.data, () => null),
+    ]);
     if (!current()) return;
-    const account: Account = { id: user.id, email: user.email ?? null, displayName: nameOf(profile?.full_name, user), avatarUrl: text(profile?.avatar_url) ?? text(user.user_metadata?.avatar_url) };
-    publish({ ready: true, user: account, workspaces: state.user?.id === account.id ? state.workspaces : [] });
-    if (!access) return;
-    const workspaces = workspacesFor(await access);
-    if (current()) publish({ ready: true, user: account, workspaces });
+    const now: Account = profile ? { ...account, email: user.email ?? null, displayName: nameOf(profile.full_name, user), avatarUrl: text(profile.avatar_url) ?? text(user.user_metadata?.avatar_url) } : account;
+    if (access) remember({ at: Date.now(), account: now, access });
+    // Without an answer the last one stays. The Client Workspace is open to every account.
+    publish({ ready: true, user: now, workspace: workspaceFor(access ?? before?.access ?? { isSuperAdmin: false, hasActiveWorkspace: false }) });
   } catch {
     if (current()) publish(SIGNED_OUT);
   }
+}
+
+/** After a change of the name or the picture. */
+export function reloadAccount() {
+  if (started) void load(true);
+  else remember(null);
 }
 
 function subscribe(listener: () => void) {
@@ -93,8 +126,11 @@ function subscribe(listener: () => void) {
     started = true;
     void load();
     // Outside the callback: calls to Supabase inside of it can block each other.
-    getClientSupabase().auth.onAuthStateChange((event) => {
-      if (event !== "INITIAL_SESSION") setTimeout(() => void load(), 0);
+    getClientSupabase().auth.onAuthStateChange((event, session) => {
+      // supabase-js reports "signed in" also at the start and whenever the browser tab becomes visible again.
+      const samePerson = event === "SIGNED_IN" && (!state.ready || session?.user.id === state.user?.id);
+      if (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED" || samePerson) return;
+      setTimeout(() => void load(event === "USER_UPDATED"), 0);
     });
   }
   return () => {
@@ -102,7 +138,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Who is signed in, and which workspaces belong to that account. */
+/** Who is signed in, and which workspace belongs to that account. */
 export function useAccount(): AccountState {
   return useSyncExternalStore(subscribe, () => state, () => UNKNOWN);
 }

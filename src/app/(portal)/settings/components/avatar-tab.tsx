@@ -4,6 +4,7 @@ import { errorText } from "@/lib/ui/error-text";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Check, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { reloadAccount } from "@/lib/auth/use-account";
 import { Panel, Row, Toggle, buttonClass, ghostButtonClass } from "./settings-ui";
 import {
   LogicUserAvatar,
@@ -139,6 +140,7 @@ export function AvatarStudioTab({
       if (!res.ok || !json.avatarUrl) throw new Error(json.error || "Upload failed");
 
       setPhotoUrl(json.avatarUrl);
+      reloadAccount();
       URL.revokeObjectURL(cropSrc);
       setCropSrc(null);
       await saveConfig({ style: "photo" });
@@ -157,6 +159,7 @@ export function AvatarStudioTab({
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });
       if (!res.ok) throw new Error("Could not remove photo");
       setPhotoUrl(null);
+      reloadAccount();
       await saveConfig({ style: "glass-monogram" });
     } catch (err) {
       setError(errorText(err, "Remove failed"));

@@ -1,5 +1,6 @@
 "use client";
 
+import { workspaceFor } from "@/lib/auth/my-workspaces";
 import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -44,8 +45,8 @@ export default function ResetPasswordPage() {
         const res = await fetch("/api/me/staff-workspace");
         if (res.ok) {
           const data = await res.json();
-          if (data?.hasActiveWorkspace) dest = "/staff/dashboard";
-          else if (data?.isSuperAdmin) dest = "/admin/command-center";
+          const own = workspaceFor({ isSuperAdmin: data?.isSuperAdmin === true, hasActiveWorkspace: data?.hasActiveWorkspace === true });
+          if (own.kind !== "client") dest = own.href;
         }
       } catch {
         /* keep /settings */

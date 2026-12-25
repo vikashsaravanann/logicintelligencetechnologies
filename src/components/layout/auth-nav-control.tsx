@@ -22,12 +22,13 @@ function initialsFrom(name: string): string {
 /**
  * Global header auth control.
  * Logged out → LOGIN. Logged in → circular profile picture only; tapping it opens
- * a menu with Settings, Language, help, the workspaces of the account, and Log out.
+ * a menu with Settings, Language, help, the workspace of the account, and Log out.
  * Avoids LOGIN ↔ name flicker with a stable loading skeleton.
  */
 export default function AuthNavControl({ mobile = false, sidebar = false }: { mobile?: boolean; sidebar?: boolean }) {
   const router = useRouter();
-  const { ready, user, workspaces } = useAccount();
+  const { ready, user, workspace } = useAccount();
+  const WorkspaceIcon = workspace ? WORKSPACE_ICONS[workspace.kind] : null;
   const [open, setOpen] = useState(false);
   const [langView, setLangView] = useState(false);
   const [language, setLanguage] = useState<string | null>(null);
@@ -202,14 +203,11 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
           <Link role="menuitem" href="/logic/new" onClick={close} className={itemClass}>
             <Sparkles className={iconClass} /> Logic Super Intelligence
           </Link>
-          {workspaces.map(({ kind, label, href }) => {
-            const Icon = WORKSPACE_ICONS[kind];
-            return (
-              <Link key={kind} role="menuitem" href={href} onClick={close} className={itemClass}>
-                <Icon className={iconClass} /> {label}
-              </Link>
-            );
-          })}
+          {workspace && WorkspaceIcon ? (
+            <Link role="menuitem" href={workspace.href} onClick={close} className={itemClass}>
+              <WorkspaceIcon className={iconClass} /> {workspace.label}
+            </Link>
+          ) : null}
           <div className="my-1 h-px bg-[var(--lit-border-light)]" />
           <button type="button" role="menuitem" onClick={() => void signOut()} className={`${itemClass} hover:!bg-red-50 hover:!text-red-600`}>
             <LogOut className={iconClass} /> Log out

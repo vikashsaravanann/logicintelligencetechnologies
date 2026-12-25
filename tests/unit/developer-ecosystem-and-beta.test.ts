@@ -221,7 +221,7 @@ test("Refined /login header, videos, purple plan buttons, FAQs, /docs Groundline
   const navbarSrc = readFileSync(join(ROOT, "src/components/layout/navbar.tsx"), "utf8");
   assert.match(navbarSrc, /w-screen/);
   assert.match(navbarSrc, /Manage Account/);
-  assert.match(navbarSrc, /mainWorkspace\.href/);
+  assert.match(navbarSrc, /workspace\.href/);
 
   const themeSrc = readFileSync(join(ROOT, "src/features/logic-ai/logic-theme.ts"), "utf8");
   assert.match(themeSrc, /broadcastLogicPrefs\(\{ theme: m \}\)/);

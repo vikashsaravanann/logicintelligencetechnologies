@@ -69,8 +69,7 @@ export default function Navbar() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [drawerQuery, setDrawerQuery] = useState("");
   const [moreQuery, setMoreQuery] = useState("");
-  const { user: account, workspaces } = useAccount();
-  const mainWorkspace = workspaces[0];
+  const { user: account, workspace } = useAccount();
   const moreRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
@@ -263,14 +262,14 @@ export default function Navbar() {
                             />
                           </label>
                           <div className="flex items-center gap-2">
-                            {mainWorkspace && (
+                            {workspace && (
                               <Link
-                                href={mainWorkspace.href}
+                                href={workspace.href}
                                 onClick={() => setMoreOpen(false)}
                                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0B2545] px-3.5 text-xs font-semibold text-white transition hover:bg-[#13365f]"
                               >
                                 <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-5 w-5 rounded-full bg-white" aria-hidden />
-                                <span>{mainWorkspace.label}</span>
+                                <span>{workspace.label}</span>
                               </Link>
                             )}
                             <button
@@ -341,14 +340,14 @@ export default function Navbar() {
 
             <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto xl:ml-0">
               {/* Every signed-in account sees its own workspace beside the profile picture, on every screen. */}
-              {mainWorkspace && (
+              {workspace && (
                 <Link
-                  href={mainWorkspace.href}
-                  title={mainWorkspace.note}
+                  href={workspace.href}
+                  title={workspace.note}
                   className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3 text-[11px] font-bold text-[#0B2545] transition hover:bg-[#EEF3F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lit-blue)] lg:h-8"
                 >
                   <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-4 w-4 rounded-full bg-white" aria-hidden />
-                  <span>{mainWorkspace.label}</span>
+                  <span>{workspace.label}</span>
                 </Link>
               )}
               <AuthNavControl />
@@ -430,33 +429,26 @@ export default function Navbar() {
                     />
                   </label>
 
-                  {/* The workspaces of the signed-in account */}
-                  {workspaces.length > 0 && (
+                  {/* The workspace of the signed-in account */}
+                  {workspace && (
                     <div>
                       <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                        {workspaces.length > 1 ? "Your workspaces" : "Your workspace"}
+                        Your workspace
                       </p>
-                      <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
-                        {workspaces.map(({ kind, label, href, note }, idx) => (
-                          <div key={kind}>
-                            {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
-                            <Link
-                              href={href}
-                              onClick={() => setIsOpen(false)}
-                              className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
-                            >
-                              <span className="flex min-w-0 items-center gap-3">
-                                <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-9 w-9 shrink-0 rounded-full bg-white ring-1 ring-[#DFE7EF]" aria-hidden />
-                                <span className="min-w-0">
-                                  <span className="block text-[15px] font-semibold leading-tight">{label}</span>
-                                  <span className="block text-[11.5px] text-[#64748B]">{note}</span>
-                                </span>
-                              </span>
-                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
-                            </Link>
-                          </div>
-                        ))}
-                      </div>
+                      <Link
+                        href={workspace.href}
+                        onClick={() => setIsOpen(false)}
+                        className="flex min-h-[52px] items-center justify-between gap-3 rounded-[26px] border border-[#DFE7EF] bg-white px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-9 w-9 shrink-0 rounded-full bg-white ring-1 ring-[#DFE7EF]" aria-hidden />
+                          <span className="min-w-0">
+                            <span className="block text-[15px] font-semibold leading-tight">{workspace.label}</span>
+                            <span className="block text-[11.5px] text-[#64748B]">{workspace.note}</span>
+                          </span>
+                        </span>
+                        <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
+                      </Link>
                     </div>
                   )}
 
