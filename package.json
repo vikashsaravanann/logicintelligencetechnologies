@@ -55,7 +55,7 @@
     "clsx": "^2.1.1",
     "docx": "^9.17.0",
     "framer-motion": "^15.0.2",
-    "googleapis": "^185.0.0",
+    "googleapis": "^191.0.0",
     "langfuse": "^3.39.2",
     "lucide-react": "^1.37.0",
     "mammoth": "^1.13.1",
