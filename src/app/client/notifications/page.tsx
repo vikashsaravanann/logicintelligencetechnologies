@@ -51,6 +51,7 @@ export default function ClientNotificationsPage() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isMarkingAll, setIsMarkingAll] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
 
   // Preferences modal state
   const [isPrefsOpen, setIsPrefsOpen] = useState<boolean>(false);
@@ -86,15 +87,13 @@ export default function ClientNotificationsPage() {
       const ref = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ref") : null;
       const url = ref ? `/api/client/notifications?ref=${encodeURIComponent(ref)}` : "/api/client/notifications";
       const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          setNotifications(data.notifications || []);
-          setUnreadCount(data.unreadCount || 0);
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to fetch notifications:", err);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error("not loaded");
+      setNotifications(data.notifications || []);
+      setUnreadCount(data.unreadCount || 0);
+      setProblem(null);
+    } catch {
+      setProblem("Your notifications could not be loaded. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -263,10 +262,10 @@ export default function ClientNotificationsPage() {
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins tracking-tight">
-            Notification Center
+            Notifications
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Authoritative timeline updates, required approvals, and delivery milestones.
+            News about your project, your invoices and your requests.
           </p>
         </div>
 
@@ -329,11 +328,18 @@ export default function ClientNotificationsPage() {
         ))}
       </div>
 
+      {problem ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <span>{problem}</span>
+          <button type="button" onClick={() => void fetchNotifications()} className={adminButton("secondary", "sm")}>Try again</button>
+        </div>
+      ) : null}
+
       {/* Notifications List */}
-      {isLoading ? (
+      {problem && notifications.length === 0 ? null : isLoading ? (
         <div className="p-12 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
           <div className="animate-spin w-6 h-6 border-2 border-teal-600 border-t-transparent rounded-full mx-auto mb-3" />
-          <span>Synchronizing notifications...</span>
+          <span>Loading your notifications...</span>
         </div>
       ) : filteredNotifications.length === 0 ? (
         <div className="p-12 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-center space-y-3">

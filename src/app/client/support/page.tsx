@@ -20,7 +20,7 @@ export default async function ClientSupportPage() {
   const tickets = await listClientTickets(portal.user);
 
   const totalTickets = tickets?.length || 0;
-  const openTickets = tickets?.filter((t) => t.status === "Open" || t.status === "In Progress") || [];
+  const openTickets = tickets?.filter((t) => !["Resolved", "Closed"].includes(t.status)) || [];
   const resolvedTickets = tickets?.filter((t) => t.status === "Resolved" || t.status === "Closed") || [];
 
   return (

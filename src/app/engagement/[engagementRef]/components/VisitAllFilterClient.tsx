@@ -199,9 +199,9 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
             >
               <div className="space-y-4">
                 {/* Header: Ordinal & Status Badge */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-lg bg-[#0B2545] text-white flex items-center justify-center font-mono font-bold text-xs shadow-2xs">
+                <div className="flex items-start justify-between gap-3 [&>span]:shrink-0">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="w-8 h-8 shrink-0 rounded-lg bg-[#0B2545] text-white flex items-center justify-center font-mono font-bold text-xs shadow-2xs">
                       {stepForStage(key).step}
                     </span>
                     <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">

@@ -31,6 +31,8 @@ export function EngagementPortalShell({
     {
       label: "Engagement Overview",
       items: [
+        // The company looks at projects in the admin area; a client goes back to the own workspace.
+        ...(isSuperAdmin ? [] : [{ label: "Client Workspace", href: `/client/dashboard?ref=${encodeURIComponent(engagementRef)}`, iconKey: "briefcase" }]),
         { label: `All ${stepCount} Steps`, href: base, iconKey: "layout-dashboard" },
         { label: "Request Correction", href: `${base}/request-correction`, iconKey: "file-edit" },
         { label: "Client Support Desk", href: `${base}/support`, iconKey: "life-buoy" },
@@ -83,6 +85,14 @@ export function EngagementPortalShell({
             engagementRef={engagementRef}
             currentCompanyName={companyName}
           />
+          {isSuperAdmin ? null : (
+            <Link
+              href={`/client/dashboard?ref=${encodeURIComponent(engagementRef)}`}
+              className="hidden h-8 items-center rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] px-3 text-xs font-semibold text-[var(--lit-navy,#0B2545)] transition hover:bg-[var(--lit-cloud,#EEF3F8)] md:inline-flex"
+            >
+              Client Workspace
+            </Link>
+          )}
           <Link
             href={base}
             className="hidden h-8 items-center rounded-xl bg-[var(--lit-btn-solid-bg,#0B2545)] px-3 text-xs font-semibold text-[var(--lit-btn-solid-fg,#FFFFFF)] transition hover:opacity-90 sm:inline-flex"
@@ -100,7 +110,7 @@ export function EngagementPortalShell({
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--lit-cloud,#E2E8F0)]">
             <div
               className="h-full rounded-full bg-linear-to-r from-[#1565C0] to-[#1FA9A2] transition-all duration-500"
-              style={{ width: `${Math.max(progressPercent, 8)}%` }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
           <p className="text-[10.5px]">

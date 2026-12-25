@@ -20,27 +20,29 @@ export interface ConversationThreadResult {
   messages: ClientChatMessage[];
 }
 
+/** The conversation with this address, or null when nobody has written yet. */
+async function findThread(clientEmail: string): Promise<string | null> {
+  const existing = await must(supabaseAdmin
+    .from("conversation_threads")
+    .select("thread_id")
+    .eq("client_email", clientEmail.trim().toLowerCase())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle());
+  return existing?.thread_id ?? null;
+}
+
 /**
- * Ensures a conversation thread exists for the client email.
+ * The conversation with this address. It is opened with the first message, not when somebody only looks at the page:
+ * otherwise the admin area would list a conversation for every visitor.
  */
 export async function getOrCreateThread(
   clientEmail: string,
   engagementRef?: string
 ): Promise<string> {
   const normalizedEmail = clientEmail.trim().toLowerCase();
-
-  // Try finding existing thread
-  const existing = await must(supabaseAdmin
-    .from("conversation_threads")
-    .select("thread_id")
-    .eq("client_email", normalizedEmail)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle());
-
-  if (existing?.thread_id) {
-    return existing.thread_id;
-  }
+  const existing = await findThread(normalizedEmail);
+  if (existing) return existing;
 
   // Create new thread
   const threadId = `th_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -51,7 +53,7 @@ export async function getOrCreateThread(
         thread_id: threadId,
         client_email: normalizedEmail,
         engagement_ref: engagementRef || null,
-        subject: "Engineering Communications",
+        subject: "Messages",
         status: "active",
       },
     ]);
@@ -60,22 +62,6 @@ export async function getOrCreateThread(
     // A message saved to a conversation that does not exist would never be seen by anybody.
     throw new Error(`The conversation could not be opened: ${insertError.message}`);
   }
-
-  // Seed authentic initial channel greeting (truthful - no fake automated replies)
-  const initialMsgId = `msg_init_${Date.now().toString(36)}`;
-  await supabaseAdmin.from("conversation_messages").insert([
-    {
-      message_id: initialMsgId,
-      thread_id: threadId,
-      sender_type: "team",
-      sender_email: "dispatch@logicintelligencetechnologies.in",
-      sender_name: "LIT Engineering Dispatch",
-      role: "Solutions Architecture",
-      content:
-        "Welcome to your dedicated client workspace communications channel. This asynchronous stream connects you directly with your assigned engineering and architectural leads. Milestone progress, deliverables, and architecture blueprints are tracked across your workspace tabs. Please leave any project requirements, technical questions, or sprint review notes here.",
-      status: "sent",
-    },
-  ]);
 
   return threadId;
 }
@@ -86,7 +72,8 @@ export async function getOrCreateThread(
 export async function listClientMessages(
   clientEmail: string
 ): Promise<ConversationThreadResult> {
-  const threadId = await getOrCreateThread(clientEmail);
+  const threadId = await findThread(clientEmail);
+  if (!threadId) return { threadId: "", clientEmail, messages: [] };
 
   const rows = await must(supabaseAdmin
     .from("conversation_messages")

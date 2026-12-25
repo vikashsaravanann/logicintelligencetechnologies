@@ -14,10 +14,10 @@ export const text = (input: DocumentInput, name: string): string => {
 /** The day in India, for the reference number: "20261226". */
 export const dayCode = (today: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(today).replace(/-/g, "");
 
-export async function companyDocument(input: unknown, names: string[] = []) {
+export async function companyDocument(input: unknown, names: string[] = [], cover = false) {
   const { doc, f, lit } = await newDocument(input);
   doc.setAuthor(COMPANY.legalName);
-  return new BrandedDocument(doc, f, lit, [], [COMPANY.legalName, COMPANY.founder.name, ...names.filter(Boolean)]);
+  return new BrandedDocument(doc, f, lit, [], [COMPANY.legalName, COMPANY.founder.name, ...names.filter(Boolean)], cover);
 }
 
 /** Label and value. Without a value there is a line, with room to write on it. */

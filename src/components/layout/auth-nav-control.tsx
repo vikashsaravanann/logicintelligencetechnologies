@@ -1,47 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { LogIn, LogOut, Briefcase, Shield, Settings, Languages, LifeBuoy, Sparkles, Check, ChevronLeft } from "lucide-react";
+import { LogIn, LogOut, Briefcase, LayoutDashboard, Shield, Settings, Languages, LifeBuoy, Sparkles, Check, ChevronLeft } from "lucide-react";
+import type { WorkspaceLink } from "@/lib/auth/my-workspaces";
+import { useAccount } from "@/lib/auth/use-account";
 import { getClientSupabase } from "@/lib/supabase/client";
+import { rememberSettingsReturn } from "@/lib/ui/settings-return";
 
-type AuthUser = {
-  id: string;
-  email: string | null;
-  displayName: string;
-  avatarUrl: string | null;
-};
-
-interface StaffEntitlement {
-  hasActiveWorkspace: boolean;
-  workspaceId: string | null;
-  isSuperAdmin: boolean;
-  safeRoleLabel?: string | null;
-}
-
-function resolveDisplayName(
-  profileName: string | null | undefined,
-  meta: Record<string, unknown> | undefined,
-  email: string | null | undefined
-): string {
-  const candidates = [
-    profileName,
-    typeof meta?.full_name === "string" ? meta.full_name : null,
-    typeof meta?.name === "string" ? meta.name : null,
-    typeof meta?.given_name === "string" ? meta.given_name : null,
-  ].filter((v): v is string => Boolean(v && String(v).trim()));
-
-  if (candidates.length > 0) {
-    return candidates[0].trim();
-  }
-  if (email && email.includes("@")) {
-    const local = email.split("@")[0].replace(/[._]/g, " ").trim();
-    if (local) return local;
-  }
-  return "Account";
-}
+const WORKSPACE_ICONS: Record<WorkspaceLink["kind"], typeof Shield> = { admin: Shield, staff: Briefcase, client: LayoutDashboard };
 
 function initialsFrom(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -53,100 +22,16 @@ function initialsFrom(name: string): string {
 /**
  * Global header auth control.
  * Logged out → LOGIN. Logged in → circular profile picture only; tapping it opens
- * a menu with Profile and Sign Out (plus workspace links when entitled).
+ * a menu with Settings, Language, help, the workspaces of the account, and Log out.
  * Avoids LOGIN ↔ name flicker with a stable loading skeleton.
  */
 export default function AuthNavControl({ mobile = false, sidebar = false }: { mobile?: boolean; sidebar?: boolean }) {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [entitlement, setEntitlement] = useState<StaffEntitlement | null>(null);
+  const { ready, user, workspaces } = useAccount();
   const [open, setOpen] = useState(false);
   const [langView, setLangView] = useState(false);
   const [language, setLanguage] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  const loadUser = useCallback(async () => {
-    try {
-      const supabase = getClientSupabase();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session?.user) {
-        setUser(null);
-        return;
-      }
-
-      const su = session.user;
-      let displayName = "";
-      let avatarUrl: string | null =
-        typeof su.user_metadata?.avatar_url === "string"
-          ? su.user_metadata.avatar_url
-          : null;
-
-      try {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("full_name, avatar_url")
-          .eq("id", su.id)
-          .maybeSingle();
-
-        if (profile?.avatar_url) avatarUrl = profile.avatar_url;
-        displayName = resolveDisplayName(
-          profile?.full_name,
-          su.user_metadata,
-          su.email
-        );
-      } catch {
-        displayName = resolveDisplayName(
-          null,
-          su.user_metadata,
-          su.email
-        );
-      }
-
-      setUser({
-        id: su.id,
-        email: su.email ?? null,
-        displayName,
-        avatarUrl,
-      });
-
-      // Fetch staff entitlement for verified workspace access
-      try {
-        const entRes = await fetch("/api/me/staff-workspace");
-        if (entRes.ok) {
-          const entData = await entRes.json();
-          setEntitlement(entData);
-        } else {
-          setEntitlement(null);
-        }
-      } catch {
-        setEntitlement(null);
-      }
-    } catch {
-      setUser(null);
-      setEntitlement(null);
-    } finally {
-      setReady(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadUser();
-
-    const supabase = getClientSupabase();
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
-      void loadUser();
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [loadUser]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,8 +55,6 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
     setOpen(false);
     const supabase = getClientSupabase();
     await supabase.auth.signOut();
-    setUser(null);
-    setEntitlement(null);
     router.refresh();
   };
 
@@ -302,9 +185,7 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
             href="/settings"
             scroll={false}
             onClick={() => {
-              if (typeof window !== "undefined") {
-                window.sessionStorage.setItem("lit:settings-return", window.location.pathname + window.location.search);
-              }
+              rememberSettingsReturn();
               close();
             }}
             className={itemClass}
@@ -321,16 +202,14 @@ export default function AuthNavControl({ mobile = false, sidebar = false }: { mo
           <Link role="menuitem" href="/logic/new" onClick={close} className={itemClass}>
             <Sparkles className={iconClass} /> Logic Super Intelligence
           </Link>
-          {entitlement?.hasActiveWorkspace && entitlement?.workspaceId ? (
-            <Link role="menuitem" href="/staff/dashboard" onClick={close} className={itemClass}>
-              <Briefcase className={iconClass} /> My Staff Workspace
-            </Link>
-          ) : null}
-          {entitlement?.isSuperAdmin ? (
-            <Link role="menuitem" href="/admin/command-center" onClick={close} className={itemClass}>
-              <Shield className={iconClass} /> Command Center
-            </Link>
-          ) : null}
+          {workspaces.map(({ kind, label, href }) => {
+            const Icon = WORKSPACE_ICONS[kind];
+            return (
+              <Link key={kind} role="menuitem" href={href} onClick={close} className={itemClass}>
+                <Icon className={iconClass} /> {label}
+              </Link>
+            );
+          })}
           <div className="my-1 h-px bg-[var(--lit-border-light)]" />
           <button type="button" role="menuitem" onClick={() => void signOut()} className={`${itemClass} hover:!bg-red-50 hover:!text-red-600`}>
             <LogOut className={iconClass} /> Log out

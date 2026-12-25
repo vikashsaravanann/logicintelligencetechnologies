@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Menu, X, ChevronDown, ChevronRight, Search, Briefcase, User } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, Search, User } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -11,7 +11,8 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PRIMARY_NAV, MORE_NAV_GROUPS, PRIMARY_CTA } from "@/config/navigation";
 import AuthNavControl from "@/components/layout/auth-nav-control";
 import { LogicUserAvatar } from "@/components/shared/LogicUserAvatar";
-import { getClientSupabase } from "@/lib/supabase/client";
+import { useAccount } from "@/lib/auth/use-account";
+import { rememberSettingsReturn } from "@/lib/ui/settings-return";
 
 function toReadableLabel(label: string): string {
   return label
@@ -20,14 +21,6 @@ function toReadableLabel(label: string): string {
     .replace(/\b(Ai|Mcp|Cli|Api|Dpa|Dpdp|Sha-256|Saas|Lit)\b/g, (m) => m.toUpperCase())
     .replace("Csc Circle", "CSC Circle");
 }
-
-type NavAccountState = {
-  email: string | null;
-  displayName: string;
-  avatarUrl: string | null;
-  isSuperAdmin: boolean;
-  hasActiveWorkspace: boolean;
-};
 
 const NavLink = ({
   href,
@@ -76,7 +69,8 @@ export default function Navbar() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [drawerQuery, setDrawerQuery] = useState("");
   const [moreQuery, setMoreQuery] = useState("");
-  const [account, setAccount] = useState<NavAccountState | null>(null);
+  const { user: account, workspaces } = useAccount();
+  const mainWorkspace = workspaces[0];
   const moreRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
   const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
@@ -84,57 +78,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const { scrollYProgress } = useScroll();
   const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
-  useEffect(() => {
-    let active = true;
-    async function loadAccount() {
-      try {
-        const supabase = getClientSupabase();
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (!session?.user) {
-          if (active) setAccount(null);
-          return;
-        }
-        const su = session.user;
-        const avatar =
-          typeof su.user_metadata?.avatar_url === "string" ? su.user_metadata.avatar_url : null;
-        const displayName =
-          (typeof su.user_metadata?.full_name === "string" && su.user_metadata.full_name) ||
-          (typeof su.user_metadata?.name === "string" && su.user_metadata.name) ||
-          su.email?.split("@")[0] ||
-          "Manage Account";
-        let isSuperAdmin = false;
-        let hasActiveWorkspace = false;
-        try {
-          const res = await fetch("/api/me/staff-workspace");
-          if (res.ok) {
-            const data = (await res.json()) as { isSuperAdmin?: boolean; hasActiveWorkspace?: boolean };
-            isSuperAdmin = Boolean(data.isSuperAdmin);
-            hasActiveWorkspace = Boolean(data.hasActiveWorkspace);
-          }
-        } catch {
-          /* ignore */
-        }
-        if (active) {
-          setAccount({
-            email: su.email ?? null,
-            displayName,
-            avatarUrl: avatar,
-            isSuperAdmin,
-            hasActiveWorkspace,
-          });
-        }
-      } catch {
-        if (active) setAccount(null);
-      }
-    }
-    void loadAccount();
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
 
   const filteredPrimary = useMemo(() => {
     const q = drawerQuery.trim().toLowerCase();
@@ -320,14 +263,14 @@ export default function Navbar() {
                             />
                           </label>
                           <div className="flex items-center gap-2">
-                            {account?.isSuperAdmin && (
+                            {mainWorkspace && (
                               <Link
-                                href="/admin/command-center"
+                                href={mainWorkspace.href}
                                 onClick={() => setMoreOpen(false)}
                                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0B2545] px-3.5 text-xs font-semibold text-white transition hover:bg-[#13365f]"
                               >
                                 <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-5 w-5 rounded-full bg-white" aria-hidden />
-                                <span>Admin Dashboard</span>
+                                <span>{mainWorkspace.label}</span>
                               </Link>
                             )}
                             <button
@@ -397,13 +340,15 @@ export default function Navbar() {
             </div>
 
             <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 ml-auto xl:ml-0">
-              {account?.isSuperAdmin && (
+              {/* Every signed-in account sees its own workspace beside the profile picture, on every screen. */}
+              {mainWorkspace && (
                 <Link
-                  href="/admin/command-center"
-                  className="hidden 2xl:inline-flex h-8 items-center gap-1.5 rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3 text-[11px] font-bold text-[#0B2545] hover:bg-[#EEF3F8] transition whitespace-nowrap"
+                  href={mainWorkspace.href}
+                  title={mainWorkspace.note}
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#DFE7EF] bg-[#F7F9FC] px-3 text-[11px] font-bold text-[#0B2545] transition hover:bg-[#EEF3F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lit-blue)] lg:h-8"
                 >
                   <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-4 w-4 rounded-full bg-white" aria-hidden />
-                  <span>Admin Dashboard</span>
+                  <span>{mainWorkspace.label}</span>
                 </Link>
               )}
               <AuthNavControl />
@@ -485,49 +430,32 @@ export default function Navbar() {
                     />
                   </label>
 
-                  {/* Verified Admin Command Center & Staff Workspace quick access */}
-                  {(account?.isSuperAdmin || account?.hasActiveWorkspace) && (
+                  {/* The workspaces of the signed-in account */}
+                  {workspaces.length > 0 && (
                     <div>
                       <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                        Portals
+                        {workspaces.length > 1 ? "Your workspaces" : "Your workspace"}
                       </p>
                       <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
-                        {account.isSuperAdmin && (
-                          <Link
-                            href="/admin/command-center"
-                            onClick={() => setIsOpen(false)}
-                            className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
-                          >
-                            <span className="flex items-center gap-3">
-                              <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-9 w-9 ring-1 ring-[#DFE7EF] rounded-full bg-white" aria-hidden />
-                              <span>
-                                <span className="block text-[15px] font-semibold leading-tight">
-                                  Admin Dashboard
-                                </span>
-                                <span className="block text-[11.5px] text-[#64748B]">
-                                  Logic Intelligence Technologies · Super Admin
+                        {workspaces.map(({ kind, label, href, note }, idx) => (
+                          <div key={kind}>
+                            {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
+                            <Link
+                              href={href}
+                              onClick={() => setIsOpen(false)}
+                              className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
+                            >
+                              <span className="flex min-w-0 items-center gap-3">
+                                <Image src="/images/logos/circular/lit-company-256.png" alt="" width={32} height={32} className="h-9 w-9 shrink-0 rounded-full bg-white ring-1 ring-[#DFE7EF]" aria-hidden />
+                                <span className="min-w-0">
+                                  <span className="block text-[15px] font-semibold leading-tight">{label}</span>
+                                  <span className="block text-[11.5px] text-[#64748B]">{note}</span>
                                 </span>
                               </span>
-                            </span>
-                            <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
-                          </Link>
-                        )}
-                        {account.isSuperAdmin && account.hasActiveWorkspace && (
-                          <div className="mx-4 h-px bg-[#E6ECF2]" />
-                        )}
-                        {account.hasActiveWorkspace && (
-                          <Link
-                            href="/staff/dashboard"
-                            onClick={() => setIsOpen(false)}
-                            className="flex min-h-[50px] items-center justify-between gap-3 px-4 py-3 text-[#0B2545] transition hover:bg-[#F7F9FC]"
-                          >
-                            <span className="flex items-center gap-3">
-                              <Briefcase className="h-5 w-5 text-[#64748B]" aria-hidden />
-                              <span className="text-[15px] font-medium">Staff Workspace</span>
-                            </span>
-                            <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
-                          </Link>
-                        )}
+                              <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B]" aria-hidden />
+                            </Link>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
@@ -611,7 +539,11 @@ export default function Navbar() {
                   <div className="space-y-3 pt-1 pb-8">
                     <Link
                       href={account ? "/settings" : "/login"}
-                      onClick={() => setIsOpen(false)}
+                      scroll={!account}
+                      onClick={() => {
+                        if (account) rememberSettingsReturn();
+                        setIsOpen(false);
+                      }}
                       className="flex items-center justify-between gap-3 rounded-[26px] border border-[#DFE7EF] bg-white px-4 py-3.5 shadow-2xs transition hover:bg-[#F7F9FC]"
                     >
                       <div className="min-w-0">

@@ -78,10 +78,7 @@ export function LogicPublicMotion({
           </motion.h1>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#475569] sm:text-base">
-            One unified AI workspace uniting{" "}
-            <strong className="font-semibold text-[#0A0A0C]">Logic Swift 1.0</strong>,{" "}
-            <strong className="font-semibold text-[#0A0A0C]">Logic Core 1.0</strong>, and{" "}
-            <strong className="font-semibold text-[#0A0A0C]">Logic Apex 1.0</strong> — featuring scanned exam &amp; document OCR, natural Tamil, Tanglish &amp; English voice interaction, verified live web synthesis, and production software engineering.
+            One AI workspace with five models: <strong className="font-semibold text-[#0A0A0C]">Logic Swift, Core, Prism, Forge and Apex 1.0</strong>. It reads documents and scanned pages, understands Tamil, Tanglish and English speech, researches the web with sources, and writes software.
           </p>
 
           {/* Primary Action Bar — Identical Scale, Center-Aligned Liquid Glass Pills */}
@@ -118,13 +115,13 @@ export function LogicPublicMotion({
         </div>
       </section>
 
-      {/* Animated 3-Model Family */}
+      {/* The models */}
       <section className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0284C7]">Three-Tier Intelligence</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0284C7]">Five Models</p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-[#0A0A0C] sm:text-2xl">
-              Specialized Models Routed Automatically
+              The Right Model for Every Question
             </h2>
           </div>
           <Link href="/logic/plans" className="text-xs font-semibold text-[#1565C0] hover:underline">
@@ -155,7 +152,7 @@ export function LogicPublicMotion({
               </div>
               <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">{m.description}</p>
               <p className="mt-4 inline-flex items-center rounded-full bg-[var(--lit-fade-sky,rgba(125,211,252,0.22))] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#0369A1]">
-                {m.minPlan === "included" ? "Included Free Tier" : m.minPlan === "plus" ? "Plus & Above" : "Pro & Max Flagship"}
+                {m.minPlan === "included" ? "Included with your account" : m.minPlan === "plus" ? "Plus & Above" : "Pro & Max Flagship"}
               </p>
             </motion.div>
           ))}

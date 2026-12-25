@@ -1,0 +1,6 @@
+Fonts and icons in this folder and in icons.ts, with their open licences.
+
+Poppins: Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins). SIL Open Font License 1.1, https://openfontlicense.org
+Lora: Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora". SIL Open Font License 1.1, https://openfontlicense.org
+JetBrainsMono: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono). SIL Open Font License 1.1, https://openfontlicense.org
+Lucide icons: Copyright (c) Lucide Contributors. ISC License, https://lucide.dev/license

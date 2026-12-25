@@ -11,7 +11,7 @@ export function CompanyDocuments({ founder }: { founder: boolean }) {
     <section aria-labelledby="company-documents" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 id="company-documents" className="text-lg font-bold text-slate-900">Company documents</h2>
       <p className="mt-1 text-sm text-slate-600">What you type in is printed in the PDF and not saved. An empty field becomes a line to fill in by hand.</p>
-      <div className="mt-5 grid gap-4 lg:grid-cols-3">
+      <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {kinds.map((kind) => <DocumentForm key={kind} kind={kind} />)}
       </div>
     </section>

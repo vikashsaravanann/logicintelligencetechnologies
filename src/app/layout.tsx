@@ -97,7 +97,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/jpeg',
-        alt: 'Logic Intelligence Technologies — Where Logic Meets Innovation',
+        alt: `${COMPANY.displayName}: ${COMPANY.tagline}`,
       },
       {
         url: 'https://www.logicintelligencetechnologies.in/assets/og-banner.png',
@@ -105,7 +105,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'Logic Intelligence Technologies — Where Logic Meets Innovation',
+        alt: `${COMPANY.displayName}: ${COMPANY.tagline}`,
       },
     ],
   },

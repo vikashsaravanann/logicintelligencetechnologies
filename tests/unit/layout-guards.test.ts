@@ -78,9 +78,9 @@ describe("the client portal and the website say the same", () => {
 describe("client projects", () => {
   it("come from the projects the admin creates, not from a table that nothing fills", () => {
     const source = read("src/lib/client-portal/documents.ts");
-    assert.match(source, /listClientProjects[\s\S]*from\("client_engagements"\)/);
+    assert.match(source, /listClientEngagements[\s\S]*from\("client_engagements"\)[\s\S]*listClientProjects/);
     for (const file of ["src/app/client/projects/page.tsx", "src/app/client/dashboard/page.tsx", "src/app/api/client/search/route.ts"]) assert.doesNotMatch(read(file), /from\("projects"\)|listOwnRows\(portal, "projects"/, file);
-    assert.match(read("src/app/client/dashboard/page.tsx"), /listClientProjects\(portal\.user\)/);
+    assert.match(read("src/app/client/dashboard/page.tsx"), /listClientProjects\(portal\.user, userEngagements\)/);
   });
 });
 

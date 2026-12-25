@@ -1,4 +1,4 @@
-import { listClientDocuments, listClientInvoices, listClientProjects, listClientTickets } from "@/lib/client-portal/documents";
+import { listClientDocuments, listClientEngagements, listClientInvoices, listClientProjects, listClientTickets } from "@/lib/client-portal/documents";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +16,7 @@ import {
   GitBranch,
 } from "lucide-react";
 import { getPortalContext } from "@/lib/client-portal/data";
-import { getEngagementByRef, getEngagementsByEmail, getEngagementStages } from "@/lib/engagements/db";
+import { getEngagementStages } from "@/lib/engagements/db";
 import { ClientEngagement, ENGAGEMENT_STEPS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from "@/lib/engagements/types";
 import { getFinancialsForEngagement } from "@/lib/engagements/financials";
 import { formatINR, formatIST } from "@/lib/format/datetime";
@@ -54,41 +54,30 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
     });
   }
 
-  const [projects, invoices, tickets, files, userEngagements] = await Promise.all([
-    listClientProjects(portal.user),
+  const userEngagements = await listClientEngagements(portal.user);
+  const [projects, invoices, tickets, files] = await Promise.all([
+    listClientProjects(portal.user, userEngagements),
     listClientInvoices(portal.user, 4),
     listClientTickets(portal.user),
     listClientDocuments(portal.user).then((r) => r.documents),
-    getEngagementsByEmail(portal.user.email || ""),
   ]);
 
   const activeProjects = projects.filter((p) => p.status === "active");
   const pendingInvoices = invoices?.filter((i) => i.status === "Pending") || [];
   const openTickets = tickets?.filter((t) => t.status === "Open" || t.status === "In Progress") || [];
 
-  let primaryEngagement: ClientEngagement | null = userEngagements[0] || null;
-
-  // Strict tenant verification: only load requested ref if it belongs to this authenticated client.
-  // Staff support access is strictly separated under /admin/support/clients/[clientId] (Policy 2).
-  if (sp.ref) {
-    const requested = await getEngagementByRef(sp.ref);
-    if (
-      requested &&
-      (requested.contact_email?.toLowerCase() === portal.user.email?.toLowerCase() ||
-        userEngagements.some((e) => e.id === requested.id))
-    ) {
-      primaryEngagement = requested;
-    }
-  }
+  // A requested project is shown only when it is in the person's own list. The company looks at projects in the admin area.
+  const wanted = sp.ref?.trim().toLowerCase();
+  const primaryEngagement: ClientEngagement | null = userEngagements.find((e) => wanted && e.engagement_ref.toLowerCase() === wanted) ?? userEngagements[0] ?? null;
 
   const stages = primaryEngagement ? await getEngagementStages(primaryEngagement.id) : [];
   const completedStagesCount = countCompletedSteps(stages);
   const progressPct = Math.round((completedStagesCount / ENGAGEMENT_STEP_COUNT) * 100);
 
   const initialInvoiceStage = stages.find((s) => s.stage_key === "initial-invoice");
-  const isInitialInvoicePending =
-    initialInvoiceStage &&
-    !["completed", "signed", "verified", "paid", "accepted"].includes(initialInvoiceStage.status);
+  // The advance is to be paid only when its step has been opened, not from the first day of the project.
+  const advanceIsOpen = Boolean(initialInvoiceStage && !["locked", "not_applicable"].includes(initialInvoiceStage.status));
+  const isInitialInvoicePending = advanceIsOpen && !["completed", "signed", "verified", "paid", "accepted"].includes(initialInvoiceStage?.status ?? "");
 
   const displayActiveProjectsCount =
     activeProjects.length > 0
@@ -147,6 +136,51 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
           </Link>
         </div>
       </div>
+
+      {/* More than one project: choose whose journey is shown */}
+      {primaryEngagement && userEngagements.length > 1 ? (
+        <nav aria-label="Your projects" className="flex flex-wrap gap-2">
+          {userEngagements.map((e) => (
+            <Link
+              key={e.id}
+              href={`/client/dashboard?ref=${encodeURIComponent(e.engagement_ref)}`}
+              aria-current={e.id === primaryEngagement.id ? "true" : undefined}
+              className={`inline-flex min-h-10 max-w-full items-center rounded-full border px-4 text-xs font-semibold transition ${e.id === primaryEngagement.id ? "border-[var(--lit-navy,#0B2545)] bg-[var(--lit-navy,#0B2545)] text-white" : "border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F7F9FC)]"}`}
+            >
+              <span className="truncate">{e.project_title || e.engagement_ref}</span>
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
+      {/* Before the first project: what the journey will look like */}
+      {!primaryEngagement && (
+        <section id="milestones" aria-labelledby="journey-title" className="scroll-mt-6 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-sm sm:p-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-[var(--lit-border-light,#DFE7EF)] pb-5 sm:flex-row sm:items-start">
+            <div>
+              <h2 id="journey-title" className="font-poppins text-lg font-bold text-[var(--lit-navy,#0B2545)] sm:text-xl">Milestone Journey</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">
+                Your journey begins when we open a project for {portal.user.email}. From then on you see each of these {ENGAGEMENT_STEP_COUNT} steps here, with what is done and what we need from you.
+              </p>
+            </div>
+            <Link href="/book-consultation" className={adminButton("primary", "md", "shrink-0 self-start")}>
+              <Calendar className="h-4 w-4 text-cyan-300" />
+              <span>Start a project</span>
+            </Link>
+          </div>
+          <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ENGAGEMENT_STEPS.map((step) => (
+              <li key={step.step} className="flex gap-3 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)]/60 p-4">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white text-xs font-bold text-[var(--lit-navy,#0B2545)]">{step.step}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{step.title}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{step.summary}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* Next action and progress */}
       {primaryEngagement && (
@@ -515,7 +549,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                     </div>
                   </div>
                 ))
-              ) : primaryEngagement && initialInvoiceStage ? (
+              ) : primaryEngagement && initialInvoiceStage && advanceIsOpen ? (
                 <Link
                   href={`/engagement/${primaryEngagement.engagement_ref}/initial-invoice`}
                   className="p-3.5 rounded-2xl bg-[var(--lit-cloud,#F7F9FC)]/60 border border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-xs hover:bg-white hover:border-[var(--lit-teal,#1FA9A2)] transition-all shadow-2xs group"
@@ -545,7 +579,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                 </Link>
               ) : (
                 <div className="p-6 text-center text-xs text-[var(--lit-text-muted,#52677C)] rounded-2xl bg-[var(--lit-cloud,#F7F9FC)]/40 border border-dashed border-[var(--lit-border-light,#DFE7EF)]">
-                  No billing statements currently recorded.
+                  No invoices yet. They appear here as soon as we send them.
                 </div>
               )}
             </div>

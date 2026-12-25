@@ -52,6 +52,7 @@ import {
 import { PortalThemePill, PortalThemeRoot } from "./PortalThemeSwitch";
 import { COMPANY } from "@/config/company";
 import { isActiveNav } from "@/config/admin-nav";
+import { rememberSettingsReturn } from "@/lib/ui/settings-return";
 
 export type PortalIconKey =
   | "activity"
@@ -190,8 +191,18 @@ export function PortalFullScreenShell({
     const syncHash = () => setHash(typeof window !== "undefined" ? window.location.hash.replace(/^#/, "") : "");
     syncHash();
     window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
-  }, []);
+    window.addEventListener("popstate", syncHash);
+    return () => {
+      window.removeEventListener("hashchange", syncHash);
+      window.removeEventListener("popstate", syncHash);
+    };
+  }, [pathname]);
+
+  /** Links of the router change the address without a "hashchange", so the menu notes the place on the page itself. */
+  const openItem = (href: string) => {
+    setHash(href.split("#")[1] ?? "");
+    if (href === "/settings") rememberSettingsReturn();
+  };
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -334,6 +345,8 @@ export function PortalFullScreenShell({
                       <li key={item.href + item.label}>
                         <Link
                           href={item.href}
+                          scroll={item.href !== "/settings"}
+                          onClick={() => openItem(item.href)}
                           aria-current={active ? "page" : undefined}
                           className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition ${
                             active
@@ -393,7 +406,11 @@ export function PortalFullScreenShell({
                           {idx > 0 && <div className="ml-[56px] mr-4 h-px bg-[var(--lit-border-light,#E6ECF2)]" />}
                           <Link
                             href={item.href}
-                            onClick={() => setMobileMenuOpen(false)}
+                            scroll={item.href !== "/settings"}
+                            onClick={() => {
+                              openItem(item.href);
+                              setMobileMenuOpen(false);
+                            }}
                             className={`flex items-center justify-between gap-3 px-4 py-3.5 transition ${
                               active
                                 ? "bg-[var(--lit-cloud,#EEF3F8)] font-semibold text-[var(--lit-navy,#0B2545)]"

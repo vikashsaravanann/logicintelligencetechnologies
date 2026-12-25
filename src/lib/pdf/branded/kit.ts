@@ -20,8 +20,11 @@ export const documentAsset = (name: string) => path.join(process.cwd(), "src/lib
 
 /** Embeds one of the document fonts with kerning and ligatures off, so measured widths equal printed widths. */
 export async function embedDocFont(doc: PDFDocument, file: string): Promise<PDFFont> {
-  return doc.embedFont(await readFontFile(file), { subset: true, features: PLAIN_TEXT });
+  return embedPlainFont(doc, await readFontFile(file));
 }
+
+/** The same for a font that belongs to one kind of document only. */
+export const embedPlainFont = (doc: PDFDocument, bytes: Uint8Array): Promise<PDFFont> => doc.embedFont(bytes, { subset: true, features: PLAIN_TEXT });
 
 function readFontFile(name: string): Promise<Uint8Array> {
   let cached = fontBytes.get(name);

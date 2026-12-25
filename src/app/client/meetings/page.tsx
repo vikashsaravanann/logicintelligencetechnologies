@@ -1,250 +1,116 @@
-import { exactIlike } from "@/lib/supabase/exact-ilike";
-import { adminButton } from "@/components/portal/ui";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Calendar, Clock, Video, CheckCircle2, CalendarPlus, Building2 } from "lucide-react";
+import { CalendarPlus, Video } from "lucide-react";
+import BackButton from "@/components/navigation/back-button";
+import { AdminEmpty, AdminPageHeader, AdminPill, adminButton, statusTone } from "@/components/portal/ui";
+import { COMPANY } from "@/config/company";
 import { getPortalContext } from "@/lib/client-portal/data";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { exactIlike } from "@/lib/supabase/exact-ilike";
+import { must } from "@/lib/supabase/read";
 
 export const metadata: Metadata = {
   title: "Meetings & Consultations | Client Portal | Logic Intelligence Technologies",
-  description: "Scheduled client discovery sessions, architectural reviews, and milestone consultations.",
+  description: "Your calls with our team.",
+  robots: { index: false, follow: false },
 };
 
-export const revalidate = 0;
+export const dynamic = "force-dynamic";
 
-interface BookingRecord {
+interface Meeting {
   id: string;
-  name: string;
-  email: string;
-  phone?: string | null;
-  company?: string | null;
   consultation_type: string;
   slot_time: string;
-  timezone?: string | null;
+  duration_minutes: number | null;
   status: string;
-  notes?: string | null;
-  created_at: string;
+  notes: string | null;
+  /** The admin area stores the Google Meet address here when the call is confirmed. */
+  calendar_event_id: string | null;
 }
 
+const CONFIRMED = ["scheduled", "confirmed"];
+const meetLink = (m: Meeting) => (/^https:\/\//.test(m.calendar_event_id ?? "") ? m.calendar_event_id : null);
+const heading = "text-sm font-bold text-[var(--lit-navy,#0B2545)]";
+const muted = "text-[var(--lit-text-muted,#52677C)]";
+
 export default async function ClientMeetingsPage() {
-  const portal = await getPortalContext("/client/meetings");
-  const userEmail = portal.user.email || "";
-
-  // Query authenticated client's bookings by email using admin client
-  let bookings: BookingRecord[] = [];
-  try {
-    const { data, error } = await supabaseAdmin
-      .from("bookings")
-      .select("*")
-      .ilike("email", exactIlike(userEmail))
-      .order("created_at", { ascending: false });
-
-    if (!error && Array.isArray(data)) {
-      bookings = data;
-    }
-  } catch (err) {
-    console.warn("Failed to fetch client bookings:", err);
-  }
-
-  const now = new Date();
-  const upcomingBookings = bookings.filter((b) => {
-    const d = new Date(b.slot_time);
-    return !isNaN(d.getTime()) ? d >= now : true;
-  });
-  const pastBookings = bookings.filter((b) => {
-    const d = new Date(b.slot_time);
-    return !isNaN(d.getTime()) ? d < now : false;
-  });
+  const { user } = await getPortalContext("/client/meetings");
+  const email = user.email_confirmed_at ? user.email?.trim() : "";
+  const booked = email
+    ? ((await must(supabaseAdmin.from("bookings").select("id, consultation_type, slot_time, duration_minutes, status, notes, calendar_event_id").ilike("email", exactIlike(email)).order("slot_time", { ascending: false }).limit(200))) as Meeting[])
+    : [];
+  // A time that is only held until it is paid is not a meeting yet.
+  const meetings = booked.filter((m) => m.status.toLowerCase() !== "awaiting payment");
+  const now = new Date().toISOString();
+  const isNext = (m: Meeting) => CONFIRMED.includes(m.status.toLowerCase()) && new Date(m.slot_time).toISOString() >= now;
+  const upcoming = meetings.filter(isNext).reverse();
+  const earlier = meetings.filter((m) => !isNext(m));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
-              Upgrade 06 · Confirmed Only
-            </span>
-            <span className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Client Consultation Ledger
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins tracking-tight">
-            Meetings &amp; Consultations
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Your confirmed calls with our team.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            href="/book-consultation"
-            className={adminButton("primary", "md")}
-          >
-            <CalendarPlus className="w-4 h-4 text-cyan-300" />
-            <span>Book New Review Call</span>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <AdminPageHeader
+        back={<BackButton fallbackHref="/client/dashboard" label="Back to Dashboard" inline />}
+        title="Meetings & Consultations"
+        description="Your calls with our team. All times are Indian time (IST)."
+        actions={
+          <Link href="/book-consultation" className={adminButton("primary")}>
+            <CalendarPlus aria-hidden className="h-4 w-4" />
+            Book a call
           </Link>
-        </div>
-      </div>
+        }
+      />
 
-      {/* SLA & Video Conference Policy Banner */}
-      <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-[var(--lit-teal,#1FA9A2)] flex items-center justify-center shrink-0">
-            <Video className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xs font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider font-mono">
-              Secure Video Teleconference Protocol
-            </h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Consultations are hosted via private Google Meet or MS Teams links sent directly to your registered email prior to the scheduled slot.
-            </p>
-          </div>
-        </div>
-        <div className="text-right shrink-0">
-          <span className="text-[11px] font-mono uppercase text-[var(--lit-text-muted,#52677C)] block">
-            Timezone Standard
-          </span>
-          <span className="text-xs font-bold text-[var(--lit-navy,#0B2545)] font-mono">
-            Asia/Kolkata (IST · UTC+05:30)
-          </span>
-        </div>
-      </div>
-
-      {/* Upcoming / Active Bookings */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins uppercase tracking-wider font-mono flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-teal-600" />
-            <span>Upcoming &amp; Scheduled Sessions ({upcomingBookings.length})</span>
-          </h2>
-        </div>
-
-        {upcomingBookings.length === 0 ? (
-          <div className="p-8 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs text-center space-y-3">
-            <Calendar className="w-10 h-10 text-slate-300 mx-auto" />
-            <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">
-              No Upcoming Meetings Scheduled
-            </h3>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-md mx-auto">
-              You do not have any pending architectural discovery sessions or milestone reviews. You can request a session anytime using our booking calendar.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/book-consultation"
-                className={adminButton("primary", "md")}
-              >
-                <CalendarPlus className="w-3.5 h-3.5 text-cyan-300" />
-                <span>Schedule Consultation</span>
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {upcomingBookings.map((b) => (
-              <div
-                key={b.id}
-                className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between space-y-4"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      {b.status || "Scheduled"}
-                    </span>
-                    <span className="text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]">
-                      Ref #{b.id.slice(0, 8)}
-                    </span>
-                  </div>
-
-                  <h3 className="text-base font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-                    {b.consultation_type}
-                  </h3>
-
-                  <div className="space-y-1.5 text-xs text-[var(--lit-text-muted,#52677C)]">
-                    <div className="flex items-center gap-2 font-mono">
-                      <Clock className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                      <span>{b.slot_time}</span>
-                    </div>
-                    {b.timezone && (
-                      <div className="flex items-center gap-2 text-[11px]">
-                        <span className="font-semibold text-slate-500">Zone:</span>
-                        <span>{b.timezone}</span>
-                      </div>
-                    )}
-                    {b.company && (
-                      <div className="flex items-center gap-2 text-[11px]">
-                        <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>{b.company}</span>
-                      </div>
-                    )}
-                    {b.notes && (
-                      <div className="p-2.5 rounded-lg bg-[var(--lit-cloud,#F7F9FC)] border border-slate-200 text-[11px] text-slate-700 mt-2">
-                        <span className="font-semibold block text-[10px] uppercase font-mono text-slate-500">
-                          Agenda / Scope Notes:
-                        </span>
-                        <span>{b.notes}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>LIT Engineering Lead Assigned</span>
-                  </span>
-                  <Link
-                    href={`mailto:hello@logicintelligencetechnologies.in?subject=Reschedule%20Booking%20${b.id.slice(0, 8)}`}
-                    className="text-xs text-[var(--lit-teal,#1FA9A2)] hover:underline font-semibold"
-                  >
-                    Reschedule
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Past Completed Consultations */}
-      {pastBookings.length > 0 && (
-        <div className="space-y-4 pt-4 border-t border-[var(--lit-border-light,#DFE7EF)]">
-          <h2 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins uppercase tracking-wider font-mono flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Past Discovery &amp; Review Sessions ({pastBookings.length})</span>
-          </h2>
-
-          <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs overflow-hidden">
-            <div className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
-              {pastBookings.map((b) => (
-                <div key={b.id} className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <section aria-labelledby="next-calls" className="space-y-3">
+        <h2 id="next-calls" className={heading}>Next calls ({upcoming.length})</h2>
+        {upcoming.length ? (
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {upcoming.map((m) => {
+              const link = meetLink(m);
+              return (
+                <li key={m.id} className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 sm:p-6">
                   <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-                        {b.consultation_type}
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                        {b.status || "Concluded"}
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-[var(--lit-text-muted,#52677C)] font-mono mt-0.5 block">
-                      {b.slot_time} · Created {formatIST(b.created_at)}
-                    </span>
+                    <AdminPill tone={statusTone(m.status)}>{m.status}</AdminPill>
+                    <h3 className="mt-3 text-base font-bold text-[var(--lit-navy,#0B2545)]">{m.consultation_type}</h3>
+                    <p className="mt-1 text-sm font-semibold text-[var(--lit-ink,#121826)]">{formatIST(m.slot_time)}{m.duration_minutes ? ` · ${m.duration_minutes} minutes` : ""}</p>
+                    {m.notes ? <p className={`mt-3 text-sm leading-relaxed ${muted}`}>{m.notes}</p> : null}
                   </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--lit-border-light,#DFE7EF)] pt-4">
+                    {link ? (
+                      <a href={link} target="_blank" rel="noopener noreferrer" className={adminButton("primary", "sm")}>
+                        <Video aria-hidden className="h-3.5 w-3.5" />
+                        Join on Google Meet
+                      </a>
+                    ) : (
+                      <span className={`text-xs ${muted}`}>We send you the Google Meet link by email.</span>
+                    )}
+                    <a href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(`Another time for my call on ${formatIST(m.slot_time)}`)}`} className="text-xs font-semibold text-[var(--lit-blue,#1565C0)] hover:underline">Ask for another time</a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <AdminEmpty title="No call is planned" body="Book a consultation when you want to talk about your project or a new idea." />
+        )}
+      </section>
 
-                  <span className="text-[11px] font-mono text-slate-500 self-start sm:self-auto">
-                    Ref #{b.id.slice(0, 8)}
-                  </span>
+      {earlier.length ? (
+        <section aria-labelledby="earlier-calls" className="space-y-3">
+          <h2 id="earlier-calls" className={heading}>Earlier calls ({earlier.length})</h2>
+          <ul className="divide-y divide-[var(--lit-border-light,#DFE7EF)] overflow-hidden rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white">
+            {earlier.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{m.consultation_type}</p>
+                  <p className={`mt-0.5 text-xs ${muted}`}>{formatIST(m.slot_time)}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+                <AdminPill tone={statusTone(m.status)}>{m.status}</AdminPill>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

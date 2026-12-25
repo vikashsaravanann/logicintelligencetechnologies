@@ -25,14 +25,16 @@ interface Props {
   initialMessages?: ClientChatMessage[];
 }
 
+/** Beginnings of a message. They are put into the field, so that nothing is sent by accident. */
 const PROMPT_SUGGESTIONS = [
-  "What is the current status of Milestone M2?",
-  "Can we schedule an architecture review call?",
-  "When is the next staging preview deployment?",
-  "Where can I review the database migration plan?",
+  "What is the current status of my project?",
+  "Can we have a call this week?",
+  "When can I see the next preview?",
+  "I have a question about my invoice.",
 ];
 
-export default function ClientMessagesView({ userEmail, threadId, initialMessages = [] }: Props) {
+export default function ClientMessagesView({ userEmail, threadId: knownThread, initialMessages = [] }: Props) {
+  const [threadId, setThreadId] = useState(knownThread);
   const [messages, setMessages] = useState<ClientChatMessage[]>(initialMessages);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -50,10 +52,13 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
         const data = await res.json();
         if (data.success && Array.isArray(data.messages)) {
           setMessages(data.messages);
+          setThreadId(data.threadId);
+          return;
         }
       }
-    } catch (err) {
-      console.warn("Failed to refresh client messages:", err);
+      setErrorMsg("The messages could not be loaded. Please try again.");
+    } catch {
+      setErrorMsg("The messages could not be loaded. Please check your connection.");
     } finally {
       setIsRefreshing(false);
     }
@@ -135,16 +140,17 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to deliver message to engineering dispatch");
+        throw new Error(data.error || "Your message could not be sent. Please try again.");
       }
 
       setMessages((prev) => [...prev, data.message]);
       setInput("");
-      setFeedback("Message dispatched to engineering lead.");
+      if (!threadId) void refreshMessages(); // The first message opens the conversation: from now on answers appear at once.
+      setFeedback("Your message has been sent.");
       setTimeout(() => setFeedback(null), 4000);
     } catch (err: any) {
       console.error("Message send error:", err);
-      setErrorMsg(errorText(err, "Failed to send message. Please retry."));
+      setErrorMsg(errorText(err, "Your message could not be sent. Please try again."));
     } finally {
       setIsSending(false);
     }
@@ -190,11 +196,11 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs flex items-center justify-between">
           <div>
             <span className="text-[11px] font-mono uppercase text-[var(--lit-text-muted,#52677C)] block">
-              Channel Security
+              Connection
             </span>
             <span className="text-xs font-bold text-emerald-700 flex items-center gap-1.5 mt-0.5 font-mono">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>TLS 1.3 / E2E Logged</span>
+              <span>Encrypted</span>
             </span>
           </div>
           <Link
@@ -214,7 +220,7 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-teal-600" />
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] font-mono">
-              Engineering Stream
+              Conversation
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -229,7 +235,7 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
               <span className="hidden sm:inline">Refresh</span>
             </button>
             <span className="text-[11px] text-[var(--lit-text-muted,#52677C)] font-mono">
-              {liveMode === "realtime" ? "Live WebSocket" : "Reconnect Backoff"}
+              {liveMode === "realtime" ? "Live" : "Reconnecting"}
             </span>
           </div>
         </div>
@@ -240,10 +246,10 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
             <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[var(--lit-text-muted,#52677C)] space-y-2">
               <MessageSquare className="w-8 h-8 text-slate-300" />
               <p className="text-xs font-semibold text-[var(--lit-navy,#0B2545)]">
-                No messages yet in this channel
+                No messages yet
               </p>
               <p className="text-[11px] max-w-sm">
-                Leave a question or note below to begin the conversation with your engineering lead.
+                Write your question or your wish below. Our team answers within 1 business day.
               </p>
             </div>
           ) : (
@@ -306,13 +312,13 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
         <div className="px-5 py-2.5 border-t border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)]/40 overflow-x-auto flex items-center gap-2">
           <span className="text-[10px] uppercase font-mono font-bold text-[var(--lit-text-muted,#52677C)] shrink-0 flex items-center gap-1">
             <Sparkles className="w-3 h-3 text-teal-600" />
-            <span>Quick Prompts:</span>
+            <span>Examples:</span>
           </span>
           {PROMPT_SUGGESTIONS.map((prompt, idx) => (
             <button
               key={idx}
               type="button"
-              onClick={() => handleSend(prompt)}
+              onClick={() => setInput(prompt)}
               disabled={isSending}
               className="px-2.5 py-1 rounded-lg bg-white border border-[var(--lit-border-light,#DFE7EF)] hover:border-teal-300 text-[11px] text-[var(--lit-navy,#0B2545)] whitespace-nowrap transition-colors shadow-2xs disabled:opacity-50"
             >

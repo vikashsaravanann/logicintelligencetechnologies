@@ -9,6 +9,7 @@ require.cache[require.resolve("server-only")] = {
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import { recordRequests } from '../helpers/supabase-requests';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NextRequest } from 'next/server';
@@ -682,15 +683,15 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
       const ownEmail = 'clientA@example.com';
       const foreignRef = 'ENG-CLIENT-B';
 
-      const notifs = await getClientNotifications(ownEmail, foreignRef);
-      assert.ok(Array.isArray(notifs));
-      // Any notifications returned must have clientEmail matching ownEmail
-      for (const n of notifs) {
-        assert.strictEqual(n.clientEmail.toLowerCase(), ownEmail.toLowerCase());
+      const { urls } = await recordRequests([], async () => {
+        await getClientNotifications(ownEmail, foreignRef);
+        await getUnreadNotificationCount(ownEmail, foreignRef);
+      });
+      assert.strictEqual(urls.length, 2);
+      for (const url of urls) {
+        assert.strictEqual(url.searchParams.get('client_email'), `eq.${ownEmail.toLowerCase()}`, 'Only the own address');
+        assert.strictEqual(url.searchParams.get('or'), null, 'Never "or" with the project of somebody else');
       }
-
-      const count = await getUnreadNotificationCount(ownEmail, foreignRef);
-      assert.strictEqual(typeof count, 'number');
     });
   });
 

@@ -11,8 +11,7 @@ import { PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
 import {
   formatConsultationDateTime,
   convertZonedDateTimeToUtcIso,
-  slotProblem,
-} from "@/lib/calendar/consultation-ics";
+  slotProblem, getConsultationDurationMinutes } from "@/lib/calendar/consultation-ics";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -102,6 +101,7 @@ export async function POST(req: NextRequest) {
       company: company || null,
       consultation_type: consultationType,
       slot_time: normalizedSlotTime,
+      duration_minutes: getConsultationDurationMinutes(consultationType),
       timezone,
       notes: notes || null,
       status: "Awaiting Payment",

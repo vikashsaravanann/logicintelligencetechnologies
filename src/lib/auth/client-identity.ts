@@ -1,6 +1,6 @@
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin, isAdminClientConfigured } from '@/lib/supabase/admin';
-import { must } from "@/lib/supabase/read";
+import { DatabaseError, must } from "@/lib/supabase/read";
 import { isStaffRole } from '@/config/roles';
 
 export interface ClientIdentityContext {
@@ -86,7 +86,8 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
   }
 
   // The address comes from the sign-in account and must be confirmed. The profile is only a copy.
-  const { data: account } = await supabaseAdmin.auth.admin.getUserById(cleanUserId);
+  const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(cleanUserId);
+  if (accountError) throw new DatabaseError(accountError.message); // Otherwise a client would see "no projects".
   const email = account?.user?.email_confirmed_at && !account.user.is_anonymous ? account.user.email?.trim() ?? '' : '';
 
   // 2. Client role: resolve client organization via clients.user_id = authUserId

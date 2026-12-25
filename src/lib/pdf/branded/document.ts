@@ -113,13 +113,17 @@ export class BrandedDocument {
     readonly partners: Logo[] = [],
     /** Names that are printed in bold wherever they occur. */
     readonly names: string[] = [],
+    /** The first page is a cover: it has no small logo and no address at the top. */
+    cover = false,
   ) {
-    this.newPage();
+    this.newPage(cover);
   }
 
-  newPage() {
+  newPage(plain = false) {
     this.c = new Canvas(this.doc.addPage([W, H]), H);
     this.pages.push(this.c);
+    this.y = TOP;
+    if (plain) return;
     [this.lit, ...this.partners].forEach((logo, i) => this.logo(logo, 43.1 + i * 52.15, 40.1, 44.4));
     // The three lines are centred below each other, and the block has the same middle as the logos.
     const name: Style = { font: this.f.brandSemi, size: 7.5, color: BLACK, spacing: 0.9 };
@@ -127,7 +131,6 @@ export class BrandedDocument {
     this.centred(COMPANY_NAME, middle, 53.4, name);
     this.centred("www.logicintelligencetechnologies.in", middle, 64.6, { font: this.f.regular, size: 7, color: BLACK });
     this.centred("hello@logicintelligencetechnologies.in", middle, 75.2, { font: this.f.regular, size: 7, color: BLACK });
-    this.y = TOP;
   }
 
   ensure(height: number) {

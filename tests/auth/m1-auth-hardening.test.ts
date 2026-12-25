@@ -10,6 +10,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { recordRequests } from '../helpers/supabase-requests';
 
 // Require services under test after server-only stub is loaded
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -319,17 +320,19 @@ describe('Milestone 1 (AUTH01 - AUTH16) Auth & Database Hardening Behavioral Tes
       const testEmail = 'verified-client@acme.corp';
       const foreignRef = 'ENG-OTHER-CLIENT-REF';
 
-      // Call getClientNotifications
-      const notifs = await getClientNotifications(testEmail, foreignRef);
-      assert.ok(Array.isArray(notifs));
-      for (const n of notifs) {
-        assert.strictEqual(n.clientEmail.toLowerCase(), testEmail.toLowerCase(), 'Must never return another client email');
-      }
+      const { result, urls } = await recordRequests([], () => getClientNotifications(testEmail, foreignRef));
+      assert.deepEqual(result, [], 'An empty list stays empty; nothing is invented');
+      assert.equal(urls.length, 1);
+      assert.equal(urls[0].searchParams.get('client_email'), `eq.${testEmail}`, 'Only the own address');
+      assert.equal(urls[0].searchParams.get('engagement_ref'), `eq.${foreignRef}`, 'The project narrows the list further');
+      assert.equal(urls[0].searchParams.get('or'), null, 'Never "or"');
     });
 
     test('getUnreadNotificationCount strictly checks verified client_email', async () => {
-      const count = await getUnreadNotificationCount('verified-client@acme.corp', 'ENG-OTHER-CLIENT-REF');
-      assert.strictEqual(typeof count, 'number');
+      const { result, urls } = await recordRequests([], () => getUnreadNotificationCount('verified-client@acme.corp', 'ENG-OTHER-CLIENT-REF'));
+      assert.strictEqual(result, 0);
+      assert.equal(urls[0].searchParams.get('client_email'), 'eq.verified-client@acme.corp');
+      assert.equal(urls[0].searchParams.get('or'), null);
     });
 
     test('Source code enforces AND conjunction instead of OR between email and engagementRef', () => {

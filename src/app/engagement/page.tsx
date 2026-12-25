@@ -27,7 +27,7 @@ type PageProps = {
 export default async function EngagementHubPage({ searchParams }: PageProps) {
   const isSuperAdmin = await isCurrentUserSuperAdmin();
   if (!isSuperAdmin) {
-    redirect('/login?next=/admin/engagements');
+    redirect('/client/projects'); // The list of all projects belongs to the company. Clients have their own.
   }
 
   const resolvedParams = searchParams ? await searchParams : {};

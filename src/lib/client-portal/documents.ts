@@ -6,6 +6,7 @@ import { documentRef, releasedProposal } from "@/lib/engagements/project-record"
 import { countCompletedSteps, stepForStage, ENGAGEMENT_STEP_COUNT, type ClientEngagement, type StageKey } from "@/lib/engagements/types";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { DatabaseError } from "@/lib/supabase/read";
 
 export interface ClientDocument {
   id: string;
@@ -76,7 +77,7 @@ export async function listClientInvoices(user: User, limit = 200): Promise<Recor
     supabaseAdmin.from("invoices").select("*").eq("user_id", user.id).neq("status", "Draft").limit(limit),
     email ? supabaseAdmin.from("invoices").select("*").ilike("client_email", exactIlike(email)).neq("status", "Draft").limit(limit) : Promise.resolve({ data: [], error: null }),
   ]);
-  for (const { error } of [own, sent]) if (error) console.error("[client-invoices]", error.message);
+  for (const { error } of [own, sent]) if (error) throw new DatabaseError(error.message);
   const byId = new Map([...(own.data ?? []), ...(sent.data ?? [])].map((row) => [row.id as string, row as Record<string, any>]));
   return [...byId.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
 }
@@ -88,7 +89,7 @@ export async function listClientTickets(user: User, limit = 100): Promise<Record
     supabaseAdmin.from("support_tickets").select("*").eq("user_id", user.id).limit(limit),
     email ? supabaseAdmin.from("support_tickets").select("*").ilike("requester_email", exactIlike(email)).limit(limit) : Promise.resolve({ data: [], error: null }),
   ]);
-  for (const { error } of [own, sent]) if (error) console.error("[client-tickets]", error.message);
+  for (const { error } of [own, sent]) if (error) throw new DatabaseError(error.message);
   const byId = new Map([...(own.data ?? []), ...(sent.data ?? [])].map((row) => [row.id as string, row as Record<string, any>]));
   return [...byId.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, limit);
 }
@@ -107,18 +108,24 @@ export interface ClientProject {
   href: string;
 }
 
-/** Every project of the signed-in client with the step it is on. The company's own accounts see only projects made for their address. */
-export async function listClientProjects(user: User): Promise<ClientProject[]> {
+/** The projects of the signed-in person, newest first: made for their address or for their company. The company's own accounts see only projects made for their address. */
+export async function listClientEngagements(user: User): Promise<ClientEngagement[]> {
   const email = verifiedEmail(user);
   if (!email) return [];
   const identity = await resolveClientIdentity(user.id);
+  if (identity.role === "client" && !identity.engagementIds.length) return [];
   const base = supabaseAdmin.from("client_engagements").select("*").order("created_at", { ascending: false }).limit(50);
-  const { data, error } = identity.role === "client" ? (identity.engagementIds.length ? await base.in("id", identity.engagementIds) : { data: [], error: null }) : await base.ilike("contact_email", exactIlike(email));
-  if (error) console.error("[client-projects]", error.message);
-  const projects = (data ?? []) as ClientEngagement[];
+  const { data, error } = identity.role === "client" ? await base.in("id", identity.engagementIds) : await base.ilike("contact_email", exactIlike(email));
+  if (error) throw new DatabaseError(error.message);
+  return (data ?? []) as ClientEngagement[];
+}
+
+/** The same projects with the step each one is on. */
+export async function listClientProjects(user: User, known?: ClientEngagement[]): Promise<ClientProject[]> {
+  const projects = known ?? (await listClientEngagements(user));
   if (!projects.length) return [];
   const { data: stages, error: stageError } = await supabaseAdmin.from("engagement_stages").select("engagement_id, stage_key, status").in("engagement_id", projects.map((e) => e.id));
-  if (stageError) console.error("[client-projects] stages:", stageError.message);
+  if (stageError) throw new DatabaseError(stageError.message);
   return projects.map((e) => ({
     id: e.id,
     reference: e.engagement_ref,

@@ -141,6 +141,8 @@ test("Staff Workspace Security: global navigation uses verified entitlement, not
   const navCode = readCode("src/components/layout/auth-nav-control.tsx");
   assert.ok(!navCode.includes("isStaffUser"), "auth-nav-control must NOT contain isStaffUser");
   assert.ok(!navCode.includes('@logicintelligencetechnologies.in"'), "auth-nav-control must not check email domain strings");
-  assert.ok(navCode.includes("entitlement?.hasActiveWorkspace"), "Must check entitlement.hasActiveWorkspace");
-  assert.ok(navCode.includes("entitlement?.isSuperAdmin"), "Must check entitlement.isSuperAdmin");
+  assert.ok(navCode.includes("useAccount()"), "Workspaces come from the shared account state");
+  const account = readCode("src/lib/auth/use-account.ts");
+  assert.ok(account.includes('fetch("/api/me/staff-workspace")') && account.includes("data.isSuperAdmin === true") && account.includes("data.hasActiveWorkspace === true"), "The server decides which workspaces an account has");
+  assert.ok(!/SUPER_ADMIN_EMAILS|endsWith\(/.test(account), "Never by the address");
 });

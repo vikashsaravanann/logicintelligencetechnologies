@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { SETTINGS_RETURN_KEY } from "@/lib/ui/settings-return";
 import { useLogicTheme, useSyncDocumentTheme, type LogicThemeMode } from "@/features/logic-ai/logic-theme";
 
-const SETTINGS_RETURN_KEY = "lit:settings-return";
 
 function closeSettings(router: ReturnType<typeof useRouter>, inModal: boolean) {
   if (typeof window !== "undefined") {

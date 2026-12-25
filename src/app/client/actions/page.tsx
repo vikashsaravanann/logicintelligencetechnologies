@@ -27,20 +27,19 @@ export default function ClientActionsPage() {
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [activeTab, setActiveTab] = useState<"client" | "lit" | "completed">("client");
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [problem, setProblem] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const fetchActions = async () => {
     try {
       setIsLoading(true);
       const res = await fetch("/api/client/actions");
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          setActionItems(data.actionItems || []);
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to fetch action items:", err);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error("not loaded");
+      setActionItems(data.actionItems || []);
+      setProblem(null);
+    } catch {
+      setProblem("Your tasks could not be loaded. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -59,17 +58,14 @@ export default function ClientActionsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ actionId: id, status: "completed" }),
       });
-      if (res.ok) {
-        setActionItems((prev) =>
-          prev.map((item) =>
-            item.id === id
-              ? { ...item, status: "completed", completedAt: new Date().toISOString() }
-              : item
-          )
-        );
-      }
-    } catch (err) {
-      console.error("Failed to complete action item:", err);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error("not saved");
+      setProblem(null);
+      setActionItems((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: "completed", completedAt: new Date().toISOString() } : item)),
+      );
+    } catch {
+      setProblem("This task could not be saved as done. Please try again.");
     } finally {
       setUpdatingId(null);
     }
@@ -126,7 +122,7 @@ export default function ClientActionsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
-              Action Registry
+              Your tasks
             </span>
             {pendingClientItems.length > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 font-mono">
@@ -138,17 +134,17 @@ export default function ClientActionsPage() {
             Approvals &amp; Tasks
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Centralized decision inbox, document sign-offs, and technical milestone sign-offs.
+            What needs your decision, what our team is working on, and what is done.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
-            href="/engagement"
+            href="/client/projects"
             className={adminButton("secondary", "md")}
           >
             <GitBranch className="w-3.5 h-3.5 text-teal-600" />
-            <span>View all steps</span>
+            <span>My projects</span>
           </Link>
         </div>
       </div>
@@ -210,11 +206,18 @@ export default function ClientActionsPage() {
         </button>
       </div>
 
+      {problem ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <span>{problem}</span>
+          <button type="button" onClick={() => void fetchActions()} className={adminButton("secondary", "sm")}>Try again</button>
+        </div>
+      ) : null}
+
       {/* List */}
-      {isLoading ? (
+      {problem && actionItems.length === 0 ? null : isLoading ? (
         <div className="p-12 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
           <div className="animate-spin w-6 h-6 border-2 border-teal-600 border-t-transparent rounded-full mx-auto mb-3" />
-          <span>Synchronizing tasks and approvals...</span>
+          <span>Loading your tasks...</span>
         </div>
       ) : currentList.length === 0 ? (
         <div className="p-12 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-center space-y-3">
@@ -230,8 +233,8 @@ export default function ClientActionsPage() {
           </h3>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-sm mx-auto">
             {activeTab === "client"
-              ? "All active stage prerequisites, SOW executions, and review requests have been addressed."
-              : "As deliverables advance, verified sign-offs and checklist items will appear here."}
+              ? "When we need your approval, a signature or an answer, it appears here."
+              : "As your project moves on, its tasks appear here."}
           </p>
         </div>
       ) : (

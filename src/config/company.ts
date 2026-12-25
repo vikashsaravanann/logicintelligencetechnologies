@@ -44,7 +44,9 @@ export const COMPANY = {
   bannerPath: '/assets/og-banner.jpg',
   bannerPngPath: '/assets/og-banner.png',
   bannerJpgPath: '/assets/og-banner.jpg',
-  tagline: 'Intelligent Technology. Connected Possibilities.',
+  /** The main slogan, exactly as on the start page. Search engines read it from the structured data. */
+  tagline: 'Where logic meets human ingenuity.',
+  foundedOn: '2026-05-07',
   founder: {
     name: 'Vikash Saravanan',
     title: 'Founder & CEO',

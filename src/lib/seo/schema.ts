@@ -83,7 +83,7 @@ export function organizationNode() {
       "E-commerce development", "Mobile app development", "Healthcare software", "SEO",
     ],
     owns: PRODUCT_IDS.map((id) => ({ "@id": id })),
-    foundingDate: "2025",
+    foundingDate: COMPANY.foundedOn,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Coimbatore",

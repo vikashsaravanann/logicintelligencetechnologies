@@ -261,6 +261,7 @@ const nextConfig: NextConfig = {
       './src/lib/pdf/branded/assets/*',
       './public/images/logos/circular/lit-company-pdf.png',
     ],
+    '/api/admin/company-documents/*': ['./src/lib/company-documents/assets/*'],
     '/api/**/*': [
       './node_modules/pdfjs-dist/legacy/build/pdf.mjs',
       './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',

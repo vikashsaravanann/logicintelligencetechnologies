@@ -1076,27 +1076,6 @@ export async function listAllEngagements(options?: {
 /**
  * Fetch engagements for a client by contact email.
  */
-export async function getEngagementsByEmail(email: string): Promise<ClientEngagement[]> {
-  if (isAdminClientConfigured() && email) {
-    try {
-      const normalized = email.trim().toLowerCase();
-      const { data, error } = await supabaseAdmin
-        .from('client_engagements')
-        .select('*')
-        .eq('contact_email', normalized)
-        .order('created_at', { ascending: false });
-
-      if (!error && data && data.length > 0) {
-        return data as ClientEngagement[];
-      }
-    } catch (err) {
-      console.warn('[getEngagementsByEmail] DB query failed:', err);
-    }
-  }
-
-  return [];
-}
-
 
 /**
  * Fetch pending identity change requests for Super Admin review.
@@ -1286,7 +1265,10 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
         .insert(stagesToInsert);
 
       if (stagesError) {
-        console.warn('[createEngagement] Failed seeding stages:', stagesError);
+        // Without its steps the client would see an empty project: take the new record back and say so.
+        console.error('[createEngagement] The steps could not be saved:', stagesError.message);
+        await supabaseAdmin.from('client_engagements').delete().eq('id', createdEngagement.id);
+        return { success: false, error: 'The project could not be created because its steps were not saved. Please try again.' };
       }
 
       // Seed standard document master links

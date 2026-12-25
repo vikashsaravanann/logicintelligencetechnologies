@@ -8,11 +8,11 @@ const { makeCompanyDocument } = require("../../src/lib/company-documents") as ty
 const { COMPANY_DOCUMENTS, DOCUMENT_FIELDS, isCompanyDocument } = require("../../src/lib/company-documents/types") as typeof import("../../src/lib/company-documents/types");
 
 const folder = "src/lib/company-documents/";
-const code = readdirSync(folder).map((file) => readFileSync(folder + file, "utf8")).join("\n");
+const code = readdirSync(folder).filter((file) => file.endsWith(".ts")).map((file) => readFileSync(folder + file, "utf8")).join("\n");
 
 describe("the documents about the company", () => {
   it("makes each of them with and without typed details, on the planned number of pages", async () => {
-    const pages = { declaration: 2, consent: 2, profile: 15 } as const;
+    const pages = { declaration: 2, consent: 2, profile: 23, brand: 19 } as const;
     const long = "A very long value that somebody could type into this field of the form by mistake ".repeat(3);
     for (const kind of Object.keys(COMPANY_DOCUMENTS) as (keyof typeof pages)[]) {
       assert.equal((await PDFDocument.load(await makeCompanyDocument(kind))).getPageCount(), pages[kind], kind);
@@ -34,6 +34,24 @@ describe("the documents about the company", () => {
     assert.match(profile, /no ISO 27001 certificate and no SOC 2 report/);
     assert.match(profile, /SERVICE_STARTER_PLANS\.map/, "prices come from the catalogue");
     assert.doesNotMatch(profile, /₹\s?\d/, "no price is written by hand");
+  });
+
+  it("describes the brand as the website, the emails and the documents show it", () => {
+    const book = readFileSync(`${folder}brand-book.ts`, "utf8");
+    assert.doesNotMatch(book, /voice ?shield|github\.com|93428|8,999|18,999|Est\. 2024|Where Logic Meets Innovation/i, "nothing from the old book");
+    const css = readFileSync("src/app/styles/tokens.css", "utf8");
+    for (const [name, token] of [["Deep Navy", "corp-navy"], ["Ink", "corp-ink"], ["Royal Blue", "corp-blue"], ["Teal", "corp-teal"], ["Bright Turquoise", "corp-cyan"], ["Muted", "text-muted"], ["Slate", "text-secondary"], ["Line", "border-default"]]) {
+      const value = new RegExp(`--${token}:\\s*(#[0-9A-Fa-f]{6})`).exec(css)?.[1];
+      assert.ok(value && book.includes(`{ name: "${name}", hex: "${value.toUpperCase()}"`), `${name} is ${value} on the website`);
+    }
+    const { EMAIL } = require("../../emails/components/email-styles") as typeof import("../../emails/components/email-styles");
+    for (const value of [EMAIL.colors.sky, EMAIL.colors.skyFill, EMAIL.colors.band]) assert.ok(book.includes(value.toUpperCase()), value);
+  });
+
+  it("calculates the contrast of two colours correctly", () => {
+    const { contrast } = require("../../src/lib/company-documents/brand-book") as typeof import("../../src/lib/company-documents/brand-book");
+    assert.equal(contrast("#000000", "#FFFFFF"), 21);
+    assert.equal(contrast("#777777", "#FFFFFF").toFixed(2), "4.48");
   });
 
   it("reserves the declaration and the consent letter for the founder and never logs what was typed", () => {

@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { must } from "@/lib/supabase/read";
+import { DatabaseError, must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 
 export interface ClientNotification {
@@ -126,25 +126,7 @@ export async function listClientNotifications(
 
   const { data: rows, error } = await query;
 
-  if (error || !rows || rows.length === 0) {
-    // Generate default welcome notification if completely empty
-    return [
-      {
-        id: "notif_welcome",
-        clientEmail: normalizedEmail,
-        engagementRef: engagementRef || null,
-        title: "Enterprise Client Workspace Ready",
-        message:
-          "Welcome to your Logic Intelligence Technologies client portal. All 13 canonical stages, project milestones, invoices, and asynchronous engineering communications are accessible here.",
-        category: "system",
-        actionUrl: engagementRef ? `/client/dashboard?ref=${encodeURIComponent(engagementRef)}` : "/client/dashboard",
-        actionLabel: "View Dashboard",
-        readAt: null,
-        createdAt: new Date().toISOString(),
-        formattedDate: formatIST(new Date()),
-      },
-    ];
-  }
+  if (error) throw new DatabaseError(error.message);
 
   return rows.map((r) => ({
     id: r.id,
@@ -181,7 +163,7 @@ export async function getUnreadNotificationCount(
 
   const { count, error } = await query;
 
-  if (error) return 0;
+  if (error) throw new DatabaseError(error.message);
   return count || 0;
 }
 
@@ -259,7 +241,7 @@ export async function listClientActionItems(
   }
 
   const { data: rows, error } = await query;
-  if (error || !rows) return [];
+  if (error) throw new DatabaseError(error.message);
 
   return rows.map((r) => ({
     id: r.id,
@@ -296,13 +278,14 @@ export async function updateActionItemStatus(
     updatePayload.completed_by = completedBy || normalizedEmail;
   }
 
-  const { error } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("client_action_items")
     .update(updatePayload)
     .eq("id", id)
-    .eq("client_email", normalizedEmail);
+    .eq("client_email", normalizedEmail)
+    .select("id");
 
-  return !error;
+  return !error && Boolean(data?.length);
 }
 
 // ── 3. Change Requests (RFCs) ────────────────────────────────────────────────
@@ -413,7 +396,7 @@ export async function listSharedDecisions(
   }
 
   const { data: rows, error } = await query;
-  if (error || !rows) return [];
+  if (error) throw new DatabaseError(error.message);
 
   return rows.map((r) => ({
     id: r.id,

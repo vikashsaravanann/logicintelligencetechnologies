@@ -25,10 +25,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(selfWorkspace);
   } catch (err: any) {
     console.error("[api/me/staff-workspace] error:", err?.message);
-    return NextResponse.json({
-      hasActiveWorkspace: false,
-      isSuperAdmin: false,
-      workspaceId: null,
-    });
+    return NextResponse.json({ error: "Your workspace could not be read. Please try again." }, { status: 503 });
   }
 }

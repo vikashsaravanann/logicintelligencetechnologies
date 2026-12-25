@@ -58,6 +58,7 @@ import { VoiceInputBar, voiceInputSupported } from "./Waveform";
 import { loadVoices } from "./speech";
 import { PlanUnlockedCelebration } from "./PlanUnlockedCelebration";
 import AuthNavControl from "@/components/layout/auth-nav-control";
+import { rememberSettingsReturn } from "@/lib/ui/settings-return";
 import { LOGIC_AI } from "@/config/logic-ai";
 import { LogicMarkdown } from "./LogicMarkdown";
 import { ThinkingIndicator } from "./ThinkingIndicator";
@@ -1445,9 +1446,7 @@ export default function LogicApp({
             onClick={() => {
               triggerSensory("tab_switch");
               void prefetchSettingsBootstrap();
-              if (typeof window !== "undefined") {
-                window.sessionStorage.setItem("lit:settings-return", window.location.pathname + window.location.search);
-              }
+              rememberSettingsReturn();
             }}
             className="lit-liquid-circle grid h-11 w-11 shrink-0 place-items-center rounded-full text-[var(--lit-navy)]"
             aria-label="Settings"
