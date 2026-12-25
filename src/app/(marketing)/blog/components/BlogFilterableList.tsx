@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -84,7 +85,7 @@ export default function BlogFilterableList({ posts }: Props) {
       setNewsletterEmail("");
     } catch (err: unknown) {
       setNewsletterError(
-        err instanceof Error ? err.message : "Failed to subscribe."
+        errorText(err, "Failed to subscribe.")
       );
     } finally {
       setSubscribing(false);

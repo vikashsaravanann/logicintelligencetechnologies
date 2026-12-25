@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -143,7 +144,7 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
       setTimeout(() => setFeedback(null), 4000);
     } catch (err: any) {
       console.error("Message send error:", err);
-      setErrorMsg(err.message || "Failed to send message. Please retry.");
+      setErrorMsg(errorText(err, "Failed to send message. Please retry."));
     } finally {
       setIsSending(false);
     }

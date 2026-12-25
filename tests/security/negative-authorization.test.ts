@@ -13,7 +13,6 @@ import fs from "node:fs";
 import { hasCapability, CAPABILITIES, SUPER_ADMIN_ONLY_CAPABILITIES } from "../../src/config/roles.ts";
 
 const { verifyStaffClientAssignment } = require("../../src/lib/support/staff-support.ts");
-const { acceptQuotation } = require("../../src/lib/quotations/service.ts");
 
 const source = (path: string) => fs.readFileSync(path, "utf8");
 
@@ -86,10 +85,7 @@ test("S06 Negative Authorization: Quotation PDF denies unauthenticated UUID look
     quotationPdfCode.includes("isStaff"),
     "Quotation PDF route must verify staff authentication for internal UUID lookups"
   );
-  assert.ok(
-    quotationPdfCode.includes('quotation.status === "draft" && !isStaff'),
-    "Quotation PDF route must reject draft quotations for public clients"
-  );
+  assert.match(quotationPdfCode, /!isStaff && !isClientVisible\(quotation\.status\)/, "Quotation PDF route must reject draft quotations for public clients");
   assert.ok(
     quotationPdfCode.includes("private, no-cache, no-store, must-revalidate"),
     "Quotation PDF route must enforce private no-cache headers"
@@ -147,30 +143,34 @@ test("B08 Negative Authorization: Operations & Developer roles cannot hold Super
   }
 });
 
-test("U06 Negative Authorization: Digital quotation acceptance rejects draft and unconfirmed requests", async () => {
-  // Rejection without legal consent checkbox
-  const resConsent = await acceptQuotation("qt-sample-001", {
-    fullName: "Client Name",
-    email: "client@example.com",
-    consentChecked: false,
-  });
-  assert.equal(resConsent.ok, false);
-  assert.ok(resConsent.error?.includes("Legal consent"));
+test("U06 Negative Authorization: a quotation is accepted by one database function that checks everything", () => {
+  const action = source("src/lib/quotations/actions.ts");
+  const accept = action.slice(action.indexOf("export async function acceptQuotationClientAction"), action.indexOf("export async function requestQuotationRevisionClientAction"));
+  // All four points, name and email are checked on the server; the address and browser come from the request, not from the client.
+  for (const point of ["exact_version", "scope_and_pricing", "two_milestones", "authority_declaration"]) assert.match(accept, new RegExp(`!consent\\??\\.${point}`));
+  assert.match(accept, /clientName\?\.trim\(\)/);
+  assert.match(accept, /clientEmail\?\.trim\(\)/);
+  assert.match(accept, /h\.get\('x-forwarded-for'\)/);
+  assert.doesNotMatch(accept, /clientDetails\.(ipAddress|userAgent)/);
+  const db = source("src/lib/quotations/db.ts");
+  const save = db.slice(db.indexOf("export async function acceptQuotation("), db.indexOf("// ── 7. Audit"));
+  assert.match(save, /rpc\("accept_quotation_v6"/);
+  assert.match(save, /p_expected_total_paise: input\.expectedTotalPaise/);
+  assert.match(save, /if \(error \|\| !data\)[\s\S]*success: false/);
+  assert.doesNotMatch(save, /\.from\(/, "no second way that could report success without a record");
+  // Drafts, withdrawn and old quotations are refused by the database function itself.
+  const sql = fs.readdirSync("supabase/migrations").map((f) => source(`supabase/migrations/${f}`)).filter((t) => /CREATE OR REPLACE FUNCTION public\.accept_quotation_v6/i.test(t)).at(-1) ?? "";
+  for (const code of ["INVALID_STATUS", "QUOTATION_EXPIRED", "PRICE_MISMATCH"]) assert.ok(sql.includes(code), code);
+});
 
-  // Rejection with empty signer name
-  const resEmptyName = await acceptQuotation("qt-sample-001", {
-    fullName: "   ",
-    email: "client@example.com",
-    consentChecked: true,
-  });
-  assert.equal(resEmptyName.ok, false);
-
-  // Rejection for non-existent token
-  const resNotFound = await acceptQuotation("non-existent-token-xyz-9999", {
-    fullName: "Client Name",
-    email: "client@example.com",
-    consentChecked: true,
-  });
-  assert.equal(resNotFound.ok, false);
-  assert.ok(resNotFound.error?.includes("Quotation not found"));
+test("U07 Negative Authorization: every quotation route and coupon action needs a founder capability", () => {
+  const files = ["route.ts", "[id]/publish/route.ts", "[id]/duplicate/route.ts", "[id]/send-email/route.ts"].map((f) => source(`src/app/api/admin/quotations/${f}`));
+  for (const text of files) {
+    const cap = /requireCapabilityApi\(req, "([^"]+)"\)/.exec(text)?.[1] ?? "";
+    assert.ok((SUPER_ADMIN_ONLY_CAPABILITIES as readonly string[]).includes(cap), cap || "no capability");
+  }
+  const action = source("src/lib/quotations/actions.ts");
+  assert.match(action, /createCouponAction[\s\S]*?requireCapabilityAction\('coupon\.manage'/);
+  assert.match(action, /toggleCouponStatusAction[\s\S]*?requireCapabilityAction\('coupon\.activate'/);
+  assert.doesNotMatch(action, /getStaffSession/);
 });

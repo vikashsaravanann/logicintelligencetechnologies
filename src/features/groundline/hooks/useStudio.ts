@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { ApiError, analyzeImage } from "@/features/groundline/lib/api";
@@ -135,7 +136,7 @@ export function useStudio(): Studio {
       setStatus("error");
       setError({
         kind: "validation",
-        message: err instanceof Error ? err.message : "Could not capture the frame.",
+        message: errorText(err, "Could not capture the frame."),
         hint: "Press Retake to capture another still.",
       });
     } finally {
@@ -158,7 +159,7 @@ export function useStudio(): Studio {
       setStatus("error");
       setError({
         kind: "validation",
-        message: err instanceof Error ? err.message : "That image could not be used.",
+        message: errorText(err, "That image could not be used."),
         hint: "Choose a PNG, JPEG or WebP image under 4 MB of content.",
       });
     }
@@ -269,7 +270,7 @@ export function useStudio(): Studio {
       if (sequence !== groundingSeq.current) return;
       const failure: StudioError = err instanceof ApiError
         ? { kind: err.kind, message: err.message, hint: err.hint }
-        : { kind: "unknown", message: err instanceof Error ? err.message : "Grounding failed.", hint: "Check the image and try again only after confirming the previous request ended." };
+        : { kind: "unknown", message: errorText(err, "Grounding failed."), hint: "Check the image and try again only after confirming the previous request ended." };
       if (failure.message.includes("cancelled")) {
         setGroundingStatus("cancelled");
         return;

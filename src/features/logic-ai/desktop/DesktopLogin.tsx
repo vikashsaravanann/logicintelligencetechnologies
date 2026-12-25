@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -156,7 +157,7 @@ export function DesktopLogin({
     } catch (err) {
       triggerSensory("error");
       setOauthWaiting(null);
-      setError(err instanceof Error ? err.message : "Could not launch sign-in.");
+      setError(errorText(err, "Could not launch sign-in."));
     }
   }
 
@@ -186,7 +187,7 @@ export function DesktopLogin({
       setOtpSent(true);
     } catch (err) {
       triggerSensory("error");
-      setError(err instanceof Error ? err.message : "Could not send code.");
+      setError(errorText(err, "Could not send code."));
     } finally {
       setBusy(false);
     }
@@ -213,7 +214,7 @@ export function DesktopLogin({
       onSignedIn(displayName);
     } catch (err) {
       triggerSensory("error");
-      setError(err instanceof Error ? err.message : "Code verification failed.");
+      setError(errorText(err, "Code verification failed."));
     } finally {
       setBusy(false);
     }

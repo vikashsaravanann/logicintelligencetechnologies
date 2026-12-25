@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
-import { getQuotationById } from "@/lib/quotations/service";
+import { getQuotationDetails } from "@/lib/quotations/service";
 import { QuotationDetailClient } from "./quotation-detail-client";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ interface PageProps {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { id } = await props.params;
-  const data = await getQuotationById(id);
+  const data = await getQuotationDetails(id);
 
   if (!data) {
     return {
@@ -35,7 +35,7 @@ export default async function AdminQuotationDetailPage(props: PageProps) {
   await requireCapabilityPage("proposals.read", "/admin/quotations");
 
   const { id } = await props.params;
-  const data = await getQuotationById(id);
+  const data = await getQuotationDetails(id);
 
   if (!data) {
     notFound();

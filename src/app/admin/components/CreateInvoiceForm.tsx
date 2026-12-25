@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
@@ -179,7 +180,7 @@ export function CreateInvoiceForm() {
         },
       ]);
     } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected error occurred while saving the invoice.");
+      setErrorMsg(errorText(err, "An unexpected error occurred while saving the invoice."));
     } finally {
       setLoading(false);
     }

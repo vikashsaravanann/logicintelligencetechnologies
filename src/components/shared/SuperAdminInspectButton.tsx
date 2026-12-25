@@ -12,6 +12,8 @@ interface SuperAdminInspectButtonProps {
   className?: string;
   showBadge?: boolean;
   target?: string;
+  /** In a narrow top bar only the icon is shown on phones, so the page title keeps its room. */
+  iconOnPhones?: boolean;
 }
 
 /**
@@ -27,6 +29,7 @@ export function SuperAdminInspectButton({
   className = "",
   showBadge = false,
   target,
+  iconOnPhones = false,
 }: SuperAdminInspectButtonProps) {
   const [isSuperAdmin, setIsSuperAdmin] = useState<boolean>(initialIsSuperAdmin ?? false);
 
@@ -60,11 +63,12 @@ export function SuperAdminInspectButton({
       target={target}
       className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-navy,#0B2545)] hover:border-[var(--lit-teal,#1FA9A2)] text-[11px] font-bold uppercase tracking-wider transition-all shadow-2xs group ${className}`}
       title={title}
+      aria-label={title}
     >
       <FileEdit className="w-3 h-3 text-[var(--lit-teal,#1FA9A2)] group-hover:rotate-6 transition-transform" />
-      <span>{label}</span>
+      <span className={iconOnPhones ? "max-sm:hidden" : undefined}>{label}</span>
       {showBadge && (
-        <span className="ml-0.5 px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className={`${iconOnPhones ? "max-sm:hidden " : ""}ml-0.5 px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200`}>
           Admin
         </span>
       )}

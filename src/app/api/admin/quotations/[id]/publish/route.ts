@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCapabilityApi } from "@/lib/auth/session";
-import { publishQuotation } from "@/lib/quotations/service";
+import { publishQuotation } from "@/lib/quotations/db";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,14 +15,11 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const actorEmail = auth.session.email || "admin@logicintelligencetechnologies.in";
-  const result = await publishQuotation(id, actorEmail);
-
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: 400 });
+  try {
+    // Publishing makes the client link work. Sending the email is a separate button.
+    return NextResponse.json({ ok: true, quotation: await publishQuotation(id, auth.session.userId) });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "The quotation could not be published." }, { status: 400 });
   }
-
-  // Publishing transitions status to 'published'. Email dispatch is an explicit manual action.
-  return NextResponse.json({ ok: true, quotation: result.quotation });
 }
 

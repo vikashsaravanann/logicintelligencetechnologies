@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { updateBookingStatus, sendConsultationConfirmationAction, sendAdminEmail, deleteBooking } from "../../actions";
@@ -24,7 +25,7 @@ interface BookingDetailActionsProps {
   email: string;
   name: string;
   currentStatus: string;
-  meetingUrl: string;
+  meetingUrl: string | null;
   consultationType?: string;
   slotFormatted?: string;
   rawSlotTime?: string;
@@ -54,7 +55,7 @@ export function BookingDetailActions({
       await updateBookingStatus(bookingId, status);
       toast.success(`Booking status updated to ${status}`);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to update status");
+      toast.error(errorText(err, "Failed to update status"));
     } finally {
       setUpdating(false);
     }
@@ -64,15 +65,17 @@ export function BookingDetailActions({
     setSendingInvite(true);
     try {
       const res = await sendConsultationConfirmationAction(bookingId);
-      toast.success(`Confirmation email & calendar invite dispatched to ${res.recipient}!`);
+      if (!res.success) return void toast.error(res.error);
+      toast.success(`The confirmation and calendar invite were sent to ${res.recipient}.`);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to dispatch confirmation email");
+      toast.error(errorText(err, "Failed to dispatch confirmation email"));
     } finally {
       setSendingInvite(false);
     }
   };
 
   const handleCopyMeet = () => {
+    if (!meetingUrl) return;
     navigator.clipboard.writeText(meetingUrl);
     setCopied(true);
     toast.success("Google Meet link copied to clipboard");
@@ -89,7 +92,7 @@ export function BookingDetailActions({
       setEmailSubject("");
       setEmailBody("");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to send email");
+      toast.error(errorText(err, "Failed to send email"));
     } finally {
       setSendingEmail(false);
     }
@@ -110,7 +113,7 @@ export function BookingDetailActions({
       toast.success("Booking deleted");
       router.push("/admin/bookings");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete booking");
+      toast.error(errorText(err, "Failed to delete booking"));
       setDeleting(false);
       setConfirmDelete(false);
     }
@@ -132,19 +135,21 @@ export function BookingDetailActions({
       />
 
       {/* Copy Meet Link */}
-      <button
-        type="button"
-        onClick={handleCopyMeet}
-        className={adminButton("secondary", "sm")}
-        title="Copy Google Meet URL"
-      >
-        {copied ? (
-          <Check className="w-3.5 h-3.5 text-emerald-600" />
-        ) : (
-          <Copy className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
-        )}
-        <span>{copied ? "Copied" : "Copy Meet Link"}</span>
-      </button>
+      {meetingUrl ? (
+        <button
+          type="button"
+          onClick={handleCopyMeet}
+          className={adminButton("secondary", "sm")}
+          title="Copy Google Meet URL"
+        >
+          {copied ? (
+            <Check className="w-3.5 h-3.5 text-emerald-600" />
+          ) : (
+            <Copy className="w-3.5 h-3.5 text-[var(--lit-teal,#1FA9A2)]" />
+          )}
+          <span>{copied ? "Copied" : "Copy Meet Link"}</span>
+        </button>
+      ) : null}
 
       {/* Send Ad-Hoc Email */}
       <button

@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -173,7 +174,7 @@ export default function OnboardingStageClient({
       setSaveSuccessMsg('Onboarding draft saved successfully.');
       setTimeout(() => setSaveSuccessMsg(null), 4000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error saving draft';
+      const msg = errorText(err, 'Error saving draft');
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
@@ -229,7 +230,7 @@ export default function OnboardingStageClient({
       setIsSubmitted(true);
       setAuditHash(data.auditHash);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error submitting onboarding details';
+      const msg = errorText(err, 'Error submitting onboarding details');
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);

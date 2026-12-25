@@ -16,7 +16,7 @@ export function AdminBackLink({
   return (
     <Link
       href={href}
-      className={adminButton("secondary", "sm")}
+      className={adminButton("secondary", "sm", "w-fit")}
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
       <span>{label}</span>

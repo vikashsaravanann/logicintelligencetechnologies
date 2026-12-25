@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardCopy, ExternalLink, Plug, Plus, ShieldAlert, Sparkles, Trash2 } from "lucide-react";
@@ -299,7 +300,7 @@ function SkillsPanel() {
       setInstalled((cur) => new Set(cur).add(skill.name));
       setNote(`${skill.name} installed. Pick it from Custom Assistants in a new chat.`);
     } catch (e) {
-      setNote(e instanceof Error ? e.message : "Could not install this skill.");
+      setNote(errorText(e, "Could not install this skill."));
     } finally {
       setBusy(null);
     }

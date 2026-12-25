@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Check, Loader2, Sparkles, Trash2 } from "lucide-react";
@@ -143,7 +144,7 @@ export function AvatarStudioTab({
       await saveConfig({ style: "photo" });
       setStatus("Photo uploaded & synced");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      setError(errorText(err, "Upload failed"));
     } finally {
       setBusy(false);
     }
@@ -158,7 +159,7 @@ export function AvatarStudioTab({
       setPhotoUrl(null);
       await saveConfig({ style: "glass-monogram" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Remove failed");
+      setError(errorText(err, "Remove failed"));
     } finally {
       setBusy(false);
     }

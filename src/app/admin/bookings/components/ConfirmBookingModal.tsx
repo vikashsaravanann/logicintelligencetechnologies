@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { actionButton, adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { CheckCircle2, Loader2, Video, X, CalendarCheck2 } from "lucide-react";
@@ -55,21 +56,22 @@ export function ConfirmBookingModal({
     e.preventDefault();
     const cleanUrl = meetUrl.trim();
     if (!cleanUrl) {
-      toast.error("Please provide a real Google Meet URL");
+      toast.error("Paste the Google Meet link");
       return;
     }
     if (!cleanUrl.startsWith("https://meet.google.com/")) {
-      toast.error("Google Meet link must start with https://meet.google.com/");
+      toast.error("The link must start with https://meet.google.com/");
       return;
     }
 
     setLoading(true);
     try {
-      await sendConsultationConfirmationAction(bookingId, cleanUrl, rawSlotTime);
-      toast.success(`Consultation confirmed! Google Meet invitation dispatched to ${email}`);
+      const res = await sendConsultationConfirmationAction(bookingId, cleanUrl, rawSlotTime);
+      if (!res.success) return void toast.error(res.error);
+      toast.success(`Booking confirmed. The invite was sent to ${email}.`);
       setOpen(false);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to confirm consultation");
+      toast.error(errorText(err, "Failed to confirm consultation"));
     } finally {
       setLoading(false);
     }

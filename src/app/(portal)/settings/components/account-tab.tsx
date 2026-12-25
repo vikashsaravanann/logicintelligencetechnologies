@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -74,7 +75,7 @@ export function AccountTab(props: AccountTabProps) {
       setTimeout(() => setState((s) => (s === "saved" ? "idle" : s)), 1800);
     } catch (err) {
       setState("error");
-      setError(err instanceof Error ? err.message : "Could not save. Please try again.");
+      setError(errorText(err, "Could not save. Please try again."));
     }
   }
 

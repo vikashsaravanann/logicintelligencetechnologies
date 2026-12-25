@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
@@ -227,7 +228,7 @@ export default function EnterpriseChecklistClient({
       setIsEditingSubmitted(false);
       setShowReviewModal(false);
     } catch (err: any) {
-      setSubmitError(err?.message || "An unexpected error occurred.");
+      setSubmitError(errorText(err, "An unexpected error occurred."));
     } finally {
       setIsSubmitting(false);
     }

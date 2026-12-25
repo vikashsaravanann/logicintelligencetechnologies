@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getClientSupabase } from "@/lib/supabase/client";
@@ -28,7 +29,7 @@ export function SessionsClient() {
       }
       setMessage("Other sessions signed out. This browser remains signed in.");
     } catch (e: any) {
-      setError(e?.message || "Sign-out failed");
+      setError(errorText(e, "Sign-out failed"));
     } finally {
       setBusy(null);
     }

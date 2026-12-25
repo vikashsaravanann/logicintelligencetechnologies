@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { triggerSensory } from "@/lib/sensory/useSensory";
@@ -101,7 +102,7 @@ export function useSettingsSave() {
       return true;
     } catch (e) {
       setState("error");
-      setError(e instanceof Error ? e.message : "Could not save");
+      setError(errorText(e, "Could not save"));
       return false;
     }
   }, []);

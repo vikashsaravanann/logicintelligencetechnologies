@@ -3,7 +3,7 @@ import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { listQuotations } from "@/lib/quotations/service";
+import { listQuotations } from "@/lib/quotations/db";
 import { QuotationRegistryClient } from "./quotation-registry-client";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const revalidate = 0;
 export default async function AdminQuotationsPage() {
   await requireCapabilityPage("proposals.read", "/admin/quotations");
 
-  const quotations = await listQuotations();
+  const { quotations } = await listQuotations({ limit: 500 });
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">

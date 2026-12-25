@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
@@ -122,7 +123,7 @@ export default function ChecklistStageClient({
       setFeedbackMessage('Draft saved successfully with verified cryptographic digest.');
       router.refresh();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error saving draft';
+      const msg = errorText(err, 'Error saving draft');
       setErrorMessage(msg);
     } finally {
       setIsSavingDraft(false);
@@ -167,7 +168,7 @@ export default function ChecklistStageClient({
       setFeedbackMessage('Scope baseline formally submitted. Dual receipt and alert emails dispatched.');
       router.refresh();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error submitting checklist';
+      const msg = errorText(err, 'Error submitting checklist');
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);

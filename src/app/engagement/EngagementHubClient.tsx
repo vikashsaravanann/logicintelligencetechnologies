@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
@@ -242,7 +243,7 @@ export default function EngagementHubClient({
         });
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error sending email';
+      const msg = errorText(err, 'Error sending email');
       setEmailNotice({
         ref: eng.engagement_ref,
         message: msg,

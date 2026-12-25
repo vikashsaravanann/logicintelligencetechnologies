@@ -145,17 +145,6 @@ export interface QuotationCoupon {
   created_at: string;
 }
 
-export interface CouponRedemption {
-  id: string;
-  coupon_id: string;
-  quotation_id: string;
-  version_id?: string | null;
-  client_id?: string | null;
-  redeemed_by?: string | null;
-  discount_applied_paise: number;
-  redeemed_at: string;
-}
-
 export interface QuotationAcceptanceConsent {
   exact_version: boolean;
   scope_and_pricing: boolean;
@@ -325,29 +314,10 @@ export interface CreateQuotationDraftInput {
   internal_notes?: string | null;
   valid_until?: string | null;
   created_by?: string | null;
-  line_items?: QuotationLineItemInput[];
-}
-
-export interface UpdateQuotationDraftInput {
-  recipient_name?: string;
-  recipient_email?: string;
-  recipient_phone?: string | null;
-  company_name?: string;
-  billing_address?: string | string[] | null;
-  city_state_pin?: string | null;
-  project_title?: string;
-  project_brief?: string | null;
-  timeline_estimate?: string | null;
-  currency?: string;
-  internal_notes?: string | null;
-  valid_until?: string | null;
-  line_items?: QuotationLineItemInput[];
   discount_paise?: number;
   discount_label?: string | null;
   applied_coupon_code?: string | null;
-  tax_mode?: string;
-  tax_rate_bps?: number;
-  tax_paise?: number;
+  line_items?: QuotationLineItemInput[];
 }
 
 export interface CreateCouponInput {

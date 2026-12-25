@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import { QuotationCoupon, CreateCouponInput } from "@/types/quotations";
@@ -94,7 +95,7 @@ export function CouponsManagerClient({
         setErrorMessage(res.error || "Failed to update coupon status");
       }
     } catch (err: any) {
-      setErrorMessage(err.message || "An unexpected error occurred");
+      setErrorMessage(errorText(err, "An unexpected error occurred"));
     } finally {
       setTogglingId(null);
     }
@@ -165,7 +166,7 @@ export function CouponsManagerClient({
         setErrorMessage(res.error || "Failed to create coupon.");
       }
     } catch (err: any) {
-      setErrorMessage(err.message || "Failed to create coupon.");
+      setErrorMessage(errorText(err, "Failed to create coupon."));
     } finally {
       setIsSubmitting(false);
     }

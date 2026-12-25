@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCapabilityApi } from "@/lib/auth/session";
-import { duplicateQuotation } from "@/lib/quotations/service";
+import { duplicateQuotation } from "@/lib/quotations/db";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,12 +15,10 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const actorEmail = auth.session.email || "admin@logicintelligencetechnologies.in";
-  const result = await duplicateQuotation(id, actorEmail);
-
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: 400 });
+  try {
+    const copy = await duplicateQuotation(id, auth.session.userId);
+    return NextResponse.json({ ok: true, newId: copy.id });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "The quotation could not be copied." }, { status: 400 });
   }
-
-  return NextResponse.json({ ok: true, newId: result.newId });
 }

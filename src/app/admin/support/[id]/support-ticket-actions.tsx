@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import {
@@ -74,7 +75,7 @@ export function SupportTicketActions({
       setCurrentStatus("Resolved");
       toast.success("Ticket marked as resolved");
     } catch (err: any) {
-      toast.error(err.message || "Failed to resolve ticket");
+      toast.error(errorText(err, "Failed to resolve ticket"));
     } finally {
       setResolving(false);
     }
@@ -92,7 +93,7 @@ export function SupportTicketActions({
       setCurrentStatus(newStatus);
       toast.success(`Status changed to ${newStatus}`);
     } catch (err: any) {
-      toast.error(err.message || "Failed to update status");
+      toast.error(errorText(err, "Failed to update status"));
     } finally {
       setUpdatingStatus(false);
     }
@@ -106,7 +107,7 @@ export function SupportTicketActions({
       setCurrentPriority(newPriority);
       toast.success(`Priority set to ${newPriority}`);
     } catch (err: any) {
-      toast.error(err.message || "Failed to update priority");
+      toast.error(errorText(err, "Failed to update priority"));
     } finally {
       setUpdatingPriority(false);
     }
@@ -126,7 +127,7 @@ export function SupportTicketActions({
         setReplyText("");
       }
     } catch (err: any) {
-      toast.error(err.message || "Failed to send message");
+      toast.error(errorText(err, "Failed to send message"));
     } finally {
       setSending(false);
     }

@@ -1,4 +1,6 @@
 "use client";
+
+import { errorText } from "@/lib/ui/error-text";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
@@ -130,7 +132,7 @@ export default function ClientChangeRequestsPage() {
       fetchRfcs();
       setTimeout(() => setFeedback(null), 5000);
     } catch (err: any) {
-      setErrorMsg(err.message || "Submission failed. Please verify required fields.");
+      setErrorMsg(errorText(err, "Submission failed. Please verify required fields."));
     } finally {
       setIsSubmitting(false);
     }

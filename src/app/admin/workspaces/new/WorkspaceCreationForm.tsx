@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { generatePassword } from "@/lib/pure/password";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
@@ -178,7 +179,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
 
       setCreatedResult(data);
     } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred during workspace creation.");
+      setError(errorText(err, "An unexpected error occurred during workspace creation."));
     } finally {
       setLoading(false);
     }

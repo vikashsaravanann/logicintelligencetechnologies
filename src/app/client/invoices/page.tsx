@@ -150,13 +150,13 @@ export default async function ClientInvoicesPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="stack-table w-full text-left text-sm">
             <thead className="border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[11px] font-mono uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
               <tr>
-                <th className="py-3.5 px-6">Invoice ID</th>
-                <th className="py-3.5 px-6">Description / SOW</th>
+                <th className="py-3.5 px-6">Invoice number</th>
+                <th className="py-3.5 px-6">Description</th>
                 <th className="py-3.5 px-6">Amount</th>
-                <th className="py-3.5 px-6">Due Date</th>
+                <th className="py-3.5 px-6">Due date</th>
                 <th className="py-3.5 px-6">Status</th>
                 <th className="py-3.5 px-6 text-right">Action</th>
               </tr>
@@ -168,10 +168,10 @@ export default async function ClientInvoicesPage() {
                   const isCancelled = inv.status === "Cancelled";
                   return (
                     <tr key={inv.id} className="hover:bg-[var(--lit-cloud,#F7F9FC)]/60 transition-colors">
-                      <td className="py-4 px-6 font-mono font-bold text-[var(--lit-navy,#0B2545)] text-xs">
+                      <td data-label="Invoice number" className="py-4 px-6 font-mono font-bold text-[var(--lit-navy,#0B2545)] text-xs">
                         {inv.invoice_code || "INV-LIT"}
                       </td>
-                      <td className="py-4 px-6">
+                      <td data-label="Description" className="py-4 px-6">
                         <span className="text-xs font-semibold text-[var(--lit-ink,#121826)] block">
                           {inv.description || "Project services"}
                         </span>
@@ -181,13 +181,13 @@ export default async function ClientInvoicesPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-4 px-6 font-mono font-bold text-[var(--lit-navy,#0B2545)] text-xs">
+                      <td data-label="Amount" className="py-4 px-6 font-mono font-bold text-[var(--lit-navy,#0B2545)] text-xs">
                         {formatINR(inv.amount)}
                       </td>
-                      <td className="py-4 px-6 text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
+                      <td data-label="Due date" className="py-4 px-6 text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
                         {inv.due_date ? formatIST(inv.due_date, "date") : "Not set"}
                       </td>
-                      <td className="py-4 px-6">
+                      <td data-label="Status" className="py-4 px-6">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider font-mono border ${
                             isPaid
@@ -203,8 +203,8 @@ export default async function ClientInvoicesPage() {
                           <span>{inv.status || "Pending"}</span>
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-right">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
+                      <td className="py-4 px-6 text-right max-md:text-left">
+                        <div className="flex flex-wrap items-center justify-end gap-2 max-md:justify-start">
                           <a href={`/api/documents/invoice/${inv.id}/pdf`} target="_blank" rel="noopener noreferrer" className={adminButton("secondary", "sm")}>
                             Open PDF
                           </a>

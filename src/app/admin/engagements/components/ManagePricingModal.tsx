@@ -1,4 +1,6 @@
 "use client";
+
+import { errorText } from "@/lib/ui/error-text";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
@@ -111,7 +113,7 @@ export function ManagePricingModal({
         onClose();
       }, 1200);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to update pricing";
+      const msg = errorText(err, "Failed to update pricing");
       setError(msg);
     } finally {
       setLoading(false);

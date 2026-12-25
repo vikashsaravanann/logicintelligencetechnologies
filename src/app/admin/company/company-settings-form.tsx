@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState, useTransition } from "react";
 import { saveCompanyTaxIdentifiersAction, type SaveTaxIdentifiersResult } from "./actions";
@@ -37,7 +38,7 @@ export default function CompanySettingsForm({
       } catch (err: any) {
         setFeedback({
           ok: false,
-          error: err.message || "An unexpected error occurred.",
+          error: errorText(err, "An unexpected error occurred."),
         });
       }
     });

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -8,6 +9,7 @@ import {
   QuotationRecord,
   PublicQuotationProjection,
 } from "@/types/quotations";
+import { formatIST } from "@/lib/format/datetime";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
 import {
   applyCouponAction,
@@ -139,7 +141,7 @@ export function ClientQuotationView({
     } catch (err: any) {
       setCouponMessage({
         type: "error",
-        text: err.message || "An unexpected error occurred",
+        text: errorText(err, "An unexpected error occurred"),
       });
     } finally {
       setIsApplyingCoupon(false);
@@ -171,7 +173,7 @@ export function ClientQuotationView({
         setRevisionError(res.error || "Failed to submit revision request.");
       }
     } catch (err: any) {
-      setRevisionError(err.message || "Failed to submit revision request.");
+      setRevisionError(errorText(err, "Failed to submit revision request."));
     } finally {
       setIsSubmittingRevision(false);
     }
@@ -183,7 +185,7 @@ export function ClientQuotationView({
     setAcceptanceError(null);
 
     if (!signerName.trim()) {
-      setAcceptanceError("Please enter the full legal name of the signatory.");
+      setAcceptanceError("Please enter your full name.");
       return;
     }
     if (!signerEmail.trim()) {
@@ -191,7 +193,7 @@ export function ClientQuotationView({
       return;
     }
     if (!consentScope || !consentPricing || !consentMilestones || !consentAuthority) {
-      setAcceptanceError("You must check all four mandatory legal affirmations to execute acceptance.");
+      setAcceptanceError("Please confirm all four points before you accept.");
       return;
     }
 
@@ -209,6 +211,7 @@ export function ClientQuotationView({
           two_milestones: consentMilestones,
           authority_declaration: consentAuthority,
         },
+        totalPaise: projection.total_payable_paise,
       });
 
       if (res.success) {
@@ -218,13 +221,15 @@ export function ClientQuotationView({
         setAcceptanceError(res.error || "Failed to process quotation acceptance.");
       }
     } catch (err: any) {
-      setAcceptanceError(err.message || "Failed to process quotation acceptance.");
+      setAcceptanceError(errorText(err, "Failed to process quotation acceptance."));
     } finally {
       setIsSubmittingAcceptance(false);
     }
   };
 
   const isAccepted = currentStatus === "accepted" || acceptanceSuccess;
+  /** The database accepts only a published quotation that is still valid. */
+  const canAccept = currentStatus === "published" && !(quotation.valid_until && new Date(quotation.valid_until) < new Date());
   const isExpired = quotation.valid_until && new Date(quotation.valid_until) < new Date() && !isAccepted;
 
   return (
@@ -258,7 +263,7 @@ export function ClientQuotationView({
             </div>
             <div className="flex-1">
               <h2 className="text-lg font-bold text-emerald-950">
-                Quotation Accepted & Legally Executed
+                Quotation accepted
               </h2>
               <p className="text-sm text-emerald-800 mt-1">
                 Thank you, <span className="font-semibold">{signerName || quotation.recipient_name}</span>.
@@ -285,7 +290,7 @@ export function ClientQuotationView({
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-emerald-800 bg-white border border-emerald-200 hover:bg-emerald-50 rounded-lg transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download Signed PDF</span>
+                  <span>Download PDF</span>
                 </a>
               </div>
             </div>
@@ -298,7 +303,7 @@ export function ClientQuotationView({
         <div className="p-4 rounded-xl border border-purple-200 bg-purple-50 text-purple-900 text-sm flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-purple-600 flex-shrink-0" />
           <div>
-            <span className="font-semibold">Revisions Requested:</span> Our engineering leadership has received your scope feedback and is preparing an updated quotation version.
+            <span className="font-semibold">Changes requested:</span> We have your notes and are preparing a new version of this quotation.
           </div>
         </div>
       )}
@@ -307,13 +312,13 @@ export function ClientQuotationView({
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-slate-100">
           <div>
-            <div className="flex items-center gap-2 mb-2">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="font-mono font-bold text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 border border-blue-200">
                 {projection.quotation_ref}
               </span>
               {isAccepted ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <CheckCircle2 className="w-3 h-3" /> Executed
+                  <CheckCircle2 className="w-3 h-3" /> Accepted
                 </span>
               ) : isExpired ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -340,13 +345,13 @@ export function ClientQuotationView({
             <div>
               <span className="text-slate-400 block text-[10px] uppercase">Date Issued</span>
               <span className="font-semibold text-slate-800">
-                {projection.date_issued ? new Date(projection.date_issued).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Current"}
+                {formatIST(projection.date_issued, "date")}
               </span>
             </div>
             <div>
               <span className="text-slate-400 block text-[10px] uppercase">Valid Until</span>
               <span className={`font-semibold ${isExpired ? "text-amber-700" : "text-slate-800"}`}>
-                {projection.valid_until ? new Date(projection.valid_until).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "14 Days"}
+                {formatIST(projection.valid_until, "date")}
               </span>
             </div>
             {projection.timeline_estimate && (
@@ -360,25 +365,25 @@ export function ClientQuotationView({
 
         {/* Client & Issuer Information Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
-          <div className="space-y-2 text-xs">
+          <div className="min-w-0 space-y-2 text-xs">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Quotation Prepared For
+              Prepared for
             </span>
             <div className="font-bold text-sm text-[var(--lit-navy,#0B2545)]">
               {projection.client.company_name}
             </div>
             <div className="flex items-center gap-2 text-slate-600">
-              <User className="w-3.5 h-3.5 text-slate-400" />
-              <span>{projection.client.contact_name}</span>
+              <User aria-hidden className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{projection.client.contact_name}</span>
             </div>
             <div className="flex items-center gap-2 text-slate-600">
-              <Mail className="w-3.5 h-3.5 text-slate-400" />
-              <span>{projection.client.contact_email}</span>
+              <Mail aria-hidden className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{projection.client.contact_email}</span>
             </div>
             {projection.client.contact_phone && (
               <div className="flex items-center gap-2 text-slate-600">
-                <Phone className="w-3.5 h-3.5 text-slate-400" />
-                <span>{projection.client.contact_phone}</span>
+                <Phone aria-hidden className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{projection.client.contact_phone}</span>
               </div>
             )}
             {projection.client.billing_address && (
@@ -394,9 +399,9 @@ export function ClientQuotationView({
             )}
           </div>
 
-          <div className="space-y-2 text-xs bg-slate-50/70 p-4 rounded-xl border border-slate-100">
+          <div className="min-w-0 space-y-2 text-xs bg-slate-50/70 p-4 rounded-xl border border-slate-100">
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Issued By Service Provider
+              Issued by
             </span>
             <div className="font-bold text-sm text-[var(--lit-navy,#0B2545)]">
               {projection.issuer.legal_name}
@@ -404,14 +409,13 @@ export function ClientQuotationView({
             <div className="text-slate-600">
               {projection.issuer.registered_address}
             </div>
-            <div className="text-slate-600 flex items-center gap-2">
-              <span>Email: {projection.issuer.official_email}</span>
-              <span>•</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600">
+              <span className="min-w-0 [overflow-wrap:anywhere]">{projection.issuer.official_email}</span>
               <a
                 href={projection.issuer.official_website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="whitespace-nowrap text-blue-600 hover:underline"
               >
                 Website
               </a>
@@ -425,13 +429,13 @@ export function ClientQuotationView({
 
       {/* Itemized Technical Services Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-[var(--lit-navy,#0B2545)]">
-              Scope of Technical Deliverables
+              What you get
             </h2>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Itemized technical services and engineering scope approved for this quotation.
+              The services in this quotation and what each one includes.
             </p>
           </div>
           <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-800 border border-blue-200">
@@ -440,7 +444,7 @@ export function ClientQuotationView({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="stack-table w-full text-left text-sm">
             <thead className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-[var(--lit-text-muted,#52677C)] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 w-12 text-center">#</th>
@@ -459,11 +463,11 @@ export function ClientQuotationView({
               ) : (
                 projection.items.map((item) => (
                   <tr key={item.item_number} className="hover:bg-slate-50/40">
-                    <td className="py-4 px-4 text-center text-xs font-mono text-slate-400">
+                    <td data-label="Item" className="py-4 px-4 text-center text-xs font-mono text-slate-400 max-md:text-left">
                       {item.item_number}
                     </td>
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-2 mb-1">
+                    <td data-label="Service" className="py-4 px-4">
+                      <div className="mb-1 flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800">
                           {item.service_code}
                         </span>
@@ -493,15 +497,15 @@ export function ClientQuotationView({
                       )}
                       {item.included_at_no_additional_charge && (
                         <span className="inline-block mt-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          Complimentary / Included at no additional fee
+                          Included at no extra charge
                           {item.inclusion_rationale ? ` (${item.inclusion_rationale})` : ""}
                         </span>
                       )}
                     </td>
-                    <td className="py-4 px-4 text-center text-xs text-slate-600 font-mono">
+                    <td data-label="Quantity" className="py-4 px-4 text-center text-xs text-slate-600 font-mono max-md:text-left">
                       {item.quantity} {item.unit}
                     </td>
-                    <td className="py-4 px-4 text-right font-mono font-bold text-slate-900 text-sm">
+                    <td data-label="Amount" className="py-4 px-4 text-right font-mono font-bold text-slate-900 text-sm max-md:text-left">
                       {item.included_at_no_additional_charge ? (
                         <span className="text-emerald-700 font-semibold text-xs">₹0.00</span>
                       ) : (
@@ -523,49 +527,49 @@ export function ClientQuotationView({
               <div className="flex items-center gap-2">
                 <Layers className="w-5 h-5 text-blue-600" />
                 <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider">
-                  Two-Stage Contractual Payment Schedule
+                  Payment in two parts
                 </h3>
               </div>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                Standard LIT dual-milestone contract terms ensure complete mutual accountability.
+                You pay one half before the work starts and the other half after you accept the delivery.
               </p>
 
               <div className="space-y-3">
                 {/* Milestone 1 */}
                 <div className="p-4 rounded-xl border border-blue-200 bg-white shadow-2xs">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <span className="text-xs font-bold text-blue-900 uppercase tracking-wider">
-                      Milestone 1 — 50% Upfront
+                      First half
                     </span>
                     <span className="font-mono font-bold text-sm text-blue-900">
                       {formatPaiseToINR(projection.milestone_1_paise)}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600">
-                    Due upon execution of Statement of Work (SOW) prior to sprint commencement.
+                    Due after you sign the agreement, before the work starts.
                   </p>
                 </div>
 
                 {/* Milestone 2 */}
                 <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs">
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                     <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                      Milestone 2 — 50% Upon Delivery
+                      Second half
                     </span>
                     <span className="font-mono font-bold text-sm text-slate-900">
                       {formatPaiseToINR(projection.milestone_2_paise)}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600">
-                    Due upon acceptance of deliverables prior to production deployment & IP handover.
+                    Due after you accept the delivery, before the handover.
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Right: Financial Totals Card */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between text-sm text-slate-600">
+            <div className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-slate-600">
                 <span>Subtotal</span>
                 <span className="font-mono font-semibold text-slate-900">
                   {formatPaiseToINR(projection.subtotal_paise)}
@@ -573,10 +577,10 @@ export function ClientQuotationView({
               </div>
 
               {projection.discount_paise > 0 && (
-                <div className="flex items-center justify-between text-sm text-emerald-700">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-emerald-700">
                   <span className="flex items-center gap-1">
                     <Tag className="w-3.5 h-3.5" />
-                    <span>Discount ({projection.discount_label || "Applied"})</span>
+                    <span>Discount{projection.discount_label ? ` (${projection.discount_label})` : ""}</span>
                   </span>
                   <span className="font-mono font-semibold">
                     -{formatPaiseToINR(projection.discount_paise)}
@@ -584,38 +588,36 @@ export function ClientQuotationView({
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Taxes ({projection.tax_label || "Statutory"})</span>
-                <span className="font-mono">
-                  {projection.tax_paise > 0
-                    ? formatPaiseToINR(projection.tax_paise)
-                    : "₹0.00 (Inclusive / Exempt)"}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm text-slate-600">
+                <span>{projection.tax_label || "GST"}</span>
+                <span className={projection.tax_paise > 0 ? "font-mono" : undefined}>
+                  {projection.tax_paise > 0 ? formatPaiseToINR(projection.tax_paise) : "Not charged"}
                 </span>
               </div>
 
-              <div className="pt-3 border-t border-slate-200 flex items-baseline justify-between">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-slate-200 pt-3">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] block">
-                    Total Contract Value
+                    Total to pay
                   </span>
-                  <span className="text-[11px] text-slate-400">All inclusive (INR)</span>
+                  <span className="text-xs text-slate-500">In Indian rupees</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-2xl font-extrabold text-[var(--lit-navy,#0B2545)] font-mono">
+                  <span className="font-mono text-xl font-extrabold text-[var(--lit-navy,#0B2545)] sm:text-2xl">
                     {formatPaiseToINR(projection.total_payable_paise)}
                   </span>
                 </div>
               </div>
 
               {/* Coupon Redemption Input */}
-              {!isAccepted && (
+              {canAccept && !isAccepted && projection.discount_paise === 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                    <div className="relative flex-1">
+                    <div className="relative min-w-0 flex-1">
                       <Tag className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
                         type="text"
-                        placeholder="Coupon code (e.g. WELCOME10)"
+                        placeholder="Coupon code"
                         value={couponCode}
                         onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                         className="w-full pl-8 pr-3 py-1.5 text-xs font-mono uppercase rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -655,7 +657,7 @@ export function ClientQuotationView({
       {/* Contract Terms */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
         <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-4">
-          General Commercial & Technical Terms
+          Terms
         </h3>
         <ol className="text-xs text-slate-600 space-y-2 list-decimal pl-4 leading-relaxed">
           {projection.terms.map((term, idx) => (
@@ -665,20 +667,20 @@ export function ClientQuotationView({
       </div>
 
       {/* Action Zone: Formal Acceptance or Request Revisions */}
-      {!isAccepted && (
+      {canAccept && !isAccepted && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border-2 border-blue-200 p-6 sm:p-8 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2 text-blue-700 text-xs font-bold uppercase tracking-wider mb-1">
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Digital Formal Acceptance</span>
+                  <span>Accept online</span>
                 </div>
                 <h2 className="text-xl font-bold text-[var(--lit-navy,#0B2545)]">
-                  Approve Quotation & Execute Commitment
+                  Accept this quotation
                 </h2>
                 <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                  Authorize this proposal to lock scope, assign engineering resources, and trigger SOW preparation.
+                  After you accept, we prepare the agreement for your signature.
                 </p>
               </div>
 
@@ -688,7 +690,7 @@ export function ClientQuotationView({
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap self-start sm:self-auto"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>Request Scope Changes</span>
+                <span>Ask for changes</span>
               </button>
             </div>
 
@@ -703,57 +705,61 @@ export function ClientQuotationView({
               {/* Signer credentials */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Signatory Full Name *
+                  <label htmlFor="quote-field-1" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Full name *
                   </label>
                   <input
+                    id="quote-field-1"
                     type="text"
                     required
                     value={signerName}
                     onChange={(e) => setSignerName(e.target.value)}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g. John Doe"
+                    placeholder="Your name"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Signatory Business Email *
+                  <label htmlFor="quote-field-2" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Business email *
                   </label>
                   <input
+                    id="quote-field-2"
                     type="email"
                     required
                     value={signerEmail}
                     onChange={(e) => setSignerEmail(e.target.value)}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g. john@company.com"
+                    placeholder="you@company.com"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Designation / Title
+                  <label htmlFor="quote-field-3" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Position
                   </label>
                   <input
+                    id="quote-field-3"
                     type="text"
                     value={signerDesignation}
                     onChange={(e) => setSignerDesignation(e.target.value)}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g. Founder & CEO / CTO"
+                    placeholder="For example: Managing Director"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Organization Name *
+                  <label htmlFor="quote-field-4" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    Company *
                   </label>
                   <input
+                    id="quote-field-4"
                     type="text"
                     required
                     value={signerCompany}
                     onChange={(e) => setSignerCompany(e.target.value)}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g. Acme Corporation"
+                    placeholder="Your company"
                   />
                 </div>
               </div>
@@ -761,7 +767,7 @@ export function ClientQuotationView({
               {/* 4 Mandatory Checkboxes */}
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Mandatory Legal Affirmations
+                  Please confirm all four points
                 </span>
 
                 <label className="flex items-start gap-3 cursor-pointer">
@@ -772,7 +778,7 @@ export function ClientQuotationView({
                     className="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs text-slate-700">
-                    <strong className="text-slate-900">Exact Technical Scope:</strong> I have reviewed and agree to the exact technical deliverables, quantities, and timelines detailed in Quotation {projection.quotation_ref}.
+                    <strong className="text-slate-900">Scope:</strong> I have read and agree to the services, quantities and timeline in quotation {projection.quotation_ref}.
                   </span>
                 </label>
 
@@ -784,11 +790,11 @@ export function ClientQuotationView({
                     className="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs text-slate-700">
-                    <strong className="text-slate-900">Commercial Total:</strong> I approve the total commercial value of{" "}
+                    <strong className="text-slate-900">Price:</strong> I accept the total of{" "}
                     <strong className="text-slate-900 font-mono">
                       {formatPaiseToINR(projection.total_payable_paise)}
                     </strong>{" "}
-                    including applied discounts and statutory taxes.
+                    after discounts, including any tax shown above.
                   </span>
                 </label>
 
@@ -800,7 +806,7 @@ export function ClientQuotationView({
                     className="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs text-slate-700">
-                    <strong className="text-slate-900">50/50 Dual Milestones:</strong> I agree to the two-stage payment milestone schedule: 50% upon SOW execution before engineering begins, and 50% upon delivery acceptance.
+                    <strong className="text-slate-900">Payment:</strong> I agree to pay 50% after the agreement is signed and before the work starts, and 50% after I accept the delivery.
                   </span>
                 </label>
 
@@ -812,14 +818,14 @@ export function ClientQuotationView({
                     className="mt-1 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
                   <span className="text-xs text-slate-700">
-                    <strong className="text-slate-900">Signing Authority:</strong> I declare that I possess full organizational authority to accept this quotation on behalf of {projection.client.company_name}.
+                    <strong className="text-slate-900">Authority:</strong> I am allowed to accept this quotation on behalf of {projection.client.company_name}.
                   </span>
                 </label>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <p className="text-[11px] text-slate-400">
-                  Acceptance timestamp, IP address, and browser hash are securely recorded for audit integrity.
+              <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-slate-500">
+                  We save the time, your IP address and your browser with your acceptance.
                 </p>
 
                 <button
@@ -831,14 +837,14 @@ export function ClientQuotationView({
                     !consentMilestones ||
                     !consentAuthority
                   }
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 rounded-xl shadow-xs transition-colors disabled:opacity-50"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-white bg-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-navy,#0B2545)]/90 rounded-xl shadow-xs transition-colors disabled:opacity-50"
                 >
                   {isSubmittingAcceptance ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <CheckCircle2 className="w-4 h-4" />
                   )}
-                  <span>Confirm Legal Acceptance</span>
+                  <span>Accept quotation</span>
                 </button>
               </div>
             </form>
@@ -873,7 +879,7 @@ export function ClientQuotationView({
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Proposal Governance · Scope Refinement
+                  Changes to your quotation
                 </span>
                 <span className="text-[10px] font-mono font-semibold text-slate-200 bg-white/10 px-2.5 py-0.5 rounded-full border border-white/15">
                   Quote: {quotation.quotation_ref}
@@ -881,10 +887,10 @@ export function ClientQuotationView({
               </div>
 
               <h3 className="text-xl font-bold font-poppins text-white tracking-tight">
-                Request Quotation Adjustments
+                Ask for changes
               </h3>
               <p className="text-xs text-slate-200/90 mt-1 leading-relaxed">
-                Submit deliverable adjustments, timeline alterations, or technical scope notes directly to our solution architects.
+                Tell us what should be different: services, timeline or price.
               </p>
             </div>
 
@@ -896,20 +902,20 @@ export function ClientQuotationView({
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider">
-                      Target Proposal Scope
+                      Your project
                     </span>
                     <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                       <Clock className="w-3 h-3" />
-                      SLA: 2–4 Business Hours
+                      Answer within one business day
                     </span>
                   </div>
                   <p className="text-sm font-bold text-[#0B2545] break-words mt-0.5">
                     {quotation.project_title}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
-                    Our team will review the requested changes, update the milestones and deliverables, and send you a revised quotation.
+                    We read your notes and send you a new version of the quotation.
                   </p>
                 </div>
               </div>
@@ -921,10 +927,10 @@ export function ClientQuotationView({
                   </div>
                   <div className="space-y-1">
                     <h4 className="text-base font-bold text-emerald-950 font-poppins">
-                      Feedback Submitted Successfully
+                      Your notes were sent
                     </h4>
                     <p className="text-xs text-emerald-800 leading-relaxed max-w-md mx-auto">
-                      Our engineering team has received your notes and will contact you with an updated quotation draft shortly.
+                      We read them and send you a new version of the quotation.
                     </p>
                   </div>
                   <div className="pt-2">
@@ -933,7 +939,7 @@ export function ClientQuotationView({
                       onClick={() => setIsRevisionModalOpen(false)}
                       className="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
                     >
-                      Close Window
+                      Close
                     </button>
                   </div>
                 </div>
@@ -948,45 +954,45 @@ export function ClientQuotationView({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#0B2545] mb-1.5 flex items-center justify-between">
-                        <span>Your Full Name *</span>
-                        <span className="text-[10px] font-mono text-slate-400 font-normal">Authorized</span>
+                      <label htmlFor="quote-field-5" className="block text-xs font-bold text-[#0B2545] mb-1.5 flex items-center justify-between">
+                        <span>Your name *</span>
                       </label>
                       <input
+                        id="quote-field-5"
                         type="text"
                         required
                         value={revisionName}
                         onChange={(e) => setRevisionName(e.target.value)}
-                        placeholder="e.g. Dr. Rajesh Krishnan"
+                        placeholder="Your name"
                         className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 font-medium focus:ring-2 focus:ring-[#1565C0]/20 focus:border-[#1565C0] outline-none transition-all shadow-2xs"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0B2545] mb-1.5 flex items-center justify-between">
-                        <span>Your Work Email *</span>
-                        <span className="text-[10px] font-mono text-slate-400 font-normal">Contact</span>
+                      <label htmlFor="quote-field-6" className="block text-xs font-bold text-[#0B2545] mb-1.5 flex items-center justify-between">
+                        <span>Your email *</span>
                       </label>
                       <input
+                        id="quote-field-6"
                         type="email"
                         required
                         value={revisionEmail}
                         onChange={(e) => setRevisionEmail(e.target.value)}
-                        placeholder="rajesh@company.com"
+                        placeholder="you@company.com"
                         className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 font-medium focus:ring-2 focus:ring-[#1565C0]/20 focus:border-[#1565C0] outline-none transition-all shadow-2xs"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0B2545] mb-1.5 flex items-center justify-between">
-                      <span>Requested Scope or Deliverable Adjustments *</span>
-                      <span className="text-[10px] font-mono text-slate-400 font-normal">Detailed Notes</span>
+                    <label htmlFor="quote-field-7" className="block text-xs font-bold text-[#0B2545] mb-1.5 flex items-center justify-between">
+                      <span>What should change? *</span>
                     </label>
                     <textarea
+                      id="quote-field-7"
                       rows={4}
                       required
-                      placeholder="Specify exact milestones, tech stack preferences, timeline adjustments, or commercial considerations you would like adapted..."
+                      placeholder="For example: start with the reports, or deliver in two parts."
                       value={revisionNotes}
                       onChange={(e) => setRevisionNotes(e.target.value)}
                       className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#1565C0]/20 focus:border-[#1565C0] outline-none transition-all resize-none shadow-2xs leading-relaxed"
@@ -1015,7 +1021,7 @@ export function ClientQuotationView({
                       ) : (
                         <>
                           <Send className="w-3.5 h-3.5" />
-                          <span>Submit Revision Request</span>
+                          <span>Send</span>
                         </>
                       )}
                     </button>

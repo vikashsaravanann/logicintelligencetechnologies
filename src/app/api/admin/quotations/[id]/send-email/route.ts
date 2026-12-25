@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCapabilityApi } from "@/lib/auth/session";
-import { getQuotationById } from "@/lib/quotations/service";
+import { getQuotationDetails } from "@/lib/quotations/service";
+import { isClientVisible } from "@/lib/quotations/pricing";
 import { sendQuotationEmail } from "@/lib/email/send-quotation-email";
 import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
 import { recordAdminAction } from "@/lib/admin/audit";
@@ -20,12 +21,15 @@ export async function POST(
   const actor = { userId: auth.session.userId, email: auth.session.email, role: auth.session.role };
 
   const { id } = await context.params;
-  const quoteData = await getQuotationById(id);
+  const quoteData = await getQuotationDetails(id);
   if (!quoteData) {
     return NextResponse.json({ error: "Quotation not found" }, { status: 404 });
   }
 
   const { quotation, lines } = quoteData;
+  if (!isClientVisible(quotation.status)) {
+    return NextResponse.json({ error: "Publish the quotation first. Until then the client link does not open." }, { status: 409 });
+  }
 
   const raw = await req.json().catch(() => ({}));
   const customMessage = raw?.customMessage?.trim() || undefined;

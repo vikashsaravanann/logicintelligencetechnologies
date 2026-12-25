@@ -9,8 +9,8 @@ import {
   getGoogleCalendarUrl,
   formatConsultationDateTime,
   getConsultationDurationMinutes,
-  DEFAULT_CONSULTATION_MEETING_URL,
 } from "@/lib/calendar/consultation-ics";
+import { extractMeetLink } from "@/lib/notify/founder-alerts";
 import { scheduleConsultationReminders } from "@/lib/qstash/client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -25,11 +25,13 @@ export type ConsultationConfirmResult =
  */
 export async function confirmConsultation(booking: any, customMeetingUrl?: string, customSlotTime?: string): Promise<ConsultationConfirmResult> {
   const bookingId: string = booking.id;
-  const meetingUrl = (customMeetingUrl && customMeetingUrl.trim()) || booking.calendar_event_id || DEFAULT_CONSULTATION_MEETING_URL;
+  // Only a real Google Meet, Zoom or Teams link goes to the client.
+  const meetingUrl = extractMeetLink(customMeetingUrl?.trim() || booking.calendar_event_id || "");
+  if (!meetingUrl) return { ok: false, booking, errorCode: "missing_meeting_link", message: "Add the Google Meet link first. The client gets it by email." };
   const slotTime = (customSlotTime && customSlotTime.trim()) || booking.slot_time;
 
   // Persist updated status, real meeting URL, and slot time in database
-  await supabaseAdmin
+  const { error: saveError } = await supabaseAdmin
     .from("bookings")
     .update({
       status: "Scheduled",
@@ -38,6 +40,7 @@ export async function confirmConsultation(booking: any, customMeetingUrl?: strin
       updated_at: new Date().toISOString(),
     })
     .eq("id", bookingId);
+  if (saveError) return { ok: false, booking, errorCode: "not_saved", message: "The booking could not be saved, so no email was sent. Please try again." };
 
   const durationMinutes = getConsultationDurationMinutes(booking.consultation_type || "");
   const durationLabel = `${durationMinutes} Mins`;

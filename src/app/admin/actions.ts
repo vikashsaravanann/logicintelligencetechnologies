@@ -10,7 +10,6 @@ import {
   getGoogleCalendarUrl,
   formatConsultationDateTime,
   getConsultationDurationMinutes,
-  DEFAULT_CONSULTATION_MEETING_URL,
 } from "@/lib/calendar/consultation-ics";
 import * as React from "react";
 import { requireCapabilityAction } from "@/lib/auth/session";
@@ -230,7 +229,7 @@ export async function sendConsultationConfirmationAction(
       outcome: "failed",
       errorCode: result.errorCode,
     });
-    throw new Error(result.message);
+    return { success: false as const, error: result.message };
   }
   if (customMeetingUrl?.startsWith("https://meet.google.com/")) await notifyFounderOfMeeting(booking, customMeetingUrl).catch(() => undefined);
   const emailRes = { messageId: result.messageId, status: result.delivered ? "sent" : "queued" };
@@ -251,7 +250,7 @@ export async function sendConsultationConfirmationAction(
   });
 
   revalidatePath("/admin/bookings");
-  return { success: true, messageId: emailRes.messageId, recipient: booking.email, remindersScheduled };
+  return { success: true as const, messageId: emailRes.messageId, recipient: booking.email as string, remindersScheduled };
 }
 
 export async function sendAdminEmail(to: string, subject: string, message: string) {

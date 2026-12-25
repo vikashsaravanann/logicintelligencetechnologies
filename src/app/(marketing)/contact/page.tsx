@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
@@ -94,7 +95,7 @@ function PaidEnquiryForm() {
       const sdkError = await openCashfreeCheckout(data.paymentSessionId, data.cashfreeMode);
       if (sdkError) throw new Error(sdkError);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(errorText(err, "Something went wrong. Please try again."));
       setBusy(false);
     }
   };
@@ -201,7 +202,7 @@ function GeneralContactForm() {
       if (!res.ok || data.success === false) throw new Error(data.message || "Could not send your message. Please try again.");
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(errorText(err, "Something went wrong. Please try again."));
     } finally {
       setBusy(false);
     }

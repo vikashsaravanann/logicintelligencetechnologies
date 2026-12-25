@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import {
@@ -140,7 +141,7 @@ export function SendNotificationModal({
         }
       }, 1500);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to send notification';
+      const msg = errorText(err, 'Failed to send notification');
       setError(msg);
     } finally {
       setIsSubmitting(false);

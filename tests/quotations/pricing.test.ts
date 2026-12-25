@@ -9,6 +9,7 @@ import {
   calculateSubtotal,
   calculateDiscount,
   calculateMilestones,
+  isClientVisible,
   validatePublishReadiness,
   calculateQuotation,
   projectPublicQuotation,
@@ -739,4 +740,9 @@ describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
       assert.equal(result.isValidForPublish, true);
     });
   });
+});
+
+it("a client sees a quotation only after it was published", () => {
+  for (const status of ["draft", "awaiting_founder_review", "approved", "revised", "revoked", "archived"]) assert.equal(isClientVisible(status), false, status);
+  for (const status of ["published", "accepted", "changes_requested", "expired"]) assert.equal(isClientVisible(status), true, status);
 });

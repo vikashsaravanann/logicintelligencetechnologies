@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -97,7 +98,7 @@ export default function NewProposalForm() {
 
       router.push("/admin/proposals");
     } catch (err: any) {
-      setError(err?.message || "An error occurred.");
+      setError(errorText(err, "An error occurred."));
     } finally {
       setLoading(false);
     }

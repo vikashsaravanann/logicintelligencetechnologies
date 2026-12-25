@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -115,7 +116,7 @@ export default function EngagementDetailAdminClient({
       setSuccessMessage(`Stage "${stage.title}" status updated to "${newStatus}". Recorded in audit ledger.`);
       setTimeout(() => setSuccessMessage(null), 3500);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update stage status';
+      const msg = errorText(err, 'Failed to update stage status');
       alert(msg);
     } finally {
       setUpdatingStageId(null);

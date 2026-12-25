@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -271,7 +272,7 @@ export function BroadcastForm() {
         : "";
       setSuccess(`Email ${data.status || "sent"} successfully to ${email.trim()}${skip}`);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to queue message");
+      setError(errorText(err, "Failed to queue message"));
     } finally {
       setLoading(false);
     }

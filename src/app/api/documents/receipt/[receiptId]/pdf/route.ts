@@ -239,7 +239,7 @@ export async function GET(
         const docReceiptNum = `LIT-REC-${year}-${paymentReq.id.slice(0, 8).toUpperCase()}`;
         const docInvoiceNum = `LIT-INV-${year}-${paymentReq.id.slice(0, 8).toUpperCase()}`;
 
-        const utrRef = attempt?.utr_number || reconciliation?.bank_credit_reference || "Cashfree";
+        const utrRef = attempt?.utr || reconciliation?.bank_credit_reference || "Cashfree";
         const receivingBank = reconciliation?.receiving_bank_account || "Cashfree Payments";
         const paidDate = formatDate(reconciliation?.credited_at || attempt?.created_at || paymentReq.updated_at);
 

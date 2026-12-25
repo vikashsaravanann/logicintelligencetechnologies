@@ -1,107 +1,90 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { Mail } from "lucide-react";
+import { AdminPageHeader, AdminPill } from "@/components/portal/ui";
+import { COMPANY } from "@/config/company";
 import { requireCapabilityPage } from "@/lib/auth/session";
+import { hasSenderCredentials, verifySmtpConnection } from "@/lib/email/smtp";
+import { formatIST } from "@/lib/format/datetime";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { EmailNavTabs } from "../components/EmailNavTabs";
-import { Mail, ShieldCheck, Server } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Connected Mailboxes | Emails | Admin",
+  title: "Mailboxes | Emails | Admin",
   robots: { index: false, follow: false },
 };
 
+export const dynamic = "force-dynamic";
+
+/** Every other sender name uses the password of the hello mailbox (see lib/email/smtp.ts). */
+const MAILBOXES = [
+  { key: "hello", title: "Business mail", use: "Quotations, agreements, answers to enquiries", senders: ["hello", "vikash", "admin", "support", "contact"] },
+  { key: "noReply", title: "Automatic mail", use: "Codes, confirmations, invoices, receipts", senders: ["noReply"] },
+] as const;
+
+async function readMailbox(box: (typeof MAILBOXES)[number]) {
+  const outbox = () => supabaseAdmin.from("email_outbox").select("sent_at", { count: "exact" }).in("sender", [...box.senders]);
+  const [connection, sent, failed] = await Promise.all([
+    verifySmtpConnection(box.key),
+    outbox().eq("status", "sent").order("sent_at", { ascending: false }).limit(1),
+    outbox().in("status", ["failed", "dead_letter"]).limit(1),
+  ]);
+  for (const { error } of [sent, failed]) if (error) console.error("[mailboxes]", error.message);
+  return {
+    ...box,
+    address: COMPANY.emails[box.key],
+    // Without its own password a mailbox would be tested with the other one's.
+    connection: { ...connection, ok: connection.ok && hasSenderCredentials(box.key) },
+    sent: sent.error ? null : sent.count ?? 0,
+    lastSent: sent.data?.[0]?.sent_at ?? null,
+    failed: failed.error ? null : failed.count ?? 0,
+  };
+}
+
 export default async function MailboxesPage() {
   await requireCapabilityPage("emails.read", "/admin/emails/mailboxes");
+  const mailboxes = await Promise.all(MAILBOXES.map(readMailbox));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
-      <div className="flex flex-col gap-2">
-        <AdminBackLink />
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-              Mailboxes & Identity
-            </h1>
-            <p className="mt-2 text-sm text-[var(--lit-text-muted,#52677C)]">
-              Live status for the two canonical verified company mailboxes.
-            </p>
-          </div>
-        </div>
-      </div>
-
+    <div className="mx-auto max-w-6xl space-y-6">
+      <AdminPageHeader back={<AdminBackLink />} title="Mailboxes" description="The two mailboxes the website sends from. The sign-in is tested each time you open this page." />
       <EmailNavTabs />
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* HELLO Mailbox */}
-        <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs">
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="shrink-0 w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                <Mail className="w-5 h-5" />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {mailboxes.map((box) => (
+          <section key={box.key} aria-label={box.title} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--lit-cloud,#F7F9FC)] text-[#1565C0]">
+                  <Mail aria-hidden className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-bold text-[var(--lit-navy,#0B2545)]">{box.title}</h2>
+                  <p className="break-all text-sm text-[var(--lit-text-muted,#52677C)]">{box.address}</p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h3 className="font-bold text-[var(--lit-navy,#0B2545)]">Business Inquiries (HELLO)</h3>
-                <p className="break-all text-xs text-slate-500 font-mono">hello@logicintelligencetechnologies.in</p>
-              </div>
+              <AdminPill tone={box.connection.ok ? "green" : "red"}>{box.connection.ok ? "Sign-in works" : "Sign-in failed"}</AdminPill>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              SMTP Authorized
-            </span>
-          </div>
-          
-          <div className="space-y-4 border-t border-slate-100 pt-4">
-            <div className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2 text-slate-600">
-                <Server className="w-4 h-4" />
-                <span>Provider</span>
-              </div>
-              <span className="font-semibold">Zoho Mail (smtp.zoho.in)</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2 text-slate-600">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Auth Protocol</span>
-              </div>
-              <span className="font-semibold text-emerald-700">App Password / TLS</span>
-            </div>
-          </div>
-        </div>
-
-        {/* NOREPLY Mailbox */}
-        <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs">
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="shrink-0 w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-bold text-[var(--lit-navy,#0B2545)]">Transactional (NOREPLY)</h3>
-                <p className="break-all text-xs text-slate-500 font-mono">no-reply@logicintelligencetechnologies.in</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              SMTP Authorized
-            </span>
-          </div>
-          
-          <div className="space-y-4 border-t border-slate-100 pt-4">
-            <div className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2 text-slate-600">
-                <Server className="w-4 h-4" />
-                <span>Provider</span>
-              </div>
-              <span className="font-semibold">Zoho Mail (smtp.zoho.in)</span>
-            </div>
-            <div className="flex justify-between items-center text-sm">
-              <div className="flex items-center gap-2 text-slate-600">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Auth Protocol</span>
-              </div>
-              <span className="font-semibold text-emerald-700">App Password / TLS</span>
-            </div>
-          </div>
-        </div>
+            <dl className="mt-5 space-y-3 border-t border-[var(--lit-border-light,#DFE7EF)] pt-4 text-sm">
+              {[
+                ["Used for", box.use],
+                ["Mail server", box.connection.host || "Not set"],
+                ["Emails sent", box.sent === null ? "Could not be read" : String(box.sent)],
+                ["Last email sent", box.lastSent ? formatIST(box.lastSent) : "None yet"],
+                ["Failed emails", box.failed === null ? "Could not be read" : String(box.failed)],
+              ].map(([label, value]) => (
+                <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                  <dt className="text-[var(--lit-text-muted,#52677C)]">{label}</dt>
+                  <dd className="font-semibold text-[var(--lit-navy,#0B2545)]">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {box.connection.ok ? null : (
+              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                The mail server did not accept the sign-in. Check the app password of this mailbox in Zoho and in the website settings.
+              </p>
+            )}
+          </section>
+        ))}
       </div>
     </div>
   );

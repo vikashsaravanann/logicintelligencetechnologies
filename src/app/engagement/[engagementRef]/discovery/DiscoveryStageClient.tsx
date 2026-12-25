@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -187,7 +188,7 @@ export default function DiscoveryStageClient({
       setFeedbackMessage('Discovery questionnaire draft saved with cryptographic digest.');
       router.refresh();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error saving draft';
+      const msg = errorText(err, 'Error saving draft');
       setErrorMessage(msg);
     } finally {
       setIsSavingDraft(false);
@@ -259,7 +260,7 @@ export default function DiscoveryStageClient({
       setFeedbackMessage('Discovery requirements recorded. Queued for LIT Principal Architect review.');
       router.refresh();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error submitting discovery';
+      const msg = errorText(err, 'Error submitting discovery');
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);

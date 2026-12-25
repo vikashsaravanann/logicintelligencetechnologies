@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useState } from "react";
 
 type ServiceHealth = {
@@ -64,7 +65,7 @@ export function IntegrationHealthPanel() {
       if (!response.ok) throw new Error(`Health request returned ${response.status}`);
       setHealth((await response.json()) as HealthResponse);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not load integration health");
+      setError(errorText(reason, "Could not load integration health"));
     } finally {
       setLoading(false);
     }
@@ -83,7 +84,7 @@ export function IntegrationHealthPanel() {
       if (!response.ok || !result.ok) throw new Error("Sentry did not confirm event delivery");
       setTestResult(`Test event accepted (${result.eventId ?? "id unavailable"})`);
     } catch (reason) {
-      setTestResult(reason instanceof Error ? reason.message : "Sentry test failed");
+      setTestResult(errorText(reason, "Sentry test failed"));
     } finally {
       setTestingSentry(false);
     }

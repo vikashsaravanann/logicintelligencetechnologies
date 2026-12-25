@@ -63,6 +63,7 @@ export function ClientPortalShell({
             initialIsSuperAdmin={isSuperAdmin}
             title="Super Admin: Inspect Clients in Admin Control Center"
             showBadge
+            iconOnPhones
           />
           <Link
             href="/client/notifications"

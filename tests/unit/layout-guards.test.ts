@@ -83,3 +83,64 @@ describe("client projects", () => {
     assert.match(read("src/app/client/dashboard/page.tsx"), /listClientProjects\(portal\.user\)/);
   });
 });
+
+describe("status words are measured", () => {
+  it("the mailbox page tests the sign-in instead of printing a fixed green label", () => {
+    const source = read("src/app/admin/emails/mailboxes/page.tsx");
+    assert.match(source, /verifySmtpConnection\(box\.key\)/);
+    assert.match(source, /connection\.ok && hasSenderCredentials\(box\.key\)/);
+    assert.doesNotMatch(source, /SMTP Authorized/);
+  });
+});
+
+describe("tables that clients open on a phone", () => {
+  it("turn into cards, and every cell with a value names its column", () => {
+    for (const file of ["src/app/client/support/page.tsx", "src/app/client/invoices/page.tsx", "src/app/quotation/[token]/client-quotation-view.tsx", "src/app/admin/quotations/quotation-registry-client.tsx"]) {
+      const source = read(file);
+      assert.match(source, /<table className="stack-table /, file);
+      const body = source.slice(source.indexOf("<tbody"), source.indexOf("</tbody>"));
+      const unnamed = (body.match(/<td (?!data-label)[^>]*>/g) ?? []).filter((cell) => !/colSpan|text-right max-md:text-left/.test(cell));
+      assert.deepEqual(unnamed, [], file);
+    }
+  });
+});
+
+describe("bookings", () => {
+  it("only a real meeting link reaches the client", () => {
+    const confirm = read("src/lib/bookings/confirm-consultation.ts");
+    assert.match(confirm, /const meetingUrl = extractMeetLink\(/);
+    assert.ok(confirm.indexOf("missing_meeting_link") < confirm.indexOf('.from("bookings")'), "nothing is saved or sent without a link");
+    assert.doesNotMatch(read("src/lib/calendar/consultation-ics.ts"), /meet\.google\.com/);
+  });
+});
+
+describe("error sentences", () => {
+  it("never show the framework's technical notice", async () => {
+    const { errorText } = await import("../../src/lib/ui/error-text.ts");
+    assert.equal(errorText(new Error("An error occurred in the Server Components render. The specific message is omitted in production builds"), "Could not save."), "Could not save.");
+    assert.equal(errorText(new TypeError("Failed to fetch"), "Could not save."), "Could not save.");
+    assert.equal(errorText(new Error("This name is taken."), "Could not save."), "This name is taken.");
+    assert.equal(errorText(null, "Could not save."), "Could not save.");
+  });
+});
+
+describe("staff activity", () => {
+  it("reads the time column of the audit log", () => assert.match(read("src/app/staff/activity/page.tsx"), /\.order\("occurred_at"/));
+});
+
+describe("a client asks to change a quotation", () => {
+  it("the founder sees the notes and can publish the next version", () => {
+    const screen = read("src/app/admin/quotations/[id]/quotation-detail-client.tsx");
+    assert.match(screen, /changeRequests\.map/);
+    assert.match(screen, /quotation\.status === "draft" \|\| isRevision\) &&/);
+    assert.match(read("src/lib/quotations/service.ts"), /from\("quotation_revision_requests"\)/);
+    assert.match(read("src/lib/quotations/db.ts"), /const nextVersionNumber = Number\(lastVersion\?\.version_number \?\? 0\) \+ 1/);
+  });
+
+  it("a coupon is saved before the lower total is shown", () => {
+    const action = read("src/lib/quotations/actions.ts");
+    const apply = action.slice(action.indexOf("export async function applyCouponAction"), action.indexOf("export async function acceptQuotationClientAction"));
+    assert.ok(apply.indexOf(".update({") > 0 && apply.indexOf(".update({") < apply.indexOf("calculation: updatedCalc"));
+    assert.match(apply, /if \(saveError \|\| !saved\?\.length\)/);
+  });
+});

@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { getQuotationByToken, getQuotationLineItems } from "@/lib/quotations/db";
-import { projectPublicQuotation } from "@/lib/quotations/pricing";
+import { isCurrentUserSuperAdmin } from "@/lib/auth/is-super-admin";
+import { isClientVisible, projectPublicQuotation } from "@/lib/quotations/pricing";
 import { ClientQuotationView } from "./client-quotation-view";
 import { ShieldAlert, Mail, ArrowLeft } from "lucide-react";
 
@@ -42,7 +43,7 @@ export default async function ClientQuotationPage({ params }: QuotationPageProps
 
   if (!quote) {
     return renderNotFound(
-      "The quotation link you accessed is invalid, has expired, or has been revoked. Please check the link or contact our team."
+      "This link does not lead to a quotation. Please check the link or write to us."
     );
   }
 
@@ -54,10 +55,10 @@ export default async function ClientQuotationPage({ params }: QuotationPageProps
           <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-bold text-slate-900 mb-2">Quotation Revoked</h1>
+          <h1 className="text-xl font-bold text-slate-900 mb-2">Quotation withdrawn</h1>
           <p className="text-sm text-slate-600 mb-6">
-            Quotation <span className="font-mono font-semibold">{quote.quotation_ref}</span> was revoked
-            by Logic Intelligence Technologies engineering. A revised quotation will be issued.
+            Quotation <span className="font-mono font-semibold">{quote.quotation_ref}</span> was withdrawn
+            by Logic Intelligence Technologies. Please ask us for a new one.
           </p>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 mb-6">
             If you have questions, please reach out directly to{" "}
@@ -77,6 +78,11 @@ export default async function ClientQuotationPage({ params }: QuotationPageProps
         </div>
       </div>
     );
+  }
+
+  // The founder can preview a draft; a client sees it after it is published.
+  if (!isClientVisible(quote.status) && !(await isCurrentUserSuperAdmin())) {
+    return renderNotFound("This quotation is not ready yet. We send you the link as soon as it is.");
   }
 
   const lines = await getQuotationLineItems(quote.id);

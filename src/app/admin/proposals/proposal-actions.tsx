@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export function ProposalActions({ proposalId, secureToken }: ProposalActionsProp
       toast.success("Proposal email sent successfully to the client.");
       setSent(true);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to send proposal email";
+      const msg = errorText(err, "Failed to send proposal email");
       toast.error(msg);
       console.error(err);
     } finally {

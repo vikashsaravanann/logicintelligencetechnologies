@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -113,7 +114,7 @@ export default function NewEngagementForm() {
       });
       setEmailStatusNote(data.emailMessage || null);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "An unexpected error occurred.";
+      const message = errorText(err, "An unexpected error occurred.");
       setError(message);
     } finally {
       setLoading(false);
@@ -168,7 +169,7 @@ export default function NewEngagementForm() {
         setEmailStatusNote(`Failed to send email: ${data.message}`);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to trigger email";
+      const msg = errorText(err, "Failed to trigger email");
       setEmailStatusNote(msg);
     } finally {
       setResendingEmail(false);

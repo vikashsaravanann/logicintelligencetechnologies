@@ -5,14 +5,12 @@ import {
   QuotationLineItem,
   QuotationVersion,
   QuotationCoupon,
-  CouponRedemption,
   QuotationAuditLog,
   ServiceCatalogItem,
   QuotationCategoryCode,
   QuotationStatus,
   DeliveryState,
   CreateQuotationDraftInput,
-  UpdateQuotationDraftInput,
   QuotationLineItemInput,
   CreateCouponInput,
 } from "@/types/quotations";
@@ -20,9 +18,14 @@ import {
   calculateQuotation,
   calculateLineTotal,
   calculateDiscount,
+  couponHasDiscount,
+  couponProblem,
   validatePublishReadiness,
 } from "@/lib/quotations/pricing";
 import { CANONICAL_SERVICES_CATALOG } from "@/lib/quotations/catalog-seed-data";
+
+/** How long a new quotation can be accepted. */
+export const QUOTATION_VALIDITY_DAYS = 14;
 
 // ── Database Row Mappers ─────────────────────────────────────────────────────
 
@@ -318,7 +321,7 @@ export async function listQuotations(options?: {
   limit?: number;
 }): Promise<{ quotations: QuotationRecord[]; total: number; page: number; limit: number }> {
   const page = Math.max(1, options?.page || 1);
-  const limit = Math.min(100, Math.max(1, options?.limit || 20));
+  const limit = Math.min(500, Math.max(1, options?.limit || 20));
   const offset = (page - 1) * limit;
 
   if (!isAdminClientConfigured()) {
@@ -491,7 +494,7 @@ export async function createQuotationDraft(
     sort_order: item.sort_order ?? (idx + 1) * 10,
   }));
 
-  const calc = calculateQuotation(domainLines);
+  const calc = calculateQuotation(domainLines, null, input.discount_paise ?? 0);
 
   const payload = {
     quotation_ref: quotationRef,
@@ -505,10 +508,14 @@ export async function createQuotationDraft(
     project_title: input.project_title.trim(),
     project_brief: input.project_brief?.trim() || null,
     timeline_estimate: input.timeline_estimate?.trim() || "2 to 4 weeks",
+    billing_address: Array.isArray(input.billing_address) ? input.billing_address.join(", ") : input.billing_address?.trim() || null,
+    city_state_pin: input.city_state_pin?.trim() || null,
     status: "draft",
     delivery_state: "not_sent",
     subtotal_paise: calc.subtotalPaise,
     discount_paise: calc.discountPaise,
+    discount_label: input.discount_label || null,
+    applied_coupon_code: input.applied_coupon_code || null,
     tax_paise: calc.taxPaise,
     total_payable_paise: calc.totalPayablePaise,
     milestone1_paise: calc.milestone1Paise,
@@ -536,7 +543,13 @@ export async function createQuotationDraft(
   const createdQuote = mapDbRowToQuotation(data);
 
   if (rawLines.length > 0) {
-    await saveQuotationLineItems(createdQuote.id, rawLines);
+    try {
+      await saveQuotationLineItems(createdQuote.id, rawLines);
+    } catch (lineError) {
+      // A quotation without its services must not stay behind.
+      await supabaseAdmin.from("quotations").delete().eq("id", createdQuote.id).eq("status", "draft");
+      throw lineError;
+    }
   }
 
   await logQuotationAudit(
@@ -548,83 +561,6 @@ export async function createQuotationDraft(
   );
 
   return createdQuote;
-}
-
-export async function updateQuotationDraft(
-  id: string,
-  input: UpdateQuotationDraftInput
-): Promise<QuotationRecord> {
-  const existing = await getQuotationById(id);
-  if (!existing) {
-    throw new Error(`Quotation with id "${id}" not found`);
-  }
-
-  if (["accepted", "revoked", "expired"].includes(existing.status)) {
-    throw new Error(
-      `Quotation in status "${existing.status}" cannot be modified.`
-    );
-  }
-
-  const updates: Record<string, any> = {
-    updated_at: new Date().toISOString(),
-  };
-
-  if (input.recipient_name !== undefined) updates.contact_name = input.recipient_name.trim();
-  if (input.recipient_email !== undefined) updates.contact_email = input.recipient_email.trim().toLowerCase();
-  if (input.recipient_phone !== undefined) updates.contact_phone = input.recipient_phone?.trim() || null;
-  if (input.company_name !== undefined) updates.company_name = input.company_name.trim();
-  if (input.project_title !== undefined) updates.project_title = input.project_title.trim();
-  if (input.project_brief !== undefined) updates.project_brief = input.project_brief?.trim() || null;
-  if (input.timeline_estimate !== undefined) updates.timeline_estimate = input.timeline_estimate?.trim() || null;
-  if (input.currency !== undefined) updates.currency = input.currency;
-  if (input.internal_notes !== undefined) updates.internal_notes = input.internal_notes;
-  if (input.valid_until !== undefined && input.valid_until) updates.valid_until = input.valid_until;
-  if (input.discount_paise !== undefined) updates.discount_paise = Math.max(0, input.discount_paise);
-  if (input.discount_label !== undefined) updates.discount_label = input.discount_label;
-  if (input.applied_coupon_code !== undefined) updates.applied_coupon_code = input.applied_coupon_code;
-  if (input.tax_mode !== undefined) updates.tax_mode = input.tax_mode;
-  if (input.tax_rate_bps !== undefined) updates.tax_rate_bps = input.tax_rate_bps;
-  if (input.tax_paise !== undefined) updates.tax_paise = input.tax_paise;
-
-  // If line items supplied, sync them and recalculate
-  if (input.line_items) {
-    await saveQuotationLineItems(id, input.line_items);
-  } else {
-    // If no new line items supplied, recalculate using existing lines
-    const currentLines = await getQuotationLineItems(id);
-    const calc = calculateQuotation(
-      currentLines,
-      null,
-      updates.discount_paise !== undefined ? updates.discount_paise : existing.discount_paise,
-      updates.tax_paise !== undefined ? updates.tax_paise : existing.tax_paise
-    );
-    updates.subtotal_paise = calc.subtotalPaise;
-    updates.discount_paise = calc.discountPaise;
-    updates.tax_paise = calc.taxPaise;
-    updates.total_payable_paise = calc.totalPayablePaise;
-    updates.milestone1_paise = calc.milestone1Paise;
-    updates.milestone2_paise = calc.milestone2Paise;
-  }
-
-  const { data, error } = await supabaseAdmin
-    .from("quotations")
-    .update(updates)
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error || !data) {
-    console.error("[quotations-db] updateQuotationDraft error:", error);
-    throw new Error(error?.message || "Failed to update quotation draft");
-  }
-
-  const updated = mapDbRowToQuotation(data);
-
-  await logQuotationAudit(id, "draft_updated", undefined, undefined, {
-    fieldsUpdated: Object.keys(updates),
-  });
-
-  return updated;
 }
 
 export async function saveQuotationLineItems(
@@ -639,16 +575,13 @@ export async function saveQuotationLineItems(
     throw new Error(`Quotation with id "${quotationId}" not found`);
   }
 
-  // 2. Delete existing unversioned line items for this draft
-  const { error: deleteError } = await supabaseAdmin
-    .from("quotation_line_items")
-    .delete()
-    .eq("quotation_id", quotationId)
-    .is("version_id", null);
-
-  if (deleteError) {
-    console.error("[quotations-db] saveQuotationLineItems delete error:", deleteError);
+  if (["accepted", "revoked", "archived"].includes(quotation.status)) {
+    throw new Error(`This quotation is ${quotation.status} and cannot be changed.`);
   }
+
+  // 2. The earlier lines are removed after the new ones are saved. Published versions keep their own copy (lines_snapshot).
+  const { data: earlier, error: earlierError } = await supabaseAdmin.from("quotation_line_items").select("id").eq("quotation_id", quotationId);
+  if (earlierError) throw new Error("The services could not be read. Please try again.");
 
   // 3. Prepare fresh records
   const domainLines: QuotationLineItem[] = [];
@@ -689,7 +622,7 @@ export async function saveQuotationLineItems(
       category_name: item.category_name || "General Services",
       title: item.title,
       public_scope: item.scope_summary || item.public_scope || "",
-      deliverables: JSON.stringify(item.deliverables || []),
+      deliverables: item.deliverables || [],
       unit: item.unit || "project",
       quantity: qty,
       quoted_unit_price_paise: unitPrice,
@@ -712,6 +645,14 @@ export async function saveQuotationLineItems(
     }
   }
 
+  if (earlier?.length) {
+    const { error: deleteError } = await supabaseAdmin.from("quotation_line_items").delete().in("id", earlier.map((l) => l.id));
+    if (deleteError) {
+      console.error("[quotations-db] earlier lines not removed:", deleteError.message);
+      throw new Error("The earlier services could not be replaced. Please try again.");
+    }
+  }
+
   // 4. Recalculate quotation financials and update quotation header
   const calc = calculateQuotation(
     domainLines,
@@ -720,7 +661,7 @@ export async function saveQuotationLineItems(
     quotation.tax_paise
   );
 
-  await supabaseAdmin
+  const { error: totalsError } = await supabaseAdmin
     .from("quotations")
     .update({
       subtotal_paise: calc.subtotalPaise,
@@ -732,6 +673,7 @@ export async function saveQuotationLineItems(
       updated_at: new Date().toISOString(),
     })
     .eq("id", quotationId);
+  if (totalsError) throw new Error("The totals could not be saved. Please try again.");
 
   return getQuotationLineItems(quotationId);
 }
@@ -747,6 +689,10 @@ export async function publishQuotation(
     throw new Error(`Quotation with id "${id}" not found`);
   }
 
+  if (["accepted", "revoked", "archived"].includes(quotation.status)) {
+    throw new Error(`This quotation is ${quotation.status} and cannot be published again. Make a copy instead.`);
+  }
+
   const lines = await getQuotationLineItems(id);
 
   // CRITICAL: Validate publish readiness (zero unpriced leakage)
@@ -759,7 +705,19 @@ export async function publishQuotation(
 
   const secureToken = quotation.secure_token || generateSecureToken();
   const tokenHash = crypto.createHash("sha256").update(secureToken).digest("hex");
-  const nextVersionNumber = quotation.version_number || 1;
+  const { data: lastVersion, error: lastVersionError } = await supabaseAdmin
+    .from("quotation_versions")
+    .select("version_number")
+    .eq("quotation_id", quotation.id)
+    .order("version_number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (lastVersionError) throw new Error("The earlier versions could not be read. Please try again.");
+  const nextVersionNumber = Number(lastVersion?.version_number ?? 0) + 1;
+  const validUntil =
+    quotation.valid_until && Date.parse(quotation.valid_until) > Date.now()
+      ? quotation.valid_until
+      : new Date(Date.now() + QUOTATION_VALIDITY_DAYS * 86_400_000).toISOString();
 
   // Build immutable version snapshot
   const clientSnapshot = {
@@ -815,7 +773,7 @@ export async function publishQuotation(
       status: "published",
       approved_by: adminUserId,
       published_at: new Date().toISOString(),
-      valid_until: quotation.valid_until || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      valid_until: validUntil,
     })
     .select()
     .single();
@@ -826,11 +784,11 @@ export async function publishQuotation(
   }
 
   // 2. Link draft line items to the new version
-  await supabaseAdmin
+  const { error: linkError } = await supabaseAdmin
     .from("quotation_line_items")
     .update({ version_id: versionData.id })
-    .eq("quotation_id", quotation.id)
-    .is("version_id", null);
+    .eq("quotation_id", quotation.id);
+  if (linkError) throw new Error("The services could not be linked to the new version. Please try again.");
 
   // 3. Update quotation status to 'published'
   const { data: updatedQuoteData, error: updateError } = await supabaseAdmin
@@ -840,6 +798,7 @@ export async function publishQuotation(
       secure_token: secureToken,
       token_hash: tokenHash,
       latest_version_number: nextVersionNumber,
+      valid_until: validUntil,
       approved_by: adminUserId,
       published_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -894,6 +853,8 @@ export async function duplicateQuotation(
     project_title: `${source.project_title} (Copy)`,
     project_brief: source.project_brief,
     timeline_estimate: source.timeline_estimate,
+    billing_address: Array.isArray(source.billing_address) ? source.billing_address.join(", ") : source.billing_address,
+    city_state_pin: source.city_state_pin,
     status: "draft",
     delivery_state: "not_sent",
     subtotal_paise: source.subtotal_paise,
@@ -907,8 +868,8 @@ export async function duplicateQuotation(
     secure_token: secureToken,
     token_hash: tokenHash,
     latest_version_number: 1,
-    valid_until: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    internal_notes: `Cloned from ${source.quotation_ref}`,
+    valid_until: new Date(Date.now() + QUOTATION_VALIDITY_DAYS * 86_400_000).toISOString(),
+    internal_notes: `Copied from ${source.quotation_ref}`,
     created_by: adminUserId,
   };
 
@@ -956,38 +917,6 @@ export async function duplicateQuotation(
   return newQuote;
 }
 
-export async function revokeQuotation(
-  id: string,
-  adminUserId: string,
-  reason?: string
-): Promise<QuotationRecord> {
-  const quotation = await getQuotationById(id);
-  if (!quotation) {
-    throw new Error(`Quotation with id "${id}" not found`);
-  }
-
-  const { data, error } = await supabaseAdmin
-    .from("quotations")
-    .update({
-      status: "revoked",
-      revoked_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error || !data) {
-    throw new Error(error?.message || "Failed to revoke quotation");
-  }
-
-  await logQuotationAudit(id, "quotation_revoked", adminUserId, undefined, {
-    reason: reason || "Revoked by staff",
-  });
-
-  return mapDbRowToQuotation(data);
-}
-
 // ── 5. Coupon Engine & Validation ───────────────────────────────────────────
 
 export async function validateCouponCode(
@@ -1023,36 +952,8 @@ export async function validateCouponCode(
 
     const coupon = mapDbRowToCoupon(couponRow);
 
-    if (!coupon.is_active) {
-      return { isValid: false, discountPaise: 0, label: "", error: "This coupon is currently inactive" };
-    }
-
-    const now = new Date();
-    if (coupon.starts_at && new Date(coupon.starts_at) > now) {
-      return { isValid: false, discountPaise: 0, label: "", error: "This coupon campaign has not yet started" };
-    }
-    if (coupon.expires_at && new Date(coupon.expires_at) < now) {
-      return { isValid: false, discountPaise: 0, label: "", error: "This coupon has expired" };
-    }
-
-    if (coupon.max_redemptions && coupon.current_redemptions >= coupon.max_redemptions) {
-      return { isValid: false, discountPaise: 0, label: "", error: "Coupon redemption limit reached" };
-    }
-
-    if (coupon.min_subtotal_paise && subtotalPaise < coupon.min_subtotal_paise) {
-      return {
-        isValid: false,
-        discountPaise: 0,
-        label: "",
-        error: `Quotation subtotal must be at least ₹${coupon.min_subtotal_paise / 100} to use this coupon`,
-      };
-    }
-
-    if (coupon.allowed_client_ids && coupon.allowed_client_ids.length > 0) {
-      if (!clientId || !coupon.allowed_client_ids.includes(clientId)) {
-        return { isValid: false, discountPaise: 0, label: "", error: "This coupon is restricted to specific accounts" };
-      }
-    }
+    const problem = couponProblem(coupon, subtotalPaise, clientId);
+    if (problem) return { isValid: false, discountPaise: 0, label: "", error: problem };
 
     const { discountPaise, label } = calculateDiscount(subtotalPaise, coupon, 0);
 
@@ -1069,52 +970,6 @@ export async function validateCouponCode(
       label: "",
       error: err.message || "Failed to validate coupon",
     };
-  }
-}
-
-export async function recordCouponRedemption(
-  quotationId: string,
-  couponId: string,
-  discountPaise: number,
-  clientIdentifier?: string
-): Promise<CouponRedemption | null> {
-  if (!isAdminClientConfigured()) return null;
-
-  try {
-    const { data: redemption, error } = await supabaseAdmin
-      .from("quotation_coupon_redemptions")
-      .insert({
-        coupon_id: couponId,
-        quotation_id: quotationId,
-        discount_paise: discountPaise,
-        signer_email: (clientIdentifier || "client@unknown.com").toLowerCase(),
-      })
-      .select()
-      .single();
-
-    if (!error) {
-      // Increment redemption count on coupon
-      const { data: currentCoupon } = await supabaseAdmin
-        .from("quotation_coupons")
-        .select("redemptions_count")
-        .eq("id", couponId)
-        .single();
-
-      if (currentCoupon) {
-        await supabaseAdmin
-          .from("quotation_coupons")
-          .update({
-            redemptions_count: (currentCoupon.redemptions_count || 0) + 1,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", couponId);
-      }
-    }
-
-    return redemption || null;
-  } catch (err) {
-    console.error("[quotations-db] recordCouponRedemption error:", err);
-    return null;
   }
 }
 
@@ -1181,6 +1036,11 @@ export async function createCoupon(input: CreateCouponInput): Promise<QuotationC
 }
 
 export async function toggleCouponStatus(id: string, isActive: boolean): Promise<QuotationCoupon> {
+  if (isActive) {
+    const { data: row } = await supabaseAdmin.from("quotation_coupons").select("*").eq("id", id).maybeSingle();
+    if (!row) throw new Error("This coupon was not found.");
+    if (!couponHasDiscount(mapDbRowToCoupon(row))) throw new Error(`Set a discount for ${row.code} before you switch it on.`);
+  }
   const { data, error } = await supabaseAdmin
     .from("quotation_coupons")
     .update({ is_active: isActive, updated_at: new Date().toISOString() })
@@ -1210,59 +1070,18 @@ export async function submitQuotationRevisionRequest(
     return { success: false, error: "Quotation not found" };
   }
 
-  // Try RPC request_quotation_revision_v6 first
-  try {
-    const { data: rpcRes, error: rpcErr } = await supabaseAdmin.rpc(
-      "request_quotation_revision_v6",
-      {
-        p_secure_token: quotation.secure_token || "",
-        p_requester_name: requester.name,
-        p_requester_email: requester.email,
-        p_notes: requester.notes,
-      }
-    );
-
-    if (!rpcErr && rpcRes && rpcRes.success) {
-      return { success: true, requestId: rpcRes.request_id };
-    }
-  } catch {
-    // Fall through to atomic fallback
+  const { data, error } = await supabaseAdmin.rpc("request_quotation_revision_v6", {
+    p_secure_token: quotation.secure_token || "",
+    p_requester_name: requester.name,
+    p_requester_email: requester.email,
+    p_notes: requester.notes,
+  });
+  if (error || !data) {
+    console.error("[quotations-db] revision request:", error?.message);
+    return { success: false, error: "Your notes could not be saved. Please try again." };
   }
-
-  try {
-    const { data, error } = await supabaseAdmin
-      .from("quotation_revision_requests")
-      .insert({
-        quotation_id: quotation.id,
-        requester_name: requester.name.trim(),
-        requester_email: requester.email.trim().toLowerCase(),
-        notes: requester.notes.trim(),
-        status: "pending",
-      })
-      .select()
-      .single();
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    await supabaseAdmin
-      .from("quotations")
-      .update({ status: "changes_requested", updated_at: new Date().toISOString() })
-      .eq("id", quotation.id);
-
-    await logQuotationAudit(
-      quotation.id,
-      "revision_requested",
-      undefined,
-      requester.email,
-      { notes: requester.notes, name: requester.name }
-    );
-
-    return { success: true, requestId: data?.id };
-  } catch (err: any) {
-    return { success: false, error: err.message };
-  }
+  if (!data.success) return { success: false, error: data.message || "Your notes could not be saved. Please try again." };
+  return { success: true, requestId: data.request_id };
 }
 
 export async function acceptQuotation(input: {
@@ -1272,13 +1091,16 @@ export async function acceptQuotation(input: {
   clientEmail: string;
   clientDesignation?: string;
   clientCompany?: string;
-  ipAddress?: string;
-  userAgent?: string;
+  /** The total the client saw. The database refuses the acceptance when it is not the saved total. */
+  expectedTotalPaise: number;
+  ipAddress?: string | null;
+  userAgent?: string | null;
 }): Promise<{
   success: boolean;
   quotationId?: string;
   quotationRef?: string;
   acceptanceId?: string;
+  alreadyAccepted?: boolean;
   message?: string;
   error?: string;
 }> {
@@ -1286,165 +1108,35 @@ export async function acceptQuotation(input: {
     return { success: false, error: "Database client unavailable" };
   }
 
-  // 1. First invoke atomic RPC function accept_quotation_v6
-  try {
-    const { data: rpcResult, error: rpcError } = await supabaseAdmin.rpc(
-      "accept_quotation_v6",
-      {
-        p_secure_token: input.secureToken,
-        p_signer_name: input.clientName,
-        p_signer_email: input.clientEmail,
-        p_signer_title: input.clientDesignation || "Authorized Signatory",
-        p_signer_company: input.clientCompany || "",
-        p_client_ip: input.ipAddress || null,
-        p_user_agent: input.userAgent || null,
-      }
-    );
-
-    if (!rpcError && rpcResult) {
-      if (rpcResult.success) {
-        return {
-          success: true,
-          quotationId: rpcResult.quotation_id,
-          quotationRef: rpcResult.quotation_ref,
-          acceptanceId: rpcResult.acceptance_id,
-          message: rpcResult.message || "Quotation accepted successfully",
-        };
-      } else {
-        return {
-          success: false,
-          error: rpcResult.message || rpcResult.error || "Quotation acceptance rejected",
-        };
-      }
-    }
-  } catch (e) {
-    console.warn("[quotations-db] accept_quotation_v6 RPC error, running transactional fallback:", e);
+  // One database function checks the status, the date and the total, and records everything together.
+  const { data, error } = await supabaseAdmin.rpc("accept_quotation_v6", {
+    p_secure_token: input.secureToken,
+    p_signer_name: input.clientName,
+    p_signer_email: input.clientEmail,
+    p_signer_title: input.clientDesignation || "Authorized Signatory",
+    p_signer_company: input.clientCompany || "",
+    p_expected_total_paise: input.expectedTotalPaise,
+    p_client_ip: input.ipAddress || null,
+    p_user_agent: input.userAgent || null,
+  });
+  if (error || !data) {
+    console.error("[quotations-db] acceptance:", error?.message);
+    return { success: false, error: "Your acceptance could not be saved. Please try again." };
   }
-
-  // 2. Transactional fallback if RPC is not loaded yet in environment
-  const quotation = await getQuotationByToken(input.secureToken);
-  if (!quotation) {
-    return { success: false, error: "Quotation not found for provided token" };
-  }
-
-  if (quotation.status === "accepted") {
-    return {
-      success: true,
-      quotationId: quotation.id,
-      quotationRef: quotation.quotation_ref,
-      message: "Quotation has already been accepted",
+  if (!data.success) {
+    const plain: Record<string, string> = {
+      PRICE_MISMATCH: "The total of this quotation has changed. Please reload the page and check it again.",
+      QUOTATION_EXPIRED: "This quotation has expired. Please ask us for a new one.",
+      INVALID_STATUS: "This quotation cannot be accepted right now. We may be preparing a new version for you.",
     };
+    return { success: false, error: plain[data.error] || data.message || "Your acceptance could not be saved. Please try again." };
   }
-
-  if (quotation.status !== "published") {
-    return {
-      success: false,
-      error: `Quotation cannot be accepted because status is ${quotation.status}`,
-    };
-  }
-
-  if (quotation.valid_until && new Date(quotation.valid_until) < new Date()) {
-    return { success: false, error: "Quotation validity period has expired" };
-  }
-
-  // Locate or create version
-  const version = (await getQuotationVersions(quotation.id))[0];
-  let versionId = version?.id;
-
-  if (!versionId) {
-    const published = await publishQuotation(quotation.id, "system-acceptance-auto");
-    versionId = published.latest_version_id || quotation.id;
-  }
-
-  // Insert acceptance record
-  const { data: acceptanceData, error: acceptanceError } = await supabaseAdmin
-    .from("quotation_acceptances")
-    .upsert(
-      {
-        quotation_id: quotation.id,
-        version_id: versionId,
-        signer_name: input.clientName.trim(),
-        signer_email: input.clientEmail.trim().toLowerCase(),
-        signer_title: input.clientDesignation?.trim() || "Authorized Signatory",
-        signer_company: input.clientCompany?.trim() || quotation.company_name,
-        accepted_total_paise: quotation.total_payable_paise,
-        terms_hash: crypto.createHash("sha256").update(quotation.id + versionId).digest("hex"),
-        client_ip: input.ipAddress || null,
-        user_agent: input.userAgent || null,
-      },
-      { onConflict: "quotation_id,version_id" }
-    )
-    .select()
-    .single();
-
-  if (acceptanceError) {
-    console.error("[quotations-db] quotation_acceptances fallback error:", acceptanceError);
-  }
-
-  // Update status to accepted
-  await supabaseAdmin
-    .from("quotations")
-    .update({
-      status: "accepted",
-      accepted_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", quotation.id);
-
-  // Advance linked client engagement stage if connected
-  if (quotation.engagement_id) {
-    try {
-      await supabaseAdmin
-        .from("client_engagements")
-        .update({
-          current_stage: "acceptance",
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", quotation.engagement_id);
-
-      await supabaseAdmin
-        .from("engagement_stages")
-        .update({
-          status: "completed",
-          updated_at: new Date().toISOString(),
-        })
-        .eq("engagement_id", quotation.engagement_id)
-        .in("stage_key", ["proposal", "acceptance"]);
-
-      await supabaseAdmin
-        .from("engagement_stages")
-        .update({
-          status: "available",
-          unlocked_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("engagement_id", quotation.engagement_id)
-        .eq("stage_key", "sow")
-        .eq("status", "locked");
-    } catch (e) {
-      console.warn("[quotations-db] Error advancing engagement stages:", e);
-    }
-  }
-
-  await logQuotationAudit(
-    quotation.id,
-    "quotation_accepted",
-    undefined,
-    input.clientEmail,
-    {
-      signer_name: input.clientName,
-      signer_email: input.clientEmail,
-      accepted_total_paise: quotation.total_payable_paise,
-    },
-    input.ipAddress
-  );
-
   return {
     success: true,
-    quotationId: quotation.id,
-    quotationRef: quotation.quotation_ref,
-    acceptanceId: acceptanceData?.id,
-    message: "Quotation accepted successfully",
+    quotationId: data.quotation_id,
+    quotationRef: data.quotation_ref,
+    acceptanceId: data.acceptance_id,
+    alreadyAccepted: Boolean(data.already_accepted),
   };
 }
 

@@ -4,7 +4,7 @@ import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getQuotationByToken, getQuotationById, getQuotationLineItems } from "@/lib/quotations/db";
-import { projectPublicQuotation } from "@/lib/quotations/pricing";
+import { isClientVisible, projectPublicQuotation } from "@/lib/quotations/pricing";
 import {
   generateQuotationPdf,
   LIT_QUOTATION_ISSUER,
@@ -174,16 +174,16 @@ export async function GET(
       );
     }
 
-    // Non-staff callers cannot view draft quotations
-    if (quotation.status === "draft" && !isStaff) {
+    // A client sees a quotation only after it was published
+    if (!isStaff && !isClientVisible(quotation.status)) {
       return NextResponse.json(
-        { error: "Forbidden: Quotations in draft status are not available for client access." },
+        { error: "This quotation is not ready yet." },
         { status: 403 }
       );
     }
 
-    // Non-staff callers cannot access expired quotations
-    if (!isStaff && quotation.valid_until && new Date(quotation.valid_until).getTime() < Date.now()) {
+    // An accepted quotation stays available; an old one that was not accepted does not
+    if (!isStaff && quotation.status !== "accepted" && quotation.valid_until && new Date(quotation.valid_until).getTime() < Date.now()) {
       return NextResponse.json(
         { error: "This quotation has expired and is no longer accessible." },
         { status: 410 }

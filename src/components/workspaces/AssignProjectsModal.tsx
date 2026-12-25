@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import React, { useState, useEffect, useId, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
@@ -114,7 +115,7 @@ export default function AssignProjectsModal({
         setAssignments(assignData.assignments);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load project assignment data";
+      const msg = errorText(err, "Failed to load project assignment data");
       setError(msg);
     } finally {
       setLoading(false);
@@ -345,7 +346,7 @@ export default function AssignProjectsModal({
       setActiveAction(null);
       if (onAssignmentUpdated) onAssignmentUpdated();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Operation failed";
+      const msg = errorText(err, "Operation failed");
       setError(msg);
     } finally {
       setSubmitting(false);

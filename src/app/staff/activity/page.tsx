@@ -4,7 +4,7 @@ import { formatIST } from "@/lib/format/datetime";
 
 export const dynamic = "force-dynamic";
 
-type Entry = { id: string; action: string; target_type: string | null; outcome: string | null; created_at: string };
+type Entry = { id: string; action: string; target_type: string | null; outcome: string | null; occurred_at: string };
 
 const label = (action: string) =>
   action.replace(/[._]/g, " ").replace(/\s+/g, " ").trim().replace(/^\w/, (c) => c.toUpperCase());
@@ -14,10 +14,11 @@ export default async function StaffActivityPage() {
   // Only this person's own actions.
   const { data, error } = await supabaseAdmin
     .from("admin_audit_log")
-    .select("id,action,target_type,outcome,created_at")
+    .select("id,action,target_type,outcome,occurred_at")
     .eq("actor_user_id", ctx.userId)
-    .order("created_at", { ascending: false })
+    .order("occurred_at", { ascending: false })
     .limit(100);
+  if (error) console.error("[staff-activity]", error.message);
   const rows = (data || []) as Entry[];
 
   return (
@@ -40,11 +41,11 @@ export default async function StaffActivityPage() {
               </div>
               <div className="flex items-center gap-3">
                 {r.outcome ? (
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${r.outcome === "success" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
-                    {r.outcome === "success" ? "Done" : label(r.outcome)}
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${r.outcome === "succeeded" ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+                    {r.outcome === "succeeded" ? "Done" : label(r.outcome)}
                   </span>
                 ) : null}
-                <span className="whitespace-nowrap text-xs text-slate-500">{formatIST(r.created_at)}</span>
+                <span className="whitespace-nowrap text-xs text-slate-500">{formatIST(r.occurred_at)}</span>
               </div>
             </li>
           ))}

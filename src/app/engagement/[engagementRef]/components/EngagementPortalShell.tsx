@@ -76,6 +76,7 @@ export function EngagementPortalShell({
             initialIsSuperAdmin={isSuperAdmin}
             title="Super Admin: Inspect Engagement in Admin Lifecycle Controller"
             showBadge
+            iconOnPhones
           />
           <IdentityCorrectionButton
             engagementId={engagementId}

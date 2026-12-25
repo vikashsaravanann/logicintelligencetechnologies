@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -68,7 +69,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
         proposalId: proposal.id,
       });
     } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+      setError(errorText(err, "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }

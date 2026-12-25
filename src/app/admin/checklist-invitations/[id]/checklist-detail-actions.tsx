@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -70,7 +71,7 @@ export function ChecklistDetailActions({
       setEmailSuccess(true);
       router.refresh();
     } catch (err: any) {
-      setEmailError(err?.message || "Failed to send email.");
+      setEmailError(errorText(err, "Failed to send email."));
     } finally {
       setSendingEmail(false);
     }
@@ -110,7 +111,7 @@ export function ChecklistDetailActions({
       setReviewSuccess(true);
       router.refresh();
     } catch (err: any) {
-      alert(err?.message || "Could not save review.");
+      alert(errorText(err, "Could not save review."));
     } finally {
       setSavingReview(false);
     }
@@ -137,7 +138,7 @@ export function ChecklistDetailActions({
       router.refresh();
       router.push(`/admin/proposals/${data.proposalId}`);
     } catch (err: any) {
-      alert(err?.message || "Failed to generate proposal draft.");
+      alert(errorText(err, "Failed to generate proposal draft."));
     } finally {
       setCreatingProposal(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useEffect, useState } from "react";
 import {
   Calendar as CalendarIcon,
@@ -140,7 +141,7 @@ export default function BookConsultationPage() {
       const sdkError = await openCashfreeCheckout(data.paymentSessionId, data.cashfreeMode);
       if (sdkError) throw new Error(sdkError);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(errorText(err, "Something went wrong. Please try again."));
       setLoading(false);
     }
   };

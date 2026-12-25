@@ -53,6 +53,7 @@ export type FounderAlert =
   | { kind: "support"; ticketRef: string; name: string; subject: string }
   | { kind: "proposal"; reference: string; customer: string; email: string; channel: string; services: string }
   | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string }
+  | { kind: "quotation"; event: "accepted" | "changes"; reference: string; customer: string; total: string; notes?: string }
   | { kind: "meeting"; customer: string; topic: string; when: string; link: string }
   | { kind: "handoff"; channel: string; name: string; message: string; waitingHours?: number }
   | { kind: "failure"; area: string; message: string }
@@ -83,6 +84,8 @@ export function founderAlertText(a: FounderAlert): string {
             ? [a.waitingHours ? `⏰ Still waiting ${a.waitingHours} h for a person on ${a.channel}: ${a.name}` : `🙋 A customer asked for a person on ${a.channel}: ${a.name}`, line("Message", a.message.slice(0, 300)), a.waitingHours ? "\nNobody has replied yet. At 24 h the AI apologises and takes the chat back." : "\nThe AI is paused for this chat. Reply from Admin → Inbox."]
           : a.kind === "meeting"
             ? [`📅 Consultation booked: ${a.customer}`, line("About", a.topic), line("When", a.when), `\nJoin Google Meet: ${a.link}`, "The client has the invite by email."]
+          : a.kind === "quotation"
+            ? [a.event === "accepted" ? `✅ Quotation accepted: ${a.reference}` : `✏️ Changes asked for quotation ${a.reference}`, line("Client", a.customer), line("Total", a.total), line("Notes", a.notes?.slice(0, 600)), "\nDetails: Admin → Quotations."]
           : a.kind === "proposal"
             ? [`📄 Proposal sent: ${a.reference}`, line("To", a.customer), line("Email", a.email), line("Services", a.services), line("Via", a.channel)]
             : [

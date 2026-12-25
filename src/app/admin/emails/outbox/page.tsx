@@ -77,7 +77,6 @@ function getStatusBadge(statusRaw: string | null | undefined) {
 function str(obj: any, ...keys: string[]): string {
   for (const key of keys) {
     if (obj[key] && typeof obj[key] === "string") return obj[key];
-    if (obj.metadata?.[key] && typeof obj.metadata[key] === "string") return obj.metadata[key];
   }
   return "—";
 }
@@ -85,7 +84,6 @@ function str(obj: any, ...keys: string[]): string {
 function getTemplateTag(obj: any): string {
   if (obj.template_key && typeof obj.template_key === "string") return obj.template_key;
   if (obj.category && typeof obj.category === "string") return obj.category.toUpperCase();
-  if (obj.metadata?.template) return String(obj.metadata.template);
   return "—";
 }
 
@@ -175,7 +173,7 @@ export default async function OutboxPage({
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] border-b border-[var(--lit-border-light,#DFE7EF)]">
                 <tr>
-                  <th className="px-5 py-3.5">Environment</th>
+                  <th className="px-5 py-3.5">Mailbox</th>
                   <th className="px-5 py-3.5">Recipient</th>
                   <th className="px-5 py-3.5">Subject</th>
                   <th className="px-5 py-3.5">Template / Tag</th>
@@ -191,13 +189,13 @@ export default async function OutboxPage({
                   const templateTag = getTemplateTag(r);
                   const sentAt = getSentAt(r);
                   const statusRaw = (typeof r.status === "string" ? r.status : null) ?? "queued";
-                  const entity = r.metadata?.entity || r.entity || "Corporate";
+                  const mailbox = r.sender === "noReply" ? "Automatic mail" : "Business mail";
 
                   return (
                     <tr key={(r.id as string) ?? i} className="hover:bg-slate-50/60 transition-colors">
                       <td className="px-5 py-3.5">
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-600">
-                          {entity}
+                          {mailbox}
                         </span>
                       </td>
                       <td className="px-5 py-3.5">

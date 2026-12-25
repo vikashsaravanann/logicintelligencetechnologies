@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default function InlineTicketForm() {
       }
       setTicketId(data.ticketRef || data.ticketId || "SUP-CREATED");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(errorText(err, "Something went wrong."));
     } finally {
       setSubmitting(false);
     }

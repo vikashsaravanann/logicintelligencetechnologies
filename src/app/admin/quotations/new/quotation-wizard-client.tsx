@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 
 import React, { useState, useMemo } from "react";
@@ -286,7 +287,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
 
       router.push(`/admin/quotations/${data.quotation.id}`);
     } catch (err: any) {
-      setErrorMsg(err.message || "Failed to submit quotation");
+      setErrorMsg(errorText(err, "Failed to submit quotation"));
     } finally {
       setSubmitting(false);
     }

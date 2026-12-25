@@ -147,13 +147,13 @@ export default async function ClientSupportPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="stack-table w-full text-left text-sm">
             <thead className="border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] text-[11px] font-mono uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
               <tr>
-                <th className="py-3.5 px-6">Ticket Subject &amp; Scope</th>
+                <th className="py-3.5 px-6">Subject</th>
                 <th className="py-3.5 px-6">Status</th>
-                <th className="py-3.5 px-6">Created Timestamp</th>
-                <th className="py-3.5 px-6 text-right">Actions</th>
+                <th className="py-3.5 px-6">Opened</th>
+                <th className="py-3.5 px-6 text-right">Open</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
@@ -171,7 +171,7 @@ export default async function ClientSupportPage() {
 
                   return (
                     <tr key={t.id} className="hover:bg-[var(--lit-cloud,#F7F9FC)]/60 transition-colors">
-                      <td className="py-4 px-6 max-w-md">
+                      <td data-label="Subject" className="py-4 px-6 max-w-md">
                         <Link
                           href={`/support/${t.id}`}
                           className="font-bold text-[var(--lit-navy,#0B2545)] hover:underline block break-words"
@@ -184,7 +184,7 @@ export default async function ClientSupportPage() {
                           </p>
                         )}
                       </td>
-                      <td className="py-4 px-6">
+                      <td data-label="Status" className="py-4 px-6">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider font-mono border ${statusClass}`}
                         >
@@ -196,10 +196,10 @@ export default async function ClientSupportPage() {
                           <span>{t.status || "Open"}</span>
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
+                      <td data-label="Opened" className="py-4 px-6 text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
                         {t.created_at ? formatIST(t.created_at, "datetime") : "—"}
                       </td>
-                      <td className="py-4 px-6 text-right">
+                      <td className="py-4 px-6 text-right max-md:text-left">
                         <Link
                           href={`/support/${t.id}`}
                           className={adminButton("secondary", "sm")}

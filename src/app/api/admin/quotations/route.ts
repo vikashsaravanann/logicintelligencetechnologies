@@ -1,37 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCapabilityApi } from "@/lib/auth/session";
-import { hasCapability } from "@/config/roles";
-import {
-  listQuotations,
-  createQuotation,
-  CreateQuotationInput,
-  redactQuotationForStaff,
-} from "@/lib/quotations/service";
+import { createQuotation, type CreateQuotationInput } from "@/lib/quotations/service";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-export async function GET(req: NextRequest) {
-  const auth = await requireCapabilityApi(req, "proposals.read");
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.message }, { status: auth.status });
-  }
-
-  const { searchParams } = new URL(req.url);
-  const status = searchParams.get("status") || undefined;
-  const search = searchParams.get("search") || undefined;
-
-  const quotations = await listQuotations({ status, search });
-  const canReadPrices = hasCapability(auth.session.role, "quotation.price.read");
-  const payload = canReadPrices
-    ? quotations
-    : quotations.map((q) => redactQuotationForStaff(q));
-
-  return NextResponse.json({
-    quotations: payload,
-    financialRedacted: !canReadPrices,
-  });
-}
 
 export async function POST(req: NextRequest) {
   // Policy 1: Only Super Admin may create commercial quotations with unit prices.
@@ -50,8 +22,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const actorEmail = auth.session.email || "admin@logicintelligencetechnologies.in";
-    const result = await createQuotation(body, actorEmail);
+    const result = await createQuotation(body, { userId: auth.session.userId });
 
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: 400 });

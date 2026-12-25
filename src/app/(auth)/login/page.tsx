@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -219,7 +220,7 @@ export default function LoginPage() {
       if (error) throw error;
       setServerSuccess("If that email is registered, a reset link is on its way. Check inbox and spam.");
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Could not send reset email.";
+      const message = errorText(err, "Could not send reset email.");
       setServerError(friendlyAuthError(message));
     } finally {
       setIsLoading(false);
@@ -301,7 +302,7 @@ export default function LoginPage() {
         router.refresh();
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Authentication failed.";
+      const message = errorText(err, "Authentication failed.");
       if (!isSignUp && message.toLowerCase().includes("email not confirmed")) {
         await fetch("/api/auth/resend-code", {
           method: "POST",
@@ -349,7 +350,7 @@ export default function LoginPage() {
       setMode("signin");
       setEmailStepExpanded(true);
     } catch (err: unknown) {
-      setServerError(err instanceof Error ? err.message : "That code did not work.");
+      setServerError(errorText(err, "That code did not work."));
     } finally {
       setIsLoading(false);
     }

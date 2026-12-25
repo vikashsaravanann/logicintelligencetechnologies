@@ -1,265 +1,28 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { getStaffSession } from '@/lib/auth/session';
+import { requireCapabilityAction } from '@/lib/auth/session';
+import { notifyFounder } from '@/lib/omnichannel/founder';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import {
-  createQuotationDraft,
-  updateQuotationDraft,
-  publishQuotation,
-  duplicateQuotation,
-  revokeQuotation,
-  validateCouponCode,
   acceptQuotation,
-  submitQuotationRevisionRequest,
-  getQuotationById,
+  createCoupon,
   getQuotationByToken,
   getQuotationLineItems,
   logQuotationAudit,
-  listCoupons,
-  createCoupon,
+  submitQuotationRevisionRequest,
   toggleCouponStatus,
+  validateCouponCode,
 } from '@/lib/quotations/db';
-import { calculateQuotation } from '@/lib/quotations/pricing';
-import { sendQuotationEmail } from '@/lib/email/send-quotation-email';
-import {
-  CreateQuotationDraftInput,
-  UpdateQuotationDraftInput,
-  QuotationRecord,
-  QuotationLineItemInput,
-  CreateCouponInput,
-  QuotationCoupon,
-} from '@/types/quotations';
+import { calculateQuotation, formatPaiseToINR } from '@/lib/quotations/pricing';
+import type { CreateCouponInput, QuotationCoupon } from '@/types/quotations';
 
 export interface ActionResult<T = any> {
   success: boolean;
   data?: T;
   error?: string;
   message?: string;
-}
-
-// ── 1. Create Quotation Draft Action ─────────────────────────────────────────
-
-export async function createQuotationDraftAction(
-  formDataOrInput: FormData | CreateQuotationDraftInput
-): Promise<ActionResult<QuotationRecord>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const adminUserId = session?.userId || '00000000-0000-0000-0000-000000000001';
-
-    let input: CreateQuotationDraftInput;
-
-    if (formDataOrInput instanceof FormData) {
-      const companyName = String(formDataOrInput.get('company_name') || '').trim();
-      const recipientName = String(formDataOrInput.get('recipient_name') || '').trim();
-      const recipientEmail = String(formDataOrInput.get('recipient_email') || '').trim().toLowerCase();
-      const projectTitle = String(formDataOrInput.get('project_title') || '').trim();
-
-      if (!companyName || !recipientName || !recipientEmail || !projectTitle) {
-        return {
-          success: false,
-          error: 'Company name, recipient name, email, and project title are required.',
-        };
-      }
-
-      let lineItems: QuotationLineItemInput[] = [];
-      const lineItemsRaw = formDataOrInput.get('line_items');
-      if (typeof lineItemsRaw === 'string' && lineItemsRaw.trim()) {
-        try {
-          lineItems = JSON.parse(lineItemsRaw);
-        } catch {
-          // ignore parse error
-        }
-      }
-
-      input = {
-        company_name: companyName,
-        recipient_name: recipientName,
-        recipient_email: recipientEmail,
-        recipient_phone: String(formDataOrInput.get('recipient_phone') || '').trim() || null,
-        project_title: projectTitle,
-        project_brief: String(formDataOrInput.get('project_brief') || '').trim() || null,
-        timeline_estimate: String(formDataOrInput.get('timeline_estimate') || '2 to 4 weeks').trim(),
-        client_id: String(formDataOrInput.get('client_id') || '').trim() || null,
-        engagement_id: String(formDataOrInput.get('engagement_id') || '').trim() || null,
-        lead_id: String(formDataOrInput.get('lead_id') || '').trim() || null,
-        internal_notes: String(formDataOrInput.get('internal_notes') || '').trim() || null,
-        currency: 'INR',
-        created_by: adminUserId,
-        line_items: lineItems,
-      };
-    } else {
-      input = {
-        ...formDataOrInput,
-        created_by: formDataOrInput.created_by || adminUserId,
-      };
-    }
-
-    const quote = await createQuotationDraft(input);
-
-    revalidatePath('/admin/quotations');
-    return { success: true, data: quote, message: 'Quotation draft created successfully' };
-  } catch (err: any) {
-    console.error('[createQuotationDraftAction] error:', err);
-    return { success: false, error: err.message || 'Failed to create quotation draft' };
-  }
-}
-
-// ── 2. Update Quotation Draft Action ─────────────────────────────────────────
-
-export async function updateQuotationDraftAction(
-  id: string,
-  input: UpdateQuotationDraftInput
-): Promise<ActionResult<QuotationRecord>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const updated = await updateQuotationDraft(id, input);
-
-    revalidatePath('/admin/quotations');
-    revalidatePath(`/admin/quotations/${id}`);
-    return { success: true, data: updated, message: 'Quotation draft updated successfully' };
-  } catch (err: any) {
-    console.error('[updateQuotationDraftAction] error:', err);
-    return { success: false, error: err.message || 'Failed to update quotation draft' };
-  }
-}
-
-// ── 3. Publish Quotation Action ──────────────────────────────────────────────
-
-export async function publishQuotationAction(
-  id: string
-): Promise<ActionResult<QuotationRecord>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const adminUserId = session?.userId || '00000000-0000-0000-0000-000000000001';
-    const published = await publishQuotation(id, adminUserId);
-
-    // Automatically send quotation email to client upon publish
-    let emailStatus = 'pending';
-    if (published.recipient_email) {
-      try {
-        const lines = await getQuotationLineItems(published.id);
-        const selectedCount = lines.filter((l) => l.is_selected).length;
-        const emailResult = await sendQuotationEmail({
-          quotation: published,
-          recipientEmail: published.recipient_email,
-          selectedServicesCount: selectedCount,
-        });
-
-        if (emailResult.success) {
-          emailStatus = 'sent';
-          await logQuotationAudit(
-            published.id,
-            'email_sent',
-            adminUserId,
-            published.recipient_email,
-            {
-              recipient: published.recipient_email,
-              quotation_ref: published.quotation_ref,
-              auto_sent_on_publish: true,
-              delivery_status: emailResult.status,
-            }
-          );
-          await supabaseAdmin
-            .from('quotations')
-            .update({
-              delivery_state: 'email_sent',
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', published.id);
-        }
-      } catch (mailErr) {
-        console.error('[publishQuotationAction] Auto-email dispatch error:', mailErr);
-      }
-    }
-
-    revalidatePath('/admin/quotations');
-    revalidatePath(`/admin/quotations/${id}`);
-    if (published.secure_token) {
-      revalidatePath(`/quotation/${published.secure_token}`);
-    }
-
-    const emailNote = emailStatus === 'sent' ? ` and email sent to ${published.recipient_email}` : '';
-
-    return {
-      success: true,
-      data: published,
-      message: `Quotation ${published.quotation_ref} published successfully (v${published.version_number})${emailNote}`,
-    };
-  } catch (err: any) {
-    console.error('[publishQuotationAction] error:', err);
-    return { success: false, error: err.message || 'Failed to publish quotation' };
-  }
-}
-
-// ── 4. Duplicate Quotation Action ────────────────────────────────────────────
-
-export async function duplicateQuotationAction(
-  id: string
-): Promise<ActionResult<QuotationRecord>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const adminUserId = session?.userId || '00000000-0000-0000-0000-000000000001';
-    const cloned = await duplicateQuotation(id, adminUserId);
-
-    revalidatePath('/admin/quotations');
-    return {
-      success: true,
-      data: cloned,
-      message: `Quotation duplicated as ${cloned.quotation_ref}`,
-    };
-  } catch (err: any) {
-    console.error('[duplicateQuotationAction] error:', err);
-    return { success: false, error: err.message || 'Failed to duplicate quotation' };
-  }
-}
-
-// ── 5. Revoke Quotation Action ───────────────────────────────────────────────
-
-export async function revokeQuotationAction(
-  id: string,
-  reason?: string
-): Promise<ActionResult<QuotationRecord>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const adminUserId = session?.userId || '00000000-0000-0000-0000-000000000001';
-    const revoked = await revokeQuotation(id, adminUserId, reason);
-
-    revalidatePath('/admin/quotations');
-    revalidatePath(`/admin/quotations/${id}`);
-    if (revoked.secure_token) {
-      revalidatePath(`/quotation/${revoked.secure_token}`);
-    }
-
-    return {
-      success: true,
-      data: revoked,
-      message: `Quotation ${revoked.quotation_ref} revoked`,
-    };
-  } catch (err: any) {
-    console.error('[revokeQuotationAction] error:', err);
-    return { success: false, error: err.message || 'Failed to revoke quotation' };
-  }
 }
 
 // ── 6. Apply Coupon Action (Client or Admin) ─────────────────────────────────
@@ -304,38 +67,42 @@ export async function applyCouponAction(
       };
     }
 
-    const lines = await getQuotationLineItems(quotation.id);
-    const updatedCalc = calculateQuotation(
-      lines,
-      validation.coupon,
-      0,
-      quotation.tax_paise,
-      quotation
-    );
-
-    // If quotation is still a draft, persist the coupon code to the draft
-    if (quotation.status === 'draft') {
-      await supabaseAdmin
-        .from('quotations')
-        .update({
-          applied_coupon_code: validation.coupon.code,
-          discount_paise: validation.discountPaise,
-          discount_label: validation.label,
-          total_payable_paise: updatedCalc.totalPayablePaise,
-          milestone1_paise: updatedCalc.milestone1Paise,
-          milestone2_paise: updatedCalc.milestone2Paise,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', quotation.id);
-
-      revalidatePath(`/admin/quotations/${quotation.id}`);
+    if (quotation.discount_paise > 0) {
+      return { success: false, error: 'This quotation already has a discount.' };
     }
+
+    const lines = (await getQuotationLineItems(quotation.id)).filter((l) => l.is_selected);
+    const updatedCalc = calculateQuotation(lines, validation.coupon, 0, quotation.tax_paise, quotation);
+
+    // Saved before it is shown: the client accepts and pays the total on the screen.
+    const { data: saved, error: saveError } = await supabaseAdmin
+      .from('quotations')
+      .update({
+        applied_coupon_code: validation.coupon.code,
+        discount_paise: updatedCalc.discountPaise,
+        discount_label: validation.label,
+        total_payable_paise: updatedCalc.totalPayablePaise,
+        milestone1_paise: updatedCalc.milestone1Paise,
+        milestone2_paise: updatedCalc.milestone2Paise,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', quotation.id)
+      .eq('discount_paise', 0)
+      .in('status', ['draft', 'published', 'changes_requested'])
+      .select('id');
+    if (saveError || !saved?.length) {
+      return { success: false, error: 'The coupon could not be saved. Please try again.' };
+    }
+    await logQuotationAudit(quotation.id, 'coupon_applied', undefined, quotation.recipient_email, {
+      code: validation.coupon.code,
+      discount_paise: updatedCalc.discountPaise,
+      total_payable_paise: updatedCalc.totalPayablePaise,
+    });
+    revalidatePath(`/admin/quotations/${quotation.id}`);
 
     return {
       success: true,
       data: {
-        coupon: validation.coupon,
-        discountPaise: validation.discountPaise,
         discountLabel: validation.label,
         calculation: updatedCalc,
       },
@@ -356,14 +123,14 @@ export async function acceptQuotationClientAction(
     clientEmail: string;
     clientDesignation?: string;
     clientCompany?: string;
-    consentCheckboxes?: {
-      exact_version?: boolean;
-      scope_and_pricing?: boolean;
-      two_milestones?: boolean;
-      authority_declaration?: boolean;
+    consentCheckboxes: {
+      exact_version: boolean;
+      scope_and_pricing: boolean;
+      two_milestones: boolean;
+      authority_declaration: boolean;
     };
-    ipAddress?: string;
-    userAgent?: string;
+    /** The total on the client's screen. */
+    totalPaise: number;
   }
 ): Promise<ActionResult<any>> {
   try {
@@ -373,21 +140,15 @@ export async function acceptQuotationClientAction(
     }
 
     if (!clientDetails.clientName?.trim()) {
-      return { success: false, error: 'Signer full name is required for legal acceptance.' };
+      return { success: false, error: 'Please enter your full name.' };
     }
     if (!clientDetails.clientEmail?.trim()) {
-      return { success: false, error: 'Signer business email is required for legal acceptance.' };
+      return { success: false, error: 'Please enter your business email address.' };
     }
 
-    if (clientDetails.consentCheckboxes) {
-      const { exact_version, scope_and_pricing, two_milestones, authority_declaration } =
-        clientDetails.consentCheckboxes;
-      if (!exact_version || !scope_and_pricing || !two_milestones || !authority_declaration) {
-        return {
-          success: false,
-          error: 'All four formal acceptance consent affirmations must be checked.',
-        };
-      }
+    const consent = clientDetails.consentCheckboxes;
+    if (!consent?.exact_version || !consent.scope_and_pricing || !consent.two_milestones || !consent.authority_declaration) {
+      return { success: false, error: 'Please confirm all four points before you accept.' };
     }
 
     const quotation = await getQuotationByToken(cleanToken);
@@ -395,6 +156,7 @@ export async function acceptQuotationClientAction(
       return { success: false, error: 'Quotation not found for the provided access token.' };
     }
 
+    const h = await headers();
     const result = await acceptQuotation({
       quotationId: quotation.id,
       secureToken: cleanToken,
@@ -402,12 +164,19 @@ export async function acceptQuotationClientAction(
       clientEmail: clientDetails.clientEmail.trim().toLowerCase(),
       clientDesignation: clientDetails.clientDesignation?.trim(),
       clientCompany: clientDetails.clientCompany?.trim() || quotation.company_name,
-      ipAddress: clientDetails.ipAddress,
-      userAgent: clientDetails.userAgent,
+      expectedTotalPaise: Math.round(clientDetails.totalPaise),
+      ipAddress: (h.get('x-forwarded-for') || h.get('x-real-ip') || '').split(',')[0].trim() || null,
+      userAgent: h.get('user-agent')?.slice(0, 300) || null,
     });
 
     if (!result.success) {
-      return { success: false, error: result.error || 'Failed to record acceptance.' };
+      return { success: false, error: result.error || 'Your acceptance could not be saved. Please try again.' };
+    }
+    if (!result.alreadyAccepted) {
+      await notifyFounder(
+        { kind: 'quotation', event: 'accepted', reference: quotation.quotation_ref, customer: `${clientDetails.clientName.trim()}, ${quotation.company_name}`, total: formatPaiseToINR(quotation.total_payable_paise) },
+        `quotation-accepted:${quotation.id}`,
+      );
     }
 
     revalidatePath(`/quotation/${cleanToken}`);
@@ -417,7 +186,7 @@ export async function acceptQuotationClientAction(
     return {
       success: true,
       data: result,
-      message: result.message || 'Quotation accepted successfully. Statement of Work (SOW) unlocked.',
+      message: 'Quotation accepted.',
     };
   } catch (err: any) {
     console.error('[acceptQuotationClientAction] error:', err);
@@ -437,7 +206,7 @@ export async function requestQuotationRevisionClientAction(
       return { success: false, error: 'Quotation access token is required.' };
     }
     if (!details.notes?.trim()) {
-      return { success: false, error: 'Please describe the adjustments or scope changes requested.' };
+      return { success: false, error: 'Please write what should change.' };
     }
 
     const quotation = await getQuotationByToken(cleanToken);
@@ -452,8 +221,12 @@ export async function requestQuotationRevisionClientAction(
     });
 
     if (!result.success) {
-      return { success: false, error: result.error || 'Failed to submit revision request.' };
+      return { success: false, error: result.error || 'Your notes could not be saved. Please try again.' };
     }
+    await notifyFounder(
+      { kind: 'quotation', event: 'changes', reference: quotation.quotation_ref, customer: `${details.name || quotation.recipient_name}, ${quotation.company_name}`, total: formatPaiseToINR(quotation.total_payable_paise), notes: details.notes.trim() },
+      `quotation-changes:${result.requestId ?? quotation.id}`,
+    );
 
     revalidatePath(`/quotation/${cleanToken}`);
     revalidatePath('/admin/quotations');
@@ -462,7 +235,7 @@ export async function requestQuotationRevisionClientAction(
     return {
       success: true,
       data: result,
-      message: 'Revision request submitted. Our engineering team will review and update the proposal.',
+      message: 'Your notes were sent.',
     };
   } catch (err: any) {
     console.error('[requestQuotationRevisionClientAction] error:', err);
@@ -470,134 +243,18 @@ export async function requestQuotationRevisionClientAction(
   }
 }
 
-// ── 9. Send Quotation Email Action ───────────────────────────────────────────
-
-export async function sendQuotationEmailAction(
-  quotationId: string,
-  recipientEmail?: string
-): Promise<ActionResult<any>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const quotation = await getQuotationById(quotationId);
-    if (!quotation) {
-      return { success: false, error: `Quotation with id "${quotationId}" not found` };
-    }
-
-    if (!quotation.secure_token) {
-      return { success: false, error: 'Cannot send quotation without an active access token.' };
-    }
-
-    const lines = await getQuotationLineItems(quotation.id);
-    const selectedCount = lines.filter((l) => l.is_selected).length;
-    const targetEmail = (recipientEmail || quotation.recipient_email || '').trim();
-
-    // 1. Dispatch email
-    const emailResult = await sendQuotationEmail({
-      quotation,
-      recipientEmail: targetEmail,
-      selectedServicesCount: selectedCount,
-    });
-
-    if (emailResult.success) {
-      // 2. Log audit entry 'email_sent'
-      await logQuotationAudit(
-        quotation.id,
-        'email_sent',
-        session?.userId,
-        targetEmail,
-        {
-          recipient: targetEmail,
-          quotation_ref: quotation.quotation_ref,
-          delivery_status: emailResult.status,
-          correlation_id: quotation.id,
-        }
-      );
-
-      // 3. Update delivery_state = 'email_sent'
-      await supabaseAdmin
-        .from('quotations')
-        .update({
-          delivery_state: 'email_sent',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', quotation.id);
-
-      revalidatePath('/admin/quotations');
-      revalidatePath(`/admin/quotations/${quotation.id}`);
-
-      return {
-        success: true,
-        message: `Quotation sent successfully to ${targetEmail}`,
-      };
-    } else {
-      await logQuotationAudit(
-        quotation.id,
-        'email_failed',
-        session?.userId,
-        targetEmail,
-        {
-          recipient: targetEmail,
-          error: emailResult.message,
-          error_code: emailResult.errorCode,
-        }
-      );
-
-      await supabaseAdmin
-        .from('quotations')
-        .update({
-          delivery_state: 'email_failed',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', quotation.id);
-
-      return {
-        success: false,
-        error: emailResult.message || 'Failed to deliver quotation email',
-      };
-    }
-  } catch (err: any) {
-    console.error('[sendQuotationEmailAction] error:', err);
-    return { success: false, error: err.message || 'Failed to dispatch quotation email' };
-  }
-}
-
-// ── 10. Coupon Management Actions ────────────────────────────────────────────
-
-export async function listCouponsAction(
-  activeOnly?: boolean
-): Promise<ActionResult<QuotationCoupon[]>> {
-  try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
-
-    const coupons = await listCoupons(activeOnly);
-    return { success: true, data: coupons };
-  } catch (err: any) {
-    console.error('[listCouponsAction] error:', err);
-    return { success: false, error: err.message || 'Failed to list coupons' };
-  }
-}
+// ── Coupons (founder only) ──────────────────────────────────────────────────
 
 export async function createCouponAction(
   input: CreateCouponInput
 ): Promise<ActionResult<QuotationCoupon>> {
   try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
+    const session = await requireCapabilityAction('coupon.manage', 'coupon.create');
 
-    const adminUserId = session?.userId || '00000000-0000-0000-0000-000000000001';
     const created = await createCoupon({
       ...input,
-      created_by: adminUserId,
-      approved_by: adminUserId,
+      created_by: session.userId,
+      approved_by: session.userId,
     });
 
     revalidatePath('/admin/quotations/coupons');
@@ -617,10 +274,7 @@ export async function toggleCouponStatusAction(
   isActive: boolean
 ): Promise<ActionResult<QuotationCoupon>> {
   try {
-    const session = await getStaffSession();
-    if (!session && process.env.NODE_ENV === 'production') {
-      return { success: false, error: 'Unauthorized: Staff credentials required.' };
-    }
+    await requireCapabilityAction('coupon.activate', 'coupon.toggle');
 
     const updated = await toggleCouponStatus(id, isActive);
 

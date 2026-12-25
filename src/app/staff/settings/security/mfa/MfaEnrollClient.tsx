@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useEffect, useState } from "react";
 import { getClientSupabase } from "@/lib/supabase/client";
@@ -51,7 +52,7 @@ export function MfaEnrollClient() {
       setQr(data.totp.qr_code);
       setSecret(data.totp.secret);
     } catch (e: any) {
-      setError(e?.message || "Enrollment failed");
+      setError(errorText(e, "Enrollment failed"));
     } finally {
       setBusy(false);
     }
@@ -86,7 +87,7 @@ export function MfaEnrollClient() {
       setCode("");
       await refresh();
     } catch (e: any) {
-      setError(e?.message || "Verification failed");
+      setError(errorText(e, "Verification failed"));
     } finally {
       setBusy(false);
     }

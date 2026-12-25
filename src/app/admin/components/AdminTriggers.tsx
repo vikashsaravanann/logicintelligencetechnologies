@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState, type ReactNode } from "react";
 import {
@@ -113,7 +114,7 @@ export function AdminTriggers() {
       const verb = status.toLowerCase().includes("sent") ? "sent" : "queued";
       setSuccessMsg(`Trigger email ${verb} (${activeTab}) → ${formData.email.trim()}`);
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Request failed");
+      setErrorMsg(errorText(err, "Request failed"));
     } finally {
       setLoading(false);
     }

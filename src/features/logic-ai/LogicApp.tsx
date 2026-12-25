@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -1021,7 +1022,7 @@ export default function LogicApp({
         if (!uploadedRef) throw new Error("Could not upload file. Please check your connection and try again.");
         setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "ready", ref: uploadedRef!, error: undefined } : x)));
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Upload failed";
+        const msg = errorText(e, "Upload failed");
         setFileNote(`Could not upload "${pf.name}": ${msg}`);
         setFiles((prev) => prev.map((x) => (x.key === pf.key ? { ...x, state: "error", error: msg } : x)));
       }

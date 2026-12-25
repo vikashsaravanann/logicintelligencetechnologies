@@ -10,7 +10,10 @@ import {
   QuotationVersion,
   QuotationStatus,
 } from "@/types/quotations";
+import { COMPANY } from "@/config/company";
+import { formatIST } from "@/lib/format/datetime";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
+import type { QuotationDetails } from "@/lib/quotations/service";
 import { LinePriceEditor } from "./line-price-editor";
 import {
   FileText,
@@ -41,26 +44,17 @@ import {
 } from "lucide-react";
 
 interface QuotationDetailClientProps {
-  initialData: {
-    quotation: QuotationRecord;
-    lines: QuotationLineItem[];
-    versions: QuotationVersion[];
-    auditLogs: Array<{
-      id: string;
-      quotation_id: string;
-      action: string;
-      actor_email?: string | null;
-      details: Record<string, unknown>;
-      created_at: string;
-    }>;
-    acceptance?: {
-      id: string;
-      signer_name: string;
-      signer_email: string;
-      signer_title?: string | null;
-      created_at: string;
-    } | null;
-  };
+  initialData: QuotationDetails;
+}
+
+/** "quotation_published" → "Quotation published" */
+const plainWords = (key: string) => key.replace(/[._]/g, " ").replace(/\bpaise\b/, "").replace(/\s+/g, " ").trim().replace(/^\w/, (c) => c.toUpperCase());
+
+/** The details of one history entry as label and value; internal ids are left out. */
+function readableDetails(details: Record<string, unknown> | null | undefined): Array<[string, string]> {
+  return Object.entries(details ?? {})
+    .filter(([key, value]) => value !== null && value !== undefined && value !== "" && typeof value !== "object" && !/(_id|hash)$/.test(key))
+    .map(([key, value]) => [plainWords(key), /paise$/.test(key) ? formatPaiseToINR(Number(value)) : String(value)]);
 }
 
 export function QuotationDetailClient({ initialData }: QuotationDetailClientProps) {
@@ -74,12 +68,10 @@ export function QuotationDetailClient({ initialData }: QuotationDetailClientProp
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [emailStatus, setEmailStatus] = useState<string | null>(null);
 
-  const { quotation, lines, versions, auditLogs, acceptance } = data;
+  const { quotation, lines, versions, auditLogs, changeRequests, acceptance } = data;
+  const isRevision = quotation.status === "changes_requested";
 
-  const clientPortalUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/quotation/${quotation.secure_token}`
-      : `/quotation/${quotation.secure_token}`;
+  const clientPortalUrl = `${COMPANY.websiteUrl}/quotation/${quotation.secure_token}`;
 
   const emailDraftSubject = `Quotation ${quotation.quotation_ref}: ${quotation.project_title} — Logic Intelligence Technologies`;
   const emailDraftBody = `Dear ${quotation.recipient_name},
@@ -93,13 +85,13 @@ Quotation Summary:
 • Total Payable: ${formatPaiseToINR(quotation.total_payable_paise)}
 • Milestone 1 (50% Upfront): ${formatPaiseToINR(quotation.milestone_1_paise)}
 • Milestone 2 (50% Completion): ${formatPaiseToINR(quotation.milestone_2_paise)}
-• Validity: 14 Days
+• Valid until: ${formatIST(quotation.valid_until, "date")}
 
 You can review the full itemized scope, deliverables, and digitally sign off on the secure client portal:
 ${clientPortalUrl}
 
 Or download the official PDF directly:
-${typeof window !== "undefined" ? window.location.origin : ""}/api/documents/quotation/${quotation.secure_token}/pdf
+${COMPANY.websiteUrl}/api/documents/quotation/${quotation.secure_token}/pdf
 
 Please feel free to reply directly or request revisions via the portal.
 
@@ -109,7 +101,7 @@ Logic Intelligence Technologies
 https://www.logicintelligencetechnologies.in`;
 
   const handlePublish = async () => {
-    if (!confirm("Publish this quotation and freeze version snapshot?")) return;
+    if (!confirm("Publish this quotation? The client can then open and accept it.")) return;
     setIsPublishing(true);
     try {
       const res = await fetch(`/api/admin/quotations/${quotation.id}/publish`, {
@@ -220,12 +212,12 @@ https://www.logicintelligencetechnologies.in`;
               )}
               {quotation.status === "accepted" && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  <ShieldCheck className="w-3 h-3" /> Accepted & Signed
+                  <ShieldCheck className="w-3 h-3" /> Accepted
                 </span>
               )}
               {quotation.status === "changes_requested" && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-                  <AlertCircle className="w-3 h-3" /> Revisions Requested
+                  <AlertCircle className="w-3 h-3" /> Changes requested
                 </span>
               )}
             </div>
@@ -238,14 +230,14 @@ https://www.logicintelligencetechnologies.in`;
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-2">
-            {quotation.status === "draft" && (
+            {(quotation.status === "draft" || isRevision) && (
               <button
                 onClick={handlePublish}
                 disabled={isPublishing}
                 className={adminButton("primary", "md")}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{isPublishing ? "Publishing..." : "Publish Quotation"}</span>
+                <span>{isPublishing ? "Publishing…" : isRevision ? "Publish new version" : "Publish"}</span>
               </button>
             )}
 
@@ -298,9 +290,9 @@ https://www.logicintelligencetechnologies.in`;
             </div>
           </div>
           <div>
-            <span className="text-slate-400">Dual Milestones</span>
+            <span className="text-slate-400">Payment</span>
             <div className="font-mono font-medium text-slate-700">
-              50% / 50% split
+              Two halves
             </div>
           </div>
           <div>
@@ -328,6 +320,21 @@ https://www.logicintelligencetechnologies.in`;
         </div>
       </div>
 
+      {changeRequests.length > 0 && quotation.status !== "accepted" && (
+        <section aria-labelledby="change-requests" className="rounded-xl border border-purple-200 bg-purple-50 p-5">
+          <h2 id="change-requests" className="text-sm font-bold text-purple-950">What the client asked to change</h2>
+          <ul className="mt-3 space-y-3">
+            {changeRequests.map((request) => (
+              <li key={request.id} className="text-sm text-purple-950">
+                <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{request.notes}</p>
+                <p className="mt-1 text-xs text-purple-800">{request.requester_name}, {request.requester_email}, {formatIST(request.created_at)}</p>
+              </li>
+            ))}
+          </ul>
+          {isRevision ? <p className="mt-3 text-xs text-purple-900">Change the prices or quantities below, then publish the new version. The client uses the same link.</p> : null}
+        </section>
+      )}
+
       {/* Tabs */}
       <div className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-1">
         <button
@@ -335,7 +342,7 @@ https://www.logicintelligencetechnologies.in`;
           className={tabButtonClass(activeTab === "items")}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Scope & Line Items ({lines.filter((l) => l.is_selected).length})</span>
+          <span>Services ({lines.filter((l) => l.is_selected).length})</span>
         </button>
 
         <button
@@ -343,7 +350,7 @@ https://www.logicintelligencetechnologies.in`;
           className={tabButtonClass(activeTab === "versions")}
         >
           <History className="w-3.5 h-3.5" />
-          <span>Version Snapshots ({versions.length})</span>
+          <span>Versions ({versions.length})</span>
         </button>
 
         <button
@@ -351,7 +358,7 @@ https://www.logicintelligencetechnologies.in`;
           className={tabButtonClass(activeTab === "audit")}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>Audit Log & Acceptance ({auditLogs.length})</span>
+          <span>History ({auditLogs.length})</span>
         </button>
       </div>
 
@@ -363,8 +370,8 @@ https://www.logicintelligencetechnologies.in`;
             <div className="p-4 bg-slate-50 border-b border-slate-200">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900">Itemized Scope & Technical Deliverables</h3>
-                  <p className="text-xs text-slate-500">Contractual lines included in this quotation.</p>
+                  <h3 className="text-sm font-bold text-slate-900">Services</h3>
+                  <p className="text-xs text-slate-500">The services in this quotation.</p>
                 </div>
                 {quotation.status === "draft" || quotation.status === "changes_requested" ? (
                   <LinePriceEditor quotationId={quotation.id} lines={lines} discountPaise={quotation.discount_paise ?? 0} taxPaise={quotation.tax_paise ?? 0} />
@@ -373,7 +380,7 @@ https://www.logicintelligencetechnologies.in`;
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="stack-table w-full text-left text-sm">
                 <thead className="bg-slate-50/50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
                   <tr>
                     <th className="py-3 px-4">#</th>
@@ -389,10 +396,10 @@ https://www.logicintelligencetechnologies.in`;
                     .filter((l) => l.is_selected)
                     .map((item, idx) => (
                       <tr key={item.id || idx} className="hover:bg-slate-50/50">
-                        <td className="py-3.5 px-4 font-mono text-xs text-slate-400">
+                        <td data-label="Item" className="py-3.5 px-4 font-mono text-xs text-slate-400">
                           {idx + 1}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Service" className="py-3.5 px-4">
                           <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded">
                             {item.service_code}
                           </span>
@@ -400,7 +407,7 @@ https://www.logicintelligencetechnologies.in`;
                             {item.title}
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 max-w-md">
+                        <td data-label="What it includes" className="py-3.5 px-4 max-w-md">
                           <p className="text-xs text-slate-600">{item.scope_summary}</p>
                           {item.deliverables && item.deliverables.length > 0 && (
                             <div className="flex flex-wrap gap-1 mt-1.5">
@@ -417,20 +424,20 @@ https://www.logicintelligencetechnologies.in`;
                           {item.included_at_no_additional_charge && (
                             <div className="mt-1">
                               <span className="inline-flex items-center text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                                Complimentary · {item.inclusion_rationale || "Approved Waiver"}
+                                Included at no extra charge{item.inclusion_rationale ? ` (${item.inclusion_rationale})` : ""}
                               </span>
                             </div>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-center font-mono text-xs">
+                        <td data-label="Quantity" className="py-3.5 px-4 text-center font-mono text-xs max-md:text-left">
                           {item.quantity}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs text-slate-700">
+                        <td data-label="Price" className="py-3.5 px-4 text-right font-mono text-xs text-slate-700 max-md:text-left">
                           {item.included_at_no_additional_charge
                             ? "₹0.00"
                             : formatPaiseToINR(item.quoted_unit_price_paise)}
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-xs font-bold text-slate-900">
+                        <td data-label="Amount" className="py-3.5 px-4 text-right font-mono text-xs font-bold text-slate-900 max-md:text-left">
                           {formatPaiseToINR(item.extended_amount_paise)}
                         </td>
                       </tr>
@@ -444,10 +451,10 @@ https://www.logicintelligencetechnologies.in`;
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Commercial Summary */}
             <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-slate-900">Financial Breakdown</h3>
+              <h3 className="text-sm font-bold text-slate-900">Price</h3>
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between text-slate-600">
-                  <span>Gross Subtotal</span>
+                  <span>Subtotal</span>
                   <span className="font-mono font-medium">{formatPaiseToINR(quotation.subtotal_paise)}</span>
                 </div>
                 {quotation.discount_paise > 0 && (
@@ -457,11 +464,11 @@ https://www.logicintelligencetechnologies.in`;
                   </div>
                 )}
                 <div className="flex justify-between text-slate-600">
-                  <span>Taxes (GST)</span>
-                  <span className="font-mono font-medium">₹0.00 (Exempt)</span>
+                  <span>GST</span>
+                  <span>{quotation.tax_paise > 0 ? formatPaiseToINR(quotation.tax_paise) : "Not charged"}</span>
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline text-sm font-bold text-[var(--lit-navy,#0B2545)]">
-                  <span>Total Payable (INR)</span>
+                  <span>Total to pay</span>
                   <span className="font-mono text-lg">{formatPaiseToINR(quotation.total_payable_paise)}</span>
                 </div>
               </div>
@@ -516,11 +523,11 @@ https://www.logicintelligencetechnologies.in`;
         </div>
       )}
 
-      {/* Tab 2: Version Snapshots */}
+      {/* Tab 2: Versions */}
       {activeTab === "versions" && (
         <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white overflow-hidden shadow-xs">
           <div className="p-4 bg-slate-50 border-b border-slate-200">
-            <h3 className="text-sm font-bold text-slate-900">Immutable Version Snapshots</h3>
+            <h3 className="text-sm font-bold text-slate-900">Immutable Versions</h3>
             <p className="text-xs text-slate-500">
               Every published version is cryptographically snapshotted with line snapshots and total payable.
             </p>
@@ -573,56 +580,59 @@ https://www.logicintelligencetechnologies.in`;
             <div className="rounded-xl border border-emerald-300 bg-emerald-50/60 p-5 shadow-xs space-y-3">
               <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <span>Legally Binding Digital Acceptance Certificate</span>
+                <span>Accepted by the client</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-1">
                 <div>
-                  <span className="text-emerald-700">Signatory:</span>
+                  <span className="text-emerald-700">Name:</span>
                   <div className="font-semibold text-slate-900">
                     {acceptance?.signer_name || quotation.recipient_name}
                   </div>
                   <div className="text-slate-500">{acceptance?.signer_title || "Authorized Representative"}</div>
                 </div>
                 <div>
-                  <span className="text-emerald-700">Signed Timestamp:</span>
+                  <span className="text-emerald-700">Accepted on:</span>
                   <div className="font-semibold text-slate-900">
-                    {quotation.accepted_at ? new Date(quotation.accepted_at).toLocaleString("en-IN") : "Recorded"}
+                    {formatIST(quotation.accepted_at)}
                   </div>
                 </div>
                 <div>
-                  <span className="text-emerald-700">Agreed Contract Value:</span>
+                  <span className="text-emerald-700">Total:</span>
                   <div className="font-mono font-bold text-slate-900">
                     {formatPaiseToINR(quotation.total_payable_paise)}
                   </div>
                 </div>
               </div>
               <div className="p-3 bg-white/80 rounded-lg text-[11px] text-slate-600 space-y-1">
-                <div>✓ Confirmed exact scope and specifications for Version {quotation.version_number}</div>
-                <div>✓ Accepted 50% upfront advance and 50% completion milestone terms</div>
-                <div>✓ Certified legal authorization to bind {quotation.company_name}</div>
+                <div>✓ Agreed to the services in version {quotation.version_number}</div>
+                <div>✓ Agreed to pay half before the work and half after the delivery</div>
+                <div>✓ Confirmed they may accept for {quotation.company_name}</div>
               </div>
             </div>
           )}
 
           {/* Audit Timeline */}
           <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">System Activity & Audit Log</h3>
+            <h3 className="text-sm font-bold text-slate-900">History</h3>
             <div className="divide-y divide-slate-100">
               {auditLogs.map((log) => (
-                <div key={log.id} className="py-3 flex items-start justify-between gap-4 text-xs">
-                  <div>
-                    <span className="font-mono font-bold text-slate-800">{log.action}</span>
+                <div key={log.id} className="py-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-xs">
+                  <div className="min-w-0">
+                    <span className="font-bold text-slate-800">{plainWords(log.action)}</span>
                     <div className="text-[11px] text-slate-500 mt-0.5">
-                      Actor: {log.actor_email || "System"}
+                      {log.actor_email || "Website"}
                     </div>
-                    {log.details && Object.keys(log.details).length > 0 && (
-                      <pre className="mt-1 text-[10px] bg-slate-50 p-1.5 rounded font-mono text-slate-600 max-w-xl overflow-x-auto">
-                        {JSON.stringify(log.details, null, 2)}
-                      </pre>
-                    )}
+                    <dl className="mt-1 space-y-0.5 text-[11px] text-slate-600">
+                      {readableDetails(log.details).map(([label, value]) => (
+                        <div key={label} className="flex flex-wrap gap-x-1.5">
+                          <dt className="text-slate-500">{label}:</dt>
+                          <dd className="min-w-0 [overflow-wrap:anywhere]">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                   <span className="text-slate-400 font-mono text-[11px] shrink-0">
-                    {new Date(log.created_at).toLocaleString("en-IN")}
+                    {formatIST(log.created_at)}
                   </span>
                 </div>
               ))}

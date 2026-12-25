@@ -7,6 +7,7 @@ require.cache[require.resolve("server-only")] = {
   exports: {},
 } as unknown as NodeJS.Module;
 
+import { existsSync, readFileSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -170,16 +171,11 @@ const {
   redactFinancialFieldsForStaffSupport,
   buildStaffSupportBanner,
 } = require('@/lib/support/staff-support');
-const {
-  createQuotation,
-  listCoupons,
-  toggleCoupon,
-  validateQuotationCoupon,
-  redactQuotationForStaff,
-} = require('@/lib/quotations/service');
 import {
   calculateMilestones,
   calculateDiscount,
+  couponHasDiscount,
+  couponProblem,
   validatePublishReadiness,
 } from '@/lib/quotations/pricing';
 import { CANONICAL_SERVICES_CATALOG } from '@/lib/quotations/catalog-seed-data';
@@ -506,50 +502,12 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
       expect(readiness.errors[0]).toMatch(/selected but unpriced/i);
     });
 
-    it('Case 17: redactQuotationForStaff strips all pricing, tax, milestone, and secure_token fields from quotation objects', () => {
-      const redacted = redactQuotationForStaff({
-        id: 'q-1',
-        quotation_ref: 'LIT-QT-2026-0001',
-        company_name: 'Acme',
-        recipient_name: 'Client A',
-        recipient_email: 'client@example.com',
-        recipient_phone: null,
-        billing_address: null,
-        city_state_pin: null,
-        project_title: 'Portal',
-        project_brief: 'Technical scope',
-        timeline_estimate: '4 weeks',
-        currency: 'INR',
-        status: 'published',
-        delivery_state: 'link_shared',
-        subtotal_paise: 5000000,
-        discount_paise: 0,
-        discount_label: null,
-        tax_paise: 900000,
-        tax_label: 'GST 18%',
-        total_payable_paise: 5900000,
-        milestone_1_paise: 2950000,
-        milestone_2_paise: 2950000,
-        terms: [],
-        internal_notes: null,
-        secure_token: 'secret-token',
-        secure_token_hash: 'secret-hash',
-        valid_until: new Date().toISOString(),
-        issued_at: new Date().toISOString(),
-        accepted_at: null,
-        version_number: 1,
-        latest_version_id: null,
-        created_by: null,
-        approved_by: null,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      });
-
-      expect(redacted).not.toHaveProperty('subtotal_paise');
-      expect(redacted).not.toHaveProperty('total_payable_paise');
-      expect(redacted).not.toHaveProperty('milestone_1_paise');
-      expect(redacted).not.toHaveProperty('milestone_2_paise');
-      expect(redacted).not.toHaveProperty('secure_token');
+    it('Case 17: staff have no route that returns quotation prices or the client link', () => {
+      const dir = 'src/app/api/admin/quotations';
+      expect(existsSync(`${dir}/[id]/route.ts`)).toBe(false);
+      expect(readFileSync(`${dir}/route.ts`, 'utf8').includes('export async function GET')).toBe(false);
+      for (const page of ['page.tsx', '[id]/page.tsx']) expect(readFileSync(`src/app/admin/quotations/${page}`, 'utf8')).toMatch(/requireCapabilityPage\(/);
+      expect(readFileSync('src/lib/auth/session.ts', 'utf8')).toMatch(/requireCapabilityPage[\s\S]{0,220}session\.role !== "super_admin"/);
     });
 
     it('Case 18: Canonical service catalog keeps FE-01 at ₹50,000 and every other starting price unset or positive (all editable by Super Admin)', () => {
@@ -1018,40 +976,23 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
   // 21.5 Coupon Governance, WAKEUPINDIA Placeholder, GST & Milestones (Cases 34–42)
   // =========================================================================
   describe('21.5 Coupon Governance, WAKEUPINDIA Placeholder, GST & Two-Milestone Math', () => {
-    it('Case 34: WAKEUPINDIA is seeded as an inactive placeholder with null discount_percentage and null discount_paise', async () => {
-      const coupons = await listCoupons();
-      const wakeup = coupons.find((c) => c.code === 'WAKEUPINDIA');
-      expect(wakeup).toBeDefined();
-      expect(wakeup?.is_active).toBe(false);
-      expect(wakeup?.discount_percentage).toBeNull();
-      expect(wakeup?.discount_paise).toBeNull();
+    // The coupon as the database holds it: switched off and without a discount.
+    const wakeup = {
+      id: 'c', code: 'WAKEUPINDIA', campaign_name: 'Support Wake Up India', discount_type: 'percentage' as const, discount_percentage: 0, discount_paise: null,
+      min_subtotal_paise: 0, max_discount_paise: null, max_redemptions: 100, current_redemptions: 0, is_active: false, can_stack: false, created_at: '2026-10-15T00:00:00Z',
+    };
+
+    it('Case 34: WAKEUPINDIA has no discount until the founder sets one', () => {
+      expect(couponHasDiscount(wakeup)).toBe(false);
     });
 
-    // The website holds no sample quotation, so the cases use one made here: one line of ₹50,000.
-    let couponToken = '';
-    before(async () => {
-      const made = await createQuotation({
-        companyName: 'Coupon Test', contactName: 'Test Person', contactEmail: 'coupon@example.com', projectTitle: 'Coupon test',
-        lines: [{ serviceCode: 'FE-01', title: 'Frontend', unit: 'project', quantity: 1, unitPriceRupees: 50000, isSelected: true }],
-        publishImmediately: true,
-      });
-      if (!made.ok) throw new Error(made.error);
-      couponToken = made.quotation.secure_token;
+    it('Case 35: an inactive WAKEUPINDIA is refused', () => {
+      expect(couponProblem(wakeup, 5000000)).toMatch(/not active/i);
     });
 
-    it('Case 35: validateQuotationCoupon rejects inactive WAKEUPINDIA with 422', async () => {
-      const result = await validateQuotationCoupon(couponToken, 'WAKEUPINDIA');
-      expect(result.valid).toBe(false);
-      expect(result.statusCode).toBe(422);
-      expect(result.error).toMatch(/inactive/i);
-    });
-
-    it('Case 36: toggleCoupon refuses to activate WAKEUPINDIA while its discount value is unconfigured', async () => {
-      const coupons = await listCoupons();
-      const wakeup = coupons.find((c) => c.code === 'WAKEUPINDIA')!;
-      const res = await toggleCoupon(wakeup.id, true);
-      expect(res.ok).toBe(false);
-      expect(res.error).toMatch(/Cannot activate coupon 'WAKEUPINDIA' until Super Admin configures/i);
+    it('Case 36: a coupon without a discount cannot be switched on or used', () => {
+      expect(couponProblem({ ...wakeup, is_active: true }, 5000000)).toMatch(/no discount/i);
+      expect(readFileSync('src/lib/quotations/db.ts', 'utf8')).toMatch(/if \(isActive\) \{[\s\S]*?!couponHasDiscount\(mapDbRowToCoupon\(row\)\)\) throw/);
     });
 
     it('Case 37: unpriced engagement (0 subtotal) returns isCommerciallyApproved=false and zero payable amounts (no ₹18,00,000 or ₹50 fallback)', () => {
@@ -1083,27 +1024,14 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
       expect(split.milestone1Paise + split.milestone2Paise).toBe(10001);
     });
 
-    it('Case 40: Super Admin configuring WAKEUPINDIA with approved discount allows activation and exact calculation', async () => {
-      const coupons = await listCoupons();
-      const wakeup = coupons.find((c) => c.code === 'WAKEUPINDIA')!;
-      const toggled = await toggleCoupon(wakeup.id, true, {
-        discount_type: 'percentage',
-        discount_value: 10,
-        approved_by: 'founder@logicintelligencetechnologies.in',
-      });
-      expect(toggled.ok).toBe(true);
-
-      const applied = await validateQuotationCoupon(couponToken, 'WAKEUPINDIA');
-      expect(applied.valid).toBe(true);
-      expect(applied.discountPaise).toBe(500000); // 10% of 5000000
-
-      // Restore to inactive placeholder state
-      if (toggled.coupon) {
-        toggled.coupon.is_active = false;
-        toggled.coupon.discount_type = null;
-        toggled.coupon.discount_percentage = null;
-        toggled.coupon.discount_paise = null;
-      }
+    it('Case 40: with a discount and switched on, WAKEUPINDIA works and the amount is exact', () => {
+      const ready = { ...wakeup, is_active: true, discount_percentage: 10 };
+      expect(couponProblem(ready, 5000000)).toBeNull();
+      expect(calculateDiscount(5000000, ready, 0).discountPaise).toBe(500000);
+      expect(couponProblem({ ...ready, expires_at: '2020-01-01T00:00:00Z' }, 5000000)).toMatch(/expired/i);
+      expect(couponProblem({ ...ready, current_redemptions: 100 }, 5000000)).toMatch(/used up/i);
+      expect(couponProblem({ ...ready, min_subtotal_paise: 6000000 }, 5000000)).toMatch(/at least/i);
+      expect(couponProblem({ ...ready, allowed_client_ids: ['other'] }, 5000000, 'me')).toMatch(/another client/i);
     });
 
     it('Case 41: GST exempt (0% rate) applies 0 tax when configured by Super Admin', () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bug, Check, CheckCircle2, ExternalLink, HelpCircle, Keyboard, Loader2, RefreshCw, Search, Upload } from "lucide-react";
@@ -64,7 +65,7 @@ export function ReportProblemTab() {
       if (!res.ok || !j.path) throw new Error(j.error || "Upload failed");
       setScreenshotPath(j.path);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not attach screenshot");
+      setError(errorText(e, "Could not attach screenshot"));
     } finally {
       setUploading(false);
     }
@@ -89,7 +90,7 @@ export function ReportProblemTab() {
       setScreenshotPath(null);
       void load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to submit report");
+      setError(errorText(err, "Failed to submit report"));
     } finally {
       setBusy(false);
     }

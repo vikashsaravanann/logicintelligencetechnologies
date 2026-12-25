@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import {
@@ -69,7 +70,7 @@ export function IssueInvitationModal() {
       });
       router.refresh();
     } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+      setError(errorText(err, "An unexpected error occurred."));
     } finally {
       setLoading(false);
     }

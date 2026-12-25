@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import {
@@ -200,7 +201,7 @@ export default function ChecklistLeadMagnet() {
       setSubmissionUuid(data.submissionUuid || "CHK-RECORDED");
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(errorText(err, "Something went wrong. Please try again."));
     } finally {
       setIsSubmitting(false);
     }

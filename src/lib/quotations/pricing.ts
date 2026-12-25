@@ -14,6 +14,7 @@
 import {
   QuotationLineItem,
   QuotationRecord,
+  QuotationStatus,
   QuotationCoupon,
   PublicQuotationProjection,
   PublicQuotationLineItem,
@@ -119,6 +120,28 @@ export function calculateSubtotal(lines: ReadonlyArray<QuotationLineItem>): numb
       )
     );
   }, 0);
+}
+
+/** A client sees a quotation only after it was published. */
+export function isClientVisible(status: QuotationStatus): boolean {
+  return ['published', 'accepted', 'changes_requested', 'expired'].includes(status);
+}
+
+/** A coupon can only be used when it takes something off the price. */
+export function couponHasDiscount(coupon: QuotationCoupon): boolean {
+  return coupon.discount_type === 'percentage' ? Number(coupon.discount_percentage) > 0 : Number(coupon.discount_paise) > 0;
+}
+
+/** Why a coupon cannot be used for this quotation, in words for the client; null when it can. */
+export function couponProblem(coupon: QuotationCoupon, subtotalPaise: number, clientId?: string, now = Date.now()): string | null {
+  if (!coupon.is_active) return 'This coupon is not active.';
+  if (!couponHasDiscount(coupon)) return 'This coupon has no discount.';
+  if (coupon.starts_at && Date.parse(coupon.starts_at) > now) return 'This coupon cannot be used yet.';
+  if (coupon.expires_at && Date.parse(coupon.expires_at) < now) return 'This coupon has expired.';
+  if (coupon.max_redemptions && coupon.current_redemptions >= coupon.max_redemptions) return 'This coupon has been used up.';
+  if (coupon.min_subtotal_paise && subtotalPaise < coupon.min_subtotal_paise) return `This coupon needs a subtotal of at least ${formatPaiseToINR(coupon.min_subtotal_paise)}.`;
+  if (coupon.allowed_client_ids?.length && (!clientId || !coupon.allowed_client_ids.includes(clientId))) return 'This coupon is for another client.';
+  return null;
 }
 
 /**

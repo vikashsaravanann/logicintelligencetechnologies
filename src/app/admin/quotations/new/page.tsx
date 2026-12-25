@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
-import { listCoupons } from "@/lib/quotations/service";
+import { listCoupons } from "@/lib/quotations/db";
 import { getServiceCatalog } from "@/lib/quotations/db";
 import { QuotationWizardClient } from "./quotation-wizard-client";
 import { FilePlus, ShieldCheck } from "lucide-react";

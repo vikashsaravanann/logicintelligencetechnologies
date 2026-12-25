@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import Link from "next/link";
@@ -101,7 +102,7 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
     } catch (err: any) {
       setFeedback({
         type: "error",
-        message: err?.message || "Failed to resend invitation.",
+        message: errorText(err, "Failed to resend invitation."),
       });
     } finally {
       setActionLoadingId(null);
@@ -138,7 +139,7 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
     } catch (err: any) {
       setFeedback({
         type: "error",
-        message: err?.message || "Failed to update workspace status.",
+        message: errorText(err, "Failed to update workspace status."),
       });
     } finally {
       setActionLoadingId(null);

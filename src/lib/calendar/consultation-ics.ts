@@ -1,16 +1,12 @@
 import { COMPANY } from "@/config/company";
 
-export const DEFAULT_CONSULTATION_MEETING_URL =
-  process.env.CONSULTATION_MEETING_URL ||
-  "https://meet.google.com/lit-arch-briefing";
-
 export interface IcsConsultationParams {
   bookingId: string;
   title: string;
   description: string;
   startTime: string | Date;
   durationMinutes?: number;
-  meetingUrl?: string;
+  meetingUrl: string;
   attendeeEmail: string;
   attendeeName: string;
 }
@@ -135,7 +131,7 @@ export function generateConsultationIcs(params: IcsConsultationParams): string {
   const start = new Date(params.startTime);
   const duration = params.durationMinutes || getConsultationDurationMinutes(params.title);
   const end = new Date(start.getTime() + duration * 60 * 1000);
-  const meetingUrl = params.meetingUrl || DEFAULT_CONSULTATION_MEETING_URL;
+  const { meetingUrl } = params;
 
   const toUtcIcs = (d: Date) =>
     d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -205,12 +201,12 @@ export function getGoogleCalendarUrl(params: {
   description: string;
   startTime: string | Date;
   durationMinutes?: number;
-  meetingUrl?: string;
+  meetingUrl: string;
 }): string {
   const start = new Date(params.startTime);
   const duration = params.durationMinutes || 45;
   const end = new Date(start.getTime() + duration * 60 * 1000);
-  const meetingUrl = params.meetingUrl || DEFAULT_CONSULTATION_MEETING_URL;
+  const { meetingUrl } = params;
 
   const toGCalDate = (d: Date) =>
     d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z/, "Z");

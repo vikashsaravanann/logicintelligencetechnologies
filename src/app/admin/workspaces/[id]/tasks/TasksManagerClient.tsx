@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import {
@@ -87,7 +88,7 @@ export default function TasksManagerClient({ workspaceId, initialTasks }: Props)
       setNewDueDate("");
       setShowAddModal(false);
     } catch (err: any) {
-      setError(err?.message || "Failed to create task");
+      setError(errorText(err, "Failed to create task"));
     } finally {
       setLoading(false);
     }

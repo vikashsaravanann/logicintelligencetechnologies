@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -73,7 +74,7 @@ function StageApprovalModalDialog({
       await onConfirm(notes);
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Approval failed. Please try again.';
+      const msg = errorText(err, 'Approval failed. Please try again.');
       setError(msg);
     } finally {
       setIsSubmitting(false);

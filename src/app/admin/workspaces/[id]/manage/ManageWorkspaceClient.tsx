@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
 import {
@@ -69,7 +70,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
         message: `Workspace status successfully updated to ${newStatus}.`,
       });
     } catch (err: any) {
-      setFeedback({ type: "error", message: err?.message || "Failed to update status." });
+      setFeedback({ type: "error", message: errorText(err, "Failed to update status.") });
     } finally {
       setUpdating(false);
     }
@@ -94,7 +95,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
         message: `Invitation email successfully queued for delivery to ${workspace.email}.`,
       });
     } catch (err: any) {
-      setFeedback({ type: "error", message: err?.message || "Failed to resend invitation email." });
+      setFeedback({ type: "error", message: errorText(err, "Failed to resend invitation email.") });
     } finally {
       setResending(false);
     }

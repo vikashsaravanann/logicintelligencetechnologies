@@ -2,6 +2,7 @@ import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { extractMeetLink } from "@/lib/notify/founder-alerts";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { AdminBackLink } from "../../components/AdminBackLink";
@@ -28,7 +29,6 @@ import {
 import {
   formatConsultationDateTime,
   getConsultationDurationMinutes,
-  DEFAULT_CONSULTATION_MEETING_URL,
 } from "@/lib/calendar/consultation-ics";
 
 interface Props {
@@ -106,7 +106,7 @@ export default async function BookingInspectPage({ params }: Props) {
     booking.slot_time,
     booking.timezone || "Asia/Kolkata"
   );
-  const meetingUrl = booking.calendar_event_id || booking.meeting_url || DEFAULT_CONSULTATION_MEETING_URL;
+  const meetingUrl = extractMeetLink(booking.calendar_event_id || "");
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -288,7 +288,7 @@ export default async function BookingInspectPage({ params }: Props) {
           <div className="flex items-center gap-2 pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
             <Video className="w-4 h-4 text-emerald-600" />
             <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)]">
-              Video Teleconference Access
+              Video call
             </h2>
           </div>
 
@@ -298,7 +298,7 @@ export default async function BookingInspectPage({ params }: Props) {
                 Platform
               </span>
               <span className="font-semibold text-slate-800">
-                Google Meet (Encrypted HD)
+                Google Meet
               </span>
             </div>
 
@@ -306,32 +306,28 @@ export default async function BookingInspectPage({ params }: Props) {
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                 Meeting URL
               </span>
-              <a
-                href={meetingUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-mono text-xs text-[var(--lit-blue,#1565C0)] hover:underline break-all flex items-center gap-1"
-              >
-                <span>{meetingUrl}</span>
-                <ExternalLink className="w-3 h-3 shrink-0" />
-              </a>
+              {meetingUrl ? (
+                <a href={meetingUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 break-all text-xs text-[var(--lit-blue,#1565C0)] hover:underline">
+                  <span>{meetingUrl}</span>
+                  <ExternalLink aria-hidden className="h-3 w-3 shrink-0" />
+                </a>
+              ) : (
+                <span className="text-xs text-slate-600">No link yet. Add it when you confirm the booking.</span>
+              )}
             </div>
 
-            <div className="pt-2">
-              <a
-                href={meetingUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={adminButton("primary", "md", "w-full")}
-              >
-                <Video className="w-3.5 h-3.5" />
-                <span>Join Google Meet</span>
-              </a>
-            </div>
+            {meetingUrl ? (
+              <div className="pt-2">
+                <a href={meetingUrl} target="_blank" rel="noreferrer" className={adminButton("primary", "md", "w-full")}>
+                  <Video aria-hidden className="h-3.5 w-3.5" />
+                  <span>Join Google Meet</span>
+                </a>
+              </div>
+            ) : null}
 
             <div className="p-2.5 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] text-[11px] text-[var(--lit-text-muted,#52677C)]">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 inline mr-1" />
-              Calendar invite with Google Meet link is automatically sent to client upon confirmation.
+              The client gets the calendar invite with this link when you confirm the booking.
             </div>
           </div>
         </div>

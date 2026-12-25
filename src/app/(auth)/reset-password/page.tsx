@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
@@ -52,7 +53,7 @@ export default function ResetPasswordPage() {
       router.push(dest);
       router.refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to update password.");
+      setError(errorText(err, "Failed to update password."));
     } finally {
       setLoading(false);
     }

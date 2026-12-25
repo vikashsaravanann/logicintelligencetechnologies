@@ -1,4 +1,6 @@
 "use client";
+
+import { errorText } from "@/lib/ui/error-text";
 import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { adminButton, tabButtonClass } from "@/components/portal/ui";
@@ -229,7 +231,7 @@ function ProposalBuilderModalDialog({
         onClose();
       }, 1500);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to update proposal");
+      setError(errorText(err, "Failed to update proposal"));
     } finally {
       setLoading(false);
     }

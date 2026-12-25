@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { sendAdminEmail } from "../../actions";
@@ -27,7 +28,7 @@ export function LeadActions({ email, name }: LeadActionsProps) {
       setSubject("");
       setMessage("");
     } catch (err: any) {
-      toast.error(err.message || "Failed to send email");
+      toast.error(errorText(err, "Failed to send email"));
     } finally {
       setSending(false);
     }

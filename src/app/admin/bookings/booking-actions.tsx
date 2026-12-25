@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton, actionButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export function BookingActions({
       toast.success("Booking deleted");
       router.refresh();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete booking");
+      toast.error(errorText(err, "Failed to delete booking"));
     } finally {
       setDeleting(false);
       setConfirmDelete(false);
@@ -64,7 +65,7 @@ export function BookingActions({
       await updateBookingStatus(bookingId, status);
       toast.success(`Booking marked as ${status}`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to update status";
+      const msg = errorText(err, "Failed to update status");
       toast.error(msg);
     } finally {
       setUpdating(false);
@@ -81,7 +82,7 @@ export function BookingActions({
       setSubject("");
       setMessage("");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to send email";
+      const msg = errorText(err, "Failed to send email");
       toast.error(msg);
     } finally {
       setSending(false);

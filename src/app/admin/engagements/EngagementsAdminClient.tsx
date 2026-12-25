@@ -1,5 +1,6 @@
 'use client';
 
+import { errorText } from "@/lib/ui/error-text";
 import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -131,7 +132,7 @@ export default function EngagementsAdminClient({
         });
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to trigger email';
+      const msg = errorText(err, 'Failed to trigger email');
       setEmailNotice({
         ref: eng.engagement_ref,
         message: msg,

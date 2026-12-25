@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { Play, Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -48,7 +49,7 @@ export function RunAuditButton({ currentSite }: RunAuditButtonProps) {
     } catch (err) {
       setResult({
         success: false,
-        message: err instanceof Error ? err.message : "Error executing cycle",
+        message: errorText(err, "Error executing cycle"),
       });
     } finally {
       setLoading(false);

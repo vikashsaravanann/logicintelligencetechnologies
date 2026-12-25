@@ -1,5 +1,6 @@
 "use client";
 
+import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -86,7 +87,7 @@ export function PortraitUpload({ currentUrl }: { currentUrl: string | null }) {
       if (src) URL.revokeObjectURL(src);
       setSrc(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Crop failed");
+      setError(errorText(err, "Crop failed"));
     } finally {
       setBusy(false);
     }
