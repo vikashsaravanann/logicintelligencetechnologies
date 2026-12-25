@@ -1,6 +1,7 @@
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export type StaffNotificationEventType =
   | "project.assigned"
@@ -82,11 +83,11 @@ export async function notifyAssignedStaffForEngagement(
     engagementId?: string;
   }
 ): Promise<number> {
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("staff_user_id, expires_at, status")
     .eq("engagement_id", engagementId)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const recipients = (assignments || [])
     .filter((a) => a.staff_user_id && (!a.expires_at || new Date(a.expires_at).getTime() > Date.now()))
@@ -114,20 +115,20 @@ export async function resolveStaffUserIdsForClientEmail(clientEmail: string): Pr
   const email = clientEmail.trim().toLowerCase();
   if (!email) return [];
 
-  const { data: engs } = await supabaseAdmin
+  const engs = await must(supabaseAdmin
     .from("client_engagements")
     .select("id, contact_email")
     .ilike("contact_email", exactIlike(email))
-    .limit(20);
+    .limit(20));
 
   const engIds = (engs || []).map((e) => e.id as string);
   if (!engIds.length) return [];
 
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("staff_user_id, engagement_id, status, expires_at")
     .in("engagement_id", engIds)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const out: { userId: string; engagementId: string | null }[] = [];
   for (const a of assignments || []) {

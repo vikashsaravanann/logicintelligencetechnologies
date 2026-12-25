@@ -1,5 +1,6 @@
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { MarkNotificationsRead } from "./MarkNotificationsRead";
 
 export const dynamic = "force-dynamic";
@@ -7,12 +8,12 @@ export const dynamic = "force-dynamic";
 export default async function StaffNotificationsPage() {
   const ctx = await requireStaffPortal("/staff/notifications");
 
-  const { data: notes } = await supabaseAdmin
+  const notes = await must(supabaseAdmin
     .from("staff_notifications")
     .select("id, event_type, title, summary, action_url, read_at, created_at, engagement_id")
     .eq("recipient_user_id", ctx.userId)
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(50));
 
   const { data: events } =
     !notes || notes.length === 0

@@ -1,28 +1,14 @@
 "use client";
 
 import { errorText } from "@/lib/ui/error-text";
-import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { GST_REGISTERED } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import {
-  X,
-  Loader2,
-  DollarSign,
-  Calculator,
-  ShieldCheck,
-  CheckCircle,
-  AlertCircle,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { X, Loader2, Calculator, CheckCircle, AlertCircle } from "lucide-react";
 import { ClientEngagement } from "@/lib/engagements/types";
-import {
-  calculateEngagementFinancials,
-  ScopeQuotationItem,
-  formatInr,
-} from "@/lib/engagements/financials";
+import { calculateEngagementFinancials } from "@/lib/engagements/financials";
 
 interface ManagePricingModalProps {
   isOpen: boolean;

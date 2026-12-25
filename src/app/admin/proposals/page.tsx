@@ -6,17 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ProposalActions } from "./proposal-actions";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { formatIST } from "@/lib/format/datetime";
-import {
-  FileSignature,
-  Plus,
-  Clock,
-  Eye,
-  CheckCircle2,
-  XCircle,
-  FileText,
-  Building2,
-  Calendar,
-} from "lucide-react";
+import { FileSignature, Plus, Clock, Eye, CheckCircle2, XCircle, FileText, Building2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Proposal Registry | Admin | Logic Intelligence Technologies",

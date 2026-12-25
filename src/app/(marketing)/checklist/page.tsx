@@ -3,18 +3,7 @@
 import { errorText } from "@/lib/ui/error-text";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import {
-  CheckCircle2,
-  ArrowRight,
-  Download,
-  Layers,
-  Bot,
-  Workflow,
-  Shield,
-  Code2,
-  Sparkles,
-  Check,
-} from "lucide-react";
+import { CheckCircle2, ArrowRight, Layers, Bot, Workflow, Shield, Code2, Sparkles, Check } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
 

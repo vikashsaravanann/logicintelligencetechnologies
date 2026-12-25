@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 import { formatPaise } from "@/config/catalog";
 import { getDocumentType } from "@/config/documents";
@@ -123,11 +124,11 @@ export default async function ClientDetailPage({ params }: Props) {
   if (client.contact_email) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabaseAdmin as any;
-    const { data: prof } = await db.from("profiles").select("id").ilike("email", client.contact_email.replace(/[\\%_]/g, (c: string) => `\\${c}`)).maybeSingle();
+    const prof = await must(db.from("profiles").select("id").ilike("email", client.contact_email.replace(/[\\%_]/g, (c: string) => `\\${c}`)).limit(1).maybeSingle());
     if (prof?.id) {
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-      const [{ data: usage }, { count: chats }, { count: down }, { count: up }] = await Promise.all([
-        db.from("logic_usage_daily").select("day, messages, byok_messages").eq("user_id", prof.id).gte("day", since).order("day", { ascending: false }),
+      const [usage, { count: chats }, { count: down }, { count: up }] = await Promise.all([
+        must(db.from("logic_usage_daily").select("day, messages, byok_messages").eq("user_id", prof.id).gte("day", since).order("day", { ascending: false })),
         db.from("logic_conversations").select("id", { count: "exact", head: true }).eq("user_id", prof.id),
         db.from("logic_messages").select("id", { count: "exact", head: true }).eq("user_id", prof.id).eq("feedback", -1),
         db.from("logic_messages").select("id", { count: "exact", head: true }).eq("user_id", prof.id).eq("feedback", 1),

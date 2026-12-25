@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { NextResponse } from "next/server";
 import { getSignedInUser } from "@/lib/logic/server";
 import { notifyDesktopDownloadByUser } from "@/lib/email/send-ecosystem-email";
@@ -35,7 +36,7 @@ export async function GET(req: Request) {
         ? "Windows (.msi)"
         : "macOS (Universal .dmg)";
 
-  void getSignedInUser()
+  inBackground(() => getSignedInUser()
     .then((u) =>
       u?.email
         ? notifyDesktopDownloadByUser({
@@ -46,8 +47,7 @@ export async function GET(req: Request) {
             fileName: asset.filename,
           })
         : undefined
-    )
-    .catch(() => {});
+    ));
 
   try {
     const head = await fetch(asset.url, { method: "HEAD", redirect: "manual" });

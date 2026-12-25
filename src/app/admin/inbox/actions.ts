@@ -6,6 +6,7 @@ import { isStaffRole } from "@/config/roles";
 import { requireCapabilityAction } from "@/lib/auth/session";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { sendChannelMessage } from "@/lib/omnichannel/channels";
 import { notifyStaff } from "@/lib/staff/notifications";
 import { formatForChannel } from "@/lib/omnichannel/format";
@@ -28,7 +29,7 @@ export async function replyInChannel(formData: FormData): Promise<void> {
   const { channel, chatId, content } = parsed.data;
   // Same styling as the AI's replies; also keeps Telegram's HTML mode safe for "<" and "&".
   const sent = await sendChannelMessage(channel, chatId, formatForChannel(content, channel));
-  await supabaseAdmin.from("channel_messages").insert({
+  const { error: logError } = await supabaseAdmin.from("channel_messages").insert({
     channel,
     chat_id: chatId,
     direction: "out",
@@ -36,6 +37,7 @@ export async function replyInChannel(formData: FormData): Promise<void> {
     status: sent ? "sent" : "failed",
     sent_by: session.userId,
   });
+  if (logError) console.error("[inbox] reply not saved to the chat:", logError.message);
   if (sent) {
     await supabaseAdmin
       .from("channel_chats")
@@ -66,11 +68,12 @@ export async function setAiPaused(formData: FormData): Promise<void> {
   });
   if (!parsed.success) throw new Error("Invalid request");
   const { channel, chatId, paused } = parsed.data;
-  await supabaseAdmin
+  // Whoever takes over a chat must be sure that the automatic replies really stopped.
+  await must(supabaseAdmin
     .from("channel_chats")
     .update(paused === "true" ? { ai_paused: true } : { ai_paused: false, handoff_requested_at: null, handoff_answered_at: null, handoff_reminders: 0 })
     .eq("channel", channel)
-    .eq("chat_id", chatId);
+    .eq("chat_id", chatId));
   await recordAdminAction({
     actor: { userId: session.userId, email: session.email, role: session.role },
     action: "inbox.takeover",

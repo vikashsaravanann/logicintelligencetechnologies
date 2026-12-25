@@ -2,28 +2,29 @@ import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
 export default async function StaffQuotationsPage() {
   const ctx = await requireStaffCapability("quotation.technical_draft.create", "/staff/quotations");
 
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("engagement_id, can_prepare_technical_quotation, status")
     .eq("staff_user_id", ctx.userId)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const engIds = (assignments || [])
     .filter((a) => a.engagement_id && a.can_prepare_technical_quotation !== false)
     .map((a) => a.engagement_id as string);
 
-  const { data: drafts } = await supabaseAdmin
+  const drafts = await must(supabaseAdmin
     .from("quotation_technical_drafts")
     .select("id, draft_number, status, engagement_id, client_snapshot, prepared_by, updated_at")
     .eq("prepared_by", ctx.userId)
     .order("updated_at", { ascending: false })
-    .limit(40);
+    .limit(40));
 
   return (
     <div className="space-y-5">

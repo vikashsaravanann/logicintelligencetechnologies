@@ -20,8 +20,6 @@ import {
   Code2,
   Target,
   ArrowRight,
-  Cpu,
-  Layers,
   CheckCircle2,
 } from "lucide-react";
 

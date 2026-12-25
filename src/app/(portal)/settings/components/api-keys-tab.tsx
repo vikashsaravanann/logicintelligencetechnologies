@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useState } from "react";
 import { ExternalLink, KeyRound, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import { BYOK_PROVIDERS, type ByokProviderId } from "@/config/logic-ai";
@@ -39,9 +40,9 @@ export function ApiKeysTab({ initialKeys, configured }: { initialKeys: SavedKey[
 
   const remove = async (p: ByokProviderId) => {
     setBusy(`del:${p}`);
-    await fetch(`/api/settings/keys/${p}`, { method: "DELETE" });
+    const removed = await sendChange(`/api/settings/keys/${p}`, "DELETE");
     setBusy(null);
-    setKeys((k) => k.filter((x) => x.provider !== p));
+    if (removed) setKeys((k) => k.filter((x) => x.provider !== p));
   };
 
   return (

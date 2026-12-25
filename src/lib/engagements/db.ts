@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { supabaseAdmin, isAdminClientConfigured } from '@/lib/supabase/admin';
+import { must } from '@/lib/supabase/read';
 import {
   ClientEngagement,
   EngagementStage,
@@ -701,20 +702,20 @@ export async function submitStageAction(input: {
               invQuery = invQuery.eq('recipient_email', engagement.contact_email.toLowerCase());
             }
 
-            const { data: matchedInvs } = await invQuery.limit(1);
+            const matchedInvs = await must(invQuery.limit(1));
             const matchedInv = matchedInvs && matchedInvs[0];
 
             if (matchedInv) {
               const nowIso = new Date().toISOString();
-              const { data: existingResp } = await supabaseAdmin
+              const existingResp = await must(supabaseAdmin
                 .from('enterprise_checklist_responses')
                 .select('id, confirmation_reference')
                 .eq('invitation_id', matchedInv.id)
-                .maybeSingle();
+                .maybeSingle());
 
               let responseId: string | undefined = existingResp?.id;
               if (existingResp) {
-                await supabaseAdmin
+                await must(supabaseAdmin
                   .from('enterprise_checklist_responses')
                   .update({
                     submitted_by_name: payload.submittedByName || engagement.contact_name || matchedInv.recipient_name,
@@ -722,15 +723,15 @@ export async function submitStageAction(input: {
                     client_notes: payload.notes || null,
                     submitted_at: nowIso,
                   })
-                  .eq('id', existingResp.id);
+                  .eq('id', existingResp.id));
 
-                await supabaseAdmin
+                await must(supabaseAdmin
                   .from('enterprise_checklist_response_items')
                   .delete()
-                  .eq('response_id', existingResp.id);
+                  .eq('response_id', existingResp.id));
               } else {
                 const confRef = `LIT-CHK-${crypto.randomBytes(3).toString('hex').toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
-                const { data: newResp } = await supabaseAdmin
+                const newResp = await must(supabaseAdmin
                   .from('enterprise_checklist_responses')
                   .insert({
                     invitation_id: matchedInv.id,
@@ -742,7 +743,7 @@ export async function submitStageAction(input: {
                     submitted_at: nowIso,
                   })
                   .select('id')
-                  .single();
+                  .single());
 
                 if (newResp) {
                   responseId = newResp.id;
@@ -755,16 +756,16 @@ export async function submitStageAction(input: {
                   version_id: matchedInv.version_id,
                   point_number: p,
                 }));
-                await supabaseAdmin.from('enterprise_checklist_response_items').insert(itemRows);
+                await must(supabaseAdmin.from('enterprise_checklist_response_items').insert(itemRows));
               }
 
-              await supabaseAdmin
+              await must(supabaseAdmin
                 .from('enterprise_checklist_invitations')
                 .update({
                   status: 'submitted',
                   submitted_at: nowIso,
                 })
-                .eq('id', matchedInv.id);
+                .eq('id', matchedInv.id));
             }
           }
         } catch (syncErr) {
@@ -1122,34 +1123,6 @@ export async function listIdentityChangeRequests(engagementId?: string): Promise
   }
 
   return [];
-}
-
-/**
- * Super Admin: update stage status.
- */
-export async function updateStageStatus(
-  stageId: string,
-  newStatus: StageStatus,
-  superAdminName: string
-): Promise<{ success: boolean; error?: string }> {
-  if (isAdminClientConfigured()) {
-    try {
-      const { error } = await supabaseAdmin
-        .from('engagement_stages')
-        .update({
-          status: newStatus,
-          approved_at: newStatus === 'approved' || newStatus === 'verified' ? new Date().toISOString() : undefined,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', stageId);
-
-      if (error) return { success: false, error: error.message };
-      return { success: true };
-    } catch (err: any) {
-      return { success: false, error: err?.message || 'Database update failed' };
-    }
-  }
-  return { success: true };
 }
 
 /**
@@ -1706,14 +1679,15 @@ export async function reconcileEngagementStagePayment(input: {
       if (invoicePdfResult) {
         const invoiceStoragePath = `financial/invoices/${invoiceDocNumber}.pdf`;
         try {
-          await supabaseAdmin.storage
+          const { error: uploadErr } = await supabaseAdmin.storage
             .from(DOCUMENTS_BUCKET)
             .upload(invoiceStoragePath, Buffer.from(invoicePdfResult.bytes), {
               contentType: 'application/pdf',
               upsert: true,
             });
+          if (uploadErr) throw uploadErr;
 
-          await supabaseAdmin.from('financial_documents').insert({
+          await must(supabaseAdmin.from('financial_documents').insert({
             payment_request_id: null,
             doc_type: 'invoice',
             document_number: invoiceDocNumber,
@@ -1726,9 +1700,9 @@ export async function reconcileEngagementStagePayment(input: {
             client_id: engagement.client_id || null,
             status: 'issued',
             issued_at: nowIso,
-          });
+          }));
         } catch (storageErr) {
-          console.warn('[reconcileEngagementStagePayment] Invoice storage/financial_documents warning:', storageErr);
+          console.error('[reconcileEngagementStagePayment] invoice was not stored:', storageErr);
         }
 
         docsToInsert.push({
@@ -1751,14 +1725,15 @@ export async function reconcileEngagementStagePayment(input: {
       if (receiptPdfResult) {
         const receiptStoragePath = `financial/receipts/${receiptDocNumber}.pdf`;
         try {
-          await supabaseAdmin.storage
+          const { error: uploadErr } = await supabaseAdmin.storage
             .from(DOCUMENTS_BUCKET)
             .upload(receiptStoragePath, Buffer.from(receiptPdfResult.bytes), {
               contentType: 'application/pdf',
               upsert: true,
             });
+          if (uploadErr) throw uploadErr;
 
-          await supabaseAdmin.from('financial_documents').insert({
+          await must(supabaseAdmin.from('financial_documents').insert({
             payment_request_id: null,
             doc_type: 'receipt',
             document_number: receiptDocNumber,
@@ -1771,9 +1746,9 @@ export async function reconcileEngagementStagePayment(input: {
             client_id: engagement.client_id || null,
             status: 'issued',
             issued_at: nowIso,
-          });
+          }));
         } catch (storageErr) {
-          console.warn('[reconcileEngagementStagePayment] Receipt storage/financial_documents warning:', storageErr);
+          console.error('[reconcileEngagementStagePayment] receipt was not stored:', storageErr);
         }
 
         docsToInsert.push({
@@ -1902,5 +1877,3 @@ export async function reconcileEngagementStagePayment(input: {
     message: `Payment recorded. Stage ${stageKey} marked paid and stage ${nextStageKey} unlocked.`,
   };
 }
-
-

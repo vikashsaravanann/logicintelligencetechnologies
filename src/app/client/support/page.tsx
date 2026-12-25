@@ -2,18 +2,7 @@ import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
-import {
-  Plus,
-  ArrowRight,
-  Headphones,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  ShieldCheck,
-  Calendar,
-  FolderOpen,
-  MessageSquare,
-} from "lucide-react";
+import { Plus, ArrowRight, Headphones, CheckCircle2, Clock, ShieldCheck, FolderOpen, MessageSquare } from "lucide-react";
 import { listClientTickets } from "@/lib/client-portal/documents";
 import { getPortalContext } from "@/lib/client-portal/data";
 import { SUPPORT_HOURS, SUPPORT_LEVELS } from "@/config/support-levels";

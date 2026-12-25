@@ -143,6 +143,7 @@ export async function DELETE(request: Request) {
   } catch {
     return NextResponse.json({ error: "Could not cancel scheduled task" }, { status: 503 });
   }
-  await db.from("user_tasks").delete().eq("id", id).eq("user_id", user.id);
+  const { error } = await db.from("user_tasks").delete().eq("id", id).eq("user_id", user.id);
+  if (error) return NextResponse.json({ error: "The task was stopped, but it could not be deleted. Please try again." }, { status: 503 });
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

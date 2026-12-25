@@ -1,8 +1,10 @@
 "use server";
 
+import { inBackground } from "@/lib/ops/background";
 import { deleteChats } from "@/lib/logic/delete-chats";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { requireCapabilityAction } from "@/lib/auth/session";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
@@ -22,7 +24,7 @@ export async function completeDeletionRequest(formData: FormData): Promise<void>
   const id = String(formData.get("requestId") ?? "");
   if (!UUID.test(id)) throw new Error("Invalid request");
 
-  const { data: req } = await db.from("data_requests").select("id, user_id, email, type, status").eq("id", id).maybeSingle();
+  const req = await must(db.from("data_requests").select("id, user_id, email, type, status").eq("id", id).maybeSingle());
   if (!req || req.type !== "delete_account" || req.status !== "open") throw new Error("This request is not open.");
 
   const uid = req.user_id as string | null;
@@ -38,7 +40,7 @@ export async function completeDeletionRequest(formData: FormData): Promise<void>
     if (error && error.status !== 404) throw new Error(`The sign-in account could not be deleted (${error.message.slice(0, 120)}). The request is still open.`);
     note = `${note} Sign-in account deleted.`;
   }
-  await db.from("data_requests").update({ status: "completed", handled_by: session.userId, handled_at: new Date().toISOString(), note }).eq("id", id);
+  await must(db.from("data_requests").update({ status: "completed", handled_by: session.userId, handled_at: new Date().toISOString(), note }).eq("id", id));
   await recordAdminAction({ actor, action: "data_request.complete", capability: "clients.write", target: { type: "data_request", id }, outcome: "succeeded", metadata: { note } });
   revalidatePath("/admin/support");
 }
@@ -49,7 +51,7 @@ export async function rejectDataRequest(formData: FormData): Promise<void> {
   const id = String(formData.get("requestId") ?? "");
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300) || "Rejected by admin";
   if (!UUID.test(id)) throw new Error("Invalid request");
-  await db.from("data_requests").update({ status: "rejected", handled_by: session.userId, handled_at: new Date().toISOString(), note: reason }).eq("id", id).eq("status", "open");
+  await must(db.from("data_requests").update({ status: "rejected", handled_by: session.userId, handled_at: new Date().toISOString(), note: reason }).eq("id", id).eq("status", "open"));
   await recordAdminAction({ actor, action: "data_request.reject", capability: "clients.write", target: { type: "data_request", id }, outcome: "succeeded" });
   revalidatePath("/admin/support");
 }
@@ -64,21 +66,21 @@ export async function updateProblemReportStatus(formData: FormData): Promise<voi
     throw new Error("Invalid problem report update");
   }
 
-  const { data: report } = await db
+  const report = await must(db
     .from("problem_reports")
     .select("id, report_ref, user_id, reporter_email, summary")
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
   if (!report) throw new Error("Problem report not found");
 
-  await db
+  await must(db
     .from("problem_reports")
     .update({
       status: nextStatus,
       admin_note: adminNote,
       resolved_at: nextStatus === "resolved" ? new Date().toISOString() : null,
     })
-    .eq("id", id);
+    .eq("id", id));
 
   await recordAdminAction({
     actor,
@@ -90,14 +92,14 @@ export async function updateProblemReportStatus(formData: FormData): Promise<voi
   });
 
   if (report.user_id) {
-    void dispatchUserNotification({
+    inBackground(() => dispatchUserNotification({
       userId: report.user_id,
       email: report.reporter_email,
       category: "support_updates",
       title: `Problem Report ${report.report_ref} marked ${nextStatus}`,
       body: adminNote || `Your report "${report.summary}" status changed to ${nextStatus}.`,
       href: "/settings/report",
-    }).catch(() => undefined);
+    }));
   }
 
   revalidatePath("/admin/support");

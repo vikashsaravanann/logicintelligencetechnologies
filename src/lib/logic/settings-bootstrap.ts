@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { UserSettings } from "@/config/logic-ai";
+import { DEFAULT_SETTINGS, type UserSettings } from "@/config/logic-ai";
 import { assistantLimit, hasProFeatures } from "@/config/logic-models";
 import type { LogicPlanId } from "@/config/logic-plans";
 import { isByokConfigured } from "@/lib/logic/crypto";
@@ -183,7 +183,7 @@ export async function loadSettingsBootstrap(user: SettingsAuthUser): Promise<Set
     pubKeysRes,
     reportsRes,
   ] = await Promise.all([
-    loadSettings(user.id),
+    loadSettings(user.id).catch(() => DEFAULT_SETTINGS),
     safeQuery(
       () => db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),
       { data: null },

@@ -1,7 +1,6 @@
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { extractMeetLink } from "@/lib/notify/founder-alerts";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -9,7 +8,6 @@ import { AdminBackLink } from "../../components/AdminBackLink";
 import { formatIST } from "@/lib/format/datetime";
 import { BookingDetailActions } from "./BookingDetailActions";
 import {
-  CalendarDays,
   CalendarCheck2,
   Clock,
   CheckCircle2,
@@ -22,7 +20,6 @@ import {
   FileText,
   User,
   Globe,
-  Tag,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";

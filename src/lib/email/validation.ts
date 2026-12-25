@@ -55,14 +55,6 @@ export function parseRecipientList(to: string | string[]): string[] {
   return out;
 }
 
-export function assertSafeHeader(value: string | undefined, field: string): string | undefined {
-  if (value == null || value === "") return undefined;
-  if (containsHeaderInjection(value)) {
-    throw new Error(`Unsafe ${field} header`);
-  }
-  return sanitizeHeaderValue(value);
-}
-
 export function sanitizePersonName(value: string, maxLen = 120): string {
   return sanitizeHeaderValue(value, maxLen);
 }

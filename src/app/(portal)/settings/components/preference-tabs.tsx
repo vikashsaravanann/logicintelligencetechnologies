@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useState } from "react";
 import type { UserSettings } from "@/config/logic-ai";
 import { LANGUAGES, LOGIC_AI } from "@/config/logic-ai";
@@ -47,7 +48,10 @@ export function AppearanceTab({
     broadcastLogicPrefs({ contextWindow: next });
     setCtxBusy(true);
     try {
-      await fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contextWindow: next }) });
+      if (!(await sendChange("/api/logic/prefs", "PATCH", { contextWindow: next }))) {
+        setCtx(ctx);
+        broadcastLogicPrefs({ contextWindow: ctx });
+      }
     } finally {
       setCtxBusy(false);
     }
@@ -55,11 +59,7 @@ export function AppearanceTab({
   const saveSensory = async (patch: DesktopSensoryPrefs) => {
     setCtxBusy(true);
     try {
-      await fetch("/api/logic/prefs", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ desktop: patch }),
-      });
+      await sendChange("/api/logic/prefs", "PATCH", { desktop: patch });
     } finally {
       setCtxBusy(false);
     }

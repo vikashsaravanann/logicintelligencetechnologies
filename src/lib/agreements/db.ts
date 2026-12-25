@@ -1,6 +1,7 @@
 import type { AgreementClauseSection } from "./agreement-catalog";
 import crypto from "node:crypto";
 import { createAdminClient, isAdminClientConfigured } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { getExtendedAgreement } from "./extended-catalog";
 
 export interface DigitalAgreementRecord {
@@ -144,11 +145,11 @@ export async function listDigitalAgreementsForStaff(staffUserId: string, limit =
   if (!isAdminClientConfigured()) return [];
   const supabase = createAdminClient();
 
-  const { data: assignments } = await supabase
+  const assignments = await must(supabase
     .from("staff_client_assignments")
     .select("engagement_id, expires_at")
     .eq("staff_user_id", staffUserId)
-    .eq("status", "active");
+    .eq("status", "active"));
   const engagementIds = (assignments || [])
     .filter((a) => !a.expires_at || new Date(a.expires_at).getTime() > Date.now())
     .map((a) => a.engagement_id)
@@ -156,7 +157,7 @@ export async function listDigitalAgreementsForStaff(staffUserId: string, limit =
 
   let clientEmails: string[] = [];
   if (engagementIds.length) {
-    const { data: engs } = await supabase.from("client_engagements").select("contact_email").in("id", engagementIds);
+    const engs = await must(supabase.from("client_engagements").select("contact_email").in("id", engagementIds));
     clientEmails = Array.from(new Set((engs || []).map((e) => String(e.contact_email || "").toLowerCase()).filter(Boolean)));
   }
 
@@ -237,11 +238,11 @@ export async function recordDigitalAgreementView(
   if (!ua || LINK_SCANNER_UA.test(ua)) return;
   try {
     const supabase = createAdminClient();
-    const { data } = await supabase
+    const data = await must(supabase
       .from("digital_agreements")
       .select("id, status, view_count, first_viewed_at")
       .eq("secure_token", token)
-      .maybeSingle();
+      .maybeSingle());
     if (!data) return;
     const now = new Date().toISOString();
     await supabase

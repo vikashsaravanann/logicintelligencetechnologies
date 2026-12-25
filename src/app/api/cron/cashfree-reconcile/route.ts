@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { isCashfreeConfigured } from "@/lib/payments/cashfree";
 import { settleCashfreePayment, type PaymentOrderRow } from "@/lib/payments/checkout";
 import { recordFailure } from "@/lib/ops/failure";
@@ -13,11 +14,13 @@ export const maxDuration = 300;
  * Safety net for online payments. Payments are normally confirmed instantly by
  * the Cashfree webhook or the return page. This job catches the rare case where
  * both were missed:
- *  1. Orders still waiting (created/active, 10 minutes to 3 days old) are
- *     re-checked with Cashfree and settled. Settlement is repeat-safe, so a paid
- *     order is fulfilled exactly once.
- *  2. Paid orders whose follow-up (invoice, emails, portal) failed are retried.
- *     Invoice and receipt numbers are fixed per order, so no duplicates are made.
+ *  1. Orders that are not paid yet (10 minutes to 3 days old) are re-checked with
+ *     Cashfree and settled, also those whose last attempt failed: the customer may
+ *     have paid with the next one. Settlement is repeat-safe, so a paid order is
+ *     fulfilled exactly once.
+ *  2. Paid orders whose follow-up (invoice, emails, portal) failed or was cut off
+ *     are finished. Invoice and receipt numbers are fixed per order, and every email
+ *     has a fixed key, so nothing is made or sent twice.
  */
 
 function timingEqual(a: string, b: string): boolean {
@@ -43,17 +46,17 @@ export async function GET(request: Request) {
   const now = Date.now();
   const summary = { checked: 0, paid: 0, failed: 0, review: 0, stillWaiting: 0, refulfilled: 0, errors: 0 };
 
-  const { data: pending } = await supabaseAdmin
+  const pending = await must(supabaseAdmin
     .from("payment_orders")
     .select("*")
-    .in("status", ["created", "active"])
+    .in("status", ["created", "active", "failed"])
     .not("cashfree_order_id", "is", null)
     .lte("created_at", new Date(now - MIN_AGE_MS).toISOString())
     .gte("created_at", new Date(now - MAX_AGE_MS).toISOString())
     .order("created_at", { ascending: true })
-    .limit(BATCH);
+    .limit(BATCH));
 
-  for (const row of (pending ?? []) as PaymentOrderRow[]) {
+  for (const row of pending as PaymentOrderRow[]) {
     summary.checked++;
     try {
       const { outcome } = await settleCashfreePayment(row);
@@ -68,16 +71,17 @@ export async function GET(request: Request) {
     }
   }
 
-  const { data: unfulfilled } = await supabaseAdmin
+  const unfulfilled = await must(supabaseAdmin
     .from("payment_orders")
     .select("*")
     .eq("status", "paid")
     .is("fulfilled_at", null)
-    .not("fulfilment_error", "is", null)
     .gte("paid_at", new Date(now - MAX_AGE_MS).toISOString())
-    .limit(BATCH);
+    // A younger one may still be in the middle of its follow-up.
+    .lte("paid_at", new Date(now - MIN_AGE_MS).toISOString())
+    .limit(BATCH));
 
-  if (unfulfilled?.length) {
+  if (unfulfilled.length) {
     const { fulfilPaidOrder } = await import("@/lib/payments/fulfil");
     for (const row of unfulfilled as PaymentOrderRow[]) {
       try {

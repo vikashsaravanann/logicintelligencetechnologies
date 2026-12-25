@@ -2,22 +2,7 @@ import { SUPPORT_HOURS, SUPPORT_LEVELS } from "@/config/support-levels";
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  HelpCircle,
-  Plus,
-  ShieldCheck,
-  Clock,
-  MessageSquare,
-  ArrowRight,
-  Zap,
-  CheckCircle2,
-  LifeBuoy,
-  FileText,
-  Activity,
-  AlertTriangle,
-  Server,
-  Lock,
-} from "lucide-react";
+import { Plus, ShieldCheck, Clock, MessageSquare, ArrowRight, LifeBuoy, FileText, Activity } from "lucide-react";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";

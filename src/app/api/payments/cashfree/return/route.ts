@@ -18,7 +18,8 @@ function back(request: NextRequest, reference: string | null, status: string) {
  */
 export async function GET(request: NextRequest) {
   const reference = request.nextUrl.searchParams.get("ref");
-  const order = reference ? await getOrderByReference(reference) : null;
+  const order = reference ? await getOrderByReference(reference).catch(() => "unreadable" as const) : null;
+  if (order === "unreadable") return back(request, reference, "processing");
   if (!order) return back(request, null, "unverified");
 
   if (!(await rateLimit(`cf-return:${clientIp(request)}`, 30, 5 * 60_000))) {

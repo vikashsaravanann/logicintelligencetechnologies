@@ -1,5 +1,7 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
+import { toast } from "sonner";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bot, Check, Edit3, Loader2, Pause, Play, Plus, Rocket, Trash2 } from "lucide-react";
@@ -71,7 +73,12 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
         setForm({ title: "", prompt: "", model_id: "swift", schedule: "manual", allow_network: false });
         setMsg(editingId ? "Task updated" : "Task created");
         void load();
+      } else {
+        const answer = (await res.json().catch(() => null)) as { error?: string } | null;
+        toast.error(answer?.error ?? "The task could not be saved. Please try again.");
       }
+    } catch {
+      toast.error("There is no connection. The task was not saved.");
     } finally {
       setBusy(false);
       setTimeout(() => setMsg(null), 1800);
@@ -80,17 +87,11 @@ export function TasksManagerTab({ pro, prefs: initial }: { pro: boolean; prefs: 
 
   const togglePause = async (t: UserTaskRow) => {
     const next = t.status === "active" ? "paused" : "active";
-    setTasks((cur) => (cur ?? []).map((x) => (x.id === t.id ? { ...x, status: next } : x)));
-    await fetch("/api/logic/tasks", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: t.id, status: next }),
-    });
+    if (await sendChange("/api/logic/tasks", "PATCH", { id: t.id, status: next })) setTasks((cur) => (cur ?? []).map((x) => (x.id === t.id ? { ...x, status: next } : x)));
   };
 
   const deleteTask = async (id: string) => {
-    setTasks((cur) => (cur ?? []).filter((x) => x.id !== id));
-    await fetch(`/api/logic/tasks?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (await sendChange(`/api/logic/tasks?id=${encodeURIComponent(id)}`, "DELETE")) setTasks((cur) => (cur ?? []).filter((x) => x.id !== id));
   };
 
   return (
@@ -435,9 +436,8 @@ export function CustomAssistantsStudioTab({ limit }: { limit: number }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setList((x) => (x ?? []).filter((y) => y.id !== a.id));
-                    void fetch(`/api/logic/assistants/${a.id}`, { method: "DELETE" });
+                  onClick={async () => {
+                    if (await sendChange(`/api/logic/assistants/${a.id}`, "DELETE")) setList((x) => (x ?? []).filter((y) => y.id !== a.id));
                   }}
                   className="grid h-9 w-9 place-items-center rounded-xl text-red-600 hover:bg-red-50"
                   aria-label={`Delete ${a.name}`}

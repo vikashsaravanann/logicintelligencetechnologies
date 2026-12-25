@@ -1,17 +1,5 @@
 import React from "react";
-import {
-  Server,
-  Activity,
-  BrainCircuit,
-  ShieldCheck,
-  Lock,
-  Cpu,
-  Network,
-  CheckCircle2,
-  ArrowRight,
-  Layers,
-  Terminal,
-} from "lucide-react";
+import { Server, Activity, BrainCircuit, ShieldCheck, Lock, Cpu, Network, CheckCircle2, ArrowRight, Terminal } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
 import PageShell from "@/components/layout/page-shell";

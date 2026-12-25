@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
-import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageKey, StageStatus, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from '@/lib/engagements/types';
+import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from '@/lib/engagements/types';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { SuperAdminInspectButton } from '@/components/shared/SuperAdminInspectButton';
 import EngagementVisitAllClient from './EngagementVisitAllClient';

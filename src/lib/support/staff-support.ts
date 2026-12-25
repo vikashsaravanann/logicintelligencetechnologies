@@ -1,4 +1,5 @@
 import { newTicketRef } from '@/lib/support/ticket-ref';
+import { must } from "@/lib/supabase/read";
 import { createClient } from '@supabase/supabase-js';
 import { hasCapability, type StaffRole } from '@/config/roles';
 import { recordAdminAction } from '@/lib/admin/audit';
@@ -346,22 +347,22 @@ export async function createStaffClientAssignment(input: {
   }
 
   if (admin) {
-    const { data: staffEmp } = await admin
+    const staffEmp = await must(admin
       .from('staff_employees')
       .select('auth_user_id, employment_status')
       .eq('auth_user_id', input.staffUserId)
-      .maybeSingle();
+      .maybeSingle());
     if (
       staffEmp &&
       (staffEmp.employment_status === 'suspended' || staffEmp.employment_status === 'offboarded')
     ) {
       throw new Error('This staff member is not eligible for project assignment (employment inactive).');
     }
-    const { data: ws } = await admin
+    const ws = await must(admin
       .from('staff_workspaces')
       .select('id, status')
       .eq('owner_user_id', input.staffUserId)
-      .maybeSingle();
+      .maybeSingle());
     if (ws && (ws.status === 'suspended' || ws.status === 'revoked' || ws.status === 'archived')) {
       throw new Error('Staff workspace is not active. Reactivate the workspace before assigning projects.');
     }
@@ -898,11 +899,11 @@ export async function getRedactedStaffSupportContext(params: {
 
       // Query client row for authoritative legal_name and contact details (WS05)
       if (engagement.client_id) {
-        const { data: clientRow } = await supabase
+        const clientRow = await must(supabase
           .from('clients')
           .select('id, legal_name, display_name, contact_name, contact_email')
           .eq('id', engagement.client_id)
-          .maybeSingle();
+          .maybeSingle());
 
         if (clientRow) {
           companyName = clientRow.legal_name || clientRow.display_name || companyName;
@@ -946,11 +947,11 @@ export async function getRedactedStaffSupportContext(params: {
       }
     } else {
       // Direct client-only lookup (null engagement_id / client-only assignment WS04)
-      const { data: clientRow } = await supabase
+      const clientRow = await must(supabase
         .from('clients')
         .select('id, legal_name, display_name, contact_name, contact_email')
         .eq('id', params.clientId)
-        .maybeSingle();
+        .maybeSingle());
 
       if (clientRow) {
         companyName = clientRow.legal_name || clientRow.display_name || companyName;

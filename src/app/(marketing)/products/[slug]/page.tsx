@@ -6,13 +6,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BackButton } from "@/components/navigation/back-button";
 import { productsData, PRODUCT_HOME_ROUTES } from "@/data/productsData";
-import {
-  CheckCircle2,
-  Cpu,
-  ArrowRight,
-  ExternalLink,
-  Terminal,
-} from "lucide-react";
+import { CheckCircle2, Cpu, ArrowRight } from "lucide-react";
 import SafeImage from "@/components/ui/safe-image";
 import CTASection from "@/components/ui/cta-section";
 

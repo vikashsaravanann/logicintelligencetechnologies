@@ -5,25 +5,7 @@ import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import {
-  KeyRound,
-  ShieldCheck,
-  Loader2,
-  Copy,
-  Check,
-  Send,
-  X,
-  ExternalLink,
-  Plus,
-  Building2,
-  User,
-  Mail,
-  Phone,
-  Layers,
-  Sparkles,
-  Share2,
-  LayoutDashboard,
-} from "lucide-react";
+import { Loader2, Copy, Check, X, ExternalLink, Plus, Mail, Layers, Sparkles, Share2, LayoutDashboard } from "lucide-react";
 import { ClientEngagement } from "@/lib/engagements/types";
 import { generatePortalEmailCopyText, generatePortalWhatsAppText } from "@/lib/engagements/share";
 

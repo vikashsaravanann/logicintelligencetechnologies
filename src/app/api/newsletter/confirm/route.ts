@@ -52,8 +52,9 @@ export async function GET(req: Request) {
       .in("double_opt_in_status", ["pending"]);
 
     if (error) {
+      // Nobody is told "confirmed" before it is saved: a pending address never receives the newsletter.
       console.error("[newsletter/confirm] update failed:", error);
-      // Non-fatal: still redirect to confirmed page — the user did verify
+      return NextResponse.redirect(new URL("/newsletter/confirm-error?reason=not-saved", url.origin), 303);
     }
   }
 

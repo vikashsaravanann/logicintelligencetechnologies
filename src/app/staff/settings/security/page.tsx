@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { COMPANY } from "@/config/company";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 
@@ -14,7 +15,7 @@ export const metadata = {
 export default async function StaffAccountSecurityPage() {
   const ctx = await requireStaffPortal("/staff/settings/security");
 
-  const { data: events } = await supabaseAdmin
+  const events = await must(supabaseAdmin
     .from("staff_workspace_events")
     .select("id, event_key, details, created_at")
     .eq("workspace_id", ctx.workspaceId)
@@ -25,7 +26,7 @@ export default async function StaffAccountSecurityPage() {
       "workspace.email_verified_reconciled",
     ])
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(10));
 
   return (
     <div className="space-y-8">

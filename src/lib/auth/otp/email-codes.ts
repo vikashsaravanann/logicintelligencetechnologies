@@ -80,12 +80,12 @@ export async function issueSignupCode(email: string, name: string | null, ipHash
   return sent.success ? { ok: true } : { ok: false, reason: "send_failed" };
 }
 
-export type CheckResult = { ok: true } | { ok: false; reason: "invalid" | "expired" | "locked" };
+export type CheckResult = { ok: true } | { ok: false; reason: "invalid" | "expired" | "locked" | "unavailable" };
 
 /** Checks a submitted code. Wrong guesses count; after 5 the code is dead. */
 export async function checkSignupCode(email: string, code: string): Promise<CheckResult> {
   const normalized = email.trim().toLowerCase();
-  const { data: row } = await supabaseAdmin
+  const { data: row, error } = await supabaseAdmin
     .from("email_verification_codes")
     .select("id, code_hash, attempts, expires_at")
     .eq("email", normalized)
@@ -95,24 +95,32 @@ export async function checkSignupCode(email: string, code: string): Promise<Chec
     .limit(1)
     .maybeSingle();
 
+  if (error) return { ok: false, reason: "unavailable" };
   if (!row) return { ok: false, reason: "expired" };
   if (row.attempts >= MAX_ATTEMPTS) return { ok: false, reason: "locked" };
   if (new Date(row.expires_at).getTime() < Date.now()) return { ok: false, reason: "expired" };
 
+  // Every try is counted before the code is compared, and only one of several simultaneous tries gets each count.
+  // Many guesses at the same moment therefore cannot get past the limit.
+  const { data: counted, error: countError } = await supabaseAdmin
+    .from("email_verification_codes")
+    .update({ attempts: row.attempts + 1 })
+    .eq("id", row.id)
+    .eq("attempts", row.attempts)
+    .is("consumed_at", null)
+    .select("id");
+  if (countError || !counted?.length) return { ok: false, reason: "unavailable" };
+
   if (!/^\d{6}$/.test(code) || !safeEqualHex(hashCode(normalized, code), row.code_hash)) {
-    await supabaseAdmin
-      .from("email_verification_codes")
-      .update({ attempts: row.attempts + 1 })
-      .eq("id", row.id);
     return { ok: false, reason: row.attempts + 1 >= MAX_ATTEMPTS ? "locked" : "invalid" };
   }
 
   const now = new Date().toISOString();
-  await supabaseAdmin
+  const { error: useError } = await supabaseAdmin
     .from("email_verification_codes")
     .update({ verified_at: now, consumed_at: now })
     .eq("id", row.id);
-  return { ok: true };
+  return useError ? { ok: false, reason: "unavailable" } : { ok: true };
 }
 
 /**

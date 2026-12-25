@@ -1,12 +1,12 @@
 import { pageTitle } from "@/lib/seo/metadata";
-import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { GST_REGISTERED } from "@/config/tax";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getServicePlan, formatPaise } from "@/config/catalog";
 import BackButton from "@/components/navigation/back-button";
 import { industriesData, getIndustryVisual } from "@/data/industriesData";
-import { CheckCircle2, AlertTriangle, ShieldCheck, ArrowRight, Building2, Layers } from "lucide-react";
+import { CheckCircle2, AlertTriangle, ShieldCheck, ArrowRight, Layers } from "lucide-react";
 import IndustryHeroConsole from "@/components/industries/industry-hero-console";
 import CTASection from "@/components/ui/cta-section";
 

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 import { formatPaise } from "@/config/catalog";
 import {
@@ -54,15 +55,15 @@ export default async function ClientsPage({
   await requireCapabilityPage("clients.read", "/admin/clients");
   const { status = "all", q = "" } = await searchParams;
 
-  const [{ data, error }, { data: engagements }, { data: orders }] = await Promise.all([
+  const [{ data, error }, engagements, orders] = await Promise.all([
     supabaseAdmin
       .from("clients")
       .select("id, client_code, legal_name, display_name, contact_email, status, created_at")
       .not("is_fixture", "is", true)
       .order("created_at", { ascending: false })
       .limit(500),
-    supabaseAdmin.from("client_engagements").select("client_id"),
-    supabaseAdmin.from("payment_orders").select("client_id, total_paise").eq("status", "paid"),
+    must(supabaseAdmin.from("client_engagements").select("client_id")),
+    must(supabaseAdmin.from("payment_orders").select("client_id, total_paise").eq("status", "paid")),
   ]);
 
   const projectsBy = new Map<string, number>();

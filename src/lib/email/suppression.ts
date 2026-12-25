@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { isSupabaseLive } from "./config";
 import { normalizeEmail, isValidEmail } from "./validation";
 import { emailLog, maskEmail } from "./logger";
@@ -37,6 +38,7 @@ export async function isSuppressed(
         .limit(1),
     ]);
 
+    if (esRes.error || lsRes.error) throw new Error((esRes.error ?? lsRes.error)?.message);
     const esData = esRes.data;
     const lsData = lsRes.data;
 
@@ -60,23 +62,22 @@ export async function isSuppressed(
       recipient: maskEmail(normalized),
       message: err instanceof Error ? err.message : String(err),
     });
-    return false;
+    // Marketing waits until it is certain that the person has not unsubscribed. A receipt or a sign-in email still goes out.
+    return category === "marketing";
   }
 }
 
-/**
- * Universally suppresses an email across all system datasets.
- */
+/** Stops an address in every list. False when it could not be saved: then nobody may be told that it is done. */
 export async function suppressEmail(
   email: string,
   reason: SuppressionReason,
   source = "app"
-): Promise<void> {
+): Promise<boolean> {
   const normalized = normalizeEmail(email);
-  if (!isValidEmail(normalized) || !isSupabaseLive()) return;
+  if (!isValidEmail(normalized) || !isSupabaseLive()) return false;
   try {
     // 1. email_suppressions
-    await supabaseAdmin.from("email_suppressions").upsert(
+    await must(supabaseAdmin.from("email_suppressions").upsert(
       {
         email: normalized,
         reason,
@@ -84,7 +85,7 @@ export async function suppressEmail(
         updated_at: new Date().toISOString(),
       },
       { onConflict: "email" }
-    );
+    ));
 
     // 2. lead_suppressions
     const leadReason =
@@ -120,20 +121,22 @@ export async function suppressEmail(
 
     // 4. Opt-out from newsletter and profiles
     if (reason === "unsubscribe") {
-      await supabaseAdmin
+      await must(supabaseAdmin
         .from("newsletter_subscribers")
         .update({ unsubscribed_at: new Date().toISOString() })
-        .eq("email", normalized);
-      await supabaseAdmin
+        .eq("email", normalized));
+      await must(supabaseAdmin
         .from("profiles")
         .update({ unsubscribed_at: new Date().toISOString() })
-        .eq("email", normalized);
+        .eq("email", normalized));
     }
+    return true;
   } catch (err) {
     emailLog("error", "suppress_failed", {
       recipient: maskEmail(normalized),
       message: err instanceof Error ? err.message : String(err),
     });
+    return false;
   }
 }
 
@@ -155,26 +158,5 @@ export async function canSubscribe(email: string): Promise<{
     return { ok: false, message: "This address cannot be subscribed." };
   } catch {
     return { ok: true };
-  }
-}
-
-export async function clearUnsubscribe(email: string): Promise<void> {
-  const normalized = normalizeEmail(email);
-  if (!isValidEmail(normalized) || !isSupabaseLive()) return;
-  try {
-    await Promise.all([
-      supabaseAdmin
-        .from("email_suppressions")
-        .delete()
-        .eq("email", normalized)
-        .eq("reason", "unsubscribe"),
-      supabaseAdmin
-        .from("lead_suppressions")
-        .update({ active: false })
-        .eq("email", normalized)
-        .eq("reason", "opt_out"),
-    ]);
-  } catch {
-    /* non-fatal */
   }
 }

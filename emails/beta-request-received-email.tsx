@@ -36,7 +36,7 @@ export default function BetaRequestReceivedEmail({
       preview={`We received your beta request for ${featureName}.`}
       eyebrow="Logic Intelligence Technologies · Beta Program"
       heroTitle="You’re on the Beta waitlist."
-      heroCaption="You have been requested for beta. Our engineering team reviews early-access requests in order and will send your activation link shortly."
+      heroCaption="We have received your beta request. Our engineering team reviews early-access requests in order and will send your activation link shortly."
       photoOverlayTitle="Beta Release Track"
       photoOverlaySubtitle={featureName}
       photoOverlayCopy="Need immediate access while in queue? Install the standalone Safari WebClip (.mobileconfig) or Desktop DMG directly."

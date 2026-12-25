@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   FolderOpen,
   Clock,
-  Sparkles,
   GitBranch,
 } from "lucide-react";
 import { getPortalContext } from "@/lib/client-portal/data";

@@ -48,7 +48,6 @@ export default function OnboardingStageClient({
   const [supabaseProjectId, setSupabaseProjectId] = useState(initialData?.supabaseProjectId || '');
   const [vercelStatus, setVercelStatus] = useState(initialData?.vercelStatus || 'lit_managed');
   const [vercelTeam, setVercelTeam] = useState(initialData?.vercelTeam || '');
-  const [cloudProvider, setCloudProvider] = useState(initialData?.cloudProvider || 'Vercel + Supabase');
 
   // Kickoff & Communication
   const [kickoffDate, setKickoffDate] = useState(initialData?.kickoffDate || '');
@@ -156,7 +155,6 @@ export default function OnboardingStageClient({
             supabaseProjectId,
             vercelStatus,
             vercelTeam,
-            cloudProvider,
             kickoffDate,
             kickoffSlot,
             commChannel,
@@ -212,7 +210,6 @@ export default function OnboardingStageClient({
             supabaseProjectId,
             vercelStatus,
             vercelTeam,
-            cloudProvider,
             kickoffDate,
             kickoffSlot,
             commChannel,

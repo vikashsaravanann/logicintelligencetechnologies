@@ -1,5 +1,7 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
+import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -27,6 +29,7 @@ import { GlassSheet } from "./GlassSheet";
 import { LogicMarkdown } from "./LogicMarkdown";
 import { RatingSheet } from "./RatingSheet";
 import { triggerServerDocumentDownload } from "./DocumentArtifactCard";
+import { documentTitle } from "./document-title";
 import { speak, speechSupported, stopSpeaking } from "./speech";
 import { SpeakingBar } from "./Waveform";
 import { triggerSensory } from "@/lib/sensory/useSensory";
@@ -160,7 +163,7 @@ export function MessageActions({
     triggerSensory("reaction");
     if (msg.feedback === v) {
       onFeedback(null);
-      void fetch(`/api/logic/messages/${msg.id}/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value: null }) });
+      void sendChange(`/api/logic/messages/${msg.id}/feedback`, "POST", { value: null }).then((saved) => { if (!saved) onFeedback(v); });
       return;
     }
     setRating(v);
@@ -168,9 +171,10 @@ export function MessageActions({
 
   const exportDoc = async (format: "docx" | "pdf" | "md" = "docx") => {
     setMenu(false);
-    const title = (msg.content.split("\n").find((l) => l.trim()) ?? "Logic Super Intelligence").replace(/^#+\s*/, "").slice(0, 80);
+    const title = documentTitle(msg.content);
     const res = await triggerServerDocumentDownload({ format, title, content: msg.content });
     if (res.ok) triggerSensory("download_ready");
+    else toast.error(res.error ?? "The document could not be created. Please try again.");
   };
 
   const draftGmail = () => {
@@ -187,6 +191,7 @@ export function MessageActions({
     if (!conversationId || !msg.id) return;
     const res = await fetch("/api/logic/branch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ conversationId, messageId: msg.id }) });
     if (res.ok) onBranched(((await res.json()) as { conversationId: string }).conversationId);
+    else toast.error("The new chat could not be created. Please try again.");
   };
 
   const item = (icon: React.ReactNode, label: string, onClick: () => void, disabled = false) => (

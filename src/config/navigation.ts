@@ -25,11 +25,6 @@ export const PRIMARY_CTA = {
   href: "/book-consultation",
 } as const;
 
-export const SECONDARY_CTA = {
-  label: "View Pricing",
-  href: "/pricing",
-} as const;
-
 /**
  * Balanced 3x2 mega-menu groups (6-7 items per card) so Desktop/Laptop/TV
  * cards align with uniform heights and zero zig-zag steps.

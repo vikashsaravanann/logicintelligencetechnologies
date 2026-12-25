@@ -212,11 +212,6 @@ export function longDate(iso: string | Date): string {
   return new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: IST }).format(new Date(iso));
 }
 
-/** "19 Dec 2026". */
-export function shortDate(iso: string | Date): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: IST }).format(new Date(iso));
-}
-
 /** Rupees with Indian digit grouping, e.g. 7990000 -> "₹79,900.00". */
 export function inr(paise: number): string {
   const sign = paise < 0 ? "-" : "";

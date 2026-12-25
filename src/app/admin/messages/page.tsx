@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminEmpty, AdminPageHeader, AdminPill, adminButton } from "../components/ui";
@@ -29,11 +30,11 @@ export default async function AdminMessagesPage({ searchParams }: Props) {
   await requireCapabilityPage("support.read", "/admin/messages");
   const { thread: selectedId } = await searchParams;
 
-  const { data: threads } = await supabaseAdmin
+  const threads = await must(supabaseAdmin
     .from("conversation_threads")
     .select("thread_id, client_email, engagement_ref, updated_at, created_at")
     .order("updated_at", { ascending: false })
-    .limit(100);
+    .limit(100));
   const list = threads ?? [];
   const emails = Array.from(new Set(list.map((t) => (t.client_email || "").toLowerCase()).filter(Boolean)));
 
@@ -41,10 +42,10 @@ export default async function AdminMessagesPage({ searchParams }: Props) {
   const ownersByEmail = new Map<string, string[]>();
   const companyByEmail = new Map<string, string>();
   if (emails.length) {
-    const { data: engs } = await supabaseAdmin
+    const engs = await must(supabaseAdmin
       .from("client_engagements")
       .select("id, contact_email, company_name")
-      .in("contact_email", emails);
+      .in("contact_email", emails));
     const engEmail = new Map<string, string>();
     for (const e of engs ?? []) {
       const em = String(e.contact_email || "").toLowerCase();
@@ -53,16 +54,16 @@ export default async function AdminMessagesPage({ searchParams }: Props) {
     }
     const engIds = Array.from(engEmail.keys());
     if (engIds.length) {
-      const { data: assigns } = await supabaseAdmin
+      const assigns = await must(supabaseAdmin
         .from("staff_client_assignments")
         .select("engagement_id, staff_user_id, expires_at")
         .in("engagement_id", engIds)
-        .eq("status", "active");
+        .eq("status", "active"));
       const live = (assigns ?? []).filter((a) => !a.expires_at || new Date(a.expires_at).getTime() > Date.now());
       const staffIds = Array.from(new Set(live.map((a) => a.staff_user_id)));
       const nameById = new Map<string, string>();
       if (staffIds.length) {
-        const { data: ws } = await supabaseAdmin.from("staff_workspaces").select("owner_user_id, name").in("owner_user_id", staffIds);
+        const ws = await must(supabaseAdmin.from("staff_workspaces").select("owner_user_id, name").in("owner_user_id", staffIds));
         for (const w of ws ?? []) nameById.set(w.owner_user_id, w.name);
       }
       for (const a of live) {

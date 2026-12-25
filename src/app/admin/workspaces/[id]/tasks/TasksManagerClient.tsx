@@ -3,19 +3,7 @@
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from "react";
-import {
-  CheckSquare,
-  Plus,
-  Filter,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  Calendar,
-  Loader2,
-  ArrowRight,
-  MoreVertical,
-  Check,
-} from "lucide-react";
+import { CheckSquare, Plus, CheckCircle2, AlertCircle, Calendar, Loader2, Check } from "lucide-react";
 import { StaffTaskDTO } from "@/lib/workspaces/types";
 
 interface Props {

@@ -16,7 +16,8 @@ export async function GET(req: NextRequest) {
   }
 
   const ref = req.nextUrl.searchParams.get("ref") ?? "";
-  const order = ref ? await getOrderByReference(ref) : null;
+  const order = ref ? await getOrderByReference(ref).catch(() => "unreadable" as const) : null;
+  if (order === "unreadable") return NextResponse.json({ ok: false, outcome: "processing", paid: false }, { status: 202 });
   if (!order) {
     return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
   }

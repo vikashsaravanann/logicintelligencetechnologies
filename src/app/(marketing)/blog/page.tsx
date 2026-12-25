@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import BackButton from "@/components/navigation/back-button";
-import { Sparkles } from "lucide-react";
 import PageShell from "@/components/layout/page-shell";
 import CTASection from "@/components/ui/cta-section";
 import { blogPosts } from "@/data/blogData";

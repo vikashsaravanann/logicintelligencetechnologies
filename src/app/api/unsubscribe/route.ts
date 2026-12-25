@@ -7,10 +7,12 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 async function unsubscribeFromToken(token: string | null) {
-  if (!token) return { ok: false as const, message: "Missing token" };
+  if (!token) return { ok: false as const, notSaved: false, message: "Missing token" };
   const verified = verifyUnsubscribeToken(token);
-  if (!verified) return { ok: false as const, message: "Invalid or expired link" };
-  await suppressEmail(verified.email, "unsubscribe", "one-click");
+  if (!verified) return { ok: false as const, notSaved: false, message: "Invalid or expired link" };
+  if (!(await suppressEmail(verified.email, "unsubscribe", "one-click"))) {
+    return { ok: false as const, notSaved: true, message: "We could not save this. Please try again in a few minutes." };
+  }
   return { ok: true as const, message: "You have been unsubscribed." };
 }
 
@@ -40,12 +42,12 @@ export async function POST(req: Request) {
   const result = await unsubscribeFromToken(token);
 
   if (browserForm) {
-    const dest = result.ok ? "/unsubscribe?done=1" : "/unsubscribe?error=1";
+    const dest = result.ok ? "/unsubscribe?done=1" : result.notSaved ? `/unsubscribe?failed=1&token=${encodeURIComponent(token ?? "")}` : "/unsubscribe?error=1";
     return NextResponse.redirect(new URL(dest, url.origin), 303);
   }
 
   if (!result.ok) {
-    return NextResponse.json({ success: false, message: result.message }, { status: 400 });
+    return NextResponse.json({ success: false, message: result.message }, { status: result.notSaved ? 503 : 400 });
   }
   return NextResponse.json({ success: true, message: result.message });
 }

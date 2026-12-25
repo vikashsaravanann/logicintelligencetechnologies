@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ClipboardCopy, Download, KeyRound, Laptop, Loader2, LogOut, Plus, ShieldCheck, Trash2 } from "lucide-react";
@@ -183,9 +184,8 @@ export function PublicLinksAndKeysTab() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setShares((x) => (x ?? []).filter((y) => y.slug !== r.slug));
-                  void fetch(`/api/logic/shares/${r.slug}`, { method: "DELETE" });
+                onClick={async () => {
+                  if (await sendChange(`/api/logic/shares/${r.slug}`, "DELETE")) setShares((x) => (x ?? []).filter((y) => y.slug !== r.slug));
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13.5px] font-semibold text-red-600 hover:bg-red-50"
               >
@@ -228,9 +228,8 @@ export function PublicLinksAndKeysTab() {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setKeys((cur) => (cur ?? []).filter((x) => x.id !== k.id));
-                  void fetch(`/api/logic/public-keys?id=${encodeURIComponent(k.id)}`, { method: "DELETE" });
+                onClick={async () => {
+                  if (await sendChange(`/api/logic/public-keys?id=${encodeURIComponent(k.id)}`, "DELETE")) setKeys((cur) => (cur ?? []).filter((x) => x.id !== k.id));
                 }}
                 className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
               >

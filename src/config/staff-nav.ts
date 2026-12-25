@@ -243,7 +243,3 @@ export function toSerializableStaffNav(entries: StaffNavEntry[]): StaffNavItemSe
     order: e.order,
   }));
 }
-
-export function staffHasCapability(granted: string[], capability: string): boolean {
-  return granted.includes(capability);
-}

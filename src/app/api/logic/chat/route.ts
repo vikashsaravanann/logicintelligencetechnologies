@@ -188,7 +188,8 @@ export async function POST(request: Request) {
     return json(429, { error: "Please wait before retrying your message.", code: "rate_limit" }, rateLimitHeaders(rl));
   }
 
-  const settings = await loadSettings(user.id);
+  const settings = await loadSettings(user.id).catch(() => null);
+  if (!settings) return json(503, { error: "Your settings could not be loaded just now. Please try again in a moment." });
   const [usage, quota] = await Promise.all([usageToday(user.id), usageLimitsFor(user)]);
   if (!quota.quotaStoreAvailable) {
     return json(503, { error: "Usage protection is temporarily unavailable. Please try again shortly." });

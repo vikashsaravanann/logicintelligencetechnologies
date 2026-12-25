@@ -4,22 +4,7 @@ import { errorText } from "@/lib/ui/error-text";
 import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  Copy,
-  Check,
-  Mail,
-  Send,
-  ExternalLink,
-  Plus,
-  Loader2,
-  ShieldCheck,
-  Layers,
-  ArrowRight,
-  CheckCircle2,
-  AlertCircle,
-  FileEdit,
-  Bell,
-} from 'lucide-react';
+import { Copy, Check, Mail, Send, ExternalLink, Loader2, CheckCircle2, AlertCircle, FileEdit, Bell } from 'lucide-react';
 import { ClientEngagement, ClientIdentityChangeRequest } from '@/lib/engagements/types';
 import { generatePortalEmailCopyText } from '@/lib/engagements/share';
 import { IssueEngagementModal } from './components/IssueEngagementModal';

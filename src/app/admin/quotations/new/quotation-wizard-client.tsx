@@ -11,30 +11,8 @@ import {
   QUOTATION_CATEGORIES,
 } from "@/lib/quotations/catalog-seed-data";
 import type { QuotationCoupon, ServiceCatalogItem } from "@/types/quotations";
-import { formatPaiseToINR, DEFAULT_LIT_ISSUER, STANDARD_QUOTATION_TERMS } from "@/lib/quotations/pricing";
-import {
-  FileText,
-  ChevronDown,
-  ChevronUp,
-  Search,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
-  Building,
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
-  Layers,
-  Sparkles,
-  ArrowRight,
-  Save,
-  Send,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { formatPaiseToINR, DEFAULT_LIT_ISSUER } from "@/lib/quotations/pricing";
+import { ChevronDown, ChevronUp, Search, CheckCircle2, AlertTriangle, Building, User, Mail, Phone, Save, Send } from "lucide-react";
 
 interface QuotationWizardClientProps {
   availableCoupons: QuotationCoupon[];

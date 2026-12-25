@@ -45,11 +45,3 @@ export async function insertLead(
     return { ok: false, message: USER_DB_ERROR };
   }
 }
-
-export function jsonFail(message: string, status: number) {
-  return { body: { success: false as const, message }, status };
-}
-
-export function jsonOk(message: string, extra: Record<string, unknown> = {}) {
-  return { body: { success: true as const, message, ...extra }, status: 200 };
-}

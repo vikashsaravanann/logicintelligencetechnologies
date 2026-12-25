@@ -48,7 +48,8 @@ export async function triggerServerDocumentDownload(opts: {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${toSlug(opts.title || "logic-document")}.${opts.format}`;
+  // The server names the file: a title in another language gets an English file name.
+  a.download = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? `${toSlug(opts.title || "logic-document")}.${opts.format}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -207,7 +208,7 @@ export function DocumentArtifactCard({
 
       {indicWarn ? (
         <p className="border-t border-[var(--lit-border-light,#DFE7EF)] bg-amber-50 px-4 py-2 text-[12px] text-amber-900">
-          Note: Tamil/Indic script detected. For crisp 100% Indic script rendering in Word, you can also download the <strong>.docx</strong> or <strong>.md</strong> version above.
+          A PDF cannot show every letter of this language correctly. Please download the <strong>Word</strong> or <strong>Markdown</strong> file instead.
         </p>
       ) : null}
 

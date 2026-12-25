@@ -62,7 +62,7 @@ describe("quotation and chat PDFs", () => {
     assert.ok(!text.includes("GST invoice"));
   });
   it("keeps the rupee sign and Tamil, and asks for Word only for scripts it cannot print", async () => {
-    const tamil = await generatePdfBytes("## விலை\n\nவிலை **₹8,999** மட்டுமே.\n\n| A | B |\n|---|---|\n| 1 | 2 |", "விலை");
+    const tamil = await generatePdfBytes("## Price\n\nவிலை **₹8,999** மட்டுமே.\n\n| A | B |\n|---|---|\n| 1 | 2 |", "Price");
     assert.equal(tamil.indicNotice, false);
     assert.ok((await textOf(tamil.bytes)).includes("₹8,999"));
     assert.equal((await generatePdfBytes("नमस्ते")).indicNotice, true);

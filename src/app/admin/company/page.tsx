@@ -1,7 +1,8 @@
-import { AdminPageHeader, adminButton } from "@/components/portal/ui";
+import { AdminPageHeader } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage, getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
 import CompanySettingsForm from "./company-settings-form";
 import { DEFAULT_COMPANY_CREDENTIALS } from "@/lib/payments/calculations";
@@ -37,11 +38,11 @@ export default async function AdminCompanyPage() {
   const isSuperAdmin = session?.role === "super_admin";
 
   // Fetch company credentials
-  const { data: dbCredentials } = await supabaseAdmin
+  const dbCredentials = await must(supabaseAdmin
     .from("company_credentials")
     .select("*")
     .limit(1)
-    .maybeSingle();
+    .maybeSingle());
 
   const creds = dbCredentials || DEFAULT_COMPANY_CREDENTIALS;
 

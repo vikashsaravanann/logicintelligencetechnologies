@@ -22,7 +22,7 @@ export const metadata = {
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; done?: string; error?: string }>;
+  searchParams: Promise<{ token?: string; done?: string; error?: string; failed?: string }>;
 }) {
   const params = await searchParams;
   const done = params.done === "1";
@@ -125,6 +125,11 @@ export default async function UnsubscribePage({
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
                 Please confirm that you want to stop receiving marketing emails, tech digests, and product announcements from Logic Intelligence Technologies.
               </p>
+              {params.failed === "1" ? (
+                <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                  We could not save your choice. Please press the button again in a few minutes.
+                </p>
+              ) : null}
               <form method="post" action="/api/unsubscribe" className="mt-8 space-y-4">
                 <input type="hidden" name="token" value={token} />
                 <div className="flex flex-col sm:flex-row gap-3">

@@ -97,6 +97,3 @@ export function whatsappChatUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): str
 }
 
 export const LEGAL_LAST_UPDATED = 'December 23, 2026';
-
-// Backward-compatibility alias kept for any existing imports
-export const companyConfig = COMPANY;

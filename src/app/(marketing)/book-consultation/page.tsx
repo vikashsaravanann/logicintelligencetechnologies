@@ -2,22 +2,7 @@
 
 import { errorText } from "@/lib/ui/error-text";
 import { useEffect, useState } from "react";
-import {
-  Calendar as CalendarIcon,
-  Clock,
-  Globe,
-  CheckCircle2,
-  ShieldCheck,
-  CreditCard,
-  Loader2,
-  User,
-  Mail,
-  Phone,
-  Building,
-  FileText,
-  Sparkles,
-  Lock,
-} from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Globe, CheckCircle2, ShieldCheck, CreditCard, Loader2, Sparkles, Lock } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
 import { trackEvent } from "@/lib/analytics";
@@ -86,19 +71,6 @@ export default function BookConsultationPage() {
     if (topic) setNotes((prev) => prev || `Interested in: ${topic.slice(0, 120)}\n`);
     void preloadCashfree();
   }, []);
-
-  function parseSlotToTime(slot: string): string {
-    const match = slot.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
-    if (!match) return "10:00:00";
-    let hours = parseInt(match[1], 10);
-    const mins = match[2];
-    const modifier = match[3];
-    if (modifier) {
-      if (modifier.toUpperCase() === "PM" && hours < 12) hours += 12;
-      if (modifier.toUpperCase() === "AM" && hours === 12) hours = 0;
-    }
-    return `${String(hours).padStart(2, "0")}:${mins}:00`;
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

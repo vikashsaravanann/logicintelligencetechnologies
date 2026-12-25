@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Terminal, ShieldCheck, Cpu, Activity, FileText, CheckCircle2 } from "lucide-react";
+import { Terminal, Activity, FileText } from "lucide-react";
 
 interface BlogHeroConsoleProps {
   slug: string;

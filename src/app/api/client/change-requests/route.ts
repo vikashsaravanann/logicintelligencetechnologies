@@ -2,10 +2,21 @@ import { limitByIp } from "@/lib/security/rate-limit-response";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { getVerifiedClientUser } from "@/lib/auth/client-auth";
-import { listClientChangeRequests, createChangeRequest } from "@/lib/client-portal/v4-actions";
+import { z } from "zod";
+import { assertClientEngagementAccess } from "@/lib/auth/client-identity";
+import { listChangeRequests, createChangeRequest } from "@/lib/client-portal/v4-actions";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+const Input = z.object({
+  engagementRef: z.string().trim().max(80).default("GENERAL").transform((ref) => ref || "GENERAL"),
+  title: z.string().trim().min(1, "Please enter a title.").max(200, "Please use a shorter title."),
+  category: z.enum(["scope_expansion", "architecture_change", "integration", "timeline_amendment", "other"]).default("scope_expansion"),
+  description: z.string().trim().min(1, "Please describe the change.").max(5000, "Please shorten the description to 5,000 characters."),
+  justification: z.string().trim().max(3000).optional(),
+  impactSummary: z.string().trim().max(3000).optional(),
+});
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,7 +31,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const engagementRef = searchParams.get("ref") || undefined;
 
-    const changeRequests = await listClientChangeRequests(client.email, engagementRef);
+    const changeRequests = await listChangeRequests({ clientEmail: client.email, engagementRef });
     return NextResponse.json({
       success: true,
       clientEmail: client.email,
@@ -48,35 +59,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== "object") {
+    const parsed = Input.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, error: "Invalid JSON body" },
+        { success: false, error: parsed.error.issues[0]?.message ?? "Please check the form." },
+        { status: 400 }
+      );
+    }
+    // A request is only ever filed under a project of the person who sends it.
+    if (parsed.data.engagementRef !== "GENERAL" && !(await assertClientEngagementAccess(client.user.id, parsed.data.engagementRef))) {
+      return NextResponse.json(
+        { success: false, error: "We could not find this project reference in your account. Please check it or leave the field empty." },
         { status: 400 }
       );
     }
 
-    const engagementRef = body.engagementRef;
-    const title = body.title?.trim();
-    const category = body.category || "scope_expansion";
-    const description = body.description?.trim();
-
-    if (!engagementRef || !title || !description) {
-      return NextResponse.json(
-        { success: false, error: "Engagement reference, title, and description are required" },
-        { status: 400 }
-      );
-    }
-
-    const result = await createChangeRequest({
-      clientEmail: client.email,
-      engagementRef,
-      title,
-      category,
-      description,
-      justification: body.justification?.trim(),
-      impactSummary: body.impactSummary?.trim(),
-    });
+    const result = await createChangeRequest({ clientEmail: client.email, ...parsed.data });
 
     if (!result.ok) {
       return NextResponse.json(

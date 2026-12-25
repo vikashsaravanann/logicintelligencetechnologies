@@ -38,6 +38,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const provider = Provider.safeParse((await params).provider);
   if (!provider.success) return NextResponse.json({ error: "Unknown provider" }, { status: 404 });
-  await db.from("user_provider_keys").delete().eq("user_id", user.id).eq("provider", provider.data);
+  const { error } = await db.from("user_provider_keys").delete().eq("user_id", user.id).eq("provider", provider.data);
+  if (error) return NextResponse.json({ error: "The key could not be deleted. Please try again." }, { status: 503 });
   return NextResponse.json({ ok: true });
 }

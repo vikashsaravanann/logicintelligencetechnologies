@@ -34,11 +34,6 @@ export const PRESS_PILL = {
   transition: SPRING_SNAPPY,
 };
 
-export const PRESS_ROW = {
-  whileTap: { scale: 0.985 },
-  transition: SPRING_SNAPPY,
-};
-
 export type SensoryEvent =
   | "menu_toggle"
   | "new_chat"

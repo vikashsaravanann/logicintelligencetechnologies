@@ -6,19 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
 import { DOCUMENT_TYPES, getDocumentType } from "@/config/documents";
 import { AdminBackLink } from "../components/AdminBackLink";
-import {
-  Files,
-  FileText,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  FileCheck2,
-  Cpu,
-  Layers,
-  ArrowRight,
-  ShieldCheck,
-  Hash,
-} from "lucide-react";
+import { Files, FileText, CheckCircle2, AlertCircle, Cpu, Layers, ArrowRight, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Managed Document Vault | Admin | Logic Intelligence Technologies",

@@ -1,6 +1,7 @@
 import "server-only";
 import * as React from "react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { sendEmail } from "@/lib/email/client";
 import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-email";
@@ -87,22 +88,22 @@ export async function createStaffWorkspace(
   const normalizedPhone = normalizePhoneE164(parsed.phone);
 
   // 3. Safety check: Ensure no duplicate employee profile exists
-  const { data: existingEmployee } = await supabaseAdmin
+  const existingEmployee = await must(supabaseAdmin
     .from("staff_employees")
     .select("id, email_normalized")
     .eq("email_normalized", normalizedEmail)
-    .maybeSingle();
+    .maybeSingle());
 
   if (existingEmployee) {
     throw new Error("CONFLICT_EMPLOYEE_EXISTS: A staff employee with this official email is already registered.");
   }
 
   // Check if profile exists already in auth or public.profiles
-  const { data: existingProfile } = await supabaseAdmin
+  const existingProfile = await must(supabaseAdmin
     .from("profiles")
     .select("id, email, role")
     .eq("email", normalizedEmail)
-    .maybeSingle();
+    .maybeSingle());
 
   let authUserId: string;
   let isNewlyCreatedAuthUser = false;
@@ -113,11 +114,11 @@ export async function createStaffWorkspace(
       throw new Error("FORBIDDEN_SUPER_ADMIN_EXISTS: Cannot re-provision a workspace for an existing Super Admin account.");
     }
     // Check if an existing workspace is already assigned
-    const { data: existingWs } = await supabaseAdmin
+    const existingWs = await must(supabaseAdmin
       .from("staff_workspaces")
       .select("id")
       .eq("owner_user_id", existingProfile.id)
-      .maybeSingle();
+      .maybeSingle());
 
     if (existingWs) {
       throw new Error("CONFLICT_WORKSPACE_EXISTS: This account already has an assigned staff workspace.");
@@ -184,11 +185,11 @@ export async function createStaffWorkspace(
     let employeeCode: string | null = null;
     if (parsed.employeeCode && String(parsed.employeeCode).trim()) {
       employeeCode = String(parsed.employeeCode).trim().toUpperCase();
-      const { data: codeClash } = await supabaseAdmin
+      const codeClash = await must(supabaseAdmin
         .from("staff_employees")
         .select("id")
         .eq("employee_code", employeeCode)
-        .maybeSingle();
+        .maybeSingle());
       if (codeClash) {
         throw new Error("CONFLICT_EMPLOYEE_CODE: This employee code is already assigned.");
       }
@@ -445,24 +446,24 @@ export async function listStaffWorkspaces(
   }
 
   // Fetch all employees
-  const { data: employees } = await supabaseAdmin
+  const employees = await must(supabaseAdmin
     .from("staff_employees")
-    .select("*");
+    .select("*"));
 
   const empMap = new Map((employees || []).map((e) => [e.auth_user_id, e]));
 
   // Fetch invitation statuses
-  const { data: invitations } = await supabaseAdmin
+  const invitations = await must(supabaseAdmin
     .from("staff_workspace_invitations")
     .select("workspace_id, status")
-    .order("created_at", { ascending: true }); // a later entry replaces an earlier one below
+    .order("created_at", { ascending: true })); // a later entry replaces an earlier one below
 
   const invMap = new Map((invitations || []).map((i) => [i.workspace_id, i.status]));
 
   // Fetch task counts
-  const { data: tasks } = await supabaseAdmin
+  const tasks = await must(supabaseAdmin
     .from("staff_tasks")
-    .select("workspace_id");
+    .select("workspace_id"));
 
   const taskCountMap = new Map<string, number>();
   (tasks || []).forEach((t) => {
@@ -470,9 +471,9 @@ export async function listStaffWorkspaces(
   });
 
   // Fetch client assignments count
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
-    .select("staff_user_id");
+    .select("staff_user_id"));
 
   const assignmentCountMap = new Map<string, number>();
   (assignments || []).forEach((a) => {
@@ -544,11 +545,11 @@ export async function getStaffWorkspace(
   const isOwner = ws.owner_user_id === actorUserId;
   let isSuperAdmin = false;
 
-  const { data: actorProfile } = await supabaseAdmin
+  const actorProfile = await must(supabaseAdmin
     .from("profiles")
     .select("role")
     .eq("id", actorUserId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (actorProfile?.role === "super_admin") {
     isSuperAdmin = true;
@@ -571,29 +572,29 @@ export async function getStaffWorkspace(
   }
 
   // 3. Fetch employee details
-  const { data: emp } = await supabaseAdmin
+  const emp = await must(supabaseAdmin
     .from("staff_employees")
     .select("*")
     .eq("auth_user_id", ws.owner_user_id)
-    .maybeSingle();
+    .maybeSingle());
 
   // 4. Fetch capabilities
-  const { data: perms } = await supabaseAdmin
+  const perms = await must(supabaseAdmin
     .from("staff_workspace_permissions")
     .select("capability_id, revoked_at, expires_at")
-    .eq("workspace_id", workspaceId);
+    .eq("workspace_id", workspaceId));
 
   const capabilities = activeGrants(perms);
 
   // 5. Fetch assigned tasks
-  const { data: tasks } = await supabaseAdmin
+  const tasks = await must(supabaseAdmin
     .from("staff_tasks")
     .select("id, title, description_safe, priority, state, due_at, project_id")
     .eq("workspace_id", workspaceId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false }));
 
   // 6. Fetch client assignments (financially redacted)
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select(`
       id,
@@ -622,7 +623,7 @@ export async function getStaffWorkspace(
       )
     `)
     .eq("staff_user_id", ws.owner_user_id)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const isSuspendedOrOffboarded = emp && (emp.employment_status === "suspended" || emp.employment_status === "offboarded");
 
@@ -681,11 +682,11 @@ export async function getStaffWorkspace(
  */
 export async function getSelfStaffWorkspace(userId: string) {
   // Check profile
-  const { data: profile } = await supabaseAdmin
+  const profile = await must(supabaseAdmin
     .from("profiles")
     .select("id, role, full_name, email")
     .eq("id", userId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!profile) {
     return { hasActiveWorkspace: false, isSuperAdmin: false, workspaceId: null };
@@ -694,18 +695,18 @@ export async function getSelfStaffWorkspace(userId: string) {
   const isSuperAdmin = profile.role === "super_admin";
 
   // Check if user has an active staff workspace
-  const { data: ws } = await supabaseAdmin
+  const ws = await must(supabaseAdmin
     .from("staff_workspaces")
     .select("id, name, status, role_snapshot")
     .eq("owner_user_id", userId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (ws && (ws.status === "active" || ws.status === "initial_password_change_required" || ws.status === "pending_email_verification")) {
-    const { data: emp } = await supabaseAdmin
+    const emp = await must(supabaseAdmin
       .from("staff_employees")
       .select("job_title")
       .eq("auth_user_id", userId)
-      .maybeSingle();
+      .maybeSingle());
 
     return {
       hasActiveWorkspace: true,
@@ -798,19 +799,19 @@ export async function resendStaffWorkspaceInvitation(
 ) {
   const actor = await assertFounder(actorUserId);
 
-  const { data: ws } = await supabaseAdmin
+  const ws = await must(supabaseAdmin
     .from("staff_workspaces")
     .select("id, owner_user_id, status, role_snapshot")
     .eq("id", workspaceId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!ws) throw new Error("Workspace not found.");
 
-  const { data: emp } = await supabaseAdmin
+  const emp = await must(supabaseAdmin
     .from("staff_employees")
     .select("full_name, email_normalized, job_title, department")
     .eq("auth_user_id", ws.owner_user_id)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!emp) throw new Error("Staff employee record not found.");
 

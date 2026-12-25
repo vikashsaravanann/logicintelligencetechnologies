@@ -1,5 +1,5 @@
 import React from "react";
-import { Cpu, ShieldCheck, Activity, Zap, Layers, Globe } from "lucide-react";
+import { Cpu, ShieldCheck, Activity, Layers } from "lucide-react";
 
 interface WorkCardAnimationProps {
   slug: string;

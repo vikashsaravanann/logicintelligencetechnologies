@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { resolveCanonicalByEngagementId } from "@/lib/projects/canonical";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +17,13 @@ export default async function StaffProjectDetailPage({
   const ctx = await requireStaffPortal(`/staff/projects/${engagementId}`);
 
   // Assignment gate
-  const { data: assignment } = await supabaseAdmin
+  const assignment = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("id, assignment_role, status, expires_at")
     .eq("staff_user_id", ctx.userId)
     .eq("engagement_id", engagementId)
     .eq("status", "active")
-    .maybeSingle();
+    .maybeSingle());
 
   if (
     !assignment ||
@@ -34,21 +35,21 @@ export default async function StaffProjectDetailPage({
   const canonical = await resolveCanonicalByEngagementId(engagementId);
   if (!canonical) notFound();
 
-  const { data: tasks } = await supabaseAdmin
+  const tasks = await must(supabaseAdmin
     .from("staff_tasks")
     .select("id, title, state, priority, due_at")
     .eq("workspace_id", ctx.workspaceId)
     .eq("engagement_id", engagementId)
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(20));
 
-  const { data: tickets } = await supabaseAdmin
+  const tickets = await must(supabaseAdmin
     .from("support_tickets")
     .select("id, ticket_ref, subject, status, severity, created_at")
     .eq("engagement_id", engagementId)
     .or(`assigned_staff_id.eq.${ctx.userId},assigned_staff_id.is.null`)
     .order("created_at", { ascending: false })
-    .limit(10);
+    .limit(10));
 
   return (
     <div className="space-y-6">

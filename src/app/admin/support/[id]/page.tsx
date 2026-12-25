@@ -3,26 +3,11 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { requireAdminPage } from "@/lib/auth/require-admin";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { SupportTicketActions } from "./support-ticket-actions";
 import { formatIST } from "@/lib/format/datetime";
-import {
-  LifeBuoy,
-  Clock,
-  User,
-  Mail,
-  Building2,
-  ExternalLink,
-  ShieldCheck,
-  Lock,
-  MessageSquare,
-  AlertCircle,
-  FileText,
-  Calendar,
-  Globe,
-  Tag,
-  CheckCircle2,
-} from "lucide-react";
+import { Clock, User, Mail, Building2, ExternalLink, ShieldCheck, Lock, MessageSquare, FileText, Calendar, Globe } from "lucide-react";
 import Link from "next/link";
 
 interface Props {
@@ -141,11 +126,11 @@ export default async function AdminSupportDetailPage({ params }: Props) {
     notFound();
   }
 
-  const { data: messages } = await supabaseAdmin
+  const messages = await must(supabaseAdmin
     .from("support_ticket_messages")
     .select("id, ticket_id, sender_type, sender_name, sender_id, message, attachments, created_at")
     .eq("ticket_id", id)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
 
   let clientProfile: {
     full_name?: string | null;
@@ -153,11 +138,11 @@ export default async function AdminSupportDetailPage({ params }: Props) {
   } | null = null;
 
   if (ticket.user_id) {
-    const { data: profile } = await supabaseAdmin
+    const profile = await must(supabaseAdmin
       .from("profiles")
       .select("full_name, company_name")
       .eq("id", ticket.user_id)
-      .maybeSingle();
+      .maybeSingle());
     clientProfile = profile;
   }
 

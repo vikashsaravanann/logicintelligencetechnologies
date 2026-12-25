@@ -2,20 +2,7 @@
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
-import {
-  Wallet,
-  Upload,
-  FileText,
-  FileCheck,
-  Download,
-  Trash2,
-  ShieldCheck,
-  AlertCircle,
-  Loader2,
-  Lock,
-  Search,
-  Filter,
-} from "lucide-react";
+import { Wallet, Upload, FileText, FileCheck, Download, Trash2, ShieldCheck, AlertCircle, Loader2, Search, Filter } from "lucide-react";
 import { SafeEmployeeWorkspaceDTO } from "@/lib/workspaces/types";
 
 interface Props {

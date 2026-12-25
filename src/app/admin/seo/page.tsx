@@ -6,28 +6,9 @@ import { AdminBackLink } from "../components/AdminBackLink";
 import { TruthfulStatusBadge } from "../components/TruthfulStatusBadge";
 import { GoogleConnectCard } from "./GoogleConnectCard";
 import { isCurrentUserSuperAdmin } from "@/lib/auth/is-super-admin";
-import {
-  CANONICAL_GSC_SITES,
-  getGscSiteProperties,
-  resolveGscCredentials,
-  getRemainingDailyQuota,
-  type SiteCode,
-} from "@/lib/seo/gsc-client";
-import { calculate72hSlot, formatKolkataTime } from "@/lib/seo/scheduler";
-import {
-  Search,
-  Globe,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  ShieldCheck,
-  ChevronRight,
-  ExternalLink,
-  Calendar,
-  FileCode,
-  Sliders,
-  Eye,
-} from "lucide-react";
+import { getGscSiteProperties, resolveGscCredentials, getRemainingDailyQuota } from "@/lib/seo/gsc-client";
+import { calculate72hSlot } from "@/lib/seo/scheduler";
+import { Globe, AlertTriangle, CheckCircle2, Clock, ChevronRight, ExternalLink, FileCode, Eye } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "SEO Console & Search Console Operations | Admin | LIT",

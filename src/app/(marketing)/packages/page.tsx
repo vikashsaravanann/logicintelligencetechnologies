@@ -6,11 +6,26 @@ import PackagesSection from "@/features/home/components/packages-section";
 import Link from "next/link";
 import { servicesData } from "@/data/servicesData";
 import CTASection from "@/components/ui/cta-section";
-import { 
-  Code, Hotel, Plane, Terminal, Gamepad, ShoppingCart, 
-  Smartphone, Search, Palette, Brush, Layout, UploadCloud, 
-  Building, Users, GraduationCap, Receipt, CodeSquare, Cloud,
-  Sparkles, ArrowRight
+import {
+  Code,
+  Hotel,
+  Plane,
+  Terminal,
+  Gamepad,
+  ShoppingCart,
+  Smartphone,
+  Search,
+  Palette,
+  Brush,
+  Layout,
+  UploadCloud,
+  Building,
+  Users,
+  GraduationCap,
+  Receipt,
+  CodeSquare,
+  Cloud,
+  ArrowRight,
 } from "lucide-react";
 
 const iconMap: Record<string, any> = {

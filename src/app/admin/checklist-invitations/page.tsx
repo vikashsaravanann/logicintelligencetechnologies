@@ -1,24 +1,11 @@
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
-import {
-  ListChecks,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  XCircle,
-  Search,
-  ExternalLink,
-  ShieldCheck,
-  Send,
-  FileText,
-  Building2,
-  ArrowRight,
-} from "lucide-react";
+import { CheckCircle2, Clock, AlertCircle, XCircle, Search, ShieldCheck, Send, FileText, ArrowRight } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { IssueInvitationModal } from "./issue-invitation-modal";
 
 export const metadata: Metadata = {
   title: "50-Point Checklist Invitations | Admin | Logic Intelligence Technologies",
@@ -115,7 +102,7 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
   const statusFilter = resolvedParams.status?.trim() || "";
   const query = resolvedParams.q?.trim().toLowerCase() || "";
 
-  const { data, error } = await supabaseAdmin
+  const data = await must(supabaseAdmin
     .from("enterprise_checklist_invitations")
     .select(
       `id, recipient_name, recipient_email, recipient_company, status,
@@ -124,7 +111,7 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
        enterprise_checklist_responses(confirmation_reference, selected_count, submitted_at)`
     )
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(200));
 
   const invitations = ((data ?? []) as unknown) as InvitationRow[];
 

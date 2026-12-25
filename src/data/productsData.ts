@@ -134,14 +134,6 @@ export const productsData: ProductItem[] = [
   }
 ];
 
-export function getProductVisual(slug: string): string {
-  return `/images/products/${slug}.svg`;
-}
-
-export function getProductBySlug(slug: string) {
-  return productsData.find((p) => p.slug === slug);
-}
-
 /** Products that live on their own route instead of /products/[slug]. */
 export const PRODUCT_HOME_ROUTES: Record<string, string> = {
   "logic-voice": "/logicvoice",

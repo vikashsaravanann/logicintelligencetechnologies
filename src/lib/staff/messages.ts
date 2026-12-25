@@ -1,6 +1,7 @@
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import {
   listClientMessages,
   postStaffReplyMessage,
@@ -23,11 +24,11 @@ async function resolveStaffScope(staffUserId: string) {
   const refs = new Set<string>();
   const titleByRef = new Map<string, string>();
 
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("engagement_id, status, expires_at")
     .eq("staff_user_id", staffUserId)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const rows = (assignments || []).filter(
     (a) => !a.expires_at || new Date(a.expires_at).getTime() > Date.now()
@@ -35,10 +36,10 @@ async function resolveStaffScope(staffUserId: string) {
   const engagementIds = rows.map((a) => a.engagement_id).filter(Boolean) as string[];
 
   if (engagementIds.length) {
-    const { data: engs } = await supabaseAdmin
+    const engs = await must(supabaseAdmin
       .from("client_engagements")
       .select("id, engagement_ref, contact_email, project_title, company_name")
-      .in("id", engagementIds);
+      .in("id", engagementIds));
     for (const e of engs || []) {
       if (e.engagement_ref) {
         refs.add(e.engagement_ref);
@@ -85,13 +86,13 @@ export async function listStaffInbox(staffUserId: string): Promise<StaffInboxThr
 
   const result: StaffInboxThread[] = [];
   for (const t of filtered) {
-    const { data: last } = await supabaseAdmin
+    const last = await must(supabaseAdmin
       .from("conversation_messages")
       .select("content")
       .eq("thread_id", t.thread_id)
       .order("created_at", { ascending: false })
       .limit(1)
-      .maybeSingle();
+      .maybeSingle());
 
     result.push({
       threadId: t.thread_id,
@@ -112,11 +113,11 @@ export async function getStaffThread(
   threadId: string
 ): Promise<ConversationThreadResult | null> {
   const scope = await resolveStaffScope(staffUserId);
-  const { data: thread } = await supabaseAdmin
+  const thread = await must(supabaseAdmin
     .from("conversation_threads")
     .select("thread_id, client_email, engagement_ref")
     .eq("thread_id", threadId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!thread) return null;
   const email = (thread.client_email || "").toLowerCase();
@@ -168,30 +169,30 @@ export async function staffReplyToThread(params: {
 
 export async function notifyStaffOfClientMessage(clientEmail: string, content: string) {
   const email = clientEmail.trim().toLowerCase();
-  const { data: engs } = await supabaseAdmin
+  const engs = await must(supabaseAdmin
     .from("client_engagements")
     .select("id")
     .ilike("contact_email", exactIlike(email))
-    .limit(10);
+    .limit(10));
 
   const engIds = (engs || []).map((e) => e.id);
   if (!engIds.length) return;
 
-  const { data: assigns } = await supabaseAdmin
+  const assigns = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("staff_user_id, engagement_id, expires_at")
     .in("engagement_id", engIds)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const { notifyStaff } = await import("@/lib/staff/notifications");
   for (const a of assigns || []) {
     if (!a.staff_user_id) continue;
     if (a.expires_at && new Date(a.expires_at).getTime() <= Date.now()) continue;
-    const { data: ws } = await supabaseAdmin
+    const ws = await must(supabaseAdmin
       .from("staff_workspaces")
       .select("id")
       .eq("owner_user_id", a.staff_user_id)
-      .maybeSingle();
+      .maybeSingle());
     if (ws) {
       await supabaseAdmin.from("staff_workspace_events").insert({
         workspace_id: ws.id,

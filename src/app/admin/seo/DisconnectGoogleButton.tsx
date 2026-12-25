@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminButton } from "@/components/portal/ui";
@@ -15,7 +16,7 @@ export function DisconnectGoogleButton() {
       onClick={async () => {
         if (!window.confirm("Disconnect Google? Meet links and Search Console data will stop until you connect again.")) return;
         setBusy(true);
-        await fetch("/api/admin/google/disconnect", { method: "POST" }).catch(() => null);
+        await sendChange("/api/admin/google/disconnect", "POST");
         setBusy(false);
         router.refresh();
       }}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, ExternalLink, Heart, Building2, Users, LayoutDashboard, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Building2, Users, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { COMPANY } from '@/config/company';
 
 const stats = [

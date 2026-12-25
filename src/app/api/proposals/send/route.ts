@@ -54,11 +54,12 @@ export async function POST(req: NextRequest) {
     });
 
     const delivered = result.success && result.status !== "skipped";
+    let statusSaved = true;
 
     // Mark Sent ONLY after the email actually went out (or was queued). A
     // skipped/failed send leaves the proposal in its prior state.
     if (delivered) {
-      await supabaseAdmin
+      const { error: statusError } = await supabaseAdmin
         .from("proposals")
         .update({
           status: "Sent",
@@ -66,6 +67,8 @@ export async function POST(req: NextRequest) {
           sent_count: (proposal.sent_count ?? 0) + 1,
         })
         .eq("id", proposal.id);
+      statusSaved = !statusError;
+      if (statusError) console.error("[proposals/send] status not saved:", statusError.message);
     }
 
     await recordAdminAction({
@@ -85,7 +88,10 @@ export async function POST(req: NextRequest) {
         { status: 502 },
       );
     }
-    return NextResponse.json({ success: true, emailStatus: result.status }, { status: 200 });
+    return NextResponse.json(
+      { success: true, emailStatus: result.status, ...(statusSaved ? {} : { warning: "The email was sent, but the proposal could not be marked as sent. Please do not send it again." }) },
+      { status: 200 },
+    );
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json({ error: "Validation failed", details: err.issues }, { status: 400 });

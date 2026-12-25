@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -5,6 +6,7 @@ import { db, getSignedInUser } from "@/lib/logic/server";
 import { rateLimit } from "@/lib/ai/rate-limit";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
 import { notifyProblemReportLogged } from "@/lib/email/send-ecosystem-email";
+import { notifyFounder } from "@/lib/omnichannel/founder";
 
 export const runtime = "nodejs";
 const noStore = { "Cache-Control": "private, no-store" };
@@ -75,25 +77,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not submit report right now." }, { status: 500 });
   }
 
-  void dispatchUserNotification({
+  inBackground(() => dispatchUserNotification({
     userId: user.id,
     email: user.email,
     category: "support_updates",
     title: `Problem Report ${report_ref} Received`,
     body: `Our engineering team received "${parsed.data.summary}" and is reviewing it.`,
     href: "/settings/report",
-  });
+  }));
 
-  if (user.email) {
-    void notifyProblemReportLogged({
-      email: user.email,
+  const email = user.email;
+  if (email) {
+    inBackground(() => notifyProblemReportLogged({
+      email,
       name: (user.user_metadata?.full_name as string | undefined) ?? null,
       reportRef: report_ref,
       category: parsed.data.category,
       summary: parsed.data.summary,
       hasScreenshot: Boolean(parsed.data.screenshot_path),
-    }).catch(() => {});
+    }));
   }
+
+  inBackground(() =>
+    notifyFounder({ kind: "client_request", request: "problem", client: user.email ?? "a signed-in user", summary: parsed.data.summary, reference: report_ref }, `problem:${report_ref}`),
+  );
 
   return NextResponse.json({ report: data }, { status: 201, headers: noStore });
 }

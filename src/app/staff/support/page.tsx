@@ -2,28 +2,29 @@ import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
 export default async function StaffSupportPage() {
   const ctx = await requireStaffPortal("/staff/support");
 
-  const { data: tickets } = await supabaseAdmin
+  const tickets = await must(supabaseAdmin
     .from("support_tickets")
     .select(
       "id, ticket_ref, subject, status, severity, priority, requester_email, engagement_id, created_at, assigned_staff_id"
     )
     .eq("assigned_staff_id", ctx.userId)
     .order("created_at", { ascending: false })
-    .limit(40);
+    .limit(40));
 
-  const { data: events } = await supabaseAdmin
+  const events = await must(supabaseAdmin
     .from("staff_workspace_events")
     .select("id, event_key, details, created_at")
     .eq("workspace_id", ctx.workspaceId)
     .eq("event_key", "client.message.received")
     .order("created_at", { ascending: false })
-    .limit(15);
+    .limit(15));
 
   return (
     <div className="space-y-6">

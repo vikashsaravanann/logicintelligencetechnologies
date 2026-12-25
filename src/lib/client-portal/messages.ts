@@ -1,6 +1,7 @@
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 
 export interface ClientChatMessage {
@@ -29,13 +30,13 @@ export async function getOrCreateThread(
   const normalizedEmail = clientEmail.trim().toLowerCase();
 
   // Try finding existing thread
-  const { data: existing } = await supabaseAdmin
+  const existing = await must(supabaseAdmin
     .from("conversation_threads")
     .select("thread_id")
     .eq("client_email", normalizedEmail)
     .order("created_at", { ascending: false })
     .limit(1)
-    .maybeSingle();
+    .maybeSingle());
 
   if (existing?.thread_id) {
     return existing.thread_id;
@@ -56,9 +57,8 @@ export async function getOrCreateThread(
     ]);
 
   if (insertError) {
-    console.error("[conversations] Failed to create thread:", insertError);
-    // Return threadId anyway as fallback identifier
-    return threadId;
+    // A message saved to a conversation that does not exist would never be seen by anybody.
+    throw new Error(`The conversation could not be opened: ${insertError.message}`);
   }
 
   // Seed authentic initial channel greeting (truthful - no fake automated replies)
@@ -88,20 +88,11 @@ export async function listClientMessages(
 ): Promise<ConversationThreadResult> {
   const threadId = await getOrCreateThread(clientEmail);
 
-  const { data: rows, error } = await supabaseAdmin
+  const rows = await must(supabaseAdmin
     .from("conversation_messages")
     .select("message_id, sender_type, sender_name, role, content, status, created_at")
     .eq("thread_id", threadId)
-    .order("created_at", { ascending: true });
-
-  if (error || !rows) {
-    console.warn("[conversations] Error fetching messages:", error?.message);
-    return {
-      threadId,
-      clientEmail,
-      messages: [],
-    };
-  }
+    .order("created_at", { ascending: true }));
 
   const messages: ClientChatMessage[] = rows.map((r) => ({
     id: r.message_id,
@@ -160,13 +151,13 @@ export async function postClientMessage(
   }
 
   try {
-    const { data: eng } = await supabaseAdmin
+    const eng = await must(supabaseAdmin
       .from("client_engagements")
       .select("id")
       .ilike("contact_email", exactIlike(normalizedEmail))
       .order("updated_at", { ascending: false })
       .limit(1)
-      .maybeSingle();
+      .maybeSingle());
     const { routeClientRequest } = await import("@/lib/routing/client-request-router");
     await routeClientRequest({
       engagementId: eng?.id || null,

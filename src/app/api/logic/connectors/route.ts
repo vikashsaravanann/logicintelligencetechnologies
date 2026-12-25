@@ -1,3 +1,4 @@
+import { must } from "@/lib/supabase/read";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -24,7 +25,7 @@ export type ConnectorsPrefs = {
 const DEFAULT_BUILTINS = ["lit_universal_mcp", "lit_web_research", "lit_document_reader"];
 
 async function loadConnectors(userId: string): Promise<ConnectorsPrefs> {
-  const { data } = await db.from("user_settings").select("prefs").eq("user_id", userId).maybeSingle();
+  const data = await must(db.from("user_settings").select("prefs").eq("user_id", userId).maybeSingle());
   const c = ((data?.prefs as { connectors?: Partial<ConnectorsPrefs> } | null)?.connectors ?? {}) as Partial<ConnectorsPrefs>;
   return {
     enabledBuiltins: Array.isArray(c.enabledBuiltins) ? c.enabledBuiltins : DEFAULT_BUILTINS,
@@ -33,11 +34,11 @@ async function loadConnectors(userId: string): Promise<ConnectorsPrefs> {
 }
 
 async function saveConnectors(userId: string, next: ConnectorsPrefs) {
-  const { data } = await db.from("user_settings").select("prefs").eq("user_id", userId).maybeSingle();
+  const data = await must(db.from("user_settings").select("prefs").eq("user_id", userId).maybeSingle());
   const prev = (data?.prefs ?? {}) as Record<string, unknown>;
-  await db
+  await must(db
     .from("user_settings")
-    .upsert({ user_id: userId, prefs: { ...prev, connectors: next }, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    .upsert({ user_id: userId, prefs: { ...prev, connectors: next }, updated_at: new Date().toISOString() }, { onConflict: "user_id" }));
 }
 
 export async function GET() {

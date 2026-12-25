@@ -10,13 +10,11 @@ import {
   AlertCircle,
   Search,
   Filter,
-  ArrowUpRight,
   ShieldCheck,
   ShieldAlert,
   Flame,
   User,
   Mail,
-  ExternalLink,
   ChevronRight,
   RotateCcw,
 } from "lucide-react";

@@ -500,7 +500,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     subject: "Confirm your newsletter subscription",
     getElement: () => (
       <NewsletterDoubleOptinEmail
-        confirmUrl="https://www.logicintelligencetechnologies.in/newsletter/confirm?token=sample"
+        confirmUrl="https://www.logicintelligencetechnologies.in/api/newsletter/confirm?token=sample"
       />
     ),
   },
@@ -940,7 +940,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Immediate confirmation sent when a user submits a Beta or Connector waitlist form.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "You have been requested for beta — Logic Intelligence Technologies",
+    subject: "We have received your beta request — Logic Intelligence Technologies",
     getElement: () => <BetaRequestReceivedEmail />,
   },
   "support-ticket-resolved": {

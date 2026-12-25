@@ -4,17 +4,7 @@ import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Send,
-  MessageCircle,
-  FileText,
-  Loader2,
-  Check,
-  ExternalLink,
-  ShieldCheck,
-  Copy,
-  Plus,
-} from "lucide-react";
+import { Send, MessageCircle, FileText, Loader2, Check } from "lucide-react";
 
 interface Props {
   invitationId: string;

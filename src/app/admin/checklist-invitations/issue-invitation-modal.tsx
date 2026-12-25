@@ -3,17 +3,7 @@
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
-import {
-  KeyRound,
-  ShieldCheck,
-  Loader2,
-  Copy,
-  Check,
-  Send,
-  X,
-  ExternalLink,
-  Plus,
-} from "lucide-react";
+import { KeyRound, ShieldCheck, Loader2, Copy, Check, X, ExternalLink, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export function IssueInvitationModal() {

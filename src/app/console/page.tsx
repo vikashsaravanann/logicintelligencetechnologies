@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { must } from "@/lib/supabase/read";
 import { db, getSignedInUser, usageLimitsFor } from "@/lib/logic/server";
 import { CONSOLE_USAGE_DAYS, CONSOLE_USAGE_FIELDS, CONSOLE_USAGE_ROWS } from "@/config/console-usage";
 import { apiKeyLimit } from "@/lib/logic/api-keys";
@@ -31,21 +32,21 @@ export default async function ConsolePage() {
     return <ConsoleLanding />;
   }
 
-  const [quota, { data: keyRows }, { data: usageRows }, walletRes] = await Promise.all([
+  const [quota, keyRows, usageRows, walletRes] = await Promise.all([
     usageLimitsFor(user),
-    db
+    must(db
       .from("logic_api_keys")
       .select("id, name, prefix, last4, requests, scopes, expires_at, source_label, created_at, last_used_at")
       .eq("user_id", user.id)
       .is("revoked_at", null)
-      .order("created_at", { ascending: false }),
-    db
+      .order("created_at", { ascending: false })),
+    must(db
       .from("api_usage_logs")
       .select(CONSOLE_USAGE_FIELDS)
       .eq("user_id", user.id)
       .gte("created_at", new Date(Date.now() - CONSOLE_USAGE_DAYS * 86_400_000).toISOString())
       .order("created_at", { ascending: false })
-      .limit(CONSOLE_USAGE_ROWS),
+      .limit(CONSOLE_USAGE_ROWS)),
     db
       .from("credit_wallets")
       .select("prepaid_balance_paise, promo_balance_paise")

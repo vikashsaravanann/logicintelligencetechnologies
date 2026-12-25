@@ -4,7 +4,7 @@ import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Send, Loader2, CheckCircle2, ExternalLink, FileEdit } from "lucide-react";
+import { Send, Loader2, CheckCircle2, ExternalLink, FileEdit } from "lucide-react";
 import { toast } from "sonner";
 
 interface ProposalActionsProps {
@@ -33,7 +33,8 @@ export function ProposalActions({ proposalId, secureToken }: ProposalActionsProp
         throw new Error(data.error || "Failed to send email");
       }
 
-      toast.success("Proposal email sent successfully to the client.");
+      if (data.warning) toast.warning(data.warning);
+      else toast.success("Proposal email sent successfully to the client.");
       setSent(true);
     } catch (err: unknown) {
       const msg = errorText(err, "Failed to send proposal email");

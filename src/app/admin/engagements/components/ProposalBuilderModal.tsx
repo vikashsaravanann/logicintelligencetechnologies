@@ -1,7 +1,7 @@
 "use client";
 
 import { errorText } from "@/lib/ui/error-text";
-import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { GST_REGISTERED } from "@/config/tax";
 
 import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import React, { useState, useEffect, useSyncExternalStore } from "react";

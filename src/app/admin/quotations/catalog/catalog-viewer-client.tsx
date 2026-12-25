@@ -6,17 +6,7 @@ import Link from "next/link";
 import { QUOTATION_CATEGORIES } from "@/lib/quotations/catalog-seed-data";
 import type { ServiceCatalogItem } from "@/types/quotations";
 import { CatalogPriceEditor } from "./catalog-price-editor";
-import {
-  Search,
-  BookOpen,
-  ShieldCheck,
-  CheckCircle2,
-  Plus,
-  ArrowRight,
-  Filter,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { Search, ShieldCheck, CheckCircle2, Plus, Sparkles } from "lucide-react";
 
 export function CatalogViewerClient({ catalog, canEdit }: { catalog: ServiceCatalogItem[]; canEdit: boolean }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");

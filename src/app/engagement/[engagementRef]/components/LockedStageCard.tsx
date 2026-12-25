@@ -1,7 +1,7 @@
 import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
-import { StageKey, CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, stepForStage } from '@/lib/engagements/types';
+import { StageKey, CANONICAL_13_STAGES, stepForStage } from '@/lib/engagements/types';
 
 interface LockedStageCardProps {
   engagementRef: string;

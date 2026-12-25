@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export type CanonicalProject = {
   projectId: string | null;
@@ -15,18 +16,18 @@ export type CanonicalProject = {
 export async function resolveCanonicalByEngagementId(
   engagementId: string
 ): Promise<CanonicalProject | null> {
-  const { data: eng } = await supabaseAdmin
+  const eng = await must(supabaseAdmin
     .from("client_engagements")
     .select("id, engagement_ref, client_id, project_title, company_name, status, contact_email")
     .eq("id", engagementId)
-    .maybeSingle();
+    .maybeSingle());
   if (!eng) return null;
 
-  const { data: proj } = await supabaseAdmin
+  const proj = await must(supabaseAdmin
     .from("projects")
     .select("id, name, status")
     .eq("engagement_id", engagementId)
-    .maybeSingle();
+    .maybeSingle());
 
   return {
     projectId: proj?.id || null,
@@ -37,40 +38,4 @@ export async function resolveCanonicalByEngagementId(
     status: proj?.status || eng.status,
     contactEmail: eng.contact_email,
   };
-}
-
-export async function resolveCanonicalByProjectId(
-  projectId: string
-): Promise<CanonicalProject | null> {
-  const { data: proj } = await supabaseAdmin
-    .from("projects")
-    .select("id, name, status, engagement_id, client_id")
-    .eq("id", projectId)
-    .maybeSingle();
-  if (!proj) return null;
-  if (proj.engagement_id) {
-    return resolveCanonicalByEngagementId(proj.engagement_id);
-  }
-  return {
-    projectId: proj.id,
-    engagementId: null,
-    engagementRef: null,
-    clientId: proj.client_id,
-    title: proj.name || "Project",
-    status: proj.status,
-    contactEmail: null,
-  };
-}
-
-/** Link project ↔ engagement when both known (idempotent). */
-export async function linkProjectToEngagement(
-  projectId: string,
-  engagementId: string
-): Promise<{ ok: boolean; error?: string }> {
-  const { error } = await supabaseAdmin
-    .from("projects")
-    .update({ engagement_id: engagementId })
-    .eq("id", projectId);
-  if (error) return { ok: false, error: error.message };
-  return { ok: true };
 }

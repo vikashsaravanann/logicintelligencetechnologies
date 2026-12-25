@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requireStaffPage } from "@/lib/auth/session";
 import { getStaffWorkspace } from "@/lib/workspaces/service";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";

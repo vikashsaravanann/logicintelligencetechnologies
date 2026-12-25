@@ -74,7 +74,3 @@ export function classifyEmailError(err: unknown): ClassifiedEmailError {
 
   return { category: "unknown", retryable: true, code, message };
 }
-
-export function publicEmailFailureMessage(): string {
-  return "We received your request, but email delivery is temporarily unavailable. Please try again shortly.";
-}

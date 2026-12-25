@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import LogicApp from "@/features/logic-ai/LogicApp";
 import LogicPublicOverview from "@/features/logic-ai/LogicPublicOverview";
 import { DesktopGate } from "@/features/logic-ai/desktop/DesktopGate";
 import { MobileWelcomeGate } from "@/features/logic-ai/mobile/MobileWelcomeGate";

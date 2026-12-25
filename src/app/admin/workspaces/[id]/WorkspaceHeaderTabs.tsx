@@ -12,12 +12,10 @@ import {
   LayoutDashboard,
   Copy,
   Check,
-  ShieldCheck,
   ShieldAlert,
   Sparkles,
   CheckCircle2,
   PauseCircle,
-  ExternalLink,
   Wallet,
   User,
 } from "lucide-react";

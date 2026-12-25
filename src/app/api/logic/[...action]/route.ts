@@ -529,7 +529,9 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const quota = await usageLimitsFor(user);
     if (!hasProFeatures(quota.planId)) return fail(403, "Upgrade to Pro or Max to unlock this setting.", { code: "upgrade" });
   }
-  const { data: row } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+  const { data: row, error: readError } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+  // Writing without the present settings would erase all the others, the privacy choices included.
+  if (readError) return fail(503, "Could not save. Please try again.");
   const prev = (row?.prefs ?? {}) as Record<string, unknown>;
   const next: Record<string, unknown> = { ...prev };
   for (const [k, v] of Object.entries(b)) {
@@ -570,7 +572,8 @@ export async function DELETE(_request: Request, { params }: Ctx) {
     return ok();
   }
   if (action === "task-data") {
-    const { data } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+    const { data, error: readError } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+    if (readError) return fail(503, "Could not save. Please try again.");
     const prefs = { ...((data?.prefs ?? {}) as Record<string, unknown>), task: { enabled: false, network: false } };
     const { error } = await db.from("user_settings").upsert({ user_id: user.id, prefs, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     if (error) return fail(500, "Could not save. Please try again.");

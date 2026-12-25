@@ -2,19 +2,7 @@ import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
-import {
-  Plus,
-  Receipt,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  XCircle,
-  Search,
-  ExternalLink,
-  X,
-  CreditCard,
-  ShieldCheck,
-} from "lucide-react";
+import { Plus, Receipt, CheckCircle2, Clock, AlertCircle, XCircle, Search, ExternalLink, X } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatINR, formatIST } from "@/lib/format/datetime";

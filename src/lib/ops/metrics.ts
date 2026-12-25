@@ -62,35 +62,3 @@ export async function getHourlyOpsSnapshot(): Promise<{
     return { redisConfigured: true, requestsLastHour: 0, errorsLastHour: 0, slowLastHour: 0 };
   }
 }
-
-/**
- * Simple Redis-backed circuit breaker for outbound upstream dependencies.
- * Opens for `cooldownSec` after `threshold` consecutive failures.
- */
-export async function isCircuitOpen(name: string): Promise<boolean> {
-  if (!redis) return false;
-  try {
-    const val = await redis.get<string>(`ops:cb:open:${name}`);
-    return val === "1";
-  } catch {
-    return false;
-  }
-}
-
-export async function recordCircuitOutcome(name: string, ok: boolean, threshold = 5, cooldownSec = 30): Promise<void> {
-  if (!redis) return;
-  try {
-    if (ok) {
-      await redis.del(`ops:cb:fail:${name}`, `ops:cb:open:${name}`);
-      return;
-    }
-    const fails = await redis.incr(`ops:cb:fail:${name}`);
-    await redis.expire(`ops:cb:fail:${name}`, cooldownSec * 2);
-    if (fails >= threshold) {
-      await redis.set(`ops:cb:open:${name}`, "1", { ex: cooldownSec });
-      log("warn", "ops.circuit_opened", { dependency: name, fails, cooldown_sec: cooldownSec });
-    }
-  } catch {
-    /* best-effort */
-  }
-}

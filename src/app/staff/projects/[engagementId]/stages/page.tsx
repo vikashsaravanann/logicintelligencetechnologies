@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
@@ -13,13 +14,13 @@ export default async function StaffStageInspectorPage({
   const { engagementId } = await params;
   const ctx = await requireStaffPortal(`/staff/projects/${engagementId}/stages`);
 
-  const { data: assignment } = await supabaseAdmin
+  const assignment = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("id, assignment_role, can_view_technical_stages, status, expires_at")
     .eq("staff_user_id", ctx.userId)
     .eq("engagement_id", engagementId)
     .eq("status", "active")
-    .maybeSingle();
+    .maybeSingle());
 
   if (
     !assignment ||
@@ -28,18 +29,18 @@ export default async function StaffStageInspectorPage({
     notFound();
   }
 
-  const { data: eng } = await supabaseAdmin
+  const eng = await must(supabaseAdmin
     .from("client_engagements")
     .select("id, engagement_ref, project_title, company_name, status, current_stage")
     .eq("id", engagementId)
-    .maybeSingle();
+    .maybeSingle());
   if (!eng) notFound();
 
-  const { data: stages } = await supabaseAdmin
+  const stages = await must(supabaseAdmin
     .from("engagement_stages")
     .select("id, stage_key, ordinal, title, status, summary, updated_at")
     .eq("engagement_id", engagementId)
-    .order("ordinal", { ascending: true });
+    .order("ordinal", { ascending: true }));
 
   return (
     <div className="space-y-5">

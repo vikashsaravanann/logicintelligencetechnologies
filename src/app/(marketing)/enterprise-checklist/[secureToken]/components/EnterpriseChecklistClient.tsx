@@ -4,24 +4,7 @@ import { errorText } from "@/lib/ui/error-text";
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
-import {
-  CheckCircle2,
-  FileText,
-  Download,
-  Search,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  Sparkles,
-  ShieldCheck,
-  AlertCircle,
-  Building2,
-  Calendar,
-  X,
-  Loader2,
-  ArrowRight,
-  Check,
-} from "lucide-react";
+import { Search, ExternalLink, ChevronDown, ChevronUp, ShieldCheck, AlertCircle, X, Loader2, ArrowRight, Check } from "lucide-react";
 import type { EnterpriseCheckpoint, EnterpriseChecklistPhase } from "@/data/enterpriseDeploymentChecklist";
 
 interface Props {

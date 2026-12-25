@@ -511,7 +511,3 @@ export function getServiceVisual(slug: string): string {
   }
   return `/images/services/${slug}.jpg`;
 }
-
-export function getServiceBySlug(slug: string) {
-  return servicesData.find((s) => s.slug === slug);
-}

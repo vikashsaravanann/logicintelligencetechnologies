@@ -4,16 +4,7 @@ import { Metadata } from "next";
 import BackToHome from "@/components/ui/back-to-home";
 import Link from "next/link";
 import { productsData, productHref } from "@/data/productsData";
-import {
-  ArrowRight,
-  Box,
-  CheckCircle2,
-  ShieldCheck,
-  Sparkles,
-  Layers,
-  Cpu,
-  Lock,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Layers, Cpu, Lock } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {

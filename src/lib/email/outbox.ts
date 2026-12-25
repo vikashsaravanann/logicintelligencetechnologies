@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseLive } from "./config";
@@ -183,7 +184,7 @@ export async function claimOutbox(input: OutboxInsert) {
 export async function queueOutbox(input: OutboxInsert) {
   const result = await insertOutbox(input, "queued");
   if (result && !result.duplicate && !result.alreadySent) {
-    void import("@/lib/qstash/client")
+    inBackground(() => import("@/lib/qstash/client")
       .then(async ({ isQStashPublishConfigured, publishJsonJob }) => {
         if (!isQStashPublishConfigured()) return;
         await publishJsonJob("/api/jobs/email-outbox", { outboxId: result.id }, {
@@ -192,7 +193,7 @@ export async function queueOutbox(input: OutboxInsert) {
       })
       .catch(() => {
         emailLog("warn", "qstash_email_dispatch_failed", { outbox_id: result.id });
-      });
+      }));
   }
   return result;
 }
@@ -368,27 +369,6 @@ export async function enqueueTransactionalEmail(params: {
   return res;
 }
 
-export const OUTBOX_RECOVERY_BATCH = 25;
-
-/** Claim up to N retryable queued rows cleanly to avoid thundering-herd second outages after recovery. */
-export async function claimOutboxRecoveryBatch(limit = OUTBOX_RECOVERY_BATCH): Promise<OutboxRow[]> {
-  if (!isSupabaseLive()) return [];
-  const safeLimit = Math.max(1, Math.min(limit, OUTBOX_RECOVERY_BATCH));
-  try {
-    const { data, error } = await supabaseAdmin
-      .from("email_outbox")
-      .select("id, status, attempt_count, idempotency_key, recipient, sender, reply_to, subject, html, text, category, event_type, provider_message_id, attachment_refs, template_data")
-      .in("status", ["queued", "retrying"])
-      .lte("next_attempt_at", new Date().toISOString())
-      .order("created_at", { ascending: true })
-      .limit(safeLimit);
-    if (error || !data) return [];
-    return data as OutboxRow[];
-  } catch {
-    return [];
-  }
-}
-
 export async function getOutboxQueueMetrics(): Promise<{
   pendingCount: number;
   oldestPendingAgeSec: number;
@@ -413,22 +393,6 @@ export async function getOutboxQueueMetrics(): Promise<{
     return { pendingCount: count ?? 0, oldestPendingAgeSec };
   } catch {
     return { pendingCount: 0, oldestPendingAgeSec: 0 };
-  }
-}
-
-export async function purgeExpiredOutboxRows(): Promise<number> {
-  if (!isSupabaseLive()) return 0;
-  try {
-    const cutoff = new Date(Date.now() - 30 * 86400_000).toISOString();
-    const { data } = await supabaseAdmin
-      .from("email_outbox")
-      .delete()
-      .eq("status", "sent")
-      .lt("created_at", cutoff)
-      .select("id");
-    return data?.length ?? 0;
-  } catch {
-    return 0;
   }
 }
 

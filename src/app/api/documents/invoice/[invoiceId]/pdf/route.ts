@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
 import { supabaseAdmin, isAdminClientConfigured } from "@/lib/supabase/admin";
-import { GST_REGISTERED } from "@/config/tax";
 import { DOCUMENTS_BUCKET } from "@/lib/documents/storage";
 import { generateTaxInvoicePdf, TaxInvoiceData } from "@/lib/pdf/invoice-receipt-generator";
 

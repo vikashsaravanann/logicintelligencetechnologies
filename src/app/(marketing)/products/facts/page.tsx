@@ -2,16 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
-import { COMPANY } from "@/config/company";
-import {
-  Mic,
-  Heart,
-  ExternalLink,
-  GitBranch,
-  ArrowRight,
-  ShieldCheck,
-  Info,
-} from "lucide-react";
+import { Mic, Heart, ArrowRight, Info } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Authoritative Product Register & Fact Sheet | LIT",

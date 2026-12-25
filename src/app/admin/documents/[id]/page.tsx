@@ -1,30 +1,17 @@
 import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 import { getDocumentType } from "@/config/documents";
 import { nextStatuses, type DocumentStatus } from "@/lib/documents/lifecycle";
 import { DocumentActions } from "../document-actions";
 import { uploadVersion, verifyLatest, downloadVersion } from "../actions";
 import { AdminBackLink } from "../../components/AdminBackLink";
-import {
-  FileText,
-  Download,
-  Upload,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
-  Clock,
-  Hash,
-  Lock,
-  GitBranch,
-  History,
-} from "lucide-react";
+import { FileText, Download, Upload, ShieldCheck, Clock, Hash, Lock, GitBranch, History } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Document Metadata Inspector | Admin | Logic Intelligence Technologies",
@@ -75,11 +62,11 @@ export default async function DocumentDetailPage({ params }: Props) {
 
   let clientDisplayName = null;
   if (doc.client_id) {
-    const { data: client } = await supabaseAdmin
+    const client = await must(supabaseAdmin
       .from("clients")
       .select("display_name, legal_name, client_code")
       .eq("id", doc.client_id)
-      .maybeSingle();
+      .maybeSingle());
     clientDisplayName = client?.display_name || client?.legal_name || client?.client_code;
   }
 

@@ -1,5 +1,6 @@
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { NextResponse } from "next/server";
+import { DEFAULT_SETTINGS } from "@/config/logic-ai";
 import { db, getSignedInUser, loadSettings, usageLimitsFor } from "@/lib/logic/server";
 import { getRedisCache, setRedisCache } from "@/lib/redis/cache";
 import { limitByUser } from "@/lib/security/rate-limit-response";
@@ -53,7 +54,7 @@ export async function GET() {
   const limited = await limitByUser(user.id, "logic:session", 60);
   if (limited) return limited;
   const [settings, quota, keysRes, prefsRes, assistantsRes, profileRes, neuralTts] = await Promise.all([
-    loadSettings(user.id),
+    loadSettings(user.id).catch(() => DEFAULT_SETTINGS),
     usageLimitsFor(user),
     db.from("user_provider_keys").select("provider, models, status").eq("user_id", user.id),
     db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle(),

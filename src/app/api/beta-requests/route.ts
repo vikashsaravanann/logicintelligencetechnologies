@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -6,11 +7,12 @@ import { createServerClient } from "@/lib/supabase/server";
 import { requireCapabilityApi } from "@/lib/auth/session";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { notifyBetaAccessApproved, notifyBetaRequestReceived } from "@/lib/email/send-ecosystem-email";
+import { notifyFounder } from "@/lib/omnichannel/founder";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const CONFIRM_MESSAGE = "You have been requested for beta. Our team will contact you shortly";
+const CONFIRM_MESSAGE = "We have received your beta request. Our team will contact you shortly.";
 
 const PostSchema = z.object({
   featureSlug: z.string().trim().min(1).max(80),
@@ -86,7 +88,8 @@ export async function POST(req: Request) {
       .eq("feature_slug", payload.feature_slug)
       .maybeSingle();
     if (existing?.id) {
-      await db.from("beta_requests").update(payload).eq("id", existing.id);
+      const { error: updateErr } = await db.from("beta_requests").update(payload).eq("id", existing.id);
+      if (updateErr) return NextResponse.json({ ok: false, error: "Could not save your beta request. Please try again." }, { status: 500 });
     } else {
       const { error: insertErr } = await db.from("beta_requests").insert(payload);
       if (insertErr) {
@@ -96,14 +99,18 @@ export async function POST(req: Request) {
     }
   }
 
-  void notifyBetaRequestReceived({
+  inBackground(() => notifyBetaRequestReceived({
     email,
     name: payload.name,
     featureSlug: payload.feature_slug,
     featureName: payload.feature_name,
     platform: payload.platform,
     sourcePage: payload.source_page,
-  }).catch(() => {});
+  }));
+
+  inBackground(() =>
+    notifyFounder({ kind: "client_request", request: "beta", client: [payload.name, email].filter(Boolean).join(", "), summary: payload.feature_name }, `beta:${payload.feature_slug}:${email}`),
+  );
 
   return NextResponse.json({ ok: true, message: CONFIRM_MESSAGE });
 }
@@ -144,12 +151,12 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
   }
   if (parsed.data.status === "invited" && updatedRow?.email) {
-    void notifyBetaAccessApproved({
+    inBackground(() => notifyBetaAccessApproved({
       email: updatedRow.email,
       name: updatedRow.name,
       featureName: updatedRow.feature_name || "Logic SI Beta",
       requestId: updatedRow.id,
-    }).catch(() => {});
+    }));
   }
   return NextResponse.json({ ok: true });
 }

@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { GST_REGISTERED, INVOICE_TITLE } from "@/config/tax";
 /**
  * Post-payment fulfilment. Runs exactly once per order: settleCashfreePayment
@@ -12,6 +13,7 @@ import { GST_REGISTERED, INVOICE_TITLE } from "@/config/tax";
 import "server-only";
 import React from "react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { DOCUMENTS_BUCKET } from "@/lib/documents/storage";
 import {
   generatePaymentReceiptPdf,
@@ -67,10 +69,12 @@ export async function fulfilPaidOrder(order: PaymentOrderRow): Promise<void> {
   const { archivePaymentDocs } = await import("@/lib/google/drive");
   await archivePaymentDocs(docs, order.company_name || order.customer_name).catch(() => undefined);
 
-  await supabaseAdmin
+  // The client has the documents by email. If they could not be filed, the nightly check does this again.
+  if (docs.notFiled) throw new Error(`The invoice and receipt were sent but not filed: ${docs.notFiled}`);
+  await must(supabaseAdmin
     .from("payment_orders")
     .update({ fulfilled_at: new Date().toISOString(), fulfilment_error: null })
-    .eq("id", order.id);
+    .eq("id", order.id));
 }
 
 // ---------------------------------------------------------------------------
@@ -84,6 +88,8 @@ interface IssuedDocs {
   receiptBytes: Uint8Array;
   invoiceId: string | null;
   receiptId: string | null;
+  /** Why the documents are not in the client's document list yet. */
+  notFiled: string | null;
 }
 
 async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> {
@@ -184,7 +190,7 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
 
   const invoicePath = `financial-docs/orders/${order.id}/${invoiceNumber}.pdf`;
   const receiptPath = `financial-docs/orders/${order.id}/${receiptNumber}.pdf`;
-  await Promise.all([
+  const uploads = await Promise.all([
     supabaseAdmin.storage.from(DOCUMENTS_BUCKET).upload(invoicePath, invoicePdf.buffer, { contentType: "application/pdf", upsert: true }),
     supabaseAdmin.storage.from(DOCUMENTS_BUCKET).upload(receiptPath, receiptPdf.buffer, { contentType: "application/pdf", upsert: true }),
   ]);
@@ -203,7 +209,7 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
     issued_at: now.toISOString(),
   });
 
-  const { data: inserted } = await supabaseAdmin
+  const { data: inserted, error: listError } = await supabaseAdmin
     .from("financial_documents")
     .upsert(
       [row("invoice", invoiceNumber, invoicePath, invoicePdf), row("receipt", receiptNumber, receiptPath, receiptPdf)],
@@ -213,9 +219,10 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
 
   const invoiceId = inserted?.find((d) => d.doc_type === "invoice")?.id ?? null;
   const receiptId = inserted?.find((d) => d.doc_type === "receipt")?.id ?? null;
-  await supabaseAdmin.from("payment_orders").update({ invoice_id: invoiceId, receipt_id: receiptId }).eq("id", order.id);
+  const { error: linkError } = await supabaseAdmin.from("payment_orders").update({ invoice_id: invoiceId, receipt_id: receiptId }).eq("id", order.id);
+  const notFiled = (uploads.find((upload) => upload.error)?.error ?? listError ?? linkError)?.message ?? null;
 
-  return { invoiceNumber, receiptNumber, invoiceBytes: invoicePdf.bytes, receiptBytes: receiptPdf.bytes, invoiceId, receiptId };
+  return { invoiceNumber, receiptNumber, invoiceBytes: invoicePdf.bytes, receiptBytes: receiptPdf.bytes, invoiceId, receiptId, notFiled };
 }
 
 // ---------------------------------------------------------------------------
@@ -233,10 +240,12 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
   switch (order.purpose) {
     case "consultation": {
       if (order.booking_id) {
-        await supabaseAdmin
+        // Not when this runs again: the slot may be confirmed by now.
+        await must(supabaseAdmin
           .from("bookings")
           .update({ status: "Pending", updated_at: new Date().toISOString() })
-          .eq("id", order.booking_id);
+          .eq("id", order.booking_id)
+          .neq("status", "Scheduled"));
       }
       return {
         nextSteps:
@@ -247,10 +256,10 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
     case "project_enquiry": {
       const leadId = (order.item_options as { leadId?: string } | null)?.leadId;
       if (leadId) {
-        await supabaseAdmin
+        await must(supabaseAdmin
           .from("contact_leads")
           .update({ payment_status: "paid", payment_order_id: order.id })
-          .eq("id", leadId);
+          .eq("id", leadId));
       }
       return {
         nextSteps:
@@ -260,18 +269,18 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
 
     case "quotation_milestone": {
       if (order.payment_request_id) {
-        const { data: req } = await supabaseAdmin
+        const req = await must(supabaseAdmin
           .from("engagement_payment_requests")
           .update({ status: "approved", invoice_id: docs.invoiceId, receipt_id: docs.receiptId, updated_at: new Date().toISOString() })
           .eq("id", order.payment_request_id)
           .select("engagement_id, stage_number")
-          .maybeSingle();
+          .maybeSingle());
         if (req?.engagement_id) {
-          const { data: eng } = await supabaseAdmin
+          const eng = await must(supabaseAdmin
             .from("client_engagements")
             .select("engagement_ref")
             .eq("id", req.engagement_id)
-            .maybeSingle();
+            .maybeSingle());
           if (eng?.engagement_ref) {
             const { reconcileEngagementStagePayment } = await import("@/lib/engagements/db");
             const recorded = await reconcileEngagementStagePayment({
@@ -315,7 +324,7 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
       const until = await activateLogicPlan(order);
       const userId = (order.item_options as { userId?: string } | null)?.userId;
       if (userId) {
-        void (async () => {
+        inBackground(async () => {
           try {
             const { redis } = await import("@/lib/ai/redis");
             if (redis) {
@@ -340,7 +349,7 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
           } catch {
             /* ignore notification dispatch failure */
           }
-        })();
+        });
       }
       return {
         nextSteps: until
@@ -366,19 +375,42 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
         nextSteps:
           "Your project is now open. Use the client portal to share your onboarding details; your project lead will then confirm the technical plan and timeline." +
           (addon ? ` Your ${addon.name} plan starts on the day we hand over your project.` : ""),
-        actionLabel: engagementRef ? "Open client portal" : undefined,
-        actionUrl: engagementRef ? `${base}/engagement/${engagementRef}` : undefined,
+        actionLabel: "Open client portal",
+        actionUrl: `${base}/engagement/${engagementRef}`,
       };
     }
   }
 }
 
 /** Create the engagement, mark every stage before onboarding as complete, and send the portal invitation. */
-async function openEngagementForOrder(order: PaymentOrderRow): Promise<string | null> {
-  if (order.engagement_id) return null;
-  const { createEngagement } = await import("@/lib/engagements/db");
+async function openEngagementForOrder(order: PaymentOrderRow): Promise<string> {
   const { ORDERED_STAGE_KEYS } = await import("@/lib/engagements/types");
+  const engagement = order.engagement_id
+    // An earlier run created the project and was cut off after that. It is finished, never created twice.
+    ? await must(supabaseAdmin.from("client_engagements").select("id, engagement_ref, metadata").eq("id", order.engagement_id).single())
+    : await createEngagementForOrder(order);
 
+  const onboardingIndex = ORDERED_STAGE_KEYS.indexOf("onboarding");
+  const doneKeys = ORDERED_STAGE_KEYS.slice(0, Math.max(onboardingIndex, 0));
+  const now = new Date().toISOString();
+  const metadata = (engagement.metadata ?? {}) as Record<string, unknown>;
+  // Once the client has started, the stages belong to the project team.
+  if (doneKeys.length > 0 && metadata.paid_in_full !== true) {
+    const stages = () => supabaseAdmin.from("engagement_stages");
+    await must(stages().update({ status: "approved", completed_at: now, approved_at: now, unlocked_at: now, updated_at: now }).eq("engagement_id", engagement.id).in("stage_key", doneKeys));
+    await must(stages().update({ status: "available", unlocked_at: now, updated_at: now }).eq("engagement_id", engagement.id).eq("stage_key", "onboarding"));
+    // The plan is paid in full, so there is no final payment later.
+    await must(stages().update({ status: "paid", completed_at: now, approved_at: now, updated_at: now }).eq("engagement_id", engagement.id).eq("stage_key", "final-payment"));
+    await must(supabaseAdmin
+      .from("client_engagements")
+      .update({ current_stage: "onboarding", metadata: { ...metadata, created_via: "online_checkout", paid_in_full: true, payment_order: order.order_reference }, updated_at: now })
+      .eq("id", engagement.id));
+  }
+  return engagement.engagement_ref;
+}
+
+async function createEngagementForOrder(order: PaymentOrderRow) {
+  const { createEngagement } = await import("@/lib/engagements/db");
   const requirements = order.requirements as { summary?: string; timeline?: string };
   const result = await createEngagement({
     companyName: order.company_name || order.customer_name,
@@ -395,40 +427,9 @@ async function openEngagementForOrder(order: PaymentOrderRow): Promise<string | 
   if (!result.success || !result.engagement) {
     throw new Error(`Engagement could not be created: ${result.error ?? "unknown error"}`);
   }
-  const engagement = result.engagement;
-
-  const onboardingIndex = ORDERED_STAGE_KEYS.indexOf("onboarding");
-  const doneKeys = ORDERED_STAGE_KEYS.slice(0, Math.max(onboardingIndex, 0));
-  const now = new Date().toISOString();
-  if (doneKeys.length > 0) {
-    await supabaseAdmin
-      .from("engagement_stages")
-      .update({ status: "approved", completed_at: now, approved_at: now, unlocked_at: now, updated_at: now })
-      .eq("engagement_id", engagement.id)
-      .in("stage_key", doneKeys);
-    await supabaseAdmin
-      .from("engagement_stages")
-      .update({ status: "available", unlocked_at: now, updated_at: now })
-      .eq("engagement_id", engagement.id)
-      .eq("stage_key", "onboarding");
-    // The plan is paid in full, so there is no final payment later.
-    await supabaseAdmin
-      .from("engagement_stages")
-      .update({ status: "paid", completed_at: now, approved_at: now, updated_at: now })
-      .eq("engagement_id", engagement.id)
-      .eq("stage_key", "final-payment");
-    await supabaseAdmin
-      .from("client_engagements")
-      .update({
-        current_stage: "onboarding",
-        metadata: { ...(engagement.metadata ?? {}), created_via: "online_checkout", paid_in_full: true, payment_order: order.order_reference },
-        updated_at: now,
-      })
-      .eq("id", engagement.id);
-  }
-
-  await supabaseAdmin.from("payment_orders").update({ engagement_id: engagement.id }).eq("id", order.id);
-  return engagement.engagement_ref;
+  // Remembered at once, so that a second run finds it.
+  await must(supabaseAdmin.from("payment_orders").update({ engagement_id: result.engagement.id }).eq("id", order.id));
+  return result.engagement;
 }
 
 // ---------------------------------------------------------------------------

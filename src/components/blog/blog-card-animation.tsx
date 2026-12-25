@@ -1,5 +1,5 @@
 import React from "react";
-import { Terminal, Code2, Cpu, Activity, ShieldCheck, FileText } from "lucide-react";
+import { Terminal, FileText } from "lucide-react";
 
 interface BlogCardAnimationProps {
   slug: string;

@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -76,7 +77,7 @@ export async function GET() {
   const iconBase64 = fs.readFileSync(iconPath).toString("base64");
   const xml = buildMobileConfigXml(iconBase64);
 
-  void getSignedInUser()
+  inBackground(() => getSignedInUser()
     .then((u) =>
       u?.email
         ? notifyMobileDownloadByUser({
@@ -86,8 +87,7 @@ export async function GET() {
             devicePlatform: "iOS (.mobileconfig Profile)",
           })
         : undefined
-    )
-    .catch(() => {});
+    ));
 
   return new NextResponse(xml, {
     status: 200,

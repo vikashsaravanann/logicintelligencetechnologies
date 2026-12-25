@@ -1,9 +1,10 @@
-import { AdminPageHeader, adminButton } from "@/components/portal/ui";
+import { AdminPageHeader } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
-import { sessionState, type SessionState } from "@/lib/onboarding/token-core";
+import { sessionState } from "@/lib/onboarding/token-core";
 import { IssueLinkForm } from "./issue-link-form";
 
 interface SessionRow {
@@ -17,17 +18,7 @@ interface SessionRow {
   consumed_at: string | null;
 }
 import { AdminBackLink } from "../components/AdminBackLink";
-import {
-  KeyRound,
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  XCircle,
-  FileCheck2,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { KeyRound, CheckCircle2, Clock, AlertTriangle, XCircle, FileCheck2, Layers } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Onboarding Invitations | Admin | Logic Intelligence Technologies",
@@ -83,11 +74,11 @@ export default async function OnboardingPage() {
   const rawSessions = (data ?? []) as SessionRow[];
 
   // Onboarding forms clients submitted (from an invitation link or their profile).
-  const { data: subData } = await supabaseAdmin
+  const subData = await must(supabaseAdmin
     .from("onboarding_submissions")
     .select("id, user_id, client_id, session_id, status, answers_json, created_at")
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(50));
   const submissions = (subData ?? []) as {
     id: string;
     user_id: string | null;

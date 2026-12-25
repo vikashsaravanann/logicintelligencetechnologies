@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { logicPlan, type LogicPlanId } from "@/config/logic-plans";
 
 const db = supabaseAdmin as any;
@@ -21,11 +22,11 @@ export async function activeLogicPlan(userId: string, email?: string | null): Pr
     return { id: p.id, name: p.name, until: null };
   }
 
-  const { data } = await db
+  const data = await must(db
     .from("logic_plan_subscriptions")
     .select("plan_id, current_period_end")
     .eq("user_id", userId)
-    .maybeSingle();
+    .maybeSingle());
   if (data && new Date(data.current_period_end).getTime() > Date.now()) {
     const p = logicPlan(data.plan_id);
     return { id: p.id, name: p.name, until: data.current_period_end };
@@ -44,7 +45,7 @@ export async function activateLogicPlan(order: { id: string; item_slug: string; 
   const plan = logicPlan(order.item_slug);
   if (!userId || plan.pricePaise === null) return null;
 
-  const { data: current } = await db.from("logic_plan_subscriptions").select("plan_id, current_period_end, last_order_id").eq("user_id", userId).maybeSingle();
+  const current = await must(db.from("logic_plan_subscriptions").select("plan_id, current_period_end, last_order_id").eq("user_id", userId).maybeSingle());
   if (current?.last_order_id === order.id) return new Date(current.current_period_end).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
   const now = Date.now();

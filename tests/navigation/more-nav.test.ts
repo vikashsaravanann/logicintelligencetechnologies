@@ -23,6 +23,7 @@ const NOT_IN_MENU = [
   /^\/(admin|client|staff|dashboard|settings|logic)(\/|$)/, // signed-in areas (Logic Super Intelligence is linked as /logic/new)
   /^\/(groundline|logicvoice|docs|console)\/.+/, // product, developer docs & console sub-pages are reached from each section's own header
   /^\/(login|reset-password|unsubscribe|offline)$/,
+  /^\/newsletter\//, // reached from the confirmation link in the newsletter email
   /^\/booking\//,
   /^\/onboard$/, // token-gated client onboarding flow, not a menu page
   /^\/(auth|oauth)(\/|$)/,

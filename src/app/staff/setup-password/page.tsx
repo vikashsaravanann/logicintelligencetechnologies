@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/PortalThemeSwitch";
 import { ROLE_LABELS } from "@/config/roles";
 import { activeGrants, describeGrants } from "@/lib/workspaces/activation";
@@ -17,11 +18,11 @@ export default async function StaffSetupPasswordPage() {
     redirect("/login?next=/staff/setup-password");
   }
 
-  const { data: ws } = await supabaseAdmin
+  const ws = await must(supabaseAdmin
     .from("staff_workspaces")
     .select("id, status, owner_user_id")
     .eq("owner_user_id", session.userId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!ws) {
     if (session.role === "super_admin") {
@@ -39,9 +40,9 @@ export default async function StaffSetupPasswordPage() {
     redirect("/login?reason=workspace-inactive");
   }
 
-  const [{ data: person }, { data: grants }] = await Promise.all([
-    supabaseAdmin.from("staff_employees").select("full_name, job_title, department").eq("auth_user_id", session.userId).maybeSingle(),
-    supabaseAdmin.from("staff_workspace_permissions").select("capability_id, revoked_at, expires_at").eq("workspace_id", ws.id),
+  const [person, grants] = await Promise.all([
+    must(supabaseAdmin.from("staff_employees").select("full_name, job_title, department").eq("auth_user_id", session.userId).maybeSingle()),
+    must(supabaseAdmin.from("staff_workspace_permissions").select("capability_id, revoked_at, expires_at").eq("workspace_id", ws.id)),
   ]);
   const facts = ([
     ["Name", person?.full_name],

@@ -1,5 +1,5 @@
 import { pageTitle } from "@/lib/seo/metadata";
-import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { GST_REGISTERED } from "@/config/tax";
 import { packagesData } from "@/data/packagesData";
 import { servicesData } from "@/data/servicesData";
 import { notFound, permanentRedirect } from "next/navigation";

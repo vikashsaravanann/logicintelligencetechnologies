@@ -2,17 +2,7 @@ import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
-import {
-  CreditCard,
-  Receipt,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  ShieldCheck,
-  Building,
-  AlertCircle,
-  FolderOpen,
-} from "lucide-react";
+import { CreditCard, Receipt, CheckCircle2, Clock, ArrowRight, ShieldCheck, Building, FolderOpen } from "lucide-react";
 import { listClientInvoices } from "@/lib/client-portal/documents";
 import { getPortalContext } from "@/lib/client-portal/data";
 import { formatINR, formatIST } from "@/lib/format/datetime";

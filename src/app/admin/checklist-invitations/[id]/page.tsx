@@ -2,18 +2,7 @@ import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  ListChecks,
-  CheckCircle2,
-  Clock,
-  ShieldCheck,
-  Send,
-  FileText,
-  Building2,
-  Calendar,
-  ExternalLink,
-  ChevronRight,
-} from "lucide-react";
+import { ListChecks, FileText, ExternalLink } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { AdminBackLink } from "../../components/AdminBackLink";

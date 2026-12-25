@@ -150,7 +150,7 @@ export const config = {
     },
     {
       source:
-        "/((?!_next/static|_next/image|favicon.ico|api/|$|(?:acceptable-use|ai-transparency|data-retention|groundline|logicvoice|delivery-policy|about|accessibility|architecture|blog|book-consultation|booking|checklist|contact|cookie-policy|docs|downloads|dpa|enterprise-checklist|healthcare|industries|investors|jobs|maintenance|packages|partners|pay|privacy|products|proposal|refund-policy|services|status|share|support|terms|verify|work|agreement|company|handover|onboard|onboarding|payment|pricing|quotation|security|unsubscribe|sitemap|robots|manifest|icon|apple-icon|opengraph-image|twitter-image)(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml|woff2?)$).*)",
+        "/((?!_next/static|_next/image|favicon.ico|api/|$|(?:acceptable-use|ai-transparency|data-retention|groundline|logicvoice|delivery-policy|about|accessibility|architecture|blog|book-consultation|booking|checklist|contact|cookie-policy|docs|downloads|dpa|enterprise-checklist|healthcare|industries|investors|jobs|maintenance|newsletter|packages|partners|pay|privacy|products|proposal|refund-policy|services|status|share|support|terms|verify|work|agreement|company|handover|onboard|onboarding|payment|pricing|quotation|security|unsubscribe|sitemap|robots|manifest|icon|apple-icon|opengraph-image|twitter-image)(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml|woff2?)$).*)",
       missing: [{ type: "host", value: "(?:api|console|docs|ai|status|groundline|logic|logicvoice)\\.logicintelligencetechnologies\\.in" }],
     },
   ],

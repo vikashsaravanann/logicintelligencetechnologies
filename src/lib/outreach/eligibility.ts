@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { isSupabaseLive } from "@/lib/email/config";
 import { normalizeEmail, isValidEmail } from "@/lib/email/validation";
 import crypto from "crypto";
@@ -207,20 +208,20 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
     let countryCode = params.countryCode?.trim().toUpperCase() || null;
 
     if (!countryCode && params.businessId) {
-      const { data: biz } = await supabaseAdmin
+      const biz = await must(supabaseAdmin
         .from("lead_businesses")
         .select("country_code")
         .eq("id", params.businessId)
-        .maybeSingle();
+        .maybeSingle());
       if (biz?.country_code) countryCode = biz.country_code.toUpperCase();
     }
 
     if (!countryCode && params.contactId) {
-      const { data: contact } = await supabaseAdmin
+      const contact = await must(supabaseAdmin
         .from("contact_leads")
         .select("country")
         .eq("id", params.contactId)
-        .maybeSingle();
+        .maybeSingle());
       if (contact?.country) countryCode = contact.country.toUpperCase();
     }
 
@@ -237,21 +238,21 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
     }
 
     // 6. Broad jurisdiction baseline lookup
-    const { data: jur } = await supabaseAdmin
+    const jur = await must(supabaseAdmin
       .from("lead_jurisdictions")
       .select("outreach_status, requires_opt_in")
       .eq("country_code", countryCode)
-      .maybeSingle();
+      .maybeSingle());
 
     const jurStatus = jur?.outreach_status || "unlisted";
 
     // 7. Granular policy rule query
-    const { data: candidateRules } = await supabaseAdmin
+    const candidateRules = await must(supabaseAdmin
       .from("outreach_policy_rules")
       .select("id, country_code, region, channel, recipient_class, purpose, policy_status, requires_consent, rule_version, rule_key, expires_at")
       .eq("country_code", countryCode)
       .eq("channel", channel)
-      .eq("is_current", true);
+      .eq("is_current", true));
 
     // Score candidates by specificity:
     // Region match > Country baseline
@@ -319,14 +320,14 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
         preliminaryReason = "rule_review_required";
       } else if (activeRule.policy_status === "permitted") {
         // Enforce verified legal approval in outreach_policy_approvals
-        const { data: approvals } = await supabaseAdmin
+        const approvals = await must(supabaseAdmin
           .from("outreach_policy_approvals")
           .select("id, decision_reason, expiry_time, status")
           .eq("rule_id", activeRule.id)
           .eq("status", "active")
           .gt("expiry_time", evaluated_at)
           .order("approval_time", { ascending: false })
-          .limit(1);
+          .limit(1));
 
         const approval = approvals?.[0];
         if (!approval) {
@@ -386,24 +387,24 @@ export async function evaluateOutreachEligibility(params: EligibilityParams): Pr
       let consentFound = false;
 
       if (params.consentRef) {
-        const { data: consent } = await supabaseAdmin
+        const consent = await must(supabaseAdmin
           .from("outreach_consent_evidence")
           .select("id, revoked_at, expires_at")
           .eq("id", params.consentRef)
-          .maybeSingle();
+          .maybeSingle());
         if (consent && !consent.revoked_at && (!consent.expires_at || consent.expires_at > evaluated_at)) {
           consentFound = true;
         }
       }
 
       if (!consentFound && normalizedEmail) {
-        const { data: consentByEmail } = await supabaseAdmin
+        const consentByEmail = await must(supabaseAdmin
           .from("outreach_consent_evidence")
           .select("id, revoked_at, expires_at")
           .eq("email", normalizedEmail)
           .is("revoked_at", null)
           .order("obtained_at", { ascending: false })
-          .limit(1);
+          .limit(1));
         const latest = consentByEmail?.[0];
         if (latest && (!latest.expires_at || latest.expires_at > evaluated_at)) {
           consentFound = true;

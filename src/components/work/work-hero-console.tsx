@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Terminal, ShieldCheck, Activity, Cpu, CheckCircle2, Layers } from "lucide-react";
+import { Terminal, ShieldCheck, Activity, Cpu, CheckCircle2 } from "lucide-react";
 
 interface WorkHeroConsoleProps {
   slug: string;

@@ -29,7 +29,3 @@ export const packagesData = PACKAGE_PLANS.map((plan) => {
     timeline: sheet.timeline,
   };
 });
-
-export function getPackageVisual(slug: string): string {
-  return `/images/packages/${slug}.jpg`;
-}

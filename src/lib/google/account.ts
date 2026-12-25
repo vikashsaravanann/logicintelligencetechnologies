@@ -1,6 +1,7 @@
 import "server-only";
 import { google } from "googleapis";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { decryptSecret, encryptSecret } from "@/lib/logic/crypto";
 import { GOOGLE_SCOPES, meetEventBody, meetLinkOf, type MeetBooking } from "./meet-pure";
 
@@ -72,7 +73,7 @@ export async function disconnect(): Promise<void> {
   } catch {
     // Revocation is best-effort; the row is removed either way.
   }
-  await supabaseAdmin.from("google_connections").delete().eq("id", "primary");
+  await must(supabaseAdmin.from("google_connections").delete().eq("id", "primary"));
 }
 
 /**

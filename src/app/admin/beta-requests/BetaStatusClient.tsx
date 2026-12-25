@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useState } from "react";
 
 export function BetaStatusSelect({ id, initialStatus }: { id: string; initialStatus: string }) {
@@ -10,11 +11,7 @@ export function BetaStatusSelect({ id, initialStatus }: { id: string; initialSta
     setStatus(next);
     setSaving(true);
     try {
-      await fetch("/api/beta-requests", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, status: next }),
-      });
+      if (!(await sendChange("/api/beta-requests", "PATCH", { id, status: next }))) setStatus(status);
     } finally {
       setSaving(false);
     }

@@ -4,21 +4,7 @@ import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  Mail,
-  Phone,
-  Building2,
-  Calendar,
-  FileText,
-  CheckCircle2,
-  Plus,
-  Compass,
-  DollarSign,
-  Clock,
-  Globe,
-  Tag,
-  Sparkles,
-} from "lucide-react";
+import { Mail, Phone, Building2, FileText, CheckCircle2, Plus, Compass, DollarSign, Clock, Globe, Tag, Sparkles } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calculateLeadScore } from "@/lib/crm/scoring";
 import { LeadActions } from "./lead-actions";

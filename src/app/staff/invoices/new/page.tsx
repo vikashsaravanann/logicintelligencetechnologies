@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { NewInvoicePrepForm } from "./NewInvoicePrepForm";
 
 export const dynamic = "force-dynamic";
@@ -8,11 +9,11 @@ export const dynamic = "force-dynamic";
 export default async function NewInvoicePrepPage() {
   const ctx = await requireStaffCapability("invoice.preparation.create", "/staff/invoices/new");
 
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("engagement_id, can_prepare_invoice_request")
     .eq("staff_user_id", ctx.userId)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const engIds = (assignments || [])
     .filter((a) => a.engagement_id && a.can_prepare_invoice_request !== false)

@@ -3,19 +3,7 @@
 import { errorText } from "@/lib/ui/error-text";
 import React, { useState, useEffect, useId, useCallback, useRef } from "react";
 import Link from "next/link";
-import {
-  Briefcase,
-  Search,
-  CheckCircle2,
-  AlertCircle,
-  Plus,
-  Edit2,
-  UserMinus,
-  ArrowRightLeft,
-  X,
-  Loader2,
-  Lock,
-} from "lucide-react";
+import { Briefcase, Search, CheckCircle2, AlertCircle, Plus, Edit2, UserMinus, ArrowRightLeft, X, Loader2 } from "lucide-react";
 import { AssignmentRole } from "@/lib/support/staff-support";
 
 export interface EngagementItem {

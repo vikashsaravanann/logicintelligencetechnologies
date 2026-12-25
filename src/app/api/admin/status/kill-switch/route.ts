@@ -31,11 +31,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request payload" }, { status: 422 });
   }
 
-  const next = await setAiKillSwitchStatus({
-    enabled: parsed.data.enabled,
-    reason: parsed.data.reason,
-    actorUserId: user.id,
-    actorEmail: user.email ?? null,
-  });
-  return NextResponse.json(next, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const next = await setAiKillSwitchStatus({
+      enabled: parsed.data.enabled,
+      reason: parsed.data.reason,
+      actorUserId: user.id,
+      actorEmail: user.email ?? null,
+    });
+    return NextResponse.json(next, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "The switch could not be saved. Nothing was changed. Please try again." }, { status: 503 });
+  }
 }

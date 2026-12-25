@@ -47,7 +47,7 @@ test("OAuth 2.1 PKCE S256 challenge and MCP 401 discovery headers conform to RFC
 });
 
 test("Beta copy invariant removes 'Coming soon' and preserves exact confirmation message", () => {
-  assert.equal(BETA_CONFIRM_TEXT, "You have been requested for beta. Our team will contact you shortly");
+  assert.equal(BETA_CONFIRM_TEXT, "We have received your beta request. Our team will contact you shortly.");
   // Planned connectors are labelled "Upcoming" (owner instruction, 21 Dec 2026: no "Coming soon");
   // each one still opens the same request-access form.
   const plugins = readFileSync(join(ROOT, "src/config/plugins.ts"), "utf8");

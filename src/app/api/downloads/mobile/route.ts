@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { NextResponse } from "next/server";
 import { getSignedInUser } from "@/lib/logic/server";
 import { notifyMobileDownloadByUser } from "@/lib/email/send-ecosystem-email";
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
   const target = TARGETS[platform as keyof typeof TARGETS] ?? TARGETS["android-apk"];
   const devicePlatform = platform === "ios-ipa" ? "iOS (.mobileconfig Profile)" : "Android (.apk)";
 
-  void getSignedInUser()
+  inBackground(() => getSignedInUser()
     .then((u) =>
       u?.email
         ? notifyMobileDownloadByUser({
@@ -35,8 +36,7 @@ export async function GET(request: Request) {
             devicePlatform,
           })
         : undefined
-    )
-    .catch(() => {});
+    ));
 
   try {
     const check = await fetch(target, { method: "HEAD", redirect: "follow", cache: "no-store" });

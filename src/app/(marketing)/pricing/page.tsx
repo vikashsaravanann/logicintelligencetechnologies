@@ -8,7 +8,6 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, HelpCircle, Shield, Lock, FileCheck, ArrowRight, Search, CalendarCheck } from 'lucide-react';
 import BackButton from '@/components/navigation/back-button';
-import { breadcrumb } from '@/lib/seo/schema';
 import PurchaseActions from '@/components/checkout/purchase-actions';
 import {
   PACKAGE_PLANS,

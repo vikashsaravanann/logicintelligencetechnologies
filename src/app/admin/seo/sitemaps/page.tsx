@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { FourSiteTabs } from "../../components/FourSiteTabs";
@@ -11,25 +10,8 @@ import {
   type SiteCode,
 } from "@/lib/seo/gsc-client";
 import { ALL_SITE_CODES } from "@/lib/seo/gsc-client";
-import {
-  validateSitemap,
-  resolveSiteCodes,
-  formatKolkataTime,
-  type SitemapValidationResult,
-  type DbSiteId,
-} from "@/lib/seo/scheduler";
-import {
-  FileCode,
-  CheckCircle2,
-  AlertTriangle,
-  ExternalLink,
-  ShieldCheck,
-  RefreshCw,
-  Search,
-  Check,
-  X,
-  FileCheck2,
-} from "lucide-react";
+import { validateSitemap, resolveSiteCodes, formatKolkataTime, type SitemapValidationResult } from "@/lib/seo/scheduler";
+import { FileCode, CheckCircle2, AlertTriangle, ExternalLink, FileCheck2 } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Sitemap Discovery & XML Validation | Admin | LIT",

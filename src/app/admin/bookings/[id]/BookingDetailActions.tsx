@@ -3,21 +3,10 @@
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
-import { updateBookingStatus, sendConsultationConfirmationAction, sendAdminEmail, deleteBooking } from "../../actions";
+import { updateBookingStatus, sendAdminEmail, deleteBooking } from "../../actions";
 import { useRouter } from "next/navigation";
 import { ConfirmBookingModal } from "../components/ConfirmBookingModal";
-import {
-  Send,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  Mail,
-  Video,
-  Copy,
-  Check,
-  CalendarCheck2,
-  Trash2,
-} from "lucide-react";
+import { Send, Loader2, CheckCircle2, XCircle, Mail, Copy, Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface BookingDetailActionsProps {
@@ -42,7 +31,6 @@ export function BookingDetailActions({
   rawSlotTime,
 }: BookingDetailActionsProps) {
   const [updating, setUpdating] = useState(false);
-  const [sendingInvite, setSendingInvite] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [emailSubject, setEmailSubject] = useState("");
@@ -58,19 +46,6 @@ export function BookingDetailActions({
       toast.error(errorText(err, "Failed to update status"));
     } finally {
       setUpdating(false);
-    }
-  };
-
-  const handleSendInvite = async () => {
-    setSendingInvite(true);
-    try {
-      const res = await sendConsultationConfirmationAction(bookingId);
-      if (!res.success) return void toast.error(res.error);
-      toast.success(`The confirmation and calendar invite were sent to ${res.recipient}.`);
-    } catch (err: unknown) {
-      toast.error(errorText(err, "Failed to dispatch confirmation email"));
-    } finally {
-      setSendingInvite(false);
     }
   };
 

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { getStaffWorkspace } from "@/lib/workspaces/service";
 import {
@@ -11,7 +11,7 @@ import {
   redactChangeRequestsForStaff,
 } from "@/lib/engagements/redaction";
 import { getProjectTeamMembers } from "@/lib/collaboration/project-collaboration-service";
-import { listProjectChangeRequests } from "@/lib/client-portal/v4-actions";
+import { listChangeRequests } from "@/lib/client-portal/v4-actions";
 import { listClientMessages } from "@/lib/client-portal/messages";
 import StaffProjectDetailClient from "./StaffProjectDetailClient";
 
@@ -66,7 +66,7 @@ export default async function WorkspaceProjectInspectionPage({
   const redactedStages = redactJourneyForStaff(rawStages, isSuperAdmin);
 
   const teamMembers = await getProjectTeamMembers(engagement.id);
-  const rawProjectRfcs = await listProjectChangeRequests(engagement.engagement_ref);
+  const rawProjectRfcs = await listChangeRequests({ engagementRef: engagement.engagement_ref });
   const redactedRfcs = redactChangeRequestsForStaff(rawProjectRfcs, isSuperAdmin);
   const threadResult = await listClientMessages(engagement.contact_email);
 

@@ -1,10 +1,11 @@
 import { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { getStaffWorkspace } from "@/lib/workspaces/service";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
-import { Activity, Shield, Clock, CheckCircle2 } from "lucide-react";
+import { Activity, Shield } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Activity Log | Staff Workspace | Logic Intelligence Technologies",
@@ -25,9 +26,8 @@ export default async function WorkspaceActivityPage({
   const { id } = await params;
   const session = await requireCapabilityPage("dashboard.view", `/admin/workspaces/${id}/activity`);
 
-  let workspace;
   try {
-    workspace = await getStaffWorkspace(id, session.userId);
+    await getStaffWorkspace(id, session.userId);
   } catch (err: any) {
     if (err?.message?.includes("NOT_FOUND")) notFound();
     if (err?.message?.includes("FORBIDDEN")) {
@@ -37,11 +37,11 @@ export default async function WorkspaceActivityPage({
   }
 
   // Fetch events for this workspace
-  const { data: events, error } = await supabaseAdmin
+  const events = await must(supabaseAdmin
     .from("staff_workspace_events")
     .select("*")
     .eq("workspace_id", id)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false }));
 
   const eventList = events || [];
 

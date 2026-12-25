@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { canHandleTicket } from "@/lib/support/ticket-access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { TicketReplyForm } from "./TicketReplyForm";
 
 export const dynamic = "force-dynamic";
@@ -15,24 +16,24 @@ export default async function StaffTicketDetailPage({
   const { ticketId } = await params;
   const ctx = await requireStaffPortal(`/staff/support/${ticketId}`);
 
-  const { data: ticket } = await supabaseAdmin
+  const ticket = await must(supabaseAdmin
     .from("support_tickets")
     .select(
       "id, ticket_ref, subject, message, status, severity, priority, requester_email, requester_name, engagement_id, assigned_staff_id, created_at"
     )
     .eq("id", ticketId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!ticket) notFound();
   if (!canHandleTicket(ctx, ticket.assigned_staff_id)) {
     notFound();
   }
 
-  const { data: messages } = await supabaseAdmin
+  const messages = await must(supabaseAdmin
     .from("support_ticket_messages")
     .select("id, sender_type, sender_name, message, created_at")
     .eq("ticket_id", ticketId)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
 
   return (
     <div className="space-y-4">

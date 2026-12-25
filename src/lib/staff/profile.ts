@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export type ProfileDetails = {
   user_id: string;
@@ -55,21 +56,21 @@ export const FORBIDDEN_SELF_FIELDS = [
 ] as const;
 
 export async function getStaffProfileBundle(userId: string) {
-  const [{ data: emp }, { data: details }, { data: entries }] = await Promise.all([
-    supabaseAdmin
+  const [emp, details, entries] = await Promise.all([
+    must(supabaseAdmin
       .from("staff_employees")
       .select(
         "auth_user_id, full_name, employee_code, email_normalized, department, job_title, employment_status, phone_e164"
       )
       .eq("auth_user_id", userId)
-      .maybeSingle(),
-    supabaseAdmin.from("staff_profile_details").select("*").eq("user_id", userId).maybeSingle(),
-    supabaseAdmin
+      .maybeSingle()),
+    must(supabaseAdmin.from("staff_profile_details").select("*").eq("user_id", userId).maybeSingle()),
+    must(supabaseAdmin
       .from("staff_profile_entries")
       .select("*")
       .eq("user_id", userId)
       .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true }),
+      .order("created_at", { ascending: true })),
   ]);
 
   return { employee: emp, details, entries: entries || [] };
@@ -90,11 +91,11 @@ export async function upsertProfileDetails(
 ): Promise<{ ok: boolean; error?: string }> {
   if (Object.keys(patch).length === 0) return { ok: true };
 
-  const { data: existing } = await supabaseAdmin
+  const existing = await must(supabaseAdmin
     .from("staff_profile_details")
     .select("user_id")
     .eq("user_id", userId)
-    .maybeSingle();
+    .maybeSingle());
 
   const payload = {
     ...patch,
@@ -120,11 +121,11 @@ export async function updateLegalName(userId: string, fullName: string) {
   if (name.length < 2 || name.length > 120) {
     return { ok: false as const, error: "Full legal name must be 2–120 characters." };
   }
-  const { data: before } = await supabaseAdmin
+  const before = await must(supabaseAdmin
     .from("staff_employees")
     .select("full_name")
     .eq("auth_user_id", userId)
-    .maybeSingle();
+    .maybeSingle());
 
   const { error } = await supabaseAdmin
     .from("staff_employees")

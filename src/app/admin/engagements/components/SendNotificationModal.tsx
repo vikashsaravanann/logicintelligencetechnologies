@@ -3,21 +3,7 @@
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
-import {
-  X,
-  Bell,
-  Send,
-  Loader2,
-  CheckCircle2,
-  AlertCircle,
-  FileText,
-  Receipt,
-  Sparkles,
-  GitBranch,
-  MessageSquare,
-  ShieldAlert,
-  ExternalLink,
-} from 'lucide-react';
+import { X, Bell, Send, Loader2, CheckCircle2, AlertCircle, ExternalLink } from 'lucide-react';
 import { ClientEngagement } from '@/lib/engagements/types';
 
 interface SendNotificationModalProps {

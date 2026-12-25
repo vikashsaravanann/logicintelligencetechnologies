@@ -1,24 +1,16 @@
 "use server";
 
+import { inBackground } from "@/lib/ops/background";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send-email";
 import { revalidatePath } from "next/cache";
 import AdminGenericEmail from "@/emails/admin-generic-email";
-import ConsultationBookingConfirmationEmail from "@/emails/consultation-booking-confirmation-email";
-import {
-  generateConsultationIcs,
-  getGoogleCalendarUrl,
-  formatConsultationDateTime,
-  getConsultationDurationMinutes,
-} from "@/lib/calendar/consultation-ics";
-import * as React from "react";
 import { requireCapabilityAction } from "@/lib/auth/session";
 import { recordAdminAction, type StaffActor } from "@/lib/admin/audit";
 import { isValidEmail } from "@/lib/email/validation";
 import { COMPANY } from "@/config/company";
 import { z } from "zod";
 import { dispatchUserNotification } from "@/lib/notifications/dispatch";
-import * as Sentry from "@sentry/nextjs";
 import { confirmConsultation } from "@/lib/bookings/confirm-consultation";
 import { createMeetLink, notifyFounderOfMeeting } from "@/lib/bookings/auto-meet";
 
@@ -328,14 +320,14 @@ export async function replyToSupportTicket(ticketId: string, message: string) {
     metadata: { delivered: result.success && !result.skipped, emailStatus: result.status },
   });
   if (ticket.user_id) {
-    void dispatchUserNotification({
+    inBackground(() => dispatchUserNotification({
       userId: ticket.user_id,
       email: recipient,
       category: "support_updates",
       title: "New reply on your Support Ticket",
       body: message.trim().slice(0, 140),
       href: "/settings/support",
-    }).catch(() => undefined);
+    }));
   }
   revalidatePath(`/admin/support/${ticketId}`);
   // The reply is saved to the thread regardless; report the real email status.

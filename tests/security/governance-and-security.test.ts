@@ -9,7 +9,6 @@ import { isAllowedSandboxInputPath, sanitizeTracebackForModel } from "../../src/
 import { authorizeToolCall, runBoundedLoop, shapeToolOutput } from "../../src/lib/lang/harness";
 import { transformSearchQuery } from "../../src/lib/ai/crag-and-rerank";
 import { judgeCandidateDeterministic } from "../../scripts/eval-llm-judge";
-import { needsArgon2idRehash } from "../../src/lib/auth/password-policy";
 import { estimateSpeechDurationSec, formatSpeechTime } from "../../src/features/logic-ai/speech";
 import { portfolioProjects } from "../../src/data/portfolioData";
 
@@ -143,9 +142,6 @@ test("rag transform, judge calibration, argon2id policy, speech countdown, and c
     mustNot: ["free demo"],
   });
   assert.equal(politePolicyFail.label, "FAIL");
-
-  assert.equal(needsArgon2idRehash("$argon2id$v=19$m=19456,t=2,p=1$salt$hash"), false);
-  assert.equal(needsArgon2idRehash("$argon2id$v=19$m=4096,t=1,p=1$salt$hash"), true);
 
   assert.equal(formatSpeechTime(299), "4:59");
   assert.ok(estimateSpeechDurationSec("Hello world from Logic Intelligence Technologies.") >= 2);

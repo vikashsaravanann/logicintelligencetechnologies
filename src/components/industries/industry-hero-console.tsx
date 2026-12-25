@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Terminal, ShieldCheck, Building2, Activity, CheckCircle2, Server, Lock } from "lucide-react";
+import { Terminal, Building2, Activity } from "lucide-react";
 
 interface IndustryHeroConsoleProps {
   slug: string;

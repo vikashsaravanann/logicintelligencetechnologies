@@ -5,22 +5,8 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { TruthfulStatusBadge } from "../../components/TruthfulStatusBadge";
 import { RiskTierBadge } from "../../components/RiskTierBadge";
-import {
-  CANONICAL_GSC_SITES,
-  getGscSiteProperties,
-  resolveGscCredentials,
-} from "@/lib/seo/gsc-client";
-import {
-  Globe,
-  ShieldCheck,
-  KeyRound,
-  ExternalLink,
-  ChevronRight,
-  AlertTriangle,
-  Server,
-  FileCode,
-  CheckCircle2,
-} from "lucide-react";
+import { getGscSiteProperties, resolveGscCredentials } from "@/lib/seo/gsc-client";
+import { Globe, KeyRound, ExternalLink, ChevronRight, AlertTriangle, Server } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Property Authorizations & Canonical Hostnames | Admin | LIT",

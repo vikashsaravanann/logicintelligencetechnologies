@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,11 @@ export default async function StaffDraftDetailPage({
   const { draftId } = await params;
   const ctx = await requireStaffCapability("quotation.technical_draft.create", `/staff/quotations/${draftId}`);
 
-  const { data: draft } = await supabaseAdmin
+  const draft = await must(supabaseAdmin
     .from("quotation_technical_drafts")
     .select("*")
     .eq("id", draftId)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!draft || (draft.prepared_by !== ctx.userId && !ctx.isSuperAdmin)) notFound();
 

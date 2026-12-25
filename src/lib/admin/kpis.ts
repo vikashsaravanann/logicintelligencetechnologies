@@ -8,9 +8,6 @@
 export const INVOICE_STATUSES = ["Pending", "Paid", "Overdue", "Cancelled"] as const;
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
-/** Project statuses that count as "in flight" for the active-projects KPI. */
-export const TERMINAL_PROJECT_STATUSES = ["Completed", "Cancelled", "Archived"] as const;
-
 export interface InvoiceAmountRow {
   amount: number | string | null;
   status: string | null;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { must } from "@/lib/supabase/read";
 import { notFound } from 'next/navigation';
 import { getEngagementByRef, getStageByKey } from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
@@ -53,20 +54,20 @@ export default async function ChecklistStagePage({ params }: ChecklistPageProps)
 
       const { data: invData } = await invQuery;
       if (invData && invData[0]) {
-        const { data: respData } = await supabaseAdmin
+        const respData = await must(supabaseAdmin
           .from('enterprise_checklist_responses')
           .select('id, client_notes')
           .eq('invitation_id', invData[0].id)
-          .maybeSingle();
+          .maybeSingle());
 
         if (respData) {
           if (!initialNotes && respData.client_notes) {
             initialNotes = respData.client_notes;
           }
-          const { data: itemRows } = await supabaseAdmin
+          const itemRows = await must(supabaseAdmin
             .from('enterprise_checklist_response_items')
             .select('point_number')
-            .eq('response_id', respData.id);
+            .eq('response_id', respData.id));
 
           if (itemRows && itemRows.length > 0) {
             initialSelectedItems = itemRows.map((r: { point_number: number }) => r.point_number);

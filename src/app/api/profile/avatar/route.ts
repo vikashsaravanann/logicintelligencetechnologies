@@ -111,9 +111,10 @@ export async function DELETE(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
   await clearOwnFolder(user.id);
-  await supabaseAdmin
+  const { error } = await supabaseAdmin
     .from("profiles")
     .update({ avatar_url: null, updated_at: new Date().toISOString() })
     .eq("id", user.id);
+  if (error) return NextResponse.json({ error: "The photo could not be removed. Please try again." }, { status: 503 });
   return NextResponse.json({ avatarUrl: null });
 }

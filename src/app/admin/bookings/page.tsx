@@ -6,19 +6,7 @@ import { AdminBackLink } from "../components/AdminBackLink";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { BookingActions } from "./booking-actions";
 import { formatIST } from "@/lib/format/datetime";
-import {
-  CalendarDays,
-  CalendarCheck2,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  ExternalLink,
-  MessageSquare,
-  Building2,
-  Mail,
-  Phone,
-  Video,
-} from "lucide-react";
+import { CalendarDays, CalendarCheck2, Clock, CheckCircle2, XCircle, ExternalLink, Building2, Video } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Consultation Bookings Ledger | Admin | Logic Intelligence Technologies",

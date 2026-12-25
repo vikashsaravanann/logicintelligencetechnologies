@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { isDesktopReplayViewport, replayWelcomeForViewport } from "./desktop-replay-helper";
@@ -69,7 +70,8 @@ export type LogicPrefs = {
 /* ───────────────────────────── shared bits ───────────────────────────── */
 
 async function patchPrefs(patch: Record<string, unknown>): Promise<string | null> {
-  const res = await fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
+  const res = await fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }).catch(() => null);
+  if (!res) return "There is no connection. Nothing was changed.";
   if (res.ok) return null;
   return ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Could not save";
 }
@@ -78,14 +80,17 @@ function usePrefs(initial: LogicPrefs) {
   const [prefs, setPrefs] = useState<LogicPrefs>(initial);
   const [msg, setMsg] = useState<string | null>(null);
   const update = useCallback(async (patch: LogicPrefs) => {
+    let before: LogicPrefs | null = null;
     setPrefs((p) => {
+      before ??= p;
       const next: LogicPrefs = { ...p };
       for (const [k, v] of Object.entries(patch)) (next as Record<string, unknown>)[k] = v && typeof v === "object" ? { ...((p as Record<string, object>)[k] ?? {}), ...v } : v;
       return next;
     });
     const err = await patchPrefs(patch as Record<string, unknown>);
+    if (err && before) setPrefs(before);
     setMsg(err ?? "Saved");
-    setTimeout(() => setMsg(null), 1800);
+    setTimeout(() => setMsg(null), err ? 6000 : 1800);
   }, []);
   return { prefs, update, msg };
 }
@@ -156,13 +161,10 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
 
   const saveMemoryEdit = async (id: string) => {
     if (!editVal.trim()) return;
-    setMemories((x) => (x ?? []).map((y) => (y.id === id ? { ...y, content: editVal.trim() } : y)));
+    const content = editVal.trim();
+    if (!(await sendChange(`/api/logic/memories/${id}`, "PATCH", { content }))) return;
+    setMemories((x) => (x ?? []).map((y) => (y.id === id ? { ...y, content } : y)));
     setEditingId(null);
-    await fetch(`/api/logic/memories/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: editVal.trim() }),
-    });
   };
 
   return (
@@ -222,12 +224,12 @@ export function PersonalIntelligenceTab({ pro, prefs: initial, children }: { pro
                     <button type="button" onClick={() => { setEditingId(m.id); setEditVal(m.content); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[var(--lit-text-muted)] hover:bg-[var(--lit-cloud)]" aria-label="Edit memory">
                       <Edit3 className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => { setMemories((x) => (x ?? []).filter((y) => y.id !== m.id)); void fetch(`/api/logic/memories/${m.id}`, { method: "DELETE" }); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label="Delete memory">
+                    <button type="button" onClick={async () => { if (await sendChange(`/api/logic/memories/${m.id}`, "DELETE")) setMemories((x) => (x ?? []).filter((y) => y.id !== m.id)); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label="Delete memory">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))}
-                <button type="button" onClick={() => { setMemories([]); void fetch("/api/logic/memories", { method: "DELETE" }); }} className="text-[13px] font-semibold text-red-600">Delete all memories</button>
+                <button type="button" onClick={async () => { if (await sendChange("/api/logic/memories", "DELETE")) setMemories([]); }} className="text-[13px] font-semibold text-red-600">Delete all memories</button>
               </>
             )}
           </div>
@@ -310,7 +312,7 @@ export function TaskTab({ pro, prefs: initial }: { pro: boolean; prefs: LogicPre
             <h3 className="text-[18px] font-medium text-[var(--lit-ink,#121826)]">Delete task data</h3>
             <p className="mt-1.5 text-[14.5px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">Clears the saved task settings for your account.</p>
           </div>
-          <button type="button" disabled={!pro} onClick={() => void fetch("/api/logic/task-data", { method: "DELETE" }).then(() => update({ task: { enabled: false, network: false } }))} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14.5px] font-medium shadow-sm disabled:opacity-50">
+          <button type="button" disabled={!pro} onClick={async () => { if (await sendChange("/api/logic/task-data", "DELETE")) await update({ task: { enabled: false, network: false } }); }} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[14.5px] font-medium shadow-sm disabled:opacity-50">
             <Trash2 className="h-4 w-4" /> Delete
           </button>
         </div>
@@ -598,7 +600,7 @@ export function AssistantsTab({ limit }: { limit: number }) {
                 <p className="text-[14.5px] font-semibold text-[var(--lit-navy)]">{a.name}</p>
                 <p className="line-clamp-2 text-[13px] text-[var(--lit-text-muted)]">{a.instructions}</p>
               </div>
-              <button type="button" onClick={() => { setList((x) => (x ?? []).filter((y) => y.id !== a.id)); void fetch(`/api/logic/assistants/${a.id}`, { method: "DELETE" }); }} className="grid h-9 w-9 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label={`Delete ${a.name}`}>
+              <button type="button" onClick={async () => { if (await sendChange(`/api/logic/assistants/${a.id}`, "DELETE")) setList((x) => (x ?? []).filter((y) => y.id !== a.id)); }} className="grid h-9 w-9 place-items-center rounded-full text-red-600 hover:bg-red-50" aria-label={`Delete ${a.name}`}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -812,7 +814,7 @@ export function PublicLinksTab() {
               <p className="text-[12.5px] text-[var(--lit-text-muted)]">Shared {new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
             </div>
             <button type="button" onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/share/${r.slug}`)} className={ghostButtonClass}>Copy link</button>
-            <button type="button" onClick={() => { setRows((x) => (x ?? []).filter((y) => y.slug !== r.slug)); void fetch(`/api/logic/shares/${r.slug}`, { method: "DELETE" }); }} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13.5px] font-semibold text-red-600 hover:bg-red-50">
+            <button type="button" onClick={async () => { if (await sendChange(`/api/logic/shares/${r.slug}`, "DELETE")) setRows((x) => (x ?? []).filter((y) => y.slug !== r.slug)); }} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13.5px] font-semibold text-red-600 hover:bg-red-50">
               <Trash2 className="h-4 w-4" /> Turn off
             </button>
           </div>
@@ -992,7 +994,7 @@ export function LogicApiKeysPanel() {
                 {k.last_used_at ? ` · last used ${new Date(k.last_used_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : " · not used yet"}
               </p>
             </div>
-            <button type="button" onClick={() => { setRows((x) => (x ?? []).filter((y) => y.id !== k.id)); void fetch(`/api/logic/api-keys/${k.id}`, { method: "DELETE" }); }} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-red-600 hover:bg-red-50">
+            <button type="button" onClick={async () => { if (await sendChange(`/api/logic/api-keys/${k.id}`, "DELETE")) setRows((x) => (x ?? []).filter((y) => y.id !== k.id)); }} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-red-600 hover:bg-red-50">
               <Trash2 className="h-4 w-4" /> Delete
             </button>
           </div>

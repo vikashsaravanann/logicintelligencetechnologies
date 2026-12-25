@@ -9,7 +9,7 @@
  * Never relies on client-side or CSS hiding. Data is sanitized before serialization.
  */
 
-import { StageKey, StageDefinition } from "@/lib/engagements/types";
+import { StageKey } from "@/lib/engagements/types";
 
 export const RESTRICTED_STAGE_KEYS: readonly StageKey[] = [
   'initial-invoice', // Ordinal 6
@@ -100,26 +100,16 @@ export function redactJourneyForStaff<T extends { key?: string; ordinal?: number
 /**
  * Redacts commercial fields from client change requests (RFCs).
  */
-export function redactChangeRequestForStaff<T extends { estimated_cost_inr?: any; [key: string]: any }>(
-  rfc: T,
-  isSuperAdmin: boolean
-): T {
-  if (isSuperAdmin) {
-    return rfc;
-  }
-
-  const { estimated_cost_inr, ...safe } = rfc;
-  return {
-    ...safe,
-    estimated_cost_inr: null,
-    is_cost_redacted: true,
-  } as unknown as T;
+export function redactChangeRequestForStaff<T extends object>(rfc: T, isSuperAdmin: boolean): T {
+  if (isSuperAdmin) return rfc;
+  // The price has one name in the database and another one in the app. Both are hidden.
+  return { ...rfc, estimated_cost_inr: null, estimatedCostInr: null, is_cost_redacted: true };
 }
 
 /**
  * Redacts commercial fields from an array of change requests.
  */
-export function redactChangeRequestsForStaff<T extends { estimated_cost_inr?: any; [key: string]: any }>(
+export function redactChangeRequestsForStaff<T extends object>(
   rfcs: T[],
   isSuperAdmin: boolean
 ): T[] {

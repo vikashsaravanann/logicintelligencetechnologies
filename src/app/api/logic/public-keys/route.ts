@@ -76,10 +76,11 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Valid key id required" }, { status: 422 });
   }
 
-  await db
+  const { error } = await db
     .from("user_public_keys")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", id)
     .eq("user_id", user.id);
+  if (error) return NextResponse.json({ error: "The key could not be revoked and still works. Please try again." }, { status: 503 });
   return NextResponse.json({ ok: true }, { headers: noStore });
 }

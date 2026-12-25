@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldAlert, ArrowRight, Mail, Home } from "lucide-react";
+import { ShieldAlert, Mail, Home } from "lucide-react";
 import { COMPANY } from "@/config/company";
 
 interface Props {

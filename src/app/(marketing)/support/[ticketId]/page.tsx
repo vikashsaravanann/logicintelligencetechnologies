@@ -2,21 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  CheckCircle2,
-  Clock,
-  HelpCircle,
-  MessageSquare,
-  ShieldCheck,
-  Ticket,
-  ArrowRight,
-  User,
-  Mail,
-  AlertCircle,
-  Plus,
-  LifeBuoy,
-  Activity,
-} from "lucide-react";
+import { CheckCircle2, Clock, ArrowRight, User, Mail, Plus, LifeBuoy, Activity } from "lucide-react";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";

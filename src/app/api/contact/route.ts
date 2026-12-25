@@ -128,7 +128,8 @@ export async function POST(req: Request) {
         });
       } catch (payErr) {
         // Do not leave an unpayable paid enquiry behind.
-        await supabaseAdmin.from("contact_leads").delete().eq("id", stored.id);
+        const { error: cleanupError } = await supabaseAdmin.from("contact_leads").delete().eq("id", stored.id);
+        if (cleanupError) console.error("[contact] unpaid enquiry was not removed:", cleanupError.message);
         const message =
           payErr instanceof CheckoutError || payErr instanceof PaymentProviderUnavailableError
             ? payErr.message

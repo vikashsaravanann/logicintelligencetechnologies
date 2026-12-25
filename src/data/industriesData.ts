@@ -282,7 +282,3 @@ const INDUSTRY_VISUALS: Record<string, string> = {
 export function getIndustryVisual(slug: string): string {
   return INDUSTRY_VISUALS[slug] ?? "/images/company/company-story-01.jpg";
 }
-
-export function getIndustryBySlug(slug: string) {
-  return industriesData.find((i) => i.slug === slug);
-}

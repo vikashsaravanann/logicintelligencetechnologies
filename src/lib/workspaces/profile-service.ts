@@ -9,6 +9,7 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export interface StaffProfileData {
   userId: string;
@@ -68,18 +69,18 @@ export async function getStaffProfile(userId: string): Promise<StaffProfileData>
   }
 
   // 2. Fetch employee metadata from public.staff_employees
-  const { data: employee } = await supabaseAdmin
+  const employee = await must(supabaseAdmin
     .from("staff_employees")
     .select("employee_code, department, job_title, employment_type")
     .eq("auth_user_id", userId)
-    .maybeSingle();
+    .maybeSingle());
 
   // 3. Fetch personal details from public.staff_profile_details
-  const { data: details } = await supabaseAdmin
+  const details = await must(supabaseAdmin
     .from("staff_profile_details")
     .select("*")
     .eq("user_id", userId)
-    .maybeSingle();
+    .maybeSingle());
 
   return {
     userId: profile.id,

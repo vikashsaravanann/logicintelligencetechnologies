@@ -15,14 +15,3 @@ export function GlassPanel({
     <Comp className={cn("glass-panel rounded-[28px]", className)}>{children}</Comp>
   );
 }
-
-/** A crisp, near-opaque card for content that must stay highly legible. */
-export function SurfaceCard({
-  className,
-  children,
-}: {
-  className?: string;
-  children?: ReactNode;
-}) {
-  return <div className={cn("surface rounded-[24px]", className)}>{children}</div>;
-}

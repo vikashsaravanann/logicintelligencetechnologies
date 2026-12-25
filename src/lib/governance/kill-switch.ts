@@ -65,7 +65,7 @@ export async function setAiKillSwitchStatus(opts: {
   const { supabaseAdmin } = await import("@/lib/supabase/admin");
   const now = new Date().toISOString();
 
-  await supabaseAdmin.from("ai_runtime_controls").upsert(
+  const { error } = await supabaseAdmin.from("ai_runtime_controls").upsert(
     {
       control_key: CONTROL_KEY,
       enabled: opts.enabled,
@@ -75,6 +75,7 @@ export async function setAiKillSwitchStatus(opts: {
     },
     { onConflict: "control_key" },
   );
+  if (error) throw new Error(`The AI switch was not saved: ${error.message}`);
 
   await supabaseAdmin.from("ai_control_audit_log").insert({
     control_key: CONTROL_KEY,

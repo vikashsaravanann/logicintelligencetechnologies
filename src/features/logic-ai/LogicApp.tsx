@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -1057,12 +1058,13 @@ export default function LogicApp({
 
   const answerImprove = (yes: boolean) => {
     setAskImprove(false);
-    void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ improveModel: yes, improveAskedAt: new Date().toISOString() }) });
+    // The answer is a decision about people's own data. If it was not saved, the question is shown again.
+    void sendChange("/api/logic/prefs", "PATCH", { improveModel: yes, improveAskedAt: new Date().toISOString() }).then((saved) => { if (!saved) setAskImprove(true); });
   };
 
   const toggleMemory = (on: boolean) => {
     setMemoryOn(on);
-    void fetch("/api/logic/prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memoryEnabled: on }) });
+    void sendChange("/api/logic/prefs", "PATCH", { memoryEnabled: on }).then((saved) => { if (!saved) setMemoryOn(!on); });
   };
 
   // PlusSheet manages its own portaled outside-click and Escape listeners cleanly.

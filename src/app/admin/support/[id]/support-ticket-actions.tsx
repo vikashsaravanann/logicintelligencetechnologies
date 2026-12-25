@@ -10,18 +10,7 @@ import {
   updateSupportTicketPriority,
   addSupportInternalNote,
 } from "../../actions";
-import {
-  CheckCircle2,
-  Mail,
-  Loader2,
-  Send,
-  Lock,
-  MessageSquare,
-  ShieldAlert,
-  AlertCircle,
-  Clock,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle2, Mail, Loader2, Send, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 interface SupportTicketActionsProps {

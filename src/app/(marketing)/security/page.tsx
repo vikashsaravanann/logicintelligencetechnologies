@@ -1,23 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { 
-  ShieldCheck, 
-  Lock, 
-  Key, 
-  Server, 
-  FileCheck, 
-  Mail, 
-  CheckCircle2, 
-  ArrowRight,
-  ShieldAlert,
-  EyeOff,
-  Cpu,
-  Layers,
-  Terminal,
-  Database,
-  Network
-} from "lucide-react";
+import { Lock, Key, Server, FileCheck, Mail, CheckCircle2, ArrowRight, ShieldAlert, EyeOff, Cpu, Database, Network } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { BackButton } from "@/components/navigation/back-button";
 import { COMPANY } from "@/config/company";

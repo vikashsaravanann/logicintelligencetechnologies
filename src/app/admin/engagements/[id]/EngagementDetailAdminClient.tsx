@@ -4,29 +4,7 @@ import { errorText } from "@/lib/ui/error-text";
 import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  CheckCircle,
-  Clock,
-  Lock,
-  AlertCircle,
-  Eye,
-  FileCheck,
-  ChevronDown,
-  ChevronUp,
-  ExternalLink,
-  ShieldCheck,
-  Send,
-  Calendar,
-  DollarSign,
-  Briefcase,
-  Layers,
-  FileText,
-  UserCheck,
-  Server,
-  HelpCircle,
-  Sparkles,
-  Bell,
-} from 'lucide-react';
+import { CheckCircle, Clock, Lock, Eye, FileCheck, ExternalLink, DollarSign, FileText, Bell } from 'lucide-react';
 import {
   ClientEngagement,
   EngagementStage,
@@ -45,7 +23,7 @@ import { StageAnswers } from '../components/StageAnswers';
 import { StageContentEditor } from '../components/StageContentEditor';
 import { ManagePricingModal } from '../components/ManagePricingModal';
 import { ProposalBuilderModal } from '../components/ProposalBuilderModal';
-import { getFinancialsForEngagement, calculateEngagementFinancials } from '@/lib/engagements/financials';
+import { getFinancialsForEngagement } from '@/lib/engagements/financials';
 
 interface EngagementDetailAdminClientProps {
   engagement: ClientEngagement;

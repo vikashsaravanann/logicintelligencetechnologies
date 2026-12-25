@@ -9,21 +9,16 @@ import { formatIST } from "@/lib/format/datetime";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
 import {
   FileText,
-  Plus,
   Search,
-  Filter,
   Copy,
   Check,
   Download,
   ExternalLink,
-  BookOpen,
-  Tag,
   Clock,
   CheckCircle2,
   AlertCircle,
   XCircle,
   FileSpreadsheet,
-  Share2,
   ArrowUpRight,
   FileEdit,
   Loader2,
@@ -42,7 +37,6 @@ export function QuotationRegistryClient({
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [dispatchedIds, setDispatchedIds] = useState<Set<string>>(new Set());
 
@@ -92,27 +86,6 @@ export function QuotationRegistryClient({
       setTimeout(() => setCopiedToken(null), 2500);
     } catch {
       prompt("Copy secure quotation link:", portalUrl);
-    }
-  };
-
-  const handleDuplicate = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!confirm("Create a duplicate copy of this quotation?")) return;
-    setActionLoading(id);
-    try {
-      const res = await fetch(`/api/admin/quotations/${id}/duplicate`, {
-        method: "POST",
-      });
-      const data = await res.json();
-      if (data.ok && data.newId) {
-        router.push(`/admin/quotations/${data.newId}`);
-      } else {
-        alert(data.error || "Failed to duplicate quotation");
-      }
-    } catch (err: any) {
-      alert("Error duplicating quotation: " + err.message);
-    } finally {
-      setActionLoading(null);
     }
   };
 

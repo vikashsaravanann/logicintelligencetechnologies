@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackButton from "@/components/navigation/back-button";
-import { Clock, Calendar, ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+import { Clock, Calendar, ArrowRight, BookOpen } from "lucide-react";
 import { blogPosts, getPostBySlug } from "@/data/blogData";
 import ShareButton from "@/components/ui/share-button";
 import BlogHeroConsole from "@/components/blog/blog-hero-console";

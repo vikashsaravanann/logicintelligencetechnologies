@@ -1,4 +1,4 @@
-import { AdminPageHeader, AdminPill, adminButton } from "@/components/portal/ui";
+import { AdminPageHeader, AdminPill } from "@/components/portal/ui";
 import { AdminBackLink } from "@/app/admin/components/AdminBackLink";
 import { Metadata } from "next";
 import type { ReactNode } from "react";

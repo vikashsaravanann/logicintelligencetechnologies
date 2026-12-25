@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { NewTechnicalDraftForm } from "./NewTechnicalDraftForm";
 
 export const dynamic = "force-dynamic";
@@ -8,11 +9,11 @@ export const dynamic = "force-dynamic";
 export default async function NewTechnicalDraftPage() {
   const ctx = await requireStaffCapability("quotation.technical_draft.create", "/staff/quotations/new");
 
-  const { data: assignments } = await supabaseAdmin
+  const assignments = await must(supabaseAdmin
     .from("staff_client_assignments")
     .select("engagement_id, assignment_role, can_prepare_technical_quotation")
     .eq("staff_user_id", ctx.userId)
-    .eq("status", "active");
+    .eq("status", "active"));
 
   const engIds = (assignments || [])
     .filter((a) => a.engagement_id && a.can_prepare_technical_quotation !== false)

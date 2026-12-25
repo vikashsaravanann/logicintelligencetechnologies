@@ -4,7 +4,7 @@
  * Implements deterministic routing for client communications:
  * - Messages, Change Requests (RFCs), Meetings, Support Tickets
  * - Resolves assigned project leads from active database assignments
- * - Enqueues unassigned items into Super Admin triage queue (never silently drops)
+ * - Without an assigned person: alerts the founder and records the item in the triage queue (never silently drops)
  * - Sends transactional notification to assigned staff
  */
 
@@ -26,7 +26,7 @@ export interface RoutingPayload {
   sourceId: string;
   clientEmail: string;
   summary: string;
-  details?: Record<string, any>;
+  projectRef?: string | null;
   baseUrl?: string;
 }
 
@@ -47,7 +47,6 @@ export async function routeClientRequest(payload: RoutingPayload): Promise<Routi
     sourceId,
     clientEmail,
     summary,
-    details = {},
     baseUrl = "https://www.logicintelligencetechnologies.in",
   } = payload;
 
@@ -101,11 +100,9 @@ export async function routeClientRequest(payload: RoutingPayload): Promise<Routi
         actionUrl:
           requestType === "support_ticket"
             ? "/staff/support"
-            : requestType === "change_request"
-              ? "/staff/change-requests"
-              : engagementId
-                ? `/staff/projects/${engagementId}`
-                : "/staff/messages",
+            : engagementId
+              ? `/staff/projects/${engagementId}`
+              : "/staff/messages",
         idempotencyKey: `route:${requestType}:${sourceId}:${assignedStaff.userId}`,
       });
 
@@ -135,7 +132,14 @@ export async function routeClientRequest(payload: RoutingPayload): Promise<Routi
     };
   }
 
-  // 3. Fallback: Enqueue into Super Admin triage queue so nothing is lost
+  // 3. Nobody is assigned: the founder is told at once, and the request is recorded
+  if (requestType === "message" || requestType === "change_request") {
+    const { notifyFounder } = await import("@/lib/omnichannel/founder");
+    await notifyFounder(
+      { kind: "client_request", request: requestType, client: clientEmail, summary, reference: requestType === "change_request" ? sourceId : null, project: payload.projectRef },
+      `client-${requestType}:${sourceId}`,
+    );
+  }
   const { data: triageItem, error: triageErr } = await supabaseAdmin
     .from("project_triage_queue")
     .insert({

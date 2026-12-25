@@ -59,19 +59,3 @@ export async function renderDocument(
     return { state: "ERROR", detail };
   }
 }
-
-/** Liveness probe for /admin/status. */
-export async function pdfServiceHealthy(fetchImpl: typeof fetch = fetch): Promise<"PASS" | "FAIL" | "NOT CONFIGURED"> {
-  const cfg = config();
-  if (!cfg) return "NOT CONFIGURED";
-  try {
-    const res = await fetchImpl(`${cfg.url}/health`, {
-      headers: { authorization: cfg.auth },
-      cache: "no-store",
-      signal: AbortSignal.timeout(8_000),
-    });
-    return res.ok ? "PASS" : "FAIL";
-  } catch {
-    return "FAIL";
-  }
-}

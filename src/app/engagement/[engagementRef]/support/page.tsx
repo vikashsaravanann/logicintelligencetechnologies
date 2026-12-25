@@ -4,6 +4,7 @@ import StageHeader from '../components/StageHeader';
 import LockedStageCard from '../components/LockedStageCard';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { must } from "@/lib/supabase/read";
 import { isStageDone } from '@/lib/engagements/types';
 import SupportStageClient, { type ProjectTicket } from './SupportStageClient';
 
@@ -24,12 +25,12 @@ export default async function SupportPage({ params }: { params: Promise<{ engage
       </div>
     );
   }
-  const { data: rows } = await supabaseAdmin
+  const rows = await must(supabaseAdmin
     .from('support_tickets')
     .select('ticket_ref, subject, status, severity, created_at')
     .eq('engagement_id', engagement.id)
     .order('created_at', { ascending: false })
-    .limit(100);
+    .limit(100));
   const tickets: ProjectTicket[] = (rows ?? []).map((t) => ({ reference: t.ticket_ref ?? '', subject: t.subject, status: t.status, severity: t.severity, createdAt: t.created_at }));
   const handover = stages.find((s) => s.stage_key === 'handover');
   const handedOver = handover && isStageDone(handover.status) ? handover.approved_at ?? handover.completed_at : null;

@@ -56,6 +56,7 @@ export const CAPABILITY_BOUNDARY_PROMPT = [
   '  :::lit-doc{title="Clear Document Title" format="docx"} (or format="md" or format="pdf")',
   "  # Title and clean structured Markdown content",
   "  :::",
+  "  The title, every section heading and every table column heading are in professional English, even when the document itself is in Tamil or another language. Write each one once, never in two languages. Names, addresses and details stay in the user's language.",
   "  Wait until finishing the deliverable cleanly inside that block—do not output broken HTML tags.",
   "- Image Generation: Beta. Never claim you generated an image or emit fake image links; tell the user Image generation is in Beta and optionally offer a ready-to-paste image prompt in a ```prompt fenced block.",
   "- HTML File Creation (.html download): Beta. Tell the user HTML file creation is in Beta and offer .md, .docx, or .pdf export instead.",

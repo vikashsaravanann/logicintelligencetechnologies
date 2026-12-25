@@ -94,7 +94,6 @@ export default function DiscoveryStageClient({
   const [backupCadence, setBackupCadence] = useState(initialData?.backupCadence || '');
 
   // 7. Design Direction
-  const [hasBrandAssets, setHasBrandAssets] = useState(initialData?.hasBrandAssets === true);
   const [primaryBrandColor, setPrimaryBrandColor] = useState(initialData?.primaryBrandColor || '');
   const [designInspiration, setDesignInspiration] = useState(
     initialData?.designInspiration || ''
@@ -110,9 +109,6 @@ export default function DiscoveryStageClient({
   // 9. Technical Consultation Scheduler
   const [meetingDate, setMeetingDate] = useState(initialData?.meetingDate || '');
   const [meetingTime, setMeetingTime] = useState(initialData?.meetingTime || '');
-  const [meetingAttendees, setMeetingAttendees] = useState(
-    initialData?.meetingAttendees || ''
-  );
   const [meetingTopics, setMeetingTopics] = useState(
     initialData?.meetingTopics || ''
   );
@@ -157,7 +153,6 @@ export default function DiscoveryStageClient({
       dataSensitivity,
       thirdPartyTools,
       backupCadence,
-      hasBrandAssets,
       primaryBrandColor,
       designInspiration,
       targetLaunchWindow,
@@ -165,7 +160,6 @@ export default function DiscoveryStageClient({
       budgetGuidance,
       meetingDate,
       meetingTime,
-      meetingAttendees,
       meetingTopics,
     };
 
@@ -226,7 +220,6 @@ export default function DiscoveryStageClient({
       dataSensitivity,
       thirdPartyTools,
       backupCadence,
-      hasBrandAssets,
       primaryBrandColor,
       designInspiration,
       targetLaunchWindow,
@@ -234,7 +227,6 @@ export default function DiscoveryStageClient({
       budgetGuidance,
       meetingDate,
       meetingTime,
-      meetingAttendees,
       meetingTopics,
       submittedAt: new Date().toISOString(),
     };

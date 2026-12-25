@@ -23,7 +23,6 @@ export const NAVY = hex("#0b2a5b");
 export const INK = hex("#1b2433");
 export const MUTED = hex("#6b7686");
 export const GREY = hex("#4a5568");
-export const RED = hex("#b3261e");
 export const WHITE = hex("#ffffff");
 export const BAND = hex("#f3f5fa");
 export const BOX = hex("#fafbfd");

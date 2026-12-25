@@ -15,18 +15,7 @@ import {
   resolveSiteCodes,
   formatKolkataTime,
 } from "@/lib/seo/scheduler";
-import {
-  Globe,
-  FileCode,
-  CheckCircle2,
-  AlertTriangle,
-  ExternalLink,
-  Eye,
-  Calendar,
-  Clock,
-  ShieldCheck,
-  Search,
-} from "lucide-react";
+import { Globe, FileCode, CheckCircle2, ExternalLink, Eye } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Per-Site SEO Telemetry & Sitemap Detail | Admin | LIT",

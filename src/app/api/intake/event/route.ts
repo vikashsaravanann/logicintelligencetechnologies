@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseLive } from "@/lib/email/config";
 import { sendEmail } from "@/lib/email/send-email";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
-import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
+import { sanitizePersonName } from "@/lib/email/validation";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 

@@ -66,7 +66,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ act
   const auth = await superAdmin(req);
   if (!auth) return NextResponse.json({ error: "Only the super admin can change the Google connection." }, { status: 403 });
   if (action === "disconnect") {
-    await disconnect();
+    try {
+      await disconnect();
+    } catch {
+      return NextResponse.json({ error: "The Google account could not be disconnected. Please try again." }, { status: 503 });
+    }
     return NextResponse.json({ ok: true });
   }
   return NextResponse.json({ error: "Not found" }, { status: 404 });

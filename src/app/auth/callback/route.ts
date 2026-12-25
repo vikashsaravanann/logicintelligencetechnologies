@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { createRouteHandlerClient } from '@supabase/auth-helpers-nextjs';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -91,14 +92,14 @@ export async function GET(request: Request) {
           city: request.headers.get("x-vercel-ip-city"),
         }).catch(() => undefined);
 
-        void dispatchUserNotification({
+        inBackground(() => dispatchUserNotification({
           userId: session.user.id,
           email: session.user.email,
           category: "security_alerts",
           title: "New sign-in detected",
           body: `Signed in via ${providerName} on ${new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST.`,
           href: "/settings/login-history",
-        }).catch(() => undefined);
+        }));
 
         // If OAuth started from Logic SI Desktop or Native Mobile App, mint single-use 60s ticket and hand back cleanly
         let desktopCookie: { port?: number | null; state?: string | null; client?: string | null } | null = null;

@@ -1,6 +1,7 @@
 import { ENTERPRISE_CHECKLIST_METADATA } from "@/data/enterpriseDeploymentChecklist";
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import {
   generateChecklistToken,
   hashToken,
@@ -9,14 +10,13 @@ import {
   type ChecklistTokenState,
   generateConfirmationReference,
 } from "./token-core";
-import { ENTERPRISE_CHECKPOINTS, ENTERPRISE_PHASES } from "@/data/enterpriseDeploymentChecklist";
+import { ENTERPRISE_CHECKPOINTS } from "@/data/enterpriseDeploymentChecklist";
 import { sendEmail } from "@/lib/email/send-email";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import EnterpriseChecklistInvitationEmail from "@/emails/enterprise-checklist-invitation-email";
 import EnterpriseChecklistSubmissionReceiptEmail from "@/emails/enterprise-checklist-submission-receipt-email";
 import EnterpriseChecklistAdminAlertEmail from "@/emails/enterprise-checklist-admin-alert-email";
 import { COMPANY } from "@/config/company";
-import { randomBytes } from "crypto";
 
 export interface CreateInvitationInput {
   recipientName: string;
@@ -288,11 +288,12 @@ export async function submitChecklistSelections(
   const submitterName = input.submittedByName?.trim() || inv.recipient_name;
 
   // Resilient response recording: Check if response already exists for this invitation
-  const { data: existingResp } = await supabaseAdmin
+  const { data: existingResp, error: existingErr } = await supabaseAdmin
     .from("enterprise_checklist_responses")
     .select("id, confirmation_reference")
     .eq("invitation_id", inv.id)
     .maybeSingle();
+  if (existingErr) return { ok: false, message: "Could not save selections. Please try again." };
 
   let responseId: string;
   const finalRef = existingResp?.confirmation_reference || confirmationReference;
@@ -315,10 +316,14 @@ export async function submitChecklistSelections(
     }
 
     // Clean out prior items before writing new set
-    await supabaseAdmin
+    const { error: clearErr } = await supabaseAdmin
       .from("enterprise_checklist_response_items")
       .delete()
       .eq("response_id", existingResp.id);
+    if (clearErr) {
+      console.error("[Checklist] Earlier items could not be replaced:", clearErr);
+      return { ok: false, message: "Could not update selections. Please try again." };
+    }
   } else {
     const { data: resp, error: respErr } = await supabaseAdmin
       .from("enterprise_checklist_responses")
@@ -353,17 +358,23 @@ export async function submitChecklistSelections(
     .insert(itemRows);
 
   if (itemsErr) {
+    // The invitation stays open, so the same selections can simply be sent again.
     console.error("[Checklist] Items insert failed:", itemsErr);
+    return { ok: false, message: "Could not save selections. Please try again." };
   }
 
   // Update invitation status
-  await supabaseAdmin
+  const { error: statusErr } = await supabaseAdmin
     .from("enterprise_checklist_invitations")
     .update({
       status: "submitted",
       submitted_at: now,
     })
     .eq("id", inv.id);
+  if (statusErr) {
+    console.error("[Checklist] Invitation could not be marked submitted:", statusErr);
+    return { ok: false, message: "Could not save selections. Please try again." };
+  }
 
   // Synchronize with linked client engagements if any exist
   try {
@@ -374,11 +385,11 @@ export async function submitChecklistSelections(
       engQuery = engQuery.eq("contact_email", inv.recipient_email.toLowerCase());
     }
 
-    const { data: linkedEngagements } = await engQuery;
+    const linkedEngagements = await must(engQuery);
     if (linkedEngagements && linkedEngagements.length > 0) {
       for (const eng of linkedEngagements) {
         // Mark checklist stage as submitted
-        await supabaseAdmin
+        await must(supabaseAdmin
           .from("engagement_stages")
           .upsert(
             {
@@ -398,10 +409,10 @@ export async function submitChecklistSelections(
               updated_at: now,
             },
             { onConflict: "engagement_id,stage_key" }
-          );
+          ));
 
         // Unlock discovery stage (Stage 2)
-        await supabaseAdmin
+        await must(supabaseAdmin
           .from("engagement_stages")
           .upsert(
             {
@@ -414,13 +425,13 @@ export async function submitChecklistSelections(
               updated_at: now,
             },
             { onConflict: "engagement_id,stage_key" }
-          );
+          ));
 
         if (eng.current_stage === "checklist") {
-          await supabaseAdmin
+          await must(supabaseAdmin
             .from("client_engagements")
             .update({ current_stage: "discovery", updated_at: now })
-            .eq("id", eng.id);
+            .eq("id", eng.id));
         }
       }
     }
@@ -486,208 +497,6 @@ export async function submitChecklistSelections(
   return {
     ok: true,
     message: "Checklist selections successfully submitted and recorded.",
-    confirmationReference: finalRef,
-    selectedCount: points.length,
-    submittedAt: now,
-  };
-}
-
-/**
- * Record checklist scope directly by LIT Admin on behalf of client ("IF US SUBMITTED").
- */
-export async function recordAdminChecklistIntake(
-  invitationId: string,
-  input: {
-    selectedPoints: number[];
-    submitterName?: string;
-    internalNotes?: string;
-    notifyClient?: boolean;
-  }
-): Promise<SubmitResult> {
-  const points = Array.from(new Set(input.selectedPoints))
-    .map((p) => Number(p))
-    .filter((p) => Number.isInteger(p) && p >= 1 && p <= 50)
-    .sort((a, b) => a - b);
-
-  if (points.length === 0) {
-    return { ok: false, message: "Please select at least 1 checkpoint to record." };
-  }
-
-  const { data: inv, error: invErr } = await supabaseAdmin
-    .from("enterprise_checklist_invitations")
-    .select("id, version_id, client_id, recipient_name, recipient_email, recipient_company, status")
-    .eq("id", invitationId)
-    .maybeSingle();
-
-  if (invErr || !inv) {
-    return { ok: false, message: "Invitation not found." };
-  }
-
-  const now = new Date().toISOString();
-  const confirmationReference = generateConfirmationReference();
-  const submitterName = input.submitterName?.trim() || `LIT Admin (on behalf of ${inv.recipient_name})`;
-
-  // Upsert response
-  const { data: existingResp } = await supabaseAdmin
-    .from("enterprise_checklist_responses")
-    .select("id, confirmation_reference")
-    .eq("invitation_id", inv.id)
-    .maybeSingle();
-
-  let responseId: string;
-  const finalRef = existingResp?.confirmation_reference || confirmationReference;
-
-  if (existingResp) {
-    responseId = existingResp.id;
-    await supabaseAdmin
-      .from("enterprise_checklist_responses")
-      .update({
-        submitted_by_name: submitterName,
-        selected_count: points.length,
-        client_notes: input.internalNotes?.trim() || null,
-        submitted_at: now,
-      })
-      .eq("id", existingResp.id);
-
-    await supabaseAdmin
-      .from("enterprise_checklist_response_items")
-      .delete()
-      .eq("response_id", existingResp.id);
-  } else {
-    const { data: resp, error: respErr } = await supabaseAdmin
-      .from("enterprise_checklist_responses")
-      .insert({
-        invitation_id: inv.id,
-        version_id: inv.version_id,
-        confirmation_reference: finalRef,
-        submitted_by_name: submitterName,
-        selected_count: points.length,
-        client_notes: input.internalNotes?.trim() || null,
-        submitted_at: now,
-      })
-      .select("id")
-      .single();
-
-    if (respErr || !resp) {
-      console.error("[Checklist Admin Intake] Response insert failed:", respErr);
-      return { ok: false, message: "Could not save selections." };
-    }
-    responseId = resp.id;
-  }
-
-  // Insert items
-  const itemRows = points.map((p) => ({
-    response_id: responseId,
-    version_id: inv.version_id,
-    point_number: p,
-  }));
-
-  await supabaseAdmin.from("enterprise_checklist_response_items").insert(itemRows);
-
-  // Update invitation status
-  await supabaseAdmin
-    .from("enterprise_checklist_invitations")
-    .update({
-      status: "submitted",
-      submitted_at: now,
-      internal_notes: input.internalNotes?.trim() || undefined,
-    })
-    .eq("id", inv.id);
-
-  // Sync linked engagements
-  try {
-    let engQuery = supabaseAdmin.from("client_engagements").select("id, current_stage");
-    if (inv.client_id) {
-      engQuery = engQuery.eq("client_id", inv.client_id);
-    } else if (inv.recipient_email) {
-      engQuery = engQuery.eq("contact_email", inv.recipient_email.toLowerCase());
-    }
-
-    const { data: linkedEngagements } = await engQuery;
-    if (linkedEngagements && linkedEngagements.length > 0) {
-      for (const eng of linkedEngagements) {
-        await supabaseAdmin
-          .from("engagement_stages")
-          .upsert(
-            {
-              engagement_id: eng.id,
-              stage_key: "checklist",
-              ordinal: 1,
-              title: "Enterprise Architecture & SOP Checklist",
-              status: "submitted",
-              completed_at: now,
-              snapshot: {
-                selectedPoints: points,
-                selectedCount: points.length,
-                confirmationReference: finalRef,
-                submittedAt: now,
-                intakeMode: "admin_intake",
-              },
-              updated_at: now,
-            },
-            { onConflict: "engagement_id,stage_key" }
-          );
-
-        await supabaseAdmin
-          .from("engagement_stages")
-          .upsert(
-            {
-              engagement_id: eng.id,
-              stage_key: "discovery",
-              ordinal: 2,
-              title: "Discovery & Requirements Architecture",
-              status: "available",
-              unlocked_at: now,
-              updated_at: now,
-            },
-            { onConflict: "engagement_id,stage_key" }
-          );
-
-        if (eng.current_stage === "checklist") {
-          await supabaseAdmin
-            .from("client_engagements")
-            .update({ current_stage: "discovery", updated_at: now })
-            .eq("id", eng.id);
-        }
-      }
-    }
-  } catch (engErr) {
-    console.error("[Checklist Admin Intake] Engagement sync warning:", engErr);
-  }
-
-  // Optionally send client receipt email
-  if (input.notifyClient !== false && inv.recipient_email) {
-    try {
-      const selectedDetails = ENTERPRISE_CHECKPOINTS.filter((c) => points.includes(c.number)).map(
-        (c) => ({
-          number: c.number,
-          title: c.title,
-          phase: c.phase_title,
-        })
-      );
-
-      await sendEmail({
-        to: inv.recipient_email,
-        from: "noReply",
-        subject: `LIT | Checklist Scope Intake Receipt [${finalRef}]`,
-        category: "transactional",
-        eventType: "checklist-submission-receipt",
-        templateKey: "enterprise-checklist-submission-receipt-email",
-        react: EnterpriseChecklistSubmissionReceiptEmail({
-          recipientName: inv.recipient_name,
-          confirmationReference: finalRef,
-          selectedCount: points.length,
-          selectedPoints: selectedDetails,
-        }),
-      });
-    } catch (emailErr) {
-      console.error("[Checklist Admin Intake] Email dispatch warning:", emailErr);
-    }
-  }
-
-  return {
-    ok: true,
-    message: "Scope intake recorded successfully by admin.",
     confirmationReference: finalRef,
     selectedCount: points.length,
     submittedAt: now,

@@ -4,6 +4,7 @@ import { siteLinksPromptLine } from "@/config/site-links";
 import type { User } from "@supabase/supabase-js";
 import { createServerClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { COMPANY } from "@/config/company";
 import { DEFAULT_SETTINGS, LOGIC_AI, LANGUAGES, type ByokProviderId, type UserSettings } from "@/config/logic-ai";
 import {
@@ -34,8 +35,9 @@ function merge<T extends object>(base: T, value: unknown): T {
   return value && typeof value === "object" ? { ...base, ...(value as Partial<T>) } : base;
 }
 
+/** Throws when the settings cannot be read. The defaults would save a chat that the person asked not to save. */
 export async function loadSettings(userId: string): Promise<UserSettings> {
-  const { data } = await db.from("user_settings").select("*").eq("user_id", userId).maybeSingle();
+  const data = await must(db.from("user_settings").select("*").eq("user_id", userId).maybeSingle());
   if (!data) return DEFAULT_SETTINGS;
   return {
     language: LANGUAGES.some((l) => l.id === data.language) ? data.language : "en",
@@ -61,8 +63,9 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const unlimited = isUnlimitedAccount(user);
   const email = exactIlike((user.email ?? "").trim().toLowerCase());
   const { redis, withRedisTimeout } = await import("@/lib/ai/redis");
-  const [plan, client, windowRow, weekUsage] = await Promise.all([
-    activeLogicPlan(user.id, user.email),
+  const [paidPlan, client, windowRow, weekUsage] = await Promise.all([
+    // A plan that cannot be read is not the free plan. The chat then asks to try again instead of offering an upgrade.
+    activeLogicPlan(user.id, user.email).catch(() => null),
     (async () => {
       if (!email) return false;
       const [{ count: paid }, { count: engagements }] = await Promise.all([
@@ -81,6 +84,7 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
     })(),
   ]);
 
+  const plan = paidPlan ?? { id: "included" as const, until: null };
   const planDef = logicPlan(plan.id);
   let limits = planDef.limits ?? CLIENT_LIMITS;
   if (client && limits.tokensPerWeek < CLIENT_LIMITS.tokensPerWeek) limits = CLIENT_LIMITS;
@@ -93,7 +97,7 @@ export async function usageLimitsFor(user: User): Promise<UsageLimits> {
   const sessionActive = !!windowRow && now < sessionEnds;
   const sessionUsed = sessionActive ? windowRow!.window_count : 0;
   let sessionTokensUsed = 0;
-  let quotaStoreAvailable = true;
+  let quotaStoreAvailable = paidPlan !== null;
   if (sessionActive && redis && windowRow?.window_started_at) {
     try {
       sessionTokensUsed = Number(

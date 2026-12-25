@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { logicModel } from "@/config/logic-models";
 import { streamReply } from "@/lib/logic/providers";
 import { companyDigest, sharedKnowledge, topicDetail } from "@/lib/logic/knowledge";
@@ -39,12 +40,12 @@ export async function autoAnswerTicket(t: AutoAnswerTicket): Promise<"answered" 
     if (!verdict.answerable) return "human";
 
     const body = `${verdict.answer}\n\nIf this doesn't fully answer your question, just reply to this email and a person from our team will take over.\n\n— Logic Super Intelligence, ${COMPANY.displayName} Support (ticket ${t.ticketRef})`;
-    await supabaseAdmin.from("support_ticket_messages").insert({
+    await must(supabaseAdmin.from("support_ticket_messages").insert({
       ticket_id: t.id,
       sender_type: "agent",
       sender_name: "Logic Super Intelligence (automatic answer)",
       message: body,
-    });
+    }));
     const sent = await sendEmail({
       to: t.email,
       from: "hello",

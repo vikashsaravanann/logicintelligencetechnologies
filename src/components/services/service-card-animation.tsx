@@ -1,5 +1,5 @@
 import React from "react";
-import { LucideIcon, Cpu, Activity, ShieldCheck } from "lucide-react";
+import { Cpu, ShieldCheck } from "lucide-react";
 
 interface ServiceCardAnimationProps {
   slug: string;

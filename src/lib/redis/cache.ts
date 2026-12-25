@@ -37,12 +37,3 @@ export async function setRedisCache<T>(key: string, value: T, ttlSeconds: number
     reportCacheFailure("write");
   }
 }
-
-export async function invalidateRedisCache(keys: readonly string[]): Promise<void> {
-  if (!redis || keys.length === 0) return;
-  try {
-    await withRedisTimeout(redis.del(...keys.map(cacheKey)));
-  } catch {
-    reportCacheFailure("invalidate");
-  }
-}

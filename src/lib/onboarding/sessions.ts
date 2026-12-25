@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { recordAdminAction, type StaffActor } from "@/lib/admin/audit";
+import { type StaffActor } from "@/lib/admin/audit";
 import { generateOnboardingToken, hashToken, sessionState, type SessionState } from "./token-core";
 
 const MAX_TTL_DAYS = 30;
@@ -56,40 +56,4 @@ export async function stateForToken(rawToken: string): Promise<SessionState> {
     .eq("token_hash", hashToken(rawToken))
     .maybeSingle();
   return sessionState(data);
-}
-
-/** Revoke a session so its link stops working. Audited. */
-export async function revokeSession(sessionId: string, actor: StaffActor): Promise<boolean> {
-  const { error } = await supabaseAdmin
-    .from("onboarding_sessions")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("id", sessionId)
-    .is("consumed_at", null);
-  await recordAdminAction({
-    actor,
-    action: "onboarding.session_revoke",
-    capability: "onboarding.manage",
-    target: { type: "onboarding_session", id: sessionId },
-    outcome: error ? "failed" : "succeeded",
-    errorCode: error?.code,
-  });
-  return !error;
-}
-
-/**
- * Rotate the onboarding link for a contract: revoke any active session and mint
- * a fresh one. Used by the failure queue's "Rotate onboarding link".
- */
-export async function rotateForContract(
-  contractId: string,
-  refs: { clientId?: string | null; projectId?: string | null },
-  actor: StaffActor,
-): Promise<CreatedSession | null> {
-  await supabaseAdmin
-    .from("onboarding_sessions")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("contract_id", contractId)
-    .is("revoked_at", null)
-    .is("consumed_at", null);
-  return createOnboardingSession({ contractId, clientId: refs.clientId, projectId: refs.projectId, actor });
 }

@@ -14,6 +14,7 @@ import {
   WidthType,
 } from "docx";
 import { widthOf, wrap } from "@/lib/pdf/branded/kit";
+import { withEnglishHeadings } from "./english-headings";
 
 export type ExportFormat = "md" | "docx" | "pdf";
 
@@ -329,8 +330,10 @@ export async function generatePdfBytes(content: string, title?: string): Promise
   const { BrandedDocument, newDocument, BAND, CW, GREY, INK, L, NAVY, EDGE } = await import("@/lib/pdf/branded/document");
   const { table, title: documentTitle } = await import("@/lib/pdf/branded/blocks");
   const blocks = parseMarkdownBlocks(content);
-  const first = blocks[0]?.type === "heading" && blocks[0].level === 1 ? blocks[0].text : null;
-  const name = plain(title?.trim() || first || "Document");
+  const opening = blocks[0]?.type === "heading" ? blocks[0] : null;
+  const name = plain(title?.trim() || (opening?.level === 1 ? opening.text : "") || "Document");
+  // The opening heading is not printed a second time under the same title.
+  const first = opening && (opening.level === 1 || plain(opening.text) === name) ? opening.text : null;
   // Tamil can be printed. For the other Indian scripts the reader is told to use the Word file.
   const indicNotice = INDIC_RE.test(`${title ?? ""}${content}`.replace(/[\u0b80-\u0bff]/g, ""));
   const { doc, f, lit } = await newDocument([content, title]);
@@ -403,7 +406,10 @@ export async function generateExportDocument(opts: {
   title?: string;
   filename?: string;
 }): Promise<DocumentExportResult> {
-  const filename = sanitizeFilename(opts.filename || opts.title, opts.format);
+  const english = await withEnglishHeadings(opts.content, opts.title);
+  const renamed = english.title !== opts.title;
+  const filename = renamed ? sanitizeFilename(english.title, opts.format).toLowerCase() : sanitizeFilename(opts.filename || opts.title, opts.format);
+  opts = { ...opts, ...english };
   if (opts.format === "md") {
     return {
       bytes: await generateMarkdownBytes(opts.content, opts.title),

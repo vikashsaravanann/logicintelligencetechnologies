@@ -3,19 +3,11 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 import { recordSignature } from "../../actions";
 import { AdminBackLink } from "../../../components/AdminBackLink";
-import {
-  FileCheck2,
-  CheckCircle2,
-  AlertTriangle,
-  Upload,
-  User,
-  Mail,
-  ShieldCheck,
-  FileText,
-} from "lucide-react";
+import { FileCheck2, CheckCircle2, AlertTriangle, Upload, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Record Signature | Admin | Logic Intelligence Technologies",
@@ -39,21 +31,21 @@ export default async function RecordSignaturePage({ params }: Props) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
 
-  const { data: contract } = await supabaseAdmin
+  const contract = await must(supabaseAdmin
     .from("client_contracts")
     .select("id, client_id, reference, contract_type, status, provenance, signatory_name, signatory_email, signed_at")
     .eq("id", id)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!contract) notFound();
 
   let clientDisplayName = null;
   if (contract.client_id) {
-    const { data: client } = await supabaseAdmin
+    const client = await must(supabaseAdmin
       .from("clients")
       .select("display_name, legal_name, client_code")
       .eq("id", contract.client_id)
-      .maybeSingle();
+      .maybeSingle());
     clientDisplayName = client?.display_name || client?.legal_name || client?.client_code;
   }
 

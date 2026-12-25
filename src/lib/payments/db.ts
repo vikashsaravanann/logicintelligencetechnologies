@@ -11,22 +11,10 @@ import type {
   PaymentReconciliation,
   FinancialDocument,
   CreatePaymentRequestInput,
-  SubmitBillingInput,
-  RecordPaymentAttemptInput,
-  ReconcilePaymentInput,
-  ReconciliationRpcResult,
   CreateFinancialDocumentInput,
-  UpdateCompanyCredentialsInput,
   PaymentRequestWithDetails,
 } from "@/types/payments";
-import {
-  DEFAULT_COMPANY_CREDENTIALS,
-  GSTIN_REGEX,
-  PAN_REGEX,
-  SHA256_REGEX,
-  isTamilNaduPlaceOfSupply,
-  calculateTaxAndTotals,
-} from "./calculations";
+import { DEFAULT_COMPANY_CREDENTIALS, SHA256_REGEX, calculateTaxAndTotals } from "./calculations";
 
 // Re-export pure helpers so callers can import from either module
 export * from "./calculations";

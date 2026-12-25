@@ -3,10 +3,8 @@ import {
   ALL_SITE_CODES,
   CANONICAL_GSC_SITES,
   type SiteCode,
-  type GscSiteProperty,
   type UrlInspectionResult,
   inspectUrl,
-  listSitemaps,
   submitSitemap,
   assertIndexingApiEligibility,
   getRemainingDailyQuota,
@@ -20,13 +18,6 @@ export const SITE_CODE_TO_DB_ID: Record<SiteCode, DbSiteId> = {
   "LIT-HC": "healthcare",
   "LIT-LV": "logic_voice",
   "LIT-GL": "groundline",
-};
-
-export const DB_ID_TO_SITE_CODE: Record<DbSiteId, SiteCode> = {
-  corporate: "LIT-CORP",
-  healthcare: "LIT-HC",
-  logic_voice: "LIT-LV",
-  groundline: "LIT-GL",
 };
 
 // 72-Hour Anchor: deterministic anchor point in UTC (Epoch anchor: Jan 1, 2026 00:00:00 UTC)

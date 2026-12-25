@@ -92,10 +92,6 @@ export const TAB_ALIASES: Record<string, string> = {
 
 export const SETTINGS_TABS: SettingsTab[] = SETTINGS_SECTIONS.flatMap((s) => s.tabs);
 
-/** Kept for code that still imports the old names. */
-export const SETTINGS_GROUPS: SettingsTab[][] = SETTINGS_SECTIONS.map((s) => s.tabs);
-export const API_KEYS_TAB: SettingsTab = SETTINGS_TABS.find((t) => t.id === "api-keys")!;
-
 export function resolveTab(id: string): string {
   return TAB_ALIASES[id] ?? id;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { must } from "@/lib/supabase/read";
 import { notFound, redirect } from "next/navigation";
 import { getSignedInUser } from "@/lib/logic/server";
 import { SettingsView, type SettingsUser } from "../settings-view";
@@ -22,7 +23,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ tab?:
   if (parts.length > 1 || !isSettingsTab(active)) notFound();
   const user = await getSignedInUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/settings/${active}`)}`);
-  const { data } = await db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle();
+  const data = await must(db.from("user_settings").select("prefs").eq("user_id", user.id).maybeSingle());
   const theme = ((data as { prefs?: { theme?: LogicThemeMode } } | null)?.prefs?.theme ?? "system") as LogicThemeMode;
 
   return (

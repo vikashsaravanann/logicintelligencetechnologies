@@ -25,8 +25,6 @@ import {
   CheckCircle2,
   RefreshCw,
   PlusCircle,
-  CreditCard,
-  Lock,
 } from "lucide-react";
 import { ClientEngagement } from "@/lib/engagements/types";
 import { generatePortalEmailCopyText, generatePortalWhatsAppText } from "@/lib/engagements/share";

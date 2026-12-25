@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { getStaffWorkspace } from "@/lib/workspaces/service";
 import ManageWorkspaceClient from "./ManageWorkspaceClient";

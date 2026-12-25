@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { errorText } from "@/lib/ui/error-text";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -80,11 +81,7 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
       ? Array.from(new Set([...enabledBuiltins, id]))
       : enabledBuiltins.filter((x) => x !== id);
     setEnabledBuiltins(next);
-    await fetch("/api/logic/connectors", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ enabledBuiltins: next }),
-    });
+    if (!(await sendChange("/api/logic/connectors", "PATCH", { enabledBuiltins: next }))) setEnabledBuiltins(enabledBuiltins);
   };
 
   const addServer = async () => {
@@ -110,8 +107,7 @@ export function PluginsTab({ defaultEmail = "", defaultName = "" }: { defaultEma
   };
 
   const removeServer = async (id: string) => {
-    setCustomServers((cur) => cur.filter((x) => x.id !== id));
-    await fetch(`/api/logic/connectors?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (await sendChange(`/api/logic/connectors?id=${encodeURIComponent(id)}`, "DELETE")) setCustomServers((cur) => cur.filter((x) => x.id !== id));
   };
 
   return (

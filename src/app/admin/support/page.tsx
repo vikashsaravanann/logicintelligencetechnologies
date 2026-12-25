@@ -4,6 +4,7 @@ import { formatIST } from "@/lib/format/datetime";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { SupportQueueTable, type TicketRow } from "./support-queue-table";
 import Link from "next/link";
@@ -31,12 +32,12 @@ export default async function AdminSupportPage() {
 
   // Account deletion requests from Settings › Privacy (DPDP Act 2023: complete within 30 days).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: requests } = await (supabaseAdmin as any)
+  const requests = await must((supabaseAdmin as any)
     .from("data_requests")
     .select("id, email, type, status, note, created_at")
     .eq("type", "delete_account")
     .eq("status", "open")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true }));
   const openRequests = (requests ?? []) as { id: string; email: string; note: string | null; created_at: string }[];
 
   // How Logic Super Intelligence replies are rated (counts only; chat text stays private).
@@ -50,12 +51,12 @@ export default async function AdminSupportPage() {
     lsi.from("logic_messages").select("id", { count: "exact", head: true }).eq("feedback", 1),
     lsi.from("logic_messages").select("id", { count: "exact", head: true }).eq("feedback", -1),
   ]);
-  const { data: ratingRows } = await lsi
+  const ratingRows = await must(lsi
     .from("logic_message_ratings")
     .select("value, reasons, comment, consent, created_at")
     .gte("created_at", since30)
     .order("created_at", { ascending: false })
-    .limit(500);
+    .limit(500));
   const ratings = (ratingRows ?? []) as { value: number; reasons: string[] | null; comment: string | null; consent: boolean; created_at: string }[];
   const reasonCounts = new Map<string, { up: number; down: number }>();
   for (const r of ratings) for (const reason of r.reasons ?? []) {
@@ -68,11 +69,11 @@ export default async function AdminSupportPage() {
   // Comments are shown only when the person ticked "allow review".
   const comments = ratings.filter((r) => r.consent && r.comment?.trim()).slice(0, 12);
   const { count: improveOptIns } = await lsi.from("user_settings").select("user_id", { count: "exact", head: true }).eq("prefs->>improveModel", "true");
-  const { data: openReports } = await lsi
+  const openReports = await must(lsi
     .from("problem_reports")
     .select("id, report_ref, reporter_email, category, summary, details, diagnostics, status, admin_note, created_at")
     .order("created_at", { ascending: false })
-    .limit(25);
+    .limit(25));
   const problemReports = (openReports ?? []) as {
     id: string;
     report_ref: string;

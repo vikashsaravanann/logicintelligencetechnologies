@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
         if (sendResult.success && sendResult.status !== "skipped") {
           emailDispatched = true;
           const deliveredStatus = "Sent";
-          await supabaseAdmin
+          const { error: statusError } = await supabaseAdmin
             .from("proposals")
             .update({
               status: deliveredStatus,
@@ -119,6 +119,7 @@ export async function POST(req: NextRequest) {
               sent_count: 1,
             })
             .eq("id", proposal.id);
+          if (statusError) console.error("[proposals] sent, but the status was not saved:", statusError.message);
         }
       } catch (sendErr) {
         console.error("[proposals] Automated dispatch failed:", sendErr);

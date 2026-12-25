@@ -2,9 +2,13 @@ import { AdminPageHeader, adminButton } from "@/components/portal/ui";
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { requireCapabilityPage } from '@/lib/auth/session';
+import { hasCapability } from '@/config/roles';
+import { listChangeRequests } from '@/lib/client-portal/v4-actions';
+import { redactChangeRequestsForStaff } from '@/lib/engagements/redaction';
 import { listAllEngagements, listIdentityChangeRequests } from '@/lib/engagements/db';
 import { AdminBackLink } from '../components/AdminBackLink';
 import EngagementsAdminClient from './EngagementsAdminClient';
+import { ChangeRequestsPanel } from './components/ChangeRequestsPanel';
 
 export const metadata: Metadata = {
   title: 'Engagements | Admin | Logic Intelligence Technologies',
@@ -18,10 +22,12 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminEngagementsPage() {
-  await requireCapabilityPage('clients.read', '/admin/engagements');
+  const session = await requireCapabilityPage('clients.read', '/admin/engagements');
+  const canAnswer = hasCapability(session.role, 'engagement.pricing.manage');
 
   const engagements = await listAllEngagements();
   const identityRequests = await listIdentityChangeRequests();
+  const changeRequests = redactChangeRequestsForStaff(await listChangeRequests(), canAnswer);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -35,6 +41,8 @@ export default async function AdminEngagementsPage() {
           </Link>
         }
       />
+
+      <ChangeRequestsPanel requests={changeRequests} canAnswer={canAnswer} />
 
       <EngagementsAdminClient
         initialEngagements={engagements}

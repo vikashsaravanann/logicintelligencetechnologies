@@ -1,5 +1,5 @@
-import { GST_REGISTERED, GST_RATE_BPS, INVOICE_TITLE } from "@/config/tax";
-import { PDFDocument, rgb, RGB, StandardFonts } from "pdf-lib";
+import { GST_REGISTERED, INVOICE_TITLE } from "@/config/tax";
+import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import fs from "fs";
 import path from "path";

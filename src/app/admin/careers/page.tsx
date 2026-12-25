@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { formatIST } from "@/lib/format/datetime";
 import {
@@ -27,17 +28,17 @@ export const dynamic = "force-dynamic";
 export default async function AdminCareersPage() {
   await requireCapabilityPage("leads.read", "/admin/careers");
 
-  const { data: applications } = await supabaseAdmin
+  const applications = await must(supabaseAdmin
     .from("contact_leads")
     .select("*")
     .eq("source", "careers")
     .order("created_at", { ascending: false })
-    .limit(100);
+    .limit(100));
 
-  const { data: agreements } = await supabaseAdmin
+  const agreements = await must(supabaseAdmin
     .from("digital_agreements")
     .select("id, source_lead_id, status, reference_code, secure_token")
-    .not("source_lead_id", "is", null);
+    .not("source_lead_id", "is", null));
 
   const agreementByLeadId = new Map<
     string,

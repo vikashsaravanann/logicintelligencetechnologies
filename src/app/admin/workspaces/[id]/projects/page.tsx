@@ -1,17 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { getStaffWorkspace } from "@/lib/workspaces/service";
-import {
-  Briefcase,
-  Shield,
-  ExternalLink,
-  Layers,
-  Lock,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { Briefcase, ExternalLink, Lock, CheckCircle2 } from "lucide-react";
 import AssignProjectsButton from "@/app/admin/workspaces/components/AssignProjectsButton";
 
 export const metadata: Metadata = {

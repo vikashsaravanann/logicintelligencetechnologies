@@ -14,18 +14,7 @@ import {
   type SiteCode,
 } from "@/lib/seo/gsc-client";
 import { formatKolkataTime } from "@/lib/seo/scheduler";
-import {
-  Eye,
-  Search,
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  ShieldCheck,
-  ExternalLink,
-  Globe,
-  Sliders,
-  Sparkles,
-} from "lucide-react";
+import { Eye, AlertTriangle, ShieldCheck, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "GSC URL Inspection Console | Admin | LIT",

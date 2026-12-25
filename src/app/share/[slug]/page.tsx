@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { COMPANY } from "@/config/company";
 import { SharedChat } from "./shared-chat";
 
@@ -35,14 +36,14 @@ const db = supabaseAdmin as any; // eslint-disable-line @typescript-eslint/no-ex
 export default async function SharedChatPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!/^[A-Za-z0-9_-]{10,40}$/.test(slug)) notFound();
-  const { data: share } = await db.from("logic_shares").select("conversation_id, title, created_at").eq("slug", slug).is("revoked_at", null).maybeSingle();
+  const share = await must(db.from("logic_shares").select("conversation_id, title, created_at").eq("slug", slug).is("revoked_at", null).maybeSingle());
   if (!share) notFound();
-  const { data: rows } = await db
+  const rows = await must(db
     .from("logic_messages")
     .select("role, content, model, created_at")
     .eq("conversation_id", share.conversation_id)
     .order("created_at", { ascending: true })
-    .limit(400);
+    .limit(400));
   const messages = ((rows ?? []) as { role: "user" | "assistant"; content: string; model: string | null }[]).map((m) => ({ role: m.role, content: m.content, model: m.model }));
 
   return (

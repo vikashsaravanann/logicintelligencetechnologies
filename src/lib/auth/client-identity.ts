@@ -1,5 +1,6 @@
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin, isAdminClientConfigured } from '@/lib/supabase/admin';
+import { must } from "@/lib/supabase/read";
 import { isStaffRole } from '@/config/roles';
 
 export interface ClientIdentityContext {
@@ -39,11 +40,11 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
   }
 
   // 1. Fetch user profile to determine authoritative role
-  const { data: profile } = await supabaseAdmin
+  const profile = await must(supabaseAdmin
     .from('profiles')
     .select('id, role')
     .eq('id', cleanUserId)
-    .maybeSingle();
+    .maybeSingle());
 
   const rawRole = profile?.role ?? 'client';
   const isSuperAdmin = rawRole === 'super_admin';
@@ -51,9 +52,9 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
 
   if (isSuperAdmin) {
     // Superadmin has sovereign access to all client engagements
-    const { data: allEngagements } = await supabaseAdmin
+    const allEngagements = await must(supabaseAdmin
       .from('client_engagements')
-      .select('id');
+      .select('id'));
 
     return {
       authUserId: cleanUserId,
@@ -65,11 +66,11 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
 
   if (isStaff) {
     // Staff access is scoped strictly to active, non-expired staff_client_assignments
-    const { data: assignments } = await supabaseAdmin
+    const assignments = await must(supabaseAdmin
       .from('staff_client_assignments')
       .select('engagement_id, expires_at')
       .eq('staff_user_id', cleanUserId)
-      .eq('status', 'active');
+      .eq('status', 'active'));
 
     const validEngagementIds = (assignments || [])
       .filter((a) => !a.expires_at || new Date(a.expires_at).getTime() > Date.now())
@@ -89,19 +90,24 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
   const email = account?.user?.email_confirmed_at && !account.user.is_anonymous ? account.user.email?.trim() ?? '' : '';
 
   // 2. Client role: resolve client organization via clients.user_id = authUserId
-  let { data: client } = await supabaseAdmin
+  let client = await must(supabaseAdmin
     .from('clients')
     .select('id, legal_name, display_name, user_id, contact_email')
     .eq('user_id', cleanUserId)
-    .maybeSingle();
+    // A returning client can have more than one record. The newest one counts.
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle());
 
   // Fallback lookup by profile email if user_id was not populated on clients row
   if (!client && email) {
-    const { data: clientByEmail } = await supabaseAdmin
+    const clientByEmail = await must(supabaseAdmin
       .from('clients')
       .select('id, legal_name, display_name, user_id, contact_email')
       .ilike('contact_email', exactIlike(email))
-      .maybeSingle();
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle());
 
     if (clientByEmail) {
       client = clientByEmail;
@@ -115,10 +121,10 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
   const engagementIds: string[] = [];
 
   if (clientId) {
-    const { data: engagementsByClient } = await supabaseAdmin
+    const engagementsByClient = await must(supabaseAdmin
       .from('client_engagements')
       .select('id')
-      .eq('client_id', clientId);
+      .eq('client_id', clientId));
 
     if (engagementsByClient) {
       engagementsByClient.forEach((e) => {
@@ -128,10 +134,10 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
   }
 
   if (email) {
-    const { data: engagementsByEmail } = await supabaseAdmin
+    const engagementsByEmail = await must(supabaseAdmin
       .from('client_engagements')
       .select('id')
-      .ilike('contact_email', exactIlike(email));
+      .ilike('contact_email', exactIlike(email)));
 
     if (engagementsByEmail) {
       engagementsByEmail.forEach((e) => {
@@ -152,13 +158,22 @@ export async function resolveClientIdentity(authUserId: string): Promise<ClientI
 
 /**
  * Asserts whether a given authenticated user has authorized access to a specific engagement.
+ * When the answer cannot be read, nobody gets access.
  */
 export async function assertClientEngagementAccess(
   authUserId: string,
   engagementId: string
 ): Promise<boolean> {
   if (!authUserId || !engagementId) return false;
+  try {
+    return await mayOpenEngagement(authUserId, engagementId);
+  } catch (error) {
+    console.error('[client-identity] access could not be checked:', error instanceof Error ? error.message : error);
+    return false;
+  }
+}
 
+async function mayOpenEngagement(authUserId: string, engagementId: string): Promise<boolean> {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(engagementId)) return false;
   const identity = await resolveClientIdentity(authUserId);
 
@@ -166,12 +181,13 @@ export async function assertClientEngagementAccess(
 
   if (identity.engagementIds.includes(engagementId)) return true;
 
-  // Check if engagementId passed is an engagement_ref
-  const { data: eng } = await supabaseAdmin
+  // The caller may also pass the reference of the engagement. Only a real id may be compared with the id column.
+  const column = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(engagementId) ? 'id' : 'engagement_ref';
+  const eng = await must(supabaseAdmin
     .from('client_engagements')
     .select('id, engagement_ref, client_id, contact_email')
-    .or(`id.eq.${engagementId},engagement_ref.eq.${engagementId}`)
-    .maybeSingle();
+    .eq(column, engagementId)
+    .maybeSingle());
 
   if (!eng) return false;
 

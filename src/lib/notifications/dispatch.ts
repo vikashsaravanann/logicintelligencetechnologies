@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import "server-only";
 import { createElement } from "react";
 import { db } from "@/lib/logic/server";
@@ -82,9 +83,10 @@ export async function dispatchUserNotification(input: {
   if (error && !duplicate) throw new Error("Could not persist user notification");
   if (!notificationId) throw new Error("Could not resolve persisted user notification");
 
-  if (!duplicate && channels.includes("email") && input.email) {
-    void sendEmail({
-      to: input.email,
+  const to = input.email;
+  if (!duplicate && channels.includes("email") && to) {
+    inBackground(() => sendEmail({
+      to,
       from: "noReply",
       subject: input.title.slice(0, 120),
       react: createElement(OperationalNoticeEmail, {
@@ -95,7 +97,7 @@ export async function dispatchUserNotification(input: {
       category: "transactional",
       eventType: "transactional",
       templateKey: `notification_${input.category}`,
-    }).catch(() => undefined);
+    }));
   }
 
   if (channels.includes("web_push")) {
@@ -153,7 +155,7 @@ export async function dispatchUserNotification(input: {
     if (awaitWebPushDelivery) {
       await deliverWebPush();
     } else {
-      void deliverWebPush().catch(() => undefined);
+      inBackground(() => deliverWebPush());
     }
   }
 

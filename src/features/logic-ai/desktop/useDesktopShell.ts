@@ -417,7 +417,7 @@ export async function registerServiceWorkerPush(): Promise<{ ok: boolean; reason
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
     }
     const json = sub.toJSON();
-    await fetch("/api/logic/notifications/push-subscribe", {
+    const saved = await fetch("/api/logic/notifications/push-subscribe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -427,7 +427,7 @@ export async function registerServiceWorkerPush(): Promise<{ ok: boolean; reason
         deviceLabel: navigator.platform || "Web Browser",
       }),
     });
-    return { ok: true };
+    return saved.ok ? { ok: true } : { ok: false, reason: "failed" };
   } catch {
     return { ok: false, reason: "failed" };
   }

@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 
 export interface ClientNotification {
@@ -306,80 +307,39 @@ export async function updateActionItemStatus(
 
 // ── 3. Change Requests (RFCs) ────────────────────────────────────────────────
 
-export async function listClientChangeRequests(
-  clientEmail: string,
-  engagementRef?: string
-): Promise<ClientChangeRequest[]> {
-  const normalizedEmail = clientEmail.trim().toLowerCase();
-  let query = supabaseAdmin
-    .from("client_change_requests")
-    .select("*")
-    .eq("client_email", normalizedEmail)
-    .order("created_at", { ascending: false });
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const toChangeRequest = (r: any): ClientChangeRequest => ({
+  id: r.id,
+  rfcRef: r.rfc_ref,
+  engagementRef: r.engagement_ref,
+  clientEmail: r.client_email,
+  title: r.title,
+  category: r.category,
+  description: r.description,
+  justification: r.justification,
+  impactSummary: r.impact_summary,
+  status: r.status,
+  estimatedCostInr: r.estimated_cost_inr ? Number(r.estimated_cost_inr) : null,
+  estimatedTimelineDays: r.estimated_timeline_days,
+  submittedAt: r.submitted_at,
+  reviewedBy: r.reviewed_by,
+  reviewedAt: r.reviewed_at,
+  createdAt: r.created_at,
+});
 
-  if (engagementRef) {
-    query = query.eq("engagement_ref", engagementRef);
-  }
-
-  const { data: rows, error } = await query;
-  if (error || !rows) return [];
-
-  return rows.map((r) => ({
-    id: r.id,
-    rfcRef: r.rfc_ref,
-    engagementRef: r.engagement_ref,
-    clientEmail: r.client_email,
-    title: r.title,
-    category: r.category,
-    description: r.description,
-    justification: r.justification,
-    impactSummary: r.impact_summary,
-    status: r.status,
-    estimatedCostInr: r.estimated_cost_inr ? Number(r.estimated_cost_inr) : null,
-    estimatedTimelineDays: r.estimated_timeline_days,
-    submittedAt: r.submitted_at,
-    reviewedBy: r.reviewed_by,
-    reviewedAt: r.reviewed_at,
-    createdAt: r.created_at,
-  }));
-}
-
-export async function listProjectChangeRequests(
-  engagementRef: string
-): Promise<ClientChangeRequest[]> {
-  const { data: rows, error } = await supabaseAdmin
-    .from("client_change_requests")
-    .select("*")
-    .eq("engagement_ref", engagementRef)
-    .order("created_at", { ascending: false });
-
-  if (error || !rows) return [];
-
-  return rows.map((r) => ({
-    id: r.id,
-    rfcRef: r.rfc_ref,
-    engagementRef: r.engagement_ref,
-    clientEmail: r.client_email,
-    title: r.title,
-    category: r.category,
-    description: r.description,
-    justification: r.justification,
-    impactSummary: r.impact_summary,
-    status: r.status,
-    estimatedCostInr: r.estimated_cost_inr ? Number(r.estimated_cost_inr) : null,
-    estimatedTimelineDays: r.estimated_timeline_days,
-    submittedAt: r.submitted_at,
-    reviewedBy: r.reviewed_by,
-    reviewedAt: r.reviewed_at,
-    createdAt: r.created_at,
-  }));
+/** Newest first: of one client, of one project, or (without a filter) of everybody for the admin. */
+export async function listChangeRequests(filter: { clientEmail?: string; engagementRef?: string } = {}): Promise<ClientChangeRequest[]> {
+  let query = supabaseAdmin.from("client_change_requests").select("*").order("created_at", { ascending: false }).limit(200);
+  if (filter.clientEmail) query = query.eq("client_email", filter.clientEmail.trim().toLowerCase());
+  if (filter.engagementRef) query = query.eq("engagement_ref", filter.engagementRef);
+  return ((await must(query)) ?? []).map(toChangeRequest);
 }
 
 export async function createChangeRequest(payload: {
   clientEmail: string;
   engagementRef: string;
   title: string;
-  category: "scope_expansion" | "architecture_change" | "integration" | "timeline_amendment" | "other";
+  category: ClientChangeRequest["category"];
   description: string;
   justification?: string;
   impactSummary?: string;
@@ -401,59 +361,35 @@ export async function createChangeRequest(payload: {
   ]);
 
   if (error) {
-    return { ok: false, error: error.message };
+    console.error("[rfc] not saved:", error.message);
+    return { ok: false, error: "Your change request could not be saved. Please try again." };
   }
 
-  // Create notification for team
   await createClientNotification({
     clientEmail: payload.clientEmail,
     engagementRef: payload.engagementRef,
     title: `Change Request ${rfcRef} Submitted`,
-    message: `Your request "${payload.title}" has been registered and assigned to Solutions Architecture for review.`,
-    category: "action_required",
+    message: `We received your request "${payload.title}" and will review it. The answer will appear here and in your email.`,
+    category: "system",
     actionUrl: `/client/change-requests`,
-    actionLabel: "View RFC",
+    actionLabel: "View Request",
   });
 
   try {
-    const { notifyAssignedStaffForEngagement, resolveStaffUserIdsForClientEmail, notifyStaff } =
-      await import("@/lib/staff/notifications");
-    // Prefer engagement_ref → id lookup
-    let engagementId: string | null = null;
-    if (payload.engagementRef && payload.engagementRef !== "GENERAL") {
-      const { data: eng } = await supabaseAdmin
-        .from("client_engagements")
-        .select("id")
-        .eq("engagement_ref", payload.engagementRef)
-        .maybeSingle();
-      engagementId = eng?.id || null;
-    }
-    if (engagementId) {
-      await notifyAssignedStaffForEngagement(engagementId, {
-        eventType: "client.change_request",
-        title: `Change request ${rfcRef}`,
-        summary: payload.title,
-        sourceId: rfcRef,
-        actionUrl: "/staff/change-requests",
-        idempotencyKey: `rfc:${rfcRef}`,
-      });
-    } else {
-      const staff = await resolveStaffUserIdsForClientEmail(payload.clientEmail);
-      for (const s of staff) {
-        await notifyStaff({
-          recipientUserId: s.userId,
-          engagementId: s.engagementId,
-          eventType: "client.change_request",
-          title: `Change request ${rfcRef}`,
-          summary: payload.title,
-          sourceId: rfcRef,
-          actionUrl: "/staff/change-requests",
-          idempotencyKey: `rfc:${rfcRef}:${s.userId}`,
-        });
-      }
-    }
+    const engagement = payload.engagementRef === "GENERAL"
+      ? null
+      : await must(supabaseAdmin.from("client_engagements").select("id").eq("engagement_ref", payload.engagementRef).maybeSingle());
+    const { routeClientRequest } = await import("@/lib/routing/client-request-router");
+    await routeClientRequest({
+      engagementId: engagement?.id ?? null,
+      requestType: "change_request",
+      sourceId: rfcRef,
+      clientEmail: payload.clientEmail,
+      summary: payload.title,
+      projectRef: engagement ? payload.engagementRef : null,
+    });
   } catch (e) {
-    console.warn("[rfc] staff notification failed", e);
+    console.error("[rfc] nobody could be notified:", e instanceof Error ? e.message : e);
   }
 
   return { ok: true, rfcRef };
@@ -512,66 +448,7 @@ export async function acknowledgeDecision(
 
 // ── 5. Project Blockers & Risks ──────────────────────────────────────────────
 
-export async function listProjectBlockers(
-  clientEmail: string,
-  engagementRef?: string
-): Promise<ClientProjectBlocker[]> {
-  const normalizedEmail = clientEmail.trim().toLowerCase();
-  let query = supabaseAdmin
-    .from("client_project_blockers")
-    .select("*")
-    .eq("client_email", normalizedEmail)
-    .order("created_at", { ascending: false });
-
-  if (engagementRef) {
-    query = query.eq("engagement_ref", engagementRef);
-  }
-
-  const { data: rows, error } = await query;
-  if (error || !rows) return [];
-
-  return rows.map((r) => ({
-    id: r.id,
-    engagementRef: r.engagement_ref,
-    clientEmail: r.client_email,
-    title: r.title,
-    severity: r.severity,
-    status: r.status,
-    impact: r.impact,
-    mitigationPlan: r.mitigation_plan,
-    owner: r.owner,
-    resolvedAt: r.resolved_at,
-    createdAt: r.created_at,
-  }));
-}
-
 // ── 6. QA Criteria & Evidence ────────────────────────────────────────────────
-
-export async function listQACriteria(
-  engagementRef: string
-): Promise<ClientQACriterion[]> {
-  const { data: rows, error } = await supabaseAdmin
-    .from("client_qa_criteria")
-    .select("*")
-    .eq("engagement_ref", engagementRef)
-    .order("criterion_ref", { ascending: true });
-
-  if (error || !rows) return [];
-
-  return rows.map((r) => ({
-    id: r.id,
-    engagementRef: r.engagement_ref,
-    criterionRef: r.criterion_ref,
-    title: r.title,
-    category: r.category,
-    status: r.status,
-    evidenceUrl: r.evidence_url,
-    verifiedAt: r.verified_at,
-    verifiedBy: r.verified_by,
-    notes: r.notes,
-    createdAt: r.created_at,
-  }));
-}
 
 // ── 7. Notification Preferences ──────────────────────────────────────────────
 
@@ -579,11 +456,11 @@ export async function getNotificationPreferences(
   clientEmail: string
 ): Promise<ClientNotificationPreferences> {
   const normalizedEmail = clientEmail.trim().toLowerCase();
-  const { data: row } = await supabaseAdmin
+  const row = await must(supabaseAdmin
     .from("client_notification_preferences")
     .select("*")
     .eq("client_email", normalizedEmail)
-    .maybeSingle();
+    .maybeSingle());
 
   if (!row) {
     return {

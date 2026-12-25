@@ -16,6 +16,7 @@ const MESSAGES = {
   invalid: "That code is not right. Check the email and try again.",
   expired: "This code has expired. Request a new one.",
   locked: "Too many wrong attempts. Request a new code.",
+  unavailable: "The code could not be checked. Please try again in a moment.",
 } as const;
 
 /** Confirms the email when the 6-digit code matches; the browser then signs in. */

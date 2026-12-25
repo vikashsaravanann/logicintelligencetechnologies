@@ -3,20 +3,7 @@
 import { errorText } from "@/lib/ui/error-text";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  CheckCircle2,
-  ShieldCheck,
-  FileText,
-  Check,
-  Loader2,
-  Sparkles,
-  AlertCircle,
-  Building2,
-  Calendar,
-  CreditCard,
-  User,
-  ArrowRight,
-} from "lucide-react";
+import { CheckCircle2, ShieldCheck, FileText, Check, Loader2, Sparkles, AlertCircle, ArrowRight } from "lucide-react";
 
 import { COMPANY } from "@/config/company";
 import { GST_STATUS_NOTE } from "@/config/tax";

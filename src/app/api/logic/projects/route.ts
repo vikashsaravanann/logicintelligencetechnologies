@@ -19,7 +19,7 @@ export async function GET() {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
 
-  const [{ data: projects, error }, { data: chats }, { data: files }] = await Promise.all([
+  const [{ data: projects, error }, { data: chats, error: chatsError }, { data: files, error: filesError }] = await Promise.all([
     db
       .from("logic_projects")
       .select("id, name, description, instructions, icon, color, memory_enabled, updated_at")
@@ -40,7 +40,7 @@ export async function GET() {
       .eq("user_id", user.id),
   ]);
 
-  if (error) return NextResponse.json({ error: "Could not load projects" }, { status: 500 });
+  if (error || chatsError || filesError) return NextResponse.json({ error: "Could not load projects" }, { status: 500 });
 
   const chatMap = new Map<string, Array<{ id: string; title: string; updated_at: string }>>();
   for (const c of (chats ?? []) as Array<{ id: string; title: string; project_id: string; updated_at: string }>) {

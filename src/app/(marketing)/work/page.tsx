@@ -5,7 +5,6 @@ import { itemListNode } from "@/lib/seo/schema";
 import { portfolioProjects } from "@/data/portfolioData";
 import { COMPANY } from "@/config/company";
 import MasonryGrid from "./masonry-grid";
-import { Sparkles } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
 
 export const metadata: Metadata = {

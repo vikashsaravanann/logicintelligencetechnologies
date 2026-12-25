@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { presetForJobTitle } from "@/config/staff-role-presets";
 import {
   Briefcase,
@@ -169,10 +170,10 @@ export default async function StaffDashboardPage({
       const engIds = rows.map((r) => r.engagement_id).filter(Boolean) as string[];
       const titleMap = new Map<string, string>();
       if (engIds.length) {
-        const { data: engs } = await supabaseAdmin
+        const engs = await must(supabaseAdmin
           .from("client_engagements")
           .select("id, project_title, company_name")
-          .in("id", engIds);
+          .in("id", engIds));
         (engs || []).forEach((e) => {
           titleMap.set(e.id, e.project_title || e.company_name || "Engagement");
         });

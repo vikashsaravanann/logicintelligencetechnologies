@@ -16,21 +16,7 @@ import {
 } from "@/lib/seo/scheduler";
 import { resolveGscCredentials, getRemainingDailyQuota } from "@/lib/seo/gsc-client";
 import { RunAuditButton } from "./RunAuditButton";
-import {
-  Calendar,
-  Clock,
-  ShieldCheck,
-  AlertTriangle,
-  CheckCircle2,
-  FileCode,
-  ExternalLink,
-  Search,
-  Eye,
-  Globe,
-  Sliders,
-  History,
-  Info,
-} from "lucide-react";
+import { Calendar, Clock, ShieldCheck, CheckCircle2, ExternalLink, Eye, History, Info } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Search check schedule | Admin | LIT",

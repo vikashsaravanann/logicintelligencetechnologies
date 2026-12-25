@@ -16,7 +16,6 @@ import {
   Receipt,
   HelpCircle,
   ShieldCheck,
-  ExternalLink,
 } from "lucide-react";
 import type { SearchResultItem } from "@/app/api/client/search/route";
 

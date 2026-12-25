@@ -1,18 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROFILE_CONFIG } from "../../src/config/profile.ts";
+import { readFileSync, readdirSync } from "node:fs";
 
-test("Profile update restricts mutation to safe column allowlist", () => {
-  const allowed = new Set(PROFILE_CONFIG.validUpdateColumns);
+test("people can change their name, company and phone number, and nothing else, in their own profile", () => {
+  const source = readFileSync("src/app/(portal)/settings/actions.ts", "utf8");
+  const update = /\.update\(\{([\s\S]*?)\}\)/.exec(source)?.[1] ?? "";
+  const columns = [...update.matchAll(/^\s*(\w+)\s*[:,]/gm)].map((m) => m[1]);
+  assert.ok(columns.includes("full_name") && columns.includes("phone_number"), columns.join());
+  for (const column of ["role", "email", "id", "created_at"]) assert.ok(!columns.includes(column), `${column} must never be written from the settings form`);
+});
 
-  // Non-negotiable security: email, role, id, created_at can NEVER be updated directly by client form
-  assert.ok(allowed.has("full_name"), "full_name must be updateable");
-  assert.ok(allowed.has("company_name"), "company_name must be updateable");
-  assert.ok(allowed.has("phone_number"), "phone_number must be updateable");
-
-  assert.ok(!allowed.has("email" as any), "email must never be in client profile update columns");
-  assert.ok(!allowed.has("role" as any), "role must never be in client profile update columns");
-  assert.ok(!allowed.has("id" as any), "id must never be in client profile update columns");
+test("the database refuses a role change that does not come from the Super Admin", () => {
+  const dir = "supabase/migrations";
+  const sql = readdirSync(dir).sort().map((file) => readFileSync(`${dir}/${file}`, "utf8")).join("\n");
+  const guard = sql.slice(sql.toLowerCase().lastIndexOf("create or replace function public.guard_profile_role"));
+  assert.match(guard, /profiles\.role can only be changed by an administrator/);
+  assert.match(sql, /CREATE TRIGGER guard_profile_role\s+BEFORE INSERT OR UPDATE ON public\.profiles/i);
 });
 
 test("Public API routes validate request bodies and reject oversized payloads", () => {

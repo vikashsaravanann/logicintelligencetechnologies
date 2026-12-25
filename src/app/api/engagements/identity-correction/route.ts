@@ -133,6 +133,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const { notifyFounder } = await import('@/lib/omnichannel/founder');
+    await notifyFounder(
+      { kind: 'client_request', request: 'correction', client: `${engData.company_name || 'Client'} (${verifiedRequestedBy})`, summary: `${field.replace(/_/g, ' ')} → ${proposedValue.trim()}` },
+      `correction:${data.id}`,
+    );
     return NextResponse.json({ success: true, id: data.id });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Internal server error';

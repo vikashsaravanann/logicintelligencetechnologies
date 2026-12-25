@@ -3,19 +3,7 @@
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  CheckSquare,
-  Clock,
-  ExternalLink,
-  CheckCircle2,
-  AlertTriangle,
-  GitBranch,
-  ShieldCheck,
-  UserCheck,
-  FileCheck,
-  ArrowRight,
-  Filter,
-} from "lucide-react";
+import { CheckSquare, Clock, CheckCircle2, GitBranch, ArrowRight } from "lucide-react";
 
 interface ActionItem {
   id: string;

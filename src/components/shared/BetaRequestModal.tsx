@@ -11,7 +11,7 @@ export type BetaModalTarget = {
   platform?: string;
 };
 
-export const BETA_CONFIRM_TEXT = "You have been requested for beta. Our team will contact you shortly";
+export const BETA_CONFIRM_TEXT = "We have received your beta request. Our team will contact you shortly.";
 
 export function BetaRequestModal({
   target,

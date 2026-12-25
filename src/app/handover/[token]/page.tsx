@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, ShieldCheck, ArrowRight, FileText, Download, Code, Cloud, Key, Lock, Mail } from "lucide-react";
+import { ShieldCheck, ArrowRight, FileText, Code, Cloud, Key, Mail } from "lucide-react";
 import { getPaymentRequestByToken } from "@/lib/payments/db";
 import { PrivateDocumentBrandHeader } from "@/components/shared/PrivateDocumentBrandHeader";
 

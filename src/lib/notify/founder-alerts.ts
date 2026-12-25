@@ -47,10 +47,21 @@ export function founderWhatsApp(env: Readonly<Record<string, string | undefined>
   return digits.length === 10 ? `91${digits}` : digits;
 }
 
+/** What a client or user can send from the portal and the app, and where it is answered. */
+const CLIENT_REQUESTS = {
+  message: { title: "💬 Client message", about: "Message", place: "Messages" },
+  change_request: { title: "📝 Change request", about: "About", place: "Engagements" },
+  correction: { title: "✏️ Correction of client details", about: "Change", place: "Engagements" },
+  problem: { title: "🐞 Problem report", about: "Problem", place: "Support" },
+  beta: { title: "🧪 Beta request", about: "Product", place: "Beta Requests" },
+} as const;
+export type ClientRequestKind = keyof typeof CLIENT_REQUESTS;
+
 export type FounderAlert =
   | { kind: "payment"; reference: string; purpose: string; amount: string; customer: string; phone?: string | null; bookingId?: string | null }
   | { kind: "lead"; name: string; email: string; phone?: string | null; topic?: string | null; company?: string | null }
   | { kind: "support"; ticketRef: string; name: string; subject: string }
+  | { kind: "client_request"; request: ClientRequestKind; client: string; summary: string; reference?: string | null; project?: string | null }
   | { kind: "proposal"; reference: string; customer: string; email: string; channel: string; services: string }
   | { kind: "quote_ready"; reference: string; customer: string; email: string; total: string; services: string }
   | { kind: "quotation"; event: "accepted" | "changes"; reference: string; customer: string; total: string; notes?: string }
@@ -76,6 +87,14 @@ export function founderAlertText(a: FounderAlert): string {
         ? [`📩 New lead: ${a.name}`, line("Email", a.email), line("Phone", a.phone), line("Company", a.company), line("About", a.topic)]
         : a.kind === "support"
           ? [`🛟 New support ticket ${a.ticketRef}`, line("From", a.name), line("Subject", a.subject)]
+          : a.kind === "client_request"
+            ? [
+                [CLIENT_REQUESTS[a.request].title, a.reference].filter(Boolean).join(" "),
+                line("From", a.client),
+                line("Project", a.project),
+                line(CLIENT_REQUESTS[a.request].about, a.summary.slice(0, 300)),
+                `\nAnswer it in Admin → ${CLIENT_REQUESTS[a.request].place}.`,
+              ]
           : a.kind === "failure"
             ? [`⚠️ Something failed: ${a.area}`, line("Error", a.message), "\nDetails: Admin → System Status → Failure log."]
           : a.kind === "usage"

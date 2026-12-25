@@ -76,13 +76,6 @@ export async function requireAdminApi(req?: Request): Promise<AdminApiAuth> {
   }
 }
 
-/** Server actions: throws so the action never runs for a non-admin caller. */
-export async function requireAdminAction(): Promise<Extract<AdminApiAuth, { ok: true }>> {
-  const auth = await resolveAdmin(await routeClient());
-  if (!auth.ok) throw new Error(auth.message);
-  return auth;
-}
-
 /** Server component layouts: anyone who is not a super admin gets a 404. */
 export async function requireAdminPage(_currentPath: string): Promise<Extract<AdminApiAuth, { ok: true }>> {
   const cookieStore = await cookies();

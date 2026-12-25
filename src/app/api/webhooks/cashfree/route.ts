@@ -1,8 +1,10 @@
+import { inBackground } from "@/lib/ops/background";
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { DatabaseError } from "@/lib/supabase/read";
 import { isCashfreeConfigured, verifyWebhookSignature, PaymentProviderUnavailableError, type CashfreeWebhookPayload } from "@/lib/payments/cashfree";
-import { findOrderByCashfreeId, settleCashfreePayment } from "@/lib/payments/checkout";
+import { findOrderByCashfreeId, findOrderByEarlierAttempt, settleCashfreePayment } from "@/lib/payments/checkout";
 import { log, requestId } from "@/lib/ops/log";
 import { recordApiMetric } from "@/lib/ops/metrics";
 import { recordFailure } from "@/lib/ops/failure";
@@ -70,26 +72,40 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, ignored: eventType });
   }
 
-  const order = await findOrderByCashfreeId(cashfreeOrderId);
+  let order;
+  try {
+    order = await findOrderByCashfreeId(cashfreeOrderId);
+    // Only a success counts for an earlier attempt. Its failure must not close the attempt that is open now.
+    if (!order && eventType === "PAYMENT_SUCCESS_WEBHOOK") order = await findOrderByEarlierAttempt(cashfreeOrderId);
+  } catch (err) {
+    // Not the same as an unknown order: Cashfree is asked to report this payment again.
+    log("error", "cashfree_webhook.order_unreadable", { request_id: rid, error: err });
+    return NextResponse.json({ ok: false }, { status: 500 });
+  }
   if (!order) {
     // Not one of ours (for example an admin self-test). Acknowledge so Cashfree stops retrying.
     await markDone("no matching LIT order");
     return NextResponse.json({ ok: true, unmatched: true });
   }
 
+  const paymentId = body.data?.payment?.cf_payment_id;
+  if (order.status === "paid" && eventType === "PAYMENT_SUCCESS_WEBHOOK" && paymentId && order.cashfree_payment_id && String(paymentId) !== order.cashfree_payment_id) {
+    await recordFailure("Second payment for one order", `${order.order_reference} was already paid. Please refund Cashfree payment ${paymentId}.`);
+  }
+
   try {
     const { outcome } = await settleCashfreePayment(order);
     await markDone(outcome === "review" ? "amount mismatch — needs review" : undefined);
-    void recordApiMetric("webhooks.cashfree", true, Date.now() - started);
+    inBackground(() => recordApiMetric("webhooks.cashfree", true, Date.now() - started));
     log("info", "cashfree_webhook.settled", { request_id: rid, order_ref: order.order_reference, outcome });
     return NextResponse.json({ ok: true, outcome });
   } catch (err) {
     const message = err instanceof Error ? err.message : "settle failed";
     await markDone(message);
     await recordFailure("Cashfree webhook (settle)", `${order.order_reference}: ${message}`);
-    void recordApiMetric("webhooks.cashfree", false, Date.now() - started);
+    inBackground(() => recordApiMetric("webhooks.cashfree", false, Date.now() - started));
     log("error", "cashfree_webhook.settle_failed", { request_id: rid, order_ref: order.order_reference, error: err });
-    const retryable = err instanceof PaymentProviderUnavailableError;
+    const retryable = err instanceof PaymentProviderUnavailableError || err instanceof DatabaseError;
     return NextResponse.json({ ok: false, error: message }, { status: retryable ? 500 : 200 });
   }
 }

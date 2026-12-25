@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { SKILL_CURRICULUM } from "@/lib/logic/learning/pure";
 
 export type AiLabSnapshot = {
@@ -20,7 +21,7 @@ async function count(source: string): Promise<number> {
 async function taughtQuestions(): Promise<Set<string>> {
   const found = new Set<string>();
   for (let from = 0; ; from += 1000) {
-    const { data } = await supabaseAdmin.from("logic_training_examples").select("question").eq("source", "teacher").order("id").range(from, from + 999);
+    const data = await must(supabaseAdmin.from("logic_training_examples").select("question").eq("source", "teacher").order("id").range(from, from + 999));
     for (const row of data ?? []) found.add(row.question as string);
     if (!data || data.length < 1000) return found;
   }

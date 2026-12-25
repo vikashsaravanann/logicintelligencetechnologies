@@ -30,7 +30,7 @@ export async function GET(_request: Request, { params }: Ctx) {
   const id = Id.safeParse((await params).id);
   if (!id.success) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const [{ data: project }, { data: chats }, { data: files }] = await Promise.all([
+  const [{ data: project, error: projectError }, { data: chats, error: chatsError }, { data: files, error: filesError }] = await Promise.all([
     db
       .from("logic_projects")
       .select("id, name, description, instructions, icon, color, memory_enabled, updated_at")
@@ -54,6 +54,7 @@ export async function GET(_request: Request, { params }: Ctx) {
       .limit(50),
   ]);
 
+  if (projectError || chatsError || filesError) return NextResponse.json({ error: "Could not load this project" }, { status: 503 });
   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const chatRows = (chats ?? []) as Array<{

@@ -2,19 +2,7 @@ import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import Link from "next/link";
-import {
-  Calendar,
-  Clock,
-  Video,
-  CheckCircle2,
-  CalendarPlus,
-  Building2,
-  Mail,
-  Phone,
-  FileText,
-  AlertCircle,
-  ExternalLink,
-} from "lucide-react";
+import { Calendar, Clock, Video, CheckCircle2, CalendarPlus, Building2 } from "lucide-react";
 import { getPortalContext } from "@/lib/client-portal/data";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { StaffRole, Capability } from "@/config/roles";
+import type { StaffRole } from "@/config/roles";
 export type { StaffRole } from "@/config/roles";
 
 export const STAFF_SYSTEM_ROLES = [

@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { renderDocument } from "@/lib/pdf/renderer";
 import { uploadImmutable } from "./storage";
 
@@ -8,17 +9,6 @@ export interface ProcessResult {
   succeeded: number;
   failed: number;
   notConfigured: boolean;
-}
-
-/** Queue a render job for a document with the fill data the service needs. */
-export async function enqueueRenderJob(documentId: string, payload: Record<string, unknown>): Promise<string | null> {
-  const { data, error } = await supabaseAdmin
-    .from("document_render_jobs")
-    .insert({ document_id: documentId, status: "queued", payload })
-    .select("id")
-    .single();
-  if (error || !data) return null;
-  return data.id as string;
 }
 
 /**
@@ -39,11 +29,16 @@ export async function processRenderJobs(max = 5): Promise<ProcessResult> {
     if (!job) break;
     result.claimed++;
 
-    const { data: doc } = await supabaseAdmin
+    const { data: doc, error: docError } = await supabaseAdmin
       .from("client_documents")
       .select("id, client_id, doc_type")
       .eq("id", job.document_id)
       .maybeSingle();
+    if (docError) {
+      // The document may well exist. The job goes back into the queue for the next run.
+      await supabaseAdmin.from("document_render_jobs").update({ status: "queued", error: docError.message }).eq("id", job.id);
+      break;
+    }
     if (!doc) {
       await supabaseAdmin.from("document_render_jobs").update({ status: "failed", error: "document missing" }).eq("id", job.id);
       result.failed++;
@@ -68,23 +63,23 @@ export async function processRenderJobs(max = 5): Promise<ProcessResult> {
       continue;
     }
 
-    // Store the rendered PDF as the next immutable version.
-    const { data: last } = await supabaseAdmin
-      .from("client_document_versions")
-      .select("version_no")
-      .eq("document_id", doc.id)
-      .order("version_no", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const nextNo = (last?.version_no ?? 0) + 1;
-    const path = `${doc.id}/rendered-v${nextNo}.pdf`;
     try {
+      // Store the rendered PDF as the next immutable version.
+      const last = await must(supabaseAdmin
+        .from("client_document_versions")
+        .select("version_no")
+        .eq("document_id", doc.id)
+        .order("version_no", { ascending: false })
+        .limit(1)
+        .maybeSingle());
+      const nextNo = (last?.version_no ?? 0) + 1;
+      const path = `${doc.id}/rendered-v${nextNo}.pdf`;
       const up = await uploadImmutable(path, outcome.bytes);
-      const { data: ver } = await supabaseAdmin
+      const ver = await must(supabaseAdmin
         .from("client_document_versions")
         .insert({ document_id: doc.id, version_no: nextNo, sha256: up.sha256, size_bytes: up.size, storage_path: path, note: "auto-rendered" })
         .select("id")
-        .single();
+        .single());
       if (ver) await supabaseAdmin.from("client_documents").update({ current_version_id: ver.id }).eq("id", doc.id);
       await supabaseAdmin.from("document_render_jobs").update({ status: "succeeded", error: null }).eq("id", job.id);
       result.succeeded++;

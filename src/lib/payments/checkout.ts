@@ -13,8 +13,11 @@ import { paymentMethodLabel } from "./method-label";
 import "server-only";
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
+import { recordFailure } from "@/lib/ops/failure";
 import type { PurchasePurpose } from "@/config/catalog";
 import {
+  CashfreeApiError,
   cashfreeCustomerId,
   createCashfreeOrder,
   fetchCashfreeOrder,
@@ -124,21 +127,31 @@ export async function createPaymentOrder(input: CreatePaymentOrderInput): Promis
 
 export async function getOrderByReference(reference: string): Promise<PaymentOrderRow | null> {
   if (!/^LIT-ORD-[A-Z0-9-]{6,40}$/.test(reference)) return null;
-  const { data } = await supabaseAdmin.from("payment_orders").select("*").eq("order_reference", reference).maybeSingle();
-  return (data as PaymentOrderRow) ?? null;
+  return (await must(supabaseAdmin.from("payment_orders").select("*").eq("order_reference", reference).maybeSingle())) as PaymentOrderRow | null;
+}
+
+export class AlreadyPaidError extends Error {
+  constructor() {
+    super("This order is already paid.");
+    this.name = "AlreadyPaidError";
+  }
 }
 
 /** Create (or reuse) the Cashfree order and return its payment session id. */
 export async function ensureCashfreeCheckout(order: PaymentOrderRow): Promise<{ paymentSessionId: string }> {
-  if (order.status === "paid") throw new Error("This order is already paid.");
+  if (order.status === "paid") throw new AlreadyPaidError();
 
   // Reuse a live session when the order was already created at Cashfree.
   if (order.cashfree_order_id && order.payment_session_id) {
-    try {
-      const existing = await fetchCashfreeOrder(order.cashfree_order_id);
-      if (existing.order_status === "ACTIVE") return { paymentSessionId: existing.payment_session_id };
-    } catch {
-      /* fall through and create a fresh attempt */
+    // Only an order that Cashfree does not know may be replaced. While its state is unclear, a second payment could be taken.
+    const existing = await fetchCashfreeOrder(order.cashfree_order_id).catch((err: unknown) => {
+      if (err instanceof CashfreeApiError && err.statusCode === 404) return null;
+      throw err;
+    });
+    if (existing?.order_status === "ACTIVE") return { paymentSessionId: existing.payment_session_id };
+    if (existing?.order_status === "PAID") {
+      await settleCashfreePayment(order);
+      throw new AlreadyPaidError();
     }
   }
 
@@ -161,22 +174,25 @@ export async function ensureCashfreeCheckout(order: PaymentOrderRow): Promise<{ 
     tags: { purpose: order.purpose, reference: order.order_reference },
   });
 
-  await supabaseAdmin
+  // Saved before the payment window opens: without this number a payment could not be matched to its order.
+  await must(supabaseAdmin
     .from("payment_orders")
     .update({ cashfree_order_id: cf.order_id, payment_session_id: cf.payment_session_id, status: "active" })
     .eq("id", order.id)
-    .neq("status", "paid");
+    .neq("status", "paid"));
 
   return { paymentSessionId: cf.payment_session_id };
 }
 
+/** Throws when the orders cannot be read, so that a payment is never taken for somebody else's. */
 export async function findOrderByCashfreeId(cashfreeOrderId: string): Promise<PaymentOrderRow | null> {
-  const { data } = await supabaseAdmin
-    .from("payment_orders")
-    .select("*")
-    .eq("cashfree_order_id", cashfreeOrderId)
-    .maybeSingle();
-  return (data as PaymentOrderRow) ?? null;
+  return (await must(supabaseAdmin.from("payment_orders").select("*").eq("cashfree_order_id", cashfreeOrderId).maybeSingle())) as PaymentOrderRow | null;
+}
+
+/** The order behind an earlier attempt ("…-R…"), for a payment that arrives after the customer started again. */
+export async function findOrderByEarlierAttempt(cashfreeOrderId: string): Promise<PaymentOrderRow | null> {
+  const order = await getOrderByReference(cashfreeOrderId.replace(/-R[0-9A-Z]+$/, ""));
+  return order ? { ...order, cashfree_order_id: cashfreeOrderId } : null;
 }
 
 export type SettleOutcome = "paid" | "already_paid" | "processing" | "failed" | "review";
@@ -203,14 +219,16 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
 
     if (!amountOk) {
       await markOrder(order.id, { status: "review", failure_reason: "Paid amount does not match the order total." });
+      if (order.status !== "review") await recordFailure("Payment needs a check", `${order.order_reference}: the paid amount does not match the order total.`);
       return { outcome: "review", order: { ...order, status: "review" } };
     }
 
-    // Conditional update: only the caller that flips the row wins.
-    const { data: flipped } = await supabaseAdmin
+    // Conditional update: only the caller that flips the row wins. If it cannot be saved this throws, and Cashfree reports again.
+    const flipped = await must(supabaseAdmin
       .from("payment_orders")
       .update({
         status: "paid",
+        cashfree_order_id: order.cashfree_order_id,
         cashfree_payment_id: String(success.cf_payment_id),
         payment_method: paymentMethodLabel(success),
         paid_at: success.payment_completion_time || success.payment_time || new Date().toISOString(),
@@ -219,7 +237,7 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
       .eq("id", order.id)
       .neq("status", "paid")
       .select("*")
-      .maybeSingle();
+      .maybeSingle());
 
     if (!flipped) return { outcome: "already_paid", order };
 
@@ -289,5 +307,5 @@ async function notifyPaymentIncomplete(order: PaymentOrderRow, reason: string): 
 }
 
 async function markOrder(id: string, patch: Partial<PaymentOrderRow>): Promise<void> {
-  await supabaseAdmin.from("payment_orders").update(patch).eq("id", id).neq("status", "paid");
+  await must(supabaseAdmin.from("payment_orders").update(patch).eq("id", id).neq("status", "paid"));
 }

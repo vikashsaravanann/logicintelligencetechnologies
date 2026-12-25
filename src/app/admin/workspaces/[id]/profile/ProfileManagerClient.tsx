@@ -2,24 +2,7 @@
 
 import { adminButton } from "@/components/portal/ui";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import {
-  User,
-  Camera,
-  ShieldCheck,
-  Save,
-  Loader2,
-  AlertCircle,
-  CheckCircle2,
-  Building,
-  Mail,
-  BadgeAlert,
-  Phone,
-  Clock,
-  MapPin,
-  Bell,
-  Sparkles,
-} from "lucide-react";
+import { User, Camera, ShieldCheck, Save, Loader2, AlertCircle, CheckCircle2, Building, MapPin, Bell, Sparkles } from "lucide-react";
 import { SafeEmployeeWorkspaceDTO } from "@/lib/workspaces/types";
 
 interface Props {

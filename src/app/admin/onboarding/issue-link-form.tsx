@@ -2,7 +2,7 @@
 
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
-import { Loader2, Copy, Check, Link2, ShieldCheck, Sparkles, KeyRound } from "lucide-react";
+import { Loader2, Copy, Check, Link2, ShieldCheck, KeyRound } from "lucide-react";
 import { issueOnboardingLink, type IssueResult } from "./actions";
 
 export function IssueLinkForm() {

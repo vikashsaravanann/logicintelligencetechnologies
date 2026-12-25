@@ -22,7 +22,8 @@ export function CashfreeSelfTestButton() {
     setResult(null);
     try {
       const res = await fetch("/api/admin/payments/cashfree-selftest", { method: "POST" });
-      setResult((await res.json()) as Result);
+      const answer = (await res.json().catch(() => null)) as Result | null;
+      setResult(res.ok && answer ? answer : { ok: false, error: answer?.error ?? `The server answered with ${res.status}` });
     } catch {
       setResult({ ok: false, error: "Network error" });
     } finally {

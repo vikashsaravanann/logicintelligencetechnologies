@@ -1,17 +1,16 @@
 import { QuickAnswer } from "@/components/seo/quick-answer";
 import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
-import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { GST_REGISTERED } from "@/config/tax";
 import { Metadata } from "next";
 import Link from "next/link";
 import BackToHome from "@/components/ui/back-to-home";
 import JsonLd from "@/components/seo/json-ld";
 import { itemListNode } from "@/lib/seo/schema";
-import { servicesData, getServiceVisual } from "@/data/servicesData";
+import { servicesData } from "@/data/servicesData";
 import {
   LucideIcon,
   ArrowRight,
   CheckCircle2,
-  Sparkles,
   Layers,
   Cpu,
   Code,

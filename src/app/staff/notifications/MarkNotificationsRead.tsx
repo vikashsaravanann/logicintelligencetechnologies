@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,8 +12,7 @@ export function MarkNotificationsRead() {
   async function markAll() {
     setBusy(true);
     try {
-      await fetch("/api/staff/notifications/read-all", { method: "POST" });
-      router.refresh();
+      if (await sendChange("/api/staff/notifications/read-all", "POST")) router.refresh();
     } finally {
       setBusy(false);
     }

@@ -4,22 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { getStaffWorkspace } from "@/lib/workspaces/service";
-import {
-  User,
-  Mail,
-  Phone,
-  Building,
-  Briefcase,
-  CheckSquare,
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  Plus,
-  Lock,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { User, Briefcase, CheckSquare, ShieldCheck, CheckCircle2, ArrowRight, Plus, Lock, Layers } from "lucide-react";
 import AssignProjectsButton from "@/app/admin/workspaces/components/AssignProjectsButton";
 
 export const metadata: Metadata = {

@@ -81,12 +81,17 @@ export async function GET(request: Request) {
       continue;
     }
 
-    const { data: steps } = await supabaseAdmin
+    const { data: steps, error: stepsError } = await supabaseAdmin
       .from("outreach_sequence_steps")
       .select("*")
       .eq("campaign_id", row.campaign_id)
       .order("step_order", { ascending: true });
 
+    // Unreadable steps are not the end of the sequence. The next run tries again.
+    if (stepsError) {
+      results.push({ enrollment: row.id, ok: false, reason: "steps_unreadable" });
+      continue;
+    }
     const step = steps?.[row.current_step];
     if (!step) {
       await supabaseAdmin

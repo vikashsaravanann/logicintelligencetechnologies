@@ -1,28 +1,14 @@
 "use client";
 
 import { errorText } from "@/lib/ui/error-text";
-import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
+import { GST_REGISTERED } from "@/config/tax";
 
 import { adminButton } from "@/components/portal/ui";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import {
-  FileEdit,
-  PlusCircle,
-  Clock,
-  ExternalLink,
-  CheckCircle2,
-  AlertCircle,
-  GitBranch,
-  ShieldAlert,
-  ArrowRight,
-  Send,
-  X,
-  DollarSign,
-  Calendar,
-} from "lucide-react";
-import { formatINR } from "@/lib/format/datetime";
+import { FileEdit, PlusCircle, CheckCircle2, AlertCircle, ArrowRight, Send, X } from "lucide-react";
+import { formatINR, formatIST } from "@/lib/format/datetime";
 
 interface ChangeRequest {
   id: string;
@@ -46,6 +32,7 @@ interface ChangeRequest {
 export default function ClientChangeRequestsPage() {
   const [rfcs, setRfcs] = useState<ChangeRequest[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadFailed, setLoadFailed] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [mounted, setMounted] = useState<boolean>(false);
@@ -78,14 +65,12 @@ export default function ClientChangeRequestsPage() {
     try {
       setIsLoading(true);
       const res = await fetch("/api/client/change-requests");
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          setRfcs(data.changeRequests || []);
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to fetch change requests:", err);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error("not loaded");
+      setRfcs(data.changeRequests || []);
+      setLoadFailed(false);
+    } catch {
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -124,7 +109,7 @@ export default function ClientChangeRequestsPage() {
         throw new Error(data.error || "Failed to submit change request");
       }
 
-      setFeedback(`Change request ${data.changeRequest?.rfcRef || "RFC"} registered successfully.`);
+      setFeedback(`Change request ${data.rfcRef} registered successfully.`);
       setIsModalOpen(false);
       setTitle("");
       setDescription("");
@@ -157,7 +142,7 @@ export default function ClientChangeRequestsPage() {
       case "implemented":
         return (
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
-            Approved &amp; Scheduled
+            {status === "implemented" ? "Completed" : <>Approved &amp; Scheduled</>}
           </span>
         );
       case "rejected":
@@ -220,6 +205,11 @@ export default function ClientChangeRequestsPage() {
           <div className="animate-spin w-6 h-6 border-2 border-teal-600 border-t-transparent rounded-full mx-auto mb-3" />
           <span>Synchronizing scope changes...</span>
         </div>
+      ) : loadFailed ? (
+        <div role="alert" className="space-y-4 rounded-2xl border border-red-200 bg-red-50 p-8 text-center text-sm text-red-800">
+          <p>Your change requests could not be loaded.</p>
+          <button type="button" onClick={fetchRfcs} className={adminButton("secondary", "md")}>Try again</button>
+        </div>
       ) : rfcs.length === 0 ? (
         <div className="p-12 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-center mx-auto text-slate-400">
@@ -256,7 +246,7 @@ export default function ClientChangeRequestsPage() {
                 </div>
 
                 <div className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono shrink-0">
-                  {new Date(rfc.createdAt).toLocaleDateString()}
+                  {formatIST(rfc.createdAt, "date")}
                 </div>
               </div>
 
@@ -268,6 +258,12 @@ export default function ClientChangeRequestsPage() {
                   </p>
                 )}
               </div>
+
+              {rfc.impactSummary && rfc.status !== "quoted" && rfc.status !== "submitted" && (
+                <p className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] p-4 text-xs leading-relaxed text-[var(--lit-ink,#121826)]">
+                  <strong>Our answer:</strong> {rfc.impactSummary}
+                </p>
+              )}
 
               {/* Commercial Quote Panel (if quoted) */}
               {rfc.status === "quoted" && (

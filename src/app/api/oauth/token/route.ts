@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { generateOAuthToken, pkceChallengeS256, sha256Hex } from "@/lib/mcp/auth";
@@ -16,6 +17,8 @@ const HEADERS = {
   "Cache-Control": "no-store",
   Pragma: "no-cache",
 };
+
+const TRY_AGAIN = { error: "temporarily_unavailable", error_description: "Please try again in a moment." };
 
 async function parseTokenBody(req: Request): Promise<Record<string, string>> {
   const ctype = req.headers.get("content-type") ?? "";
@@ -62,7 +65,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "invalid_grant", error_description: "PKCE code_verifier verification failed." }, { status: 400, headers: HEADERS });
     }
 
-    await db.from("oauth_auth_codes").update({ consumed_at: new Date().toISOString() }).eq("code_hash", codeHash);
+    // A code works once: only the request that marks it as used receives tokens.
+    const { data: used, error: useError } = await db
+      .from("oauth_auth_codes")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("code_hash", codeHash)
+      .is("consumed_at", null)
+      .select("code_hash");
+    if (useError) return NextResponse.json(TRY_AGAIN, { status: 503, headers: HEADERS });
+    if (!used?.length) {
+      return NextResponse.json({ error: "invalid_grant", error_description: "Authorization code is invalid or expired." }, { status: 400, headers: HEADERS });
+    }
 
     const access = generateOAuthToken("lit_oa_");
     const refresh = generateOAuthToken("lit_or_");
@@ -70,7 +83,7 @@ export async function POST(req: Request) {
     const expiresAt = new Date(Date.now() + ttlSec * 1000).toISOString();
     const refreshExpiresAt = new Date(Date.now() + 30 * 86_400_000).toISOString();
 
-    await db.from("oauth_tokens").insert({
+    const { error: storeError } = await db.from("oauth_tokens").insert({
       token_hash: access.hash,
       refresh_token_hash: refresh.hash,
       client_id: row.client_id,
@@ -80,9 +93,10 @@ export async function POST(req: Request) {
       expires_at: expiresAt,
       refresh_expires_at: refreshExpiresAt,
     });
+    if (storeError) return NextResponse.json(TRY_AGAIN, { status: 503, headers: HEADERS });
 
     const scopes = Array.isArray(row.scopes) ? (row.scopes as string[]) : ["mcp:read", "mcp:ask"];
-    void (async () => {
+    inBackground(async () => {
       try {
         const { data: client } = await db
           .from("oauth_clients")
@@ -98,7 +112,7 @@ export async function POST(req: Request) {
       } catch {
         /* never fail OAuth token grant on email */
       }
-    })();
+    });
 
     return NextResponse.json(
       {
@@ -128,12 +142,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "invalid_grant" }, { status: 400, headers: HEADERS });
     }
 
-    await db.from("oauth_tokens").update({ revoked_at: new Date().toISOString() }).eq("id", old.id);
+    const { data: replaced, error: replaceError } = await db
+      .from("oauth_tokens")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("id", old.id)
+      .is("revoked_at", null)
+      .select("id");
+    if (replaceError) return NextResponse.json(TRY_AGAIN, { status: 503, headers: HEADERS });
+    if (!replaced?.length) return NextResponse.json({ error: "invalid_grant" }, { status: 400, headers: HEADERS });
 
     const access = generateOAuthToken("lit_oa_");
     const nextRefresh = generateOAuthToken("lit_or_");
     const ttlSec = 3600;
-    await db.from("oauth_tokens").insert({
+    const { error: storeError } = await db.from("oauth_tokens").insert({
       token_hash: access.hash,
       refresh_token_hash: nextRefresh.hash,
       client_id: old.client_id,
@@ -143,6 +164,11 @@ export async function POST(req: Request) {
       expires_at: new Date(Date.now() + ttlSec * 1000).toISOString(),
       refresh_expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
     });
+    if (storeError) {
+      // The connected app keeps its old refresh token and can simply ask again.
+      await db.from("oauth_tokens").update({ revoked_at: null }).eq("id", old.id);
+      return NextResponse.json(TRY_AGAIN, { status: 503, headers: HEADERS });
+    }
 
     return NextResponse.json(
       {

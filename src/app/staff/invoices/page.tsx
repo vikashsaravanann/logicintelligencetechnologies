@@ -2,20 +2,21 @@ import { adminButton } from "@/components/portal/ui";
 import Link from "next/link";
 import { requireStaffCapability } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
 export default async function StaffInvoicesPage() {
   const ctx = await requireStaffCapability("invoice.preparation.create", "/staff/invoices");
 
-  const { data: rows } = await supabaseAdmin
+  const rows = await must(supabaseAdmin
     .from("invoice_preparation_requests")
     .select(
       "id, request_number, status, engagement_id, milestone_key, deliverable_summary, created_at, updated_at, prepared_by"
     )
     .eq("prepared_by", ctx.userId)
     .order("updated_at", { ascending: false })
-    .limit(40);
+    .limit(40));
 
   return (
     <div className="space-y-5">

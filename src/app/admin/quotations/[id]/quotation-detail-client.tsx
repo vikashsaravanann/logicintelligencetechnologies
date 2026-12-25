@@ -3,42 +3,27 @@
 import { adminButton, tabButtonClass } from "@/components/portal/ui";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import {
-  QuotationRecord,
-  QuotationLineItem,
-  QuotationVersion,
-  QuotationStatus,
-} from "@/types/quotations";
 import { COMPANY } from "@/config/company";
 import { formatIST } from "@/lib/format/datetime";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
 import type { QuotationDetails } from "@/lib/quotations/service";
 import { LinePriceEditor } from "./line-price-editor";
 import {
-  FileText,
   Copy,
   Check,
   Download,
   Share2,
-  Mail,
   Send,
   ExternalLink,
   ShieldCheck,
   CheckCircle2,
   Clock,
   AlertCircle,
-  XCircle,
-  Building,
-  User,
-  Calendar,
   Layers,
   History,
   Activity,
   MessageSquare,
   Lock,
-  ArrowRight,
-  Eye,
   X,
   Loader2,
 } from "lucide-react";

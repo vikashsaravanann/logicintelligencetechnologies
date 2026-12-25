@@ -265,52 +265,6 @@ function filterCatalog(
   return filtered;
 }
 
-export async function getServiceByCode(code: string): Promise<ServiceCatalogItem | null> {
-  const normalized = (code || "").trim().toUpperCase();
-  if (!normalized) return null;
-
-  if (isAdminClientConfigured()) {
-    try {
-      const { data, error } = await supabaseAdmin
-        .from("quotation_services_catalog")
-        .select("*")
-        .ilike("code", normalized)
-        .maybeSingle();
-
-      if (!error && data) {
-        return {
-          id: data.id,
-          service_code: data.code,
-          category_code: data.category_code as QuotationCategoryCode,
-          category_name: data.category_name,
-          title: data.title,
-          scope_description: data.client_scope_summary,
-          deliverables: Array.isArray(data.default_deliverables) ? data.default_deliverables : [],
-          unit: data.unit || "project",
-          pricing_type: data.is_one_time ? "fixed" : "recurring",
-          default_unit_price_paise:
-            data.default_unit_price_paise !== null && data.default_unit_price_paise !== undefined
-              ? Number(data.default_unit_price_paise)
-              : null,
-          tax_classification: null,
-          is_active: data.is_active,
-          sort_order: data.sort_order,
-          version: 1,
-          created_at: data.created_at,
-          updated_at: data.updated_at,
-        };
-      }
-    } catch (e) {
-      console.warn("[quotations-db] Error fetching service by code from db, checking fallback:", e);
-    }
-  }
-
-  const found = CANONICAL_SERVICES_CATALOG.find(
-    (s) => s.service_code.toUpperCase() === normalized
-  );
-  return found || null;
-}
-
 // ── 2. Quotation Queries ─────────────────────────────────────────────────────
 
 export async function listQuotations(options?: {

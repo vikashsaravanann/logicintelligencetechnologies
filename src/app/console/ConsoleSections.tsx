@@ -3,22 +3,7 @@
 import { logicModel, resolveModelId } from "@/config/logic-models";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Bot,
-  Building2,
-  Check,
-  Copy,
-  CreditCard,
-  Gift,
-  LifeBuoy,
-  Megaphone,
-  Route,
-  Sparkles,
-  TrendingDown,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, Bot, Building2, CreditCard, LifeBuoy, Megaphone, Sparkles, TrendingDown, Users, Wallet } from "lucide-react";
 import {
   LIT_API_RATE_CARDS,
   REFERENCE_FX_PAISE_PER_USD,

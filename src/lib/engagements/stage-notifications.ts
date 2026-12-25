@@ -102,9 +102,6 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
       if (payload.customNote) {
         details.push({ label: 'Scoping Notes', value: String(payload.customNote) });
       }
-      if (payload.technicalAnswers?.cloudProvider) {
-        details.push({ label: 'Primary Cloud', value: String(payload.technicalAnswers.cloudProvider) });
-      }
       if (payload.technicalAnswers?.databasePreference) {
         details.push({ label: 'Database Preference', value: String(payload.technicalAnswers.databasePreference) });
       }

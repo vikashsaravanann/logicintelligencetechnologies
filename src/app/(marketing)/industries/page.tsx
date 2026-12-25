@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/navigation/back-button";
-import { industriesData, getIndustryVisual } from "@/data/industriesData";
-import { ArrowRight, Building2, CheckCircle2, Cpu } from "lucide-react";
+import { industriesData } from "@/data/industriesData";
+import { ArrowRight, CheckCircle2, Cpu } from "lucide-react";
 import IndustryCardAnimation from "@/components/industries/industry-card-animation";
 
 export const metadata: Metadata = {

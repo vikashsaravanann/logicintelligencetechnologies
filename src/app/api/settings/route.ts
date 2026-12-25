@@ -54,7 +54,9 @@ const noStore = { "Cache-Control": "private, no-store" };
 export async function GET() {
   const user = await getSignedInUser();
   if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  return NextResponse.json({ settings: await loadSettings(user.id) }, { headers: noStore });
+  const settings = await loadSettings(user.id).catch(() => null);
+  if (!settings) return NextResponse.json({ error: "Your settings could not be loaded. Please try again." }, { status: 503 });
+  return NextResponse.json({ settings }, { headers: noStore });
 }
 
 /** Partial update: nested objects are merged with what is already saved. */
@@ -64,7 +66,9 @@ export async function PATCH(request: Request) {
   const parsed = Patch.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid settings" }, { status: 422 });
 
-  const current = await loadSettings(user.id);
+  // Everything is saved together, so without the present settings nothing may be saved: the others would be reset.
+  const current = await loadSettings(user.id).catch(() => null);
+  if (!current) return NextResponse.json({ error: "Your settings could not be loaded. Nothing was changed. Please try again." }, { status: 503 });
   const p = parsed.data;
   const next = {
     user_id: user.id,
@@ -84,15 +88,17 @@ export async function PATCH(request: Request) {
   // "Product updates" is the newsletter subscription.
   if (p.notifications?.productUpdates !== undefined && user.email) {
     const email = user.email.toLowerCase();
+    let subscription: { error: unknown };
     if (p.notifications.productUpdates) {
       const now = new Date().toISOString();
-      await db.from("newsletter_subscribers").upsert(
+      subscription = await db.from("newsletter_subscribers").upsert(
         { email, subscribed_at: now, unsubscribed_at: null, consent_source: "settings", consent_page: "/settings/notifications", double_opt_in_status: "confirmed", confirmed_at: now, updated_at: now },
         { onConflict: "email" },
       );
     } else {
-      await db.from("newsletter_subscribers").update({ unsubscribed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("email", email);
+      subscription = await db.from("newsletter_subscribers").update({ unsubscribed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("email", email);
     }
+    if (subscription.error) return NextResponse.json({ error: "Your newsletter choice could not be saved. Please try again." }, { status: 503 });
   }
   const { user_id: _u, updated_at: _t, ...settings } = next;
   return NextResponse.json({ settings }, { headers: noStore });

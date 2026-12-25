@@ -777,7 +777,7 @@ export async function approveAndPriceQuotationBySuperAdmin(params: {
       approval?: QuotationCommercialApprovalRecord;
       draft?: QuotationTechnicalDraft | null;
     }
-  | { ok: false; status: 400 | 403 | 404; message: string }
+  | { ok: false; status: 400 | 403 | 404 | 503; message: string }
 > {
   if (
     params.actorRole !== 'super_admin' ||
@@ -816,7 +816,7 @@ export async function approveAndPriceQuotationBySuperAdmin(params: {
 
       const supabase = getServiceClient();
       if (supabase) {
-        await supabase
+        const { error } = await supabase
           .from('quotation_technical_drafts')
           .update({
             status: draft.status,
@@ -826,6 +826,7 @@ export async function approveAndPriceQuotationBySuperAdmin(params: {
             updated_at: draft.updated_at,
           })
           .eq('id', draft.id);
+        if (error) return { ok: false, status: 503, message: 'The decision could not be saved. Please try again.' };
       }
     }
     return { ok: true, decision: params.decision, draft };
@@ -923,7 +924,7 @@ export async function approveAndPriceQuotationBySuperAdmin(params: {
 
     const supabase = getServiceClient();
     if (supabase) {
-      await supabase
+      const { error } = await supabase
         .from('quotation_technical_drafts')
         .update({
           quotation_id: draft.quotation_id,
@@ -934,6 +935,7 @@ export async function approveAndPriceQuotationBySuperAdmin(params: {
           updated_at: draft.updated_at,
         })
         .eq('id', draft.id);
+      if (error) return { ok: false, status: 503, message: 'The approval could not be saved. Please try again.' };
     }
   }
 

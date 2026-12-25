@@ -191,8 +191,3 @@ export const env = parsed.success
       SENTRY_ORG: process.env.SENTRY_ORG,
       SENTRY_PROJECT: process.env.SENTRY_PROJECT,
     };
-
-export function isPublicEnvLive(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  return Boolean(url) && !url.includes("placeholder");
-}

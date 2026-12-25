@@ -85,8 +85,9 @@ export async function PATCH(request: Request) {
   if (parsed.data.product_updates !== undefined && user.email) {
     const email = user.email.toLowerCase();
     const now = new Date().toISOString();
+    let subscription: { error: unknown };
     if (parsed.data.product_updates) {
-      await db.from("newsletter_subscribers").upsert(
+      subscription = await db.from("newsletter_subscribers").upsert(
         {
           email,
           subscribed_at: now,
@@ -100,11 +101,12 @@ export async function PATCH(request: Request) {
         { onConflict: "email" },
       );
     } else {
-      await db
+      subscription = await db
         .from("newsletter_subscribers")
         .update({ unsubscribed_at: now, updated_at: now })
         .eq("email", email);
     }
+    if (subscription.error) return NextResponse.json({ error: "Your newsletter choice could not be saved. Please try again." }, { status: 503 });
   }
 
   return NextResponse.json({ preferences: next }, { headers: noStore });
@@ -140,12 +142,14 @@ export async function POST(request: Request) {
   }
 
   if (parsed.data.action === "delete") {
-    await db.from("user_notifications").delete().eq("user_id", user.id).eq("id", parsed.data.id);
+    const { error } = await db.from("user_notifications").delete().eq("user_id", user.id).eq("id", parsed.data.id);
+    if (error) return NextResponse.json({ error: "Could not delete the notification" }, { status: 503 });
     return NextResponse.json({ ok: true }, { headers: noStore });
   }
 
   if (parsed.data.action === "delete_all") {
-    await db.from("user_notifications").delete().eq("user_id", user.id);
+    const { error } = await db.from("user_notifications").delete().eq("user_id", user.id);
+    if (error) return NextResponse.json({ error: "Could not delete the notifications" }, { status: 503 });
     return NextResponse.json({ ok: true }, { headers: noStore });
   }
 

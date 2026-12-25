@@ -7,7 +7,6 @@ import { FOUNDER } from "@/config/founder";
 import { packagesData } from "@/data/packagesData";
 
 export const SITE = COMPANY.websiteUrl.replace(/\/$/, "");
-export const LOGO_48 = `${SITE}/icon-48.png`;
 export const LOGO_192 = `${SITE}/icon-192.png`;
 export const LOGO_512 = `${SITE}/icon.png`;
 export const ORG_ID = `${SITE}/#organization`;
@@ -249,21 +248,6 @@ export const PACKAGES_FAQ: Array<{ q: string; a: string }> = [
   },
 ];
 
-export const JOBS_FAQ: Array<{ q: string; a: string }> = [
-  {
-    q: "Are these partnership seats or employment roles?",
-    a: "Employment and leadership seats. Titles are not for sale. Equity, if any, follows entity formation and performance.",
-  },
-  {
-    q: "Where is the team based?",
-    a: "Primary base is Coimbatore / Tamil Nadu, India. Early roles expect in-person collaboration with the founder.",
-  },
-  {
-    q: "How do I apply?",
-    a: "Use the application form on the Jobs page or email careers through the company contact channels with a short portfolio and CV.",
-  },
-];
-
 /** Every open (unfilled) role, as valid JobPosting nodes. */
 export function jobPostings(filledRoleIds: ReadonlySet<string> = new Set(), tier?: string) {
   const posted = "2026-12-01";
@@ -303,32 +287,6 @@ export function jobPostings(filledRoleIds: ReadonlySet<string> = new Set(), tier
 }
 
 export const HOWTO_STEPS = HOW_TO_STEPS;
-
-export const DEMO_FAQ: Array<{ q: string; a: string }> = [
-  {
-    q: "How does the initial consultation work?",
-    a: "You pay ₹49 online through Logic Intelligence Technologies, pick a slot, and our technical lead reviews your requirements. We then send an itemised quotation. There are no free demos.",
-  },
-  {
-    q: "How long until a reply?",
-    a: "Typically 48–72 hours with next steps after you submit the form.",
-  },
-  {
-    q: "What happens after the consultation?",
-    a: "You receive an itemised quotation with an online payment link. You accept it, sign the agreement, and pay the advance. Source and go-live handoff follow full payment.",
-  },
-];
-
-export const AI_FAQ: Array<{ q: string; a: string }> = [
-  {
-    q: "What is the LIT AI Agent assistant?",
-    a: "The interactive AI Assistant experience for the AI Agent product — a company knowledge workspace for product, packages, and process questions grounded in official materials.",
-  },
-  {
-    q: "Does it replace human support?",
-    a: "No. It accelerates answers; complex delivery and sales still go through the team.",
-  },
-];
 
 export function logicSuperIntelligenceNode() {
   return {
@@ -417,53 +375,6 @@ export function healthcarePlatformNode() {
       highPrice: "149999",
       offerCount: "4",
       url: `${SITE}/healthcare/plans`,
-    },
-  };
-}
-
-/** Public commercial name: AI Agent. Route kept for SEO continuity. */
-export function aiWebsiteAgentsProductNode() {
-  return {
-    "@type": "Product",
-    "@id": `${SITE}/products/ai-website-agents/#product`,
-    name: "AI Agent",
-    brand: {
-      "@type": "Brand",
-      name: "Logic Intelligence Technologies",
-    },
-    description:
-      "AI Agent by Logic Intelligence Technologies — understands approved business knowledge, answers questions, qualifies leads, captures enquiries and supports human handoff. Interactive assistant experience at /ai.",
-    url: `${SITE}/products/ai-website-agents`,
-    manufacturer: { "@id": ORG_ID },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "USD",
-      price: "39.00",
-      availability: "https://schema.org/InStock",
-      url: `${SITE}/products/ai-website-agents`,
-    },
-  };
-}
-
-export function aiVoiceAgentsProductNode() {
-  return {
-    "@type": "Product",
-    "@id": `${SITE}/products/ai-voice-agents/#product`,
-    name: "AI Voice Agent",
-    brand: {
-      "@type": "Brand",
-      name: "Logic Intelligence Technologies",
-    },
-    description:
-      "AI Voice Agent for business calls, enquiry handling, lead qualification, appointment workflows, structured extraction and human escalation.",
-    url: `${SITE}/products/ai-voice-agents`,
-    manufacturer: { "@id": ORG_ID },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "USD",
-      price: "149.00",
-      availability: "https://schema.org/InStock",
-      url: `${SITE}/products/ai-voice-agents`,
     },
   };
 }

@@ -1,16 +1,17 @@
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
 export default async function StaffTasksPage() {
   const ctx = await requireStaffPortal("/staff/tasks");
 
-  const { data: tasks } = await supabaseAdmin
+  const tasks = await must(supabaseAdmin
     .from("staff_tasks")
     .select("id, title, description_safe, priority, state, due_at")
     .eq("workspace_id", ctx.workspaceId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false }));
 
   return (
     <div className="space-y-4">

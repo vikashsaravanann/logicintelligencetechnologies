@@ -1,5 +1,6 @@
 "use client";
 
+import { sendChange } from "@/lib/ui/send-change";
 import { useCallback, useEffect, useState } from "react";
 import { BellRing, Check, MoonStar, Send, ShieldCheck, Volume2 } from "lucide-react";
 import { Panel, Row, Toggle, ghostButtonClass, inputClass } from "./settings-ui";
@@ -338,11 +339,7 @@ export function NotificationsTab({
                 onChange={(v) => {
                   setAutostart(v);
                   if (isDesktop) void setDesktopAutostart(v);
-                  void fetch("/api/logic/prefs", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ desktop: { launchAtLogin: v } }),
-                  });
+                  void sendChange("/api/logic/prefs", "PATCH", { desktop: { launchAtLogin: v } }).then((saved) => { if (!saved) setAutostart(autostart); });
                 }}
               />
             </Row>
@@ -352,11 +349,7 @@ export function NotificationsTab({
                 checked={keepInTray}
                 onChange={(v) => {
                   setKeepInTray(v);
-                  void fetch("/api/logic/prefs", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ desktop: { keepInTray: v } }),
-                  });
+                  void sendChange("/api/logic/prefs", "PATCH", { desktop: { keepInTray: v } }).then((saved) => { if (!saved) setKeepInTray(keepInTray); });
                 }}
               />
             </Row>
@@ -368,11 +361,7 @@ export function NotificationsTab({
                   const val = e.target.value;
                   setShortcut(val);
                   if (isDesktop) void updateDesktopShortcut(val);
-                  void fetch("/api/logic/prefs", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ desktop: { globalShortcut: val } }),
-                  });
+                  void sendChange("/api/logic/prefs", "PATCH", { desktop: { globalShortcut: val } }).then((saved) => { if (!saved) setShortcut(shortcut); });
                 }}
                 className={`${inputClass} w-full sm:w-64`}
               >

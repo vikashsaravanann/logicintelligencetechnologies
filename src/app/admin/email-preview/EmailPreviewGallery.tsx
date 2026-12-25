@@ -1,18 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  Mail,
-  Smartphone,
-  Monitor,
-  Code2,
-  FileText,
-  ExternalLink,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
-} from "lucide-react";
+import { Mail, Smartphone, Monitor, FileText, ExternalLink, ShieldCheck, CheckCircle2, RefreshCw } from "lucide-react";
 
 interface TemplateMetadata {
   key: string;

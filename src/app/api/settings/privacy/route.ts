@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/ops/background";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -77,11 +78,11 @@ export async function POST(request: Request) {
     graceUntil: "Within 14–30 days",
     requestId,
   });
-  void notifyAccountLifecycle({
+  inBackground(() => notifyAccountLifecycle({
     userId: user.id,
     email: user.email,
     title: "Account deletion request scheduled",
     body: "You can cancel inside Settings › Privacy Hub before erasure executes.",
-  }).catch(() => undefined);
+  }));
   return NextResponse.json({ ok: true });
 }

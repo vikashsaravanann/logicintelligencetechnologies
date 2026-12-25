@@ -3,7 +3,7 @@
 import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ArrowRight, Ticket, AlertCircle } from "lucide-react";
+import { ArrowRight, Ticket, AlertCircle } from "lucide-react";
 
 export default function TicketLookupBar() {
   const router = useRouter();

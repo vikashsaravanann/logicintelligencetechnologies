@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sparkles, Mail, Building2 } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { AdminEmpty, AdminPageHeader, AdminPill, AdminStat } from "../components/ui";
@@ -35,11 +36,11 @@ const db = supabaseAdmin as any;
 export default async function AdminBetaRequestsPage() {
   await requireCapabilityPage("leads.read", "/admin/beta-requests");
 
-  const { data } = await db
+  const data = await must(db
     .from("beta_requests")
     .select("id, feature_slug, feature_name, name, email, organization, use_case, platform, source_page, status, created_at")
     .order("created_at", { ascending: false })
-    .limit(500);
+    .limit(500));
 
   const rows = (data ?? []) as BetaRow[];
   const byFeature = new Map<string, { name: string; count: number }>();
