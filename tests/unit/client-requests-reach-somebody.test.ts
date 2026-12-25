@@ -18,6 +18,10 @@ stub("../../src/lib/supabase/admin", { supabaseAdmin: fakeAdmin(db, { failing })
 stub("../../src/lib/omnichannel/founder", { notifyFounder: async (alert: FounderAlert, key: string) => void alerts.push({ alert, key }) });
 stub("../../src/lib/staff/messages", { notifyStaffOfClientMessage: async () => undefined });
 
+stub("../../src/lib/auth/client-auth", { getVerifiedClientUser: async () => ({ user: { id: "u1" }, email: "asha@example.com" }) });
+// Like the Super Admin: every project may be opened.
+stub("../../src/lib/auth/client-identity", { assertClientEngagementAccess: async () => true });
+
 describe("requests from the client portal", () => {
   beforeEach(() => {
     alerts.length = 0;
@@ -40,6 +44,16 @@ describe("requests from the client portal", () => {
     assert.equal(alerts.length, 1);
     const text = founderAlertText(alerts[0].alert);
     for (const part of [result.rfcRef!, "LIT-ENG-1", "Add a report page", "Admin → Engagements"]) assert.ok(text.includes(part), text);
+  });
+
+  it("a wrong project number is refused for everybody, and an empty one is allowed", async () => {
+    const { POST } = await import("../../src/app/api/client/change-requests/route");
+    const { NextRequest } = await import("next/server");
+    const send = async (engagementRef: string) => (await POST(new NextRequest("https://lit.test/api/client/change-requests", { method: "POST", body: JSON.stringify({ ...request, engagementRef }) }))).status;
+    assert.equal(await send("LIT-NOT-A-PROJECT"), 400);
+    assert.equal(db.client_change_requests.length, 0);
+    assert.deepEqual([await send(""), await send("LIT-ENG-1")], [200, 200]);
+    assert.deepEqual(db.client_change_requests.map((row) => row.engagement_ref), ["GENERAL", "LIT-ENG-1"]);
   });
 
   it("a request that was not saved is never confirmed", async () => {

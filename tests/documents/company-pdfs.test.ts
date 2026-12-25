@@ -61,10 +61,10 @@ describe("quotation and chat PDFs", () => {
     for (const part of ["₹50,000.00", "₹25,000.00", "Rupees Fifty Thousand Only", "A term only this customer has.", "not registered for GST"]) assert.ok(text.includes(part), part);
     assert.ok(!text.includes("GST invoice"));
   });
-  it("keeps the rupee sign and Tamil, and asks for Word only for scripts it cannot print", async () => {
-    const tamil = await generatePdfBytes("## Price\n\nவிலை **₹8,999** மட்டுமே.\n\n| A | B |\n|---|---|\n| 1 | 2 |", "Price");
-    assert.equal(tamil.indicNotice, false);
-    assert.ok((await textOf(tamil.bytes)).includes("₹8,999"));
+  it("prints a price list with the rupee sign, and asks for Word only for scripts it cannot print", async () => {
+    const prices = await generatePdfBytes("## Price\n\nThe price is **₹8,999** only.\n\n| Service | Price |\n|---|---|\n| Starter Website | ₹8,999 |", "Price");
+    assert.equal(prices.indicNotice, false);
+    assert.ok((await textOf(prices.bytes)).includes("₹8,999"));
     assert.equal((await generatePdfBytes("नमस्ते")).indicNotice, true);
   });
   it("invoices and receipts no longer print the Udyam number", () => {

@@ -56,6 +56,7 @@ test("the downloaded file has an English title and an English file name", async 
   const { title } = await read(out.bytes);
   assert.ok(title && !TAMIL.test(title), title);
   assert.equal(out.filename, "price.pdf");
+  assert.equal(out.indicNotice, false, "a Tamil address can be printed");
 });
 
 test("the opening heading is not printed twice", async () => {

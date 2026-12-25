@@ -5,6 +5,8 @@ import { getVerifiedClientUser } from "@/lib/auth/client-auth";
 import { z } from "zod";
 import { assertClientEngagementAccess } from "@/lib/auth/client-identity";
 import { listChangeRequests, createChangeRequest } from "@/lib/client-portal/v4-actions";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,6 +19,10 @@ const Input = z.object({
   justification: z.string().trim().max(3000).optional(),
   impactSummary: z.string().trim().max(3000).optional(),
 });
+
+/** The Super Admin may open every project, so a wrong number has to be recognised on its own. */
+const projectExists = async (reference: string) =>
+  Boolean(await must(supabaseAdmin.from("client_engagements").select("id").eq("engagement_ref", reference).maybeSingle()));
 
 export async function GET(req: NextRequest) {
   try {
@@ -67,7 +73,8 @@ export async function POST(req: NextRequest) {
       );
     }
     // A request is only ever filed under a project of the person who sends it.
-    if (parsed.data.engagementRef !== "GENERAL" && !(await assertClientEngagementAccess(client.user.id, parsed.data.engagementRef))) {
+    const reference = parsed.data.engagementRef;
+    if (reference !== "GENERAL" && !((await projectExists(reference)) && (await assertClientEngagementAccess(client.user.id, reference)))) {
       return NextResponse.json(
         { success: false, error: "We could not find this project reference in your account. Please check it or leave the field empty." },
         { status: 400 }
