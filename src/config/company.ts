@@ -96,4 +96,4 @@ export function whatsappChatUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): str
   return `https://wa.me/${COMPANY.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
-export const LEGAL_LAST_UPDATED = 'December 23, 2026';
+export const LEGAL_LAST_UPDATED = 'December 25, 2026';

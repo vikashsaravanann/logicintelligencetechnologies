@@ -25,6 +25,7 @@ const ROWS = [
   { data: "Agreements and signed documents", kept: "7 years (contract records)", control: "Legal hold: cannot be deleted early" },
   { data: "Payments, invoices and receipts", kept: "8 years (Indian tax rules)", control: "Legal hold: cannot be deleted early" },
   { data: "Security and rate-limit logs", kept: "30 to 90 days", control: "Deleted automatically" },
+  { data: "Backup copies of the database", kept: "About 4 weeks", control: "Replaced automatically" },
 ];
 
 export default function DataRetentionPage() {

@@ -24,7 +24,8 @@ export function RatingSheet({
 }) {
   const [reasons, setReasons] = useState<string[]>([]);
   const [comment, setComment] = useState("");
-  const [consent, setConsent] = useState(true);
+  // Consent is given by ticking the box, never by leaving it as it is.
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const items = value === 1 ? GOOD : BAD;

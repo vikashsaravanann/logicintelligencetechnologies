@@ -404,7 +404,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
       "VAT / GST Notice",
       invoiceData.issuer?.gstin && invoiceData.issuer.gstin !== "Pending"
         ? `GSTIN: ${invoiceData.issuer.gstin}`
-        : "Unregistered (Composition / Threshold)",
+        : "Not registered under GST",
     ],
   ];
 
@@ -925,7 +925,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
       "VAT / GST Notice",
       receiptData.issuer?.gstin && receiptData.issuer.gstin !== "Pending"
         ? `GSTIN: ${receiptData.issuer.gstin}`
-        : "Unregistered (Composition / Threshold)",
+        : "Not registered under GST",
     ],
   ];
 

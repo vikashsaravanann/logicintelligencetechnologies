@@ -4,6 +4,7 @@ import { runHandoffReminders } from "@/lib/omnichannel/channels";
 import { ensureIceBreakers, getInstagramHealth } from "@/lib/omnichannel/instagram-health";
 import { isScheduledCall } from "@/lib/ops/cron-auth";
 import { runDueJobs, type DueJob } from "@/lib/ops/due-jobs";
+import { deleteOldLogs } from "@/lib/ops/retention";
 import { calculate72hSlot, executeCycle } from "@/lib/seo/scheduler";
 import { ALL_SITE_CODES, CANONICAL_GSC_SITES, submitSitemap } from "@/lib/seo/gsc-client";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -54,6 +55,11 @@ const JOBS: ReadonlyArray<DueJob> = [
       const done = `${sent.filter((r) => r.ok).length} sent`;
       return noAccess.length ? `${done}; add to Search Console first: ${noAccess.map((r) => r.name).join(", ")}` : done;
     },
+  },
+  {
+    name: "old-logs",
+    everyMinutes: DAY,
+    run: async () => `${await deleteOldLogs()} old log entries deleted`,
   },
   {
     name: "search-check",

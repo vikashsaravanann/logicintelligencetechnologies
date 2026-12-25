@@ -86,7 +86,7 @@ class Query implements PromiseLike<Result> {
     let found = rows.filter((row) => this.filters.every((test) => test(row)));
     if (this.mode === "delete") {
       this.tables[this.table] = rows.filter((row) => !found.includes(row));
-      return { data: null, error: null, count: this.counting ? found.length : undefined };
+      return { data: this.returning ? found : null, error: null, count: this.counting ? found.length : undefined };
     }
     if (this.mode === "update") {
       for (const row of found) Object.assign(row, this.payload);
