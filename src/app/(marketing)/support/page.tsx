@@ -176,7 +176,7 @@ export default function SupportHubPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <table className="stack-table w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-mono uppercase text-[11px] tracking-wider">
                     <th className="py-3 px-4 font-semibold">Level</th>
@@ -188,20 +188,20 @@ export default function SupportHubPage() {
                 <tbody className="divide-y divide-slate-100">
                   {SEVERITY_MATRIX.map((row, idx) => (
                     <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-4 px-4 whitespace-nowrap">
+                      <td data-label="Level" className="py-4 px-4 whitespace-nowrap">
                         <span
                           className={`inline-flex px-2.5 py-1 rounded-md text-xs font-mono font-bold border ${row.badge}`}
                         >
                           {row.severity}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-[var(--lit-text-muted,#52677C)] font-light max-w-md">
+                      <td data-label="For whom" className="py-4 px-4 text-[var(--lit-text-muted,#52677C)] font-light max-w-md">
                         {row.impact}
                       </td>
-                      <td className="py-4 px-4 font-mono font-bold text-[var(--lit-navy,#0B2545)] whitespace-nowrap">
+                      <td data-label="First answer within" className="py-4 px-4 font-mono font-bold text-[var(--lit-navy,#0B2545)] lg:whitespace-nowrap">
                         {row.sla}
                       </td>
-                      <td className="py-4 px-4 text-slate-600 whitespace-nowrap font-medium">
+                      <td data-label="Working hours" className="py-4 px-4 text-slate-600 lg:whitespace-nowrap font-medium">
                         {row.coverage}
                       </td>
                     </tr>

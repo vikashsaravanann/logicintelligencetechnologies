@@ -363,7 +363,7 @@ export default function WalletManagerClient({ workspace }: Props) {
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] truncate" title={doc.file_name}>
+                    <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] break-words" title={doc.file_name}>
                       {doc.file_name}
                     </h4>
                     <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
@@ -374,7 +374,7 @@ export default function WalletManagerClient({ workspace }: Props) {
               </div>
 
               {doc.description && (
-                <p className="text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-2 italic">
+                <p className="text-xs text-[var(--lit-text-muted,#52677C)] italic">
                   &ldquo;{doc.description}&rdquo;
                 </p>
               )}

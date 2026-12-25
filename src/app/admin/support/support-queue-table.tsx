@@ -461,22 +461,22 @@ export function SupportQueueTable({ tickets }: SupportQueueTableProps) {
                       <td className="px-6 py-4 align-top max-w-md">
                         <Link
                           href={`/admin/support/${t.id}`}
-                          className="font-bold text-sm text-[var(--lit-navy,#0B2545)] group-hover:text-[var(--lit-teal,#1FA9A2)] transition-colors line-clamp-1"
+                          className="font-bold text-sm text-[var(--lit-navy,#0B2545)] group-hover:text-[var(--lit-teal,#1FA9A2)] transition-colors"
                         >
                           {t.subject}
                         </Link>
-                        <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-2 leading-relaxed">
+                        <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">
                           {t.message}
                         </p>
                       </td>
 
                       {/* Requester */}
                       <td className="px-6 py-4 align-top">
-                        <div className="font-semibold text-xs text-[var(--lit-navy,#0B2545)] truncate max-w-[200px]">
+                        <div className="font-semibold text-xs text-[var(--lit-navy,#0B2545)] break-words max-w-[200px]">
                           {t.requester_name || t.requester_email || "Client User"}
                         </div>
                         {t.requester_email && t.requester_name && (
-                          <div className="text-[11px] text-[var(--lit-text-muted,#52677C)] truncate max-w-[200px]">
+                          <div className="text-[11px] text-[var(--lit-text-muted,#52677C)] break-words max-w-[200px]">
                             {t.requester_email}
                           </div>
                         )}

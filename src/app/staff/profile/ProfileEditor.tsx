@@ -494,7 +494,7 @@ export function ProfileEditor({
               key={s.id}
               className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs"
             >
-              <span className="min-w-0 truncate">{s.title}</span>
+              <span className="min-w-0 break-words">{s.title}</span>
               <button
                 type="button"
                 className="shrink-0 text-slate-400 hover:text-red-600"

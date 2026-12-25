@@ -145,7 +145,7 @@ export function LoginShowcase() {
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <p className="mt-1.5 truncate px-1 text-[11.5px] font-semibold text-[#141413]">{v.title}</p>
+                <p className="mt-1.5 break-words px-1 text-[11.5px] font-semibold text-[#141413]">{v.title}</p>
               </button>
             ))}
           </div>

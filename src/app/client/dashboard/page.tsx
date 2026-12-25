@@ -131,7 +131,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Welcome & Action Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
@@ -149,7 +149,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/client/support"
             className={adminButton("secondary", "md")}

@@ -142,10 +142,10 @@ export function CatalogViewerClient({ catalog, canEdit }: { catalog: ServiceCata
                   )}
                 </div>
 
-                <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] line-clamp-1">
+                <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">
                   {service.title}
                 </h3>
-                <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed line-clamp-2">
+                <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">
                   {service.scope_description}
                 </p>
 
@@ -159,7 +159,7 @@ export function CatalogViewerClient({ catalog, canEdit }: { catalog: ServiceCata
                       {service.deliverables.slice(0, 3).map((d, idx) => (
                         <li key={idx} className="flex items-start gap-1.5 text-[11px]">
                           <CheckCircle2 className="w-3 h-3 text-emerald-500 mt-0.5 shrink-0" />
-                          <span className="line-clamp-1">{d}</span>
+                          <span className="min-w-0">{d}</span>
                         </li>
                       ))}
                       {service.deliverables.length > 3 && (

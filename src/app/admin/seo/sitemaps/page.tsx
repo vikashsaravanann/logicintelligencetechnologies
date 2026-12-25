@@ -117,12 +117,12 @@ export default async function SitemapsManagementPage({
                 className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-4"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--lit-border-light,#DFE7EF)]">
-                  <div className="flex items-center gap-2.5">
-                    <span className="p-2 rounded-xl border border-slate-200 bg-slate-50 text-[var(--lit-navy,#0B2545)]">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="shrink-0 p-2 rounded-xl border border-slate-200 bg-slate-50 text-[var(--lit-navy,#0B2545)]">
                       <FileCheck2 className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
                     </span>
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-mono font-bold text-[var(--lit-teal,#1FA9A2)]">
                           {res.siteCode}
                         </span>
@@ -134,9 +134,9 @@ export default async function SitemapsManagementPage({
                         href={res.sitemapUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs font-mono text-slate-500 hover:text-slate-800 inline-flex items-center gap-1"
+                        className="text-xs font-mono text-slate-500 hover:text-slate-800 inline-flex min-w-0 items-center gap-1"
                       >
-                        <span>{res.sitemapUrl}</span>
+                        <span className="min-w-0 break-all">{res.sitemapUrl}</span>
                         <ExternalLink className="w-3 h-3 text-slate-400" />
                       </a>
                     </div>

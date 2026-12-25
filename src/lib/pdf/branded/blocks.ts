@@ -54,14 +54,21 @@ export function subject(r: BrandedDocument, label: string, text: string): void {
 /** Four small boxes in a row; the last one is dark. */
 export function factBoxes(r: BrandedDocument, facts: readonly (readonly [label: string, value: string])[]): void {
   const w = (509.3 - (facts.length - 1) * 6.7) / facts.length;
-  facts.forEach(([label, value], i) => {
+  const cells = facts.map(([label, value]) => {
+    const size = fitSize(value, r.f.title, 9.75, 7, w - 15);
+    // A long value, such as a fee in words, goes on in the next lines and the whole row grows with it.
+    const lines = wrap(value, r.f.title, size, w - 15);
+    return { label, size, lines };
+  });
+  const h = 37.5 + (Math.max(...cells.map((c) => c.lines.length)) - 1) * 9.5;
+  cells.forEach(({ label, size, lines }, i) => {
     const x = 43.1 + i * (w + 6.7);
     const last = i === facts.length - 1;
-    r.box(x, r.y, w, 37.5, { fill: last ? NAVY : undefined, stroke: EDGE });
+    r.box(x, r.y, w, h, { fill: last ? NAVY : undefined, stroke: EDGE });
     r.text(label.toUpperCase(), x + 7.7, r.y + 12.3, { font: r.f.regular, size: LABEL_SIZE, color: last ? WHITE : MUTED, spacing: 0.825 });
-    r.text(value, x + 7.7, r.y + 26.4, { font: r.f.title, size: fitSize(value, r.f.title, 9.75, 5.5, w - 15), color: last ? WHITE : NAVY });
+    lines.forEach((line, n) => r.text(line, x + 7.7, r.y + 26.4 + n * 9.5, { font: r.f.title, size, color: last ? WHITE : NAVY }));
   });
-  r.y += 37.9;
+  r.y += h + 0.4;
 }
 
 export interface Column {
@@ -138,14 +145,17 @@ export function signatures(r: BrandedDocument, both: readonly [Signature, Signat
     const w = 246;
     const mid = x + w / 2;
     r.box(x, r.y, w, SIGNATURE_BOX, { stroke: EDGE_STRONG });
-    const party = wrap(s.party, r.f.bold, 8.25, w - 20).slice(0, 2);
-    party.forEach((line, i) => r.centred(line, mid, r.y + 18 - (party.length - 1) * 4.6 + i * 10, { font: r.f.bold, size: 8.25, color: NAVY }));
-    if (s.signature) r.centred(s.signature, mid, r.y + 52, { font: r.f.script, size: fitSize(s.signature, r.f.script, 25, 13, w - 50), color: NAVY });
+    // Two lines at most: a longer name is printed smaller, never cut.
+    let partySize = 8.25;
+    while (partySize > 5 && wrap(s.party, r.f.bold, partySize, w - 20).length > 2) partySize -= 0.25;
+    const party = wrap(s.party, r.f.bold, partySize, w - 20);
+    party.forEach((line, i) => r.centred(line, mid, r.y + 18 - (party.length - 1) * 4.6 + i * 10, { font: r.f.bold, size: partySize, color: NAVY }));
+    if (s.signature) r.centred(s.signature, mid, r.y + 52, { font: r.f.script, size: fitSize(s.signature, r.f.script, 25, 8, w - 50), color: NAVY });
     else if (s.hint) r.centred(s.hint, mid, r.y + 50, { font: r.f.regular, size: 7.125, color: GREY, slant: true });
     r.c.rect(x + 22.9, r.y + 59, w - 45.8, 0.75, { fill: INK });
     r.centred("SIGNATURE", mid, r.y + 67.4, { font: r.f.regular, size: 5.25, color: MUTED, spacing: 0.75 });
-    r.centred(s.name, mid, r.y + 83, { font: r.f.bold, size: 8.25, color: INK });
-    r.centred(s.role, mid, r.y + 94, { font: r.f.regular, size: fitSize(s.role, r.f.regular, 7.5, 6, w - 20), color: INK });
+    r.centred(s.name, mid, r.y + 83, { font: r.f.bold, size: fitSize(s.name, r.f.bold, 8.25, 5.5, w - 20), color: INK });
+    r.centred(s.role, mid, r.y + 94, { font: r.f.regular, size: fitSize(s.role, r.f.regular, 7.5, 5, w - 20), color: INK });
     r.centred(s.date ? `Date: ${s.date}` : "Date: ____ / ____ / ________", mid, r.y + 109, { font: r.f.regular, size: 6.75, color: MUTED });
   });
   r.y += SIGNATURE_BOX + 2;

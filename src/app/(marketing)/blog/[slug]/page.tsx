@@ -204,7 +204,7 @@ export default async function BlogPostPage({
                     <h4 className="font-poppins text-base font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[var(--lit-blue,#1565C0)] transition-colors mb-2 leading-snug">
                       {related.title}
                     </h4>
-                    <p className="text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">
                       {related.excerpt}
                     </p>
                     <div className="mt-4 pt-3 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-xs font-semibold text-[var(--lit-blue,#1565C0)]">

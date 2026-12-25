@@ -331,8 +331,8 @@ export default async function OnboardingPage() {
                 <article key={sub.id} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[var(--lit-navy,#0B2545)] truncate">{who?.full_name || who?.email || "Client"}</p>
-                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] truncate">
+                      <p className="text-sm font-bold text-[var(--lit-navy,#0B2545)] break-words">{who?.full_name || who?.email || "Client"}</p>
+                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] break-words">
                         {who?.email ? `${who.email} · ` : ""}{sub.session_id ? "Invitation link" : "Profile form"} · {formatIST(sub.created_at)}
                       </p>
                     </div>
@@ -344,7 +344,7 @@ export default async function OnboardingPage() {
                     {answers.slice(0, 5).map(([k, v]) => (
                       <div key={k}>
                         <dt className="text-[10px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">{k.replace(/([A-Z])/g, " $1")}</dt>
-                        <dd className="text-xs text-[var(--lit-ink,#121826)] break-words line-clamp-3">{String(v)}</dd>
+                        <dd className="text-xs text-[var(--lit-ink,#121826)] break-words">{String(v)}</dd>
                       </div>
                     ))}
                   </dl>

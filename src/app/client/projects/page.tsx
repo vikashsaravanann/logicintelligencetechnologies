@@ -114,7 +114,7 @@ export default async function ClientProjectsPage() {
               <span>Committed Value</span>
               <Briefcase className="w-3.5 h-3.5 text-purple-600" />
             </div>
-            <div className="text-lg sm:text-xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins truncate">
+            <div className="text-lg sm:text-xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins break-words">
               {formatINR(totalValue)}
             </div>
           </div>
@@ -186,7 +186,7 @@ export default async function ClientProjectsPage() {
                       <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--lit-text-muted,#52677C)] font-mono block">
                         Target Delivery
                       </span>
-                      <span className="text-xs font-bold text-[var(--lit-navy,#0B2545)] mt-0.5 block truncate">
+                      <span className="text-xs font-bold text-[var(--lit-navy,#0B2545)] mt-0.5 block break-words">
                         {p.due_date ? formatIST(p.due_date, "date") : "Continuous Sprint"}
                       </span>
                     </div>

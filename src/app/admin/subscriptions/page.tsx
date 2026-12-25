@@ -161,7 +161,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
                   <dt className="text-slate-500">Client</dt>
-                  <dd className="truncate text-right font-medium">{o.company_name || o.customer_name}</dd>
+                  <dd className="break-words text-right font-medium">{o.company_name || o.customer_name}</dd>
                   <dt className="text-slate-500">Billing</dt>
                   <dd className="text-right">
                     {cycle} · {formatPaise(sub.totalPaise)}
@@ -173,7 +173,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
                   {req.siteUrl ? (
                     <>
                       <dt className="text-slate-500">Site</dt>
-                      <dd className="truncate text-right">{req.siteUrl}</dd>
+                      <dd className="break-words text-right">{req.siteUrl}</dd>
                     </>
                   ) : null}
                 </dl>

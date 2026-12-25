@@ -272,7 +272,7 @@ export default function ChecklistLeadMagnet() {
               key={s.k}
               className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 text-center shadow-xs"
             >
-              <div className="text-2xl sm:text-3xl font-extrabold text-[var(--lit-blue,#1565C0)] font-mono mb-1">
+              <div className="text-2xl sm:text-xl lg:text-3xl font-extrabold text-[var(--lit-blue,#1565C0)] font-mono mb-1">
                 {s.k}
               </div>
               <div className="text-xs text-[var(--lit-navy,#0B2545)] uppercase font-mono tracking-wider font-semibold">

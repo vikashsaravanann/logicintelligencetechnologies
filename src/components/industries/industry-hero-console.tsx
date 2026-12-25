@@ -33,7 +33,7 @@ export default function IndustryHeroConsole({
   return (
     <div className="w-full rounded-2xl sm:rounded-3xl border border-[#DFE7EF] bg-white p-5 sm:p-7 shadow-[0_20px_50px_rgba(15,23,42,0.06)] ring-1 ring-slate-100 text-left mb-10">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-[#DFE7EF] mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DFE7EF] mb-5">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
@@ -64,7 +64,7 @@ export default function IndustryHeroConsole({
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-[10px] font-mono font-bold uppercase text-[var(--lit-navy,#0B2545)]">
-                  0{i + 1}. Gate
+                  Step {i + 1}
                 </span>
                 <span
                   className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
@@ -77,7 +77,7 @@ export default function IndustryHeroConsole({
               <p className="text-xs font-bold text-[var(--lit-ink,#121826)] mb-1 leading-snug">
                 {stg.name}
               </p>
-              <p className="text-[11px] font-mono text-[var(--lit-text-muted,#52677C)] truncate">
+              <p className="text-[11px] font-mono text-[var(--lit-text-muted,#52677C)]">
                 {stg.desc}
               </p>
             </div>
@@ -87,7 +87,7 @@ export default function IndustryHeroConsole({
 
       {/* Vertical Domain Architecture Specs */}
       <div className="p-4 rounded-xl bg-[#0B1528] text-slate-200 border border-slate-800 space-y-3 font-mono text-xs">
-        <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
+        <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2 flex-wrap gap-2">
           <div className="flex items-center gap-2 text-sky-400">
             <Building2 className="w-3.5 h-3.5" />
             <span>vertical: {title.toUpperCase()} {'//'} your-project</span>

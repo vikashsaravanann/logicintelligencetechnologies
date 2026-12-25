@@ -60,7 +60,7 @@ export default function DocsPricingClient() {
             API Pricing &amp; Rate Card
           </h1>
           <p className="max-w-2xl text-sm text-slate-600">
-            Transparent per-1M-token pricing across our 3 approved models behind{" "}
+            Transparent per-1M-token pricing for our five models behind{" "}
             <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">https://api.logicintelligencetechnologies.in/v1</code>.
             Reference FX: $1 = ₹{(REFERENCE_FX_PAISE_PER_USD / 100).toFixed(2)} (updated {REFERENCE_FX_UPDATED_AT.slice(0, 10)}).
           </p>

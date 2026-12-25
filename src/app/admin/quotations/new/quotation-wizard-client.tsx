@@ -768,7 +768,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
 
           <div className="p-3.5 rounded-lg bg-[var(--lit-navy,#0B2545)] text-white">
             <span className="text-[11px] font-semibold text-blue-200 uppercase">Total Payable</span>
-            <div className="text-2xl font-extrabold text-white mt-1 font-mono">
+            <div className="text-xl xl:text-2xl font-extrabold text-white mt-1 font-mono break-words">
               {formatPaiseToINR(calculations.totalPayablePaise)}
             </div>
             <span className="text-[10px] text-blue-200 font-mono">{calculations.totalPayablePaise} paise</span>

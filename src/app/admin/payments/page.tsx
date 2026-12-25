@@ -159,8 +159,8 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
               <li key={o.id} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">{o.customer_name}</p>
-                    <p className="truncate text-xs text-slate-500">{o.item_name}</p>
+                    <p className="break-words text-sm font-bold text-[var(--lit-navy,#0B2545)]">{o.customer_name}</p>
+                    <p className="break-words text-xs text-slate-500">{o.item_name}</p>
                   </div>
                   <AdminPill tone={statusTone(o.status)}>{o.status}</AdminPill>
                 </div>
@@ -214,7 +214,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
                         {req.siteUrl ? <p className="break-all text-xs text-slate-600">Site: {req.siteUrl}</p> : null}
                         {req.stack ? <p className="text-xs text-slate-600">Stack: {req.stack}</p> : null}
                         {req.accessContact ? <p className="text-xs text-slate-600">Tech contact: {req.accessContact}</p> : null}
-                        {req.summary ? <p className="line-clamp-3 text-xs text-slate-500">{req.summary}</p> : null}
+                        {req.summary ? <p className="text-xs text-slate-500">{req.summary}</p> : null}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-right">
                         <p className="font-semibold tabular-nums">{formatPaise(o.total_paise)}</p>
@@ -246,7 +246,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
             {openLinks.map((l) => (
               <li key={l.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{l.milestone_title}</p>
+                  <p className="break-words text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{l.milestone_title}</p>
                   <p className="text-xs text-slate-500">
                     Sent {formatIST(l.created_at, "date")}
                     {l.expires_at ? ` · expires ${formatIST(l.expires_at, "date")}` : ""}

@@ -28,7 +28,7 @@ export default function PackagesSection() {
           <CurrencyToggle className="pt-2" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {packagesData.map((pkg) => {
             const isPopular = pkg.slug === "business-pro-pack";
             return (
@@ -41,7 +41,7 @@ export default function PackagesSection() {
                 }`}
               >
                 {isPopular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-white bg-[#121826] shadow-xs">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-white bg-[#121826] shadow-xs">
                     Featured Tier
                   </div>
                 )}

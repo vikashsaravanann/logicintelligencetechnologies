@@ -108,7 +108,7 @@ export default async function WorkspaceProjectsPage({
                   <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
                     Client Assignment
                   </span>
-                  <h3 className="text-base font-bold text-[var(--lit-navy,#0B2545)] truncate mt-0.5">
+                  <h3 className="text-base font-bold text-[var(--lit-navy,#0B2545)] break-words mt-0.5">
                     {eng.clientName || "General Client"}
                   </h3>
                 </div>

@@ -130,7 +130,7 @@ export function AccountTab(props: AccountTabProps) {
       <Panel title="Account">
         <Row label="Email" hint="Used to sign in. Contact support to change it.">
           <span className="inline-flex max-w-full items-center gap-2 text-[14px] text-[var(--lit-ink,#121826)]">
-            <span className="truncate">{props.email}</span>
+            <span className="break-words">{props.email}</span>
             {props.emailVerified ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-medium text-emerald-700">
                 <BadgeCheck className="h-3.5 w-3.5" /> Verified

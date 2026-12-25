@@ -202,24 +202,24 @@ export function EmailPreviewGallery({ initialTemplates, initialPreview }: Props)
         <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
           <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60 md:col-span-2">
             <span className="text-slate-500 font-medium block">Subject:</span>
-            <span className="font-semibold text-slate-900 truncate block">{preview.subject}</span>
+            <span className="font-semibold text-slate-900 break-words block">{preview.subject}</span>
           </div>
           <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
             <span className="text-slate-500 font-medium block">Design Variant:</span>
-            <span className="font-semibold text-slate-900 truncate block">
+            <span className="font-semibold text-slate-900 break-words block">
               {preview.templateVariant === "B" ? "Template B (Blush & Espresso)" : "Template A (Coral & Cream)"}
             </span>
           </div>
           <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
             <span className="text-slate-500 font-medium block">Header Logo &amp; Size:</span>
-            <span className="font-semibold text-slate-900 truncate block">
+            <span className="font-semibold text-slate-900 break-words block">
               {preview.brandLogo === "logic-si" ? "Logic SI" : "LIT Corporate"}
               {typeof preview.htmlBytes === "number" ? ` · ${(preview.htmlBytes / 1024).toFixed(1)} KB` : ""}
             </span>
           </div>
           <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
             <span className="text-slate-500 font-medium block">From / Reply-To:</span>
-            <span className="font-semibold text-slate-900 truncate block">{preview.defaultSender}</span>
+            <span className="font-semibold text-slate-900 break-words block">{preview.defaultSender}</span>
           </div>
         </div>
       </div>
@@ -304,7 +304,7 @@ export function EmailPreviewGallery({ initialTemplates, initialPreview }: Props)
                           href={link}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono text-[var(--lit-blue,#1565C0)] hover:underline truncate block"
+                          className="font-mono text-[var(--lit-blue,#1565C0)] hover:underline break-words block"
                         >
                           {link}
                         </a>

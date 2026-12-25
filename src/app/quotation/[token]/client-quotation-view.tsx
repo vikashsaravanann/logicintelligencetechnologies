@@ -905,7 +905,7 @@ export function ClientQuotationView({
                       SLA: 2–4 Business Hours
                     </span>
                   </div>
-                  <p className="text-sm font-bold text-[#0B2545] truncate mt-0.5">
+                  <p className="text-sm font-bold text-[#0B2545] break-words mt-0.5">
                     {quotation.project_title}
                   </p>
                   <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">

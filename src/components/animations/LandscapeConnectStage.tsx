@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Globe, Laptop, Lock, PlugZap, ShieldCheck, Smartphone, Terminal } from "lucide-react";
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
@@ -68,7 +68,10 @@ export function LandscapeConnectStage({
   badges,
   className = "",
 }: LandscapeConnectStageProps) {
-  const reduce = useReducedMotion();
+  // The server cannot know this setting, so the first picture is the same for everyone.
+  const hydrated = useSyncExternalStore(() => () => undefined, () => true, () => false);
+  const prefersLess = useReducedMotion();
+  const reduce = hydrated && Boolean(prefersLess);
   const prevStateRef = useRef<LandscapeConnectState>(state);
   const meta = MODE_META[mode];
   const ClientIcon = meta.Icon;
@@ -118,10 +121,10 @@ export function LandscapeConnectStage({
         </div>
 
         {/* Wide Horizontal 3-Node Stage (stacks cleanly on phones) */}
-        <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_minmax(130px,180px)_1fr]">
+        <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(130px,180px)_minmax(0,1fr)]">
           {/* Left Node: Client */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, x: -10 }}
+            initial={false}
             animate={{ opacity: 1, x: 0 }}
             transition={SPRING_GENTLE}
             className="lit-liquid-inner flex items-center gap-3.5 rounded-2xl p-4"
@@ -133,10 +136,10 @@ export function LandscapeConnectStage({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
                 Client Surface
               </p>
-              <p className="truncate text-[14.5px] font-semibold text-[var(--lit-ink,#0B2545)]">
+              <p className="break-words text-[14.5px] font-semibold text-[var(--lit-ink,#0B2545)]">
                 {clientName || meta.defaultClient}
               </p>
-              <p className="truncate font-mono text-[11px] text-[var(--lit-text-muted,#52677C)]">
+              <p className="break-words font-mono text-[11px] text-[var(--lit-text-muted,#52677C)]">
                 {meta.endpointLabel}
               </p>
             </div>
@@ -195,7 +198,7 @@ export function LandscapeConnectStage({
 
           {/* Right Node: Logic Hub */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, x: 10 }}
+            initial={false}
             animate={{ opacity: 1, x: 0 }}
             transition={SPRING_GENTLE}
             className="lit-liquid-inner flex items-center gap-3.5 rounded-2xl p-4"
@@ -207,10 +210,10 @@ export function LandscapeConnectStage({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
                 Logic Intelligence Technologies
               </p>
-              <p className="truncate text-[14.5px] font-semibold text-[var(--lit-ink,#0B2545)]">
+              <p className="break-words text-[14.5px] font-semibold text-[var(--lit-ink,#0B2545)]">
                 Logic Super Intelligence
               </p>
-              <p className="flex items-center gap-1 truncate text-[11px] text-emerald-700 dark:text-emerald-400">
+              <p className="flex items-start gap-1 text-[11px] text-emerald-700 dark:text-emerald-400">
                 <Globe className="h-3 w-3 shrink-0" />
                 <span>Verified OAuth &amp; MCP Gateway</span>
               </p>

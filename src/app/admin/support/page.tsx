@@ -154,7 +154,7 @@ export default async function AdminSupportPage() {
               return (
                 <li key={r.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{r.email}</p>
+                    <p className="break-words text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{r.email}</p>
                     <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
                       Requested {formatIST(r.created_at, "date")} · complete by {formatIST(dueBy.toISOString(), "date")}
                       {r.note ? ` · "${r.note}"` : ""}
@@ -201,7 +201,7 @@ export default async function AdminSupportPage() {
                       <span className="rounded-full bg-[var(--lit-cloud,#F1F4F8)] px-2 py-0.5 text-[11px] font-medium">{pr.category}</span>
                     </div>
                     <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{pr.summary}</p>
-                    <p className="text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-2">{pr.details}</p>
+                    <p className="text-xs text-[var(--lit-text-muted,#52677C)]">{pr.details}</p>
                     <p className="font-mono text-[11px] text-[var(--lit-text-muted,#52677C)]">
                       {pr.reporter_email ?? "Authenticated user"} · {formatIST(pr.created_at, "date")}
                       {pr.diagnostics?.appVersion ? ` · ${pr.diagnostics.appVersion}` : ""}

@@ -119,7 +119,7 @@ export default async function TicketDetailPage({ params }: Props) {
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-slate-400" />
-                <span className="font-mono text-[11px] text-slate-600 truncate">
+                <span className="font-mono text-[11px] text-slate-600 break-all">
                   {ticket.requester_email || "Email on file"}
                 </span>
               </div>

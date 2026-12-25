@@ -541,7 +541,7 @@ export function RoleApplyFormClient({
                   ) : (
                     <Upload className="w-4 h-4 text-[#64748B] shrink-0" />
                   )}
-                  <span className="text-xs text-[#334155] truncate">
+                  <span className="min-w-0 break-words text-xs text-[#334155]">
                     {resumeFile
                       ? `${resumeFile.name} (${Math.round(resumeFile.size / 1024)} KB)`
                       : "Choose PDF resume file (.pdf)..."}

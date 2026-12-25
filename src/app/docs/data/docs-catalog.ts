@@ -205,7 +205,7 @@ export const API_REF_DOCS: ReadonlyArray<DocEntry> = [
     slug: "models",
     title: "Models Catalogue",
     category: "API Reference",
-    summary: "GET https://api.logicintelligencetechnologies.in/v1/models returns the 3 approved LIT models and live minor-unit pricing.",
+    summary: "GET https://api.logicintelligencetechnologies.in/v1/models returns the five Logic models and live minor-unit pricing.",
     codeTitle: "GET /v1/models",
     code: `curl https://api.logicintelligencetechnologies.in/v1/models`,
     notes: ["Exposes context windows, capabilities, and INR/USD retail rate cards."],

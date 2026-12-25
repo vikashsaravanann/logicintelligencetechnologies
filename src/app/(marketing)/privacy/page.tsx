@@ -142,7 +142,7 @@ export default function PrivacyPolicyPage() {
               3. Itemized Data Inventory &amp; Retention Schedule (DPDP Section 5)
             </h2>
             <div className="overflow-x-auto rounded-3xl border border-[#DFE7EF] bg-white shadow-xs">
-              <table className="w-full text-left text-xs">
+              <table className="stack-table w-full text-left text-xs">
                 <thead className="bg-[#F8FAFC] font-semibold text-[#121826] border-b border-[#DFE7EF]">
                   <tr>
                     <th className="p-4">Category</th>
@@ -154,10 +154,10 @@ export default function PrivacyPolicyPage() {
                 <tbody className="divide-y divide-[#DFE7EF]">
                   {DATA_INVENTORY.map((row) => (
                     <tr key={row.category}>
-                      <td className="p-4 font-bold text-[#121826] align-top">{row.category}</td>
-                      <td className="p-4 align-top">{row.elements}</td>
-                      <td className="p-4 align-top">{row.purpose}</td>
-                      <td className="p-4 align-top font-mono text-[11px] text-[#52677C]">{row.retention}</td>
+                      <td data-label="Category" className="p-4 font-bold text-[#121826] align-top">{row.category}</td>
+                      <td data-label="Data processed" className="p-4 align-top">{row.elements}</td>
+                      <td data-label="Lawful purpose" className="p-4 align-top">{row.purpose}</td>
+                      <td data-label="Retention" className="p-4 align-top font-mono text-[11px] text-[#52677C]">{row.retention}</td>
                     </tr>
                   ))}
                 </tbody>

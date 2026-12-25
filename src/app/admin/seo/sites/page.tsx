@@ -86,13 +86,13 @@ export default async function GscSitesPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
             <span className="text-[10px] font-mono font-bold uppercase text-slate-500">Service Account Email</span>
-            <p className="font-mono font-bold text-[var(--lit-navy,#0B2545)] truncate">
+            <p className="font-mono font-bold text-[var(--lit-navy,#0B2545)] break-words">
               {creds.clientEmail || "None Configured"}
             </p>
           </div>
           <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
             <span className="text-[10px] font-mono font-bold uppercase text-slate-500">Authorization Scope</span>
-            <p className="font-mono font-semibold text-slate-800 truncate">
+            <p className="font-mono font-semibold text-slate-800 break-words">
               webmasters.readonly
             </p>
           </div>
@@ -161,7 +161,7 @@ export default async function GscSitesPage() {
                       rel="noreferrer"
                       className="font-mono font-semibold text-[var(--lit-blue,#1565C0)] hover:underline inline-flex items-center gap-1"
                     >
-                      <span>{site.siteUrl}</span>
+                      <span className="min-w-0 break-all">{site.siteUrl}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
@@ -177,7 +177,7 @@ export default async function GscSitesPage() {
                       rel="noreferrer"
                       className="font-mono text-slate-600 hover:text-slate-900 inline-flex items-center gap-1"
                     >
-                      <span>{site.sitemapUrl}</span>
+                      <span className="min-w-0 break-all">{site.sitemapUrl}</span>
                       <ExternalLink className="w-3 h-3 text-slate-400" />
                     </a>
                   </div>

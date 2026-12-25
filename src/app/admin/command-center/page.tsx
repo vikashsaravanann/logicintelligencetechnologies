@@ -266,7 +266,7 @@ export default async function AdminDashboardPage() {
             <ul className="space-y-2">
               {byStep.map(({ step, count }) => (
                 <li key={step.step} className="grid grid-cols-[minmax(0,11rem)_1fr_2rem] items-center gap-3 text-xs">
-                  <span className="truncate text-slate-700">
+                  <span className="break-words text-slate-700">
                     {step.step}. {step.title}
                   </span>
                   <span className="h-2.5 overflow-hidden rounded-full bg-slate-100">
@@ -295,8 +295,8 @@ export default async function AdminDashboardPage() {
               {(recentOrders.data || []).map((o) => (
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{o.customer_name}</p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="break-words text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{o.customer_name}</p>
+                    <p className="break-words text-xs text-slate-500">
                       {PURPOSE_LABEL[o.purpose] || o.purpose} · {o.item_name}
                     </p>
                   </div>
@@ -322,8 +322,8 @@ export default async function AdminDashboardPage() {
                 <li key={l.id}>
                   <Link href={`/admin/leads/${l.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-[#1565C0]">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{l.name}</p>
-                      <p className="truncate text-xs text-slate-500">
+                      <p className="break-words text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{l.name}</p>
+                      <p className="break-words text-xs text-slate-500">
                         {[l.company, l.project_type].filter(Boolean).join(" · ") || "General enquiry"} · {formatIST(l.created_at, "date")}
                       </p>
                     </div>

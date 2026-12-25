@@ -234,13 +234,28 @@ export function sanitizeWinAnsi(str: string): string {
  */
 export function wrapText(text: string, maxWidth: number, font: any, fontSize: number): string[] {
   if (!text) return [];
+  if (tamilKit && TAMIL.test(text)) return tamilKit.wrap(text, font, fontSize, maxWidth);
   const isStd = font?.name?.includes("Helvetica");
   const sanitized = isStd ? sanitizeWinAnsi(text) : text;
   const words = sanitized.split(/\s+/);
   const lines: string[] = [];
   let currentLine = "";
 
-  for (const word of words) {
+  // A word wider than the line, such as a long email address, is cut into pieces that fit.
+  const pieces = words.flatMap((word) => {
+    if (font.widthOfTextAtSize(word, fontSize) <= maxWidth) return [word];
+    const parts: string[] = [];
+    let part = "";
+    for (const letter of word) {
+      if (part && font.widthOfTextAtSize(part + letter, fontSize) > maxWidth) {
+        parts.push(part);
+        part = letter;
+      } else part += letter;
+    }
+    return part ? [...parts, part] : parts;
+  });
+
+  for (const word of pieces) {
     const candidate = currentLine ? `${currentLine} ${word}` : word;
     const width = font.widthOfTextAtSize(candidate, fontSize);
     if (width <= maxWidth) {
@@ -273,7 +288,27 @@ interface LoadedAssets {
   isStandardFont: boolean;
 }
 
-async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
+const TAMIL = /[\u0b80-\u0bff]/;
+/** Loaded only when a name or a description contains Tamil letters, which the Poppins font does not have. */
+let tamilKit: typeof import("./branded/kit") | null = null;
+
+/** A page whose text may contain Tamil: those letters are drawn with the Tamil font. */
+function addTextPage(doc: PDFDocument, assets: LoadedAssets) {
+  const page = doc.addPage([595.28, 841.89]); // A4
+  const draw = page.drawText.bind(page);
+  page.drawText = (text: string, options?: any) => {
+    if (assets.isStandardFont || options?.font?.name?.includes("Helvetica")) return draw(sanitizeWinAnsi(text), options);
+    if (!tamilKit || !TAMIL.test(text)) return draw(text, options);
+    let x = options.x;
+    for (const run of tamilKit.fontRuns(tamilKit.clean(text, options.font), options.font)) {
+      draw(run.text, { ...options, x, font: run.font });
+      x += run.font.widthOfTextAtSize(run.text, options.size);
+    }
+  };
+  return page;
+}
+
+async function loadAssets(doc: PDFDocument, content: unknown): Promise<LoadedAssets> {
   doc.registerFontkit(fontkit);
 
   let fontBold: any;
@@ -293,6 +328,13 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
     fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   }
 
+  if (!isStandardFont && TAMIL.test(JSON.stringify(content) ?? "")) {
+    tamilKit ??= await import("./branded/kit");
+    const tamil = await tamilKit.tamilFonts(doc, content);
+    tamilKit.setFallbacks(fontRegular, tamil.regular);
+    for (const font of [fontBold, fontMedium]) tamilKit.setFallbacks(font, tamil.bold);
+  }
+
   let logoImage: any = null;
   try {
     logoImage = await doc.embedPng(fs.readFileSync(/*turbopackIgnore: true*/ LOGO_FILE));
@@ -304,20 +346,13 @@ async function loadAssets(doc: PDFDocument): Promise<LoadedAssets> {
 }
 
 /**
- * Generate a single-page A4 Tax Invoice PDF matching Claude reference structure.
+ * The invoice on A4. It goes on to further pages only when it has many lines.
  */
 export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promise<GeneratedPdfResult> {
   const doc = await PDFDocument.create();
-  const assets = await loadAssets(doc);
+  const assets = await loadAssets(doc, invoiceData);
 
-  // A4 dimensions: 595.28 pt x 841.89 pt
-  const page = doc.addPage([595.28, 841.89]);
-  const origDrawText = page.drawText.bind(page);
-  page.drawText = (text: string, options?: any) => {
-    const isStd = assets.isStandardFont || options?.font?.name?.includes("Helvetica");
-    const clean = isStd ? sanitizeWinAnsi(text) : text;
-    return origDrawText(clean, options);
-  };
+  let page = addTextPage(doc, assets);
   const { width, height } = page.getSize();
 
   // Strict Pure Black & White Monochrome Palette
@@ -447,7 +482,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
     invoiceData.client.email,
     ...(invoiceData.client.phone ? [invoiceData.client.phone] : []),
     invoiceData.client.gstin ? `GSTIN: ${invoiceData.client.gstin}` : `GSTIN: Unregistered / Consumer`,
-  ];
+  ].flatMap((text, i) => wrapText(text, rightMargin - colRightX, i === 0 ? assets.fontBold : assets.fontRegular, 8).map((line) => ({ line, strong: i === 0 })));
 
   const maxLines = Math.max(issuerLines.length, clientLines.length);
   for (let i = 0; i < maxLines; i++) {
@@ -461,12 +496,12 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
       });
     }
     if (i < clientLines.length) {
-      page.drawText(clientLines[i], {
+      page.drawText(clientLines[i].line, {
         x: colRightX,
         y: cursorY - i * 12,
         size: 8,
-        font: i === 0 ? assets.fontBold : assets.fontRegular,
-        color: i === 0 ? colorDark : colorMuted,
+        font: clientLines[i].strong ? assets.fontBold : assets.fontRegular,
+        color: clientLines[i].strong ? colorDark : colorMuted,
       });
     }
   }
@@ -497,6 +532,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
   const colTaxX = leftMargin + 395;
   const colAmountX = rightMargin;
 
+  const tableHead = () => {
   // Top Table Rule
   page.drawLine({
     start: { x: leftMargin, y: cursorY + 6 },
@@ -547,6 +583,15 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
   });
 
   cursorY -= 12;
+  };
+  tableHead();
+  /** Goes on to a new page when the next part would reach the footer. */
+  const makeRoom = (space: number, withHead: boolean) => {
+    if (cursorY - space > 62) return;
+    page = addTextPage(doc, assets);
+    cursorY = height - 48;
+    if (withHead) tableHead();
+  };
 
   // Render Table Line Items
   let calculatedSubtotal = 0;
@@ -556,6 +601,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
 
     // Wrap description if text exceeds table column width (~240pt)
     const descLines = wrapText(item.description, 235, assets.fontBold, 8.5);
+    makeRoom(descLines.length * 11 + (item.subDescription ? wrapText(item.subDescription, 235, assets.fontRegular, 7.5).length * 10 : 0), true);
 
     // Line 1: First line of Description Title
     page.drawText(descLines[0], {
@@ -681,6 +727,7 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
     true,
   ]);
 
+  makeRoom(totalsRows.length * totalsRowHeight + 70, false);
   for (const [label, val, isBold] of totalsRows) {
     page.drawText(label, {
       x: totalsColLabelX,
@@ -768,6 +815,9 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
 
   // 8. PROFESSIONAL STATUTORY FOOTER
   const footerLineY = 52;
+  const allPages = doc.getPages();
+  allPages.forEach((page, index) => {
+  const pageText = `Page ${index + 1} of ${allPages.length}`;
   page.drawLine({
     start: { x: leftMargin, y: footerLineY },
     end: { x: rightMargin, y: footerLineY },
@@ -797,13 +847,14 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
     },
   );
 
-  // Right Footer: Page 1 of 1
-  page.drawText("Page 1 of 1", {
-    x: rightMargin - assets.fontRegular.widthOfTextAtSize("Page 1 of 1", 7.5),
+  // Right footer: page number
+  page.drawText(pageText, {
+    x: rightMargin - assets.fontRegular.widthOfTextAtSize(pageText, 7.5),
     y: footerLineY - 12,
     size: 7.5,
     font: assets.fontRegular,
     color: colorMuted,
+  });
   });
 
   // Serialize and calculate SHA-256
@@ -815,20 +866,13 @@ export async function generateTaxInvoicePdf(invoiceData: TaxInvoiceData): Promis
 }
 
 /**
- * Generate a single-page A4 Payment Receipt PDF strictly matching Claude reference structure.
+ * The payment receipt on one A4 page.
  */
 export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData): Promise<GeneratedPdfResult> {
   const doc = await PDFDocument.create();
-  const assets = await loadAssets(doc);
+  const assets = await loadAssets(doc, receiptData);
 
-  // A4 dimensions: 595.28 pt x 841.89 pt
-  const page = doc.addPage([595.28, 841.89]);
-  const origDrawText = page.drawText.bind(page);
-  page.drawText = (text: string, options?: any) => {
-    const isStd = assets.isStandardFont || options?.font?.name?.includes("Helvetica");
-    const clean = isStd ? sanitizeWinAnsi(text) : text;
-    return origDrawText(clean, options);
-  };
+  const page = addTextPage(doc, assets);
   const { width, height } = page.getSize();
 
   // Strict Pure Black & White Monochrome Palette
@@ -958,7 +1002,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
     receiptData.client.email,
     ...(receiptData.client.phone ? [receiptData.client.phone] : []),
     receiptData.client.gstin ? `GSTIN: ${receiptData.client.gstin}` : `GSTIN: Unregistered / Consumer`,
-  ];
+  ].flatMap((text, i) => wrapText(text, rightMargin - colRightX, i === 0 ? assets.fontBold : assets.fontRegular, 8).map((line) => ({ line, strong: i === 0 })));
 
   const maxLines = Math.max(issuerLines.length, clientLines.length);
   for (let i = 0; i < maxLines; i++) {
@@ -972,12 +1016,12 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
       });
     }
     if (i < clientLines.length) {
-      page.drawText(clientLines[i], {
+      page.drawText(clientLines[i].line, {
         x: colRightX,
         y: cursorY - i * 12,
         size: 8,
-        font: i === 0 ? assets.fontBold : assets.fontRegular,
-        color: i === 0 ? colorDark : colorMuted,
+        font: clientLines[i].strong ? assets.fontBold : assets.fontRegular,
+        color: clientLines[i].strong ? colorDark : colorMuted,
       });
     }
   }

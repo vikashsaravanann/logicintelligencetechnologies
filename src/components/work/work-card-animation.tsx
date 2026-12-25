@@ -85,7 +85,7 @@ export default function WorkCardAnimation({
   };
 
   return (
-    <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#0B1528] text-white p-5 flex flex-col justify-between border-b border-slate-800/80">
+    <div className="relative w-full aspect-[16/10] overflow-clip bg-[#0B1528] text-white p-5 flex flex-col justify-between border-b border-slate-800/80">
       {/* Subtle Matrix Background (mirrors IndustryCardAnimation) */}
       <div className="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(#38BDF8_1px,transparent_1px)] [background-size:14px_14px]" />
       <div className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#1565C0]/25 blur-2xl group-hover:bg-[#1FA9A2]/30 transition-colors duration-500" />
@@ -107,9 +107,9 @@ export default function WorkCardAnimation({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400 mb-0.5">
             <Cpu className="w-3 h-3 text-sky-400 shrink-0" />
-            <span className="truncate">{spec.node}</span>
+            <span className="min-w-0 break-words">{spec.node}</span>
           </div>
-          <p className={`text-xs font-mono font-bold ${spec.accentColor} truncate`}>
+          <p className={`text-xs font-mono font-bold ${spec.accentColor}`}>
             {accentLabel || spec.stack}
           </p>
         </div>
@@ -127,10 +127,10 @@ export default function WorkCardAnimation({
       </div>
 
       {/* Bottom Telemetry & Title Bar */}
-      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-slate-400 pt-2.5 border-t border-slate-800/80">
-        <span className="flex items-center gap-1.5 text-slate-300 truncate max-w-[60%]">
+      <div className="relative z-10 flex items-start justify-between gap-2 text-[10px] font-mono text-slate-400 pt-2.5 border-t border-slate-800/80">
+        <span className="flex items-center gap-1.5 min-w-0 text-slate-300">
           <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
-          <span className="truncate">{title}</span>
+          <span className="min-w-0">{title}</span>
         </span>
         <span className="text-sky-400 font-semibold flex items-center gap-1 shrink-0">
           <Activity className="w-3 h-3" />

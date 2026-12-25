@@ -29,17 +29,17 @@ export default function IndustryCardAnimation({
   };
 
   return (
-    <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-6 border border-[#DFE7EF] bg-[#0B1528] text-white p-4 flex flex-col justify-between group-hover:border-[var(--lit-blue,#1565C0)]/60 transition-colors">
+    <div className="relative w-full aspect-video rounded-xl overflow-clip mb-6 border border-[#DFE7EF] bg-[#0B1528] text-white p-4 flex flex-col justify-between group-hover:border-[var(--lit-blue,#1565C0)]/60 transition-colors">
       {/* Subtle Matrix Background */}
       <div className="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(#38BDF8_1px,transparent_1px)] [background-size:14px_14px]" />
 
       {/* Top Header */}
-      <div className="relative z-10 flex items-center justify-between">
-        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-300 bg-slate-900/90 border border-slate-700 px-2.5 py-1 rounded shadow-xs flex items-center gap-1.5">
+      <div className="relative z-10 flex items-start justify-between gap-2">
+        <span className="min-w-0 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-300 bg-slate-900/90 border border-slate-700 px-2.5 py-1 rounded shadow-xs flex items-center gap-1.5">
           <Building2 className="w-3 h-3 text-sky-400" />
           {subtitle}
         </span>
-        <span className="flex items-center gap-1.5 text-[9px] font-mono font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded-full">
+        <span className="flex shrink-0 items-center gap-1.5 text-[9px] font-mono font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded-full">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
           Built by LIT
         </span>
@@ -56,7 +56,7 @@ export default function IndustryCardAnimation({
       </div>
 
       {/* Bottom Telemetry Bar */}
-      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800">
         <span className="flex items-center gap-1 text-slate-300">
           <ShieldCheck className="w-3 h-3 text-emerald-400" />
           <span>Secure by default</span>

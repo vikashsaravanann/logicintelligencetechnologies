@@ -165,7 +165,7 @@ export function ReportProblemTab() {
           reports.map((r) => (
             <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{r.summary}</p>
+                <p className="break-words text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{r.summary}</p>
                 <p className="font-mono text-[11.5px] text-[var(--lit-text-muted,#52677C)]">
                   {r.report_ref} · {r.category} · {new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
                 </p>

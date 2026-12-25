@@ -201,7 +201,7 @@ export default async function AnalyticsPage() {
             <ol className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
               {topItems.map(([name, v], i) => (
                 <li key={name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 truncate text-slate-700">
+                  <span className="min-w-0 break-words text-slate-700">
                     <span className="mr-2 text-xs text-slate-400">{i + 1}</span>
                     {name}
                   </span>
@@ -220,7 +220,7 @@ export default async function AnalyticsPage() {
             const rate = i > 0 && prev > 0 ? Math.round((f.count / prev) * 100) : null;
             return (
               <li key={f.label} className="grid grid-cols-[minmax(0,13rem)_1fr_5rem] items-center gap-3 text-xs sm:text-sm">
-                <span className="truncate text-slate-700">{f.label}</span>
+                <span className="break-words text-slate-700">{f.label}</span>
                 <span className="h-3 overflow-hidden rounded-full bg-slate-100">
                   <span className="block h-full rounded-full bg-[#1565C0]" style={{ width: `${(f.count / funnelMax) * 100}%` }} />
                 </span>

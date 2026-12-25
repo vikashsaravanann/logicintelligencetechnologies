@@ -320,7 +320,7 @@ export default async function EmailsPage() {
                       </div>
                     </td>
                     <td className="px-5 py-3.5 text-xs text-[var(--lit-navy,#0B2545)] max-w-[280px]">
-                      <span className="line-clamp-1 font-medium" title={subject}>
+                      <span className="font-medium" title={subject}>
                         {subject}
                       </span>
                     </td>

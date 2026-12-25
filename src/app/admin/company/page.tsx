@@ -122,10 +122,10 @@ export default async function AdminCompanyPage() {
               <Mail className="w-3.5 h-3.5 text-slate-400" />
               <span>Official Correspondence Email</span>
             </div>
-            <div className="text-sm font-medium text-slate-900 pt-1 flex items-center gap-1.5">
+            <div className="text-sm font-medium text-slate-900 pt-1 flex flex-wrap items-center gap-1.5">
               <a
                 href={`mailto:${creds.official_email}`}
-                className="text-blue-600 hover:underline"
+                className="min-w-0 break-all text-blue-600 hover:underline"
               >
                 {creds.official_email}
               </a>
@@ -141,12 +141,12 @@ export default async function AdminCompanyPage() {
               <Globe className="w-3.5 h-3.5 text-slate-400" />
               <span>Official Web Domain</span>
             </div>
-            <div className="text-sm font-medium text-slate-900 pt-1 flex items-center gap-1.5">
+            <div className="text-sm font-medium text-slate-900 pt-1 flex flex-wrap items-center gap-1.5">
               <a
                 href={creds.official_website}
                 target="_blank"
                 rel="noreferrer"
-                className="text-blue-600 hover:underline inline-flex items-center gap-1"
+                className="min-w-0 break-all text-blue-600 hover:underline inline-flex items-center gap-1"
               >
                 {creds.official_website}
                 <ExternalLink className="w-3.5 h-3.5" />

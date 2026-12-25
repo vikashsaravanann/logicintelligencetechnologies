@@ -25,7 +25,7 @@ export default function BlogCardAnimation({
       : "const system = await litMesh.dispatch({ state: 'DETERMINISTIC', retries: 0 });";
 
   return (
-    <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-[#DFE7EF] bg-[#0B1528] text-white p-4 flex flex-col justify-between group-hover:border-[var(--lit-blue,#1565C0)]/60 transition-colors">
+    <div className="relative w-full aspect-[16/10] overflow-clip border-b border-[#DFE7EF] bg-[#0B1528] text-white p-4 flex flex-col justify-between group-hover:border-[var(--lit-blue,#1565C0)]/60 transition-colors">
       {/* Background Matrix Pattern */}
       <div className="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(to_right,#38BDF820_1px,transparent_1px),linear-gradient(to_bottom,#38BDF820_1px,transparent_1px)] bg-[size:1.5rem_1.5rem]" />
 
@@ -37,7 +37,7 @@ export default function BlogCardAnimation({
         </span>
         <span className="text-[9px] font-mono font-semibold text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded-full flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-          Peer Reviewed
+          Article
         </span>
       </div>
 
@@ -47,9 +47,9 @@ export default function BlogCardAnimation({
           <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
           <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          <span className="ml-1 text-slate-400">spec://{slug.slice(0, 18)}...</span>
+          <span className="ml-1 text-slate-400">{category.toLowerCase()}</span>
         </div>
-        <p className="text-emerald-400 font-semibold truncate">
+        <p className="break-words text-emerald-400 font-semibold">
           {specCode}
         </p>
       </div>
@@ -58,7 +58,7 @@ export default function BlogCardAnimation({
       <div className="relative z-10 flex items-center justify-between text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800">
         <span className="flex items-center gap-1 text-slate-300">
           <FileText className="w-3 h-3 text-sky-400" />
-          <span>Technical Whitepaper</span>
+          <span>Read the article</span>
         </span>
         <span className="text-emerald-400 font-semibold">{readingTime}</span>
       </div>

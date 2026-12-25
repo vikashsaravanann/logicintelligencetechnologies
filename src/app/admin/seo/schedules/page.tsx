@@ -126,10 +126,10 @@ export default async function SeoSchedulesPage({
       </div>
 
       {/* Section 1: Deterministic Anchor & Slot Window Details */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Anchor Card */}
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
               Schedule started (UTC)
             </span>
@@ -145,7 +145,7 @@ export default async function SeoSchedulesPage({
 
         {/* Current Slot Card */}
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
               Active Cycle Slot
             </span>
@@ -170,7 +170,7 @@ export default async function SeoSchedulesPage({
 
         {/* Quota Consumption */}
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
               Est. Inspection Quota
             </span>
@@ -186,13 +186,13 @@ export default async function SeoSchedulesPage({
 
         {/* Credential & API Status */}
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="min-w-0 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
               GSC API Telemetry
             </span>
             <TruthfulStatusBadge status={creds.configured ? "CONFIGURED" : "UNCONFIGURED"} />
           </div>
-          <div className="text-xs font-mono truncate text-[var(--lit-navy,#0B2545)]">
+          <div className="text-xs font-mono break-all text-[var(--lit-navy,#0B2545)]">
             {creds.clientEmail || "Not authenticated"}
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
@@ -253,7 +253,7 @@ export default async function SeoSchedulesPage({
                     <div className="font-bold text-[var(--lit-navy,#0B2545)] font-mono text-xs">
                       {site.siteCode}
                     </div>
-                    <div className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5 truncate max-w-xs">
+                    <div className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5 break-words max-w-xs">
                       {site.domain}
                     </div>
                   </td>

@@ -206,7 +206,7 @@ export function DownloadsClient() {
                   Native macOS Liquid Glass vibrancy shell with transparent Overlay titlebar, `Cmd + Shift + L` global launcher, Google / GitHub / Email OTP login, and synced MCP/CLI workspace state.
                 </p>
               </div>
-              <div className="flex flex-col items-stretch gap-2.5 pt-2 sm:flex-row sm:justify-center md:justify-start">
+              <div className="flex flex-col items-stretch gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:justify-center md:justify-start">
                 <Link
                   href="/api/downloads/desktop?platform=macos"
                   prefetch={false}
@@ -245,7 +245,7 @@ export function DownloadsClient() {
                   Hardware-accelerated Windows Mica/Acrylic glass frame, `Ctrl + Shift + L` quick focus shortcut, OAuth 2.1 `logic-si://` deep linking, and automatic drag-and-drop file analysis.
                 </p>
               </div>
-              <div className="flex flex-col items-stretch gap-2.5 pt-2 sm:flex-row sm:justify-center md:justify-start">
+              <div className="flex flex-col items-stretch gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:justify-center md:justify-start">
                 <Link
                   href="/api/downloads/desktop?platform=windows"
                   prefetch={false}

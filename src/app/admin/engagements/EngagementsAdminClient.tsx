@@ -261,7 +261,7 @@ export default function EngagementsAdminClient({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
             <div className="w-full sm:w-64">
               <input
                 type="text"

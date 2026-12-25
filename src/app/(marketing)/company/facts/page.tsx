@@ -144,9 +144,9 @@ export default function CompanyFactsPage() {
                 href={COMPANY.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-base text-[var(--lit-blue)] hover:text-[#1FA9A2] font-semibold mt-1 flex items-center gap-1.5 hover:underline"
+                className="text-base text-[var(--lit-blue)] hover:text-[#1FA9A2] font-semibold mt-1 flex min-w-0 items-start gap-1.5 hover:underline"
               >
-                <Globe className="w-4 h-4" /> {COMPANY.websiteUrl}
+                <Globe className="mt-1 h-4 w-4 shrink-0" /> <span className="min-w-0">{COMPANY.websiteUrl}</span>
               </a>
             </div>
             <div className="bg-white p-4 rounded-xl border border-[#DFE7EF]">

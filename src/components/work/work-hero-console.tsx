@@ -95,7 +95,7 @@ export default function WorkHeroConsole({
                 </span>
               </div>
               <p className="text-xs font-bold text-[#121826] mb-1 leading-snug">{stg.name}</p>
-              <p className="text-[11px] font-mono text-[#52677C] line-clamp-2">{stg.desc}</p>
+              <p className="text-[11px] font-mono text-[#52677C]">{stg.desc}</p>
             </div>
           );
         })}

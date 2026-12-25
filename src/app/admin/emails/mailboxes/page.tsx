@@ -33,14 +33,14 @@ export default async function MailboxesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* HELLO Mailbox */}
         <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <Mail className="w-5 h-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-bold text-[var(--lit-navy,#0B2545)]">Business Inquiries (HELLO)</h3>
-                <p className="text-xs text-slate-500 font-mono">hello@logicintelligencetechnologies.in</p>
+                <p className="break-all text-xs text-slate-500 font-mono">hello@logicintelligencetechnologies.in</p>
               </div>
             </div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800">
@@ -69,14 +69,14 @@ export default async function MailboxesPage() {
 
         {/* NOREPLY Mailbox */}
         <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-xs">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
                 <Mail className="w-5 h-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-bold text-[var(--lit-navy,#0B2545)]">Transactional (NOREPLY)</h3>
-                <p className="text-xs text-slate-500 font-mono">no-reply@logicintelligencetechnologies.in</p>
+                <p className="break-all text-xs text-slate-500 font-mono">no-reply@logicintelligencetechnologies.in</p>
               </div>
             </div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800">

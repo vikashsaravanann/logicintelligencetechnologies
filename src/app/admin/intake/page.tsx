@@ -312,8 +312,8 @@ export default async function AdminIntakePage({
               <li key={i.key} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">{i.name}</p>
-                    <p className="truncate text-xs text-slate-500">{i.source}</p>
+                    <p className="break-words text-sm font-bold text-[var(--lit-navy,#0B2545)]">{i.name}</p>
+                    <p className="break-words text-xs text-slate-500">{i.source}</p>
                   </div>
                   <AdminPill tone={statusTone(i.status)}>{i.status}</AdminPill>
                 </div>

@@ -94,7 +94,7 @@ export default function CaseStudyContent({
                   key={m.label}
                   className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white flex flex-col items-center justify-center text-center shadow-xs hover:border-[#1565C0]/40 transition-colors"
                 >
-                  <p className="text-xl sm:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-1.5">{m.value}</p>
+                  <p className="text-xl sm:text-lg lg:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-1.5">{m.value}</p>
                   <p className="text-xs text-[#1565C0] font-mono tracking-wider uppercase font-semibold">{m.label}</p>
                 </div>
               ))}

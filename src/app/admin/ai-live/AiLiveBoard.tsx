@@ -159,7 +159,7 @@ export function AiLiveBoard({ initial }: { initial: AiLiveSnapshot }) {
                 <li key={`${r.at}-${i}`} className="lit-rise flex items-center gap-3 py-2.5 text-sm" style={{ animationDelay: `${i * 25}ms` }}>
                   <span className={`h-2 w-2 shrink-0 rounded-full ${r.ok ? "bg-emerald-500" : "bg-rose-500"}`} aria-label={r.ok ? "Succeeded" : "Failed"} />
                   <Icon className="h-4 w-4 shrink-0 text-sky-600" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate font-medium text-[var(--lit-navy,#0B2545)]">{r.model}{r.keyName ? <span className="font-normal text-[var(--lit-text-muted,#52677C)]"> · key “{r.keyName}”</span> : null}</span>
+                  <span className="min-w-0 flex-1 break-words font-medium text-[var(--lit-navy,#0B2545)]">{r.model}{r.keyName ? <span className="font-normal text-[var(--lit-text-muted,#52677C)]"> · key “{r.keyName}”</span> : null}</span>
                   <span className="hidden tabular-nums text-[var(--lit-text-muted,#52677C)] md:inline">{r.ok ? `${nf.format(r.tokens)} tokens` : `Error ${r.status ?? ""}`}</span>
                   <span className="hidden text-[var(--lit-text-muted,#52677C)] sm:inline">
                     {r.latencyMs !== null ? `${(r.latencyMs / 1000).toFixed(1)} s` : "—"}
@@ -193,7 +193,7 @@ function ModelCard({ m }: { m: ModelLive }) {
   return (
     <article className={`rounded-2xl border bg-white p-4 transition-shadow ${active ? "border-sky-300 shadow-[0_0_0_3px_rgba(14,165,233,0.12)]" : "border-[var(--lit-border-light,#DFE7EF)]"}`}>
       <header className="flex items-center justify-between gap-2">
-        <h3 className="truncate font-semibold text-[var(--lit-navy,#0B2545)]">{m.label}</h3>
+        <h3 className="font-semibold text-[var(--lit-navy,#0B2545)]">{m.label}</h3>
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? "bg-sky-50 text-sky-700" : "bg-slate-50 text-slate-500"}`}>
           <span className="relative flex h-2 w-2">
             {active && <span className="lit-ping absolute inline-flex h-full w-full rounded-full bg-sky-500" />}
@@ -221,7 +221,7 @@ function ModelCard({ m }: { m: ModelLive }) {
           <dd className={`mt-0.5 font-semibold tabular-nums ${m.errorRate > 5 ? "text-rose-600" : "text-[var(--lit-navy,#0B2545)]"}`}>{m.errorRate}%</dd>
         </div>
       </dl>
-      <p className="mt-3 truncate text-[11px] text-[var(--lit-text-muted,#52677C)]">
+      <p className="mt-3 break-words text-[11px] text-[var(--lit-text-muted,#52677C)]">
         Engines: {m.engines.map((e) => ENGINE_LABEL[e] ?? e).join(" → ")} · {nf.format(m.tokens24h)} tokens today
       </p>
     </article>
@@ -283,7 +283,7 @@ function FlowDiagram({ snap }: { snap: AiLiveSnapshot }) {
       <h2 id="flow-h" className="text-base font-semibold text-[var(--lit-navy,#0B2545)]">How requests flow (last hour)</h2>
       <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)]">Moving lines are live traffic; faster and thicker means more requests. Grey lines are fallback engines.</p>
 
-      <div ref={wrap} className="relative mt-5 grid grid-cols-1 gap-6 md:grid-cols-[1fr_1.15fr_1fr] md:gap-16">
+      <div ref={wrap} className="relative mt-5 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)] md:gap-10 lg:gap-16">
         <svg className="pointer-events-none absolute inset-0 hidden md:block" width={size.w} height={size.h} aria-hidden>
           {paths.map((p) => (
             <path

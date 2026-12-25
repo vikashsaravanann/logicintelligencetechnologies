@@ -153,8 +153,8 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
     <div className="space-y-6">
       {/* Top Architect Presence & SLA Banner */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="md:col-span-2 p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
+        <div className="md:col-span-2 p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3.5">
             <div className="relative">
               <div className="w-11 h-11 rounded-2xl bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 flex items-center justify-center font-bold text-sm">
                 LIT
@@ -162,23 +162,23 @@ export default function ClientMessagesView({ userEmail, threadId, initialMessage
               <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-                  Dedicated Solutions Lead
+                  Your project team
                 </h3>
                 <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Engineering Desk
+                  Messages
                 </span>
               </div>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                Principal Architect &amp; Solutions Engineering Squad
+                Logic Intelligence Technologies, Coimbatore
               </p>
             </div>
           </div>
 
           <div className="hidden sm:block text-right">
             <span className="text-[11px] font-mono uppercase text-[var(--lit-text-muted,#52677C)] block">
-              Response SLA
+              Usual reply
             </span>
             <span className="text-xs font-bold text-[var(--lit-navy,#0B2545)] font-mono">
               Next Business Day

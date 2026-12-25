@@ -280,7 +280,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
             {/* Filter Pills & Search */}
             <div className="flex flex-wrap items-center gap-3">
               {/* Status Tabs */}
-              <div className="flex items-center rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white p-0.5 text-xs">
+              <div className="flex flex-wrap items-center rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-white p-0.5 text-xs">
                 {STATUS_TABS.map((tab) => {
                   const isActive = statusFilter === tab.id;
                   const queryPart = query ? `&q=${encodeURIComponent(query)}` : "";
@@ -381,7 +381,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                           </div>
                         )}
                         {inv.description && (
-                          <div className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-0.5 line-clamp-1 max-w-xs">
+                          <div className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-0.5 max-w-xs">
                             {inv.description}
                           </div>
                         )}

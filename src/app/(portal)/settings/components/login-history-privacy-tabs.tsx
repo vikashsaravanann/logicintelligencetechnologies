@@ -91,7 +91,7 @@ export function LoginHistoryTab() {
                 </span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{r.device_label}</p>
+                    <p className="break-words text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{r.device_label}</p>
                     {idx === 0 && r.device_label === currentDevice ? (
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">Current</span>
                     ) : null}
@@ -171,7 +171,7 @@ export function PublicLinksAndKeysTab() {
           shares.map((r) => (
             <div key={r.slug} className="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-6">
               <div className="min-w-0 flex-1">
-                <a href={`/share/${r.slug}`} target="_blank" rel="noopener" className="block truncate text-[14.5px] font-semibold text-[var(--lit-navy,#0B2545)] hover:underline">
+                <a href={`/share/${r.slug}`} target="_blank" rel="noopener" className="block break-words text-[14.5px] font-semibold text-[var(--lit-navy,#0B2545)] hover:underline">
                   {r.title ?? "Shared chat"}
                 </a>
                 <p className="text-[12.5px] text-[var(--lit-text-muted,#52677C)]">
@@ -223,7 +223,7 @@ export function PublicLinksAndKeysTab() {
                 <KeyRound className="h-4 w-4 shrink-0 text-[#1565C0]" />
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-semibold text-[var(--lit-navy,#0B2545)]">{k.label} <span className="ml-1 font-mono text-[11px] uppercase text-[var(--lit-text-muted)]">({k.key_type})</span></p>
-                  <p className="truncate font-mono text-[11.5px] text-[var(--lit-text-muted,#52677C)]">{k.fingerprint_sha256}</p>
+                  <p className="break-words font-mono text-[11.5px] text-[var(--lit-text-muted,#52677C)]">{k.fingerprint_sha256}</p>
                 </div>
               </div>
               <button

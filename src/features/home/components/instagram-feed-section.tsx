@@ -84,7 +84,7 @@ export default function InstagramFeedSection() {
                   <h3 className="mt-1.5 text-base font-bold text-[#121826] group-hover:text-[#1565C0] transition-colors">
                     {item.title}
                   </h3>
-                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#475569]">
+                  <p className="mt-2 text-sm leading-6 text-[#475569]">
                     {item.summary}
                   </p>
                 </div>

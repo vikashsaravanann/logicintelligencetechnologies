@@ -47,7 +47,7 @@ export default async function StaffInvoicesPage() {
                   {r.updated_at ? ` · ${new Date(r.updated_at).toLocaleString()}` : ""}
                 </p>
                 {r.deliverable_summary ? (
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-600">{r.deliverable_summary}</p>
+                  <p className="mt-1 text-xs text-slate-600">{r.deliverable_summary}</p>
                 ) : null}
               </li>
             ))}

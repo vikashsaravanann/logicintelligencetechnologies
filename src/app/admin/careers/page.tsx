@@ -219,7 +219,7 @@ export default async function AdminCareersPage() {
 
                 <details className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-4 text-xs">
                   <summary className="cursor-pointer font-semibold text-[#0B2545]">
-                    Inspect Screening Answers &amp; Application Payload
+                    Show the answers and the application
                   </summary>
                   <pre className="mt-3 whitespace-pre-wrap font-mono text-[11px] text-[#334155] leading-relaxed">
                     {msg}

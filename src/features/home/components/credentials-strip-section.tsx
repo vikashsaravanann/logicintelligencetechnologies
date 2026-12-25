@@ -44,7 +44,7 @@ export default function CredentialsStripSection() {
       className="border-y border-[#E2E8F0] bg-[var(--lit-cloud)] py-6 relative"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+        <div className="grid grid-cols-2 max-[360px]:grid-cols-1 lg:grid-cols-4 gap-3 sm:gap-6">
           {assurances.map((item, i) => {
             const Icon = item.icon;
             return (

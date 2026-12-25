@@ -82,7 +82,7 @@ export default async function ClientInvoicesPage() {
             <span>Total Invoiced</span>
             <Receipt className="w-3.5 h-3.5 text-slate-500" />
           </div>
-          <div className="text-lg sm:text-xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins truncate">
+          <div className="text-lg sm:text-xl font-bold text-[var(--lit-navy,#0B2545)] font-poppins break-words">
             {formatINR(totalBilled)}
           </div>
           <p className="text-[10px] text-[var(--lit-text-muted,#52677C)] mt-0.5">
@@ -96,7 +96,7 @@ export default async function ClientInvoicesPage() {
             <span>Settled to Date</span>
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
           </div>
-          <div className="text-lg sm:text-xl font-bold text-emerald-700 font-poppins truncate">
+          <div className="text-lg sm:text-xl font-bold text-emerald-700 font-poppins break-words">
             {formatINR(paidAmount)}
           </div>
           <p className="text-[10px] text-emerald-600 mt-0.5 font-medium">
@@ -110,7 +110,7 @@ export default async function ClientInvoicesPage() {
             <span>Outstanding</span>
             <Clock className="w-3.5 h-3.5 text-amber-600" />
           </div>
-          <div className="text-lg sm:text-xl font-bold text-amber-700 font-poppins truncate">
+          <div className="text-lg sm:text-xl font-bold text-amber-700 font-poppins break-words">
             {formatINR(pendingAmount)}
           </div>
           <p className="text-[10px] text-amber-600 mt-0.5 font-medium">

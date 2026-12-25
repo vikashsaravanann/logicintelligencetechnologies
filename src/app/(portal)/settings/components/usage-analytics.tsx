@@ -118,7 +118,7 @@ export function UsageAnalytics({ planName, tier, limits, kpis, days, canUpgrade,
             <p className="mt-2 font-mono text-xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] tabular-nums sm:text-2xl">
               {card.value}
             </p>
-            <p className="mt-0.5 truncate text-[11.5px] text-[var(--lit-text-muted,#52677C)]">{card.sub}</p>
+            <p className="mt-0.5 break-words text-[11.5px] text-[var(--lit-text-muted,#52677C)]">{card.sub}</p>
           </div>
         ))}
       </div>

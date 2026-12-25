@@ -250,7 +250,7 @@ export default function ApiDocsInteractive() {
                   <EndpointIcon className="mt-1 h-4 w-4 shrink-0 text-[#1565C0]" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{endpoint.name}</span>
+                      <span className="min-w-0 break-words text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{endpoint.name}</span>
                       <span className="shrink-0 rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold">{endpoint.method}</span>
                     </span>
                     <code className="mt-1 block break-all text-[11px] text-[var(--lit-text-muted,#52677C)]">{endpoint.path}</code>

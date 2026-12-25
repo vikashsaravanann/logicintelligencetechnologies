@@ -84,7 +84,7 @@ export default function MasonryGrid({ projects }: { projects: PortfolioProject[]
                   ))}
                 </div>
 
-                <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between gap-2">
+                <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex flex-wrap items-center justify-between gap-2">
                   <Link
                     href={`/work/${project.slug}`}
                     className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1565C0] hover:text-[#0B2545] transition-all group/btn"
@@ -93,7 +93,7 @@ export default function MasonryGrid({ projects }: { projects: PortfolioProject[]
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-1" />
                   </Link>
                   {project.client && (
-                    <span className="text-[11px] text-slate-400 font-medium truncate max-w-[140px]">
+                    <span className="text-[11px] text-slate-500 font-medium">
                       {project.client}
                     </span>
                   )}

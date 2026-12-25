@@ -76,16 +76,16 @@ export default function ProductsPage() {
       <section className="py-8 px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
           {[
-            { label: "Own Products", value: "4 Products", note: "Voice, Vision, Health, Mobility" },
-            { label: "Execution Standard", value: "100% Deterministic", note: "Type-Safe Boundaries" },
+            { label: "Own Products", value: "5 Products", note: "AI, Voice, Vision, Health, Mobility" },
+            { label: "Quality Check", value: "Automated Tests", note: "Run before every release" },
             { label: "Groundline", value: "Human-Approved", note: "Vision-to-Action Assistance" },
-            { label: "Health Care", value: "Multi-Tenant", note: "FHIR-Ready Architecture" },
+            { label: "Health Care", value: "Multi-Tenant", note: "Separate data for each hospital" },
           ].map((metric) => (
             <div
               key={metric.label}
               className="rounded-2xl border border-[#DFE7EF] bg-white p-5 sm:p-6 text-center shadow-xs hover:shadow-md hover:border-[#1FA9A2]/40 transition-all duration-200"
             >
-              <p className="text-xl sm:text-2xl font-display font-bold text-[var(--lit-navy,#0B2545)] tracking-tight">
+              <p className="text-lg sm:text-2xl md:text-lg lg:text-2xl font-display font-bold text-[var(--lit-navy,#0B2545)] tracking-tight">
                 {metric.value}
               </p>
               <p className="text-[11px] sm:text-xs font-mono text-[var(--lit-blue,#1565C0)] uppercase tracking-wider mt-1 font-semibold">
@@ -160,7 +160,7 @@ export default function ProductsPage() {
                   </p>
 
                   {/* Verified Metrics Grid */}
-                  <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F7F9FC] border border-[#DFE7EF] mb-6 text-center">
+                  <div className="grid grid-cols-1 min-[361px]:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2 p-3 rounded-2xl bg-[#F7F9FC] border border-[#DFE7EF] mb-6 text-center">
                     {prod.metrics.map((m, idx) => (
                       <div key={idx} className="space-y-0.5">
                         <div className="text-xs sm:text-sm font-bold text-[var(--lit-navy,#0B2545)] font-mono">

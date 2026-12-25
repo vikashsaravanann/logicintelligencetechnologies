@@ -254,7 +254,7 @@ export default async function SeoOverviewPage({ searchParams }: { searchParams: 
                         rel="noreferrer"
                         className="hover:text-[var(--lit-teal,#1FA9A2)] inline-flex items-center gap-1"
                       >
-                        <span>{site.siteUrl}</span>
+                        <span className="min-w-0 break-all">{site.siteUrl}</span>
                         <ExternalLink className="w-3 h-3 text-slate-400" />
                       </a>
                     </td>

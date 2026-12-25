@@ -154,7 +154,7 @@ export default async function GscSiteDetailPage({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 hover:text-[var(--lit-teal,#1FA9A2)]"
                     >
-                      <span>{site.sitemapUrl}</span>
+                      <span className="min-w-0 break-all">{site.sitemapUrl}</span>
                       <ExternalLink className="w-3 h-3 text-slate-400" />
                     </a>
                   </td>

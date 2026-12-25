@@ -67,7 +67,7 @@ export default async function StaffAccountSecurityPage() {
           <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{c.label}</p>
             <p className="mt-1 text-sm font-semibold text-slate-900">{c.value}</p>
-            <p className="mt-0.5 truncate text-xs text-slate-500">{c.note}</p>
+            <p className="mt-0.5 break-words text-xs text-slate-500">{c.note}</p>
           </div>
         ))}
       </section>

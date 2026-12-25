@@ -5,6 +5,13 @@ body {
   color: var(--lit-ink, #121826);
   font-family: var(--font-primary, Inter, system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+/* A long web or email address breaks inside its box instead of pushing the box wider than the screen. */
+@layer base {
+  /* Hidden labels for screen readers stay inside the scrolling table instead of widening the page. */
+  .overflow-x-auto { position: relative; }
+  code, a[href^="mailto:"], a[href^="http"], .gl-root p, .gl-root li { overflow-wrap: anywhere; }
 }
 * { box-sizing: border-box; }
 img, video, canvas, svg { max-width: 100%; height: auto; }

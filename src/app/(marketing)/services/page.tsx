@@ -232,7 +232,7 @@ export default function ServicesPage() {
                     <p className="text-[11px] font-semibold mb-3 tracking-wider uppercase font-mono text-[#1FA9A2]">
                       {svc.subtitle}
                     </p>
-                    <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] line-clamp-3 mb-6 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6 leading-relaxed">
                       {svc.description}
                     </p>
                     {(() => {
@@ -250,9 +250,9 @@ export default function ServicesPage() {
                     {svc.whatWeBuild && svc.whatWeBuild.length > 0 && (
                       <div className="space-y-2 mb-6 pt-4 border-t border-[#DFE7EF]">
                         {svc.whatWeBuild.slice(0, 3).map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-2 text-xs text-[var(--lit-ink,#121826)]">
-                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#1FA9A2]" />
-                            <span className="truncate">{item}</span>
+                          <div key={idx} className="flex items-start gap-2 text-xs text-[var(--lit-ink,#121826)]">
+                            <CheckCircle2 className="mt-0.5 w-3.5 h-3.5 shrink-0 text-[#1FA9A2]" />
+                            <span className="min-w-0">{item}</span>
                           </div>
                         ))}
                       </div>

@@ -13,10 +13,10 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "success" | "info"
 type Size = "md" | "sm";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565C0]/40 disabled:opacity-50 disabled:pointer-events-none";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-center font-semibold leading-tight max-[380px]:whitespace-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565C0]/40 disabled:opacity-50 disabled:pointer-events-none";
 const SIZES: Record<Size, string> = {
-  md: "h-10 px-4 text-[13px]",
-  sm: "h-9 px-3 text-xs",
+  md: "min-h-10 px-4 py-1.5 text-[13px]",
+  sm: "min-h-9 px-3 py-1 text-xs",
 };
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-[var(--lit-btn-solid-bg,#0B2545)] text-[var(--lit-btn-solid-fg,#FFFFFF)] hover:opacity-90",

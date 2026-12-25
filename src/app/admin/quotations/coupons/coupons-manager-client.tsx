@@ -260,7 +260,7 @@ export function CouponsManagerClient({
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(["all", "active", "inactive"] as const).map((filter) => (
             <button
               key={filter}
@@ -368,7 +368,7 @@ export function CouponsManagerClient({
                           {coupon.campaign_name || "General Campaign"}
                         </div>
                         {coupon.description && (
-                          <div className="text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-1 mt-0.5">
+                          <div className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
                             {coupon.description}
                           </div>
                         )}

@@ -66,7 +66,7 @@ export default function CookiePolicyPage() {
               1. Cookie &amp; Storage Inventory
             </h2>
             <div className="overflow-x-auto rounded-3xl border border-[#DFE7EF] bg-white shadow-xs">
-              <table className="w-full text-left text-xs">
+              <table className="stack-table w-full text-left text-xs">
                 <thead className="bg-[#F8FAFC] font-semibold text-[#121826] border-b border-[#DFE7EF]">
                   <tr>
                     <th className="p-4">Cookie / Token</th>
@@ -78,10 +78,10 @@ export default function CookiePolicyPage() {
                 <tbody className="divide-y divide-[#DFE7EF]">
                   {COOKIE_INVENTORY.map((c) => (
                     <tr key={c.name}>
-                      <td className="p-4 font-mono font-bold text-[#121826]">{c.name}</td>
-                      <td className="p-4">{c.category}</td>
-                      <td className="p-4">{c.purpose}</td>
-                      <td className="p-4 font-mono text-[11px] text-[#52677C]">{c.duration}</td>
+                      <td data-label="Cookie / Token" className="p-4 font-mono font-bold text-[#121826]">{c.name}</td>
+                      <td data-label="Category" className="p-4">{c.category}</td>
+                      <td data-label="Purpose" className="p-4">{c.purpose}</td>
+                      <td data-label="Retention" className="p-4 font-mono text-[11px] text-[#52677C]">{c.duration}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -93,8 +93,8 @@ export default function CookiePolicyPage() {
             <h2 className="text-lg font-bold text-[#121826]">2. Managing Browser Cookies</h2>
             <p className="text-xs sm:text-sm leading-relaxed">
               You may configure your browser to block or clear cookies at any time. Please note that disabling strictly
-              necessary authentication cookies will prevent sign-in access to the Client, Staff, Admin, and engagement
-              Engagement portals, whereas public marketing pages remain fully accessible.
+              necessary authentication cookies will prevent sign-in access to the Client, Staff, Admin and Engagement
+              portals, whereas public marketing pages remain fully accessible.
             </p>
           </div>
 

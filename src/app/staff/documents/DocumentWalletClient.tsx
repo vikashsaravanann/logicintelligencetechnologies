@@ -60,7 +60,7 @@ export function DocumentWalletClient({ initialDocs }: { initialDocs: Doc[] }) {
           {docs.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
               <div className="min-w-0">
-                <p className="truncate font-medium text-slate-900">{d.fileName}</p>
+                <p className="break-words font-medium text-slate-900">{d.fileName}</p>
                 <p className="text-xs text-slate-500">
                   {d.mimeType || "file"}
                   {d.sizeBytes != null ? ` · ${(d.sizeBytes / 1024).toFixed(1)} KB` : ""}

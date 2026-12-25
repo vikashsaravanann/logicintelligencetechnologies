@@ -198,7 +198,7 @@ export default function BlogFilterableList({ posts }: Props) {
                   </Link>
                 </h2>
 
-                <p className="text-[var(--lit-text-muted,#52677C)] text-sm leading-relaxed mb-6 flex-grow font-light line-clamp-3">
+                <p className="text-[var(--lit-text-muted,#52677C)] text-sm leading-relaxed mb-6 flex-grow font-light">
                   {post.excerpt}
                 </p>
 

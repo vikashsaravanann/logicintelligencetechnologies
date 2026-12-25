@@ -195,9 +195,9 @@ export default async function WorkspaceOverviewPage({
                     className="p-3.5 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] hover:bg-slate-100 transition-colors flex items-center justify-between gap-3 shadow-2xs"
                   >
                     <div className="min-w-0 space-y-1">
-                      <p className="text-xs font-bold text-[var(--lit-navy,#0B2545)] truncate">{task.title}</p>
+                      <p className="text-xs font-bold text-[var(--lit-navy,#0B2545)] break-words">{task.title}</p>
                       {task.description && (
-                        <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] line-clamp-1">
+                        <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
                           {task.description}
                         </p>
                       )}

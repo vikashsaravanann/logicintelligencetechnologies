@@ -181,7 +181,7 @@ export default function InvestorsPage() {
                 key={m.metric}
                 className="p-5 sm:p-6 rounded-2xl bg-white border border-[var(--lit-border-light,#DFE7EF)] shadow-xs"
               >
-                <div className="text-lg sm:text-2xl font-bold font-mono text-[var(--lit-navy,#0B2545)]">
+                <div className="text-lg max-[360px]:text-sm sm:text-2xl font-bold font-mono text-[var(--lit-navy,#0B2545)]">
                   {m.metric}
                 </div>
                 <div className="text-xs font-semibold text-slate-800 mt-1">{m.label}</div>

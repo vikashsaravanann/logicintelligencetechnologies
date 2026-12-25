@@ -89,4 +89,23 @@ option:not([data-logic-theme="dark"] *) {
   caret-color: #000000 !important;
 }
 
+/* On phones every row of a wide table becomes a card with its column names, so no column is cut off. */
+@media (max-width: 767px) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; max-width: none; }
+  .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack-table tr { padding: 0.75rem 0; }
+  .stack-table td { padding: 0.375rem 1rem; white-space: normal; }
+  .stack-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font: 600 0.6875rem/1.4 var(--font-primary, Inter, system-ui, sans-serif);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #52677C;
+  }
+}
 
+/* Very large screens and TVs: everything measured in rem grows, so text is readable from a distance. */
+@media (min-width: 2560px) { html { font-size: 20px; } }
+@media (min-width: 3400px) { html { font-size: 28px; } }

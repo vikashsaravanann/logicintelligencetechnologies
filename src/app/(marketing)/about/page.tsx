@@ -140,7 +140,7 @@ export default function AboutPage() {
               key={item.label}
               className="rounded-2xl border border-[#DFE7EF] bg-white p-5 sm:p-6 text-center shadow-xs hover:shadow-md hover:border-[#1FA9A2]/40 transition-all duration-200"
             >
-              <p className="text-xl sm:text-2xl font-display font-bold text-[var(--lit-ink)] tracking-tight">
+              <p className="text-xl max-[360px]:text-base sm:text-2xl font-display font-bold text-[var(--lit-ink)] tracking-tight">
                 {item.value}
               </p>
               <p className="text-[11px] sm:text-xs font-mono text-[var(--lit-blue)] uppercase tracking-wider mt-1 font-semibold">

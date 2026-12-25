@@ -835,8 +835,8 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
                       className="mt-0.5 rounded border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-blue,#1565C0)] focus:ring-[var(--lit-blue,#1565C0)]"
                     />
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[var(--lit-navy,#0B2545)] truncate">{eng.companyName}</p>
-                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] truncate">{eng.projectTitle}</p>
+                      <p className="text-xs font-bold text-[var(--lit-navy,#0B2545)] break-words">{eng.companyName}</p>
+                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] break-words">{eng.projectTitle}</p>
                     </div>
                   </label>
                 );

@@ -343,7 +343,7 @@ export default function StaffProjectDetailClient({
                     </span>
                   </div>
 
-                  <p className="text-xs text-[var(--lit-text-muted,#52677C)] line-clamp-2">
+                  <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
                     {st.description || st.summary}
                   </p>
 

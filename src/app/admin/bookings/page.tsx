@@ -308,7 +308,7 @@ export default async function AdminBookingsPage() {
                       </td>
                       <td className="px-6 py-4 text-xs text-[var(--lit-text-muted,#52677C)] max-w-xs">
                         {b.notes ? (
-                          <div className="line-clamp-2 leading-relaxed" title={b.notes}>
+                          <div className="leading-relaxed" title={b.notes}>
                             {b.notes}
                           </div>
                         ) : (

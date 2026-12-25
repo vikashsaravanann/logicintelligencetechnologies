@@ -182,10 +182,10 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
       )}
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Total Workspaces</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Total Workspaces</span>
             <div className="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[var(--lit-blue,#1565C0)]">
               <Users className="w-4 h-4" />
             </div>
@@ -194,8 +194,8 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
         </div>
 
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Active Staff</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Active Staff</span>
             <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
               <CheckCircle2 className="w-4 h-4" />
             </div>
@@ -204,8 +204,8 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
         </div>
 
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Pending Setup</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Pending Setup</span>
             <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">
               <Sparkles className="w-4 h-4" />
             </div>
@@ -214,8 +214,8 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
         </div>
 
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Suspended</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="min-w-0 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">Suspended</span>
             <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">
               <PauseCircle className="w-4 h-4" />
             </div>
@@ -311,8 +311,8 @@ export default function WorkspacesDirectoryClient({ initialWorkspaces }: Props) 
                             {ws.employee.fullName.slice(0, 2).toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-[var(--lit-navy,#0B2545)] truncate">{ws.employee.fullName}</p>
-                            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] font-mono truncate">{ws.employee.email}</p>
+                            <p className="font-bold text-[var(--lit-navy,#0B2545)] break-words">{ws.employee.fullName}</p>
+                            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] font-mono break-words">{ws.employee.email}</p>
                           </div>
                         </div>
                       </td>

@@ -103,7 +103,7 @@ export default function PackagesAndServicesPage() {
                     <h3 className="text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2.5 tracking-tight group-hover:text-[#1565C0] transition-colors">
                       {service.title}
                     </h3>
-                    <p className="text-slate-600 text-sm leading-relaxed line-clamp-2">
+                    <p className="text-slate-600 text-sm leading-relaxed">
                       {service.subtitle}
                     </p>
                   </div>

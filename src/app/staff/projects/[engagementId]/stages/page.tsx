@@ -74,7 +74,7 @@ export default async function StaffStageInspectorPage({
                 {s.status}
               </span>
             </div>
-            {s.summary ? <p className="mt-1 text-xs text-slate-600 line-clamp-3">{s.summary}</p> : null}
+            {s.summary ? <p className="mt-1 text-xs text-slate-600">{s.summary}</p> : null}
           </li>
         ))}
         {(!stages || stages.length === 0) && (

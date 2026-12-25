@@ -336,10 +336,10 @@ export function QuotationRegistryClient({
 
                     {/* Client & Project */}
                     <td className="py-4 px-4 max-w-xs">
-                      <div className="font-semibold text-slate-900 truncate">
+                      <div className="font-semibold text-slate-900 break-words">
                         {q.company_name}
                       </div>
-                      <div className="text-xs text-[var(--lit-text-muted,#52677C)] truncate">
+                      <div className="text-xs text-[var(--lit-text-muted,#52677C)] break-words">
                         {q.project_title}
                       </div>
                       <div className="text-[11px] text-slate-400 font-mono mt-0.5">

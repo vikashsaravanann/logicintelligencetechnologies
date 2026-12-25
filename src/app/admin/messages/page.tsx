@@ -114,11 +114,11 @@ export default async function AdminMessagesPage({ searchParams }: Props) {
                     aria-current={on ? "page" : undefined}
                     className={`block px-4 py-3 ${on ? "bg-[#EFF6FF]" : "hover:bg-slate-50"}`}
                   >
-                    <p className="truncate text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{companyByEmail.get(em) || em}</p>
-                    <p className="truncate text-xs text-slate-500">{em}</p>
+                    <p className="break-words text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{companyByEmail.get(em) || em}</p>
+                    <p className="break-words text-xs text-slate-500">{em}</p>
                     <div className="mt-1.5 flex items-center justify-between gap-2">
                       {owners.length ? (
-                        <span className="truncate text-[11px] text-slate-600">To: {owners.join(", ")}</span>
+                        <span className="break-words text-[11px] text-slate-600">To: {owners.join(", ")}</span>
                       ) : (
                         <AdminPill tone="amber">No staff assigned</AdminPill>
                       )}
@@ -134,10 +134,10 @@ export default async function AdminMessagesPage({ searchParams }: Props) {
             <section className="flex min-h-[60vh] flex-col rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white">
               <header className="flex items-center justify-between gap-3 border-b border-[var(--lit-border-light,#DFE7EF)] px-4 py-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">
+                  <p className="break-words text-sm font-bold text-[var(--lit-navy,#0B2545)]">
                     {companyByEmail.get((selected.client_email || "").toLowerCase()) || selected.client_email}
                   </p>
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="break-words text-xs text-slate-500">
                     {(ownersByEmail.get((selected.client_email || "").toLowerCase()) ?? []).join(", ") || "No staff assigned. Assign one from Staff Workspaces."}
                   </p>
                 </div>

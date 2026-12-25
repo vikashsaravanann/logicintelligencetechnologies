@@ -188,12 +188,12 @@ export default async function ClientSupportPage() {
                       <td className="py-4 px-6 max-w-md">
                         <Link
                           href={`/support/${t.id}`}
-                          className="font-bold text-[var(--lit-navy,#0B2545)] hover:underline block truncate"
+                          className="font-bold text-[var(--lit-navy,#0B2545)] hover:underline block break-words"
                         >
                           {t.subject}
                         </Link>
                         {t.message && (
-                          <p className="text-xs text-[var(--lit-text-muted,#52677C)] truncate mt-0.5">
+                          <p className="text-xs text-[var(--lit-text-muted,#52677C)] break-words mt-0.5">
                             {t.message}
                           </p>
                         )}

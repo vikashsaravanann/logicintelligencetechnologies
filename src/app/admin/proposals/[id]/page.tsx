@@ -194,7 +194,7 @@ export default async function AdminProposalDetailPage({ params }: Props) {
             </span>
           </div>
           <div className="mt-4">
-            <span className="text-sm font-bold font-mono tracking-tight text-[var(--lit-navy,#0B2545)] block truncate">
+            <span className="text-sm font-bold font-mono tracking-tight text-[var(--lit-navy,#0B2545)] block break-words">
               {formatIST(proposal.created_at, "date")}
             </span>
             <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">
@@ -268,7 +268,7 @@ export default async function AdminProposalDetailPage({ params }: Props) {
           </p>
 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between gap-3 text-xs">
-            <span className="font-mono text-xs text-[var(--lit-navy,#0B2545)] truncate">
+            <span className="font-mono text-xs text-[var(--lit-navy,#0B2545)] break-words">
               /proposal/{proposal.secure_token}
             </span>
             <Link

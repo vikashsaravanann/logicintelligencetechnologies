@@ -141,7 +141,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
             <span>Target Completion</span>
             <Clock className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] font-poppins truncate">
+          <div className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] font-poppins break-words">
             {project.due_date ? formatIST(project.due_date, "date") : "Not set yet"}
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
@@ -213,7 +213,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins truncate">
+                      <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins break-words">
                         {member.name}
                       </h3>
                       {member.isPrimaryLead && (
@@ -226,7 +226,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
                       {member.role}
                     </p>
                     {member.bio && (
-                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1 line-clamp-2">
+                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">
                         {member.bio}
                       </p>
                     )}

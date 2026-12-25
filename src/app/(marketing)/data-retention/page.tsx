@@ -40,7 +40,7 @@ export default function DataRetentionPage() {
           <p className="border-b border-[#DFE7EF] pb-4 text-sm font-medium text-[#52677C]">Last updated: {LEGAL_LAST_UPDATED}</p>
 
           <div className="overflow-x-auto rounded-3xl border border-[#DFE7EF]">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="stack-table w-full text-left text-sm md:min-w-[640px]">
               <thead className="bg-[#F8FAFC] text-[11px] font-bold uppercase tracking-[0.08em] text-[#52677C]">
                 <tr>
                   <th className="p-4">Data</th>
@@ -51,9 +51,9 @@ export default function DataRetentionPage() {
               <tbody className="divide-y divide-[#EEF2F6]">
                 {ROWS.map((r) => (
                   <tr key={r.data}>
-                    <td className="p-4 align-top font-semibold text-[#121826]">{r.data}</td>
-                    <td className="p-4 align-top">{r.kept}</td>
-                    <td className="p-4 align-top text-[#52677C]">{r.control}</td>
+                    <td data-label="Data" className="p-4 align-top font-semibold text-[#121826]">{r.data}</td>
+                    <td data-label="How long we keep it" className="p-4 align-top">{r.kept}</td>
+                    <td data-label="Your control" className="p-4 align-top text-[#52677C]">{r.control}</td>
                   </tr>
                 ))}
               </tbody>

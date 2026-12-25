@@ -372,7 +372,7 @@ export function BroadcastForm() {
             </button>
           )}
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
           {TEMPLATES.map((tmpl) => (
             <button
               key={tmpl.id}
@@ -384,10 +384,10 @@ export function BroadcastForm() {
                   : "border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-text-muted,#52677C)] hover:border-slate-300 hover:bg-slate-50"
               }`}
             >
-              <span className="block text-[10px] font-mono font-semibold uppercase tracking-wider text-slate-400">
+              <span className="block text-[10px] font-mono font-semibold uppercase text-slate-500">
                 {tmpl.badge}
               </span>
-              <span className="block text-xs font-bold text-[var(--lit-navy,#0B2545)] mt-0.5 truncate">
+              <span className="block text-xs font-bold text-[var(--lit-navy,#0B2545)] mt-0.5 break-words">
                 {tmpl.name}
               </span>
             </button>
