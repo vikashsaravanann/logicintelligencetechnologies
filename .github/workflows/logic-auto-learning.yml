@@ -95,7 +95,7 @@ jobs:
         run: python evaluate.py --own checkpoints/logic-nano-lit --private --json-out checkpoints/logic-nano-lit/score.json
 
       - name: Previous best score
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: best-score.json
           key: logic-best-score-${{ github.run_id }}
@@ -117,7 +117,7 @@ jobs:
 
       - name: Save best score
         if: steps.gate.outputs.improved == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: best-score.json
           key: logic-best-score-${{ github.run_id }}
