@@ -314,6 +314,11 @@ export default function EngagementsAdminClient({
 
         {/* Engagements List */}
         <div className="space-y-4">
+          {filteredEngagements.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-[#DFE7EF] p-6 text-center text-sm text-[#52677C]">
+              {engagements.length === 0 ? "There are no client projects yet. Create the first one with the button above." : "No project matches your search."}
+            </p>
+          )}
           {filteredEngagements.map((eng) => {
             const isCopiedLink = copiedLinkRef === eng.engagement_ref;
             const isCopiedEmail = copiedEmailRef === eng.engagement_ref;

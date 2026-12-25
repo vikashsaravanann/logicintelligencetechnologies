@@ -41,9 +41,18 @@ const JOBS: ReadonlyArray<DueJob> = [
     everyMinutes: DAY,
     run: async () => {
       const sites = ALL_SITE_CODES.filter((code) => !CANONICAL_GSC_SITES[code].section);
-      const sent = await Promise.all(sites.map((code) => submitSitemap(code, CANONICAL_GSC_SITES[code].sitemapUrl).then((r) => Boolean((r as { ok?: boolean }).ok), () => false)));
-      if (sent.some((ok) => !ok)) throw new Error(`${sent.filter((ok) => !ok).length} of ${sent.length} sitemaps were not accepted by Google.`);
-      return `${sent.length} sitemaps sent`;
+      const sent = await Promise.all(
+        sites.map(async (code) => {
+          const r = await submitSitemap(code, CANONICAL_GSC_SITES[code].sitemapUrl).catch((e: unknown) => ({ ok: false, message: e instanceof Error ? e.message : "no answer" }));
+          return { name: CANONICAL_GSC_SITES[code].name, ...r };
+        }),
+      );
+      // A website that is not in the connected Google account needs a person, not a daily failure.
+      const noAccess = sent.filter((r) => !r.ok && /permission|forbidden|403|not found/i.test(r.message));
+      const failed = sent.filter((r) => !r.ok && !noAccess.includes(r));
+      if (failed.length) throw new Error(failed.map((r) => `${r.name}: ${r.message}`).join("; ").slice(0, 300));
+      const done = `${sent.filter((r) => r.ok).length} sent`;
+      return noAccess.length ? `${done}; add to Search Console first: ${noAccess.map((r) => r.name).join(", ")}` : done;
     },
   },
   {
