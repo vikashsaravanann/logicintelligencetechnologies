@@ -12,6 +12,7 @@ import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { sanitizeMultilineText, sanitizePersonName } from "@/lib/email/validation";
 import { insertLead } from "@/lib/forms/persist";
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -57,7 +58,12 @@ export async function POST(req: Request) {
 
     const submissionUuid = `CHK-${crypto.randomUUID().toUpperCase()}`;
 
-    const stored = await insertLead("checklist_leads", {
+    // The same person asking again gets the PDF or the confirmation again, but is not a second entry in the admin area.
+    const { data: earlier } = email
+      ? await supabaseAdmin.from("checklist_leads").select("id, answers").ilike("email", exactIlike(email)).order("created_at", { ascending: false }).limit(20)
+      : { data: null };
+    const same = (earlier ?? []).find((row) => JSON.stringify(row.answers ?? []) === JSON.stringify(answers));
+    const stored = same ? { ok: true as const, id: String(same.id) } : await insertLead("checklist_leads", {
       name: displayName === "there" ? "Anonymous" : displayName,
       email: email || "unknown@example.com",
       company: isLeadMagnet ? "Digital Checklist" : answers[1] || "",
@@ -117,7 +123,7 @@ export async function POST(req: Request) {
           category: "transactional",
           eventType: isLeadMagnet ? "resource-delivery" : "discovery-confirmation",
           templateKey: isLeadMagnet ? "checklist-download-email" : "lead-confirmation-email",
-          idempotencyKey: `${isLeadMagnet ? "resource" : "discovery"}:${idemBase}:customer`,
+          idempotencyKey: `${isLeadMagnet ? "resource" : "discovery"}:${idemBase}:customer${same ? `:${new Date().toISOString().slice(0, 13)}` : ""}`,
           react: isLeadMagnet
             ? React.createElement(ChecklistDownloadEmail, {
                 fullName: displayName,
@@ -139,7 +145,7 @@ export async function POST(req: Request) {
       }
     }
 
-    try {
+    if (!same) try {
       const emailResult = await sendEmail({
         to: getLeadNotificationRecipients(),
         from: "noReply",

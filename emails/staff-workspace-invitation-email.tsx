@@ -1,15 +1,8 @@
 import * as React from "react";
-import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
-import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailMuted, EmailNotice, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
+import { EmailFooter } from "./components/email-footer";
+import { EmailLayout } from "./components/email-layout";
 import { EMAIL } from "./components/email-styles";
 
 export interface StaffWorkspaceInvitationEmailProps {
@@ -36,111 +29,25 @@ export default function StaffWorkspaceInvitationEmail({
   const primaryActionUrl = verificationUrl || workspaceUrl;
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="workspace"
-      preview={`Your private LIT Staff Workspace (${jobTitle}) is ready.`}
-      eyebrow="Staff Identity & Provisioning"
-      heroTitle={`Welcome to Your LIT Staff Workspace`}
-      photoOverlayCtaLabel="ACCESS STAFF WORKSPACE"
-      photoOverlayCtaHref={primaryActionUrl}
+      preview={`Your staff workspace (${jobTitle}) is ready.`}
+      eyebrow="Staff Workspace"
+      title="Your staff workspace is ready"
     >
-      <EmailHeader subBrand="Staff Identity & Workspace Provisioning" />
       <EmailContent>
-        <EmailTitle>Your Staff Workspace Is Ready</EmailTitle>
         <EmailGreeting name={recipientName} />
-
-        <EmailBody>
-          A private, person-specific <strong>Logic Intelligence Technologies Staff Portal</strong> has been provisioned for your official account.
-        </EmailBody>
-
-        <div
-          style={{
-            margin: "20px 0",
-            maxWidth: "100%",
-            boxSizing: "border-box",
-            overflowWrap: "anywhere",
-            wordBreak: "break-word",
-            padding: "16px 20px",
-            backgroundColor: EMAIL.colors.surfaceMuted,
-            border: `1px solid ${EMAIL.colors.border}`,
-            borderRadius: "8px",
-          }}
-        >
-          <table style={{ width: "100%", maxWidth: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: "13px", wordBreak: "break-word", overflowWrap: "anywhere" }}>
-            <tbody>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600, width: "38%" }}>Official Account:</td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, fontWeight: 700 }}>{recipientEmail}</td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>Designation:</td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, fontWeight: 600 }}>{jobTitle} ({department})</td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>System Role:</td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.primary, fontWeight: 700, textTransform: "uppercase" }}>{systemRole}</td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.muted, fontWeight: 600 }}>Workspace ID:</td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, fontFamily: "monospace", fontSize: "12px" }}>{workspaceUuid}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <EmailBody>
-          Open the secure link below. You first see your <strong>role and permissions</strong>, then you choose your <strong>own password</strong>, and your Staff Portal opens. The link works once.
-        </EmailBody>
-
-        <div style={{ textAlign: "center", margin: "28px 0" }}>
-          <EmailButton href={primaryActionUrl}>
-            Activate My Workspace
-          </EmailButton>
-        </div>
-
-        <EmailBody>
-          After activation, sign in here:
-        </EmailBody>
-        <div style={{ textAlign: "center", margin: "16px 0 28px" }}>
-          <a href={workspaceUrl} style={{ color: EMAIL.colors.primary, fontSize: "13px", fontWeight: 600 }}>
-            Open Staff Sign-In
-          </a>
-        </div>
-
-        <div
-          style={{
-            margin: "20px 0",
-            maxWidth: "100%",
-            boxSizing: "border-box",
-            overflowWrap: "anywhere",
-            wordBreak: "break-word",
-            padding: "14px 18px",
-            backgroundColor: "#FFFBEB",
-            borderLeft: "4px solid #F59E0B",
-            borderRadius: "4px",
-            fontSize: "12.5px",
-            color: "#92400E",
-            lineHeight: "1.5",
-          }}
-        >
-          <strong>Security Notice:</strong>
-          <ul style={{ margin: "6px 0 0 0", paddingLeft: "20px" }}>
-            <li>For your security, passwords are <em>never</em> sent via email, and we never ask you for yours.</li>
-            <li>If the link has expired, ask the founder to send the invitation again.</li>
-            <li>Do not forward this email or share your workspace link.</li>
-          </ul>
-        </div>
-
-        <EmailMuted>
-          Direct Workspace Link: <br />
-          <a
-            href={workspaceUrl}
-            style={{ color: EMAIL.colors.primary, wordBreak: "break-all", overflowWrap: "anywhere", fontSize: "12px", textDecoration: "underline" }}
-          >
-            {workspaceUrl}
-          </a>
-        </EmailMuted>
+        <EmailBody>Welcome to Logic Intelligence Technologies. Your private staff workspace is ready.</EmailBody>
+        <EmailInfoGrid title="Your account">
+          <EmailInfoRow label="Account" value={recipientEmail} />
+          <EmailInfoRow label="Position" value={`${jobTitle} (${department})`} />
+          <EmailInfoRow label="Access Role" value={systemRole.replace(/[_-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} />
+          <EmailInfoRow label="Workspace ID" value={workspaceUuid} />
+        </EmailInfoGrid>
+        <EmailButton href={primaryActionUrl} align="center">Activate My Workspace</EmailButton>
+        <EmailBody>First you see your role and your permissions. Then you choose your own password, and your workspace opens. The link works once.</EmailBody>
+        <EmailNotice variant="warning" title="For your security">We never send passwords by email and never ask for yours. Please do not forward this email. If the link has expired, ask the founder for a new one.</EmailNotice>
+        <EmailMuted center>After the activation, sign in here: <a href={workspaceUrl} style={{ color: EMAIL.colors.text, fontWeight: 600 }}>Staff Sign-In</a></EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

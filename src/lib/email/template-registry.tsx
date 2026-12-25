@@ -40,6 +40,7 @@ import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-e
 import StaffPasswordChangedEmail from "@/emails/staff-password-changed-email";
 import ProjectInvitationEmail from "@/emails/project-invitation-email";
 import ClientRequestRoutedEmail from "@/emails/client-request-routed-email";
+import InboxReplyEmail from "@/emails/inbox-reply-email";
 import DigitalAgreementDispatchEmail from "@/emails/digital-agreement-dispatch-email";
 import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email";
 import OrderPaidEmail from "@/emails/order-paid-email";
@@ -749,10 +750,20 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
         projectTitle="Enterprise Healthcare AI Deployment"
         requestedRole="Technical Collaborator"
         invitationUrl="https://www.logicintelligencetechnologies.in/admin/invitations/sample-token/accept"
-        inviterName="Engineering Leadership"
+        inviterName="Vikash Saravanan"
         expiresInDays={7}
       />
     ),
+  },
+  "inbox-reply": {
+    key: "inbox-reply",
+    name: "Reply from the Channel Inbox",
+    category: "operational",
+    description: "The answer to somebody who wrote to the company by email.",
+    defaultSender: "hello@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "Re: Website for a clinic",
+    getElement: () => <InboxReplyEmail subject="Website for a clinic" reply={"Hello Priya,\n\nThank you for your message. For your website we need:\n\n- the pages that you want\n- your logo and your pictures\n- the date on which it should be online\n\nWith this information we send you a **written quotation**."} />,
   },
   "client-request-routed": {
     key: "client-request-routed",
@@ -1190,7 +1201,6 @@ export async function renderTemplatePreview(key: string) {
     .map((m) => m.replace(/^href="/, "").replace(/"$/, ""))
     .filter((href) => !href.startsWith("mailto:") && !href.startsWith("#"));
 
-  const templateVariant: "A" | "B" = html.includes("lit-b-canvas") ? "B" : "A";
   const brandLogo: "lit" | "logic-si" = html.includes("logic-si-logo.png") ? "logic-si" : "lit";
   const htmlBytes = Buffer.byteLength(html, "utf8");
 
@@ -1199,7 +1209,6 @@ export async function renderTemplatePreview(key: string) {
     html,
     plainText,
     links: Array.from(new Set(links)),
-    templateVariant,
     brandLogo,
     htmlBytes,
   };

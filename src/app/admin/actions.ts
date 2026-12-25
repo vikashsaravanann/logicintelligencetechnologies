@@ -1,5 +1,6 @@
 "use server";
 
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { inBackground } from "@/lib/ops/background";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send-email";
@@ -245,7 +246,8 @@ export async function sendConsultationConfirmationAction(
   return { success: true as const, messageId: emailRes.messageId, recipient: booking.email as string, remindersScheduled };
 }
 
-export async function sendAdminEmail(to: string, subject: string, message: string) {
+/** With `leadId` the email answers that enquiry: it is marked as answered, and the person can send the same form again. */
+export async function sendAdminEmail(to: string, subject: string, message: string, leadId?: string) {
   const session = await requireCapabilityAction("emails.send", "email.send_adhoc");
   const actor = actorOf(session);
   if (!isValidEmail(to) || typeof subject !== "string" || !subject.trim() || subject.length > 300 ||
@@ -269,6 +271,14 @@ export async function sendAdminEmail(to: string, subject: string, message: strin
     metadata: { subject, delivered: success && !skipped, skipped: Boolean(skipped) },
   });
   if (!success) throw new Error("Could not send email");
+  if (leadId && !skipped && z.string().uuid().safeParse(leadId).success) {
+    const now = new Date().toISOString();
+    const { error } = await supabaseAdmin.from("contact_leads").update({ last_replied_at: now, last_contacted_at: now, updated_at: now }).eq("id", leadId).ilike("email", exactIlike(to));
+    if (!error) await supabaseAdmin.from("contact_leads").update({ pipeline_stage: "answered" }).eq("id", leadId).eq("pipeline_stage", "new_lead");
+    else console.error("[lead answered]", error.message);
+    revalidatePath(`/admin/leads/${leadId}`);
+    revalidatePath("/admin/intake");
+  }
   return { success: true, delivered: !skipped };
 }
 
@@ -319,6 +329,11 @@ export async function replyToSupportTicket(ticketId: string, message: string) {
     outcome: result.success ? "succeeded" : "failed",
     metadata: { delivered: result.success && !result.skipped, emailStatus: result.status },
   });
+  if (result.success && !result.skipped) {
+    // Answered: the person can open a new ticket about the same subject.
+    const { error: statusError } = await supabaseAdmin.from("support_tickets").update({ status: "Waiting on Client" }).eq("id", ticketId).in("status", ["Open", "In Progress", "new", "in_progress"]);
+    if (statusError) console.error("[support reply] status not saved:", statusError.message);
+  }
   if (ticket.user_id) {
     inBackground(() => dispatchUserNotification({
       userId: ticket.user_id,

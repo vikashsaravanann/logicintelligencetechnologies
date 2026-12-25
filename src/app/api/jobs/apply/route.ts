@@ -8,7 +8,9 @@ import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { preparePdfAttachment } from "@/lib/email/attachments";
 import { sanitizeMultilineText, sanitizePersonName } from "@/lib/email/validation";
+import { earlierApplication, oneAtATime } from "@/lib/forms/earlier";
 import { insertLead } from "@/lib/forms/persist";
+import { REPLY_TIME } from "@/config/reply-times";
 import { isAdminClientConfigured, supabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -85,7 +87,12 @@ async function uploadResumeToStorage(
   }
 }
 
+/** One application for each person and role. Nothing is stored or emailed for a second one. */
+const alreadyApplied = (seat: string) =>
+  NextResponse.json({ ok: false, success: false, already: true, error: `You have already applied for ${seat}. We contact you ${REPLY_TIME.application}.` }, { status: 409 });
+
 export async function POST(req: Request) {
+  let done: (() => Promise<void>) | null = null;
   try {
     if (!(await rateLimit(`jobs:${clientIp(req)}`, 5, 15 * 60_000))) {
       return NextResponse.json(
@@ -156,6 +163,10 @@ export async function POST(req: Request) {
         parsedAnswers = {};
       }
 
+      seat = sanitizePersonName(rawSeat, 120);
+      done = await oneAtATime(`job:${rawEmail}:${seat}`);
+      if (!done || (await earlierApplication({ email: rawEmail, phone: rawPhone, seat }))) return alreadyApplied(seat);
+
       let resumePath: string | null = null;
       let resumeFilename = "";
 
@@ -194,7 +205,6 @@ export async function POST(req: Request) {
       email = rawEmail;
       phone = sanitizePersonName(rawPhone, 40);
       city = sanitizePersonName(rawCity, 80);
-      seat = sanitizePersonName(rawSeat, 120);
 
       const answerLines = Object.entries(parsedAnswers).map(
         ([k, v]) => `${k.toUpperCase()}: ${sanitizeMultilineText(String(v || ""), 2000)}`
@@ -233,6 +243,8 @@ export async function POST(req: Request) {
       phone = sanitizePersonName(d.phone, 40);
       city = sanitizePersonName(d.city, 80);
       seat = sanitizePersonName(d.seat, 120);
+      done = await oneAtATime(`job:${email}:${seat}`);
+      if (!done || (await earlierApplication({ email, phone, seat }))) return alreadyApplied(seat);
 
       let resumePath: string | null = null;
       if (d.cvBase64 && d.cvName) {
@@ -335,6 +347,7 @@ export async function POST(req: Request) {
       ok: true,
       success: true,
       message: "Application received",
+      id: stored.id,
     });
   } catch (e) {
     console.error("[jobs] apply", e);
@@ -342,5 +355,7 @@ export async function POST(req: Request) {
       { ok: false, success: false, error: "Could not send application." },
       { status: 500 }
     );
+  } finally {
+    await done?.();
   }
 }

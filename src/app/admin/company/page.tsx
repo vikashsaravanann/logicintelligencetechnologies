@@ -5,6 +5,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
 import CompanySettingsForm from "./company-settings-form";
+import { CompanyDocuments } from "./CompanyDocuments";
+import { isFounderAccount } from "@/lib/auth/founder-account";
 import { DEFAULT_COMPANY_CREDENTIALS } from "@/lib/payments/calculations";
 import { getCashfreeMode, isCashfreeConfigured } from "@/lib/payments/cashfree";
 import { COMPANY } from "@/config/company";
@@ -206,6 +208,8 @@ export default async function AdminCompanyPage() {
           </div>
         </div>
       </div>
+
+      <CompanyDocuments founder={isFounderAccount(session)} />
     </div>
   );
 }

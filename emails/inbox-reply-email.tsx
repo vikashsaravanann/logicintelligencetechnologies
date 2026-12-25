@@ -1,9 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailContent, bodyStyle } from "./components/email-content";
-import { TEMPLATE_B } from "@/lib/email/templates/templateB";
 
 export interface InboxReplyEmailProps {
   /** The reply text. Supports **bold**, "- " bullet lines and blank-line paragraphs. */
@@ -15,7 +13,7 @@ export interface InboxReplyEmailProps {
 function inline(text: string, keyBase: string): React.ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
-      <strong key={`${keyBase}-${i}`} style={{ color: "#0B2545" }}>{part.slice(2, -2)}</strong>
+      <strong key={`${keyBase}-${i}`}>{part.slice(2, -2)}</strong>
     ) : (
       <React.Fragment key={`${keyBase}-${i}`}>{part}</React.Fragment>
     ),
@@ -57,20 +55,15 @@ function blocks(reply: string): React.ReactNode[] {
 export default function InboxReplyEmail({ reply, subject }: InboxReplyEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="notification"
       preview={subject ? `Re: ${subject}` : "A reply from Logic Intelligence Technologies"}
-      heroHeadline="THANK YOU FOR WRITING TO US"
-      heroScriptLine="Logic Intelligence Technologies"
-      heroCtaLabel="VISIT OUR WEBSITE"
-      heroCtaHref="https://www.logicintelligencetechnologies.in"
-      sectionScriptHeading="Our reply"
+      eyebrow="Our Reply"
+      title="Thank you for writing to us"
     >
-      <EmailHeader />
       <EmailContent>
         {/* A div, not <p>: the reply contains its own paragraphs and lists. */}
-        <div style={{ ...bodyStyle, color: TEMPLATE_B.ink, fontFamily: TEMPLATE_B.fontSans, margin: 0 }}>{blocks(reply)}</div>
+        <div style={{ ...bodyStyle, margin: 0 }}>{blocks(reply)}</div>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

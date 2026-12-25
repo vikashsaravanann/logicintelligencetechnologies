@@ -1,15 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailMuted } from "./components/email-content";
 
 interface PasswordResetEmailProps {
   fullName: string;
@@ -22,36 +15,17 @@ export const PasswordResetEmail = ({
 }: PasswordResetEmailProps) => {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="security"
       preview="Reset your password — Logic Intelligence Technologies"
-      heroHeadline="RESET YOUR PASSWORD"
-      heroScriptLine="Secure Account Recovery"
-      heroCtaLabel="RESET PASSWORD"
-      heroCtaHref={resetLink}
-      sectionScriptHeading="Account Recovery"
-      envelopeSlip={{
-        title: "PASSWORD RESET REQUEST",
-        rows: [
-          { leftLabel: "Account Holder", leftValue: fullName, rightLabel: "Link Validity", rightValue: "Single-use token" },
-        ],
-      }}
-      envelopeFootnote="If you did not request a password reset, you can safely ignore this email."
+      eyebrow="Security"
+      title="Reset your password"
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>Reset your password</EmailTitle>
         <EmailGreeting name={fullName} />
-        <EmailBody>
-          We received a request to reset the password for your Logic Intelligence
-          Technologies account.
-        </EmailBody>
-        <EmailButton href={resetLink}>Reset password</EmailButton>
-        <EmailMuted>
-          This link expires for security. If you did not request a reset, you can
-          ignore this email.
-        </EmailMuted>
+        <EmailBody>We received a request to choose a new password for your account.</EmailBody>
+        <EmailButton href={resetLink}>Choose New Password</EmailButton>
+        <EmailMuted center>The link works once and only for a short time. If you did not ask for this, you can ignore this email. Your password stays the same.</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

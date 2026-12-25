@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface MemoryImportCompletedEmailProps {
@@ -28,36 +21,23 @@ export default function MemoryImportCompletedEmail({
 }: MemoryImportCompletedEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="onboarding"
       preview={`${importedCount} Personal Intelligence memories imported safely.`}
-      heroHeadline="MEMORY IMPORTED"
-      heroScriptLine="Personal Intelligence synced"
-      heroCtaLabel="REVIEW MEMORIES"
-      heroCtaHref={memoryUrl}
-      sectionScriptHeading="Import Receipt"
-      envelopeSlip={{
-        title: "MEMORY SYNC SLIP",
-        rows: [
-          { leftLabel: "Imported Items", leftValue: `${importedCount} facts`, rightLabel: "Source", rightValue: sourceLabel },
-          { leftLabel: "PII Safety Scan", leftValue: `${scrubbedCount} verified`, rightLabel: "Isolation", rightValue: "User-scoped" },
-        ],
-      }}
-      envelopeFootnote="All Personal Intelligence facts stay isolated to your account and can be edited or erased anytime."
+      eyebrow="Memory"
+      title="Your memories were imported"
+      facts={[
+        { label: "Imported", value: String(importedCount) },
+        { label: "Source", value: sourceLabel },
+        { label: "Checked", value: String(scrubbedCount) },
+      ]}
+      note="Only you can see these memories. You can change or delete them at any time."
     >
       <EmailContent>
-        <EmailTitle>
-          Memory Import <EmailHighlight>Complete</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We successfully imported <strong>{importedCount}</strong> verified preferences into your Personal Intelligence memory store across Logic Swift, Core, Prism, Forge and Apex.
-        </EmailBody>
-        <EmailNotice title="Strict Privacy Boundary">
-          Secrets and payment tokens are filtered automatically during import. Manage or delete individual facts anytime in Personal Intelligence settings.
-        </EmailNotice>
-        <EmailButton href={memoryUrl}>Inspect Personal Intelligence</EmailButton>
+        <EmailBody>We have imported <strong>{importedCount}</strong> memories. Logic Super Intelligence now uses them in its answers.</EmailBody>
+        <EmailNotice title="Your privacy">Passwords, keys and payment details are removed during the import.</EmailNotice>
+        <EmailButton href={memoryUrl}>View Your Memories</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

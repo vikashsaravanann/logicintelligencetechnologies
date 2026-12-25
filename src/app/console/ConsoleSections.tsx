@@ -297,10 +297,12 @@ export function SupportAndCommsSection({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: userEmail.split("@")[0] || "Console developer",
+          fullName: userEmail.split("@")[0] || "Console developer",
           email: userEmail,
-          topic: `Console Support: ${subject.trim()}`,
-          message: message.trim(),
+          projectType: "Developer Console support",
+          description: `${subject.trim()}\n\n${message.trim()}`,
+          enquiryType: "general",
+          pageUrl: window.location.href,
         }),
       });
       if (!res.ok) throw new Error();

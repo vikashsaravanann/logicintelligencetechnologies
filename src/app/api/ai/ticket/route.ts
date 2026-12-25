@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send-email";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
@@ -34,6 +35,11 @@ export async function POST(request: Request) {
     if (!isValidEmail(email)) {
       return NextResponse.json({ ok: false, error: "Email is required so we can reply." }, { status: 400 });
     }
+
+    const { data: same } = user
+      ? await supabaseAdmin.from("support_tickets").select("id").eq("user_id", user.id).eq("status", "Open").eq("message", summary).limit(1).maybeSingle()
+      : await supabaseAdmin.from("contact_leads").select("id").ilike("email", exactIlike(email)).eq("message", summary).is("last_replied_at", null).limit(1).maybeSingle();
+    if (same) return NextResponse.json({ ok: true, already: true });
 
     const saved = user
       ? await supabaseAdmin.from("support_tickets").insert({

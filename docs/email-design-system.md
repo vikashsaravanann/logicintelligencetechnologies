@@ -1,27 +1,16 @@
-# Email design system — Logic Intelligence Technologies
+# Email design
 
-## Principles
+All emails have one design. It follows the company's PDF documents and ends with the footer of the website.
 
-- White page and card background (`#ffffff`)
-- Centered 640px container
-- Circular official logo (64px) + single-line company name
-- **No banner images** in any outgoing email
-- Short, professional, human copy
-- One primary CTA when action is required
-- Email-safe fonts: Arial, Helvetica, sans-serif
-- Gmail / Outlook / Apple Mail compatible
+- **Frame:** `emails/components/email-layout.tsx`. Logo and address, a short label, the title, the main facts, the message, the footer.
+- **Parts:** `emails/components/email-content.tsx` (text, boxes, lists, notices), `email-button.tsx`, `email-footer.tsx`, `email-styles.ts`.
+- **Colours:** black text on white, light sky blue for lines and boxes. No text on pictures, no light text, no text below 12 px.
+- **Boxes:** all boxes of a message have the same width, stand in the middle and have curved corners.
+- **Footer:** the same links and columns as `src/components/layout/footer.tsx`. Change both together.
+- **Wording:** short sentences, only facts that are true today. LIT is not registered for GST, so no email may promise a GST invoice.
 
-## Components
+Previews: `/admin/email-preview` (`src/lib/email/template-registry.tsx`). A new template needs an entry there.
 
-- `email-layout.tsx` — white shell
-- `email-header.tsx` — circular logo + name
-- `email-footer.tsx` — site · privacy · terms · contact
-- `email-button.tsx` — primary CTA
-- `email-content.tsx` — title/greeting/body helpers
-- `email-styles.ts` — tokens
+Sign-in emails: `npm run emails:auth` writes `supabase/templates/*.html`. They become active only when the same text is saved in the Supabase dashboard under Authentication, Emails.
 
-## Rules
-
-1. No banner / dark full-bleed headers
-2. No secrets in body
-3. Preserve Reply-To and outbox at send layer
+Tests: `tests/unit/all-email-designs.test.tsx` (contrast, sizes, footer) and `tests/unit/email-challenger-stress.test.ts` (width, equal boxes, curved corners on a small phone).

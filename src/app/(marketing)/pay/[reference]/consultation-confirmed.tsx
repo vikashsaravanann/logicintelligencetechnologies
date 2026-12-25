@@ -3,6 +3,7 @@ import { CalendarClock, Video, Mail, FileText, User, Phone, Building2, Receipt, 
 import { formatPaise } from "@/config/catalog";
 import { formatConsultationDateTime } from "@/lib/calendar/consultation-ics";
 import { COMPANY, whatsappChatUrl } from "@/config/company";
+import { RememberSent } from "@/components/shared/AlreadySent";
 import type { PaymentOrderRow } from "@/lib/payments/checkout";
 
 export interface ConsultationBooking {
@@ -59,6 +60,7 @@ export default function ConsultationConfirmed({ order, booking }: { order: Payme
 
   return (
     <main className="px-4 py-14 sm:py-20">
+      {booking?.slot_time ? <RememberSent form="consultation" id={order.booking_id ?? undefined} note={slot ?? undefined} until={booking.slot_time} /> : null}
       <div className="max-w-3xl mx-auto">
         <div className="text-center">
           <div className="relative mx-auto w-24 h-24 lit-confirm-badge">

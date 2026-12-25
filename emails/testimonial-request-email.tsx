@@ -1,15 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface TestimonialRequestEmailProps {
@@ -23,27 +16,18 @@ export default function TestimonialRequestEmail({
 }: TestimonialRequestEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="support"
       preview="How did we do? We would value your feedback"
-      eyebrow="Client Feedback · Logic Intelligence Technologies"
-      heroTitle="How did we do on your build?"
-      photoOverlayCtaLabel="SHARE FEEDBACK"
-      photoOverlayCtaHref={reviewLink || `${EMAIL.siteUrl}/contact`}
+      eyebrow="Your Feedback"
+      title="We would value your feedback"
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>We would value your feedback</EmailTitle>
         <EmailGreeting name={fullName} />
-        <EmailBody>
-          If our work met your expectations, a short testimonial helps other
-          teams decide with confidence. It only takes a minute.
-        </EmailBody>
+        <EmailBody>Were you happy with our work? A few words from you help other people to decide.</EmailBody>
         <EmailButton href={reviewLink || `${EMAIL.siteUrl}/contact`}>
-          Share feedback
+          Share Feedback
         </EmailButton>
-        <EmailMuted>— Logic Intelligence Technologies</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

@@ -524,13 +524,13 @@ export async function sendCareerApplicationUpdateEmail(params: {
   stageLabel: string;
   note: string;
   applicationKey: string;
-}) {
+}): Promise<boolean> {
   const clean = normalizeEmail(params.email);
-  if (!isValidEmail(clean)) return;
-  await sendEmail({
+  if (!isValidEmail(clean)) return false;
+  const { success, skipped } = await sendEmail({
     to: clean,
     from: "hello",
-    subject: `Application update (${params.stageLabel}) — ${params.roleTitle}`,
+    subject: `Your application for ${params.roleTitle}: ${params.stageLabel}`,
     category: "transactional",
     eventType: "career_application_update",
     templateKey: "career-application-update",
@@ -542,6 +542,7 @@ export async function sendCareerApplicationUpdateEmail(params: {
       note: params.note,
     }),
   });
+  return success && !skipped;
 }
 
 export async function sendNewDeviceSigninEmail(params: {

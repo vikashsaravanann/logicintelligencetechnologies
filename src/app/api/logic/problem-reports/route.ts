@@ -54,6 +54,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid report fields" }, { status: 422 });
   }
 
+  // The same report sent twice, for example after a double click, is stored once.
+  const fields = "id, report_ref, category, summary, details, status, created_at";
+  const { data: same } = await db.from("problem_reports").select(fields).eq("user_id", user.id).eq("summary", parsed.data.summary).eq("details", parsed.data.details).is("resolved_at", null).limit(1).maybeSingle();
+  if (same) return NextResponse.json({ report: same, already: true }, { headers: noStore });
+
   const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const suffix = randomBytes(2).toString("hex").toUpperCase();
   const report_ref = `LIT-BUG-${dateTag}-${suffix}`;
@@ -70,7 +75,7 @@ export async function POST(request: Request) {
       screenshot_path: parsed.data.screenshot_path ?? null,
       diagnostics: parsed.data.diagnostics,
     })
-    .select("id, report_ref, category, summary, details, status, created_at")
+    .select(fields)
     .single();
 
   if (error || !data) {

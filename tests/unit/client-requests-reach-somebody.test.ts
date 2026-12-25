@@ -54,6 +54,9 @@ describe("requests from the client portal", () => {
     assert.equal(db.client_change_requests.length, 0);
     assert.deepEqual([await send(""), await send("LIT-ENG-1")], [200, 200]);
     assert.deepEqual(db.client_change_requests.map((row) => row.engagement_ref), ["GENERAL", "LIT-ENG-1"]);
+    // The same request for the same project waits for an answer already.
+    assert.equal(await send("LIT-ENG-1"), 409);
+    assert.equal(db.client_change_requests.length, 2);
   });
 
   it("a request that was not saved is never confirmed", async () => {

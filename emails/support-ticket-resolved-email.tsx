@@ -1,16 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailCard, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface SupportTicketResolvedEmailProps {
@@ -32,44 +23,28 @@ export default function SupportTicketResolvedEmail({
 }: SupportTicketResolvedEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="notification"
       preview={`Support ticket ${ticketRef} has been resolved.`}
-      eyebrow="Logic Intelligence Technologies · Support Resolution"
-      heroTitle="Your support ticket is resolved."
-      heroCaption="Our engineering team closed your ticket after deploying and verifying the resolution."
-      photoOverlayTitle="Engineering Support"
-      photoOverlaySubtitle={ticketRef}
-      photoOverlayCopy="Need further adjustments? Reply directly to this thread or open a follow-up inside Support."
-      photoOverlayCtaLabel="OPEN SUPPORT DESK"
-      photoOverlayCtaHref={supportUrl}
+      eyebrow="Support"
+      title={`Ticket ${ticketRef} is resolved`}
+      note="If something is still not right, just reply to this email."
     >
       <EmailContent>
-        <EmailTitle>
-          Ticket <EmailHighlight>{ticketRef}</EmailHighlight> resolved
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We completed work on your support request regarding <strong>{subject}</strong>.
-        </EmailBody>
+        <EmailBody>We have finished the work on your request about <strong>{subject}</strong>.</EmailBody>
 
-        <TemplateAHighlightCard
-          headingAbove="Summary"
-          cardTitle="Resolution Notes"
-          accentWordLeft="Verified"
-          accentWordRight="Fixed"
-        >
+        <EmailCard title="What we did">
           {resolutionSummary}
-        </TemplateAHighlightCard>
+        </EmailCard>
 
         <EmailInfoGrid>
-          <EmailInfoRow label="Ticket ID" value={ticketRef} />
+          <EmailInfoRow label="Ticket" value={ticketRef} />
           <EmailInfoRow label="Topic" value={subject} />
           <EmailInfoRow label="Handled By" value={resolvedBy} />
         </EmailInfoGrid>
 
-        <EmailButton href={supportUrl}>View Ticket History</EmailButton>
+        <EmailButton href={supportUrl}>View Your Ticket</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

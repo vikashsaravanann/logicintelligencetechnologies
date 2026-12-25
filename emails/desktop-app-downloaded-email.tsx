@@ -1,17 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailStepList,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow, EmailStepList } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface DesktopAppDownloadedEmailProps {
@@ -35,63 +25,39 @@ export default function DesktopAppDownloadedEmail({
 
   return (
     <EmailLayout
-      template="A"
       brandLogo="logic-si"
       design="onboarding"
       preview={`Your ${platform} installer for Logic Super Intelligence is ready to activate.`}
-      eyebrow="Logic Super Intelligence · Native Desktop"
-      heroTitle="Logic SI Desktop is ready on your machine."
-      heroCaption={`Follow the quick activation steps below to open Logic Super Intelligence (${platform}) and sign in seamlessly via Google, GitHub, or Email OTP.`}
-      photoOverlayTitle="Liquid Glass Desktop"
-      photoOverlaySubtitle="Swift · Core · Prism · Forge · Apex"
-      photoOverlayCopy="Full native vibrancy, system shortcuts, voice mode, and RFC 8252 single-click OAuth handoff."
-      photoOverlayCtaLabel="OPEN DOWNLOADS HUB"
-      photoOverlayCtaHref={downloadUrl}
+      eyebrow="Desktop App"
+      title={`Install the app on ${platform}`}
     >
       <EmailContent>
-        <EmailTitle>
-          Downloaded <EmailHighlight>{platform}</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          You recently requested or downloaded the native Logic Super Intelligence Desktop installer. Here is your quick-start activation checklist.
-        </EmailBody>
-
-        <TemplateAHighlightCard
-          headingAbove="Desktop"
-          cardTitle="30-Second Activation"
-          accentWordLeft="macOS"
-          accentWordRight="Windows"
-        >
-          {isMac
-            ? "Double-click the .dmg file, drag Logic Super Intelligence into Applications, then Right-Click → Open on first launch if Gatekeeper prompts."
-            : "Run Setup .exe (click More info → Run anyway if Windows SmartScreen prompts), then launch Logic SI from your Start Menu."}
-        </TemplateAHighlightCard>
+        <EmailBody>Thank you for downloading the desktop app of Logic Super Intelligence. This is how you install it.</EmailBody>
 
         <EmailInfoGrid>
           <EmailInfoRow label="Platform" value={platform} />
-          <EmailInfoRow label="Installer" value={fileName} />
-          <EmailInfoRow label="Release" value={version} />
-          <EmailInfoRow label="Auth Bridge" value="Google · GitHub · Email OTP" />
+          <EmailInfoRow label="File" value={fileName} />
+          <EmailInfoRow label="Version" value={version} />
         </EmailInfoGrid>
 
         <EmailStepList
           steps={
             isMac
               ? [
-                  { title: "Mount & Copy", desc: "Open Logic-Super-Intelligence-macOS-Universal.dmg and drag the app into Applications." },
-                  { title: "Approve First Open", desc: "If macOS prompts 'unidentified developer', Control-click the app in Applications → Open (or Settings → Privacy & Security → Open Anyway)." },
-                  { title: "Sign In Cleanly", desc: "Click Continue with Google, GitHub, or Email to link your workspace automatically." },
+                  { title: "Open the file", desc: "Open the .dmg file and move the app to your Applications folder." },
+                  { title: "Allow the app", desc: "If your Mac shows a warning, open System Settings, Privacy & Security, and choose Open Anyway." },
+                  { title: "Sign in", desc: "Sign in with Google, GitHub or your email address." },
                 ]
               : [
-                  { title: "Run Setup", desc: "Double-click Logic-Super-Intelligence-Windows-Setup.exe (or .msi)." },
-                  { title: "SmartScreen Notice", desc: "Click 'More info' → 'Run anyway' if Windows Defender prompts for this beta release." },
-                  { title: "Launch & Connect", desc: "Sign in via the browser handoff to unlock Logic SI on Windows." },
+                  { title: "Open the file", desc: "Open the setup file and follow the steps." },
+                  { title: "Allow the app", desc: "If Windows shows a warning, choose More info and then Run anyway." },
+                  { title: "Sign in", desc: "Open the app from the Start menu and sign in." },
                 ]
           }
         />
 
-        <EmailButton href={signInUrl}>Open Logic SI Workspace</EmailButton>
+        <EmailButton href={signInUrl}>Open Logic Super Intelligence</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

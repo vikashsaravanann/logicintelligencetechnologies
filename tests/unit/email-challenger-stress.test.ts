@@ -17,7 +17,6 @@ import { render } from "@react-email/components";
 import { chromium } from "@playwright/test";
 
 // Local imports via require to respect server-only stub
-const { REFERENCE_EMAIL_PREVIEWS } = require("../../emails/reference-design/previews");
 const { EMAIL_TEMPLATE_REGISTRY } = require("../../src/lib/email/template-registry");
 const {
   isPdfBuffer,
@@ -53,167 +52,34 @@ test("CHALLENGE 1: 320px viewport zero horizontal overflow on email headers", as
     });
     const page = await context.newPage();
 
-    // 1. Test all 4 Supabase Auth Templates (Dual-Template A/B at 320px)
-    const authTemplates = ["confirmation", "recovery", "invite", "magic_link"];
-    for (const name of authTemplates) {
-      const html = fs.readFileSync(path.join(root, `supabase/templates/${name}.html`), "utf8");
-      await page.setContent(html, { waitUntil: "domcontentloaded" });
+    const documents: Array<[string, string]> = [];
+    for (const name of ["confirmation", "recovery", "invite", "magic_link"]) documents.push([name, fs.readFileSync(path.join(root, `supabase/templates/${name}.html`), "utf8")]);
+    for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY) as Array<[string, { getElement: () => React.ReactElement }]>) documents.push([key, await render(definition.getElement())]);
 
-      const measurements = await page.evaluate(() => {
-        const doc = document.documentElement;
-        const body = document.body;
-        const logoImg = document.querySelector('img[src*="/email-assets/logos/"]');
-        const wordmarkEl = Array.from(document.querySelectorAll("p, span")).find(
-          (el) => el.textContent?.trim() === "LOGIC INTELLIGENCE TECHNOLOGIES"
-        );
-
-        const docScrollWidth = doc.scrollWidth;
-        const bodyScrollWidth = body.scrollWidth;
-
-        let logoInfo = null;
-        if (logoImg) {
-          const rect = logoImg.getBoundingClientRect();
-          logoInfo = { width: rect.width, height: rect.height };
-        }
-
-        let wordmarkInfo = null;
-        if (wordmarkEl) {
-          const rect = wordmarkEl.getBoundingClientRect();
-          const style = window.getComputedStyle(wordmarkEl);
-          wordmarkInfo = {
-            text: wordmarkEl.textContent?.trim(),
-            width: rect.width,
-            height: rect.height,
-            whiteSpace: style.whiteSpace,
-          };
-        }
-
-        return { docScrollWidth, bodyScrollWidth, logoInfo, wordmarkInfo };
-      });
-
-      assert.ok(
-        measurements.docScrollWidth <= 320,
-        `${name}.html: document horizontal overflow: docScrollWidth=${measurements.docScrollWidth} > 320`
-      );
-      assert.ok(
-        measurements.bodyScrollWidth <= 320,
-        `${name}.html: body horizontal overflow: bodyScrollWidth=${measurements.bodyScrollWidth} > 320`
-      );
-      assert.ok(measurements.logoInfo && measurements.logoInfo.width >= 20, `${name}.html: logo not rendered`);
-      assert.ok(measurements.wordmarkInfo, `${name}.html: governance wordmark not found`);
-      assert.equal(measurements.wordmarkInfo.whiteSpace, "nowrap", `${name}.html: wordmark must have white-space: nowrap`);
-      assert.ok(measurements.wordmarkInfo.width <= 320, `${name}.html: wordmark width exceeds 320px`);
-      assert.ok(measurements.wordmarkInfo.height <= 25, `${name}.html: wordmark wrapped (${measurements.wordmarkInfo.height}px)`);
-    }
-
-    // 2. Test all 10 Reference Previews
-    for (const preview of REFERENCE_EMAIL_PREVIEWS) {
-      const renderedHtml = await render(preview.element);
-      await page.setContent(renderedHtml, { waitUntil: "domcontentloaded" });
-
-      const measurements = await page.evaluate(() => {
-        const doc = document.documentElement;
-        const brand = document.querySelector(".ref-brand");
-        const logo = brand?.querySelector("img");
-        const wordmark = brand?.querySelector(".ref-wordmark");
-
-        let logoInfo = null;
-        if (logo) {
-          const rect = logo.getBoundingClientRect();
-          logoInfo = {
-            width: rect.width,
-            height: rect.height,
-            centerX: rect.x + rect.width / 2,
-          };
-        }
-
-        let wordmarkInfo = null;
-        if (wordmark) {
-          const rect = wordmark.getBoundingClientRect();
-          const style = window.getComputedStyle(wordmark);
-          wordmarkInfo = {
-            text: wordmark.textContent?.trim(),
-            width: rect.width,
-            height: rect.height,
-            whiteSpace: style.whiteSpace,
-            overflow: rect.width > 320,
-          };
-        }
-
+    for (const [key, html] of documents) {
+      await page.setContent(html.replace(/<link[^>]+fonts\.googleapis[^>]*>/, ""), { waitUntil: "domcontentloaded" });
+      const seen = await page.evaluate(() => {
+        const inner = document.querySelector(".lit-page")!;
+        const style = getComputedStyle(inner);
+        const area = inner.getBoundingClientRect();
+        const left = area.left + parseFloat(style.paddingLeft);
+        const right = area.right - parseFloat(style.paddingRight);
+        const boxes = [...inner.querySelectorAll("table")].filter((table) => parseFloat(getComputedStyle(table).borderTopWidth) > 0);
+        const wordmark = document.querySelector(".lit-wordmark")!;
+        const logo = document.querySelector(".lit-logo")!.getBoundingClientRect();
         return {
-          docScrollWidth: doc.scrollWidth,
-          logoInfo,
-          wordmarkInfo,
+          width: document.documentElement.scrollWidth,
+          logoCentre: logo.x + logo.width / 2,
+          wordmarkHeight: wordmark.getBoundingClientRect().height,
+          uneven: boxes.filter((box) => Math.abs(box.getBoundingClientRect().left - left) > 1 || Math.abs(box.getBoundingClientRect().right - right) > 1).length,
+          square: boxes.filter((box) => parseFloat(getComputedStyle(box).borderTopLeftRadius) < 10).length,
         };
       });
-
-      assert.ok(
-        measurements.docScrollWidth <= 320,
-        `${preview.key}: document horizontal overflow: scrollWidth=${measurements.docScrollWidth} > 320`
-      );
-      assert.ok(measurements.logoInfo, `${preview.key}: logo not found`);
-      assert.ok(
-        Math.abs(measurements.logoInfo.centerX - 160) <= 6,
-        `${preview.key}: logo not centered (centerX=${measurements.logoInfo.centerX})`
-      );
-      assert.ok(measurements.wordmarkInfo, `${preview.key}: wordmark not found`);
-      assert.equal(measurements.wordmarkInfo.whiteSpace, "nowrap");
-      assert.ok(
-        measurements.wordmarkInfo.height <= 25,
-        `${preview.key}: wordmark height=${measurements.wordmarkInfo.height} indicates multiple lines`
-      );
-    }
-
-    // 3. Test representative templates from EMAIL_TEMPLATE_REGISTRY
-    const representativeKeys = [
-      "admin-generic",
-      "invoice",
-      "welcome",
-      "payment-received",
-      "stage-approved-client",
-      "staff-workspace-invitation",
-      "consultation-booking-confirmation",
-    ];
-
-    for (const key of representativeKeys) {
-      const def = EMAIL_TEMPLATE_REGISTRY[key];
-      if (!def) continue;
-      const html = await render(def.getElement());
-      await page.setContent(html, { waitUntil: "domcontentloaded" });
-
-      const result = await page.evaluate(() => {
-        const doc = document.documentElement;
-        const wordmark = document.querySelector(".ref-wordmark");
-        const header = document.querySelector(".ref-header") || document.querySelector(".ref-brand");
-        // The header centres the logo + company name as one group (a nested table).
-        const logo = header?.querySelector("table") ?? header?.querySelector("img");
-        const logoRect = logo?.getBoundingClientRect();
-        const wmRect = wordmark?.getBoundingClientRect();
-        return {
-          docScrollWidth: doc.scrollWidth,
-          logoCenterX: logoRect ? logoRect.x + logoRect.width / 2 : null,
-          wmWidth: wmRect?.width,
-          wmHeight: wmRect?.height,
-          wmText: wordmark?.textContent?.trim(),
-        };
-      });
-
-      assert.ok(
-        result.docScrollWidth <= 320,
-        `Registry template ${key}: horizontal overflow at 320px (${result.docScrollWidth}px)`
-      );
-      if (result.logoCenterX !== null) {
-        assert.ok(
-          Math.abs(result.logoCenterX - 160) <= 6,
-          `Registry template ${key}: header logo group not centered (centerX=${result.logoCenterX})`
-        );
-      }
-      if (result.wmHeight !== undefined) {
-        assert.ok(
-          result.wmHeight <= 25,
-          `Registry template ${key}: wordmark wrapped (height=${result.wmHeight})`
-        );
-      }
+      assert.ok(seen.width <= 320, `${key}: wider than a small phone (${seen.width}px)`);
+      assert.ok(Math.abs(seen.logoCentre - 160) <= 6, `${key}: the logo is not in the middle (${seen.logoCentre})`);
+      assert.ok(seen.wordmarkHeight <= 25, `${key}: the name needs two lines`);
+      assert.equal(seen.uneven, 0, `${key}: the boxes do not have the same width`);
+      assert.equal(seen.square, 0, `${key}: a box has no curved corners`);
     }
 
     await page.close();

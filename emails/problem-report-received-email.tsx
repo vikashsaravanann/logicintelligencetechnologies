@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ProblemReportReceivedEmailProps {
@@ -30,36 +23,24 @@ export default function ProblemReportReceivedEmail({
 }: ProblemReportReceivedEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="notification"
       preview={`Problem report ${reportRef} received by LIT Engineering.`}
-      heroHeadline="REPORT RECEIVED"
-      heroScriptLine="Engineering diagnostics queued"
-      heroCtaLabel="TRACK REPORT"
-      heroCtaHref={reportUrl}
-      sectionScriptHeading="Ticket Details"
-      envelopeSlip={{
-        title: "DIAGNOSTIC SLIP",
-        rows: [
-          { leftLabel: "Reference", leftValue: reportRef, rightLabel: "Category", rightValue: category },
-          { leftLabel: "Screenshot", leftValue: hasScreenshot ? "Attached" : "Text only", rightLabel: "Status", rightValue: "Under Review" },
-        ],
-      }}
-      envelopeFootnote="Our engineering desk inspects diagnostics in Coimbatore and responds via Support."
+      eyebrow="Support"
+      title="We have received your report"
+      facts={[
+        { label: "Reference", value: reportRef },
+        { label: "Category", value: category },
+        { label: "Screenshot", value: hasScreenshot ? "Attached" : "Text only" },
+        { label: "Status", value: "Under Review" },
+      ]}
+      note="We check your report and answer by email."
     >
       <EmailContent>
-        <EmailTitle>
-          Report <EmailHighlight>{reportRef}</EmailHighlight> Logged
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          Thank you for submitting <strong>&ldquo;{summary}&rdquo;</strong>. Our engineering team received your report and diagnostic metadata.
-        </EmailBody>
-        <EmailNotice title="Next Steps">
-          You can view real-time engineering status notes directly inside Logic Settings → Report a Problem.
-        </EmailNotice>
-        <EmailButton href={reportUrl}>View Report Status</EmailButton>
+        <EmailBody>Thank you for your report: &ldquo;{summary}&rdquo;.</EmailBody>
+        <EmailNotice title="What happens next">You can follow the status in Settings, Report a Problem.</EmailNotice>
+        <EmailButton href={reportUrl}>View Status</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

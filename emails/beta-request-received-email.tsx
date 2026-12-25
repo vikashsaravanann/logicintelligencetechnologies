@@ -1,16 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface BetaRequestReceivedEmailProps {
@@ -30,44 +21,23 @@ export default function BetaRequestReceivedEmail({
 }: BetaRequestReceivedEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="onboarding"
       preview={`We received your beta request for ${featureName}.`}
-      eyebrow="Logic Intelligence Technologies · Beta Program"
-      heroTitle="You’re on the Beta waitlist."
-      heroCaption="We have received your beta request. Our engineering team reviews early-access requests in order and will send your activation link shortly."
-      photoOverlayTitle="Beta Release Track"
-      photoOverlaySubtitle={featureName}
-      photoOverlayCopy="Need immediate access while in queue? Install the standalone Safari WebClip (.mobileconfig) or Desktop DMG directly."
-      photoOverlayCtaLabel="OPEN DOWNLOADS HUB"
-      photoOverlayCtaHref={downloadsUrl}
+      eyebrow="Beta Program"
+      title="We have received your beta request"
     >
       <EmailContent>
-        <EmailTitle>
-          Beta request <EmailHighlight>confirmed</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We recorded your early-access request for <strong>{featureName}</strong>. As soon as your seat opens, you will receive an activation invite automatically.
-        </EmailBody>
-
-        <TemplateAHighlightCard
-          headingAbove="Queue"
-          cardTitle="Registered Request"
-          accentWordLeft="Early"
-          accentWordRight="Access"
-        >
-          While our team prepares your beta build, our web workspace and Safari Home Screen launcher are ready immediately.
-        </TemplateAHighlightCard>
+        <EmailBody>Thank you. We have received your request for <strong>{featureName}</strong>. When a place is free, we send you an invitation.</EmailBody>
+        <EmailNotice title="Until then">You can already use Logic Super Intelligence on the web and put it on your home screen.</EmailNotice>
 
         <EmailInfoGrid>
-          <EmailInfoRow label="Requested Feature" value={featureName} />
-          <EmailInfoRow label="Target Platform" value={platform} />
-          <EmailInfoRow label="Origin" value={sourcePage} />
+          <EmailInfoRow label="Request" value={featureName} />
+          <EmailInfoRow label="Device" value={platform} />
         </EmailInfoGrid>
 
-        <EmailButton href={downloadsUrl}>View Instant Installers</EmailButton>
+        <EmailButton href={downloadsUrl}>Open Downloads</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

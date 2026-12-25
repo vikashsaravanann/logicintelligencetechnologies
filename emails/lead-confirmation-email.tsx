@@ -1,14 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailBody,
-  EmailMuted,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { REPLY_TIME } from "@/config/reply-times";
+import { EmailContent, EmailGreeting, EmailBody } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 interface LeadConfirmationEmailProps {
@@ -22,28 +16,17 @@ export const LeadConfirmationEmail = ({
 }: LeadConfirmationEmailProps) => {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="transactional"
-      preview="We've received your request — Logic Intelligence Technologies"
-      eyebrow="Engineering Desk · Intake Logged"
-      heroTitle="We've received your request."
-      photoOverlayCtaLabel="VIEW PRICING & SERVICES"
-      photoOverlayCtaHref={`${EMAIL.siteUrl}/pricing`}
+      preview="We have received your enquiry and will answer you by email."
+      eyebrow="Your Enquiry"
+      title="We have received your enquiry"
+      action={{ label: "See Services and Prices", href: `${EMAIL.siteUrl}/pricing` }}
     >
-      <EmailHeader />
       <EmailContent>
         <EmailGreeting name={fullName} />
-        <TemplateAHighlightCard cardTitle="Enquiry Logged">
-          <EmailBody>
-            Thank you for contacting Logic Intelligence Technologies. Your request
-            regarding <strong>{service}</strong> is now with our engineering team.
-          </EmailBody>
-          <EmailBody>
-            We&apos;ll review your scope and follow up directly by email. Reply anytime if you&apos;d like to share additional documents.
-          </EmailBody>
-        </TemplateAHighlightCard>
-        <EmailMuted center>— Logic Intelligence Technologies</EmailMuted>
+        <EmailBody>Thank you for writing to Logic Intelligence Technologies. We have received your enquiry about <strong>{service}</strong>.</EmailBody>
+        <EmailBody>We read it and answer you by email {REPLY_TIME.enquiry}. To add something or to send documents, reply to this email.</EmailBody>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

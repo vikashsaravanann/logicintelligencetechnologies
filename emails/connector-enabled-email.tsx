@@ -1,16 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ConnectorEnabledEmailProps {
@@ -30,44 +21,24 @@ export default function ConnectorEnabledEmail({
 }: ConnectorEnabledEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="logic-si"
       design="onboarding"
       preview={`${connectorName} is enabled in your Logic Super Intelligence workspace.`}
-      eyebrow="Logic Super Intelligence · Connectors & Plugins"
-      heroTitle={`${connectorName} enabled.`}
-      heroCaption="Your workspace can now reference context and execute workflows through this connected integration."
-      photoOverlayTitle="Plasmatic Connectors"
-      photoOverlaySubtitle={connectorName}
-      photoOverlayCopy="Toggle permissions or disconnect integrations anytime inside Logic Settings > Connectors & Plugins."
-      photoOverlayCtaLabel="MANAGE CONNECTORS"
-      photoOverlayCtaHref={settingsUrl}
+      eyebrow="Connectors"
+      title={`${connectorName} is connected`}
+            note="You can change or remove this connection at any time in Settings, Connectors."
     >
       <EmailContent>
-        <EmailTitle>
-          Enabled <EmailHighlight>{connectorName}</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          You linked <strong>{connectorName}</strong> to your Logic Super Intelligence account.
-        </EmailBody>
-
-        <TemplateAHighlightCard
-          headingAbove="Integration"
-          cardTitle="Active Scopes"
-          accentWordLeft="Logic"
-          accentWordRight="Sync"
-        >
-          {permissionsSummary}
-        </TemplateAHighlightCard>
+        <EmailBody>You have connected <strong>{connectorName}</strong> to Logic Super Intelligence. You can now use it in your chats.</EmailBody>
 
         <EmailInfoGrid>
           <EmailInfoRow label="Connector" value={connectorName} />
-          <EmailInfoRow label="Section" value={connectorCategory} />
-          <EmailInfoRow label="Access" value={permissionsSummary} />
+          <EmailInfoRow label="Type" value={connectorCategory} />
+          <EmailInfoRow label="Permission" value={permissionsSummary} />
         </EmailInfoGrid>
 
-        <EmailButton href={settingsUrl}>Open Connectors Settings</EmailButton>
+        <EmailButton href={settingsUrl}>Open Connectors</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

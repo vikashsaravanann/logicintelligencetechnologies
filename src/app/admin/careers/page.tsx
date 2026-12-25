@@ -7,6 +7,8 @@ import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { DeleteSubmissionButton } from "../intake/DeleteSubmissionButton";
 import { formatIST } from "@/lib/format/datetime";
+import { AnswerApplication } from "./AnswerApplication";
+import { applicationStatus } from "./answers";
 import {
   ArrowRight,
   Briefcase,
@@ -67,7 +69,8 @@ export default async function AdminCareersPage() {
           </h1>
           <p className="text-xs sm:text-sm text-[#475569] mt-1">
             Every role submitted on <span className="font-mono">/jobs</span> appears here. Review
-            answers, download the PDF resume, and accept candidates to send their Digital Agreement.
+            answers and the resume, then accept, decline or send information. The person gets your answer by email and can
+            use the form again; until then the form stays closed for that person.
           </p>
         </div>
 
@@ -90,10 +93,10 @@ export default async function AdminCareersPage() {
           </p>
         </div>
         <div className="rounded-2xl bg-white border border-[#DFE7EF] p-4 space-y-1">
-          <span className="font-mono font-bold text-[#1565C0]">STEP 02 · ACCEPT</span>
-          <p className="font-bold text-[#0B2545]">Send Digital Agreement</p>
+          <span className="font-mono font-bold text-[#1565C0]">STEP 02 · ANSWER</span>
+          <p className="font-bold text-[#0B2545]">Accept, decline or send information</p>
           <p className="text-[#475569]">
-            Click Accept &amp; Send Agreement to open the matched agreement template pre-filled.
+            Accept &amp; Send Agreement opens the matching agreement, already filled in. The other two send an email.
           </p>
         </div>
         <div className="rounded-2xl bg-white border border-[#DFE7EF] p-4 space-y-1">
@@ -130,6 +133,7 @@ export default async function AdminCareersPage() {
             const resumePath = resumeMatch?.[1]?.trim();
             const agreementType = agreementMatch?.[1]?.trim() || "employment-agreement";
             const sentAgreement = agreementByLeadId.get(String(app.id));
+            const status = applicationStatus(app);
 
             const acceptHref = `/admin/agreements/new/${encodeURIComponent(
               agreementType
@@ -152,6 +156,9 @@ export default async function AdminCareersPage() {
                       </span>
                       <span className="font-mono text-[11px] text-[#64748B]">
                         {formatIST(app.created_at)}
+                      </span>
+                      <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${status.tone === "wait" ? "border-amber-200 bg-amber-50 text-amber-900" : status.tone === "good" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#DFE7EF] bg-[#F8FAFC] text-[#475569]"}`}>
+                        {status.label}
                       </span>
                       {sentAgreement && (
                         <span
@@ -216,6 +223,7 @@ export default async function AdminCareersPage() {
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     )}
+                    <AnswerApplication id={String(app.id)} name={String(app.name || "this person")} role={String(app.company || "the role")} />
                     {session.role === "super_admin" ? <DeleteSubmissionButton kind="application" id={String(app.id)} name={String(app.name || "applicant")} /> : null}
                   </div>
                 </div>

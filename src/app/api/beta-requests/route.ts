@@ -78,6 +78,16 @@ export async function POST(req: Request) {
     updated_at: new Date().toISOString(),
   };
 
+  // Somebody who has already asked is told so. Nothing is sent a second time, and an invitation is not set back.
+  const { data: earlier } = await db.from("beta_requests").select("id, status").ilike("email", exactIlike(email)).eq("feature_slug", payload.feature_slug).limit(1).maybeSingle();
+  if (earlier && earlier.status !== "archived") {
+    const message = earlier.status === "requested"
+      ? "You have already asked for this. We write to you as soon as a place is free."
+      : "You already have access or an invitation. Please check your emails from us.";
+    return NextResponse.json({ ok: true, already: true, message, id: earlier.status === "requested" ? earlier.id : undefined });
+  }
+  if (earlier) Object.assign(payload, { status: "requested" });
+
   const { error } = await db.from("beta_requests").upsert(payload, { onConflict: "email,feature_slug" }).select("id").maybeSingle();
   if (error) {
     // Fallback if functional unique index name isn't matched directly by PostgREST
@@ -112,7 +122,8 @@ export async function POST(req: Request) {
     notifyFounder({ kind: "client_request", request: "beta", client: [payload.name, email].filter(Boolean).join(", "), summary: payload.feature_name }, `beta:${payload.feature_slug}:${email}`),
   );
 
-  return NextResponse.json({ ok: true, message: CONFIRM_MESSAGE });
+  const { data: saved } = await db.from("beta_requests").select("id").ilike("email", exactIlike(email)).eq("feature_slug", payload.feature_slug).limit(1).maybeSingle();
+  return NextResponse.json({ ok: true, message: CONFIRM_MESSAGE, id: saved?.id });
 }
 
 export async function GET(req: Request) {

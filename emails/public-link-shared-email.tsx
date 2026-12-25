@@ -1,15 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface PublicLinkSharedEmailProps {
@@ -27,31 +19,21 @@ export default function PublicLinkSharedEmail({
 }: PublicLinkSharedEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="logic-si"
       design="workspace"
       preview={`Public read-only snapshot created for "${chatTitle}".`}
-      eyebrow="Logic Super Intelligence · Shared Snapshot"
-      heroTitle="Your shared link is live."
-      heroCaption="Anyone with this snapshot link can read and continue from a copy without seeing your private workspace."
-      photoOverlayTitle="Snapshot Live"
-      photoOverlaySubtitle={chatTitle}
-      photoOverlayCopy="Revoke any public snapshot anytime from Settings › Public Keys & Shared Links."
-      photoOverlayCtaLabel="OPEN LINK"
-      photoOverlayCtaHref={shareUrl}
+      eyebrow="Shared Link"
+      title="Your shared link is ready"
+      note="You can remove this link at any time in Settings, Shared Links."
+      action={{ label: "Open the Shared Link", href: shareUrl }}
     >
       <EmailContent>
-        <EmailTitle>
-          Shared Link <EmailHighlight>Published</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          A read-only public snapshot link was created for <strong>{chatTitle}</strong>.
-        </EmailBody>
+        <EmailBody>Your link to <strong>{chatTitle}</strong> is ready. Everyone who has the link can read this copy. Your workspace stays private.</EmailBody>
         <EmailInfoGrid>
           <EmailInfoRow label="Conversation" value={chatTitle} />
-          <EmailInfoRow label="Share URL" value={shareUrl} />
-          <EmailInfoRow label="Published" value={createdAt} />
+          <EmailInfoRow label="Link" value={shareUrl} />
+          <EmailInfoRow label="Created" value={createdAt} />
         </EmailInfoGrid>
         <EmailButton href={`${EMAIL.siteUrl}/settings#public-keys`}>Manage Shared Links</EmailButton>
       </EmailContent>

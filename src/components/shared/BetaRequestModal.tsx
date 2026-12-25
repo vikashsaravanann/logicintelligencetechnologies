@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberSent, useSentState } from "@/lib/forms/sent-forms";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, Loader2, Sparkles, X } from "lucide-react";
@@ -33,6 +34,7 @@ export function BetaRequestModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [doneMsg, setDoneMsg] = useState<string | null>(null);
+  const { state: answer } = useSentState(`beta:${target?.slug ?? ""}`);
 
   useEffect(() => {
     setName(defaultName);
@@ -71,10 +73,11 @@ export function BetaRequestModal({
           sourcePage: typeof window !== "undefined" ? window.location.pathname : undefined,
         }),
       });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string; id?: string };
       if (!res.ok || !body.ok) {
         setError(body.error || "Could not submit your request right now.");
       } else {
+        if (body.id) rememberSent(`beta:${target.slug}`, { id: body.id });
         setDoneMsg(body.message || BETA_CONFIRM_TEXT);
       }
     } catch {
@@ -116,7 +119,13 @@ export function BetaRequestModal({
           </button>
         </div>
 
-        {doneMsg ? (
+        {!doneMsg && answer === "waiting" ? (
+          <div role="status" className="mt-5 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+            <CheckCircle2 aria-hidden className="mx-auto h-9 w-9 text-emerald-600" />
+            <p className="text-[15px] font-semibold text-emerald-900">You have already asked for this. We write to you as soon as a place is free.</p>
+            <button type="button" onClick={onClose} className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[#0B2545] px-6 text-[13.5px] font-semibold text-white">Done</button>
+          </div>
+        ) : doneMsg ? (
           <div role="status" className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center space-y-3">
             <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-600" />
             <p className="text-[15px] font-semibold text-emerald-900">{doneMsg}</p>

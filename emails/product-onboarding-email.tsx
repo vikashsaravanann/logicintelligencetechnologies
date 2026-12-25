@@ -1,17 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailBulletList,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ProductOnboardingEmailProps {
@@ -29,52 +19,24 @@ export default function ProductOnboardingEmail({
 }: ProductOnboardingEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="onboarding"
-      preview={`Get started with ${productName} by Logic Intelligence Technologies.`}
-      eyebrow={`LIT Product Suite · ${productName}`}
-      heroTitle={`Welcome to ${productName}.`}
-      heroCaption={`Your dedicated ${productName} environment by Logic Intelligence Technologies is provisioned and ready for rollout.`}
-      photoOverlayTitle={productName}
-      photoOverlaySubtitle="Production Suite · LIT Coimbatore"
-      photoOverlayCopy="Full technical documentation, SLA monitoring, and direct engineering consultation included."
-      photoOverlayCtaLabel={`OPEN ${productName.toUpperCase()}`}
-      photoOverlayCtaHref={workspaceUrl}
+      preview={`Your access to ${productName} is ready.`}
+      note="Do you need help? Reply to this email."
+      eyebrow="Welcome"
+      title={`Welcome to ${productName}`}
     >
       <EmailContent>
-        <EmailTitle>
-          Provisioned <EmailHighlight>{productName}</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We prepared your onboarding environment for <strong>{productName}</strong> inside the Logic Intelligence Technologies ecosystem.
-        </EmailBody>
-
-        <TemplateAHighlightCard
-          headingAbove="Product"
-          cardTitle={productName}
-          accentWordLeft="Ready"
-          accentWordRight="Scale"
-        >
-          Built alongside Logic Voice, Groundline, Campus Drivers, and Health Care for dependable real-world operations.
-        </TemplateAHighlightCard>
+        <EmailBody>Your access to <strong>{productName}</strong> is ready.</EmailBody>
 
         <EmailInfoGrid>
           <EmailInfoRow label="Product" value={productName} />
-          <EmailInfoRow label="Reference ID" value={accountCode} />
-          <EmailInfoRow label="Portal URL" value={workspaceUrl} />
+          <EmailInfoRow label="Reference" value={accountCode} />
+          <EmailInfoRow label="Address" value={workspaceUrl} />
         </EmailInfoGrid>
 
-        <EmailBulletList
-          items={[
-            "Dedicated environment routing with HTTPS encryption and audit logs",
-            "Unified credentials compatible with your Logic Intelligence Technologies portal",
-            "Direct support escalation to our Coimbatore engineering team",
-          ]}
-        />
-
-        <EmailButton href={workspaceUrl}>Launch {productName}</EmailButton>
+        <EmailButton href={workspaceUrl}>Open {productName}</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

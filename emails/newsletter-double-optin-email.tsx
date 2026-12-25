@@ -1,14 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailBody, EmailMuted } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 interface Props {
@@ -24,25 +18,17 @@ export default function NewsletterDoubleOptinEmail({
 }: Props) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="verification"
       preview="Confirm your subscription"
-      heroHeadline="CONFIRM SUBSCRIPTION"
-      heroScriptLine="Logic Super Intelligence"
-      heroCtaLabel="CONFIRM EMAIL"
-      heroCtaHref={confirmUrl || EMAIL.siteUrl}
-      sectionScriptHeading="Opt-In Verification"
-      envelopeSlip={{
-        title: "SUBSCRIPTION OPT-IN",
-        rows: [
-          { leftLabel: "Subscriber", leftValue: email || "Your Email", rightLabel: "Requested", rightValue: requestedAt || "Today" },
-        ],
-      }}
+      eyebrow="Newsletter"
+      title="Confirm your subscription"
+      facts={[
+        { label: "Subscriber", value: email || "Your Email" },
+        { label: "Requested", value: requestedAt || "Today" },
+      ]}
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>Confirm your subscription</EmailTitle>
         <EmailBody>
           Please confirm that you want to receive updates from Logic Intelligence
           Technologies{email ? <> for <strong>{email}</strong></> : null}.

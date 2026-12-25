@@ -120,12 +120,11 @@ test("Staff Workspace Security: tasks API enforces workspace ownership or super 
 test("Staff Workspace Security: email template never receives or renders plaintext password", () => {
   const templateCode = readCode("emails/staff-workspace-invitation-email.tsx");
   assert.ok(!templateCode.includes("temporaryPassword?:"), "Email props must never accept a password prop");
-  assert.ok(templateCode.includes("EmailHeader"), "Email template must use standard corporate EmailHeader with wordmark");
+  assert.ok(templateCode.includes("<EmailLayout") && templateCode.includes('brandLogo="lit"'), "Email template must use the shared layout with the logo and the name of the company");
   assert.ok(templateCode.includes("Logic Intelligence Technologies"), "Email template must mention company name");
   assert.ok(templateCode.includes("workspaceUrl"), "Email template must provide secure workspace URL");
   assert.ok(
-    templateCode.includes("passwords are <em>never</em> sent via email") ||
-    templateCode.includes("passwords are never sent via email"),
+    templateCode.includes("We never send passwords by email and never ask for yours"),
     "Email template must reinforce policy that passwords are never sent via email"
   );
 

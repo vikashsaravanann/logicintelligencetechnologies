@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ConsultationRescheduledEmailProps {
@@ -28,36 +21,24 @@ export default function ConsultationRescheduledEmail({
 }: ConsultationRescheduledEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="transactional"
       preview={`Consultation ${bookingReference} rescheduled to ${newDateTime}.`}
-      heroHeadline="SESSION RESCHEDULED"
-      heroScriptLine="Updated consultation slot"
-      heroCtaLabel="OPEN BOOKING DETAILS"
-      heroCtaHref={meetingLink}
-      sectionScriptHeading="Updated Schedule"
-      envelopeSlip={{
-        title: "REVISED CONSULTATION SLIP",
-        rows: [
-          { leftLabel: "Reference", leftValue: bookingReference, rightLabel: "New Slot", rightValue: newDateTime },
-          { leftLabel: "Previous", leftValue: previousSlot, rightLabel: "Fee Status", rightValue: "₹49 Paid · Carried" },
-        ],
-      }}
-      envelopeFootnote="No additional ₹49 booking fee applies when rescheduling a confirmed consultation."
+      eyebrow="Consultation"
+      title="Your consultation has a new time"
+      facts={[
+        { label: "Reference", value: bookingReference },
+        { label: "New Time", value: newDateTime },
+        { label: "Old Time", value: previousSlot },
+        { label: "Fee", value: "₹49, already paid" },
+      ]}
+      note="The new time costs nothing extra."
     >
       <EmailContent>
-        <EmailTitle>
-          Consultation <EmailHighlight>Rescheduled</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          Your ₹49 Engineering Consultation booking (<strong>{bookingReference}</strong>) has been moved to <strong>{newDateTime}</strong>.
-        </EmailBody>
-        <EmailNotice title="Session Preparation">
-          Bring any wireframes, API specs, or project checklists — our Coimbatore engineering lead will review architecture, timeline, and budget with you live.
-        </EmailNotice>
-        <EmailButton href={meetingLink}>View Updated Session</EmailButton>
+        <EmailBody>Your consultation has moved to <strong>{newDateTime}</strong>.</EmailBody>
+        <EmailNotice title="Please prepare">If you have drawings, documents or a list of questions, please bring them to the call.</EmailNotice>
+        <EmailButton href={meetingLink}>View Appointment</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

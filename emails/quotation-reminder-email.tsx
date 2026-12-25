@@ -1,15 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface QuotationReminderEmailProps {
@@ -29,33 +21,22 @@ export default function QuotationReminderEmail({
 }: QuotationReminderEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="milestone"
-      preview={`Friendly reminder: Quotation ${quotationRef} for ${projectTitle} awaits your review.`}
-      eyebrow="Logic Intelligence Technologies · Commercial Desk"
-      heroTitle="Your project quotation awaits review."
-      heroCaption={`Quotation ${quotationRef} for ${projectTitle} remains valid until ${validUntil}.`}
-      photoOverlayTitle="Quotation Ready"
-      photoOverlaySubtitle={quotationRef}
-      photoOverlayCopy="Approve directly inside your portal or reply to adjust scope milestones before locking start dates."
-      photoOverlayCtaLabel="REVIEW QUOTATION"
-      photoOverlayCtaHref={reviewUrl}
+      preview={`Your quotation ${quotationRef} for ${projectTitle} is waiting for your answer.`}
+      eyebrow="Quotation"
+      title="Your quotation is waiting for you"
+      note="You can accept the quotation online, or reply to this email if you want to change something."
     >
       <EmailContent>
-        <EmailTitle>
-          Quotation <EmailHighlight>Follow-Up</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We are checking in regarding quotation <strong>{quotationRef}</strong> for <strong>{projectTitle}</strong>. Your reserved engineering kickoff slot remains open.
-        </EmailBody>
+        <EmailBody>This is a short reminder: your quotation for <strong>{projectTitle}</strong> is waiting for your answer.</EmailBody>
         <EmailInfoGrid>
-          <EmailInfoRow label="Quotation Ref" value={quotationRef} />
+          <EmailInfoRow label="Reference" value={quotationRef} />
           <EmailInfoRow label="Project" value={projectTitle} />
           <EmailInfoRow label="Valid Until" value={validUntil} />
         </EmailInfoGrid>
-        <EmailButton href={reviewUrl}>Review &amp; Approve Quotation</EmailButton>
+        <EmailButton href={reviewUrl}>Review Quotation</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

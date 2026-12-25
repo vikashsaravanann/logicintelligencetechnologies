@@ -9,15 +9,42 @@ import { readableDate } from "./readable-date";
  * The business is a sole proprietorship, which in Indian law is the same person as its owner, so today this document is
  * the founder's signed declaration. It becomes a contract when the company that takes over the business adopts it
  * (section 3). Facts that are not decided yet are listed as open in Schedule B and are never invented.
+ *
+ * This code is public. Personal facts and internal products therefore stay in the private database, in the field for
+ * custom terms, one per line. They appear in the agreement at the right place (see `privateLines`):
+ *   Record | a sentence that is added to the record of the work
+ *   Schedule A | label | value
+ *   Schedule C | area | what has been created
  */
 
 /** `{key}` in a text stands for the number of that section, so that a reference stays right when a section is added. */
 type Section = Omit<AgreementClauseSection, "id" | "number"> & { key: string };
 
+/** Splits the custom terms into the private additions and what remains as special terms. */
+export function privateLines(customTerms: string): { record: string; scheduleA: string[][]; scheduleC: string[][]; terms: string } {
+  const result = { record: "", scheduleA: [] as string[][], scheduleC: [] as string[][], terms: "" };
+  for (const line of customTerms.split(/\r?\n/).map((x) => x.trim()).filter(Boolean)) {
+    const [kind, ...rest] = line.split(" | ");
+    if (kind === "Record" && rest.length === 1) result.record += ` ${rest[0]}`;
+    else if (kind === "Schedule A" && rest.length === 2) result.scheduleA.push(rest);
+    else if (kind === "Schedule C" && rest.length === 2) result.scheduleC.push(rest);
+    else result.terms += `${result.terms ? " " : ""}${line}`;
+  }
+  return result;
+}
+
+/** What the founder confirms with his signature: one person signs in two capacities, so there are no two parties. */
+export function founderConfirmation(sectionCount: number, person: "I" | "he"): string {
+  return person === "I"
+    ? `I confirm that I have read all ${sectionCount} sections and schedules, that I sign both personally and as sole proprietor of Logic Intelligence Technologies as described in Section 3, and that I execute this declaration and pre-incorporation commitment electronically under Section 10A of the Information Technology Act, 2000.`
+    : `By signing, the Founder confirms that he has read all ${sectionCount} sections and schedules, signs both personally and as sole proprietor of Logic Intelligence Technologies as described in Section 3, and executes this declaration and pre-incorporation commitment electronically under Section 10A of the Information Technology Act, 2000.`;
+}
+
 function sections(ctx: AgreementRenderContext): Section[] {
   const lit = COMPANY.legalName;
   const founder = ctx.recipientName;
   const date = readableDate(ctx.effectiveDate);
+  const added = privateLines(ctx.customTerms);
   return [
     {
       key: "parties",
@@ -121,7 +148,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       bullets: [
         "Sole owner. The Founder owns 100% of the Business and of the Business Assets. No other person holds a share, an option or a right to the profit.",
         "No spoken promises. A share in the Business or in the Company can be promised only in a written agreement that the Founder has signed. Nobody can rely on a spoken promise or on a chat message.",
-        "Names and brands. The names and logos of Logic Intelligence Technologies, Logic Super Intelligence, Logic Voice, Groundline, Health Care and Campus Drivers are used by the Business and belong to it, as far as rights in them exist.",
+        "Names and brands. The names and logos of Logic Intelligence Technologies, Logic Super Intelligence, Logic Voice, Groundline, Health Care and Campus Drivers, and all other names in Schedule C, are used by the Business and belong to it, as far as rights in them exist.",
         "Accounts held for the Business. Domain names, code repositories, hosting, databases, email, payment, bank and social media accounts that are used for the Business belong to it, even when they are registered in the Founder's own name.",
         "Unlimited liability. The Founder understands that the owner of a sole proprietorship is liable for its debts with his own property. This is one of the reasons for the incorporation in Section {incorporation}.",
       ],
@@ -132,7 +159,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       title: "Work Created by the Founder",
       body: `The Founder declares that he alone has planned, designed, built and put into operation the work of ${lit} so far, from the domain and the first page of the website to the live products and systems. Schedule C lists this work.`,
       bullets: [
-        "Record. The history of the main project begins on 3 May 2026. It names the Founder as the only person who has contributed to it. The domain was registered on 27 August 2026.",
+        `Record. The history of the main project begins on 3 May 2026. It names the Founder as the only person who has contributed to it. The domain was registered on 27 August 2026.${added.record}`,
         "Tools. The Founder used software tools, including tools with artificial intelligence and automatic update services, under his own direction. They are tools. They are not authors, partners or owners.",
         "Work of others. Open-source software, open AI models, fonts, cloud services and other parts made by third parties belong to their owners. The Business uses them under their licences and does not claim to own them.",
         "No other owner. No employee, freelancer, employer, college or client has a right in this work, as far as the Founder knows.",
@@ -175,7 +202,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
         "Everything moves. The transfer includes all Business Assets and all liabilities of the Business on the transfer date, with a list of both.",
         "Only Shares in return. The Founder receives Shares in the Company and nothing else, unless a chartered accountant advises differently in writing.",
         "Tax condition. Under Section 70(1)(zf) of the Income-tax Act, 2025, the transfer is not taxed as a capital gain only if (a) all assets and liabilities of the Business move to the Company, (b) the Founder receives nothing except Shares, and (c) he holds at least 50% of the voting power and keeps it for five (5) years after the transfer.",
-        "Protection of the tax condition. During these five (5) years, no issue or transfer of Shares may take the Founder below 50% of the voting power until a chartered accountant has explained the tax cost in writing.",
+        "Protection of the tax condition. During these five (5) years, no issue or transfer of Shares may take the Founder below 50% of the voting power until a chartered accountant has explained the tax cost in writing. If a condition is broken, for example because he holds less than 50% within this time, Section 71 of the Income-tax Act, 2025 withdraws the exemption: the gain is then taxed as a capital gain of the Company in the tax year of the breach.",
         "Client contracts. Contracts move with the consent of the client where this is needed. Clients are told in writing before the change, and running projects continue without interruption.",
         "Personal data. Personal data moves only for the purposes for which it was collected, and people are informed where the law requires it.",
         "Until the transfer is complete. After incorporation, the Founder holds every asset that has not moved yet for the benefit of the Company.",
@@ -294,7 +321,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       title: "Time, Other Work and Community Roles",
       body: "The Founder gives the Business his main working time and attention.",
       bullets: [
-        "Known role. The Founder is also Chief Technology Officer of the Coimbatore Startup Community, and the Business is its Official Technology Partner under a separate agreement. Both facts are disclosed here and are allowed.",
+        "Known role. The Founder is also Chief Technology Officer of the Coimbatore Startup Community, and the Business is its Exclusive / Official Technology Partner under Agreement CSC-AGR-2026-249A12 (effective 1 November 2026). Both facts are disclosed here and are allowed.",
         "Studies. The Founder studies Artificial Intelligence and Data Science at Rathinam Technical Campus, Coimbatore (2025 to 2029). His studies are allowed. He knows of no rule that gives the college a right in the Business.",
         "Other work. The Founder may teach, speak, write, study, invest and hold other roles if they do not compete with the Business and do not harm his duties.",
         "Disclosure. New paid roles, directorships and investments in the same field are recorded in writing. After incorporation, they are disclosed to the Board.",
@@ -345,7 +372,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "data",
       title: "Data Protection and Information Security",
-      body: "The Business keeps to the Digital Personal Data Protection Act, 2023 and its rules. The Founder is responsible for this until the Board names another person.",
+      body: "The Business keeps to the Digital Personal Data Protection Act, 2023 and the Digital Personal Data Protection Rules, 2025. The Founder is responsible for this until the Board names another person.",
       bullets: [
         "Purpose. Personal data is collected only for a clear purpose, with notice and consent where the law requires them, and is deleted when it is no longer needed.",
         "Access. Each person has only the access that his or her work needs. Important accounts use two-step sign-in.",
@@ -387,7 +414,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
         "Own dealings. A contract between the Business and the Founder, his relatives or another business of his is made in writing, at a fair market price.",
         "In the Company. The Founder discloses such interests under Section 184 of the Companies Act, 2013. Related party contracts follow Section 188.",
         "Gifts. The Founder accepts no gift that could influence a decision of the Business.",
-        "Coimbatore Startup Community. Decisions about paid work or fees between the Business and the Coimbatore Startup Community follow their separate signed agreement.",
+        "Coimbatore Startup Community. The Business is the Exclusive / Official Technology Partner of the community. Decisions about paid work or fees between them follow their signed agreements, including CSC-AGR-2026-249A12 (effective 1 November 2026).",
       ],
     },
     {
@@ -472,8 +499,8 @@ function sections(ctx: AgreementRenderContext): Section[] {
         "Order of documents. After incorporation, the law and the articles of the Company come first, then a shareholders' agreement, then this Agreement.",
         "Invalid parts. If one rule is invalid, the others remain valid.",
         "No transfer. The rights and duties of the Founder under this Agreement are personal.",
-        "Notices. Notices are sent by email to the address in Schedule A and to the official address of the Business.",
-        `Special terms. ${ctx.customTerms.trim() || "No special terms were added."}`,
+        `Notices. Official notices to the Founder are sent by email to ${COMPANY.emails.vikash} and to ${ctx.recipientEmail}. Official notices to the Business are sent by email to ${COMPANY.email} and to ${COMPANY.adminEmail}.`,
+        `Special terms. ${added.terms || "No special terms were added."}`,
       ],
     },
     {
@@ -483,7 +510,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       bullets: [
         "Signature. The Founder signs in with his own email address, accepts every section and signs with his full name. The time, the device and a SHA-256 seal are saved.",
         "Copies. The signed PDF is sent by email and can be checked on the website at any time.",
-        "Stamp duty. The deed of adoption, the business transfer agreement and the assignment of Intellectual Property are stamped as the law of Tamil Nadu requires.",
+        "Stamp duty. The deed of adoption, the business transfer agreement and the assignment of Intellectual Property are stamped as the law of Tamil Nadu requires. If this Agreement itself is ever produced as a chargeable instrument before an authority or a court, the stamp duty under the Indian Stamp Act, 1899, as amended in Tamil Nadu, is paid.",
         "Legal advice. This Agreement is a careful draft and does not replace legal or tax advice. A lawyer and a chartered accountant check it before the Company adopts it.",
       ],
       mandatoryAck: true,
@@ -501,8 +528,12 @@ function sections(ctx: AgreementRenderContext): Section[] {
           ["Address of the Business", COMPANY.address],
           ["GST", "Not registered"],
           ["Official email", COMPANY.email],
+          ["Administration & legal email", COMPANY.adminEmail],
+          ["Official business phone", COMPANY.phone],
           ["President, Founder and owner", founder],
           ["Position", ctx.recipientRole],
+          ...added.scheduleA,
+          ["Founder company email", COMPANY.emails.vikash],
           ["Email of the Founder", ctx.recipientEmail],
           ["Ownership today", "100% of the Business"],
           ["Pay", ctx.compensationOrFee || "As set out in Section {pay}"],
@@ -546,20 +577,24 @@ function sections(ctx: AgreementRenderContext): Section[] {
           ["Website", "The home page and the pages for the company, services, products, industries, prices, packages, work, blog, jobs, investors, partners, downloads, developer documents, support and contact"],
           ["Legal pages", "Privacy, terms, refunds, delivery, cookies, acceptable use, data processing, data retention, accessibility, security and AI transparency"],
           ["Services and prices", "The description and the prices of the services, and the catalogue for written quotations"],
-          ["Logic Super Intelligence", "The AI workspace with chats, projects, memory, documents and web search, and the model range Logic Swift, Logic Core, Logic Prism, Logic Forge and Logic Apex 1.0, which is built on open AI models"],
+          ["Logic Super Intelligence", "The AI workspace with chats, projects, memory, documents and web search, and the models Logic Swift 1.0, Logic Core 1.0, Logic Prism 1.0, Logic Forge 1.0 and Logic Apex 1.0, which are built on open AI models"],
+          ["AI Lab", "The internal training workspace of Logic Super Intelligence, with the logic-nano teaching model and its neuron tools"],
           ["Logic API and Console", "The programming interface, keys, usage records, prepaid credits, the connection for other AI tools (MCP) and the command-line program"],
           ["Logic Voice", "The voice-first personal AI assistant, in development"],
           ["Health Care", "The platform for hospitals and clinics"],
-          ["Groundline", "The vision AI assistant, as a prototype"],
+          ["Groundline", "Voice-and-vision AI product turning real-world observation into verified, human-approved digital actions (in active development)"],
           ["Campus Drivers", "The mobility platform for students and colleges, in development"],
-          ["AI agents for messages", "Agents that answer and collect enquiries on WhatsApp and other channels"],
+          ["AI agents for messages", "Omnichannel AI agents and Logic Inbox with human handoff timers across WhatsApp Business Cloud API, Instagram Messaging API, and Telegram Bot API"],
+          ["Mobile and desktop apps", "The Logic apps for phones and computers, in development and packaging"],
+          ["Automation", "Automation workflows for the daily work of the Business"],
           ["Admin Control Center", "Enquiries, clients, projects, quotations, invoices, payments, agreements, messages, analytics and roles"],
           ["Client and staff workspaces", "Separate protected areas for clients and for employees, each with its own rights"],
           ["Payments", "Online payment through Cashfree, invoices, receipts and their checks"],
           ["Agreements and documents", "The agreement templates, the digital signing page, the sealed PDF files and the page that checks a seal"],
           ["Data and security", "The structure of the database, access rules, sign-in, limits against misuse, audit records, monitoring and backups"],
           ["Emails and notices", "The design, the texts and the automatic sending of all emails and messages"],
-          ["CSC Circle", "The platform of the Coimbatore Startup Community, built as its Official Technology Partner. The community keeps its name, logo, member data and content"],
+          ["CSC Circle", "The digital platform of the Coimbatore Startup Community, built as its Exclusive / Official Technology Partner under Agreement CSC-AGR-2026-249A12 (effective 1 November 2026). Logic Intelligence Technologies retains ownership of the underlying platform code and architecture (licensed to the community for operations), while the community owns its name, logo, brand, editorial content, and member data"],
+          ...added.scheduleC,
         ],
       },
       mandatoryAck: true,

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSignedInUserId } from "@/lib/auth/session";
 import { z } from "zod";
-import { insertLead } from "@/lib/forms/persist";
+import { bookingCheck, oneAtATime, SLOT_HOLD_MINUTES } from "@/lib/forms/earlier";
+import { insertLead, type PersistResult } from "@/lib/forms/persist";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
@@ -9,6 +11,7 @@ import { PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
 import {
   formatConsultationDateTime,
   convertZonedDateTimeToUtcIso,
+  slotProblem,
 } from "@/lib/calendar/consultation-ics";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +29,7 @@ const bookingSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  let done: (() => Promise<void>) | null = null;
   try {
     if (!(await rateLimit(`booking:${clientIp(req)}`, 8, 15 * 60_000))) {
       return NextResponse.json(
@@ -69,9 +73,28 @@ export async function POST(req: NextRequest) {
 
     const normalizedSlotTime = normalizeSlotTimeToIso(rawSlotTime, timezone);
 
+    const problem = slotProblem(normalizedSlotTime, timezone);
+    if (problem) return NextResponse.json({ success: false, message: problem }, { status: 400 });
+
+    // One booking at a time for each slot, so that two people cannot pay for the same hour.
+    done = await oneAtATime(`slot:${normalizedSlotTime}`);
+    const check = done ? await bookingCheck(email, normalizedSlotTime) : ({ kind: "held" } as const);
+    if (check.kind === "own") {
+      return NextResponse.json(
+        { success: false, already: true, message: "You already have a consultation booked with this email address. The date and the time are in your confirmation email." },
+        { status: 409 }
+      );
+    }
+    if (check.kind !== "free") {
+      const message = check.kind === "taken"
+        ? "This time is already booked. Please choose another time."
+        : `Somebody is booking this time right now. Please choose another time, or try again in ${SLOT_HOLD_MINUTES} minutes.`;
+      return NextResponse.json({ success: false, message }, { status: 409 });
+    }
+
     // The slot is held as "Awaiting Payment" until the ₹49 consultation fee is paid via Cashfree.
     const userId = await getSignedInUserId();
-    const stored = await insertLead("bookings", {
+    const row = {
       ...(userId ? { user_id: userId } : {}),
       name,
       email,
@@ -82,7 +105,14 @@ export async function POST(req: NextRequest) {
       timezone,
       notes: notes || null,
       status: "Awaiting Payment",
-    });
+    };
+    // A second attempt to pay uses the unpaid booking of the same person again.
+    let stored: PersistResult | null = null;
+    if (check.reuse) {
+      const { data } = await supabaseAdmin.from("bookings").update({ ...row, updated_at: new Date().toISOString() }).eq("id", check.reuse).eq("status", "Awaiting Payment").select("id").maybeSingle();
+      if (data?.id) stored = { ok: true, id: String(data.id) };
+    }
+    stored ??= await insertLead("bookings", row);
 
     if (!stored.ok) {
       console.error("[Booking API] Insert failed for normalized slot:", normalizedSlotTime);
@@ -132,5 +162,7 @@ export async function POST(req: NextRequest) {
       { success: false, message: "Could not schedule the consultation. Please try again." },
       { status: 500 }
     );
+  } finally {
+    await done?.();
   }
 }

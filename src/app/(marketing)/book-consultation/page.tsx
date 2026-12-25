@@ -6,7 +6,9 @@ import { Calendar as CalendarIcon, Clock, Globe, CheckCircle2, ShieldCheck, Cred
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
 import { trackEvent } from "@/lib/analytics";
-import { convertZonedDateTimeToUtcIso } from "@/lib/calendar/consultation-ics";
+import { AlreadySent } from "@/components/shared/AlreadySent";
+import { convertZonedDateTimeToUtcIso, nextWeekday, slotProblem } from "@/lib/calendar/consultation-ics";
+import { useSentState } from "@/lib/forms/sent-forms";
 import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 
 const CONSULTATION_TYPES = [
@@ -51,11 +53,7 @@ const AVAILABLE_SLOTS = [
 export default function BookConsultationPage() {
   const [selectedType, setSelectedType] = useState(CONSULTATION_TYPES[0]);
   const [selectedTimezone, setSelectedTimezone] = useState(TIMEZONES[0].value);
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow.toISOString().split("T")[0];
-  });
+  const [selectedDate, setSelectedDate] = useState(() => nextWeekday());
   const [selectedSlot, setSelectedSlot] = useState(AVAILABLE_SLOTS[0]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -64,6 +62,10 @@ export default function BookConsultationPage() {
   const [notes, setNotes] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A paid consultation closes the form until the appointment is over. "other": somebody else uses this device.
+  const { entry: booked, state: bookedState } = useSentState("consultation");
+  const [other, setOther] = useState(false);
+  const [already, setAlready] = useState(false);
 
   // Prefill the topic from service and pricing pages (?topic=...), and warm up the payment SDK.
   useEffect(() => {
@@ -76,10 +78,11 @@ export default function BookConsultationPage() {
     e.preventDefault();
     if (!name || !email || !phone) return;
 
-    setLoading(true);
-    setError(null);
-
     const slotDateTime = convertZonedDateTimeToUtcIso(selectedDate, selectedSlot, selectedTimezone);
+    const problem = slotProblem(slotDateTime, selectedTimezone);
+    setError(problem);
+    if (problem) return;
+    setLoading(true);
 
     try {
       const res = await fetch("/api/booking", {
@@ -99,6 +102,11 @@ export default function BookConsultationPage() {
       });
 
       const data = await res.json();
+      if (data.already) {
+        setAlready(true);
+        setLoading(false);
+        return;
+      }
       if (!res.ok || !data.paymentSessionId) {
         throw new Error(data.message || data.error || "Failed to schedule booking.");
       }
@@ -149,6 +157,20 @@ export default function BookConsultationPage() {
           </p>
         </div>
 
+        {already || (bookedState === "waiting" && !other) ? (
+          <div className="mx-auto max-w-3xl">
+            <AlreadySent
+              title="You already have a consultation"
+              link={{ href: "/contact", label: "Contact Us" }}
+              onOther={already ? undefined : () => setOther(true)}
+              otherLabel="Somebody else wants to book on this device"
+            >
+              {booked?.note && !already ? <p>Your appointment: <strong className="text-[#0B2545]">{booked.note}</strong></p> : null}
+              <p>You do not need to book or pay again. The details are in your confirmation email, and the Google Meet link comes by email.</p>
+              <p>To change the time, reply to that email. After the appointment you can book the next one here.</p>
+            </AlreadySent>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-12">
           {error && (
             <div className="max-w-4xl mx-auto p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
@@ -383,6 +405,7 @@ export default function BookConsultationPage() {
             </div>
           </div>
         </form>
+        )}
 
         {/* Value Proposition & Integrity Pillars */}
         <section className="mt-20 mb-20">

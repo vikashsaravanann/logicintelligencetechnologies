@@ -135,7 +135,7 @@ test("MAIL03: Stage lifecycle notifications never output Stage 14 or premature u
     "receipt email template must never reference Stage 14"
   );
   assert.ok(
-    receiptTemplate.includes("Ongoing technical support and SLA coverage will remain active in your portal."),
+    /stageOrdinal === 13\s*\?\s*"[^"]*support remains available in your client portal/.test(receiptTemplate),
     "receipt email must explain ongoing support at completion"
   );
 });

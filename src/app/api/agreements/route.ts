@@ -1,3 +1,4 @@
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import * as React from "react";
@@ -104,6 +105,13 @@ export async function POST(req: NextRequest) {
         }),
       }).catch(async (error) => { await recordFailure("agreement email", error); return { success: false }; });
       emailed = sent.success;
+    }
+
+    // An agreement made from a job application accepts it: the applicant sees this on the page of the role.
+    if (d.sourceLeadId && z.string().uuid().safeParse(d.sourceLeadId).success) {
+      const now = new Date().toISOString();
+      const { error } = await supabaseAdmin.from("contact_leads").update({ pipeline_stage: "accepted", last_replied_at: now, last_contacted_at: now, updated_at: now }).eq("id", d.sourceLeadId).eq("source", "careers");
+      if (error) await recordFailure("job application accepted", error);
     }
 
     return NextResponse.json({ ok: true, agreement: rec, signUrl: fullUrl, emailed }, { status: 201 });

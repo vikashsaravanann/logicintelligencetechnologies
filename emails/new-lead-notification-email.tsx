@@ -1,16 +1,8 @@
-import { Text, Section, Row, Column } from "@react-email/components";
 import * as React from "react";
-import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
-import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-  softBoxStyle,
-} from "./components/email-content";
+import { EmailContent, EmailBody, EmailMuted, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
+import { EmailFooter } from "./components/email-footer";
+import { EmailLayout } from "./components/email-layout";
 import { EMAIL } from "./components/email-styles";
 
 interface NewLeadNotificationEmailProps {
@@ -45,83 +37,35 @@ export const NewLeadNotificationEmail = ({
   const resolvedSecondaryUrl =
     secondaryActionUrl || (isCareers ? `${EMAIL.siteUrl}/admin/careers` : `${EMAIL.siteUrl}/admin/leads`);
   const resolvedSecondaryLabel =
-    secondaryActionLabel || (isCareers ? "Open Careers Applications" : "Open Leads");
+    secondaryActionLabel || (isCareers ? "Open Applications" : "Open Enquiries");
 
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="notification"
-      preview={`${isCareers ? "New Careers Application" : "New lead"}: ${fullName || "unknown"}${service ? ` — ${service}` : ""}`}
-      eyebrow={isCareers ? "Careers & Talent Intake" : "Internal Lead Intake"}
-      heroTitle={isCareers ? "New Careers Application" : "New Website Enquiry"}
-      photoOverlayCtaLabel="OPEN COMMAND CENTER"
-      photoOverlayCtaHref={adminDashboardUrl}
+      preview={`${isCareers ? "New application" : "New enquiry"}: ${fullName || "unknown"}${service ? `, ${service}` : ""}`}
+      eyebrow={isCareers ? "Careers" : "New Enquiry"}
+      title={isCareers ? "New job application" : "New website enquiry"}
     >
-      <EmailHeader subBrand={isCareers ? "Careers & Talent Intake" : undefined} />
       <EmailContent>
-        <EmailTitle>
-          {isCareers ? "New Careers Application" : "New website enquiry"}
-        </EmailTitle>
-        <EmailBody>
-          {isCareers
-            ? "A candidate submitted an application via the Careers portal."
-            : "A new lead was submitted on the website."}
-        </EmailBody>
-        <Section style={softBoxStyle}>
-          <InfoRow label="Name" value={fullName} />
-          <InfoRow label="Email" value={email} />
-          {phone ? <InfoRow label="Phone" value={phone} /> : null}
-          {companyName ? <InfoRow label={isCareers ? "Applied Role" : "Company"} value={companyName} /> : null}
-          {service ? <InfoRow label="Service" value={service} /> : null}
-          {submissionDate ? (
-            <InfoRow label="Submitted" value={submissionDate} />
-          ) : null}
-          {requirements ? (
-            <InfoRow label="Details" value={requirements} />
-          ) : null}
-          {Budget || budget ? (
-            <InfoRow label="Budget" value={Budget || budget} />
-          ) : null}
-        </Section>
-        <EmailButton href={adminDashboardUrl}>Open Admin Dashboard</EmailButton>
-        <EmailButton href={resolvedSecondaryUrl} variant="secondary">
-          {resolvedSecondaryLabel}
-        </EmailButton>
-        <EmailMuted>
-          Reply-To is set to the customer email when available.
-        </EmailMuted>
+        <EmailBody>{isCareers ? "Someone has applied for a role on the website." : "Someone has sent an enquiry on the website."}</EmailBody>
+        <EmailInfoGrid title={isCareers ? "Application" : "Enquiry"}>
+          <EmailInfoRow label="Name" value={fullName ?? "—"} />
+          <EmailInfoRow label="Email" value={email ?? "—"} />
+          {phone ? <EmailInfoRow label="Phone" value={phone} /> : null}
+          {companyName ? <EmailInfoRow label={isCareers ? "Role" : "Company"} value={companyName} /> : null}
+          {service ? <EmailInfoRow label="Service" value={service} /> : null}
+          {Budget || budget ? <EmailInfoRow label="Budget" value={Budget || budget} /> : null}
+          {submissionDate ? <EmailInfoRow label="Sent" value={submissionDate} /> : null}
+          {requirements ? <EmailInfoRow label="Message" value={requirements} /> : null}
+        </EmailInfoGrid>
+        <EmailButton href={resolvedSecondaryUrl} align="center">{resolvedSecondaryLabel}</EmailButton>
+        <EmailButton href={adminDashboardUrl} variant="secondary" align="center">Open Admin Dashboard</EmailButton>
+        <EmailMuted center>Your reply to this email goes to the person who wrote to us.</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>
   );
-};
-
-function InfoRow({ label, value }: { label: string; value?: string }) {
-  return (
-    <Row style={{ marginBottom: "8px" }}>
-      <Column style={{ width: "110px", verticalAlign: "top" as const }}>
-        <Text style={labelText}>{label}</Text>
-      </Column>
-      <Column>
-        <Text style={valueText}>{value ?? "—"}</Text>
-      </Column>
-    </Row>
-  );
-}
-
-const labelText = {
-  color: EMAIL.colors.muted,
-  fontSize: "13px",
-  margin: "0",
-  fontFamily: EMAIL.fontSans,
-};
-const valueText = {
-  color: EMAIL.colors.text,
-  fontSize: "13px",
-  margin: "0",
-  fontFamily: EMAIL.fontSans,
-  wordBreak: "break-word" as const,
 };
 
 export default NewLeadNotificationEmail;

@@ -1,9 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import { EmailContent, EmailGreeting, EmailTitle, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 
 export interface PaymentIncompleteEmailProps {
   recipientName?: string;
@@ -25,39 +24,23 @@ export default function PaymentIncompleteEmail({
 }: PaymentIncompleteEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="payment"
       preview={`Your payment for ${itemName} did not go through`}
-      heroHeadline="PAYMENT INCOMPLETE"
-      heroScriptLine="Resume Secure Checkout"
-      heroCtaLabel="TRY PAYMENT AGAIN"
-      heroCtaHref={resumeUrl}
-      sectionScriptHeading="Attempt Summary"
-      envelopeSlip={{
-        title: "UNCOMPLETED ORDER",
-        rows: [
-          { leftLabel: "Order Ref", leftValue: orderReference, rightLabel: "Amount", rightValue: amount },
-        ],
-      }}
-      envelopeFootnote="No money was taken; any bank hold reverses automatically within 5–7 working days."
+      eyebrow="Payment"
+      title="Your payment did not go through"
     >
-      <EmailHeader subBrand="Payment not completed" />
       <EmailContent>
-        <EmailTitle>Your payment did not go through</EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We could not complete your payment, so no money has been taken. If an amount was debited by your bank, it is
-          reversed automatically, usually within 5–7 working days.
-        </EmailBody>
+        <EmailBody>We could not complete your payment, so no money has been taken. If your bank has reserved the amount, it is released automatically, usually within 5 to 7 working days.</EmailBody>
         <EmailInfoGrid>
           <EmailInfoRow label="Order" value={orderReference} />
           <EmailInfoRow label="Item" value={itemName} />
           <EmailInfoRow label="Amount" value={amount} />
-          <EmailInfoRow label="Reason" value={reason} isLast />
+          <EmailInfoRow label="Reason" value={reason} />
         </EmailInfoGrid>
-        <EmailBody>You can try again with the same order details. It only takes a minute.</EmailBody>
-        <EmailButton href={resumeUrl}>Try the payment again</EmailButton>
+        <EmailBody>You can try again with the same order.</EmailBody>
+        <EmailButton href={resumeUrl}>Try Again</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

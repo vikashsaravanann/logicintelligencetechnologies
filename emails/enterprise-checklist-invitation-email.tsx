@@ -1,15 +1,8 @@
 import * as React from "react";
-import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
-import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailMuted, EmailCard, EmailStepList } from "./components/email-content";
+import { EmailFooter } from "./components/email-footer";
+import { EmailLayout } from "./components/email-layout";
 import { EMAIL } from "./components/email-styles";
 
 export interface EnterpriseChecklistInvitationEmailProps {
@@ -35,59 +28,30 @@ export default function EnterpriseChecklistInvitationEmail({
 
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="onboarding"
-      preview="Review the technical checklist and select the areas for your project."
-      eyebrow="Enterprise Deployment Checklist"
-      heroTitle="50-Point Enterprise Deployment Specification."
-      photoOverlayCtaLabel="REVIEW CHECKLIST"
-      photoOverlayCtaHref={inviteUrl}
+      preview="Review the checklist and select the points for your project."
+      eyebrow="Checklist"
+      title="Your 50-point deployment checklist"
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>Your 50-Point Enterprise Deployment Checklist</EmailTitle>
         <EmailGreeting name={recipientName} />
         <EmailBody>
-          Please review the official Logic Intelligence Technologies 50-Point Enterprise Deployment
-          Checklist{company ? ` prepared for ${company}` : ""}. It includes 50 technical checkpoints
-          across eight engineering phases. You can read the complete document, select the checkpoints
-          most relevant to your project, and submit your selections securely.
+          We have prepared our 50-Point Enterprise Deployment Checklist{company ? ` for ${company}` : ""}. It has 50 technical points in eight phases. Please select the points that matter for your project.
         </EmailBody>
-
-        <div
-          style={{
-            margin: "20px 0",
-            padding: "16px 20px",
-            backgroundColor: EMAIL.colors.surfaceMuted,
-            borderRadius: "12px",
-            border: `1px solid ${EMAIL.colors.border}`,
-          }}
-        >
-          <div style={{ fontSize: "13px", fontWeight: "bold", color: EMAIL.colors.inkPrimary, marginBottom: "8px" }}>
-            How it works:
-          </div>
-          <ol style={{ margin: 0, paddingLeft: "18px", fontSize: "13px", color: EMAIL.colors.body, lineHeight: "1.6" }}>
-            <li><strong>Open</strong> your private checklist invitation link below.</li>
-            <li><strong>Review</strong> the full 50-point engineering specification or embedded 21-page PDF.</li>
-            <li><strong>Select</strong> the checkpoints you want our engineering team to consider for your scope.</li>
-            <li><strong>Submit</strong> your selection securely to receive an official confirmation reference.</li>
-            <li><strong>Our team reviews</strong> the technical requirements and prepares tailored next steps.</li>
-          </ol>
-        </div>
-
-        <EmailButton href={inviteUrl}>Review Your Checklist</EmailButton>
-
-        {expiryFormatted && (
-          <EmailMuted>
-            This secure invitation link is active until {expiryFormatted}.
-          </EmailMuted>
-        )}
-
-        <EmailMuted>
-          Note: This is a project requirements selection, not a compliance certification or contractual
-          acceptance. If you did not expect this message, please contact the company using verified channels.
-        </EmailMuted>
+        <EmailButton href={inviteUrl} align="center">Review Your Checklist</EmailButton>
+        <EmailCard title="How it works">
+          <EmailStepList
+            steps={[
+              { title: "Open", desc: "Open your private link with the button above." },
+              { title: "Read", desc: "Read the 50 points on the page or in the PDF." },
+              { title: "Select", desc: "Select the points for your project." },
+              { title: "Send", desc: "Send your selection and receive a reference number. Our team then contacts you about the next step." },
+            ]}
+          />
+        </EmailCard>
+        {expiryFormatted ? <EmailMuted center>Your link is valid until {expiryFormatted}.</EmailMuted> : null}
+        <EmailMuted center>Your selection is not a contract and not a certificate. If you did not expect this email, please ignore it.</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

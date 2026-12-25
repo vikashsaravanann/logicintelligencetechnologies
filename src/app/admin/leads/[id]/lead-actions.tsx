@@ -8,11 +8,12 @@ import { Mail, Loader2, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
 interface LeadActionsProps {
+  leadId: string;
   email: string;
   name: string;
 }
 
-export function LeadActions({ email, name }: LeadActionsProps) {
+export function LeadActions({ leadId, email, name }: LeadActionsProps) {
   const [showEmail, setShowEmail] = useState(false);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
@@ -22,7 +23,7 @@ export function LeadActions({ email, name }: LeadActionsProps) {
     if (!message.trim() || !subject.trim()) return;
     setSending(true);
     try {
-      await sendAdminEmail(email, subject, message);
+      await sendAdminEmail(email, subject, message, leadId);
       toast.success("Email sent successfully");
       setShowEmail(false);
       setSubject("");

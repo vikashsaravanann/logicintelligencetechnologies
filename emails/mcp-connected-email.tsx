@@ -1,17 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailMuted,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface McpConnectedEmailProps {
@@ -35,52 +25,26 @@ export default function McpConnectedEmail({
 }: McpConnectedEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="logic-si"
       design="security"
-      preview={`${appName} is now connected to Logic Super Intelligence via MCP (OAuth 2.1).`}
-      eyebrow="Logic Super Intelligence · Universal MCP Bridge"
-      heroTitle={`${appName} is connected to Logic SI.`}
-      heroCaption={`Your ${appName} client now has verified OAuth 2.1 PKCE access to Logic Super Intelligence tools, live web research, and your Personal Intelligence workspace.`}
-      photoOverlayTitle="Universal MCP Active"
-      photoOverlaySubtitle={`${appName} · 7 Verified Tools`}
-      photoOverlayCopy="Disconnect any connected MCP application anytime from your Logic Super Intelligence Settings > Public Keys & Connectors."
-      photoOverlayCtaLabel="MANAGE CONNECTIONS"
-      photoOverlayCtaHref={manageUrl}
+      preview={`${appName} is now connected to Logic Super Intelligence.`}
+      eyebrow="Connected Apps"
+      title={`${appName} is connected`}
+      note="You can remove this app at any time in Settings. If you did not connect it, please remove it at once."
     >
       <EmailContent>
-        <EmailTitle>
-          MCP connected for <EmailHighlight>{appName}</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          A new Model Context Protocol (MCP) integration was authorized for your Logic Super Intelligence account via OAuth 2.1 S256 PKCE.
-        </EmailBody>
-
-        <TemplateAHighlightCard
-          headingAbove="Connection"
-          cardTitle={appName}
-          accentWordLeft="Logic"
-          accentWordRight="MCP"
-        >
-          Your connected client can invoke{" "}
-          <strong>logic_ask</strong>, <strong>logic_web_research</strong>,{" "}
-          <strong>logic_search_lit</strong>, and{" "}
-          <strong>logic_analyze_document</strong> cleanly under your account quota.
-        </TemplateAHighlightCard>
+        <EmailBody>The app <strong>{appName}</strong> can now use Logic Super Intelligence with your account. What it asks counts towards your allowance.</EmailBody>
 
         <EmailInfoGrid>
-          <EmailInfoRow label="Connected App" value={appName} />
-          <EmailInfoRow label="MCP Endpoint" value={endpointUrl} />
+          <EmailInfoRow label="App" value={appName} />
+          <EmailInfoRow label="Address" value={endpointUrl} />
           <EmailInfoRow label="Client ID" value={clientId} />
-          <EmailInfoRow label="Granted Scopes" value={scopes.join(", ")} />
-          <EmailInfoRow label="Authorized At" value={connectedAt} />
+          <EmailInfoRow label="Permissions" value={scopes.join(", ")} />
+          <EmailInfoRow label="Connected" value={connectedAt} />
         </EmailInfoGrid>
 
         <EmailButton href={manageUrl}>Manage Connected Apps</EmailButton>
-        <EmailMuted center>
-          If you did not authorize {appName}, open Logic Settings and revoke this connection immediately.
-        </EmailMuted>
       </EmailContent>
     </EmailLayout>
   );

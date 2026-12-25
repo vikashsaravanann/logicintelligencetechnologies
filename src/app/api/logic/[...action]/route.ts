@@ -368,10 +368,13 @@ export async function POST(request: Request, { params }: Ctx) {
     case "legal-report": {
       const b = await body(request, Legal);
       if (!b) return fail(422, "Please describe the issue.");
+      const report = `${b.details}\n\nReply id: ${b.messageId ?? "n/a"}`;
+      const { data: same } = await db.from("support_tickets").select("id").eq("user_id", user.id).eq("status", "Open").eq("message", report).limit(1).maybeSingle();
+      if (same) return ok();
       const { error } = await db.from("support_tickets").insert({
         user_id: user.id,
         subject: `Legal issue report: ${b.reason}`.slice(0, 200),
-        message: `${b.details}\n\nReply id: ${b.messageId ?? "n/a"}`,
+        message: report,
         status: "Open",
         requester_email: user.email,
         requester_name: (user.user_metadata?.full_name as string | undefined) ?? null,

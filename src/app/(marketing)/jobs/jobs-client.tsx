@@ -18,6 +18,7 @@ import {
   ROLE_LOCATION_NOTE,
   ROLE_WORK_MODE,
 } from "@/data/jobsRolesData";
+import { REPLY_TIME } from "@/config/reply-times";
 import { RoleCard } from "@/components/jobs/role-card";
 import type { FilledRoleMember } from "@/lib/jobs/filled-roles";
 
@@ -26,7 +27,7 @@ const HIRING_PROCESS = [
     step: "01",
     title: "Role-Specific Application",
     detail:
-      "Read the full role brief, answer two short questions about the role, and upload your resume as a PDF.",
+      `Read the full role brief, answer two short questions about the role, and upload your resume as a PDF. One application for each role is enough: we contact you ${REPLY_TIME.application}.`,
   },
   {
     step: "02",

@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AlreadySent } from "@/components/shared/AlreadySent";
+import { REPLY_TIME } from "@/config/reply-times";
+import { rememberSent, sentOn, useSentState } from "@/lib/forms/sent-forms";
 import { ArrowLeft, ArrowRight, Building2, CheckCircle2, FileText, Loader2, Lock, Server, Users } from "lucide-react";
 
 /**
@@ -48,6 +51,8 @@ export default function ContactSalesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { entry: earlier, state: answer } = useSentState("contact:sales");
+  const [another, setAnother] = useState(false);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const toggleNeed = (n: string) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
@@ -80,11 +85,12 @@ export default function ContactSalesPage() {
           enquiryType: "general",
         }),
       });
-      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { message?: string; error?: string; leadId?: string };
       if (!res.ok) {
         setError(data.message || data.error || "Could not send your enquiry. Please check the fields and try again.");
         return;
       }
+      rememberSent("contact:sales", { id: data.leadId });
       setSubmitted(true);
     } catch {
       setError("Network error. Please check your connection and try again.");
@@ -161,6 +167,10 @@ export default function ContactSalesPage() {
                 Back to Logic Console <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
+          ) : earlier && answer === "waiting" && !another ? (
+            <AlreadySent title="We have your enquiry" link={{ href: "/console", label: "Back to Logic Console" }} onOther={() => setAnother(true)} otherLabel="Send a new enquiry">
+              <p>You wrote to us on {sentOn(earlier)}. We answer by email {REPLY_TIME.enquiry}. You do not need to send it again.</p>
+            </AlreadySent>
           ) : (
             <form onSubmit={handleSubmit} className="cs-rise space-y-7">
               <div>

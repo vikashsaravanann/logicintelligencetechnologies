@@ -34,6 +34,8 @@ export interface AgreementView {
   recipientRole: string;
   /** The position of the person who represents the company. */
   companyRole: string;
+  /** The sentence that the signer confirms, when the usual one does not fit. */
+  confirmation?: string;
   clauses: AgreementClauseSection[];
   /** The logos on the agreement, the company's own first. */
   logos: { name: string; src: string }[];
@@ -333,7 +335,7 @@ export function AgreementSigning({ agreement, currentUserEmail, loginHref }: { a
 
           <label className={`flex items-start gap-3 text-[13px] leading-relaxed text-[#334155] ${canSign ? "cursor-pointer" : "opacity-60"}`}>
             <input type="checkbox" checked={confirmed} disabled={!canSign} onChange={(e) => setConfirmed(e.target.checked)} className="mt-1 size-4 shrink-0 accent-sky-700" />
-            <span>I confirm that I have read the entire agreement, that I am authorised to sign it for myself or my organisation, and that I agree to be legally bound under Section 10A of the Information Technology Act, 2000.</span>
+            <span>{agreement.confirmation ?? "I confirm that I have read the entire agreement, that I am authorised to sign it for myself or my organisation, and that I agree to be legally bound under Section 10A of the Information Technology Act, 2000."}</span>
           </label>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

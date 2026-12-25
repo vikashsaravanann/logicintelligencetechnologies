@@ -81,6 +81,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const open = (await listChangeRequests({ clientEmail: client.email })).find((r) => ["submitted", "under_review"].includes(r.status) && r.engagementRef === reference && r.title.trim().toLowerCase() === parsed.data.title.toLowerCase());
+    if (open) {
+      return NextResponse.json({ success: false, already: true, error: `You have already sent this change request (${open.rfcRef}). We check it and answer you here.` }, { status: 409 });
+    }
+
     const result = await createChangeRequest({ clientEmail: client.email, ...parsed.data });
 
     if (!result.ok) {

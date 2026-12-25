@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ApiKeyCreatedEmailProps {
@@ -30,35 +23,23 @@ export default function ApiKeyCreatedEmail({
 }: ApiKeyCreatedEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="security"
       preview={`New API key "${keyName}" (ending in ${keyLast4}) was created in Logic Console.`}
-      heroHeadline="API KEY GENERATED"
-      heroScriptLine="Developer credential alert"
-      heroCtaLabel="OPEN DEVELOPER CONSOLE"
-      heroCtaHref={consoleUrl}
-      sectionScriptHeading="Credential Summary"
-      envelopeSlip={{
-        title: "NEW API KEY RECORD",
-        rows: [
-          { leftLabel: "Key Label", leftValue: keyName, rightLabel: "Suffix", rightValue: `lsi_live_••••${keyLast4}` },
-          { leftLabel: "Scopes", leftValue: scopes.join(", "), rightLabel: "Created", rightValue: createdAt },
-        ],
-      }}
-      envelopeFootnote="Full secret values are hashed immediately and cannot be displayed again."
+      eyebrow="Security"
+      title="A new API key was created"
+      facts={[
+        { label: "Name", value: keyName },
+        { label: "Key", value: `lsi_live_••••${keyLast4}` },
+        { label: "Permissions", value: scopes.join(", ") },
+        { label: "Created", value: createdAt },
+      ]}
+      note="The full key is shown only once. If you did not create it, please delete it at once."
     >
       <EmailContent>
-        <EmailTitle>
-          New API Key <EmailHighlight>Created</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          A new secret API key (<code>lsi_live_••••{keyLast4}</code>) was generated under your Developer Console &amp; API Settings.
-        </EmailBody>
-        <EmailNotice title="Key Handling Rule">
-          Store your API key in environment variables only — never commit <code>lsi_live_</code> credentials into Git repositories or client bundles.
-        </EmailNotice>
+        <EmailBody>A new API key was created in your Developer Console.</EmailBody>
+        <EmailNotice title="Keep it safe">Save the key only in the settings of your server. Never put it into a website, an app or a public repository.</EmailNotice>
         <EmailButton href={consoleUrl}>Manage API Keys</EmailButton>
       </EmailContent>
     </EmailLayout>

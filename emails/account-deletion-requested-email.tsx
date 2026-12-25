@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface AccountDeletionRequestedEmailProps {
@@ -24,36 +17,23 @@ export default function AccountDeletionRequestedEmail({
 }: AccountDeletionRequestedEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="security"
       preview="Your Logic account deletion request has been scheduled with a 14-day safety window."
-      heroHeadline="DELETION SCHEDULED"
-      heroScriptLine="14-day safety hold active"
-      heroCtaLabel="CANCEL DELETION"
-      heroCtaHref={`${EMAIL.siteUrl}/settings#privacy`}
-      sectionScriptHeading="Account Governance"
-      envelopeSlip={{
-        title: "PRIVACY REQUEST",
-        rows: [
-          { leftLabel: "Request ID", leftValue: requestId, rightLabel: "Window", rightValue: graceUntil },
-          { leftLabel: "Status", leftValue: "Reversible Hold", rightLabel: "Scope", rightValue: "Full Workspace" },
-        ],
-      }}
-      envelopeFootnote="Sign in anytime before the window closes to restore your chats, assistants, and keys immediately."
+      eyebrow="Your Account"
+      title="Your account will be deleted"
+      facts={[
+        { label: "Request", value: requestId },
+        { label: "Period", value: graceUntil },
+        { label: "Status", value: "You can still cancel" },
+      ]}
+      note="Sign in before the period ends if you want to keep your account."
     >
       <EmailContent>
-        <EmailTitle>
-          Account Deletion <EmailHighlight>Scheduled</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We received your request to permanently delete your Logic Intelligence Technologies and Logic Super Intelligence account. Your workspace enters a protective grace window until <strong>{graceUntil}</strong>.
-        </EmailBody>
-        <EmailNotice title="Didn't Request This?">
-          Sign in immediately and open Settings &rsaquo; Privacy Hub to cancel this request and secure your credentials.
-        </EmailNotice>
-        <EmailButton href={`${EMAIL.siteUrl}/settings#privacy`}>Review Deletion Status</EmailButton>
+        <EmailBody>We received your request to delete your account at Logic Intelligence Technologies. We delete it after this period: <strong>{graceUntil}</strong>.</EmailBody>
+        <EmailNotice variant="warning" title="Was this not you?">Please sign in at once, open Settings, Privacy Hub, and cancel the request. Then change your password.</EmailNotice>
+        <EmailButton href={`${EMAIL.siteUrl}/settings#privacy`}>Open Privacy Hub</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

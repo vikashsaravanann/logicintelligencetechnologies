@@ -1,19 +1,9 @@
 import * as React from "react";
-import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
-import { EmailFooter } from "./components/email-footer";
+import { REPLY_TIME } from "@/config/reply-times";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-  EmailNotice,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailStepList,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailMuted, EmailCard, EmailInfoGrid, EmailInfoRow, EmailStepList } from "./components/email-content";
+import { EmailFooter } from "./components/email-footer";
+import { EmailLayout } from "./components/email-layout";
 import { EMAIL } from "./components/email-styles";
 
 export interface JobApplicationEmailProps {
@@ -36,81 +26,34 @@ export default function JobApplicationEmail({
 
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="transactional"
-      preview={`Application received for ${appliedRole} — Logic Intelligence Technologies`}
-      eyebrow="Careers & Engineering Talent"
-      heroTitle={`Application Received for ${appliedRole}`}
-      photoOverlayCtaLabel="VIEW OPEN ROLES"
-      photoOverlayCtaHref={`${EMAIL.siteUrl}/jobs`}
+      preview={`We have received your application for ${appliedRole}.`}
+      eyebrow="Careers"
+      title="We have received your application"
     >
-      <EmailHeader subBrand="Careers & Engineering Talent" />
       <EmailContent>
-        <EmailTitle>Application Received</EmailTitle>
         <EmailGreeting name={fullName} />
-
-        <EmailBody>
-          Thank you for applying for <strong>{appliedRole}</strong> at Logic
-          Intelligence Technologies. Your application has been logged with our
-          engineering leadership team.
-        </EmailBody>
-
-        <EmailNotice variant="success">
-          Your submission and credentials are queued for technical review.
-        </EmailNotice>
-
-        <EmailInfoGrid>
-          {applicationRef ? (
-            <EmailInfoRow
-              label="Reference ID"
-              value={
-                <code
-                  style={{
-                    backgroundColor: "#F1E1D6",
-                    padding: "2px 7px",
-                    borderRadius: "4px",
-                    fontFamily: EMAIL.fontMono,
-                    fontSize: "12px",
-                  }}
-                >
-                  {applicationRef}
-                </code>
-              }
-            />
-          ) : null}
-          <EmailInfoRow label="Applied Role" value={appliedRole} />
-          {city ? <EmailInfoRow label="Location" value={city} /> : null}
-          <EmailInfoRow label="Status" value="Received · Under Review" isLast />
+        <EmailBody>Thank you for your application for <strong>{appliedRole}</strong> at Logic Intelligence Technologies. We read it and contact you <strong>{REPLY_TIME.application}</strong>. You do not need to apply for this role again.</EmailBody>
+        <EmailInfoGrid title="Your application">
+          {applicationRef ? <EmailInfoRow label="Reference" value={applicationRef} /> : null}
+          <EmailInfoRow label="Role" value={appliedRole} />
+          {city ? <EmailInfoRow label="City" value={city} /> : null}
+          <EmailInfoRow label="Status" value="Received, under review" />
         </EmailInfoGrid>
-
-        <EmailStepList
-          steps={[
-            {
-              title: "Architecture & Portfolio Review",
-              desc: "Our hiring leads review your shipped work, systems impact, and CV.",
-            },
-            {
-              title: "Engineering Conversation",
-              desc: "Shortlisted applicants are invited for a focused technical & 90-day ownership call.",
-            },
-            {
-              title: "Digital Offer & Onboarding",
-              desc: "Approved candidates receive a SHA-256 sealed Digital Agreement & private Staff Workspace.",
-            },
-          ]}
-        />
-
-        <EmailButton href={`${EMAIL.siteUrl}/jobs`} variant="secondary">
-          View Open Roles
-        </EmailButton>
-
-        <EmailMuted>
-          Reply directly to this email if you would like to share an updated CV or
-          project link.
-        </EmailMuted>
+        <EmailCard title="What happens next">
+          <EmailStepList
+            steps={[
+              { title: "Review", desc: "We look at your work, your projects and your CV." },
+              { title: "Conversation", desc: "If your profile fits, we invite you to a call." },
+              { title: "Offer", desc: "If we both agree, you receive a digital agreement and your staff workspace." },
+            ]}
+          />
+        </EmailCard>
+        <EmailButton href={`${EMAIL.siteUrl}/jobs`} variant="secondary" align="center">View Open Roles</EmailButton>
+        <EmailMuted center>To send a newer CV or a link to a project, reply to this email.</EmailMuted>
       </EmailContent>
-      <EmailFooter signature="Engineering Hiring Team" />
+      <EmailFooter signature="The Hiring Team" />
     </EmailLayout>
   );
 }

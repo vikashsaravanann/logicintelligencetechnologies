@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ApiKeyRevokedEmailProps {
@@ -28,36 +21,23 @@ export default function ApiKeyRevokedEmail({
 }: ApiKeyRevokedEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="security"
       preview={`API key "${keyName}" ending in ${keyLast4} has been revoked.`}
-      heroHeadline="API KEY REVOKED"
-      heroScriptLine="Credential deactivated"
-      heroCtaLabel="OPEN CONSOLE"
-      heroCtaHref={consoleUrl}
-      sectionScriptHeading="Revocation Confirmation"
-      envelopeSlip={{
-        title: "REVOKED CREDENTIAL",
-        rows: [
-          { leftLabel: "Key Label", leftValue: keyName, rightLabel: "Suffix", rightValue: `lsi_live_••••${keyLast4}` },
-          { leftLabel: "Status", leftValue: "Revoked", rightLabel: "Effective", rightValue: revokedAt },
-        ],
-      }}
-      envelopeFootnote="Any scripts or MCP clients still using this token will receive HTTP 401."
+      eyebrow="Security"
+      title="An API key was revoked"
+      facts={[
+        { label: "Name", value: keyName },
+        { label: "Key", value: `lsi_live_••••${keyLast4}` },
+        { label: "Status", value: "Revoked" },
+        { label: "Time", value: revokedAt },
+      ]}
     >
       <EmailContent>
-        <EmailTitle>
-          API Key <EmailHighlight>Revoked</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We permanently deactivated API key <strong>{keyName}</strong> (<code>lsi_live_••••{keyLast4}</code>). Existing requests using this key will no longer authenticate.
-        </EmailBody>
-        <EmailNotice title="Rotation Tip">
-          If this key ran automated cron scripts or MCP bridges, replace it with a freshly issued key from your Developer Console.
-        </EmailNotice>
-        <EmailButton href={consoleUrl}>Issue Replacement Key</EmailButton>
+        <EmailBody>The API key <strong>{keyName}</strong> no longer works.</EmailBody>
+        <EmailNotice title="Do you still need it?">Programs that used this key have no access now. Create a new key for them in the Developer Console.</EmailNotice>
+        <EmailButton href={consoleUrl}>Open Developer Console</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

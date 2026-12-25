@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CheckCircle2 } from "lucide-react";
+import { WhenSent } from "@/components/shared/AlreadySent";
 import { getJobCategory, ROLE_WORK_MODE, type OpenLeadershipRole } from "@/data/jobsRolesData";
 import type { FilledRoleMember } from "@/lib/jobs/filled-roles";
 
@@ -44,10 +45,19 @@ export function RoleCard({ role, filled }: { role: OpenLeadershipRole; filled?: 
             </div>
           </div>
         ) : (
-          <Link href={`/jobs/apply/${role.id}`} className="lit-btn-pay w-full">
-            <span>Apply for Role</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          <WhenSent
+            form={`job:${role.id}`}
+            sent={
+              <Link href={`/jobs/apply/${role.id}`} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 text-sm font-semibold text-emerald-900">
+                <CheckCircle2 className="h-4 w-4" aria-hidden /> You have applied
+              </Link>
+            }
+          >
+            <Link href={`/jobs/apply/${role.id}`} className="lit-btn-pay w-full">
+              <span>Apply for Role</span>
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </WhenSent>
         )}
       </div>
     </article>

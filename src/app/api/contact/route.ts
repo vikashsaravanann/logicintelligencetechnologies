@@ -9,7 +9,9 @@ import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { notifyFounder } from "@/lib/omnichannel/founder";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
-import { insertLead } from "@/lib/forms/persist";
+import { hasPaidEnquiry, oneAtATime, sameMessage, unpaidEnquiry } from "@/lib/forms/earlier";
+import { REPLY_TIME } from "@/config/reply-times";
+import { insertLead, type PersistResult } from "@/lib/forms/persist";
 import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
 import { PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -33,6 +35,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  let done: (() => Promise<void>) | null = null;
   try {
     if (!(await rateLimit(`contact:${clientIp(req)}`, 8, 15 * 60_000))) {
       return NextResponse.json(
@@ -76,7 +79,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const stored = await insertLead("contact_leads", {
+    const row = {
       name: fullName,
       email,
       company: companyName || null,
@@ -98,7 +101,24 @@ export async function POST(req: Request) {
       ]
         .filter(Boolean)
         .join("\n"),
-    });
+    };
+
+    // The same message sent twice is stored and answered once. A second attempt to pay uses the unpaid enquiry again.
+    done = await oneAtATime(`contact:${enquiryType}:${email}`);
+    if (!done) return NextResponse.json({ success: false, message: "Your message is being sent. Please wait a moment." }, { status: 409 });
+    if (!isPaid && (await sameMessage({ email, message: row.message, source: row.source }))) {
+      return NextResponse.json({ success: true, already: true, message: "We have already received this message and will answer you by email." });
+    }
+    if (isPaid && (await hasPaidEnquiry(email))) {
+      return NextResponse.json({ success: false, already: true, message: `We already have your paid enquiry and answer you ${REPLY_TIME.enquiry}. You do not need to pay again.` }, { status: 409 });
+    }
+    const unpaid = isPaid ? await unpaidEnquiry(email) : null;
+    let stored: PersistResult | null = null;
+    if (unpaid) {
+      const { data } = await supabaseAdmin.from("contact_leads").update({ ...row, updated_at: new Date().toISOString() }).eq("id", unpaid).eq("payment_status", "pending").select("id").maybeSingle();
+      if (data?.id) stored = { ok: true, id: String(data.id) };
+    }
+    stored ??= await insertLead("contact_leads", row);
 
     if (!stored.ok) {
       return NextResponse.json({ success: false, message: stored.message }, { status: 503 });
@@ -128,7 +148,7 @@ export async function POST(req: Request) {
         });
       } catch (payErr) {
         // Do not leave an unpayable paid enquiry behind.
-        const { error: cleanupError } = await supabaseAdmin.from("contact_leads").delete().eq("id", stored.id);
+        const { error: cleanupError } = unpaid ? { error: null } : await supabaseAdmin.from("contact_leads").delete().eq("id", stored.id);
         if (cleanupError) console.error("[contact] unpaid enquiry was not removed:", cleanupError.message);
         const message =
           payErr instanceof CheckoutError || payErr instanceof PaymentProviderUnavailableError
@@ -203,5 +223,7 @@ export async function POST(req: Request) {
       { success: false, message: "Internal server error" },
       { status: 500 }
     );
+  } finally {
+    await done?.();
   }
 }

@@ -18,6 +18,9 @@ import {
   Ban,
   Workflow,
 } from "lucide-react";
+import { AlreadySent } from "@/components/shared/AlreadySent";
+import { REPLY_TIME } from "@/config/reply-times";
+import { rememberSent, sentOn, useSentState } from "@/lib/forms/sent-forms";
 import { getJobCategory, ROLE_LOCATION_NOTE, ROLE_WORK_MODE, type OpenLeadershipRole } from "@/data/jobsRolesData";
 
 interface RoleApplyFormClientProps {
@@ -51,7 +54,10 @@ export function RoleApplyFormClient({
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  // "sent": just now; "again": the server knows an earlier application; "other": somebody else uses this device.
+  const [state, setState] = useState<"form" | "sent" | "again" | "other">("form");
+  const form = `job:${role.id}`;
+  const { entry: earlier, state: answer } = useSentState(form);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] || null;
@@ -137,14 +143,21 @@ export function RoleApplyFormClient({
         method: "POST",
         body: formData,
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; error?: string; already?: boolean; id?: string };
+      if (data.already) {
+        // Sent from another device: this one asks the server again tomorrow.
+        rememberSent(form, { until: new Date(Date.now() + 86_400_000).toISOString() });
+        setState("again");
+        return;
+      }
       if (!res.ok || !data.ok) {
         setSubmitError(data.error || "Unable to submit application. Please try again.");
         setSubmitting(false);
         return;
       }
 
-      setSubmitted(true);
+      rememberSent(form, { id: data.id });
+      setState("sent");
     } catch {
       setSubmitError("Network error while submitting your application. Please try again.");
     } finally {
@@ -263,31 +276,34 @@ export function RoleApplyFormClient({
         ) : null}
 
         {/* Form Card (CSC Circle /contact rounded-3xl style) */}
-        {submitted ? (
-          <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 text-center sm:p-10 space-y-4">
-            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
-            <h2 className="text-2xl font-bold text-[#0B2545]">Application Received</h2>
-            <p className="text-sm text-[#475569] max-w-lg mx-auto leading-relaxed">
-              Thank you for applying for <strong className="text-[#0B2545]">{role.title}</strong>.
-              We have sent a confirmation email and forwarded your PDF resume to Vikash Saravanan
-              and our leadership review desk.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/jobs"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#DFE7EF] bg-white px-6 py-3 text-xs font-semibold text-[#0B2545] shadow-2xs hover:border-[#1565C0] transition-colors"
-              >
-                Explore Other Open Roles
-              </Link>
-            </div>
-          </div>
+        {state === "sent" ? (
+          <AlreadySent title="Application received" link={{ href: "/jobs", label: "See Other Open Roles" }}>
+            <p>Thank you for applying for <strong className="text-[#0B2545]">{role.title}</strong>. A confirmation is on its way to your email.</p>
+            <p>We read your application and contact you <strong>{REPLY_TIME.application}</strong>.</p>
+          </AlreadySent>
+        ) : answer === "accepted" && state !== "other" ? (
+          <AlreadySent title="Your application is accepted" link={{ href: "/jobs", label: "See All Roles" }} onOther={() => setState("other")} otherLabel="Somebody else wants to apply on this device">
+            <p>Congratulations. We have accepted your application for <strong className="text-[#0B2545]">{role.title}</strong>.</p>
+            <p>Your agreement is in your email. Please read and sign it to start.</p>
+          </AlreadySent>
+        ) : state === "again" || (answer === "waiting" && state !== "other") ? (
+          <AlreadySent
+            title="You have already applied"
+            link={{ href: "/jobs", label: "See Other Open Roles" }}
+            onOther={state === "again" ? undefined : () => setState("other")}
+            otherLabel="Somebody else wants to apply on this device"
+          >
+            <p>We have your application for <strong className="text-[#0B2545]">{role.title}</strong>{earlier && state !== "again" ? ` from ${sentOn(earlier)}` : ""}. You do not need to send it again.</p>
+            <p>We contact you <strong>{REPLY_TIME.application}</strong> after you applied. To add something, reply to our confirmation email.</p>
+          </AlreadySent>
         ) : (
           <form
             onSubmit={handleSubmit}
             className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-10 shadow-xs ring-1 ring-[#DFE7EF] space-y-5"
           >
+            {answer === "answered" && state !== "other" ? (
+              <p role="status" className="rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF]/70 p-4 text-sm leading-relaxed text-[#0B2545]">We have answered your last application by email. If you wish, you can apply again here.</p>
+            ) : null}
             <div className="border-b border-[#DFE7EF] pb-4">
               <h2 className="text-lg sm:text-xl font-bold text-[#0B2545]">
                 Role-Specific Application Form

@@ -18,7 +18,10 @@ import {
   Send,
 } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
+import { AlreadySent } from "@/components/shared/AlreadySent";
 import { COMPANY, whatsappChatUrl } from "@/config/company";
+import { REPLY_TIME } from "@/config/reply-times";
+import { rememberSent, sentOn, useSentState } from "@/lib/forms/sent-forms";
 import { GENERAL_CONTACT_TOPICS } from "@/config/contact";
 import { PROJECT_ENQUIRY_FEE_PAISE, formatPaise } from "@/config/catalog";
 import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
@@ -74,6 +77,8 @@ function PaidEnquiryForm() {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { entry: paid, state: paidAnswer } = useSentState("enquiry");
+  const [another, setAnother] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [k]: e.target.value }));
 
@@ -112,6 +117,11 @@ function PaidEnquiryForm() {
           day. The {formatPaise(PROJECT_ENQUIRY_FEE_PAISE)} fee is adjusted against your first invoice if you go ahead.
         </p>
       </div>
+      {paid && paidAnswer === "waiting" && !another ? (
+        <AlreadySent title="We have your paid enquiry" onOther={() => setAnother(true)} otherLabel="Somebody else wants to send an enquiry on this device">
+          <p>You sent and paid it on {sentOn(paid)}. An engineer reads it and answers you by email {REPLY_TIME.enquiry}. You do not need to pay again.</p>
+        </AlreadySent>
+      ) : (
       <form onSubmit={submit} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -168,6 +178,7 @@ function PaidEnquiryForm() {
           <p className="text-[11px] text-[#64748B] text-center">Secure payment by Logic Intelligence Technologies · UPI, cards, netbanking · receipt emailed instantly</p>
         </div>
       </form>
+      )}
     </section>
   );
 }
@@ -184,6 +195,9 @@ function GeneralContactForm() {
   });
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  // For three days the page says that the message has arrived; a new message is still possible.
+  const { entry: earlier, state: answer } = useSentState("contact");
+  const [another, setAnother] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((prev) => ({ ...prev, [k]: e.target.value }));
@@ -200,6 +214,7 @@ function GeneralContactForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.success === false) throw new Error(data.message || "Could not send your message. Please try again.");
+      rememberSent("contact", { id: data.leadId, until: new Date(Date.now() + 3 * 86_400_000).toISOString() });
       setDone(true);
     } catch (err) {
       setError(errorText(err, "Something went wrong. Please try again."));
@@ -224,9 +239,13 @@ function GeneralContactForm() {
           <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
           <h3 className="text-xl font-bold text-[#121826]">Message received</h3>
           <p className="text-sm text-[#52677C] max-w-md mx-auto">
-            Thank you, {f.fullName}. We have emailed a confirmation to <span className="font-mono text-[#121826]">{f.email}</span> and will reply soon.
+            Thank you, {f.fullName}. We have emailed a confirmation to <span className="font-mono text-[#121826]">{f.email}</span> and answer you {REPLY_TIME.enquiry}. You do not need to send it again.
           </p>
         </div>
+      ) : earlier && answer === "waiting" && !another ? (
+        <AlreadySent title="We have your message" onOther={() => setAnother(true)} otherLabel="Write a new message">
+          <p>You wrote to us on {sentOn(earlier)}. We answer by email {REPLY_TIME.enquiry}. You do not need to send it again.</p>
+        </AlreadySent>
       ) : (
         <form onSubmit={submit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">

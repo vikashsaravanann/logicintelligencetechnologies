@@ -152,7 +152,7 @@ export function signatures(r: BrandedDocument, both: readonly [Signature, Signat
     const party = wrap(s.party, r.f.bold, partySize, w - 20);
     party.forEach((line, i) => r.centred(line, mid, r.y + 18 - (party.length - 1) * 4.6 + i * 10, { font: r.f.bold, size: partySize, color: BLACK }));
     if (s.signature) r.centred(s.signature, mid, r.y + 52, { font: r.f.script, size: fitSize(s.signature, r.f.script, 25, 8, w - 50), color: BLACK });
-    else if (s.hint) r.centred(s.hint, mid, r.y + 50, { font: r.f.regular, size: 7.125, color: BLACK, slant: true });
+    else if (s.hint) wrap(s.hint, r.f.regular, 7.125, w - 50).forEach((line, i, all) => r.centred(line, mid, r.y + 50 - (all.length - 1 - i) * 9.5, { font: r.f.regular, size: 7.125, color: BLACK, slant: true }));
     r.c.rect(x + 22.9, r.y + 59, w - 45.8, 0.75, { fill: BLACK });
     r.centred("SIGNATURE", mid, r.y + 67.4, { font: r.f.regular, size: 5.25, color: BLACK, spacing: 0.75 });
     r.centred(s.name, mid, r.y + 83, { font: r.f.bold, size: fitSize(s.name, r.f.bold, 8.25, 5.5, w - 20), color: BLACK });

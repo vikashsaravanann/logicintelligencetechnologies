@@ -22,6 +22,8 @@ export default async function AiLabPage() {
   const lab = await loadAiLab();
   const total = lab.examples.conversation + lab.examples.rating + lab.examples.teacher + lab.examples.correction;
   const best = lab.scores.reduce<number | null>((m, s) => (s.score !== null && (m === null || s.score > m) ? s.score : m), null);
+  const complete = lab.curriculum.filter((u) => u.total > 0 && u.done === u.total).length;
+  const newest = lab.scores.map((s) => s.day).sort().at(-1);
   return (
     <div className="space-y-6">
       <AdminBackLink />
@@ -40,6 +42,11 @@ export default async function AiLabPage() {
       <NeuralNetwork network={buildTrainingNetwork(lab)} />
 
       <AdminCard title="Skill curriculum">
+        <p className="mb-4 text-sm">
+          <strong>{complete} of {lab.curriculum.length} skills complete.</strong>{" "}
+          {lab.scores.length ? `Last training run: ${new Date(`${newest}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", dateStyle: "long" })}.` : "No training run yet."}{" "}
+          The model learns new lessons in the next run (every Monday at 02:30 IST).
+        </p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {lab.curriculum.map((u) => {
             const pct = u.total ? Math.round((100 * u.done) / u.total) : 0;

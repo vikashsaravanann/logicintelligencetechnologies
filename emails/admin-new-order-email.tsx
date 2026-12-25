@@ -1,9 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import { EmailContent, EmailTitle, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
+import { EmailContent, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 
 export interface AdminNewOrderEmailProps {
   orderReference?: string;
@@ -33,41 +32,25 @@ export default function AdminNewOrderEmail({
 }: AdminNewOrderEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="payment"
       preview={`New paid order ${orderReference} — ${amountPaid}`}
-      heroHeadline="NEW PAID ORDER"
-      heroScriptLine="Cashfree Settlement"
-      heroCtaLabel="OPEN IN ADMIN"
-      heroCtaHref={adminUrl}
-      sectionScriptHeading="Order Ledger"
-      envelopeSlip={{
-        title: "ADMIN ORDER ALERT",
-        rows: [
-          { leftLabel: "Order Ref", leftValue: orderReference, rightLabel: "Amount Paid", rightValue: amountPaid },
-          { leftLabel: "Customer", leftValue: customerName, rightLabel: "Purpose", rightValue: purposeLabel },
-        ],
-      }}
+      eyebrow="New Paid Order"
+      title="New paid order"
     >
-      <EmailHeader subBrand="New paid order" />
       <EmailContent>
-        <EmailTitle>New paid order</EmailTitle>
-        <EmailBody>
-          A client has paid online through Cashfree. The invoice and receipt have been sent to the client
-          automatically. Review the order and start the next step.
-        </EmailBody>
+        <EmailBody>A client has paid online through Cashfree. The invoice and the receipt were sent to the client. Please check the order and start the next step.</EmailBody>
         <EmailInfoGrid>
           <EmailInfoRow label="Order" value={orderReference} />
           <EmailInfoRow label="Type" value={purposeLabel} />
           <EmailInfoRow label="Item" value={itemName} />
-          <EmailInfoRow label="Amount paid" value={amountPaid} />
+          <EmailInfoRow label="Amount Paid" value={amountPaid} />
           <EmailInfoRow label="Client" value={companyName ? `${customerName} (${companyName})` : customerName} />
           <EmailInfoRow label="Email" value={customerEmail} />
           <EmailInfoRow label="Phone" value={customerPhone} />
-          <EmailInfoRow label="Payment reference" value={paymentReference} isLast />
+          <EmailInfoRow label="Payment Reference" value={paymentReference} />
         </EmailInfoGrid>
-        <EmailButton href={adminUrl}>Open in admin</EmailButton>
+        <EmailButton href={adminUrl}>Open Order</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

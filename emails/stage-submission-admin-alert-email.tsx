@@ -1,15 +1,8 @@
 import * as React from "react";
-import { EMAIL } from "./components/email-styles";
-import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
-import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
+import { EmailFooter } from "./components/email-footer";
+import { EmailLayout } from "./components/email-layout";
 
 export interface StageDetailItem {
   label: string;
@@ -41,102 +34,23 @@ export default function StageSubmissionAdminAlertEmail({
 }: StageSubmissionAdminAlertEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="notification"
-      preview={`Action Required: Stage ${stageOrdinal} (${stageTitle}) submitted by ${companyName}`}
-      heroHeadline={`STAGE ${stageOrdinal} REVIEW`}
-      heroScriptLine="Admin Action Required"
-      heroCtaLabel="REVIEW IN ADMIN"
-      heroCtaHref={adminPortalUrl}
-      sectionScriptHeading="Client Intake"
-      envelopeSlip={{
-        title: "SUBMISSION ALERT",
-        rows: [
-          { leftLabel: "Engagement Ref", leftValue: engagementRef, rightLabel: "Company", rightValue: companyName },
-          { leftLabel: "Stage", leftValue: `Stage ${stageOrdinal}: ${stageTitle}`, rightLabel: "Contact", rightValue: contactName },
-        ],
-      }}
+      preview={`${companyName} has sent Stage ${stageOrdinal} (${stageTitle}) for review.`}
+      eyebrow="Client Submission"
+      title="A client has sent a stage for review"
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>New Client Submission · Action Required</EmailTitle>
-        <EmailBody>
-          A client has completed and submitted information for <strong>Stage {stageOrdinal}: {stageTitle}</strong>. Please review their submission in the Admin Console and approve to unlock the next lifecycle stage.
-        </EmailBody>
-
-        {/* Submission Information Table */}
-        <div
-          style={{
-            margin: "20px 0",
-            maxWidth: "100%",
-            boxSizing: "border-box",
-            overflowWrap: "anywhere",
-            wordBreak: "break-word",
-            padding: "18px 20px",
-            backgroundColor: EMAIL.colors.surfaceMuted,
-            borderRadius: "12px",
-            border: `1px solid ${EMAIL.colors.border}`,
-          }}
-        >
-          <div
-            style={{
-              fontSize: "11px",
-              fontWeight: "bold",
-              color: EMAIL.colors.primary,
-              textTransform: "uppercase",
-              letterSpacing: "1px",
-              marginBottom: "8px",
-            }}
-          >
-            Client Submission Details
-          </div>
-
-          <table style={{ width: "100%", maxWidth: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: "13px", wordBreak: "break-word", overflowWrap: "anywhere" }}>
-            <tbody>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.body, width: "38%" }}>Company:</td>
-                <td style={{ padding: "6px 0", fontWeight: "bold", color: EMAIL.colors.inkPrimary }}>{companyName}</td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.body }}>Contact:</td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary }}>
-                  {contactName} ({contactEmail})
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.body }}>Project Ref:</td>
-                <td style={{ padding: "6px 0", fontWeight: "bold", color: EMAIL.colors.inkPrimary, fontFamily: "monospace" }}>
-                  {engagementRef}
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.body }}>Stage:</td>
-                <td style={{ padding: "6px 0", fontWeight: "bold", color: EMAIL.colors.primary }}>
-                  Stage {stageOrdinal}: {stageTitle}
-                </td>
-              </tr>
-              <tr>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.body }}>Overview:</td>
-                <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary }}>{submittedSummary}</td>
-              </tr>
-              {detailsList.map((item, idx) => (
-                <tr key={idx}>
-                  <td style={{ padding: "6px 0", color: EMAIL.colors.body }}>{item.label}:</td>
-                  <td style={{ padding: "6px 0", color: EMAIL.colors.inkPrimary, fontWeight: "500" }}>{item.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <EmailButton href={adminPortalUrl} variant="primary">
-          Review &amp; Approve in Admin Console
-        </EmailButton>
-
-        <EmailMuted>
-          Once you verify the submission and click Approve in the Admin Engagement view, the client will be notified and their next lifecycle stage will unlock automatically.
-        </EmailMuted>
+        <EmailBody>Please check the submission. When you approve it, the client is informed and the next stage opens.</EmailBody>
+        <EmailInfoGrid title="Submission">
+          <EmailInfoRow label="Company" value={companyName} />
+          <EmailInfoRow label="Contact" value={`${contactName} (${contactEmail})`} />
+          <EmailInfoRow label="Project Reference" value={engagementRef} />
+          <EmailInfoRow label="Stage" value={`${stageOrdinal}: ${stageTitle}`} />
+          <EmailInfoRow label="Summary" value={submittedSummary} />
+          {detailsList.map((item, index) => <EmailInfoRow key={index} label={item.label} value={item.value} />)}
+        </EmailInfoGrid>
+        <EmailButton href={adminPortalUrl} align="center">Review Submission</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

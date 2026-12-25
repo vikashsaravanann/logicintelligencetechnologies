@@ -224,3 +224,25 @@ export function getGoogleCalendarUrl(params: {
 
   return `https://calendar.google.com/calendar/render?${query.toString()}`;
 }
+
+/** Why a time cannot be booked, or null when it can. Consultations are from Monday to Friday, at least one hour from now. */
+export function slotProblem(iso: string, timeZone: string, now = Date.now()): string | null {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return "Please choose a date and a time.";
+  if (time < now + 60 * 60_000) return "This time is over or too close. Please choose a later time.";
+  let day = "";
+  try {
+    day = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone }).format(time);
+  } catch {
+    return "Please choose your time zone from the list.";
+  }
+  return day === "Sat" || day === "Sun" ? "Consultations are from Monday to Friday. Please choose another date." : null;
+}
+
+/** The next day from Monday to Friday, as "2026-12-28". */
+export function nextWeekday(from = new Date()): string {
+  const day = new Date(from);
+  do day.setDate(day.getDate() + 1);
+  while (day.getDay() === 0 || day.getDay() === 6);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+}

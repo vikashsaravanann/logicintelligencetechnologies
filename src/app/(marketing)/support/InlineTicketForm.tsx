@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Send, Lightbulb } from "lucide-react";
+import { AlreadySent } from "@/components/shared/AlreadySent";
+import { rememberSent, sentOn, useSentState } from "@/lib/forms/sent-forms";
 import { SUPPORT_CATEGORIES, type SupportCategoryKey } from "@/config/support-categories";
 
 export default function InlineTicketForm() {
@@ -17,6 +19,8 @@ export default function InlineTicketForm() {
   const [submitting, setSubmitting] = useState(false);
   const [ticketId, setTicketId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { entry: earlier, state: answer } = useSentState("support");
+  const [another, setAnother] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +44,7 @@ export default function InlineTicketForm() {
       if (!res.ok || data.success === false) {
         throw new Error(data.message || "Could not submit support ticket.");
       }
+      rememberSent("support", { id: data.id, note: data.ticketRef });
       setTicketId(data.ticketRef || data.ticketId || "SUP-CREATED");
     } catch (err) {
       setError(errorText(err, "Something went wrong."));
@@ -64,6 +69,15 @@ export default function InlineTicketForm() {
           View my tickets
         </Link>
       </div>
+    );
+  }
+
+  if (earlier && answer === "waiting" && !another) {
+    return (
+      <AlreadySent title="We have your ticket" link={{ href: "/settings/support", label: "View My Tickets" }} onOther={() => setAnother(true)} otherLabel="Write about something else">
+        <p>{earlier.note ? <>Ticket <strong className="text-[#0B2545]">{earlier.note}</strong>, sent</> : "Sent"} on {sentOn(earlier)}. We answer you by email. You do not need to send it again.</p>
+        <p>To add something, reply to our confirmation email.</p>
+      </AlreadySent>
     );
   }
 

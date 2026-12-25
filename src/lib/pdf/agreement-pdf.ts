@@ -28,6 +28,12 @@ export interface AgreementPdfInput {
   partyImage?: Buffer | null;
   /** The position of the person who represents the company. */
   companyRole?: string;
+  /** The sentence above the signatures, when the usual one for two parties does not fit. */
+  confirmation?: string;
+  /** Names of the two sides, when one person signs in two capacities and there are no two parties. */
+  sides?: [string, string];
+  /** The words in the company's signature box. */
+  issuedHint?: string;
   /** The name of the box for the money: "Fee", or "Pay" for leaders and employees. */
   payLabel?: string;
   signed?: { name: string; role: string; org: string; at: string; hash: string } | null;
@@ -53,8 +59,8 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
 
   title(r, input.title, input.subtitle);
   parties(r, [
-    { label: "First party", name: COMPANY, lines: ["Represented by Vikash Saravanan", companyRole, "Coimbatore, Tamil Nadu, India"] },
-    { label: "Second party", name: org || input.recipientName, lines: [org ? `Represented by ${input.recipientName}` : "", input.recipientRole, input.recipientEmail] },
+    { label: input.sides?.[0] ?? "First party", name: COMPANY, lines: ["Represented by Vikash Saravanan", companyRole, "Coimbatore, Tamil Nadu, India"] },
+    { label: input.sides?.[1] ?? "Second party", name: org || input.recipientName, lines: [org ? `Represented by ${input.recipientName}` : "", input.recipientRole, input.recipientEmail] },
   ]);
   subject(r, "Category", input.categoryLabel);
   factBoxes(r, [["Reference", input.referenceCode], ["Effective date", longDate(input.effectiveDate)], [input.payLabel ?? "Fee", input.compensationOrFee || "As per Schedule A"], ["Status", signed ? "Signed" : "Not Signed Yet"]]);
@@ -76,10 +82,10 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
   }
 
   r.heading("Signatures", 40 + SIGNATURE_BOX);
-  sentence(r, "By signing, each party confirms that it has read the entire agreement, is authorised to sign it, and agrees to be legally bound by it under Section 10A of the Information Technology Act, 2000 and the Indian Contract Act, 1872.");
+  sentence(r, input.confirmation ?? "By signing, each party confirms that it has read the entire agreement, is authorised to sign it, and agrees to be legally bound by it under Section 10A of the Information Technology Act, 2000 and the Indian Contract Act, 1872.");
   r.y += 9;
   signatures(r, [
-    { party: COMPANY, name: "Vikash Saravanan", role: companyRole, date: fullDate(input.issuedAt), hint: "Issued digitally by the company" },
+    { party: COMPANY, name: "Vikash Saravanan", role: companyRole, date: fullDate(input.issuedAt), hint: input.issuedHint ?? "Issued digitally by the company" },
     {
       party: signed?.org && signed.org !== "Individual" ? signed.org : org || input.recipientName,
       name: signed?.name ?? input.recipientName,
@@ -103,7 +109,7 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
   } else if (r.y + 16 <= BOTTOM) {
     // Only where there is room: one line must never open a page of its own.
     r.y += 5;
-    sentence(r, "The certificate of the electronic signature and the SHA-256 seal are added here when the second party signs.", true);
+    sentence(r, `The certificate of the electronic signature and the SHA-256 seal are added here when ${input.sides ? input.sides[1].toLowerCase() : "the second party"} signs.`, true);
   }
   r.footers(input.referenceCode);
   doc.setTitle(`${input.title} ${input.referenceCode}`);

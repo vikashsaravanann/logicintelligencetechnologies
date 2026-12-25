@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface AdminDlqCircuitAlertEmailProps {
@@ -26,36 +19,21 @@ export default function AdminDlqCircuitAlertEmail({
 }: AdminDlqCircuitAlertEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="notification"
-      preview={`Operational Alert: ${subsystem} triggered dead-letter threshold (${failureCount}).`}
-      heroHeadline="SYSTEM ALERT"
-      heroScriptLine={subsystem}
-      heroCtaLabel="OPEN ADMIN CONSOLE"
-      heroCtaHref={`${EMAIL.siteUrl}/admin`}
-      sectionScriptHeading="Operations Watch"
-      envelopeSlip={{
-        title: "CIRCUIT TELEMETRY",
-        rows: [
-          { leftLabel: "Subsystem", leftValue: subsystem, rightLabel: "DLQ Count", rightValue: String(failureCount) },
-          { leftLabel: "Action", leftValue: "Admin Inspection", rightLabel: "Priority", rightValue: "Elevated" },
-        ],
-      }}
-      envelopeFootnote="Automated email and webhook circuit breakers protect upstream quotas until inspected."
+      preview={`${failureCount} messages in ${subsystem} could not be delivered.`}
+      eyebrow="System Alert"
+      title="Some messages could not be delivered"
+      facts={[
+        { label: "Part", value: subsystem },
+        { label: "Failed", value: String(failureCount) },
+      ]}
     >
       <EmailContent>
-        <EmailTitle>
-          Dead-Letter <EmailHighlight>Alert</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          <strong>{subsystem}</strong> flagged <strong>{failureCount}</strong> failed items requiring review. {summaryText}
-        </EmailBody>
-        <EmailNotice title="Recommended Action">
-          Open Admin &rsaquo; Operations / Email Outbox to inspect failure codes and trigger a clean replay after fixing downstream credentials.
-        </EmailNotice>
-        <EmailButton href={`${EMAIL.siteUrl}/admin`}>Open Admin Console</EmailButton>
+        <EmailBody><strong>{failureCount}</strong> messages in <strong>{subsystem}</strong> could not be delivered. {summaryText}</EmailBody>
+        <EmailNotice variant="warning" title="Please check">Open Admin, Emails. Read the reason, correct it and send the messages again.</EmailNotice>
+        <EmailButton href={`${EMAIL.siteUrl}/admin`}>Open Admin Area</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

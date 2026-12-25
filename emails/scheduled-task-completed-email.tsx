@@ -1,13 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ScheduledTaskCompletedEmailProps {
@@ -25,33 +19,22 @@ export default function ScheduledTaskCompletedEmail({
 }: ScheduledTaskCompletedEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="workspace"
       preview={`Scheduled task "${taskTitle}" finished inside Logic Super Intelligence.`}
-      heroHeadline="TASK COMPLETE"
-      heroScriptLine={taskTitle}
-      heroCtaLabel="OPEN RESULT"
-      heroCtaHref={conversationUrl}
-      sectionScriptHeading="Autonomous Run"
-      envelopeSlip={{
-        title: "EXECUTION SUMMARY",
-        rows: [
-          { leftLabel: "Task", leftValue: taskTitle, rightLabel: "Status", rightValue: "Completed" },
-          { leftLabel: "Engine", leftValue: "Logic Core 1.0", rightLabel: "Workspace", rightValue: "Synced" },
-        ],
-      }}
-      envelopeFootnote="Configure task cadence or pause scheduled assistants anytime in Settings › Tasks."
+      eyebrow="Scheduled Task"
+      title="Your task is complete"
+      facts={[
+        { label: "Task", value: taskTitle },
+        { label: "Status", value: "Completed" },
+        { label: "Model", value: "Logic Core 1.0" },
+      ]}
+      note="You can change or pause your tasks in Settings, Tasks."
     >
       <EmailContent>
-        <EmailTitle>
-          Task <EmailHighlight>Completed</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          Your scheduled task <strong>{taskTitle}</strong> finished running. {summaryLine}
-        </EmailBody>
-        <EmailButton href={conversationUrl}>Read Completed Output</EmailButton>
+        <EmailBody>Your task <strong>{taskTitle}</strong> is complete. {summaryLine}</EmailBody>
+        <EmailButton href={conversationUrl}>Read the Result</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

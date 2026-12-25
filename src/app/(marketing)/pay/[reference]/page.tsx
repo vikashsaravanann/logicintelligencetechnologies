@@ -1,3 +1,4 @@
+import { RememberSent } from "@/components/shared/AlreadySent";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,6 +44,12 @@ export default async function PayStatusPage({ params }: { params: Promise<{ refe
     return <ConsultationConfirmed order={order} booking={booking} />;
   }
 
+  let enquiryId: string | undefined;
+  if (view === "paid" && order.purpose === "project_enquiry") {
+    const { data } = await supabaseAdmin.from("contact_leads").select("id").eq("payment_order_id", order.id).limit(1).maybeSingle();
+    enquiryId = data?.id;
+  }
+
   const copy: Record<View, { icon: React.ReactNode; title: string; body: string }> = {
     paid: {
       icon: <CheckCircle2 className="w-12 h-12 text-emerald-600" />,
@@ -69,6 +76,7 @@ export default async function PayStatusPage({ params }: { params: Promise<{ refe
 
   return (
     <main className="min-h-[70vh] px-4 py-20 sm:py-28">
+      {enquiryId ? <RememberSent form="enquiry" id={enquiryId} /> : null}
       <div className="max-w-xl mx-auto text-center rounded-3xl bg-white border border-[var(--lit-border-light,#DFE7EF)] shadow-sm p-8 sm:p-12">
         <div className="flex justify-center mb-5">{c.icon}</div>
         <h1 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{c.title}</h1>

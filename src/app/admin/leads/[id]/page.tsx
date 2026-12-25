@@ -8,6 +8,7 @@ import { Mail, Phone, Building2, FileText, CheckCircle2, Plus, Compass, DollarSi
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { calculateLeadScore } from "@/lib/crm/scoring";
 import { LeadActions } from "./lead-actions";
+import { AnswerApplication } from "../../careers/AnswerApplication";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { DeleteSubmissionButton } from "../../intake/DeleteSubmissionButton";
 import { formatIST } from "@/lib/format/datetime";
@@ -96,11 +97,12 @@ export default async function AdminLeadDetailPage({ params }: Props) {
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Accept &amp; Send Agreement</span>
                 </Link>
+                <AnswerApplication id={lead.id} name={lead.name || "this person"} role={lead.company || "the role"} />
               </>
             );
           })()}
-          {email ? (
-            <LeadActions email={email} name={lead.name} />
+          {lead.source === "careers" ? null : email ? (
+            <LeadActions leadId={lead.id} email={email} name={lead.name} />
           ) : (
             <Link href="/admin/inbox" className={adminButton("secondary", "md", "w-full sm:w-auto")}>Reply in Channel Inbox</Link>
           )}

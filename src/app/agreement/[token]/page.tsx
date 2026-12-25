@@ -8,6 +8,7 @@ import { agreementClauses } from "@/lib/agreements/agreement-clauses";
 import { companyRole } from "@/lib/agreements/agreement-file";
 import { getDigitalAgreementByToken, recordDigitalAgreementView } from "@/lib/agreements/db";
 import { getExtendedAgreement } from "@/lib/agreements/extended-catalog";
+import { founderConfirmation } from "@/lib/agreements/founder-agreement";
 import { partyImageKind } from "@/lib/agreements/party-image";
 import { readPartyImage } from "@/lib/agreements/party-image-store";
 import { createServerClient } from "@/lib/supabase/server";
@@ -45,6 +46,8 @@ export default async function DigitalAgreementTokenPage({
   const withCsc = /coimbatore startup community|csc circle/i.test(record.recipient_org);
   const org = /^individual$/i.test(record.recipient_org.trim()) ? "" : record.recipient_org;
 
+  const clauses = agreementClauses(record);
+
   const view: AgreementView = {
     token,
     referenceCode: record.reference_code,
@@ -58,7 +61,8 @@ export default async function DigitalAgreementTokenPage({
     recipientRole: record.recipient_role,
     companyRole: companyRole(record.agreement_type),
     // A signed agreement always shows the exact text that was signed.
-    clauses: agreementClauses(record),
+    clauses,
+    confirmation: record.agreement_type === "founder-ceo-agreement" ? founderConfirmation(clauses.length, "I") : undefined,
     logos: [
       { name: COMPANY.legalName, src: "/images/logos/circular/lit-company-256.png" },
       ...(withCsc ? [{ name: "Coimbatore Startup Community", src: "/images/logos/products/csc.webp" }] : []),

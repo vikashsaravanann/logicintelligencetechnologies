@@ -15,6 +15,8 @@ const TERMS = [
   "Indian Contract Act, 1872",
   "Arbitration and Conciliation Act, 1996",
   "Digital Personal Data Protection Act, 2023",
+  "Digital Personal Data Protection Rules, 2025",
+  "Indian Stamp Act, 1899",
   "Income Tax Act, 1961",
   "Income-tax Act, 2025",
   "Companies Act, 2013",

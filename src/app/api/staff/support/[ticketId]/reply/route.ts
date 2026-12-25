@@ -49,7 +49,7 @@ export async function POST(
 
     await supabaseAdmin
       .from("support_tickets")
-      .update({ status: ticket.status === "new" ? "in_progress" : ticket.status })
+      .update({ status: ["resolved", "closed"].includes(String(ticket.status).toLowerCase()) ? ticket.status : "Waiting on Client" })
       .eq("id", ticketId);
 
     if (ticket.requester_email) {

@@ -1,15 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 interface BroadcastEmailProps {
@@ -28,22 +20,16 @@ export const BroadcastEmail = ({
   const title = (subjectLine || "Message from Logic Intelligence Technologies").slice(0, 200);
   return (
     <EmailLayout
-      template="A"
       brandLogo="logic-si"
       design="transactional"
       preview={title}
-      eyebrow="Platform Dispatch · Logic Super Intelligence"
-      heroTitle={title}
-      photoOverlayTitle="Explore Logic SI"
-      photoOverlaySubtitle="Swift · Core · Prism · Forge · Apex"
-      photoOverlayCopy="Open your Logic Super Intelligence workspace anytime across Web, Desktop & Mobile."
-      photoOverlayCtaLabel="OPEN LOGIC SI"
-      photoOverlayCtaHref={`${EMAIL.siteUrl}/logic`}
+      eyebrow="News"
+      title={title}
+      action={{ label: "Open Logic Super Intelligence", href: `${EMAIL.siteUrl}/logic` }}
     >
-      <EmailHeader />
       <EmailContent>
         <EmailGreeting name={fullName} />
-        <TemplateAHighlightCard cardTitle="Announcement">
+        
           <EmailBody>
             {body.split("\n").map((line, i) => (
               <React.Fragment key={i}>
@@ -52,8 +38,6 @@ export const BroadcastEmail = ({
               </React.Fragment>
             ))}
           </EmailBody>
-        </TemplateAHighlightCard>
-        <EmailMuted center>— Logic Intelligence Technologies</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

@@ -19,38 +19,49 @@ test("every root email is represented in the redesigned preview registry", () =>
   }
 });
 
-test("every registered email renders Dual-Template A/B design with replicated website footer and existing business content", async () => {
-  let templateACount = 0;
-  let templateBCount = 0;
+/** Relative brightness of a colour, as in the WCAG rules for contrast. */
+function brightness(hex: string): number {
+  const full = hex.length === 4 ? hex.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3") : hex;
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(full.slice(at, at + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function assertReadable(html: string, key: string) {
+  assert.doesNotMatch(html, /background-image|linear-gradient|background:\s*url|background="/i, `${key}: text must never stand on a picture`);
+  for (const [, style] of html.matchAll(/style="([^"]*)"/g)) {
+    const color = style.match(/(?:^|;)\s*color:\s*(#[0-9a-f]{3,6})/i)?.[1];
+    // Light text is allowed in one place only: the dark button of the website's footer.
+    if (color && brightness(color) > 0.35) assert.match(style, /color:#FFFFFF[^"]*white-space:nowrap/i, `${key}: light text (${color})`);
+    const size = style.match(/font-size:\s*([\d.]+)px/)?.[1];
+    if (size && Number(size) > 1) assert.ok(Number(size) >= 12, `${key}: text of ${size}px is too small`);
+  }
+}
+
+test("every registered email has the one design: readable text, the company's header and the website's footer", async () => {
+  assert.ok(Object.keys(EMAIL_TEMPLATE_REGISTRY).length >= 80);
   for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY)) {
     const html = await render(definition.getElement());
-    if (html.includes("lit-a-canvas")) templateACount += 1;
-    if (html.includes("lit-b-canvas")) templateBCount += 1;
-    assert.match(html, /LOGIC INTELLIGENCE TECHNOLOGIES/, key);
-    assert.match(html, /white-space:nowrap/, key);
-    if (!key.startsWith("reference-")) {
-      assert.match(html, /\/email-assets\/logos\/(lit-logo|logic-si-logo)\.png/, `${key}: missing dynamic LIT/Logic SI header logo`);
-      assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, `${key}: missing website footer circular LIT mark`);
-      assert.match(html, /UDYAM-TN-03-0345274/, `${key}: missing unified MSME UDYAM governance footer`);
-      assert.match(html, /https:\/\/www\.logicintelligencetechnologies\.in\/privacy/, `${key}: missing replicated website footer privacy link`);
-      assert.match(html, /https:\/\/www\.logicintelligencetechnologies\.in\/book-consultation/, `${key}: missing replicated website footer consultation CTA`);
-    }
+    assertReadable(html, key);
+    assert.match(html, /LOGIC (INTELLIGENCE TECHNOLOGIES|SUPER INTELLIGENCE)/, key);
+    assert.match(html, /\/email-assets\/logos\/(lit-logo|logic-si-logo)\.png/, `${key}: missing header logo`);
+    assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, `${key}: missing footer logo`);
+    assert.match(html, /UDYAM-TN-03-0345274/, `${key}: missing registration`);
+    for (const page of ["contact", "book-consultation", "pricing", "privacy", "terms", "refund-policy", "security"]) assert.ok(html.includes(`href="https://www.logicintelligencetechnologies.in/${page}"`), `${key}: missing footer link ${page}`);
     assert.doesNotMatch(html, /<svg\b/i, `${key}: raw SVG tags must not be emitted in email HTML`);
-    assert.doesNotMatch(html, /Headspace|lorem ipsum|undefined|\[object Object\]|vladaremizova|zinzindesign|zinamia|VoiceShield|Private Limited/i, key);
+    assert.doesNotMatch(html, /Headspace|lorem ipsum|undefined|\[object Object\]|vladaremizova|zinzindesign|zinamia|VoiceShield|Private Limited|GST invoice|engineering leadership/i, key);
     assert.ok(Buffer.byteLength(html) < 90_000, `${key}: email clipping risk (${Buffer.byteLength(html)} bytes)`);
     assert.ok(toPlainText(html).length > 120, `${key}: missing plain-text content`);
     for (const match of html.matchAll(/src="https:\/\/www\.logicintelligencetechnologies\.in([^"?]+)(?:\?[^"<]*)?"/g)) {
       assert.ok(existsSync(path.join(root, "public", match[1])), `${key}: missing local image ${match[1]}`);
     }
   }
-  assert.ok(templateACount >= 20, `Expected >= 20 Template A emails, got ${templateACount}`);
-  assert.ok(templateBCount >= 20, `Expected >= 20 Template B emails, got ${templateBCount}`);
 });
 
-test("all four native authentication templates use Dual-Template design and preserve provider placeholders", () => {
+test("the four sign-in emails have the same design and keep the placeholders of the provider", () => {
   for (const name of ["confirmation", "recovery", "invite", "magic_link"]) {
     const html = readFileSync(path.join(root, `supabase/templates/${name}.html`), "utf8");
-    assert.match(html, /LOGIC INTELLIGENCE TECHNOLOGIES/, name);
+    assertReadable(html, name);
+    assert.match(html, /LOGIC SUPER INTELLIGENCE/, name);
     assert.match(html, /\/email-assets\/logos\/logic-si-logo\.png/, name);
     assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, name);
     assert.match(html, /UDYAM-TN-03-0345274/, name);
@@ -81,7 +92,7 @@ test("queued operational notices retain plain text and escape dynamic HTML", asy
 test("shared email modules remain importable by React server pages", () => {
   const result = spawnSync(process.execPath, [
     "--conditions=react-server", "--import", "tsx", "--input-type=module", "-e",
-    "await import('./emails/components/email-layout.tsx'); await import('./emails/reference-design/components.tsx');",
+    "await import('./emails/components/email-layout.tsx');",
   ], { cwd: root, encoding: "utf8", timeout: 30_000 });
   assert.equal(result.status, 0, result.stderr || String(result.error ?? "Server import failed"));
 });

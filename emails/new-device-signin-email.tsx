@@ -1,14 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailNotice,
-  EmailTitle,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailNotice } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface NewDeviceSigninEmailProps {
@@ -26,36 +19,24 @@ export default function NewDeviceSigninEmail({
 }: NewDeviceSigninEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="logic-si"
       design="security"
       preview={`Security alert: New sign-in on ${deviceLabel}.`}
-      heroHeadline="NEW SIGN-IN"
-      heroScriptLine={deviceLabel}
-      heroCtaLabel="REVIEW SESSIONS"
-      heroCtaHref={`${EMAIL.siteUrl}/settings#login-history`}
-      sectionScriptHeading="Security Notice"
-      envelopeSlip={{
-        title: "SESSION TELEMETRY",
-        rows: [
-          { leftLabel: "Device", leftValue: deviceLabel, rightLabel: "Location", rightValue: locationLabel },
-          { leftLabel: "Time", leftValue: signedInAt, rightLabel: "Status", rightValue: "Authenticated" },
-        ],
-      }}
-      envelopeFootnote="If this was you, no action is needed. Always keep recovery credentials private."
+      eyebrow="Security"
+      title="New sign-in from another device"
+      facts={[
+        { label: "Device", value: deviceLabel },
+        { label: "Location", value: locationLabel },
+        { label: "Time", value: signedInAt },
+        { label: "Status", value: "Signed in" },
+      ]}
+      note="If this was you, you do not need to do anything."
     >
       <EmailContent>
-        <EmailTitle>
-          New Device <EmailHighlight>Sign-In</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          Your Logic Super Intelligence account was just signed in from <strong>{deviceLabel}</strong> near <strong>{locationLabel}</strong> ({signedInAt}).
-        </EmailBody>
-        <EmailNotice title="Unrecognized Sign-In?">
-          Open Settings &rsaquo; Login History immediately to revoke active sessions and rotate any API keys.
-        </EmailNotice>
-        <EmailButton href={`${EMAIL.siteUrl}/settings#login-history`}>Inspect Login History</EmailButton>
+        <EmailBody>Someone signed in to your account from another device.</EmailBody>
+        <EmailNotice variant="warning" title="Was this not you?">Please end all sessions in Settings, change your password and create new API keys.</EmailNotice>
+        <EmailButton href={`${EMAIL.siteUrl}/settings#login-history`}>See Your Sign-Ins</EmailButton>
       </EmailContent>
     </EmailLayout>
   );

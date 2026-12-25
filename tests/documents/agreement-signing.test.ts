@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { clauseItems, sectionNumber, tableFirst } from "../../src/lib/agreements/clause-items";
 import { ALL_AGREEMENTS, getExtendedAgreement } from "../../src/lib/agreements/extended-catalog";
+import { founderConfirmation } from "../../src/lib/agreements/founder-agreement";
 import { partyImageKind } from "../../src/lib/agreements/party-image";
 import { computeAgreementSha256Hex } from "../../src/lib/agreements/tamper-hash";
 
@@ -138,11 +139,28 @@ describe("the Founder and CEO Agreement", () => {
   });
 
   it("keeps the effective date apart from the day of signing", () => {
-    const early = JSON.stringify(def.roleSpecificClauses({ ...ctx, effectiveDate: "2026-05-07" }));
-    assert.match(early, /takes effect from 7 May 2026/);
+    const early = JSON.stringify(def.roleSpecificClauses({ ...ctx, effectiveDate: "2026-02-03" }));
+    assert.match(early, /takes effect from 3 February 2026/);
     // Work that was created later must never be stated as a fact of the effective date.
-    assert.doesNotMatch(early, /made on 7 May 2026|on the date of this Agreement/i);
+    assert.doesNotMatch(early, /made on 3 February 2026|on the date of this Agreement/i);
     assert.match(early, /On the Date of Signature, the work of the Founder/);
+  });
+
+  it("puts private lines at their place and never keeps them in the public code", () => {
+    const customTerms = "Record | He continued the work.\nSchedule A | Date of birth of the Founder | 1 January 2000\nSchedule C | Secret Product | An internal product\nA special rule.";
+    const list = def.roleSpecificClauses({ ...ctx, customTerms });
+    const by = (title: string) => list.find((c) => c.title.startsWith(title))!;
+    assert.match(by("Work Created").bullets![0], /27 August 2026\. He continued the work\.$/);
+    assert.ok(by("Schedule A").table!.rows.some((r) => r[0] === "Date of birth of the Founder" && r[1] === "1 January 2000"));
+    assert.ok(by("Schedule C").table!.rows.some((r) => r[0] === "Secret Product"));
+    assert.match(by("General Terms").bullets!.at(-1)!, /Special terms\. A special rule\.$/);
+    assert.doesNotMatch(source("src/lib/agreements/founder-agreement.ts"), /voice ?shield|logic glance|age of majority|birth[^"]*\d{4}/i);
+  });
+
+  it("speaks of one person in two capacities, not of two parties", () => {
+    assert.match(founderConfirmation(38, "he"), /^By signing, the Founder confirms that he has read all 38 sections and schedules, signs both personally and as sole proprietor/);
+    assert.doesNotMatch(text, /Pvt\.?|Logic Intelligence Technologies,? (Private|Pvt)/);
+    assert.match(text, /Section 71 of the Income-tax Act, 2025/);
   });
 
   it("is one of the templates", () => assert.ok(ALL_AGREEMENTS.includes(def)));

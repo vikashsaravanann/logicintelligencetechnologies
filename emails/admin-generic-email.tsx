@@ -1,8 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
-import { EmailContent, EmailBody, EmailMuted } from "./components/email-content";
+import { EmailContent, EmailBody } from "./components/email-content";
 
 export interface AdminGenericEmailProps {
   message: string;
@@ -11,17 +10,13 @@ export interface AdminGenericEmailProps {
 export default function AdminGenericEmail({ message }: AdminGenericEmailProps) {
   return (
     <EmailLayout
-      template="B"
       brandLogo="lit"
       design="notification"
       preview="Message from Logic Intelligence Technologies"
-      heroHeadline="OFFICIAL NOTICE"
-      heroScriptLine="Administration Desk"
-      heroCtaLabel="OPEN COMMAND CENTER"
-      heroCtaHref="https://www.logicintelligencetechnologies.in/admin"
-      sectionScriptHeading="Message"
+      eyebrow="Notice"
+      title="A message from Logic Intelligence Technologies"
+      action={{ label: "Open the Admin Area", href: "https://www.logicintelligencetechnologies.in/admin" }}
     >
-      <EmailHeader />
       <EmailContent>
         <EmailBody>
           {message.split("\n").map((line, i) => (
@@ -31,7 +26,6 @@ export default function AdminGenericEmail({ message }: AdminGenericEmailProps) {
             </React.Fragment>
           ))}
         </EmailBody>
-        <EmailMuted>— Logic Intelligence Technologies Admin Team</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

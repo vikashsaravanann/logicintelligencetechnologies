@@ -1,20 +1,16 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
-import { EmailContent, EmailTitle, EmailBody } from "./components/email-content";
+import { EmailContent, EmailBody } from "./components/email-content";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
 import { EMAIL } from "./components/email-styles";
-import type { EmailDesign } from "./components/email-design";
-
-import type { EmailBrandLogo, EmailTemplateKind } from "@/lib/email/components/WebsiteEmailFooter";
+import type { EmailBrandLogo, EmailDesign } from "./components/email-design";
 
 export interface OperationalNoticeEmailProps {
   title: string;
   text: string;
   preview?: string;
   design?: EmailDesign;
-  template?: EmailTemplateKind;
   brandLogo?: EmailBrandLogo;
   actionUrl?: string;
   actionLabel?: string;
@@ -39,7 +35,6 @@ export function OperationalNoticeEmail({
   text,
   preview,
   design = "notification",
-  template = "A",
   brandLogo = "logic-si",
   actionUrl,
   actionLabel,
@@ -49,19 +44,13 @@ export function OperationalNoticeEmail({
 
   return (
     <EmailLayout
-      template={template}
       brandLogo={brandLogo}
       design={design}
       preview={preview ?? title}
-      eyebrow={brandLogo === "logic-si" ? "Logic Super Intelligence · Alert" : "Logic Intelligence Technologies · Notice"}
-      heroTitle={title}
-      heroHeadline={title}
-      photoOverlayCtaLabel={href && label ? label : "OPEN LOGIC SI"}
-      photoOverlayCtaHref={href || `${EMAIL.siteUrl}/logic`}
+      eyebrow={brandLogo === "logic-si" ? "Logic Super Intelligence" : "Notice"}
+      title={title}
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>{title}</EmailTitle>
         <EmailBody>
           <span style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
             {text.split(/\r\n|\r|\n/).map((line, index) => (

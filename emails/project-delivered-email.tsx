@@ -1,15 +1,8 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
-import { EmailHeader } from "./components/email-header";
 import { EmailFooter } from "./components/email-footer";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailContent,
-  EmailGreeting,
-  EmailTitle,
-  EmailBody,
-  EmailMuted,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface ProjectDeliveredEmailProps {
@@ -25,25 +18,16 @@ export default function ProjectDeliveredEmail({
 }: ProjectDeliveredEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="milestone"
       preview={`Project delivered: ${projectName}`}
-      eyebrow="Production Delivery Complete"
-      heroTitle={`${projectName} Is Live.`}
-      photoOverlayCtaLabel="VIEW LIVE PROJECT"
-      photoOverlayCtaHref={liveUrl || EMAIL.siteUrl}
+      eyebrow="Project"
+      title="Your project is delivered"
     >
-      <EmailHeader />
       <EmailContent>
-        <EmailTitle>Project delivered</EmailTitle>
         <EmailGreeting name={fullName} />
-        <EmailBody>
-          <strong>{projectName}</strong> is live. Review the delivery and share
-          any feedback with our team.
-        </EmailBody>
-        <EmailButton href={liveUrl || EMAIL.siteUrl}>View live project</EmailButton>
-        <EmailMuted>— Logic Intelligence Technologies</EmailMuted>
+        <EmailBody><strong>{projectName}</strong> is online. Please look at the result and tell us what you think.</EmailBody>
+        <EmailButton href={liveUrl || EMAIL.siteUrl}>View Your Project</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

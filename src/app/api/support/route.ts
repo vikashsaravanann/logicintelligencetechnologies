@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { autoAnswerTicket } from "@/lib/support/auto-answer";
 import { z } from "zod";
 import * as React from "react";
+import { oneAtATime, openTicket } from "@/lib/forms/earlier";
 import { insertLead } from "@/lib/forms/persist";
 import { sendEmail } from "@/lib/email/send-email";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
@@ -36,6 +37,7 @@ function newTicketRef(): string {
 }
 
 export async function POST(req: NextRequest) {
+  let done: (() => Promise<void>) | null = null;
   try {
     if (!(await rateLimit(`support:${clientIp(req)}`, 8, 15 * 60_000))) {
       return NextResponse.json(
@@ -65,6 +67,12 @@ export async function POST(req: NextRequest) {
     const category = parsed.data.category;
     const ticketRef = newTicketRef();
     const userId = await getSignedInUserId().catch(() => null);
+
+    done = await oneAtATime(`support:${email}`);
+    const earlier = done ? await openTicket(email, subject) : "";
+    if (earlier !== null) {
+      return NextResponse.json({ success: false, already: true, code: "ALREADY_OPEN", message: `You already have an open ticket about this${earlier ? ` (${earlier})` : ""}. We answer you by email. To add something, reply to our confirmation email.` }, { status: 409 });
+    }
 
     // Signed-in clients get the ticket linked to their account; guests are matched by email.
     const stored = await insertLead("support_tickets", {
@@ -138,6 +146,7 @@ export async function POST(req: NextRequest) {
       {
         success: true,
         message: "Support request received",
+        id: stored.id,
         ticketId: stored.id,
         ticketRef,
       },
@@ -153,5 +162,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 500 }
     );
+  } finally {
+    await done?.();
   }
 }

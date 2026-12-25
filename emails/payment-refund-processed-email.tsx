@@ -1,16 +1,7 @@
 import * as React from "react";
 import { EmailLayout } from "./components/email-layout";
 import { EmailButton } from "./components/email-button";
-import {
-  EmailBody,
-  EmailContent,
-  EmailGreeting,
-  EmailHighlight,
-  EmailInfoGrid,
-  EmailInfoRow,
-  EmailTitle,
-  TemplateAHighlightCard,
-} from "./components/email-content";
+import { EmailContent, EmailGreeting, EmailBody, EmailInfoGrid, EmailInfoRow } from "./components/email-content";
 import { EMAIL } from "./components/email-styles";
 
 export interface PaymentRefundProcessedEmailProps {
@@ -30,42 +21,22 @@ export default function PaymentRefundProcessedEmail({
 }: PaymentRefundProcessedEmailProps) {
   return (
     <EmailLayout
-      template="A"
       brandLogo="lit"
       design="payment"
       preview={`Refund of ${refundAmount} initiated for order ${orderRef}.`}
-      eyebrow="Logic Intelligence Technologies · Billing & Settlements"
-      heroTitle="Your refund has been processed."
-      heroCaption={`We initiated a refund of ${refundAmount} back to your original payment method via Cashfree.`}
-      photoOverlayTitle="Refund Initiated"
-      photoOverlaySubtitle={`${refundAmount} · ${orderRef}`}
-      photoOverlayCopy="Your bank settles UPI refunds almost immediately and cards within 3–5 business days."
-      photoOverlayCtaLabel="VIEW BILLING"
-      photoOverlayCtaHref={`${EMAIL.siteUrl}/settings#billing`}
+      eyebrow="Refund"
+      title="Your refund is on its way"
     >
       <EmailContent>
-        <EmailTitle>
-          Refund <EmailHighlight>Processed</EmailHighlight>
-        </EmailTitle>
         <EmailGreeting name={recipientName} />
-        <EmailBody>
-          We have completed processing your refund for order <strong>{orderRef}</strong>. The funds are returning to your original payment instrument via Cashfree Payments.
-        </EmailBody>
-        <TemplateAHighlightCard
-          headingAbove="Settlement"
-          cardTitle={refundAmount}
-          accentWordLeft="Verified"
-          accentWordRight="Refund"
-        >
-          Reference <strong>{orderRef}</strong> · Expected bank credit window: <strong>{settledWithin}</strong>.
-        </TemplateAHighlightCard>
+        <EmailBody>Your refund for the order <strong>{orderRef}</strong> is complete on our side. Cashfree sends the money back to the way you paid.</EmailBody>
         <EmailInfoGrid>
-          <EmailInfoRow label="Order Reference" value={orderRef} />
-          <EmailInfoRow label="Refund Amount" value={refundAmount} />
+          <EmailInfoRow label="Order" value={orderRef} />
+          <EmailInfoRow label="Amount" value={refundAmount} />
           <EmailInfoRow label="Reason" value={refundReason} />
-          <EmailInfoRow label="Timeline" value={settledWithin} />
+          <EmailInfoRow label="Expected Within" value={settledWithin} />
         </EmailInfoGrid>
-        <EmailButton href={`${EMAIL.siteUrl}/settings#billing`}>View Billing History</EmailButton>
+        <EmailButton href={`${EMAIL.siteUrl}/settings#billing`}>View Payments</EmailButton>
       </EmailContent>
     </EmailLayout>
   );
