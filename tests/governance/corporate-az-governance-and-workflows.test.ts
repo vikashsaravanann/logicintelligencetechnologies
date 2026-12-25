@@ -1066,7 +1066,7 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
     });
 
     it('Case 38: ₹50,000 subtotal with 18% GST produces ₹9,000 GST, ₹59,000 total, and two exact ₹29,500 milestones', () => {
-      const fin = calculateEngagementFinancials(50000);
+      const fin = calculateEngagementFinancials(50000, { gstApplicable: true });
       expect(fin.isCommerciallyApproved).toBe(true);
       expect(fin.subtotal).toBe(50000);
       expect(fin.gstAmount).toBe(9000);

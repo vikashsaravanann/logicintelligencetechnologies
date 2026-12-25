@@ -159,3 +159,8 @@ code, kbd, samp, pre { font-family: var(--font-mono-stack); }
   }
   .lit-reveal { animation: none; }
 }
+
+/* A page heading gets the focus after a page change so that screen readers read it. It is not a control, so no ring. */
+:where(h1, main)[tabindex="-1"]:focus-visible {
+  outline: none;
+}

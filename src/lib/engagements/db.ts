@@ -9,12 +9,15 @@ import {
   StageStatus,
   CANONICAL_13_STAGES,
   ORDERED_STAGE_KEYS,
+  DONE_STAGE_STATUSES,
   CANONICAL_STAGE_UUIDS,
   CreateEngagementInput,
 } from './types';
 import { sendEngagementInvitationEmail } from './invitations';
 import { notifyStageSubmitted, notifyStageApproved } from './stage-notifications';
-import { calculateEngagementFinancials } from './financials';
+import { calculateEngagementFinancials, getFinancialsForEngagement, validateExplicitSubtotalAmount } from './financials';
+import { clientSafePayload, releasedProposal, sowChapters } from './project-record';
+import { INVOICE_TITLE } from '@/config/tax';
 import { generateTaxInvoicePdf, generatePaymentReceiptPdf } from '@/lib/pdf/invoice-receipt-generator';
 import { newTicketRef } from '@/lib/support/ticket-ref';
 import { DOCUMENT_TYPES } from '@/config/documents';
@@ -111,7 +114,7 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-01',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-01-SOW-Service-Agreement.pdf',
-    file_size_bytes: 141585,
+    file_size_bytes: 141582,
     sha256_hash: masterSeal('LIT-01'),
     is_client_visible: true,
     requires_signature: true,
@@ -128,7 +131,7 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-03',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf',
-    file_size_bytes: 118374,
+    file_size_bytes: 118375,
     sha256_hash: masterSeal('LIT-03'),
     is_client_visible: true,
     requires_signature: false,
@@ -162,7 +165,7 @@ export const FALLBACK_SAMPLE_DOCS: EngagementDocumentLink[] = [
     master_id: 'LIT-07',
     version_label: 'v1.0',
     file_url: '/assets/docs/masters/LIT-07-Maintenance-Support-Agreement.pdf',
-    file_size_bytes: 122591,
+    file_size_bytes: 122588,
     sha256_hash: masterSeal('LIT-07'),
     is_client_visible: true,
     requires_signature: true,
@@ -215,6 +218,10 @@ export async function getEngagementByRef(ref: string): Promise<ClientEngagement 
   return null;
 }
 
+/** A project only moves forward: working on an earlier stage again does not move it back. */
+const furthestStage = (current: StageKey, next: StageKey): StageKey =>
+  ORDERED_STAGE_KEYS.indexOf(next) > ORDERED_STAGE_KEYS.indexOf(current) ? next : current;
+
 export interface StageActionResult {
   success: boolean;
   stageKey: StageKey;
@@ -243,7 +250,15 @@ export async function submitStageAction(input: {
   actorRole?: string;
   actorId?: string;
 }): Promise<StageActionResult> {
-  const { engagementRef, stageKey, action, payload, actorRole = 'client', actorId } = input;
+  const { engagementRef, stageKey, action, actorRole = 'client', actorId } = input;
+  // A client can never set a price, a status or a proof (see project-record.ts).
+  const payload: Record<string, any> =
+    actorRole === 'client'
+      ? {
+          ...clientSafePayload(input.payload),
+          ...(stageKey === 'support' && action === 'submit_ticket' && input.payload?.ticket ? { ticket: input.payload.ticket } : {}),
+        }
+      : { ...(input.payload || {}) };
 
   let engagement = input.engagement || null;
   if (!engagement && engagementRef) {
@@ -302,6 +317,48 @@ export async function submitStageAction(input: {
           error: `Prerequisite stage (${currentDef.prerequisiteDesc || prereqKey}) has not been completed or verified.`,
         };
       }
+    }
+  }
+
+  // A finished step stays as it was signed or accepted.
+  if (actorRole === 'client' && !['support', 'development'].includes(stageKey) && DONE_STAGE_STATUSES.includes(currentStage.status)) {
+    return {
+      success: false,
+      stageKey,
+      status: currentStage.status,
+      newStatus: currentStage.status,
+      auditHash: '',
+      nextUnlockedStageKey: null,
+      nextStageToUnlock: null,
+      error: 'This step is already complete.',
+    };
+  }
+  // The time of a signature or an acceptance is the time on the server.
+  if (action === 'sign_sow') payload.signedAt = new Date().toISOString();
+  if (action === 'accept_proposal') payload.acceptedTimestamp = new Date().toISOString();
+  if (action === 'sign_sow' || action === 'accept_proposal') {
+    const proposal = releasedProposal(engagement);
+    const price = getFinancialsForEngagement(engagement, stages);
+    if ((!proposal || !price.isPriced) && !sampleAllowed()) {
+      return {
+        success: false,
+        stageKey,
+        status: currentStage.status,
+        newStatus: currentStage.status,
+        auditHash: '',
+        nextUnlockedStageKey: null,
+        nextStageToUnlock: null,
+        error: 'The proposal has not been released yet.',
+      };
+    }
+    payload.acceptedTotal = price.totalFormatted;
+    if (proposal && action === 'sign_sow') {
+      payload.signedAgreement = {
+        chapters: sowChapters(engagement, proposal, price),
+        total: price.totalFormatted,
+        deposit: price.depositFormatted,
+        settlement: price.settlementFormatted,
+      };
     }
   }
 
@@ -382,7 +439,7 @@ export async function submitStageAction(input: {
         break;
 
       case 'acceptance':
-        newStatus = 'under_review';
+        newStatus = action === 'decline_proposal' ? 'changes_requested' : 'under_review';
         nextStageToUnlock = null;
         break;
 
@@ -456,6 +513,12 @@ export async function submitStageAction(input: {
     }
   }
 
+  while (nextStageToUnlock) {
+    const waiting = stages.find((s) => s.stage_key === nextStageToUnlock);
+    if (!waiting || !DONE_STAGE_STATUSES.includes(waiting.status)) break;
+    nextStageToUnlock = ORDERED_STAGE_KEYS[ORDERED_STAGE_KEYS.indexOf(nextStageToUnlock) + 1] ?? null;
+  }
+
   const existingTickets = Array.isArray(currentStage.snapshot?.tickets) ? currentStage.snapshot.tickets : [];
   // The server gives the ticket its number, so two tickets can never share one.
   if (stageKey === 'support' && action === 'submit_ticket' && payload.ticket) {
@@ -463,16 +526,37 @@ export async function submitStageAction(input: {
     payload.ticket = { ...payload.ticket, id: ticketRef, submittedAt: new Date().toISOString() };
     payload.ticketId = ticketRef;
   }
+  const existingRfcs = Array.isArray(currentStage.snapshot?.rfcs) ? currentStage.snapshot.rfcs : [];
+  if (stageKey === 'development' && action === 'submit_rfc') {
+    payload.crNumber = `LIT-CR-${String(engagement.engagement_ref).replace(/^ENG-/i, '')}-${String(existingRfcs.length + 1).padStart(2, '0')}`;
+    payload.submittedAt = new Date().toISOString();
+  }
+
   const updatedSnapshot: Record<string, any> = {
     ...(currentStage.snapshot || {}),
     ...payload,
     last_action: action,
     last_audit_hash: auditHash,
     last_updated_at: new Date().toISOString(),
+    ...(action === 'sign_sow' ? { signatureDigest: auditHash } : {}),
   };
 
   if (stageKey === 'support' && action === 'submit_ticket' && payload.ticket) {
     updatedSnapshot.tickets = [payload.ticket, ...existingTickets];
+  }
+  if (stageKey === 'development' && action === 'submit_rfc') {
+    updatedSnapshot.rfcs = [
+      ...existingRfcs,
+      {
+        crNumber: payload.crNumber,
+        title: payload.title,
+        category: payload.category,
+        urgency: payload.urgency,
+        description: payload.description,
+        status: 'Received',
+        submittedAt: payload.submittedAt,
+      },
+    ];
   }
 
   const isCompleted = [
@@ -553,7 +637,7 @@ export async function submitStageAction(input: {
       }
 
       // 3. If next stage is unlocked, upsert next stage status to 'available'
-      if (nextStageToUnlock) {
+      if (nextStageToUnlock && (stages.find((s) => s.stage_key === nextStageToUnlock)?.status ?? 'locked') === 'locked') {
         const nextStage = stages.find((s) => s.stage_key === nextStageToUnlock);
         const nextOrdinal = nextStage?.ordinal || CANONICAL_13_STAGES[nextStageToUnlock]?.ordinal || 2;
         const nextTitle = nextStage?.title || CANONICAL_13_STAGES[nextStageToUnlock]?.title || nextStageToUnlock;
@@ -577,6 +661,7 @@ export async function submitStageAction(input: {
 
         if (nextStageErr) {
           console.error('[submitStageAction] Next stage unlock upsert error:', nextStageErr);
+          throw new Error('The stage was saved, but the next stage could not be opened. Please try again.');
         }
       }
 
@@ -584,7 +669,7 @@ export async function submitStageAction(input: {
       const { error: engUpdateErr } = await supabaseAdmin
         .from('client_engagements')
         .update({
-          current_stage: nextStageToUnlock || stageKey,
+          current_stage: furthestStage(engagement.current_stage, nextStageToUnlock || stageKey),
           updated_at: new Date().toISOString(),
         })
         .eq('id', engagement.id);
@@ -943,11 +1028,12 @@ export async function submitIdentityChangeRequest(input: {
       }
       return { success: false, error: error?.message || 'Database insert failed' };
     } catch (err) {
-      console.warn('[submitIdentityChangeRequest] DB insert failed:', err);
+      console.error('[submitIdentityChangeRequest] DB insert failed:', err);
+      return { success: false, error: 'Your request could not be saved. Please try again.' };
     }
   }
 
-  // Graceful simulation
+  // Tests only: no database is connected.
   return { success: true, id: `req-simulated-${Date.now()}` };
 }
 
@@ -1130,7 +1216,9 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
   const now = new Date().toISOString();
 
   const rawBudget = input.budgetRange?.trim();
-  const financials = calculateEngagementFinancials(rawBudget || 50);
+  // No price entered yet means no price: the portal then shows that it is still being agreed.
+  const exactPrice = validateExplicitSubtotalAmount(rawBudget);
+  const financials = calculateEngagementFinancials(exactPrice.ok ? exactPrice.subtotal : 0);
 
   const newEngagementRecord = {
     engagement_ref: engagementRef,
@@ -1138,13 +1226,13 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
     contact_name: input.contactName.trim(),
     contact_email: input.contactEmail.trim().toLowerCase(),
     contact_phone: input.contactPhone?.trim() || null,
-    project_title: input.projectTitle?.trim() || 'Enterprise Digital Platform & Cloud Architecture',
+    project_title: input.projectTitle?.trim() || `Project for ${input.companyName.trim()}`,
     status: 'active' as const,
     current_stage: 'checklist' as StageKey,
     notes: input.notes?.trim() || null,
     metadata: {
-      budget_range: financials.totalFormatted,
-      contract_subtotal: financials.subtotal,
+      budget_range: rawBudget || null,
+      contract_subtotal: financials.subtotal || null,
       contract_value: financials.totalFormatted,
       gst_amount: financials.gstFormatted,
       deposit_amount: financials.depositFormatted,
@@ -1250,7 +1338,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-01',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-01-SOW-Service-Agreement.pdf',
-          file_size_bytes: 141585,
+          file_size_bytes: 141582,
           sha256_hash: masterSeal('LIT-01'),
           is_client_visible: true,
           requires_signature: true,
@@ -1263,7 +1351,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-03',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf',
-          file_size_bytes: 118374,
+          file_size_bytes: 118375,
           sha256_hash: masterSeal('LIT-03'),
           is_client_visible: true,
           requires_signature: false,
@@ -1289,7 +1377,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           master_id: 'LIT-07',
           version_label: 'v1.0',
           file_url: '/assets/docs/masters/LIT-07-Maintenance-Support-Agreement.pdf',
-          file_size_bytes: 122591,
+          file_size_bytes: 122588,
           sha256_hash: masterSeal('LIT-07'),
           is_client_visible: true,
           requires_signature: true,
@@ -1359,6 +1447,8 @@ export async function reconcileEngagementStagePayment(input: {
   reconciliationNotes?: string;
   verifiedAmount?: number | string;
   transactionRef?: string;
+  /** Set for an online payment, whose invoice and receipt are already issued and emailed. */
+  issuedDocuments?: { invoiceNumber: string; receiptNumber: string };
 }): Promise<{
   success: boolean;
   stage?: EngagementStage;
@@ -1374,6 +1464,7 @@ export async function reconcileEngagementStagePayment(input: {
     reconciliationNotes,
     verifiedAmount,
     transactionRef,
+    issuedDocuments,
   } = input;
 
   if (stageKey !== 'initial-invoice' && stageKey !== 'final-payment') {
@@ -1404,22 +1495,27 @@ export async function reconcileEngagementStagePayment(input: {
   const nextStage = stages.find((s) => s.stage_key === nextStageKey);
   const now = new Date().toISOString();
 
-  const candidateSubtotal =
-    currentStage.snapshot?.subtotal ||
-    (engagement.metadata as Record<string, any>)?.contract_subtotal ||
-    (engagement.metadata as Record<string, any>)?.subtotal ||
-    (engagement.metadata as Record<string, any>)?.contract_value ||
-    (engagement.metadata as Record<string, any>)?.budget_range ||
-    50;
-  const financials = calculateEngagementFinancials(candidateSubtotal);
-  const defaultMilestoneAmount = stageKey === 'initial-invoice' ? financials.depositFormatted : financials.settlementFormatted;
+  if (['verified', 'paid', 'approved', 'completed'].includes(currentStage.status)) {
+    return { success: true, stage: currentStage, nextStage, stages, message: 'This payment was already recorded.' };
+  }
+  const isInitial = stageKey === 'initial-invoice';
+  // The price comes from the agreed contract only, never from data a client can send.
+  const financials = getFinancialsForEngagement(engagement, stages);
+  if (!financials.isPriced && !sampleAllowed()) {
+    return { success: false, error: 'This project has no agreed price yet. Set the price first, then record the payment.' };
+  }
+  const milestoneAmount = isInitial ? financials.depositAmount : financials.settlementAmount;
+  const received = typeof verifiedAmount === 'number' ? verifiedAmount : Number(String(verifiedAmount ?? '').replace(/[^0-9.]/g, '')) || milestoneAmount;
+  if (!sampleAllowed() && Math.abs(received - milestoneAmount) > 0.01) {
+    return { success: false, error: `The amount received must be ${isInitial ? financials.depositFormatted : financials.settlementFormatted}.` };
+  }
 
   const reconciliationData = {
     bank_verified: true,
     reconciled_at: now,
     reconciled_by: actorName,
     notes: reconciliationNotes || 'Payment marked as received by Super Admin.',
-    verified_amount: verifiedAmount || currentStage.snapshot?.amount || defaultMilestoneAmount,
+    verified_amount: verifiedAmount || (isInitial ? financials.depositFormatted : financials.settlementFormatted),
     transaction_ref: transactionRef || `BANK-REC-${Date.now()}`,
   };
 
@@ -1454,7 +1550,7 @@ export async function reconcileEngagementStagePayment(input: {
       });
 
       // 2. Mark current payment stage as 'verified'
-      await supabaseAdmin
+      const { error: paidErr } = await supabaseAdmin
         .from('engagement_stages')
         .update({
           status: 'verified',
@@ -1464,10 +1560,11 @@ export async function reconcileEngagementStagePayment(input: {
           updated_at: now,
         })
         .eq('id', currentStage.id);
+      if (paidErr) throw paidErr;
 
       // 3. Unlock next downstream milestone
-      if (nextStage) {
-        await supabaseAdmin
+      if (nextStage?.status === 'locked') {
+        const { error: openErr } = await supabaseAdmin
           .from('engagement_stages')
           .update({
             status: 'available',
@@ -1475,19 +1572,20 @@ export async function reconcileEngagementStagePayment(input: {
             updated_at: now,
           })
           .eq('id', nextStage.id);
+        if (openErr) throw openErr;
       }
 
       // 4. Advance client_engagements current_stage pointer
-      await supabaseAdmin
+      const { error: moveErr } = await supabaseAdmin
         .from('client_engagements')
         .update({
-          current_stage: nextStageKey,
+          current_stage: furthestStage(engagement.current_stage, nextStageKey),
           updated_at: now,
         })
         .eq('id', engagement.id);
+      if (moveErr) throw moveErr;
 
-      // 5. Generate authentic Tax Invoice & Payment Receipt PDFs and upsert both in engagement document links
-      const isInitial = stageKey === 'initial-invoice';
+      // 5. Invoice and receipt. An online payment already has both; a bank transfer gets them here.
       const cleanRef = (engagement.engagement_ref || 'ENG').replace(/[^A-Z0-9]/gi, '');
       const invoiceDocNumber = isInitial ? `LIT-INV-${cleanRef}-01` : `LIT-INV-${cleanRef}-02`;
       const receiptDocNumber = isInitial ? `LIT-REC-${cleanRef}-01` : `LIT-REC-${cleanRef}-02`;
@@ -1496,16 +1594,16 @@ export async function reconcileEngagementStagePayment(input: {
       const milestoneRef = isInitial
         ? 'Step 4: Initial Project Milestone (50% Deposit)'
         : 'Step 8: Final Milestone Settlement (50%)';
-      const milestoneAmount = isInitial ? financials.depositAmount : financials.settlementAmount;
-      const lineItemBase = Math.round((milestoneAmount / 1.18) * 100) / 100;
-      const gstAmount = Math.round((milestoneAmount - lineItemBase) * 100) / 100;
+      const gstAmount = Math.round((milestoneAmount - milestoneAmount / (1 + financials.gstRate)) * 100) / 100;
+      const lineItemBase = Math.round((milestoneAmount - gstAmount) * 100) / 100;
+      const taxRatePercent = Math.round(financials.gstRate * 100);
 
       const engMeta = (engagement.metadata || {}) as Record<string, unknown>;
-      const billingAddress = (engMeta.billing_address as string) || (engMeta.registered_address as string) || 'Registered Address';
+      const billingAddress = (engMeta.billing_address as string) || (engMeta.registered_address as string) || 'Address not provided';
       const clientGstin = (engMeta.gstin as string) || undefined;
-      const projectTitle = engagement.project_title || 'Enterprise Engagement';
+      const projectTitle = engagement.project_title;
 
-      try {
+      if (!issuedDocuments) try {
         invoicePdfResult = await generateTaxInvoicePdf({
           invoiceNumber: invoiceDocNumber,
           dateIssued: formattedDate,
@@ -1524,7 +1622,7 @@ export async function reconcileEngagementStagePayment(input: {
               description: `${milestoneRef} — ${projectTitle}`,
               quantity: 1,
               unitPrice: lineItemBase,
-              taxRatePercent: 18,
+              taxRatePercent,
               amount: lineItemBase,
             },
           ],
@@ -1542,7 +1640,7 @@ export async function reconcileEngagementStagePayment(input: {
         console.error('[reconcileEngagementStagePayment] Tax invoice generation error:', invErr);
       }
 
-      try {
+      if (!issuedDocuments) try {
         receiptPdfResult = await generatePaymentReceiptPdf({
           receiptNumber: receiptDocNumber,
           invoiceNumber: invoiceDocNumber,
@@ -1561,7 +1659,7 @@ export async function reconcileEngagementStagePayment(input: {
               description: `${milestoneRef} — ${projectTitle}`,
               quantity: 1,
               unitPrice: lineItemBase,
-              taxRatePercent: 18,
+              taxRatePercent,
               amount: lineItemBase,
             },
           ],
@@ -1574,10 +1672,10 @@ export async function reconcileEngagementStagePayment(input: {
           remainingBalance: 0,
           paymentHistory: [
             {
-              paymentMethod: 'UPI Manual Transfer',
+              paymentMethod: 'Bank transfer',
               paymentDate: formattedDate,
               utrReference: reconciliationData.transaction_ref,
-              receivingBankRef: 'Cashfree Payments',
+              receivingBankRef: 'Confirmed by LIT',
               amountPaid: milestoneAmount,
               receiptNumber: receiptDocNumber,
             },
@@ -1588,8 +1686,22 @@ export async function reconcileEngagementStagePayment(input: {
         console.error('[reconcileEngagementStagePayment] Payment receipt generation error:', rcptErr);
       }
 
-      const docsToInsert = [];
+      const docsToInsert: Record<string, unknown>[] = [];
       const nowIso = new Date().toISOString();
+      if (issuedDocuments) {
+        const link = (title: string, kind: 'invoice' | 'receipt', number: string) => ({
+          engagement_id: engagement.id,
+          stage_key: stageKey,
+          document_title: `${isInitial ? 'Advance' : 'Final'} payment: ${title}`,
+          master_id: number,
+          version_label: 'Issued',
+          file_url: `/api/documents/${kind}/${number}/pdf`,
+          is_client_visible: true,
+          requires_signature: false,
+          signature_status: 'none',
+        });
+        docsToInsert.push(link(INVOICE_TITLE, 'invoice', issuedDocuments.invoiceNumber), link('Receipt', 'receipt', issuedDocuments.receiptNumber));
+      }
 
       if (invoicePdfResult) {
         const invoiceStoragePath = `financial/invoices/${invoiceDocNumber}.pdf`;
@@ -1606,8 +1718,8 @@ export async function reconcileEngagementStagePayment(input: {
             doc_type: 'invoice',
             document_number: invoiceDocNumber,
             title: isInitial
-              ? 'Step 4 Advance Tax Invoice (GST Rule 46)'
-              : 'Step 8 Final Tax Invoice (GST Rule 46)',
+              ? `Advance payment: ${INVOICE_TITLE}`
+              : `Final payment: ${INVOICE_TITLE}`,
             storage_path: invoiceStoragePath,
             sha256_hash: invoicePdfResult.sha256,
             byte_size: invoicePdfResult.bytes.byteLength,
@@ -1623,8 +1735,8 @@ export async function reconcileEngagementStagePayment(input: {
           engagement_id: engagement.id,
           stage_key: stageKey,
           document_title: isInitial
-            ? 'Step 4 Advance Tax Invoice (GST Rule 46)'
-            : 'Step 8 Final Tax Invoice (GST Rule 46)',
+            ? `Advance payment: ${INVOICE_TITLE}`
+            : `Final payment: ${INVOICE_TITLE}`,
           master_id: isInitial ? 'LIT-02-INV' : 'LIT-05-INV',
           version_label: 'Verified',
           file_url: `/api/documents/invoice/${invoiceDocNumber}/pdf`,
@@ -1651,8 +1763,8 @@ export async function reconcileEngagementStagePayment(input: {
             doc_type: 'receipt',
             document_number: receiptDocNumber,
             title: isInitial
-              ? 'Step 4 Payment Receipt & Reconciliation Certificate'
-              : 'Step 8 Settlement Receipt & Reconciliation Certificate',
+              ? 'Advance payment: Receipt'
+              : 'Final payment: Receipt',
             storage_path: receiptStoragePath,
             sha256_hash: receiptPdfResult.sha256,
             byte_size: receiptPdfResult.bytes.byteLength,
@@ -1668,8 +1780,8 @@ export async function reconcileEngagementStagePayment(input: {
           engagement_id: engagement.id,
           stage_key: stageKey,
           document_title: isInitial
-            ? 'Step 4 Payment Receipt & Reconciliation Certificate'
-            : 'Step 8 Settlement Receipt & Reconciliation Certificate',
+            ? 'Advance payment: Receipt'
+            : 'Final payment: Receipt',
           master_id: isInitial ? 'LIT-02-RCPT' : 'LIT-05-RCPT',
           version_label: 'Verified',
           file_url: `/api/documents/receipt/${receiptDocNumber}/pdf`,
@@ -1682,9 +1794,8 @@ export async function reconcileEngagementStagePayment(input: {
       }
 
       if (docsToInsert.length > 0) {
-        await supabaseAdmin
-          .from('engagement_document_links')
-          .insert(docsToInsert);
+        const { error: linkErr } = await supabaseAdmin.from('engagement_document_links').insert(docsToInsert);
+        if (linkErr) console.error('[reconcileEngagementStagePayment] documents not linked:', linkErr);
       }
 
 

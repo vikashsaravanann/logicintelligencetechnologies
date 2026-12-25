@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -36,7 +38,7 @@ test("Enterprise checklist data contains exactly 50 checkpoints across 8 phases"
       `Checkpoint ${cp.number} must have non-empty verification_evidence`
     );
     assert.ok(cp.phase >= 1 && cp.phase <= 8, `Checkpoint ${cp.number} phase must be between 1 and 8`);
-    assert.ok(cp.pdf_page >= 1 && cp.pdf_page <= 21, `Checkpoint ${cp.number} pdf_page must be within 21 pages`);
+    assert.ok(cp.pdf_page >= 1 && cp.pdf_page <= ENTERPRISE_CHECKLIST_METADATA.source_pages, `Checkpoint ${cp.number} pdf_page must be a page of the PDF`);
   }
 
   // Verify phases sum to 50
@@ -45,13 +47,11 @@ test("Enterprise checklist data contains exactly 50 checkpoints across 8 phases"
 });
 
 test("Enterprise checklist metadata conforms to authoritative PDF source", () => {
-  assert.equal(ENTERPRISE_CHECKLIST_METADATA.source_pages, 21);
   assert.equal(ENTERPRISE_CHECKLIST_METADATA.checkpoint_count, 50);
   assert.equal(ENTERPRISE_CHECKLIST_METADATA.phase_count, 8);
-  assert.equal(
-    ENTERPRISE_CHECKLIST_METADATA.source_pdf_sha256,
-    "32a114705c56eaf06686d677af51c86ce6bd586b724a01cf1ab4bbb26f988404"
-  );
+  const pdf = readFileSync("private/checklist/website-development-checklist.pdf");
+  assert.equal(ENTERPRISE_CHECKLIST_METADATA.source_pdf_sha256, createHash("sha256").update(pdf).digest("hex"), "Run scripts/build-checklist-pdf.ts after a change");
+  assert.ok(!ENTERPRISE_CHECKPOINTS.some((cp) => /P H A S E/.test(JSON.stringify(cp))), "No leftovers of a page heading");
 });
 
 test("Checklist token security: generation, hashing, and validation", () => {

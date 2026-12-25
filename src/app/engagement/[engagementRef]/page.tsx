@@ -3,7 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
-import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageKey, StageStatus, ENGAGEMENT_STEP_COUNT, countCompletedSteps } from '@/lib/engagements/types';
+import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, StageKey, StageStatus, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from '@/lib/engagements/types';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { SuperAdminInspectButton } from '@/components/shared/SuperAdminInspectButton';
 import EngagementVisitAllClient from './EngagementVisitAllClient';
@@ -37,8 +37,8 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
   const nextActionKey =
     ORDERED_STAGE_KEYS.find((k) => {
       const st = stagesByKey[k]?.status;
-      return st === 'available' || st === 'in_progress' || st === 'payment_requested';
-    }) || ORDERED_STAGE_KEYS[0];
+      return st === 'available' || st === 'in_progress' || st === 'payment_requested' || st === 'changes_requested';
+    }) || ORDERED_STAGE_KEYS.find((k) => !isStageDone(stagesByKey[k]?.status ?? 'locked')) || 'support';
   const nextActionDef = CANONICAL_13_STAGES[nextActionKey];
 
   return (
@@ -73,7 +73,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
               Your Project, Step by Step
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B2545] tracking-tight">
-              Client Journey & Milestone Portal
+              Your project
             </h1>
             <p className="text-sm text-[#52677C] leading-relaxed">
               Welcome, <strong className="text-slate-800">{engagement?.contact_name || 'Client Representative'}</strong> ({engagement?.company_name || 'Organization'}). 
@@ -90,7 +90,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
                 <svg className="w-4 h-4 text-[#1565C0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                Super-Admin Gated Transitions
+                Every step is confirmed by LIT
               </span>
               <span className="flex items-center gap-1.5">
                 <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +140,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
             <span className="text-2xl font-black text-[#0B2545]">{ENGAGEMENT_STEP_COUNT}</span>
             <span className="text-xs font-medium text-[#52677C]">Steps</span>
           </div>
-          <p className="mt-1 text-xs text-[#52677C]">A-Z end-to-end lifecycle</p>
+          <p className="mt-1 text-xs text-[#52677C]">From requirements to support</p>
         </div>
 
         <div className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-2xs">
@@ -188,41 +188,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
             <span className="text-2xl font-black text-slate-700">{lockedCount}</span>
             <span className="text-xs font-medium text-slate-500">Prerequisites</span>
           </div>
-          <p className="mt-1 text-xs text-[#52677C]">Protected stage gates</p>
-        </div>
-      </div>
-
-      {/* Architectural Distinction & Separation Callout */}
-      <div className="rounded-2xl border border-[#B9DCFF] bg-[#E7F3FF]/60 p-5 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#1565C0] text-white flex items-center justify-center shrink-0 mt-0.5">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          </div>
-          <div className="text-xs space-y-1">
-            <p className="font-bold text-[#0B2545] text-sm">
-              Architectural Separation & Proposal Integration Model
-            </p>
-            <p className="text-[#52677C] leading-relaxed">
-              Scope of Work, legal deliverables, and SLA terms are unified in the <strong>Proposal & SOW (Step 2)</strong>. 
-              Crucially, the <strong>50-Point Checklist (Step 1)</strong>, <strong>Initial 50% Invoice (Step 4)</strong>, <strong>Infrastructure Onboarding (Step 5)</strong>, and <strong>Final Settlement (Step 8)</strong> remain strictly separate operational gates requiring isolated security sign-offs.
-            </p>
-          </div>
-        </div>
-        <div className="shrink-0 flex items-center gap-2">
-          <Link
-            href={`/engagement/${engagementRef}/checklist`}
-            className={adminButton("secondary", "sm")}
-          >
-            Checklist (Stg 1)
-          </Link>
-          <Link
-            href={`/engagement/${engagementRef}/initial-invoice`}
-            className={adminButton("secondary", "sm")}
-          >
-            Invoice (Stg 6)
-          </Link>
+          <p className="mt-1 text-xs text-[#52677C]">Open after the step before</p>
         </div>
       </div>
 

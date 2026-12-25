@@ -9,19 +9,21 @@ import {
 } from '../../src/lib/engagements/financials';
 
 describe('Engagement Financials Calculation Engine', () => {
-  it('correctly calculates GST and 50/50 milestones for 50 rupees base amount', () => {
+  it('adds no GST while LIT is not registered, and splits the price into two halves', () => {
     const fin = calculateEngagementFinancials(50);
     assert.equal(fin.isPriced, true);
-    assert.equal(fin.subtotal, 50);
+    assert.equal(fin.gstAmount, 0);
+    assert.equal(fin.totalAmount, 50);
+    assert.equal(fin.depositAmount, 25);
+    assert.equal(fin.settlementAmount, 25);
+  });
+
+  it('calculates 18% GST when it applies', () => {
+    const fin = calculateEngagementFinancials(50, { gstApplicable: true });
     assert.equal(fin.cgstAmount, 4.5);
     assert.equal(fin.sgstAmount, 4.5);
-    assert.equal(fin.gstAmount, 9);
     assert.equal(fin.totalAmount, 59);
     assert.equal(fin.depositAmount, 29.5);
-    assert.equal(fin.settlementAmount, 29.5);
-    assert.equal(fin.cgstRate, 0.09);
-    assert.equal(fin.sgstRate, 0.09);
-    assert.equal(fin.gstRate, 0.18);
   });
 
   it('supports gstApplicable=false (0% GST) and discounts with exact 50/50 milestone split', () => {
@@ -52,16 +54,13 @@ describe('Engagement Financials Calculation Engine', () => {
   it('correctly handles string inputs like "50", "₹50.00", and raw integers', () => {
     const fin1 = calculateEngagementFinancials('50');
     assert.equal(fin1.subtotal, 50);
-    assert.equal(fin1.gstAmount, 9);
-    assert.equal(fin1.totalAmount, 59);
+    assert.equal(fin1.totalAmount, 50);
 
     const fin2 = calculateEngagementFinancials('₹50.00');
     assert.equal(fin2.subtotal, 50);
-    assert.equal(fin2.gstAmount, 9);
 
     const fin3 = calculateEngagementFinancials('50 rupees');
     assert.equal(fin3.subtotal, 50);
-    assert.equal(fin3.gstAmount, 9);
   });
 
   it('generates scope items that sum up precisely to the subtotal without fabricating 5-item splits', () => {
@@ -95,9 +94,12 @@ describe('Engagement Financials Calculation Engine', () => {
 
     const fin = getFinancialsForEngagement(mockEngagement);
     assert.equal(fin.subtotal, 50);
-    assert.equal(fin.totalAmount, 59);
-    assert.equal(fin.depositAmount, 29.5);
-    assert.equal(fin.settlementAmount, 29.5);
+    assert.equal(fin.totalAmount, 50);
+    assert.equal(fin.depositAmount, 25);
+    assert.equal(fin.settlementAmount, 25);
+
+    const estimate = getFinancialsForEngagement({ ...mockEngagement, metadata: { budget_range: '₹15,00,000 - ₹25,00,000' } });
+    assert.equal(estimate.isPriced, false, 'An estimated budget is not a price');
   });
 
   it('formats INR currency strings properly', () => {

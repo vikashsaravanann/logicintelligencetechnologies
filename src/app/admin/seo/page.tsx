@@ -288,53 +288,8 @@ export default async function SeoOverviewPage({ searchParams }: { searchParams: 
         </div>
       </section>
 
-      {/* Index Coverage & Technical Health Modules */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Index Coverage Summary */}
-        <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[var(--lit-border-light,#DFE7EF)]">
-            <div>
-              <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">
-                Index Coverage Health
-              </h3>
-              <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                Canonical index state breakdown across verified digital properties.
-              </p>
-            </div>
-            <ShieldCheck className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">Valid &amp; Indexed URLs:</span>
-              <span className="font-mono font-bold text-emerald-700">
-                {isConfigured ? "Evaluated via GSC" : "Unverified (Requires Auth)"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">Excluded (Intentional noindex / admin):</span>
-              <span className="font-mono font-bold text-slate-600">Active Header Guards</span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">Indexability Errors / Blockers:</span>
-              <span className="font-mono font-bold text-emerald-700">0 Critical Anomalies</span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-600">Canonical Tag Conformity:</span>
-              <span className="font-mono font-bold text-emerald-700">100% Self-Referential</span>
-            </div>
-          </div>
-
-          <div className="pt-2">
-            <Link
-              href="/admin/seo/sitemaps"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--lit-teal,#1FA9A2)] hover:underline"
-            >
-              <span>Inspect Sitemap XML Validation Reports</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-6">
+        
 
         {/* Scheduler & 72-Hour Pipeline Status */}
         <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-4">

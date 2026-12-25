@@ -46,8 +46,6 @@ import {
   AgentsSection,
   CostOptimizationSection,
   ModelHubSection,
-  ReferralsSection,
-  SmartRoutingSection,
   SupportAndCommsSection,
   WalletBillingSection,
   fmtMoney,
@@ -100,11 +98,9 @@ type TabId =
   | "usage"
   | "usage-minimal"
   | "cost-optimization"
-  | "smart-routing"
   | "logs"
   | "mcp"
   | "billing"
-  | "referrals"
   | "enterprises"
   | "announcements"
   | "support"
@@ -120,20 +116,13 @@ const CONSOLE_NAV: ReadonlyArray<{
   { id: "workbench", label: "Workbench", group: "Build", icon: Play },
   { id: "keys", label: "API keys", group: "Build", icon: KeyRound },
   { id: "models", label: "Models", group: "Build", icon: Boxes },
-  { id: "agents", label: "Agents", group: "Build", icon: Bot },
+  { id: "agents", label: "Examples", group: "Build", icon: Bot },
   { id: "mcp", label: "Universal MCP", group: "Build", icon: PlugZap },
   { id: "usage", label: "Usage", group: "Monitor", icon: BarChart3 },
   { id: "cost-optimization", label: "Cost", group: "Monitor", icon: Gauge },
-  {
-    id: "smart-routing",
-    label: "Smart routing",
-    group: "Monitor",
-    icon: Route,
-  },
   { id: "logs", label: "Logs", group: "Monitor", icon: ScrollText },
   { id: "billing", label: "Billing", group: "Organization", icon: CreditCard },
   { id: "team", label: "Settings", group: "Organization", icon: Settings },
-  { id: "referrals", label: "Referrals", group: "Organization", icon: Gift },
   {
     id: "enterprises",
     label: "Enterprise",
@@ -1185,9 +1174,7 @@ export function ConsoleClient({
             )}
             {activeTab === "models" && <ModelHubSection currency={currency} />}
             {activeTab === "cost-optimization" && <CostOptimizationSection usage={filteredUsage} currency={currency} />}
-            {activeTab === "smart-routing" && <SmartRoutingSection />}
             {activeTab === "billing" && <WalletBillingSection balancePaise={walletBalancePaise} currency={currency} planName={planName} />}
-            {activeTab === "referrals" && <ReferralsSection userEmail={userEmail} />}
             {(activeTab === "enterprises" || activeTab === "announcements" || activeTab === "support" || activeTab === "team") && (
               <SupportAndCommsSection mode={activeTab} userEmail={userEmail} />
             )}

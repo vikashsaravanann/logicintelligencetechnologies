@@ -28,123 +28,39 @@ import CTASection from "@/components/ui/cta-section";
 export const metadata: Metadata = {
   alternates: { canonical: "/security" },
   title: "Security & Trust Architecture | Logic Intelligence Technologies",
-  description: "Enterprise security controls, zero-persistence processing, cryptographic isolation, and responsible disclosure at Logic Intelligence Technologies.",
+  description: "How Logic Intelligence Technologies protects your data: encryption, access control, AI training choices, and how to report a weakness.",
 };
 
 const SECURITY_METRICS = [
-  {
-    label: "Cryptography Standard",
-    value: "TLS 1.3 + AES-256",
-    detail: "Strict cipher suites & KMS envelope keys",
-  },
-  {
-    label: "Audio & Inference Retention",
-    value: "Zero Persistence",
-    detail: "Volatile RAM execution with immediate zeroization",
-  },
-  {
-    label: "Tenant Boundary",
-    value: "PostgreSQL RLS",
-    detail: "Row-level isolation enforced at storage kernel",
-  },
-  {
-    label: "AI Training Policy",
-    value: "100% Zero Training",
-    detail: "Client data is never ingested into shared models",
-  },
+  { label: "Connections", value: "HTTPS (TLS)", detail: "Every page and every API call" },
+  { label: "Data access", value: "Row-level security", detail: "Each account reads only its own records" },
+  { label: "AI training", value: "Only if you agree", detail: "Off until you turn it on in the settings" },
+  { label: "Payments", value: "Cashfree", detail: "We never see or store your card number" },
 ];
 
 const SECURITY_PILLARS = [
-  {
-    icon: Lock,
-    title: "Cryptographic Encryption",
-    subtitle: "In Transit & At Rest",
-    description: "All client communications and streaming APIs require TLS 1.3 with strict ephemeral forward-secrecy cipher suites. Database records and configuration secrets are protected with AES-256 encryption at rest via dedicated Key Management Services (KMS).",
-  },
-  {
-    icon: EyeOff,
-    title: "Zero-Persistence Inference",
-    subtitle: "Volatile Memory Execution",
-    description: "Voice intelligence streams and conversational micro-frames exist strictly in volatile RAM during active inference. Raw customer audio, biometric waveforms, and transcripts are never written to physical disk storage.",
-  },
-  {
-    icon: Key,
-    title: "Identity & Fine-Grained RBAC",
-    subtitle: "Zero-Trust Access Control",
-    description: "Row-level database isolation, cryptographically signed session tokens, and multi-tenant authorization guards guarantee that each organization can access solely its own authorized telemetry and records.",
-  },
-  {
-    icon: Server,
-    title: "Hardened Infrastructure",
-    subtitle: "DDoS Mitigation & Edge Filtering",
-    description: "Global edge networks provide automated distributed denial-of-service (DDoS) mitigation, global Web Application Firewall (WAF) rule sets, and intelligent IP rate-limiting to prevent brute force or resource exhaustion.",
-  },
-  {
-    icon: Cpu,
-    title: "Secure SDLC & Pipeline Linting",
-    subtitle: "Automated Continuous Scans",
-    description: "Continuous integration pipelines enforce automated vulnerability scanning, strict dependency verification, secret-leak prevention tools, and mandatory peer review for every production commit.",
-  },
-  {
-    icon: FileCheck,
-    title: "Compliance & Governance Alignment",
-    subtitle: "GDPR, HIPAA & ISO Preparedness",
-    description: "Our engineering operations adhere to rigorous data hygiene principles, maintaining auditability, privacy by design, and alignment with international healthcare and corporate privacy statutes.",
-  },
+  { icon: Lock, title: "Encryption", subtitle: "On the way and in storage", description: "Connections use HTTPS. The database and the file storage are encrypted by our hosting providers. Provider keys that you save in Logic Super Intelligence are encrypted again with AES-256-GCM." },
+  { icon: EyeOff, title: "Your choice about AI training", subtitle: "Permission first", description: "We do not sell your chats, images or voice and do not give them to others for training. Our own models learn from your chats only if you turn this on, and you can turn it off at any time." },
+  { icon: Key, title: "Access control", subtitle: "Only what is needed", description: "Accounts have roles, and the server checks every action. Database rules make sure that one account cannot read the records of another." },
+  { icon: Server, title: "Protection against misuse", subtitle: "Limits and filters", description: "Forms, sign-in and APIs have limits for the number of requests. Automatic requests are filtered before they reach the application." },
+  { icon: Cpu, title: "Careful changes", subtitle: "Tests before every release", description: "Automatic tests, checks for known weaknesses in software packages and a search for leaked keys run before a change goes live." },
+  { icon: FileCheck, title: "Law and records", subtitle: "DPDP Act, 2023", description: "Our privacy policy lists what we store, why and for how long. We hold no security certificate such as ISO 27001 or SOC 2 at present, and we say so openly." },
 ];
 
 const OPERATIONAL_PROTOCOLS = [
-  {
-    title: "Strict Secret Hygiene",
-    description: "API credentials, service keys, and database tokens remain strictly within runtime environment variables on secured servers. No secret tokens are bundled into client-side JavaScript or build artifacts.",
-  },
-  {
-    title: "Server-Side Authorization Guards",
-    description: "Every administrative action and private file download is verified server-side with session tokens and cryptographic signatures, preventing client-side route bypasses.",
-  },
-  {
-    title: "Database Row-Level Isolation (RLS)",
-    description: "PostgreSQL Row Level Security (RLS) policies isolate client data at the database engine level, rendering accidental multi-tenant leaks impossible even under application regression.",
-  },
-  {
-    title: "Intelligent Abuse & Rate Throttling",
-    description: "Inbound contact forms, whitepaper downloads, and diagnostic APIs enforce sliding-window Redis rate limiting to block automated credential stuffing and bot spam.",
-  },
-  {
-    title: "Zero Model Training on Client Data",
-    description: "Customer data, voice packets, documents, and transcripts are never ingested or pooled into shared foundation model training corpora.",
-  },
-  {
-    title: "Audit Log Immutability",
-    description: "Security-critical administrative events are logged to append-only storage with timestamps, IP footprints, and cryptographic actor IDs for complete post-incident forensic readiness.",
-  },
+  { title: "Keys stay on the server", description: "Keys and passwords of our services are never part of the code that your browser loads." },
+  { title: "Checks on the server", description: "Every administrator action and every private download is checked on the server, not only hidden in the page." },
+  { title: "Separate records", description: "Database rules separate the records of each account, in addition to the checks in the application." },
+  { title: "Limits for requests", description: "Forms, sign-in and APIs accept only a limited number of requests in a given time." },
+  { title: "Signed links and documents", description: "Private downloads use links that expire. Agreements carry a SHA-256 fingerprint that you can check on our website." },
+  { title: "Record of important actions", description: "Important administrator actions are written to an audit log with the time and the person." },
 ];
 
 const ARCHITECTURE_LAYERS = [
-  {
-    layer: "01",
-    name: "Edge & Ingress",
-    icon: Network,
-    items: ["Global WAF Filtering", "Automated DDoS Mitigation", "TLS 1.3 Strict Ciphers", "Geo-distributed Rate Limiting"],
-  },
-  {
-    layer: "02",
-    name: "Gateway & Auth",
-    icon: Key,
-    items: ["Cryptographic Session Verification", "Scoped API Key Validation", "Zero-Trust Service Mesh", "Role-Based Access Control"],
-  },
-  {
-    layer: "03",
-    name: "Inference Engine",
-    icon: Cpu,
-    items: ["Volatile Memory Sandboxing", "Ephemeral Micro-Frame Execution", "Zero Raw Audio Disk Writes", "Immediate Memory Zeroization"],
-  },
-  {
-    layer: "04",
-    name: "Storage & Persistence",
-    icon: Database,
-    items: ["PostgreSQL Row-Level Security", "AES-256 Envelope KMS Encryption", "Encrypted Daily Backups", "Isolated Multi-Tenant Schemas"],
-  },
+  { layer: "01", name: "Entrance", icon: Network, items: ["HTTPS for every connection", "Filtering of automatic requests", "Limits for requests"] },
+  { layer: "02", name: "Sign-in", icon: Key, items: ["Checked sessions and API keys", "Roles and permissions", "Confirmation codes by email"] },
+  { layer: "03", name: "Application", icon: Cpu, items: ["Checked input", "Approval before actions that change data", "Signed payment messages"] },
+  { layer: "04", name: "Storage", icon: Database, items: ["Row-level security", "Encrypted storage", "Private files with expiring links"] },
 ];
 
 export default function SecurityPage() {
@@ -160,13 +76,13 @@ export default function SecurityPage() {
           <div className="mt-4 mb-16 max-w-3xl mx-auto text-center flex flex-col items-center gap-4">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
               <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-              Enterprise Security &amp; Zero-Trust Infrastructure
+              Security
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
-              Security by Architecture, Not Afterthought
+              How we protect your data
             </h1>
             <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
-              How Logic Intelligence Technologies secures enterprise AI workloads, protects confidential customer records, and guarantees complete tenant isolation across volatile inference runtimes, edge networks, and storage tiers.
+              What we do to keep your data safe, what we do not claim, and how to tell us about a problem.
             </p>
           </div>
 
@@ -194,13 +110,13 @@ export default function SecurityPage() {
           <div className="mb-20">
             <div className="max-w-2xl mb-8">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--lit-light-blue,#E7F3FF)] text-[var(--lit-blue,#1565C0)] text-xs font-semibold uppercase tracking-wider mb-2">
-                Core Defense Pillars
+                The basics
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-heading">
-                Architectural Guarantees
+                Six things we do
               </h2>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-2">
-                Foundational engineering principles implemented across every microservice and system component.
+                They apply to our website, our products and the systems we build.
               </p>
             </div>
 
@@ -229,17 +145,17 @@ export default function SecurityPage() {
             </div>
           </div>
 
-          {/* Layered Defense Pipeline Diagram */}
+          {/* Step by step Pipeline Diagram */}
           <div className="mb-20">
             <div className="max-w-2xl mb-8">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--lit-soft-lilac,#EDE7F6)] text-[#6D28D9] text-xs font-semibold uppercase tracking-wider mb-2">
-                Layered Defense
+                Step by step
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-heading">
-                Four-Tier Isolation Architecture
+                Protection at every step
               </h2>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-2">
-                Defense-in-depth security model ensuring threat isolation from public request ingress to long-term storage.
+                If one protection fails, the next one still works.
               </p>
             </div>
 
@@ -277,13 +193,13 @@ export default function SecurityPage() {
           <div className="mb-20 rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-8 sm:p-12 shadow-sm">
             <div className="max-w-2xl mb-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--lit-light-gold,#FFF4D9)] text-[#B45309] text-xs font-semibold uppercase tracking-wider mb-2">
-                Operational Protocols
+                Daily work
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)] font-heading">
-                Everyday Defensive Controls & Verification
+                What we do every day
               </h2>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-2">
-                Continuous technical safeguards enforced across infrastructure provisioning, runtime execution, and administrative workflows.
+                These rules apply to every change and every request.
               </p>
             </div>
 
@@ -341,18 +257,18 @@ export default function SecurityPage() {
             </p>
           </div>
 
-          {/* Responsible Vulnerability Disclosure Section */}
+          {/* Have you found a weakness? Section */}
           <div className="rounded-3xl border border-[var(--lit-teal,#1FA9A2)]/30 bg-[var(--lit-light-blue,#E7F3FF)]/40 p-8 sm:p-12 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 mb-20">
             <div className="space-y-4 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--lit-teal,#1FA9A2)]/30 bg-white text-[var(--lit-teal,#1FA9A2)] text-xs font-semibold uppercase tracking-wider">
                 <ShieldAlert className="w-3.5 h-3.5" />
-                Vulnerability Management Desk
+                Report a problem
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold font-heading text-[var(--lit-navy,#0B2545)] tracking-tight">
-                Responsible Vulnerability Disclosure
+                Have you found a weakness?
               </h2>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                If you identify a security, cryptographic, or privacy vulnerability within our web properties, inference APIs, or infrastructure, please report it directly and privately. We prioritize security inquiries and investigate all submissions within 24 business hours.
+                Please tell us directly and privately. We look at security reports before all other messages and answer within one business day.
               </p>
               <div className="text-xs text-[var(--lit-text-muted,#52677C)] font-mono">
                 Direct security inbox:{" "}
@@ -395,8 +311,8 @@ export default function SecurityPage() {
 
           {/* Canonical CTA Section */}
           <CTASection
-            title="Deploy Enterprise AI with Complete Cryptographic Confidence"
-            subtitle="Request our complete vendor risk assessment package, system architecture whitepaper, or schedule an executive security briefing with our infrastructure architects."
+            title="Do you have a question about security?"
+            subtitle="Write to us. We answer questions about data protection for your project."
             primaryCta={{
               label: "Contact Us",
               href: "/contact",

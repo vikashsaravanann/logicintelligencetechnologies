@@ -14,7 +14,7 @@ export const industriesData: IndustryData[] = [
   {
     slug: "healthcare",
     title: "Healthcare & MedTech Systems",
-    subtitle: "HIPAA- and DPDP-Aware Medical Platforms & Patient Records",
+    subtitle: "Medical Platforms & Patient Records",
     iconName: "Activity",
     summary: "Engineering secure, real-time clinical workflows, electronic health records (EHR), telemedicine platforms, and AI-assisted medical diagnostic interfaces.",
     challenges: [
@@ -33,7 +33,7 @@ export const industriesData: IndustryData[] = [
       "Remote Health Monitoring Dashboards",
       "Secure Multi-Tenant Clinic Management"
     ],
-    compliance: ["HIPAA (US)", "DPDP Act 2023", "ISO 27001 practices"]
+    compliance: ["DPDP Act, 2023", "ABDM requirements considered"]
   },
   {
     slug: "education",
@@ -55,9 +55,9 @@ export const industriesData: IndustryData[] = [
       "LMS Course Builder & Video Vault",
       "Automated Attendance via Computer Vision / QR",
       "Parent-Teacher Engagement Mobile App",
-      "Certificate Generation & Blockchain Verification"
+      "Certificate Generation & Online Verification"
     ],
-    compliance: ["FERPA (US)", "COPPA (US)"]
+    compliance: ["DPDP Act, 2023: data of children"]
   },
   {
     slug: "retail",
@@ -72,7 +72,7 @@ export const industriesData: IndustryData[] = [
     ],
     solutions: [
       "Real-time event-driven inventory synchronization across warehouses",
-      "Headless e-commerce architecture guaranteeing sub-second page loads",
+      "Online shops that load quickly",
       "Unified payment processing with UPI, cards, and Buy-Now-Pay-Later"
     ],
     features: [

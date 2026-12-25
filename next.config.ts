@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       // Common wrong paths (/career, /contact-us, …) go to the real page instead of a 404.
       ...aliasRedirects(),
       { source: '/maintenance', destination: '/maintenance/plans', permanent: true },
+      { source: '/docs/jobs-leadership.pdf', destination: '/jobs', permanent: true },
       // Profile became Settings; kept only so links in already-sent emails keep working.
       { source: '/profile', destination: '/settings', permanent: true },
       // The old /dashboard portal was a non-functional mock; the real admin

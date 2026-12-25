@@ -17,10 +17,10 @@ export default function IndustryHeroConsole({
   const [activeStep, setActiveStep] = useState(0);
 
   const steps = [
-    { name: "Residency Isolation", desc: "Data stored within sovereign borders (India / Local)", status: "COMPLIANT" },
-    { name: "Zero-Trust Boundary", desc: "Mutual TLS & granular RBAC session authentication", status: "ENFORCED" },
-    { name: "Deterministic Workflow", desc: "Typed state machines replacing brittle prompt loops", status: "VERIFIED" },
-    { name: "Cryptographic Audit", desc: "Tamper-evident logs for external regulator inspection", status: "ACTIVE" },
+    { name: "Requirements", desc: "We write down how your team works today", status: "FIRST" },
+    { name: "Access", desc: "Roles decide who sees and changes what", status: "PLANNED" },
+    { name: "Workflow", desc: "Clear steps with fixed rules for important data", status: "BUILT" },
+    { name: "Records", desc: "Important changes are written to a log", status: "KEPT" },
   ];
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function IndustryHeroConsole({
         </div>
         <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 font-semibold">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Regulated Infrastructure Verified</span>
+          <span>How we plan your project</span>
         </div>
       </div>
 
@@ -90,29 +90,29 @@ export default function IndustryHeroConsole({
         <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-2">
           <div className="flex items-center gap-2 text-sky-400">
             <Building2 className="w-3.5 h-3.5" />
-            <span>vertical: {title.toUpperCase()} {'//'} sovereign-cloud</span>
+            <span>vertical: {title.toUpperCase()} {'//'} your-project</span>
           </div>
           <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
             <Activity className="w-3 h-3 animate-pulse" />
-            <span>99.99% Availability SLA</span>
+            <span>Tested before launch</span>
           </div>
         </div>
 
         <div className="grid sm:grid-cols-3 gap-3 pt-1">
           <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">COMPLIANCE RIGOR</span>
-            <span className="text-white font-bold text-sm">DPDP Act 2023 aware</span>
-            <span className="text-[10px] text-emerald-400 block mt-1">Audit-ready evidence trail</span>
+            <span className="text-[10px] text-slate-400 block mb-0.5">DATA PROTECTION</span>
+            <span className="text-white font-bold text-sm">DPDP Act, 2023</span>
+            <span className="text-[10px] text-emerald-400 block mt-1">Written processing terms</span>
           </div>
           <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">DATA RESIDENCY</span>
-            <span className="text-white font-bold text-sm">Sovereign Boundary</span>
-            <span className="text-[10px] text-cyan-400 block mt-1">Zero cross-border leakage</span>
+            <span className="text-[10px] text-slate-400 block mb-0.5">HOSTING</span>
+            <span className="text-white font-bold text-sm">Your own accounts</span>
+            <span className="text-[10px] text-cyan-400 block mt-1">Region of your choice</span>
           </div>
           <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <span className="text-[10px] text-slate-400 block mb-0.5">LATENCY BENCHMARK</span>
-            <span className="text-white font-bold text-sm">&lt; 50ms Telemetry</span>
-            <span className="text-[10px] text-purple-400 block mt-1">High-throughput event mesh</span>
+            <span className="text-[10px] text-slate-400 block mb-0.5">SUPPORT</span>
+            <span className="text-white font-bold text-sm">30-day warranty</span>
+            <span className="text-[10px] text-purple-400 block mt-1">Maintenance plans after that</span>
           </div>
         </div>
       </div>

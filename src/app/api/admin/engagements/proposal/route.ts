@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     const financials = calculateEngagementFinancials(numericSubtotal, {
       // No GST until LIT has a GSTIN (src/config/tax.ts).
       gstApplicable: GST_REGISTERED ? (typeof gstApplicable === 'boolean' ? gstApplicable : undefined) : false,
-      discountAmount: typeof discountAmount === 'number' ? discountAmount : 0,
+      discountAmount: typeof discountAmount === 'number' ? discountAmount : Number((engagement.metadata as Record<string, unknown> | null)?.discount_amount) || 0,
     });
 
     const now = new Date().toISOString();
@@ -70,11 +70,11 @@ export async function POST(req: NextRequest) {
         deposit: financials.depositFormatted,
         settlement: financials.settlementFormatted,
         last_prepared_at: now,
+        ...(releaseToClient ? { released_at: now } : {}),
         prepared_by: auth.session.email ?? 'Super Admin',
       },
       contract_subtotal: financials.subtotal,
       contract_value: financials.totalFormatted,
-      budget_range: financials.totalFormatted,
       gst_amount: financials.gstFormatted,
       deposit_amount: financials.depositFormatted,
       settlement_amount: financials.settlementFormatted,
@@ -114,7 +114,6 @@ export async function POST(req: NextRequest) {
         const stageUpdate: Record<string, unknown> = {
           snapshot: {
             ...(proposalStage.snapshot || {}),
-            customProposal: proposalData || {},
             subtotal: financials.subtotalFormatted,
             gst: financials.gstFormatted,
             totalPayable: financials.totalFormatted,

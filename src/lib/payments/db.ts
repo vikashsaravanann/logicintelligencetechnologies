@@ -167,13 +167,15 @@ export async function getPaymentRequestByToken(token: string): Promise<PaymentRe
       }
 
       // Automatically initialize Stage 6 (50% initial commitment deposit) payment request
-      const pricing = Number(proposal.pricing || 100000);
+      // No price, another currency or no acceptance yet: there is nothing to pay.
+      const pricing = Number(proposal.pricing);
+      if (!(pricing > 0) || (proposal.currency ?? "INR") !== "INR" || proposal.status !== "Approved") return null;
       const subtotalPaise = Math.round(pricing * 0.5 * 100);
 
       const created = await createPaymentRequest({
         proposalId: proposal.id,
         stageNumber: 6,
-        milestoneTitle: "Milestone 1: Project Kickoff, Architecture & Core Sprint Initiation",
+        milestoneTitle: `Advance payment (50%) — ${proposal.reference ?? proposal.title}`,
         subtotalPaise,
         secureToken: trimmedToken,
       });

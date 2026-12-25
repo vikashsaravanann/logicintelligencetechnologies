@@ -9,6 +9,8 @@ interface Props {
   title: string;
   description: string;
   request: EngagementPaymentRequest | null;
+  /** The step is finished, for example because the plan was paid in full at the start. */
+  alreadyPaid?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ interface Props {
  * secure /payment/[token] page through Cashfree; this card shows the amount
  * and status and links there.
  */
-export default function StagePaymentCard({ title, description, request }: Props) {
+export default function StagePaymentCard({ title, description, request, alreadyPaid = false }: Props) {
   if (!request) {
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
@@ -24,7 +26,9 @@ export default function StagePaymentCard({ title, description, request }: Props)
           <Clock className="w-5 h-5 text-amber-600" /> {title}
         </p>
         <p className="mt-2 text-sm text-slate-600">
-          Your payment link appears here once the project price is agreed in your quotation. We will also email it to you.
+          {alreadyPaid
+            ? "This payment is complete. Nothing more is due at this step."
+            : "Your payment link appears here once the project price is agreed. We also email it to you."}
         </p>
       </section>
     );
@@ -44,7 +48,7 @@ export default function StagePaymentCard({ title, description, request }: Props)
         </div>
         <div className="rounded-xl bg-slate-50 border border-slate-100 p-3">
           <dt className="text-[11px] uppercase tracking-wider text-slate-500">GST</dt>
-          <dd className="font-semibold text-slate-900">{inr(gst)}</dd>
+          <dd className="font-semibold text-slate-900">{gst > 0 ? inr(gst) : "Not charged"}</dd>
         </div>
         <div className="rounded-xl bg-blue-50/60 border border-blue-100 p-3">
           <dt className="text-[11px] uppercase tracking-wider text-[#1565C0]">Total</dt>

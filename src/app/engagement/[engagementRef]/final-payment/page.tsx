@@ -1,3 +1,4 @@
+import { isStageDone } from '@/lib/engagements/types';
 import { notFound } from 'next/navigation';
 import { getEngagementByRef, getStageByKey } from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
@@ -28,11 +29,7 @@ export default async function StagePaymentPage({ params }: PageProps) {
     );
   }
 
-  const request = await ensureStagePaymentRequest(
-    engagement,
-    'final-payment',
-    (stage.snapshot ?? null) as Record<string, unknown> | null
-  );
+  const request = await ensureStagePaymentRequest(engagement, 'final-payment');
 
   return (
     <div className="space-y-6">
@@ -41,6 +38,7 @@ export default async function StagePaymentPage({ params }: PageProps) {
         title="Final payment (50%)"
         description="Pay the remaining 50% to receive the final handover: source code, credentials and documentation."
         request={request}
+        alreadyPaid={isStageDone(stage.status)}
       />
     </div>
   );

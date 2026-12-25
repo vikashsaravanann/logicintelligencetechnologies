@@ -667,7 +667,7 @@ export default function EnterpriseChecklistClient({
                     Approved SOP
                   </span>
                   <span className="text-[10px] font-mono font-semibold text-slate-200 bg-white/10 px-2 py-0.5 rounded-full border border-white/15">
-                    21 Pages · 50 Checkpoints
+                    9 pages · 50 points
                   </span>
                 </div>
                 <h3 className="font-poppins font-bold text-sm sm:text-base text-white">

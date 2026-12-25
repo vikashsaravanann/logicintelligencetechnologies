@@ -414,11 +414,11 @@ export function IssueEngagementModal({
 
                       <div>
                         <label className="block text-[11px] font-bold text-[var(--lit-navy,#0B2545)] mb-1">
-                          Total Contract Commitment / Base Rate (Excl. GST)
+                          Agreed price in rupees (leave empty if not agreed yet)
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. 50 or ₹50.00"
+                          placeholder="e.g. 75000"
                           value={budgetRange}
                           onChange={(e) => setBudgetRange(e.target.value)}
                           className="w-full px-3 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-black font-semibold placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-[#1565C0]"

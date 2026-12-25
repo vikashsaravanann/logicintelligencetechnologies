@@ -1,24 +1,23 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
-import { getEngagementByRef, getStageByKey, getEngagementDocumentLinks } from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
-import StageDocumentCard from '../components/StageDocumentCard';
 import LockedStageCard from '../components/LockedStageCard';
+import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { projectPrice, releasedProposal } from '@/lib/engagements/project-record';
+import { priceLines } from '@/lib/engagements/proposal-document';
+import { canReadContract } from '@/lib/engagements/access';
 import ProposalStageClient from './ProposalStageClient';
 
-interface ProposalPageProps {
-  params: Promise<{ engagementRef: string }>;
-}
+export const dynamic = 'force-dynamic';
 
-export default async function ProposalStagePage({ params }: ProposalPageProps) {
+export default async function ProposalPage({ params }: { params: Promise<{ engagementRef: string }> }) {
   const { engagementRef } = await params;
   const engagement = await getEngagementByRef(engagementRef);
   if (!engagement) notFound();
-
   const isSuperAdmin = await isCurrentUserSuperAdmin();
-  const stage = await getStageByKey(engagement.id, 'proposal');
-  if (stage?.status === 'locked') {
+  const stages = await getEngagementStages(engagement.id);
+  const stage = stages.find((s) => s.stage_key === 'proposal');
+  if (!stage || stage.status === 'locked') {
     return (
       <div className="space-y-6">
         <StageHeader engagementRef={engagementRef} stageKey="proposal" status="locked" isSuperAdmin={isSuperAdmin} />
@@ -26,35 +25,19 @@ export default async function ProposalStagePage({ params }: ProposalPageProps) {
       </div>
     );
   }
-
-  const docs = await getEngagementDocumentLinks(engagement.id, 'proposal');
-  const mainDoc = docs[0];
+  const mayRead = await canReadContract(engagement);
+  const proposal = mayRead ? releasedProposal(engagement) : null;
 
   return (
     <div className="space-y-6">
-      <StageHeader
-        engagementRef={engagementRef}
-        stageKey="proposal"
-        status={stage?.status || 'available'}
-        isSuperAdmin={isSuperAdmin}
-      />
-
-      <StageDocumentCard
-        title={mainDoc?.document_title || "Commercial Quotation & Proposal Master"}
-        filename={mainDoc?.master_id ? `${mainDoc.master_id}-Proposal` : "LIT-02 Digital Commercial Proposal"}
-        versionLabel={mainDoc?.version_label || "Official Page"}
-        fileUrl={mainDoc?.file_url || "/assets/docs/masters/LIT-02 Digital Commercial Proposal"}
-        fileSizeBytes={mainDoc?.file_size_bytes || 602897}
-        sha256={mainDoc?.sha256_hash ?? undefined}
-      />
-
+      <StageHeader engagementRef={engagementRef} stageKey="proposal" status={stage.status} isSuperAdmin={isSuperAdmin} />
       <ProposalStageClient
         engagementRef={engagementRef}
         companyName={engagement.company_name}
         contactName={engagement.contact_name}
-        initialStatus={stage?.status}
-        metadata={engagement.metadata as Record<string, unknown>}
-        initialSnapshot={stage?.snapshot}
+        projectTitle={engagement.project_title}
+        proposal={proposal}
+        price={proposal ? priceLines(projectPrice(engagement, stages)) : null}
       />
     </div>
   );

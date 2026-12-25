@@ -12,8 +12,8 @@ CW = A4W - ML - MR
 
 NAME  = "VIKASH SARAVANAN"
 WEB   = "logicintelligencetechnologies.in"
-EMAIL = "support@logicintelligencetechnologies.in"
-PHONE = "+91 93428 77474"
+EMAIL = "hello@logicintelligencetechnologies.in"
+PHONE = "+91 75500 67712"
 
 # The colours of the company's document design (the same as in the agreements and quotations).
 NAVY=HexColor("#0B2A5B"); NAVY2=HexColor("#F3F5FA"); NAVY3=HexColor("#E1E5EE")

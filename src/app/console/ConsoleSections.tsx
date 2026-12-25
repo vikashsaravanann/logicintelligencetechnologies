@@ -39,7 +39,7 @@ export function AgentsSection({
 }: {
   onTryPlayground: (systemPrompt: string) => void;
 }) {
-  const [agents, setAgents] = useState([
+  const agents = [
     {
       id: "agent-support",
       name: "Website Support & Triage Agent",
@@ -54,65 +54,15 @@ export function AgentsSection({
       channels: "REST API · Universal MCP",
       prompt: "Answer current-affairs, pricing, and technical questions with grounded citations and structured takeaways.",
     },
-  ]);
-  const [newName, setNewName] = useState("");
-  const [newModel, setNewModel] = useState("logic-swift-1.0");
-  const [newPrompt, setNewPrompt] = useState("");
-
-  function createAgent(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newName.trim() || !newPrompt.trim()) return;
-    setAgents((prev) => [
-      {
-        id: `agent-${Date.now()}`,
-        name: newName.trim(),
-        model: newModel,
-        channels: "REST API (/v1/chat/completions)",
-        prompt: newPrompt.trim(),
-      },
-      ...prev,
-    ]);
-    setNewName("");
-    setNewPrompt("");
-  }
-
+  ];
   return (
     <div className="space-y-6">
       <div className="lit-desktop-glass rounded-3xl p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-[var(--lit-ink)]">
           <Bot className="h-4 w-4 text-[#0B94DE]" />
-          <span>Create LIT Agent (Single Endpoint)</span>
+          <span>Example instructions</span>
         </div>
-        <form onSubmit={createAgent} className="mt-4 grid gap-3 sm:grid-cols-3">
-          <input
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Agent name (e.g. Order Updates Bot)"
-            className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-2 text-sm"
-          />
-          <select
-            value={newModel}
-            onChange={(e) => setNewModel(e.target.value)}
-            className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-2 text-sm"
-          >
-            <option value="logic-swift-1.0">Logic Swift 1.0 (Fast)</option>
-            <option value="logic-core-1.0">Logic Core 1.0 (Balanced)</option>
-            <option value="logic-apex-1.0">Logic Apex 1.0 (Deep)</option>
-          </select>
-          <button
-            type="submit"
-            className="rounded-xl bg-[#0D1B3E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#162C5B]"
-          >
-            + Create Agent
-          </button>
-          <textarea
-            value={newPrompt}
-            onChange={(e) => setNewPrompt(e.target.value)}
-            rows={2}
-            placeholder="System instructions for this agent..."
-            className="sm:col-span-3 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-field-bg,#FFFFFF)] px-3 py-2 text-sm"
-          />
-        </form>
+        <p className="text-sm text-neutral-600 dark:text-neutral-300">Two starting points for your own assistant. Open one in the Playground, change the instructions and use them in your API calls.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -287,53 +237,6 @@ export function CostOptimizationSection({
   );
 }
 
-export function SmartRoutingSection() {
-  const [policy, setPolicy] = useState<"balanced" | "cost" | "flagship" | "auto">("balanced");
-  const [saved, setSaved] = useState(false);
-
-  const policies = [
-    { id: "balanced", title: "Balanced", desc: "Routes everyday prompts to Logic Swift 1.0 and complex reasoning to Core 1.0." },
-    { id: "cost", title: "Fastest / Lowest Cost", desc: "Prioritizes Logic Swift 1.0 for maximum throughput and lowest cost." },
-    { id: "flagship", title: "Flagship Reasoning", desc: "Routes directly to Logic Apex 1.0 with high reasoning and web search." },
-    { id: "auto", title: "Cost-Aware Auto + Fallback", desc: "Classifies complexity pre-flight and automatically falls back across Logic models." },
-  ] as const;
-
-  return (
-    <div className="lit-desktop-glass rounded-3xl p-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Route className="h-4 w-4 text-[#6D4AFF]" />
-          <span>Smart Routing Policy</span>
-        </div>
-        {saved && <span className="text-xs font-semibold text-emerald-600">Saved for workspace</span>}
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        {policies.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => {
-              setPolicy(p.id);
-              setSaved(true);
-            }}
-            className={`rounded-2xl border p-4 text-left transition ${
-              policy === p.id
-                ? "border-[#6D4AFF] bg-[#6D4AFF]/10"
-                : "border-[var(--lit-border-light,#DFE7EF)] hover:bg-black/[0.02]"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-sm">{p.title}</span>
-              {policy === p.id && <Check className="h-4 w-4 text-[#6D4AFF]" />}
-            </div>
-            <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">{p.desc}</p>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function WalletBillingSection({
   balancePaise,
   currency,
@@ -343,10 +246,6 @@ export function WalletBillingSection({
   currency: "INR" | "USD";
   planName: string;
 }) {
-  const [advisoryPaise, setAdvisoryPaise] = useState(50000);
-  const [hardLimitPaise, setHardLimitPaise] = useState(200000);
-  const [autoReloadCap, setAutoReloadCap] = useState(100000);
-  const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -379,91 +278,12 @@ export function WalletBillingSection({
         </div>
 
         <div className="lit-desktop-glass rounded-3xl p-5">
-          <div className="text-xs text-neutral-500">Auto-Reload Cap (Separate from Hard Limit)</div>
-          <div className="mt-2 text-xl font-bold tabular-nums">{fmtMoney(autoReloadCap, currency)} / mo</div>
+          <div className="text-xs text-neutral-500">Spending</div>
+          <div className="mt-2 text-xl font-bold">Prepaid</div>
           <p className="mt-1 text-xs text-neutral-500">
-            Auto-reload cap limits top-ups only — it is not a hard usage limit.
+            You spend only what you add. There is no automatic top-up.
           </p>
         </div>
-      </div>
-
-      <div className="lit-desktop-glass rounded-3xl p-6 space-y-4">
-        <h3 className="text-sm font-semibold">Advisory Alerts vs. Blocking Hard Spend Limits</h3>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className="text-xs font-medium space-y-1">
-            <span>Advisory alert threshold (INR ₹)</span>
-            <input
-              type="number"
-              value={Math.round(advisoryPaise / 100)}
-              onChange={(e) => setAdvisoryPaise((Number(e.target.value) || 0) * 100)}
-              className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs font-medium space-y-1">
-            <span>Blocking hard monthly limit (INR ₹)</span>
-            <input
-              type="number"
-              value={Math.round(hardLimitPaise / 100)}
-              onChange={(e) => setHardLimitPaise((Number(e.target.value) || 0) * 100)}
-              className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 text-sm"
-            />
-          </label>
-          <label className="text-xs font-medium space-y-1">
-            <span>Auto-reload monthly cap (INR ₹)</span>
-            <input
-              type="number"
-              value={Math.round(autoReloadCap / 100)}
-              onChange={(e) => setAutoReloadCap((Number(e.target.value) || 0) * 100)}
-              className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 text-sm"
-            />
-          </label>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setSavedMsg("Spend limits updated in Console preferences.")}
-            className="rounded-xl bg-[#6D4AFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5B3BE6]"
-          >
-            Save Billing Controls
-          </button>
-          {savedMsg && <span className="text-xs font-medium text-emerald-600">{savedMsg}</span>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function ReferralsSection({ userEmail }: { userEmail: string }) {
-  const [copied, setCopied] = useState(false);
-  const code = useMemo(() => {
-    const base = (userEmail.split("@")[0] || "litdev").replace(/[^a-z0-9]/gi, "").slice(0, 10).toUpperCase();
-    return `LIT-${base || "DEV"}`;
-  }, [userEmail]);
-  const shareUrl = `https://www.logicintelligencetechnologies.in/console?ref=${encodeURIComponent(code)}`;
-
-  return (
-    <div className="lit-desktop-glass rounded-3xl p-6 space-y-4">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <Gift className="h-4 w-4 text-[#6D4AFF]" />
-        <span>Developer Referrals</span>
-      </div>
-      <p className="text-xs text-neutral-600 dark:text-neutral-400">
-        Share your Console referral link to track invited engineering teams and promo credit grants cleanly.
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <code className="rounded-xl bg-black/5 px-3 py-2 text-xs dark:bg-white/10">{shareUrl}</code>
-        <button
-          type="button"
-          onClick={() => {
-            void navigator.clipboard.writeText(shareUrl);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D1B3E] px-3.5 py-2 text-xs font-semibold text-white"
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Copied" : "Copy Link"}
-        </button>
       </div>
     </div>
   );
@@ -479,23 +299,34 @@ export function SupportAndCommsSection({
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function submitTicket(e: React.FormEvent) {
     e.preventDefault();
     if (!subject.trim() || !message.trim()) return;
-    await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: userEmail.split("@")[0] || "Console Developer",
-        email: userEmail,
-        topic: `Console Support: ${subject.trim()}`,
-        message: message.trim(),
-      }),
-    }).catch(() => {});
-    setSent(true);
-    setSubject("");
-    setMessage("");
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: userEmail.split("@")[0] || "Console developer",
+          email: userEmail,
+          topic: `Console Support: ${subject.trim()}`,
+          message: message.trim(),
+        }),
+      });
+      if (!res.ok) throw new Error();
+      setSent(true);
+      setSubject("");
+      setMessage("");
+    } catch {
+      setError("Your message was not sent. Please try again or write to hello@logicintelligencetechnologies.in.");
+    } finally {
+      setSending(false);
+    }
   }
 
   if (mode === "enterprises") {
@@ -575,7 +406,7 @@ export function SupportAndCommsSection({
       </div>
       {sent ? (
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-800 dark:text-emerald-300">
-          Support ticket submitted. Our engineering team will respond via email.
+          Your message has been sent. We answer by email within 1 business day.
         </div>
       ) : (
         <form onSubmit={submitTicket} className="space-y-3">
@@ -594,11 +425,13 @@ export function SupportAndCommsSection({
             placeholder="Describe your question or issue..."
             className="w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] px-3 py-2 text-sm"
           />
+          {error && <p role="alert" className="text-xs font-medium text-red-600">{error}</p>}
           <button
             type="submit"
-            className="rounded-xl bg-[#0D1B3E] px-4 py-2 text-xs font-semibold text-white"
+            disabled={sending}
+            className="rounded-xl bg-[#0D1B3E] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
           >
-            Submit Support Ticket
+            {sending ? "Sending…" : "Send message"}
           </button>
         </form>
       )}

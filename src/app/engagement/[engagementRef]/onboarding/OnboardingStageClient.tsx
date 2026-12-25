@@ -3,7 +3,6 @@
 import { adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
-import StageDocumentCard from '../components/StageDocumentCard';
 
 interface OnboardingStageClientProps {
   engagementRef: string;
@@ -27,14 +26,14 @@ export default function OnboardingStageClient({
   // Stakeholder Roster
   const [techLeadName, setTechLeadName] = useState(initialData?.techLeadName || contactName);
   const [techLeadEmail, setTechLeadEmail] = useState(initialData?.techLeadEmail || contactEmail);
-  const [techLeadPhone, setTechLeadPhone] = useState(initialData?.techLeadPhone || '+91 ');
+  const [techLeadPhone, setTechLeadPhone] = useState(initialData?.techLeadPhone || '');
   const [timezone, setTimezone] = useState(initialData?.timezone || 'Asia/Kolkata (IST)');
   const [decisionMakerName, setDecisionMakerName] = useState(initialData?.decisionMakerName || contactName);
   const [decisionMakerEmail, setDecisionMakerEmail] = useState(initialData?.decisionMakerEmail || contactEmail);
 
   // Brand & Assets Intake
-  const [brandColorHex, setBrandColorHex] = useState(initialData?.brandColorHex || '#1565C0');
-  const [fontPreference, setFontPreference] = useState(initialData?.fontPreference || 'Inter / Geist Sans');
+  const [brandColorHex, setBrandColorHex] = useState(initialData?.brandColorHex || '');
+  const [fontPreference, setFontPreference] = useState(initialData?.fontPreference || '');
   const [assetDriveUrl, setAssetDriveUrl] = useState(initialData?.assetDriveUrl || '');
   const [brandGuidelinesNotes, setBrandGuidelinesNotes] = useState(initialData?.brandGuidelinesNotes || '');
 
@@ -51,125 +50,80 @@ export default function OnboardingStageClient({
   const [cloudProvider, setCloudProvider] = useState(initialData?.cloudProvider || 'Vercel + Supabase');
 
   // Kickoff & Communication
-  const [kickoffDate, setKickoffDate] = useState(initialData?.kickoffDate || '2026-10-22');
+  const [kickoffDate, setKickoffDate] = useState(initialData?.kickoffDate || '');
   const [kickoffSlot, setKickoffSlot] = useState(initialData?.kickoffSlot || '11:00 AM - 12:00 PM IST');
-  const [commChannel, setCommChannel] = useState(initialData?.commChannel || 'Dedicated WhatsApp / Slack Connect');
+  const [commChannel, setCommChannel] = useState(initialData?.commChannel || 'WhatsApp');
   const [notes, setNotes] = useState(initialData?.notes || '');
 
   // UI State
   const [expandedTopic, setExpandedTopic] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(
-    ['submitted', 'completed', 'verified', 'approved'].includes(initialStatus)
+    ['submitted', 'under_review', 'completed', 'verified', 'approved'].includes(initialStatus)
   );
   const [auditHash, setAuditHash] = useState<string | null>(initialData?.last_audit_hash || null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
-  // Five Onboarding Phases
-  const onboardingPhases = [
-    { number: 1, title: 'Welcome & Foundations', status: 'Completed', desc: 'SOW signed, initial deposit verified, repository provisioned.' },
-    { number: 2, title: 'Information Intake', status: 'In Progress', desc: 'Submit technical liaison, brand assets, and creative guidelines.' },
-    { number: 3, title: 'Access Delegation', status: 'Pending', desc: 'Invite @logicintelligence via GitHub, DNS, and cloud IAM.' },
-    { number: 4, title: 'Technical Kickoff', status: 'Upcoming', desc: 'Architecture alignment, sprint calendar sign-off, SLA review.' },
-    { number: 5, title: 'Sprint 1 Build Initiation', status: 'Upcoming', desc: 'Technical spec lock and core infrastructure deployment.' },
-  ];
 
-  // 13 Guide Topics from LIT-03 (pp. 1–6)
   const guideTopics = [
     {
       id: 1,
-      title: '01. Next Steps & Responsibilities Matrix',
-      summary: 'Immediate action items following SOW execution and verified initial deposit.',
+      title: "What happens now",
+      summary: "The advance payment is confirmed, so the project can start.",
       content:
-        'Following initial invoice reconciliation, the engagement transitions into formal infrastructure provisioning. LIT provisions isolated development environments within 24 hours. Client provides technical liaison contacts, brand assets, and delegated provider invitations as outlined below.',
+        "Please fill in the form below. We check it, prepare the technical plan and send the plan to you for approval. Development starts after you approve it.",
     },
     {
       id: 2,
-      title: '02. Technical Onboarding & Systems Architecture',
-      summary: 'Strict segregation between Development, Preview/Staging, and Production environments.',
+      title: "Your material",
+      summary: "Logo, colours, texts and images.",
       content:
-        'All client projects follow a three-tier environment architecture: (1) Local/Dev with synthetic fixtures, (2) Preview on ephemeral edge branches for feature verification, and (3) Production deployed across Vercel Edge with continuous health monitoring. Code repositories remain the intellectual property of the client upon final settlement.',
+        "Share your logo (SVG or a large PNG), your colours, your texts and images in a shared folder and paste the link below. If you have a privacy policy and terms, please share them as well.",
     },
     {
       id: 3,
-      title: '03. Required Client Materials & Intake Matrix',
-      summary: 'Brand guidelines, typography, vector assets, and official copy requirements.',
+      title: "Source code",
+      summary: "Give access by invitation, never by password.",
       content:
-        'Please supply high-resolution vector logos (SVG/AI), primary and secondary brand color codes (Hex/HSL), licensed font files or Google Font definitions, product copy, privacy policies, and terms of service. Do not send passwords or credentials in documents.',
+        "If you already have a repository, invite hello@logicintelligencetechnologies.in as a collaborator. Only accept GitHub names that we send you from this address. If you have no repository, we create one and transfer it to you at the handover.",
     },
     {
       id: 4,
-      title: '04. GitHub Delegation (@logicintelligence)',
-      summary: 'Zero SSH keys or personal tokens: invite our organization as an external collaborator.',
+      title: "Domain",
+      summary: "Your website address stays yours.",
       content:
-        'To delegate repository access, add @logicintelligence (or hello@logicintelligencetechnologies.in) with Admin or Maintainer permissions to the designated repository or organization. Never generate personal access tokens (PATs) or share SSH private keys.',
+        "You can invite us to your domain provider, or we send you the exact records to enter yourself.",
     },
     {
       id: 5,
-      title: '05. Domain & DNS Configuration',
-      summary: 'Cloudflare, Route53, or registrar delegation for zero-downtime SSL/TLS provisioning.',
+      title: "Hosting and database",
+      summary: "The accounts are in your name.",
       content:
-        'You may either invite LIT as a DNS Manager in Cloudflare/GoDaddy, or our team will provide exact CNAME, A, and TXT verification records for your team to apply. DNS propagation typically completes within 15–30 minutes.',
+        "Invite hello@logicintelligencetechnologies.in to your hosting and database accounts as a developer, or let us set them up and transfer them to you at the handover. You pay these services directly.",
     },
     {
       id: 6,
-      title: '06. Cloud IAM Providers (AWS / GCP / Azure)',
-      summary: 'Scoped IAM roles with least-privilege permission boundaries for cloud resources.',
+      title: "Other services",
+      summary: "For example payments, email or messages.",
       content:
-        'If third-party cloud infrastructure is required, grant access via IAM roles with explicitly scoped policies (e.g., S3ReadOnly, CloudWatchEvents). Billing accounts remain directly owned and paid by the client.',
+        "List every service that the project should connect to. Use test accounts where they exist. Never send a live key by email or chat.",
     },
     {
       id: 7,
-      title: '07. Supabase Database Delegation',
-      summary: 'Team member invitations only — never export service-role keys or database passwords.',
+      title: "Contact during the project",
+      summary: "How we keep you informed.",
       content:
-        'Invite hello@logicintelligencetechnologies.in to your Supabase organization with the "Developer" role. Database migrations, Row Level Security (RLS) policies, and connection pooling will be managed via automated CLI scripts.',
+        "Progress is published in this portal. For questions, write to hello@logicintelligencetechnologies.in or on WhatsApp to +91 75500 67712.",
     },
     {
       id: 8,
-      title: '08. Vercel Team & Edge Deployment',
-      summary: 'Production edge deployments, automated preview branches, and domain routing.',
+      title: "Warranty",
+      summary: "30 days after the handover.",
       content:
-        'Invite LIT as a "Member" in your Vercel team, or LIT can manage the deployment under our enterprise infrastructure and transfer ownership during Step 8 Handover. Environment variables must be set via the Vercel dashboard.',
-    },
-    {
-      id: 9,
-      title: '09. Third-Party Integrations Register',
-      summary: 'Stripe, Razorpay, Resend, Twilio, and external REST/GraphQL API connections.',
-      content:
-        'Document all external services required for the project. For payment gateways and communication APIs, invite LIT to your staging/sandbox environment or generate restricted, IP-whitelisted test API keys.',
-    },
-    {
-      id: 10,
-      title: '10. Enterprise Security & MFA Policies',
-      summary: 'Mandatory multi-factor authentication, secret hygiene, and automated audit logging.',
-      content:
-        'All LIT engineers utilize hardware security keys and enforced 2FA. We conduct static application security testing (SAST) and dependency vulnerability scans prior to each release build. Secret values are never committed to version control.',
-    },
-    {
-      id: 11,
-      title: '11. Project Communication Channels & SLA Cadence',
-      summary: 'Authorized email contacts, direct messaging channels, and weekly progress briefings.',
-      content:
-        'Official correspondence occurs via hello@logicintelligencetechnologies.in. Day-to-day engineering coordination is supported via a dedicated Slack Connect channel or WhatsApp Business group. Formal milestone demos occur bi-weekly.',
-    },
-    {
-      id: 12,
-      title: '12. Delivery Lifecycle: Specify → Build → Review → Accept',
-      summary: 'Iterative sprint structure, sprint acceptance milestones, and change governance.',
-      content:
-        'Work proceeds through 5 core milestones: Infrastructure Scaffolding → Core Domain Logic → Frontend UI/UX Integration → End-to-End QA → Production Handover. Any scope alterations are governed by the LIT-06 Change Request protocol.',
-    },
-    {
-      id: 13,
-      title: '13. Support, Warranty & Defect Logging',
-      summary: '90-day comprehensive warranty coverage and standard defect logging protocols.',
-      content:
-        'The delivered solution includes 90 days of corrective maintenance starting from Step 7 delivery acceptance. Defect tickets must include reproduction steps, environment details, and observed versus expected outcomes.',
+        "We correct defects in the delivered work without charge for 30 days after the handover. After that you can choose a maintenance plan.",
     },
   ];
-
   const handleSaveDraft = async () => {
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -284,15 +238,14 @@ export default function OnboardingStageClient({
 
   return (
     <div className="space-y-6">
-      {/* Official Master PDF Card */}
-      <StageDocumentCard
-        documentRef="LIT-03-Client-Onboarding-Guide"
-        title="LIT-03 Client Technical Onboarding & Systems Guide"
-        description="Comprehensive 6-page technical intake, architecture delegation guide, least-privilege access protocols, and kickoff roadmap."
-        documentMasterPath="/assets/docs/masters/LIT-03 Digital Onboarding Guide"
-        version="Official LIT Digital Page"
-        status="active"
-      />
+      <a
+        href="/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={adminButton("secondary", "md", "w-full sm:w-auto")}
+      >
+        Download the onboarding guide (PDF)
+      </a>
 
       {/* Strict Credential-Free Access Notice */}
       <div className="bg-[#E7F3FF] border border-[#B9DCFF] rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-xs text-[#0B2545]">
@@ -304,49 +257,9 @@ export default function OnboardingStageClient({
           <p className="text-slate-600 leading-relaxed">
             <strong>Never enter passwords, API keys, private keys, or security tokens in this portal.</strong>{' '}
             Logic Intelligence Technologies engineers will never request your account passwords or two-factor authentication codes.
-            All system access must be delegated via authorized IAM team invitations, GitHub organization invites to{' '}
-            <code className="bg-white/80 px-1 py-0.5 rounded border border-blue-200 text-[#1565C0]">@logicintelligence</code>, or scoped Cloudflare DNS delegation.
+            All system access must be delegated via authorized IAM team invitations, GitHub invitations to{' '}
+            <code className="bg-white/80 px-1 py-0.5 rounded border border-blue-200 text-[#1565C0]">hello@logicintelligencetechnologies.in</code>, or scoped Cloudflare DNS delegation.
           </p>
-        </div>
-      </div>
-
-      {/* Onboarding Phase Timeline */}
-      <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 p-5 sm:p-6 shadow-xs">
-        <h3 className="text-sm font-bold text-[#0B2545] uppercase tracking-wider mb-4">
-          Engagement Onboarding Lifecycle (5 Phases)
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-          {onboardingPhases.map((phase) => (
-            <div
-              key={phase.number}
-              className={`p-3.5 rounded-xl border text-xs flex flex-col justify-between ${
-                phase.status === 'Completed'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : phase.status === 'In Progress'
-                  ? 'bg-blue-50 border-blue-200 text-blue-900 ring-2 ring-blue-500/20'
-                  : 'bg-slate-50 border-slate-200 text-slate-700'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono font-bold text-[10px] uppercase">Phase 0{phase.number}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
-                      phase.status === 'Completed'
-                        ? 'bg-emerald-200/60 text-emerald-800'
-                        : phase.status === 'In Progress'
-                        ? 'bg-blue-200/60 text-blue-800'
-                        : 'bg-slate-200 text-slate-600'
-                    }`}
-                  >
-                    {phase.status}
-                  </span>
-                </div>
-                <h4 className="font-bold text-xs">{phase.title}</h4>
-                <p className="text-[11px] mt-1 leading-snug opacity-80">{phase.desc}</p>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
 
@@ -354,7 +267,7 @@ export default function OnboardingStageClient({
       <div className="bg-white rounded-3xl border border-[#DFE7EF] ring-1 ring-[#DFE7EF]/60 overflow-hidden shadow-xs">
         <div className="px-6 py-4 bg-slate-50/60 border-b border-[#DFE7EF]">
           <h3 className="text-sm font-bold text-[#0B2545]">
-            LIT-03 Master Guide: 13 Core Technical Modules
+            How onboarding works
           </h3>
           <p className="text-xs text-[#52677C] mt-0.5">
             Click any section below to review the authoritative technical onboarding specifications.
@@ -424,7 +337,7 @@ export default function OnboardingStageClient({
           </div>
           <div>
             <h3 className="text-base font-bold text-emerald-900">
-              Technical Onboarding Intake Logged & Verified
+              Your onboarding details are saved
             </h3>
             <p className="text-xs text-emerald-700 max-w-lg mx-auto mt-1 leading-relaxed">
               Your technical liaison, creative preferences, and access delegation statuses have been recorded for{' '}
@@ -441,7 +354,7 @@ export default function OnboardingStageClient({
               href={`/engagement/${engagementRef}/technical-spec`}
               className={adminButton("primary", "md")}
             >
-              <span>Proceed to Step 5: Technical Specification</span>
+              <span>See the technical plan</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
@@ -646,7 +559,7 @@ export default function OnboardingStageClient({
                     <span className="font-bold text-slate-800">GitHub Organization / Repo</span>
                   </div>
                   <span className="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-mono">
-                    @logicintelligence
+                    hello@logicintelligencetechnologies.in
                   </span>
                 </div>
                 <div>
@@ -656,8 +569,8 @@ export default function OnboardingStageClient({
                     onChange={(e) => setGithubStatus(e.target.value)}
                     className="w-full px-3 py-1.5 border border-[#DFE7EF] rounded-lg bg-white text-xs"
                   >
-                    <option value="pending_invite">Pending Invite to @logicintelligence</option>
-                    <option value="invite_sent">Invite Sent to @logicintelligence</option>
+                    <option value="pending_invite">Not invited yet</option>
+                    <option value="invite_sent">Invitation sent to hello@logicintelligencetechnologies.in</option>
                     <option value="access_granted">Admin / Maintainer Access Active</option>
                     <option value="lit_managed">LIT Managed (Transfer at Step 8)</option>
                     <option value="guidance_requested">Not yet created — Guidance Requested</option>
@@ -737,7 +650,7 @@ export default function OnboardingStageClient({
                     className="w-full px-3 py-1.5 border border-[#DFE7EF] rounded-lg bg-white text-xs"
                   >
                     <option value="lit_managed">LIT Managed Tenant (Transfer at Step 8)</option>
-                    <option value="invite_sent">Invited hello@logicintelligence... as Developer</option>
+                    <option value="invite_sent">Invited hello@logicintelligencetechnologies.in as developer</option>
                     <option value="client_managed">Client Organization (Self-Hosted / Managed)</option>
                     <option value="guidance_requested">Not yet created — Guidance Requested</option>
                   </select>
@@ -838,9 +751,8 @@ export default function OnboardingStageClient({
                   onChange={(e) => setCommChannel(e.target.value)}
                   className="w-full px-3 py-2 border border-[#DFE7EF] rounded-lg text-xs bg-white"
                 >
-                  <option value="Dedicated WhatsApp / Slack Connect">Dedicated WhatsApp / Slack Connect</option>
-                  <option value="Official Email Updates (hello@logicintelligence...)">Official Email Updates Only</option>
-                  <option value="Microsoft Teams Connect">Microsoft Teams Connect</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Email">Email only</option>
                 </select>
               </div>
 
@@ -853,7 +765,7 @@ export default function OnboardingStageClient({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full px-3 py-2 border border-[#DFE7EF] rounded-lg text-xs"
-                  placeholder="Mention any custom legacy systems, compliance constraints (HIPAA, GDPR), or specific API integrations..."
+                  placeholder="Mention any custom legacy systems, legal requirements, or specific API integrations..."
                 />
               </div>
             </div>

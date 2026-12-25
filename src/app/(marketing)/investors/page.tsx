@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Investor Operating Briefing | Logic Intelligence Technologies",
     description:
-      "Authoritative operating update for Logic Intelligence Technologies. Bootstrapped, production-first engineering studio in Coimbatore with disciplined unit economics.",
+      "How Logic Intelligence Technologies works and earns money. A bootstrapped engineering studio in Coimbatore.",
     type: "website",
     url: "https://www.logicintelligencetechnologies.in/investors",
     images: [{ url: "/assets/og-banner.jpg", width: 1200, height: 630, alt: "Logic Intelligence Technologies" }],
@@ -47,7 +47,7 @@ const OPERATING_POINTS = [
   },
   {
     title: "Live Production Platforms",
-    desc: "Health Care modular clinical platform, Logic Voice AI OS, Groundline vision-to-action platform, and enterprise client portals. Working prototypes first; verified source code delivered to production.",
+    desc: "Logic Super Intelligence, Logic Voice, Groundline and Health Care are our own products. Each product page says what works today and what is planned.",
     icon: Cpu,
     color: "bg-[#E0F2F1] text-[#00796B] border-[#80CBC4]",
     tag: "Proprietary IP",
@@ -61,10 +61,10 @@ const OPERATING_POINTS = [
   },
   {
     title: "Operating Model & Unit Economics",
-    desc: "Project cash flows today, transitioning into production SLAs and recurring platform retainers post-launch. Coimbatore engineering headquarters provides a structurally disciplined cost advantage with zero speculative burn.",
+    desc: "Income comes from client projects, maintenance plans and product subscriptions. We work from Coimbatore and keep fixed costs low.",
     icon: TrendingUp,
     color: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-    tag: "Cash-Flow Positive",
+    tag: "Services first",
   },
   {
     title: "Authentic Verification Policy",
@@ -85,13 +85,13 @@ const OPERATING_POINTS = [
 const METRICS = [
   {
     metric: "Bootstrapped",
-    label: "Self-Sustaining Operations",
-    sub: "Funded by commercial project cash flows",
+    label: "No outside investors",
+    sub: "Funded by the founder and client work",
   },
   {
-    metric: "3 Flagships",
-    label: "Proprietary Software Assets",
-    sub: "Health Care, Logic Voice, Groundline",
+    metric: "4 products",
+    label: "Our own software",
+    sub: "Logic, Logic Voice, Groundline, Health Care",
   },
   {
     metric: "₹29,999 - ₹1,49,999+",
@@ -100,27 +100,27 @@ const METRICS = [
   },
   {
     metric: "Coimbatore HQ",
-    label: "Cost-Advantaged Engineering",
-    sub: "Structural cost efficiency & zero burn",
+    label: "Where we work",
+    sub: "Tamil Nadu, India",
   },
 ];
 
 const DEFENSIVE_MOATS = [
   {
     title: "Deterministic AI Scaffolding",
-    desc: "We wrap probabilistic LLM calls in compile-time schema validation and relational foreign-key gates, eliminating hallucination in healthcare, billing, and transactional operations.",
+    desc: "AI answers language questions. Prices, bookings and records are handled by ordinary software with fixed rules, so that a wrong AI answer cannot change them.",
   },
   {
-    title: "Sub-150ms Edge Voice Telephony",
-    desc: "Proprietary Opus packetization, SIP trunk firewalls, and jitter buffer optimization tailored for South Asian and global telephony edge nodes.",
+    title: "Tamil and English",
+    desc: "We build and test our products for people who speak Tamil and English, on the phones and connections they use every day.",
   },
   {
-    title: "Multi-Tenant EMR Governance",
-    desc: "Health Care partitions clinical record stores with cryptographic tenant isolation and immutable audit trails, designed with ABDM and HIPAA requirements in mind.",
+    title: "Separate records",
+    desc: "Database rules keep the records of each organisation separate. Health Care is designed with the requirements of the Ayushman Bharat Digital Mission in mind.",
   },
   {
     title: "Engineering-First Execution",
-    desc: "Founder personally architects systems and writes production code, eliminating bureaucratic management overhead and accelerating time-to-market.",
+    desc: "Founder personally architects systems and writes production code, so decisions are quick and the person who sells also understands the work.",
   },
 ];
 
@@ -140,7 +140,7 @@ export default function InvestorsPage() {
           <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 mb-14 pt-2">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
               <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-              Corporate Transparency &amp; Unit Economics
+              For investors
             </span>
 
             <h1 className="text-3xl sm:text-5xl font-poppins font-extrabold tracking-tight text-[#121826] leading-[1.08]">
@@ -148,12 +148,12 @@ export default function InvestorsPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
-              Authoritative operating disclosure for Logic Intelligence Technologies — production architectures, verified unit economics, capital discipline, and engineering-led execution from Coimbatore.
+              Authoritative operating disclosure for Logic Intelligence Technologies — what we do, how we earn money and how we are organised.
             </p>
 
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 text-xs font-semibold text-amber-800 shadow-2xs">
               <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-              <span>Current Status: Bootstrapped &amp; Self-Sustaining · Not Actively Raising</span>
+              <span>Current Status: Bootstrapped · Not raising money</span>
             </div>
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -245,11 +245,11 @@ export default function InvestorsPage() {
             <div className="flex items-center gap-2.5 mb-2">
               <Layers className="w-5 h-5 text-[var(--lit-teal,#1FA9A2)]" />
               <h2 className="text-lg sm:text-xl font-poppins font-bold text-[var(--lit-navy,#0B2545)]">
-                Technological Moats & Systems Defensibility
+                What makes our work different
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6">
-              Why our architectures deliver higher client retention and lower operational friction than generic web wrappers.
+              Four principles behind our products and projects.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-5">
@@ -277,13 +277,13 @@ export default function InvestorsPage() {
             <div className="text-center max-w-2xl mx-auto space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1565C0]">
                 <Sparkles className="w-4 h-4" />
-                <span>Verified Working Prototypes</span>
+                <span>Our products</span>
               </div>
               <h3 className="text-xl sm:text-2xl font-poppins font-bold text-[#121826]">
-                Inspect Production Architecture In Action
+                See for yourself
               </h3>
               <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
-                We believe in proof over pitch decks. Review our live platforms, test latency benchmarks, or connect with our Coimbatore engineering desk.
+                Look at our products or write to us.
               </p>
 
               <div className="pt-2 flex flex-wrap justify-center gap-3">
@@ -298,7 +298,7 @@ export default function InvestorsPage() {
                   href="/logicvoice"
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-[#F1F5F9] border border-[#CBD5E1] text-[#121826] font-semibold text-xs uppercase tracking-wider transition-all"
                 >
-                  <span>Logic Voice OS</span>
+                  <span>Logic Voice</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#1565C0]" />
                 </Link>
                 <a

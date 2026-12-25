@@ -1,27 +1,21 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
-import {
-  getEngagementByRef,
-  getStageByKey,
-  getEngagementDocumentLinks,
-} from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
 import LockedStageCard from '../components/LockedStageCard';
+import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { FINISHED_STATUSES, readPublished, WAITING_STATUSES } from '@/lib/engagements/project-record';
 import DeliveryAcceptanceStageClient from './DeliveryAcceptanceStageClient';
 
-interface DeliveryAcceptancePageProps {
-  params: Promise<{ engagementRef: string }>;
-}
+export const dynamic = 'force-dynamic';
 
-export default async function DeliveryAcceptanceStagePage({ params }: DeliveryAcceptancePageProps) {
+export default async function DeliveryAcceptancePage({ params }: { params: Promise<{ engagementRef: string }> }) {
   const { engagementRef } = await params;
   const engagement = await getEngagementByRef(engagementRef);
   if (!engagement) notFound();
-
   const isSuperAdmin = await isCurrentUserSuperAdmin();
-  const stage = await getStageByKey(engagement.id, 'delivery-acceptance');
-  if (stage?.status === 'locked') {
+  const stages = await getEngagementStages(engagement.id);
+  const stage = stages.find((s) => s.stage_key === 'delivery-acceptance');
+  if (!stage || stage.status === 'locked') {
     return (
       <div className="space-y-6">
         <StageHeader engagementRef={engagementRef} stageKey="delivery-acceptance" status="locked" isSuperAdmin={isSuperAdmin} />
@@ -29,26 +23,20 @@ export default async function DeliveryAcceptanceStagePage({ params }: DeliveryAc
       </div>
     );
   }
-
-  const docs = await getEngagementDocumentLinks(engagement.id, 'delivery-acceptance');
+  const snap = (stage.snapshot ?? {}) as Record<string, string | undefined>;
+  const state = FINISHED_STATUSES.includes(stage.status) ? 'finished' : WAITING_STATUSES.includes(stage.status) ? 'waiting' : 'open';
 
   return (
     <div className="space-y-6">
-      <StageHeader
-        engagementRef={engagementRef}
-        stageKey="delivery-acceptance"
-        status={stage?.status || 'available'}
-        isSuperAdmin={isSuperAdmin}
-      />
-
+      <StageHeader engagementRef={engagementRef} stageKey="delivery-acceptance" status={stage.status} isSuperAdmin={isSuperAdmin} />
       <DeliveryAcceptanceStageClient
         engagementRef={engagementRef}
         companyName={engagement.company_name}
         contactName={engagement.contact_name}
         contactEmail={engagement.contact_email}
-        initialStatus={stage?.status}
-        initialData={stage?.snapshot}
-        document={docs[0]}
+        content={readPublished(stage.snapshot)}
+        state={state}
+        decision={snap.acceptanceDecision}
       />
     </div>
   );

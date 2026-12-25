@@ -23,8 +23,8 @@ import { formatINR, formatIST } from "@/lib/format/datetime";
 import { ensureWelcomeEmail } from "@/lib/email/send-welcome";
 
 export const metadata: Metadata = {
-  title: "Executive Dashboard | Client Portal | Logic Intelligence Technologies",
-  description: "Real-time engineering progress, milestone telemetry, and billing overview.",
+  title: "Dashboard | Client Portal | Logic Intelligence Technologies",
+  description: "Your projects, documents, invoices and support in one place.",
 };
 
 export const revalidate = 0;
@@ -144,7 +144,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
             Client Workspace
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Real-time engineering telemetry, milestone delivery timelines, and billing status.
+            Your projects, documents, invoices and support in one place.
           </p>
         </div>
 
@@ -276,7 +276,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1.5 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-            <span>In active sprint execution</span>
+            <span>Running now</span>
           </p>
         </div>
 
@@ -295,7 +295,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1.5 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span>Awaiting milestone sign-off</span>
+            <span>To be paid</span>
           </p>
         </div>
 
@@ -314,7 +314,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1.5 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-            <span>Active queue & SLA</span>
+            <span>Waiting for an answer</span>
           </p>
         </div>
 
@@ -333,7 +333,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1.5 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-            <span>Encrypted specifications & NDAs</span>
+            <span>Your documents</span>
           </p>
         </div>
       </div>
@@ -349,10 +349,10 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins uppercase tracking-wider">
-                  Current Sprints & Engagements
+                  Your projects
                 </h2>
                 <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-                  Active milestones and deployment velocity.
+                  The work that is running now.
                 </p>
               </div>
             </div>
@@ -440,7 +440,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                     </div>
                   </div>
                   <span className="self-start sm:self-auto px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200">
-                    {primaryEngagement.status || "Active Sprint"}
+                    {primaryEngagement.status || "Active"}
                   </span>
                 </div>
 
@@ -480,7 +480,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                   No active projects currently assigned
                 </p>
                 <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-1 max-w-sm mx-auto">
-                  New project scopes appear here once onboarding intake and statement of work are finalized.
+                  Your project appears here as soon as we create it.
                 </p>
               </div>
             )}
@@ -545,10 +545,10 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                 >
                   <div>
                     <p className="font-bold text-[var(--lit-navy,#0B2545)] font-mono group-hover:text-[var(--lit-teal,#1FA9A2)] transition-colors">
-                      INV-{primaryEngagement.engagement_ref.replace("ENG-", "")}-01
+                      Advance payment
                     </p>
                     <p className="text-[10px] text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                      Step 4 · 50% Kickoff Advance
+                      Step 4 · 50% of the price
                     </p>
                   </div>
                   <div className="text-right">
@@ -578,10 +578,10 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
             <div className="rounded-2xl bg-teal-50/60 border border-teal-200 p-4 text-xs text-teal-900 leading-relaxed space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-teal-950">
                 <ShieldCheck className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
-                <span>GST Compliant Invoicing</span>
+                <span>Invoices and receipts</span>
               </div>
               <p className="text-[11px] text-teal-900/80">
-                All statements carry verifiable digital signatures and tax credits compliant with Indian regulatory statutes.
+                You receive an invoice and a receipt by email for every payment. You can download both here.
               </p>
             </div>
           </div>

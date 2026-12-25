@@ -17,18 +17,18 @@ export default function WhyUsSection() {
       icon: Code2,
     },
     {
-      title: "Deterministic AI Pipelines",
-      desc: "Constrained retrieval architectures, strict schema validation, and gated model execution that eliminate hallucinations.",
+      title: "AI with clear limits",
+      desc: "Answers are based on your documents, and results are checked against fixed rules, which helps to keep answers close to your own information.",
       icon: CheckCircle2,
     },
     {
-      title: "Sub-Second Response Latency",
-      desc: "Micro-bundle optimization, edge caching, and streaming WebRTC channels delivering instantaneous user interactions.",
+      title: "Fast pages",
+      desc: "Small pages, caching close to the visitor and answers that appear while they are being written.",
       icon: Zap,
     },
     {
-      title: "Zero-Trust Data Protection",
-      desc: "Row-level database security, end-to-end secret sanitization, and DPDP-compliant data handling on every commit.",
+      title: "Data protection",
+      desc: "Each account sees only its own records, keys stay on the server, and data is handled as the DPDP Act, 2023 requires.",
       icon: ShieldCheck,
     },
   ];
@@ -90,32 +90,32 @@ export default function WhyUsSection() {
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block" />
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
                 <span className="text-xs font-mono text-[#52677C] ml-2 flex items-center gap-1.5 font-medium">
-                  <Terminal className="w-3.5 h-3.5 text-[#1565C0]" /> lit-core:infrastructure
+                  <Terminal className="w-3.5 h-3.5 text-[#1565C0]" /> lit:how-we-work
                 </span>
               </div>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" /> Verified Active
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" /> How we work
               </span>
             </div>
 
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-                  <p className="text-[10px] font-mono text-[#52677C] uppercase tracking-wider font-semibold">Edge TTFB</p>
-                  <p className="text-xl font-display font-bold text-[#121826] mt-1">38ms</p>
-                  <p className="text-[10px] font-mono text-emerald-700 font-semibold mt-0.5">Global Anycast</p>
+                  <p className="text-[10px] font-mono text-[#52677C] uppercase tracking-wider font-semibold">Quotation</p>
+                  <p className="text-xl font-display font-bold text-[#121826] mt-1">In writing</p>
+                  <p className="text-[10px] font-mono text-emerald-700 font-semibold mt-0.5">Before any payment</p>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-                  <p className="text-[10px] font-mono text-[#52677C] uppercase tracking-wider font-semibold">Database RLS</p>
-                  <p className="text-xl font-display font-bold text-[#1565C0] mt-1">100%</p>
-                  <p className="text-[10px] font-mono text-[#52677C] mt-0.5">Zero Unauthenticated</p>
+                  <p className="text-[10px] font-mono text-[#52677C] uppercase tracking-wider font-semibold">Source code</p>
+                  <p className="text-xl font-display font-bold text-[#1565C0] mt-1">Yours</p>
+                  <p className="text-[10px] font-mono text-[#52677C] mt-0.5">After the final payment</p>
                 </div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#52677C] font-mono">Build Verification</span>
-                  <span className="font-mono text-emerald-700 font-bold">194/194 Routes Verified</span>
+                  <span className="text-[#52677C] font-mono">Warranty</span>
+                  <span className="font-mono text-emerald-700 font-bold">30 days after handover</span>
                 </div>
                 <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
                   <div className="bg-[#1565C0] h-full w-full" />
@@ -124,13 +124,13 @@ export default function WhyUsSection() {
 
               <div className="p-4 rounded-xl bg-[#121826] border border-slate-800 font-mono text-[11px] text-slate-300 space-y-1.5">
                 <div className="flex items-center justify-between text-xs text-white pb-1.5 border-b border-slate-800">
-                  <span className="text-[#60A5FA]">{`> SYSTEM PROTOCOLS`}</span>
-                  <span className="text-slate-400">production</span>
+                  <span className="text-[#60A5FA]">{`> OUR PROMISE`}</span>
+                  <span className="text-slate-400">every project</span>
                 </div>
-                <p className="text-emerald-400">{`[OK] Strict TypeScript: 0 Errors`}</p>
-                <p className="text-emerald-400">{`[OK] Unit, Integration & Security Suites Passing`}</p>
-                <p className="text-emerald-400">{`[OK] DPDP Act 2023 & RLS Isolation Active`}</p>
-                <p className="text-[#60A5FA]">{`[OK] Signed Agreement + Advance Paid: READY`}</p>
+                <p className="text-emerald-400">{`[1] Written scope and price`}</p>
+                <p className="text-emerald-400">{`[2] Tests before every release`}</p>
+                <p className="text-emerald-400">{`[3] Separate records for each client`}</p>
+                <p className="text-[#60A5FA]">{`[4] Work starts after agreement and advance`}</p>
               </div>
             </div>
           </motion.div>

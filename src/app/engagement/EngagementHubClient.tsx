@@ -36,6 +36,7 @@ import {
   EngagementStage,
   CANONICAL_13_STAGES,
   ORDERED_STAGE_KEYS,
+  ENGAGEMENT_STEP_COUNT,
   StageKey,
   StageStatus,
 } from '@/lib/engagements/types';
@@ -128,54 +129,13 @@ const STAGE_STATUS_STYLES: Record<
 };
 
 const MASTER_PDF_REGISTRY = [
-  {
-    id: 'LIT-00',
-    title: '50-Point Enterprise Deployment Checklist',
-    stage: 'Step 1 (Dedicated Intake)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-01',
-    title: 'Statement of Work & Master Service Agreement',
-    stage: 'Step 2 (Digital Execution)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-02',
-    title: 'Proposal & Commercial Quotation',
-    stage: 'Step 2 (Digital Proposal)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-03',
-    title: 'Client Technical Onboarding Guide',
-    stage: 'Step 5 (Credentials Charter)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-04',
-    title: 'Technical & Architecture Specification',
-    stage: 'Step 3 (Digital Blueprint)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-05',
-    title: 'Project Delivery & Acceptance Certificate',
-    stage: 'Step 7 (Digital Sign-off)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-06',
-    title: 'Change Request & Additional Work Order',
-    stage: 'Step 5 (Controlled Addendum)',
-    format: 'Interactive Digital',
-  },
-  {
-    id: 'LIT-07',
-    title: 'Maintenance & Service Level Agreement',
-    stage: 'Step 9 (SLA Support)',
-    format: 'Interactive Digital',
-  },
+  { id: 'LIT-01', title: 'Statement of Work', file: 'LIT-01-SOW-Service-Agreement.pdf' },
+  { id: 'LIT-02', title: 'Proposal and quotation', file: 'LIT-02-Proposal-Commercial-Quotation.pdf' },
+  { id: 'LIT-03', title: 'Onboarding guide', file: 'LIT-03-Client-Onboarding-Guide.pdf' },
+  { id: 'LIT-04', title: 'Technical specification', file: 'LIT-04-Technical-Specification.pdf' },
+  { id: 'LIT-05', title: 'Delivery and acceptance report', file: 'LIT-05-Delivery-Acceptance-Report.pdf' },
+  { id: 'LIT-06', title: 'Change request', file: 'LIT-06-Change-Request.pdf' },
+  { id: 'LIT-07', title: 'Maintenance and support agreement', file: 'LIT-07-Maintenance-Support-Agreement.pdf' },
 ];
 
 export default function EngagementHubClient({
@@ -298,10 +258,10 @@ export default function EngagementHubClient({
     return engagements.filter((eng) => {
       if (statusFilter && statusFilter !== 'all') {
         if (statusFilter === 'active' && eng.status !== 'active') return false;
-        if (statusFilter === 'completed' && eng.completedCount < 13) return false;
+        if (statusFilter === 'completed' && eng.completedCount < ENGAGEMENT_STEP_COUNT) return false;
         if (
           statusFilter === 'in_progress' &&
-          (eng.completedCount === 0 || eng.completedCount === 13)
+          (eng.completedCount === 0 || eng.completedCount === ENGAGEMENT_STEP_COUNT)
         )
           return false;
       }
@@ -329,12 +289,12 @@ export default function EngagementHubClient({
     {
       id: 'in_progress',
       label: 'In-Flight Sprints',
-      count: engagements.filter((e) => e.completedCount > 0 && e.completedCount < 13).length,
+      count: engagements.filter((e) => e.completedCount > 0 && e.completedCount < ENGAGEMENT_STEP_COUNT).length,
     },
     {
       id: 'completed',
       label: 'Delivered',
-      count: engagements.filter((e) => e.completedCount === 13).length,
+      count: engagements.filter((e) => e.completedCount === ENGAGEMENT_STEP_COUNT).length,
     },
   ];
 
@@ -408,13 +368,6 @@ export default function EngagementHubClient({
             <CheckSquare className="w-3.5 h-3.5 text-[#1565C0]" />
             <span>Checklist Intake</span>
           </Link>
-          <Link
-            href="/engagement/ENG-2026-LIT-SAMPLE"
-            className={adminButton("primary", "md")}
-          >
-            <span>Visit All Stages</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </div>
       </div>
 
@@ -454,65 +407,6 @@ export default function EngagementHubClient({
             </span>
           </div>
         ))}
-      </div>
-
-      {/* Architectural Clarity: Merged Proposal vs Dedicated Invoicing/Checklist */}
-      <div className="rounded-2xl border border-[#DFE7EF] bg-white p-6 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-teal-200 bg-teal-50 text-teal-800 text-[10px] font-mono font-bold uppercase tracking-wider mb-1">
-              <Layers className="w-3 h-3 text-teal-600" />
-              System Integration Architecture
-            </div>
-            <h2 className="text-lg font-bold text-[#0B2545] tracking-tight">
-              Merged Commercial Proposal · Dedicated Invoicing &amp; Intake Safeguards
-            </h2>
-          </div>
-          <span className="text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
-            LIT-STAGE-ARCH-v2.4
-          </span>
-        </div>
-
-        <p className="text-xs text-[#52677C] leading-relaxed">
-          In compliance with our enterprise governance framework, all architectural deliverables,
-          technical scope, commercial quotations, and legal service agreements are seamlessly merged
-          into a unified proposal review flow. Crucially, the{' '}
-          <strong>50-Point Checklist (Step 1)</strong>,{' '}
-          <strong>Initial 50% Milestone Invoice (Step 4)</strong>,{' '}
-          <strong>Client Infrastructure Onboarding (Step 5)</strong>, and{' '}
-          <strong>Final 50% Settlement (Step 8)</strong> remain strictly separate, standalone
-          high-security operational stages.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="p-3.5 rounded-xl border border-blue-100 bg-[#F7F9FC]">
-            <span className="text-[11px] font-bold text-[#1565C0] block mb-0.5">
-              1. Dedicated Requirements Intake
-            </span>
-            <p className="text-[11px] text-[#52677C] leading-normal">
-              Step 1 50-Point Checklist operates independently to capture full technical
-              specifications prior to commercial pricing.
-            </p>
-          </div>
-          <div className="p-3.5 rounded-xl border border-teal-100 bg-[#F7F9FC]">
-            <span className="text-[11px] font-bold text-teal-700 block mb-0.5">
-              2. Unified Proposal &amp; Agreement
-            </span>
-            <p className="text-[11px] text-[#52677C] leading-normal">
-              Step 2 merge technical scope, timeline, deliverables, quotation breakdown,
-              and Master Service Agreement into one review.
-            </p>
-          </div>
-          <div className="p-3.5 rounded-xl border border-purple-100 bg-[#F7F9FC]">
-            <span className="text-[11px] font-bold text-purple-700 block mb-0.5">
-              3. Dedicated Milestone Invoicing
-            </span>
-            <p className="text-[11px] text-[#52677C] leading-normal">
-              The advance and final payments are paid online through Cashfree. The next step unlocks automatically
-              once Cashfree confirms the payment.
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* Global Email Notification Banner */}
@@ -840,282 +734,30 @@ export default function EngagementHubClient({
         </div>
       </div>
 
-      {/* 13 Canonical Stages Phase View */}
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
-          <div>
-            <h2 className="text-xl font-bold font-poppins text-[#0B2545] tracking-tight">
-              The 9-Step Client Journey
-            </h2>
-            <p className="text-xs text-[#52677C]">
-              Sequential milestone gating, client deliverables, and Super Admin authorization rules.
-            </p>
-          </div>
-          <Link
-            href="/engagement/ENG-2026-LIT-SAMPLE"
-            className="text-xs font-semibold text-[#1565C0] hover:underline flex items-center gap-1"
-          >
-            <span>Explore Interactive Stage Matrix</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Phase 1: Intake & Commercials */}
-          <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
-                  Phase 1 · Intake
-                </span>
-                <span className="text-[10px] font-mono text-slate-500">Steps 1–3</span>
-              </div>
-              <h3 className="text-sm font-bold text-[#0B2545] mb-1">Intake, Architecture &amp; Commercials</h3>
-              <p className="text-xs text-[#52677C] mb-4 leading-normal">
-                Requirements gathering, preliminary discovery, quotation approval, and Master Service Agreement execution.
-              </p>
-
-              <ul className="space-y-2.5 text-xs">
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-blue-50 text-blue-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    01
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">50-Point Enterprise Checklist</strong>
-                    <span className="text-[10px] text-blue-700 font-mono font-semibold">[DEDICATED INTAKE]</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-blue-50 text-blue-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    02
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Technical Discovery Review</strong>
-                    <span className="text-[10px] text-slate-500">Architecture analysis &amp; scope</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-blue-50 text-blue-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    03
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Proposal &amp; Commercial Quotation</strong>
-                    <span className="text-[10px] text-teal-700 font-mono font-semibold">[MERGED WITH PROPOSAL]</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-blue-50 text-blue-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    04
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">SOW &amp; Master Service Agreement</strong>
-                    <span className="text-[10px] text-teal-700 font-mono font-semibold">[MERGED SOW REVIEW]</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-blue-50 text-blue-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    05
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Technical Architecture Sign-off</strong>
-                    <span className="text-[10px] text-slate-500">Security &amp; cloud blueprint</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-4 mt-4 border-t border-slate-100">
-              <Link
-                href="/engagement/ENG-2026-LIT-SAMPLE/checklist"
-                className={adminButton("secondary", "sm", "w-full")}
-              >
-                <span>Launch Phase 1</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Phase 2: Execution & Infrastructure */}
-          <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
-                  Phase 2 · Execution
-                </span>
-                <span className="text-[10px] font-mono text-slate-500">Steps 4–6</span>
-              </div>
-              <h3 className="text-sm font-bold text-[#0B2545] mb-1">
-                Invoicing, Onboarding &amp; Execution
-              </h3>
-              <p className="text-xs text-[#52677C] mb-4 leading-normal">
-                50% advance paid online, secure credentials handover, and iterative development sprints.
-              </p>
-
-              <ul className="space-y-2.5 text-xs">
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-purple-50 text-purple-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    06
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Initial 50% Milestone Invoicing</strong>
-                    <span className="text-[10px] text-purple-700 font-mono font-semibold">[ONLINE PAYMENT · CASHFREE]</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-purple-50 text-purple-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    07
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Client Infrastructure Onboarding</strong>
-                    <span className="text-[10px] text-purple-700 font-mono font-semibold">[DEDICATED CREDENTIALS]</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-purple-50 text-purple-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    08
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Sprint Execution &amp; Updates</strong>
-                    <span className="text-[10px] text-slate-500">Live staging telemetry</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-purple-50 text-purple-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    09
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">User Acceptance Testing (UAT)</strong>
-                    <span className="text-[10px] text-slate-500">Client verification sandbox</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-4 mt-4 border-t border-slate-100">
-              <Link
-                href="/engagement/ENG-2026-LIT-SAMPLE/initial-invoice"
-                className={adminButton("secondary", "sm", "w-full")}
-              >
-                <span>Launch Phase 2</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Phase 3: Delivery, Settlement & SLA Support */}
-          <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Phase 3 · Handover
-                </span>
-                <span className="text-[10px] font-mono text-slate-500">Steps 7–9</span>
-              </div>
-              <h3 className="text-sm font-bold text-[#0B2545] mb-1">
-                Delivery, Settlement &amp; SLA Support
-              </h3>
-              <p className="text-xs text-[#52677C] mb-4 leading-normal">
-                Formal delivery acceptance, final settlement, complete IP transfer, and ongoing SLA warranty.
-              </p>
-
-              <ul className="space-y-2.5 text-xs">
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    10
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Delivery Acceptance</strong>
-                    <span className="text-[10px] text-slate-500">Formal sign-off certificate</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    11
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Final 50% Milestone Settlement</strong>
-                    <span className="text-[10px] text-emerald-700 font-mono font-semibold">[DEDICATED SETTLEMENT]</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    12
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Production Handover &amp; IP</strong>
-                    <span className="text-[10px] text-slate-500">Repository &amp; license transfer</span>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    13
-                  </span>
-                  <div>
-                    <strong className="text-[#0B2545] block">Post-Launch SLA Support</strong>
-                    <span className="text-[10px] text-slate-500">24/7 maintenance agreement</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div className="pt-4 mt-4 border-t border-slate-100">
-              <Link
-                href="/engagement/ENG-2026-LIT-SAMPLE/delivery-acceptance"
-                className={adminButton("secondary", "sm", "w-full")}
-              >
-                <span>Launch Phase 3</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Master PDF Documents Registry */}
       <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-bold font-poppins text-[#0B2545] tracking-tight flex items-center gap-2">
               <FileText className="w-4 h-4 text-[#1565C0]" />
-              Interactive Digital Agreement Registry
+              Document templates (PDF)
             </h2>
             <p className="text-xs text-[#52677C]">
-              100% digital interactive contracts, technical specifications, and tamper-evident SHA-256 execution inside each engagement stage.
+              Blank templates in the company design. The documents of a project are made in the project itself.
             </p>
           </div>
-          <span className="text-[10px] font-mono text-slate-500">
-            SHA-256 Tamper-Proof Audit
-          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {MASTER_PDF_REGISTRY.map((doc) => (
-            <div
-              key={doc.id}
-              className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#1565C0]/40 transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white border border-slate-200 text-[#0B2545]">
-                    {doc.id}
-                  </span>
-                  <span className="text-[10px] font-mono text-emerald-700 font-semibold">{doc.format}</span>
-                </div>
-                <h4 className="text-xs font-bold text-[#0B2545] line-clamp-2 mb-1">
-                  {doc.title}
-                </h4>
-                <span className="text-[10px] text-[#52677C] block mb-2 font-mono">
-                  {doc.stage}
-                </span>
-              </div>
-
-              <div className="inline-flex items-center justify-between w-full pt-2 border-t border-slate-200 text-[11px] font-semibold text-[#121826]">
-                <span>Opened per engagement stage</span>
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
-              </div>
-            </div>
+            <li key={doc.id}>
+              <a href={`/assets/docs/masters/${doc.file}`} target="_blank" rel="noopener noreferrer" className="block h-full rounded-xl border border-slate-200 bg-white p-3.5 text-sm hover:border-[#1565C0]">
+                <span className="block text-xs text-slate-500">{doc.id}</span>
+                <span className="font-semibold text-[#0B2545]">{doc.title}</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
       {/* Company registration and payments */}

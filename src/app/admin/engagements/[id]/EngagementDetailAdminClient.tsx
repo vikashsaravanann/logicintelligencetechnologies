@@ -38,6 +38,10 @@ import {
 import { ENTERPRISE_CHECKPOINTS, EnterpriseCheckpoint } from '@/data/enterpriseDeploymentChecklist';
 import { StageApprovalModal } from '@/components/shared/StageApprovalModal';
 import { SendNotificationModal } from '../components/SendNotificationModal';
+import { GST_REGISTERED } from '@/config/tax';
+import { isPublishedStage } from '@/lib/engagements/project-record';
+import { StageAnswers } from '../components/StageAnswers';
+import { StageContentEditor } from '../components/StageContentEditor';
 import { ManagePricingModal } from '../components/ManagePricingModal';
 import { ProposalBuilderModal } from '../components/ProposalBuilderModal';
 import { getFinancialsForEngagement, calculateEngagementFinancials } from '@/lib/engagements/financials';
@@ -442,75 +446,9 @@ export default function EngagementDetailAdminClient({
       }
 
       case 'discovery': {
-        const meetingDate = snap.meetingDate || snap.date;
-        const meetingTime = snap.meetingTime || snap.time;
-        const answers = (snap.technicalAnswers || {}) as Record<string, any>;
-        const customNote = snap.customNote || snap.scopingNotes || snap.notes;
-
         return (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-blue-50/70 border border-blue-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#1565C0] block">
-                  Scheduled Consultation
-                </span>
-                <div className="text-sm font-bold text-[#0B2545] mt-1 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#1565C0]" />
-                  <span>{meetingDate || 'Date to be confirmed'}</span>
-                </div>
-                <span className="text-xs font-mono text-slate-600 mt-0.5 block">
-                  {meetingTime || 'Time pending'} (Asia/Kolkata IST)
-                </span>
-              </div>
-
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Meeting Mode
-                </span>
-                <span className="text-xs font-bold text-[#0B2545] mt-1 block">Google Meet · Executive Video</span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Automated calendar invitation issued</span>
-              </div>
-
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Technical Architecture Lead
-                </span>
-                <span className="text-xs font-bold text-[#0B2545] mt-1 block">Vikash Saravanan</span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Lead Principal Architect, LIT</span>
-              </div>
-            </div>
-
-            {/* Technical Answers Grid */}
-            <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
-              <span className="text-xs font-bold text-[#0B2545] uppercase tracking-wider block">
-                Client Technical Answers &amp; Platform Stack Preferences
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-2.5 bg-slate-50 rounded-lg">
-                  <span className="text-[10px] text-slate-500 block">Primary Cloud:</span>
-                  <span className="font-bold text-[#0B2545]">{answers.cloudProvider || answers.primaryCloud || 'AWS / Multi-Cloud'}</span>
-                </div>
-                <div className="p-2.5 bg-slate-50 rounded-lg">
-                  <span className="text-[10px] text-slate-500 block">Database Preference:</span>
-                  <span className="font-bold text-[#0B2545]">{answers.databasePreference || answers.primaryDatabase || 'PostgreSQL + Timescale'}</span>
-                </div>
-                <div className="p-2.5 bg-slate-50 rounded-lg">
-                  <span className="text-[10px] text-slate-500 block">Compliance Requirements:</span>
-                  <span className="font-bold text-[#0B2545]">{answers.complianceRequirements || answers.compliance || 'HIPAA + ISO 27001'}</span>
-                </div>
-                <div className="p-2.5 bg-slate-50 rounded-lg">
-                  <span className="text-[10px] text-slate-500 block">Target Go-Live:</span>
-                  <span className="font-bold text-[#0B2545]">{answers.targetLaunchDate || answers.launchDate || 'Q4 2026'}</span>
-                </div>
-              </div>
-            </div>
-
-            {customNote && (
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                <span className="font-bold text-slate-700 block mb-1">Client Scoping Notes:</span>
-                <p className="text-slate-600 font-sans italic leading-relaxed whitespace-pre-wrap">{customNote}</p>
-              </div>
-            )}
+            <StageAnswers snapshot={snap} />
 
             {/* Proposal Builder Callout in Discovery Stage */}
             <div className="p-3.5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -548,7 +486,7 @@ export default function EngagementDetailAdminClient({
                   Proposal Reference
                 </span>
                 <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block">
-                  {snap.proposalRef || snap.proposalId || engagement.proposal_id || 'LIT-PROP-2026'}
+                  {String((engagement.metadata?.proposal_data as { proposalRef?: string } | undefined)?.proposalRef || 'Not prepared yet')}
                 </span>
               </div>
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
@@ -561,12 +499,12 @@ export default function EngagementDetailAdminClient({
               </div>
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  GST (18% Statutory)
+                  {GST_REGISTERED ? "GST (18%)" : "GST (not charged)"}
                 </span>
                 <span className="text-sm font-mono font-bold text-slate-800 mt-1 block">
                   {gst}
                   <span className="text-[10px] font-normal text-slate-500 block mt-0.5">
-                    (CGST 9%: {financials.cgstFormatted} · SGST 9%: {financials.sgstFormatted})
+                    {GST_REGISTERED ? `CGST ${financials.cgstFormatted} · SGST ${financials.sgstFormatted}` : "LIT is not registered under GST"}
                   </span>
                 </span>
               </div>
@@ -616,82 +554,6 @@ export default function EngagementDetailAdminClient({
               <p className="text-slate-600">
                 Milestone 1: 50% Initial Deposit ({financials.depositFormatted}) · Milestone 2: 50% Final Settlement ({financials.settlementFormatted})
               </p>
-            </div>
-          </div>
-        );
-      }
-
-      case 'acceptance': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Legal Signatory
-                </span>
-                <span className="text-xs font-bold text-[#0B2545] mt-1 block">
-                  {snap.signatoryName || engagement.contact_name}
-                </span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  {snap.signatoryEmail || engagement.contact_email}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Designation / Role
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  {snap.signatoryRole || snap.signatoryDesignation || 'Authorized Representative'}
-                </span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Full corporate binding authority</span>
-              </div>
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 block">
-                  Assent Record
-                </span>
-                <span className="text-xs font-mono font-bold text-emerald-700 mt-1 block">
-                  {snap.acceptedAt ? new Date(snap.acceptedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 'Recorded'}
-                </span>
-                <span className="text-[10px] font-mono text-emerald-600 mt-0.5 block">IP: {snap.clientIp || 'Not recorded'}</span>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'sow': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Signer Name
-                </span>
-                <span className="text-xs font-bold text-[#0B2545] mt-1 block">
-                  {snap.signerName || snap.signatoryName || engagement.contact_name}
-                </span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  {snap.signerDesignation || 'Managing Director'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Master Agreement Reference
-                </span>
-                <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block">
-                  LIT-01-SOW-Service-Agreement
-                </span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Version 1.0</span>
-              </div>
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 block">
-                  Signature Audit Hash
-                </span>
-                <span className="text-[10px] font-mono text-slate-700 mt-1 block truncate">
-                  {snap.signatureHash || stage.snapshot?.last_audit_hash || 'Pending signature'}
-                </span>
-                <span className="text-[10px] font-bold text-emerald-700 mt-0.5 block">✓ Legally Binding</span>
-              </div>
             </div>
           </div>
         );
@@ -795,11 +657,11 @@ export default function EngagementDetailAdminClient({
                   </div>
                   <div>
                     <span className="text-slate-500 block">Place of Supply:</span>
-                    <span className="font-semibold text-slate-800">{billing.placeOfSupply || 'Tamil Nadu (33)'}</span>
+                    <span className="font-semibold text-slate-800">{billing.placeOfSupply || 'Not given'}</span>
                   </div>
                   <div>
                     <span className="text-slate-500 block">GSTIN:</span>
-                    <span className="font-semibold text-slate-800">{billing.clientGstin || 'Unregistered / Direct'}</span>
+                    <span className="font-semibold text-slate-800">{billing.clientGstin || 'Not given'}</span>
                   </div>
                 </div>
               </div>
@@ -808,215 +670,8 @@ export default function EngagementDetailAdminClient({
         );
       }
 
-      case 'onboarding': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Git Repository
-                </span>
-                <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block truncate">
-                  {snap.repoUrl || 'Not yet submitted by client'}
-                </span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Access verified by LIT engineering</span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Tech Stack
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  {snap.techStack || 'Next.js 15, FastAPI, PostgreSQL, TailwindCSS, Docker'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Cloud Infrastructure
-                </span>
-                <span className="text-xs font-bold text-emerald-700 mt-1 block">
-                  {snap.cloudAccounts || 'Not yet submitted by client'}
-                </span>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'technical-spec': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Spec Version
-                </span>
-                <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block">
-                  {snap.specVersion || 'Not recorded'}
-                </span>
-                <span className="text-[10px] text-slate-500 mt-0.5 block">Document LIT-04</span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  SLA Target
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  {snap.slaRequirement || 'Pending specification sign-off'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 block">
-                  Client Technical Sign-Off
-                </span>
-                <span className="text-xs font-bold text-emerald-700 mt-1 block">
-                  {snap.clientSignoff || 'Pending client sign-off'}
-                </span>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'development': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Sprint Roadmap
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  {snap.sprintRoadmap || 'Pending active development sprint'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Staging Environment
-                </span>
-                <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block truncate">
-                  {snap.stagingUrl || 'Pending staging deployment'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Change Requests (RFCs)
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  0 Blockers · All scopes approved
-                </span>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'delivery-acceptance': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 block">
-                  QA Acceptance
-                </span>
-                <span className="text-xs font-bold text-emerald-700 mt-1 block">
-                  {snap.qaSignoff || 'Pending QA sign-off'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  UAT Product Sign-Off
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  {snap.uatApprovedBy || 'Pending UAT sign-off'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Acceptance Notes
-                </span>
-                <span className="text-xs text-slate-600 mt-1 block">
-                  {snap.acceptanceNotes || 'Pending client acceptance submission.'}
-                </span>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'handover': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Production Domain
-                </span>
-                <span className="text-xs font-mono font-bold text-[#1565C0] mt-1 block">
-                  {snap.productionDomain || 'Pending Deployment'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  DNS &amp; SSL Records
-                </span>
-                <span className="text-xs font-bold text-emerald-700 mt-1 block">
-                  {snap.dnsRecordsConfigured || 'Pending Configuration'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Credentials Handover
-                </span>
-                <span className="text-xs font-bold text-slate-800 mt-1 block">
-                  {snap.adminCredentialsTransferred ? 'Vault Transfer Complete' : 'Pending Handover'}
-                </span>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      case 'support': {
-        return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  SLA Tier
-                </span>
-                <span className="text-xs font-bold text-[#0B2545] mt-1 block">
-                  {snap.slaTier || 'Unassigned / Pending'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Warranty Coverage
-                </span>
-                <span className="text-xs font-bold text-emerald-700 mt-1 block">
-                  {snap.warrantyPeriod || 'Pending Acceptance'}
-                </span>
-              </div>
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-                  Enterprise Support Hub
-                </span>
-                <Link
-                  href="/admin/support"
-                  className="text-xs font-bold text-teal-700 hover:underline mt-1 block"
-                >
-                  View Support Tickets Queue →
-                </Link>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
       default:
-        return (
-          <div className="p-4 bg-slate-50 rounded-xl text-xs text-slate-600">
-            <pre className="text-[11px] font-mono whitespace-pre-wrap">{JSON.stringify(snap, null, 2)}</pre>
-          </div>
-        );
+        return <StageAnswers snapshot={snap} />;
     }
   };
 
@@ -1223,6 +878,19 @@ export default function EngagementDetailAdminClient({
             </div>
 
             {renderStageSubmissionInspector(currentStageRecord)}
+            {isPublishedStage(currentStageRecord.stage_key) && (
+              <div className="mt-4">
+                <StageContentEditor
+                  key={currentStageRecord.stage_key}
+                  engagement={engagement}
+                  stage={currentStageRecord}
+                  stageKey={currentStageRecord.stage_key}
+                  onSaved={(published) =>
+                    setStages((prev) => prev.map((st) => (st.stage_key === currentStageRecord.stage_key ? { ...st, snapshot: { ...st.snapshot, published } } : st)))
+                  }
+                />
+              </div>
+            )}
           </div>
 
           {/* Verification & Manual Status Controller Footer */}

@@ -26,9 +26,9 @@ export default async function ProposalPage({ params }: Props) {
 
   const { data: proposal, error } = await supabaseAdmin
     .from("proposals")
-    .select("*")
+    .select("id, secure_token, reference, status, title, client_name, client_company, client_email, timeline, pricing, currency, scope, deliverables, terms, expires_at, signer_name, approved_at")
     .eq("secure_token", secureToken)
-    .single();
+    .maybeSingle();
 
   if (error || !proposal) {
     notFound();

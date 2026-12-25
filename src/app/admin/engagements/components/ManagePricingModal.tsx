@@ -36,7 +36,7 @@ export function ManagePricingModal({
   onUpdated,
 }: ManagePricingModalProps) {
   const [mounted, setMounted] = useState(false);
-  const [subtotalInput, setSubtotalInput] = useState<string>("50");
+  const [subtotalInput, setSubtotalInput] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,10 +49,8 @@ export function ManagePricingModal({
     const initialVal =
       meta.contract_subtotal ||
       meta.subtotal ||
-      meta.contract_value ||
-      meta.budget_range ||
-      "50";
-    setSubtotalInput(String(initialVal).replace(/[^0-9.]/g, "") || "50");
+      "";
+    setSubtotalInput(String(initialVal).replace(/[^0-9.]/g, ""));
     setNotes(meta.pricing_notes || "");
   }, [engagement, isOpen]);
 

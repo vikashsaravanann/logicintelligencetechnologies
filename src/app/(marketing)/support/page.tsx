@@ -24,108 +24,51 @@ import TicketLookupBar from "./components/TicketLookupBar";
 import InlineTicketForm from "./InlineTicketForm";
 
 export const metadata: Metadata = {
-  title: "Enterprise Support & SLA Resolution | LIT",
+  title: "Support | Logic Intelligence Technologies",
   description:
-    "Direct access to enterprise technical support, 24/7 SLA incident resolution, ticket tracking, and L3 Site Reliability Engineering escalation desks.",
+    "Open a support ticket, follow its status and see how fast we answer. Monday to Saturday, 10:00 to 19:00 IST.",
   alternates: {
     canonical: "/support",
   },
   openGraph: {
-    title: "Enterprise Support & SLA Resolution | LIT",
+    title: "Support | Logic Intelligence Technologies",
     description:
-      "Enterprise support queue, SLA resolution timelines, priority engineering escalation desks, and active ticket tracking.",
+      "Open a support ticket, follow its status and see how fast we answer.",
     images: [
       {
         url: "/assets/og-banner.jpg",
         width: 1200,
         height: 630,
-        alt: "Logic Intelligence Technologies Enterprise Support",
+        alt: "Logic Intelligence Technologies support",
       },
     ],
   },
 };
 
 const SLA_TIERS = [
-  {
-    icon: Clock,
-    title: "Priority SLA",
-    timeframe: "Under 15-Min Response",
-    badge: "Sev-1 Critical",
-    description:
-      "For production-halting incidents, core API outages, catastrophic inference degradation, or database connection pool failures.",
-    accentColor: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]",
-    cardBorder: "border-[#BBDEFB]/80 hover:border-[#1565C0]/40",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Security Escalation",
-    timeframe: "Instant Alert Desk",
-    badge: "24/7 Rapid Triage",
-    description:
-      "Immediate response for vulnerability reports, SSL certificate renewals, DDoS mitigation overrides, and compromised credential revocations.",
-    accentColor: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]",
-    cardBorder: "border-[#B2DFDB]/80 hover:border-[#00796B]/40",
-  },
-  {
-    icon: MessageSquare,
-    title: "Architecture & Sprints",
-    timeframe: "Sprint Integration",
-    badge: "Advisory & Features",
-    description:
-      "Submit architectural change proposals, webhook routing inquiries, custom agent tool designs, and database schema extensions.",
-    accentColor: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-    cardBorder: "border-[#D1C4E9]/80 hover:border-[#5E35B1]/40",
-  },
+  { icon: Clock, title: "Project questions", timeframe: "Within 1 business day", badge: "All clients",
+    description: "We answer messages about your project from Monday to Saturday, 10:00 to 19:00 IST.",
+    accentColor: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]", cardBorder: "border-[#BBDEFB]/80 hover:border-[#1565C0]/40" },
+  { icon: ShieldCheck, title: "Security reports", timeframe: "Within 1 business day", badge: "Handled first",
+    description: "Tell us at once if you find a weakness or think that an account was misused. We look at these messages before all others.",
+    accentColor: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]", cardBorder: "border-[#B2DFDB]/80 hover:border-[#00796B]/40" },
+  { icon: MessageSquare, title: "Maintenance plans", timeframe: "From 4 business hours", badge: "With a plan",
+    description: "With a Maintenance & Care plan, the answer time depends on the level you choose. The table below shows all levels.",
+    accentColor: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]", cardBorder: "border-[#D1C4E9]/80 hover:border-[#5E35B1]/40" },
 ];
 
 const SEVERITY_MATRIX = [
-  {
-    severity: "Sev-1 (Critical)",
-    impact: "Total production outage, core voice pipeline down, high financial/operational loss.",
-    sla: "< 15 minutes",
-    coverage: "24/7/365 On-Call SRE",
-    badge: "bg-rose-50 text-rose-700 border-rose-200",
-  },
-  {
-    severity: "Sev-2 (Major)",
-    impact: "Significant latency regression, non-critical service disruption with partial workaround.",
-    sla: "< 1 hour",
-    coverage: "24/7 On-Call Rotation",
-    badge: "bg-amber-50 text-amber-700 border-amber-200",
-  },
-  {
-    severity: "Sev-3 (Moderate)",
-    impact: "Minor system defect, isolated edge-case failure, non-blocking administrative issue.",
-    sla: "< 4 hours",
-    coverage: "Business Hours (IST/UTC)",
-    badge: "bg-blue-50 text-blue-700 border-blue-200",
-  },
-  {
-    severity: "Sev-4 (Low / Advisory)",
-    impact: "General technical questions, architectural consultation, feature or package extension requests.",
-    sla: "< 24 hours",
-    coverage: "Standard Engineering Desk",
-    badge: "bg-slate-100 text-slate-700 border-slate-200",
-  },
+  { severity: "Priority", impact: "Maintenance & Care plan, Priority level", sla: "4 business hours", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+  { severity: "Growth", impact: "Maintenance & Care plan, Growth level", sla: "1 business day", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+  { severity: "Essential", impact: "Maintenance & Care plan, Essential level", sla: "2 business days", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-blue-50 text-blue-700 border-blue-200" },
+  { severity: "Without a plan", impact: "Questions about a running project or a product", sla: "1 business day", coverage: "Mon to Sat, 10:00 to 19:00 IST", badge: "bg-slate-100 text-slate-700 border-slate-200" },
 ];
 
 const SUPPORT_FAQS = [
-  {
-    q: "How do I track my active ticket status?",
-    a: "When you submit a ticket, a unique tracking UUID is generated and displayed on screen. You can bookmark the URL or enter your ticket ID into the tracker above to view real-time updates and direct responses from our development team.",
-  },
-  {
-    q: "What if an outage occurs after hours or over holidays?",
-    a: "Critical severity tickets automatically trigger automated PagerDuty escalation protocols, paging our lead systems architects within 60 seconds regardless of time zone or local holidays.",
-  },
-  {
-    q: "Who answers enterprise support requests?",
-    a: "Every ticket is reviewed and handled directly by senior full-stack software engineers and site reliability architects. We do not use outsourced level-1 call centers or scripted deflections.",
-  },
-  {
-    q: "Can we integrate alerts directly into our corporate Slack or Teams?",
-    a: "Yes. Enterprise clients can configure direct webhook bridges to receive bi-directional ticket updates directly within their internal engineering Slack or Teams channels.",
-  },
+  { q: "How do I follow my ticket?", a: "After you send a ticket, you see its number. Save the link or enter the number in the search field above to see the status and our answers." },
+  { q: "What if something breaks at night or on a holiday?", a: "Send a ticket or a WhatsApp message at any time. We look at it as soon as our working hours start. If you need faster answers, the Priority maintenance plan has the shortest answer time." },
+  { q: "Who answers my ticket?", a: "The people who build our products and projects. We do not use an outside call centre." },
+  { q: "What should I write in a ticket?", a: "Tell us what you did, what you expected and what happened instead. A link and a screenshot help. Please never send passwords or keys." },
 ];
 
 export default function SupportHubPage() {
@@ -148,15 +91,15 @@ export default function SupportHubPage() {
           <div className="text-center max-w-3xl mx-auto mb-16 flex flex-col items-center gap-4">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
               <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-              24/7 Engineering Escalation Desk
+              Support
             </span>
 
             <h1 className="text-3xl sm:text-5xl font-poppins font-extrabold tracking-tight text-[#121826] leading-[1.08]">
-              Enterprise Support &amp; SLA Resolution
+              How can we help you?
             </h1>
 
             <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
-              Direct access to senior full-stack architects and Site Reliability Engineers for uptime monitoring, fast incident response and architecture support.
+              Open a ticket, follow its status, or see how fast we answer.
             </p>
 
             {/* CTA Buttons */}
@@ -173,7 +116,7 @@ export default function SupportHubPage() {
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-slate-50 text-[#121826] font-semibold text-xs uppercase tracking-wider transition-all shadow-2xs"
               >
                 <LifeBuoy className="w-4 h-4 text-[#1565C0]" />
-                <span>Security &amp; SLA</span>
+                <span>Security</span>
               </Link>
             </div>
 
@@ -222,13 +165,13 @@ export default function SupportHubPage() {
           <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-10 mb-16 shadow-sm">
             <div className="max-w-2xl mb-8 space-y-2">
               <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#1565C0]">
-                Incident Management Protocol
+                Answer times
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">
-                Contractual Severity & SLA Matrix
+                How fast we answer
               </h2>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] font-light leading-relaxed">
-                Clear escalation paths ensuring rapid mobilization of senior engineers based on production impact.
+                These are the times until our first answer. How long a solution takes depends on the problem.
               </p>
             </div>
 
@@ -236,10 +179,10 @@ export default function SupportHubPage() {
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 font-mono uppercase text-[11px] tracking-wider">
-                    <th className="py-3 px-4 font-semibold">Severity Tier</th>
-                    <th className="py-3 px-4 font-semibold">Incident Scope & Impact</th>
-                    <th className="py-3 px-4 font-semibold">Target SLA</th>
-                    <th className="py-3 px-4 font-semibold">Coverage Window</th>
+                    <th className="py-3 px-4 font-semibold">Level</th>
+                    <th className="py-3 px-4 font-semibold">For whom</th>
+                    <th className="py-3 px-4 font-semibold">First answer within</th>
+                    <th className="py-3 px-4 font-semibold">Working hours</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -282,7 +225,7 @@ export default function SupportHubPage() {
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </h4>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-light leading-relaxed">
-                Log a direct ticket with technical details and stack traces.
+                Tell us what happened.
               </p>
             </Link>
 
@@ -294,11 +237,11 @@ export default function SupportHubPage() {
                 <LifeBuoy className="w-4 h-4" />
               </div>
               <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0] transition-colors flex items-center justify-between">
-                <span>Support & SLA</span>
+                <span>Questions and answers</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </h4>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-light leading-relaxed">
-                Explore architectural FAQs, VPC guides, and key rotation specs.
+                Answers to common questions.
               </p>
             </Link>
 
@@ -314,7 +257,7 @@ export default function SupportHubPage() {
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </h4>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-light leading-relaxed">
-                Review interactive REST APIs, WebSockets, and SDK schemas.
+                Guides for the Logic API.
               </p>
             </Link>
 
@@ -326,11 +269,11 @@ export default function SupportHubPage() {
                 <Activity className="w-4 h-4" />
               </div>
               <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[#1565C0] transition-colors flex items-center justify-between">
-                <span>System Status</span>
+                <span>Security</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
               </h4>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] font-light leading-relaxed">
-                Check real-time uptime telemetry and edge latency health.
+                How we protect your data.
               </p>
             </Link>
           </div>
@@ -338,7 +281,7 @@ export default function SupportHubPage() {
           {/* Support FAQs */}
           <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-8 sm:p-12 mb-16 shadow-sm">
             <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-8">
-              Frequently Answered Questions
+              Frequently asked questions
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
               {SUPPORT_FAQS.map((faq, idx) => (
@@ -363,15 +306,15 @@ export default function SupportHubPage() {
         {/* Canonical CTA Section */}
         <div className="mt-16">
           <CTASection
-            title="Need Direct Enterprise Architecture Escalation?"
-            subtitle="Talk to our team about critical deployments, support plans or response times for your project."
+            title="Do you want regular care for your project?"
+            subtitle="A maintenance plan includes updates, checks and faster answers."
             primaryCta={{
               label: "Submit Support Ticket",
               href: "#open-ticket",
             }}
             secondaryCta={{
-              label: "View Security & SLA",
-              href: "/security",
+              label: "See maintenance plans",
+              href: "/maintenance/plans",
             }}
           />
         </div>

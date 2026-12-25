@@ -143,10 +143,10 @@ export default async function TicketDetailPage({ params }: Props) {
             <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
               <div className="flex items-center gap-2 text-emerald-700 font-medium">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span>Assigned to Site Reliability Engineering (SRE) On-Call Desk</span>
+                <span>Our team has this ticket</span>
               </div>
               <span className="font-mono text-slate-500">
-                SLA Status: Active Resolution Window
+                We answer Monday to Saturday, 10:00 to 19:00 IST
               </span>
             </div>
           </div>
@@ -170,7 +170,7 @@ export default async function TicketDetailPage({ params }: Props) {
             >
               <div className="flex items-center gap-2">
                 <LifeBuoy className="w-4 h-4 text-[#5E35B1]" />
-                <span>View Security & SLA</span>
+                <span>Support page</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </Link>

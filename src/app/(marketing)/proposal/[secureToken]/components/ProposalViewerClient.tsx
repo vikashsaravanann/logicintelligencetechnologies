@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 
 import { COMPANY } from "@/config/company";
+import { GST_STATUS_NOTE } from "@/config/tax";
+import { PROPOSAL_TERMS } from "@/lib/engagements/proposal-document";
 import { trackEvent } from "@/lib/analytics";
 import { StageApprovalModal } from "@/components/shared/StageApprovalModal";
 
@@ -81,14 +83,14 @@ export default function ProposalViewerClient({ proposal }: Props) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-8 border-b border-[var(--lit-border-light,#DFE7EF)]">
           <div>
             <span className="text-xs font-mono font-bold text-[var(--lit-blue,#1565C0)] tracking-wider uppercase block mb-1.5">
-              LOGIC INTELLIGENCE TECHNOLOGIES · STATEMENT OF WORK
+              PROJECT PROPOSAL
             </span>
             <h1 className="font-poppins text-2xl sm:text-4xl font-extrabold text-[var(--lit-navy,#0B2545)] tracking-tight">
               {proposal.title}
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span
               className={`px-4 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider ${
                 isApproved
@@ -96,8 +98,11 @@ export default function ProposalViewerClient({ proposal }: Props) {
                   : "bg-[#E7F3FF] text-[var(--lit-blue,#1565C0)] border border-[#B9DCFF]"
               }`}
             >
-              {isApproved ? "Accepted & Signed" : "Active Statement of Work"}
+              {isApproved ? "Accepted" : "Waiting for your answer"}
             </span>
+            <a href={`/api/proposals/${proposal.secure_token}/pdf`} className="rounded-xl bg-[var(--lit-navy,#0B2545)] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#123663]">
+              Download as PDF
+            </a>
           </div>
         </div>
 
@@ -155,10 +160,10 @@ export default function ProposalViewerClient({ proposal }: Props) {
               <>
                 <span className="text-[var(--lit-blue,#1565C0)] font-bold text-2xl block font-mono">
                   {proposal.currency === "INR" ? "₹" : "$"}
-                  {Number(proposal.pricing).toLocaleString()}
+                  {Number(proposal.pricing).toLocaleString(proposal.currency === "INR" ? "en-IN" : "en-US")}
                 </span>
                 <span className="text-[var(--lit-text-muted,#52677C)] block">
-                  Taxes as applicable
+                  {GST_STATUS_NOTE}
                 </span>
               </>
             ) : (
@@ -179,7 +184,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
       <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 shadow-sm">
         <h2 className="font-poppins text-lg font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-6 flex items-center gap-2.5">
           <FileText className="w-5 h-5 text-[var(--lit-blue,#1565C0)]" />
-          <span>1. Technical Scope & Architecture</span>
+          <span>1. Scope of work</span>
         </h2>
         <div className="space-y-3">
           {proposal.scope && proposal.scope.length > 0 ? (
@@ -194,7 +199,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
             ))
           ) : (
             <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Custom enterprise scope defined per mutual technical discovery.
+              The scope is described in the deliverables below.
             </p>
           )}
         </div>
@@ -204,7 +209,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
       <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 shadow-sm">
         <h2 className="font-poppins text-lg font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-6 flex items-center gap-2.5">
           <Sparkles className="w-5 h-5 text-[var(--lit-teal,#1FA9A2)]" />
-          <span>2. Milestone Deliverables</span>
+          <span>2. Deliverables</span>
         </h2>
         <div className="space-y-3">
           {proposal.deliverables && proposal.deliverables.length > 0 ? (
@@ -223,7 +228,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
             ))
           ) : (
             <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Milestone schedule included in technical addendum.
+              The deliverables are described in the scope above.
             </p>
           )}
         </div>
@@ -233,11 +238,10 @@ export default function ProposalViewerClient({ proposal }: Props) {
       <div className="rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 shadow-sm">
         <h2 className="font-poppins text-lg font-bold text-[var(--lit-navy,#0B2545)] uppercase tracking-wider mb-4 flex items-center gap-2.5">
           <ShieldCheck className="w-5 h-5 text-[var(--lit-blue,#1565C0)]" />
-          <span>3. Commercial Terms & IP Assignment</span>
+          <span>3. Terms</span>
         </h2>
         <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed whitespace-pre-line font-sans">
-          {proposal.terms ||
-            "Upon receipt of final milestone payment, 100% full intellectual property and source code ownership transfer to client. Includes 30 days post-launch warranty support."}
+          {proposal.terms || PROPOSAL_TERMS.join("\n")}
         </p>
       </div>
 
@@ -264,10 +268,10 @@ export default function ProposalViewerClient({ proposal }: Props) {
                 <CheckCircle2 className="w-8 h-8 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
                 <div className="flex-1">
                   <p className="font-bold text-sm text-[var(--lit-navy,#0B2545)]">
-                    Proposal Successfully Accepted & Signed
+                    Proposal accepted
                   </p>
                   <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5 leading-relaxed">
-                    Thank you. Statement of work has been recorded. Complete your billing details to unlock the Stage 06 dynamic UPI payment gateway.
+                    Thank you. Your acceptance is recorded. You can now make the first payment online.
                   </p>
                 </div>
               </div>
@@ -275,19 +279,19 @@ export default function ProposalViewerClient({ proposal }: Props) {
               <div className="p-6 rounded-2xl bg-white border border-[#B9DCFF] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-mono font-bold text-[var(--lit-blue,#1565C0)] tracking-wider uppercase block">
-                    Next Stage · Stage 06 Initial Payment Gate
+                    Next step: first payment (50%)
                   </span>
                   <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                    Online payment through Logic Intelligence Technologies with instant invoice and receipt.
+                    You pay securely through Cashfree. The invoice and the receipt come by email.
                   </p>
                 </div>
-                <Link
+                {Number(proposal.pricing) > 0 && proposal.currency === "INR" && <Link
                   href={`/payment/${proposal.secure_token}`}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[var(--lit-navy,#0B2545)] hover:bg-[#123663] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm shrink-0"
                 >
-                  <span>Proceed to Payment Portal</span>
+                  <span>Go to the payment</span>
                   <ArrowRight className="w-4 h-4" />
-                </Link>
+                </Link>}
               </div>
             </div>
           ) : (
@@ -301,7 +305,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
                   required
                   value={signerName}
                   onChange={(e) => setSignerName(e.target.value)}
-                  placeholder="e.g. Marcus Vance"
+                  placeholder="Your full name"
                   className="w-full bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl px-4 py-3 text-sm text-[var(--lit-ink,#121826)] placeholder:text-[var(--lit-text-muted,#52677C)]/60 focus:outline-none focus:border-[var(--lit-blue,#1565C0)] focus:ring-2 focus:ring-[#1565C0]/15 transition-all shadow-2xs"
                 />
               </div>

@@ -106,13 +106,6 @@ test("UI01: Responsive comparison tables implement block md:hidden stacked cards
   );
   assert.match(pricingContent, /block md:hidden/, "pricing page must have mobile stacked cards");
   assert.match(pricingContent, /hidden md:block.*overflow-x-auto/, "pricing page matrix must be hidden on mobile");
-
-  const supportContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/engagement/[engagementRef]/support/SupportStageClient.tsx"),
-    "utf-8"
-  );
-  assert.match(supportContent, /block md:hidden/, "support stage must have mobile stacked cards");
-  assert.match(supportContent, /hidden md:block.*overflow-x-auto/, "support stage tables must have overflow wrappers on desktop");
 });
 
 test("UI02: Truthful database-backed states for SLA, warranty, and zero tickets", () => {
@@ -155,26 +148,7 @@ test("UI02: Truthful database-backed states for SLA, warranty, and zero tickets"
     /'90-Day Post-Launch Warranty Active'/,
     "EngagementDetailAdminClient must not claim fake 90-Day Post-Launch Warranty fallback"
   );
-  assert.match(
-    engagementAdminContent,
-    /snap\.slaTier \|\| 'Unassigned \/ Pending'/,
-    "EngagementDetailAdminClient must display Unassigned / Pending fallback for SLA"
-  );
-  assert.match(
-    engagementAdminContent,
-    /snap\.warrantyPeriod \|\| 'Pending Acceptance'/,
-    "EngagementDetailAdminClient must display Pending Acceptance fallback for warranty"
-  );
-
-  const clientSupportContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/client/support/page.tsx"),
-    "utf-8"
-  );
-  assert.match(
-    clientSupportContent,
-    /Standard Warranty \/ Routine Queue/,
-    "client support page must support Standard Warranty / Routine Queue"
-  );
+  assert.match(engagementAdminContent, /<StageAnswers snapshot=\{snap\} \/>/, "the admin sees what the client sent, never an invented value");
 });
 
 test("UX: Root-safe loading screen and accessible feedback animations", () => {
@@ -198,13 +172,6 @@ test("UX: Root-safe loading screen and accessible feedback animations", () => {
     "initial-loader must not contain artificial 550ms setTimeout delay"
   );
 
-  const supportClientContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/engagement/[engagementRef]/support/SupportStageClient.tsx"),
-    "utf-8"
-  );
-  assert.match(
-    supportClientContent,
-    /role="status"\s+aria-live="polite"/,
-    "ticket submission confirmation banner must have role=status and aria-live=polite"
-  );
+  const parts = fs.readFileSync(path.join(process.cwd(), "src/app/engagement/[engagementRef]/components/StageParts.tsx"), "utf-8");
+  assert.match(parts, /role=\{tone === 'error' \? 'alert' : 'status'\}/, "messages of a step must be announced to screen readers");
 });

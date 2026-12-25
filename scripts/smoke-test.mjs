@@ -30,7 +30,7 @@ const SMOKE_ROUTES = [
   { path: '/partners', expectedStatus: 200, name: 'Partners' },
   { path: '/pricing', expectedStatus: 200, name: 'Pricing' },
   { path: '/jobs', expectedStatus: 200, name: 'Careers' },
-  { path: '/docs/jobs-leadership.pdf', expectedStatus: 200, name: 'Public Corporate PDF Check' },
+  { path: '/assets/docs/masters/LIT-03-Client-Onboarding-Guide.pdf', expectedStatus: 200, name: 'Public Corporate PDF Check' },
 ];
 
 async function runSmokeTests() {

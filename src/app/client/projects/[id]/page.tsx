@@ -27,7 +27,7 @@ interface Props {
 
 export const metadata: Metadata = {
   title: "Project Milestone Details | Client Portal | Logic Intelligence Technologies",
-  description: "Granular engineering milestone verification, sprint deliverables, and deployment tracking.",
+  description: "The progress, the team and the invoices of your project.",
 };
 
 export const revalidate = 0;
@@ -53,41 +53,6 @@ export default async function ClientProjectDetailPage({ params }: Props) {
     : project.status === "In Progress" || project.status === "Active"
       ? "bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border-teal-200"
       : "bg-blue-50 text-blue-700 border-blue-200";
-
-  const milestones = [
-    {
-      code: "M1",
-      title: "Architecture, Database & API Specifications",
-      description: "Entity relation schemas, zero-trust API contracts, and infrastructure topology baseline.",
-      deliverables: ["Supabase schema migrations", "RBAC & RLS isolation tests", "Swagger / OpenAPI spec"],
-      status: (project.progress ?? 0) >= 25 ? "Done" : (project.progress ?? 0) > 0 ? "In Progress" : "Scheduled",
-      targetPct: 25,
-    },
-    {
-      code: "M2",
-      title: "Front-End UI Components & Design Verification",
-      description: "Clinical light design system integration, responsive viewports, and WCAG AA verification.",
-      deliverables: ["Component test suites", "Design tokens parity check", "Cross-browser mobile QA"],
-      status: (project.progress ?? 0) >= 50 ? "Done" : (project.progress ?? 0) >= 25 ? "In Progress" : "Scheduled",
-      targetPct: 50,
-    },
-    {
-      code: "M3",
-      title: "Backend Logic, Integrations & Auth Isolation",
-      description: "Server actions, background workers, encrypted payload handling, and webhooks execution.",
-      deliverables: ["Idempotent payment webhooks", "Email dispatch pipeline", "Rate limiter stress test"],
-      status: (project.progress ?? 0) >= 75 ? "Done" : (project.progress ?? 0) >= 50 ? "In Progress" : "Scheduled",
-      targetPct: 75,
-    },
-    {
-      code: "M4",
-      title: "Full UAT, Production Deployment & Code Handover",
-      description: "Production dry-run, load testing, comprehensive audit sign-off, and repository transfer.",
-      deliverables: ["Signed IP assignment", "100% test coverage verification", "Production environment cutover"],
-      status: (project.progress ?? 0) === 100 ? "Done" : (project.progress ?? 0) >= 75 ? "In Progress" : "Scheduled",
-      targetPct: 100,
-    },
-  ];
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">
@@ -115,7 +80,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
             {project.name}
           </h1>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-            Real-time milestone completion status, engineering deliverables, and technical handoff milestones.
+            The progress, the team and the invoices of this project.
           </p>
         </div>
 
@@ -166,7 +131,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
             {formatINR(project.value)}
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Fixed scope milestone billing
+            As agreed
           </p>
         </div>
 
@@ -177,120 +142,25 @@ export default async function ClientProjectDetailPage({ params }: Props) {
             <Clock className="w-4 h-4 text-purple-600" />
           </div>
           <div className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] font-poppins truncate">
-            {project.due_date ? formatIST(project.due_date, "date") : "Continuous Sprint"}
+            {project.due_date ? formatIST(project.due_date, "date") : "Not set yet"}
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Scheduled release window
+            Planned date
           </p>
         </div>
 
         {/* Security & Verification */}
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-            <span>Security State</span>
+            <span>Access</span>
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-base sm:text-lg font-bold text-emerald-700 font-poppins">
-            RLS Isolated
+            Private
           </div>
           <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-            Encrypted artifact storage
+            Only you and our team can see this project
           </p>
-        </div>
-      </div>
-
-      {/* Engineering Milestones */}
-      <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 space-y-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[var(--lit-border-light,#DFE7EF)]">
-          <div>
-            <h2 className="text-lg font-bold text-[var(--lit-navy,#0B2545)] font-poppins tracking-tight">
-              Standard Engineering Milestones
-            </h2>
-            <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Sequential phase gates verified by continuous integration tests and engineering review sign-offs.
-            </p>
-          </div>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-[var(--lit-navy,#0B2545)] border border-slate-200 self-start sm:self-auto font-mono">
-            {milestones.filter((m) => m.status === "Done").length} of {milestones.length} Completed
-          </span>
-        </div>
-
-        <div className="space-y-4">
-          {milestones.map((m) => {
-            const isMilestoneDone = m.status === "Done";
-            const isMilestoneInProgress = m.status === "In Progress";
-
-            return (
-              <div
-                key={m.code}
-                className={`p-5 rounded-xl border transition-all ${
-                  isMilestoneDone
-                    ? "bg-emerald-50/30 border-emerald-200"
-                    : isMilestoneInProgress
-                      ? "bg-teal-50/30 border-teal-300 ring-1 ring-teal-100"
-                      : "bg-[var(--lit-cloud,#F7F9FC)]/50 border-[var(--lit-border-light,#DFE7EF)] opacity-75"
-                }`}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="flex items-start gap-3.5">
-                    <div className="mt-0.5">
-                      {isMilestoneDone ? (
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                          <CheckCircle2 className="w-4 h-4" />
-                        </div>
-                      ) : isMilestoneInProgress ? (
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-100 text-[var(--lit-teal,#1FA9A2)] animate-pulse">
-                          <Clock className="w-4 h-4" />
-                        </div>
-                      ) : (
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-slate-500 font-mono text-xs font-bold">
-                          {m.code}
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-[var(--lit-text-muted,#52677C)]">
-                          {m.code}
-                        </span>
-                        <h3 className="text-sm sm:text-base font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-                          {m.title}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-1 max-w-2xl">
-                        {m.description}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2 mt-3">
-                        {m.deliverables.map((item, idx) => (
-                          <span
-                            key={idx}
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] bg-white border border-[var(--lit-border-light,#DFE7EF)] text-[var(--lit-ink,#121826)] font-mono"
-                          >
-                            <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                            <span>{item}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border font-mono self-start sm:self-auto ${
-                      isMilestoneDone
-                        ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                        : isMilestoneInProgress
-                          ? "bg-teal-100 text-teal-800 border-teal-300"
-                          : "bg-slate-100 text-slate-600 border-slate-200"
-                    }`}
-                  >
-                    {m.status}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
 
@@ -305,7 +175,7 @@ export default async function ClientProjectDetailPage({ params }: Props) {
               </h2>
             </div>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Dedicated cloud architects and AI engineers assigned to this engagement.
+              The people who work on your project.
             </p>
           </div>
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-[var(--lit-navy,#0B2545)] border border-slate-200 self-start sm:self-auto font-mono">
@@ -316,8 +186,8 @@ export default async function ClientProjectDetailPage({ params }: Props) {
         {deliveryTeam.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-200 bg-[var(--lit-cloud,#F7F9FC)]/50 p-6 text-center text-xs text-[var(--lit-text-muted,#52677C)] space-y-1.5">
             <Users className="w-6 h-6 text-slate-400 mx-auto" />
-            <p className="font-medium text-[var(--lit-navy,#0B2545)]">Logic Intelligence Engineering Squad</p>
-            <p>Core engineering lead assignment in progress. Your consultation architect remains your interim point of contact.</p>
+            <p className="font-medium text-[var(--lit-navy,#0B2545)]">Your team is not assigned yet</p>
+            <p>We are choosing the team for your project. Until then, please write to hello@logicintelligencetechnologies.in.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -442,11 +312,11 @@ export default async function ClientProjectDetailPage({ params }: Props) {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-teal-600" />
             <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-              Enterprise Handover & Intellectual Property Transfer
+              Ownership after the handover
             </h3>
           </div>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-2xl">
-            Upon completion of Milestone M4, all repository commits, Docker containers, schema definitions, and automated test suites are fully assigned to your organization under standard master service agreements.
+            After the final payment, the source code and the rights in the work made for you pass to you, as your agreement says.
           </p>
         </div>
         <Link

@@ -1,3 +1,4 @@
+import { countCompletedSteps, ENGAGEMENT_STEP_COUNT } from '@/lib/engagements/types';
 import React from 'react';
 import { Metadata } from 'next';
 import { listAllEngagements, getEngagementStages } from '@/lib/engagements/db';
@@ -39,14 +40,12 @@ export default async function EngagementHubPage({ searchParams }: PageProps) {
   const engagementsWithStages: EngagementWithStages[] = await Promise.all(
     rawEngagements.map(async (eng) => {
       const stages = await getEngagementStages(eng.id);
-      const completedCount = stages.filter((s) =>
-        ['completed', 'signed', 'verified', 'paid', 'accepted'].includes(s.status)
-      ).length;
+      const completedCount = countCompletedSteps(stages);
       return {
         ...eng,
         stages,
         completedCount,
-        progressPercent: Math.round((completedCount / 13) * 100),
+        progressPercent: Math.round((completedCount / ENGAGEMENT_STEP_COUNT) * 100),
       };
     })
   );

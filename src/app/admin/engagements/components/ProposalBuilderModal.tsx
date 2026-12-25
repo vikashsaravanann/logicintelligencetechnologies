@@ -23,83 +23,16 @@ interface ProposalBuilderModalProps {
   onUpdated: (updatedEngagement: ClientEngagement) => void;
 }
 
-const DEFAULT_DELIVERABLES = [
-  {
-    id: "D-01",
-    title: "50-Point Enterprise Architectural Audit & Compliance Alignment",
-    description: "Comprehensive assessment of cloud infrastructure, security topology, TLS 1.3, PostgreSQL RLS, and HIPAA/data minimization compliance rules.",
-    format: "Formal Verification Report & Audit Matrix (PDF)",
-    acceptance: "AC-01: Zero failing security checks; signed compliance statement",
-  },
-  {
-    id: "D-02",
-    title: "Production Next.js 15 Web Application + Custom REST Middleware",
-    description: "Full-stack responsive web application with React Server Components, TypeScript, Tailwind design tokens, and modular domain route handlers.",
-    format: "Production GitHub Repository & Vercel Edge Deployment",
-    acceptance: "AC-02: Lighthouse score >= 90; edge TTFB <= 50ms; zero console errors",
-  },
-  {
-    id: "D-03",
-    title: "Supabase Database Schema with Strict RLS & Immutable Audit Trails",
-    description: "PostgreSQL 15 schema featuring Row Level Security (RLS), multi-tenant isolation, automated migrations, and SHA-256 cryptographic audit ledgers.",
-    format: "Supabase Migration Scripts + Verification Test Suite",
-    acceptance: "AC-03: 100% RLS coverage; anon client unauthorized access blocked",
-  },
-  {
-    id: "D-04",
-    title: "Online Payments via Cashfree with Automatic Invoices",
-    description: "Online payments through Cashfree: server-priced checkout, signed webhook confirmation, automatic GST invoice and receipt, and an admin payments dashboard.",
-    format: "Payment Clearance Module + Admin Reconciliation Portal",
-    acceptance: "AC-04: Signed webhook confirms the exact amount before any step unlocks",
-  },
-  {
-    id: "D-05",
-    title: "AI Assistant Pipeline with High-Speed Inference + Domain-Isolated RAG Embeddings",
-    description: "Bespoke conversational AI pipeline utilizing high-speed managed inference, FastEmbed bge-small-en-v1.5 embeddings, and domain-isolated knowledge retrieval.",
-    format: "Edge AI Service + Knowledge Ingestion CLI Pipeline",
-    acceptance: "AC-05: Zero unauthenticated PHI leakage; p95 latency <= 150ms",
-  },
-  {
-    id: "D-06",
-    title: "Comprehensive Handover Manifest, Transfer Runbooks & 90-Day SLA Support",
-    description: "Complete intellectual property transfer package, deployment runbooks, developer setup documentation, and 90-day comprehensive post-launch warranty.",
-    format: "Transfer Manifest + Signed IP Certificate + Runbooks",
-    acceptance: "AC-06: Verified GitHub org transfer; bilateral handover sign-off",
-  },
-];
+/** Starting structure only. The admin writes the content for each client; empty lines are not sent. */
+const DEFAULT_DELIVERABLES = Array.from({ length: 6 }, (_, i) => ({
+  id: `D-0${i + 1}`,
+  title: "",
+  description: "",
+  format: "",
+  acceptance: "",
+}));
 
-const DEFAULT_PHASES = [
-  {
-    phase: "Phase 1 · Weeks 1–2",
-    title: "Architecture Audit, Wireframing & Scope Baselining",
-    desc: "Formalize 50-point checklist scope, conduct technical discovery session, finalize schema models, and set up GitHub repository structure.",
-    gate: "Gate 1: Statement of Work (Step 3) & Initial Payment (Step 4) cleared.",
-  },
-  {
-    phase: "Phase 2 · Weeks 3–4",
-    title: "Supabase PostgreSQL Migration & Core Domain Engine",
-    desc: "Implement relational database tables, enforce 100% Row-Level Security, configure auth sessions, and scaffold Next.js App Router layout.",
-    gate: "Gate 2: Technical Specification (Step 5) approved by client.",
-  },
-  {
-    phase: "Phase 3 · Weeks 5–6",
-    title: "Client Engagement Portal & PDF Document Generation Engine",
-    desc: "Build step-by-step client progress workflows, A4 Tax Invoice / Receipt single-page generators, and interactive checklist interfaces.",
-    gate: "Gate 3: Mid-sprint progress review and demo deployment.",
-  },
-  {
-    phase: "Phase 4 · Weeks 7–8",
-    title: "Direct UPI Payment Engine & AI Assistant Integration",
-    desc: "Implement Cashfree checkout with signed webhooks, automatic invoices, and the AI assistant.",
-    gate: "Gate 4: Integration testing and compliance audit complete.",
-  },
-  {
-    phase: "Phase 5 · Weeks 9–10",
-    title: "End-to-End QA, Security Audit & Production Launch",
-    desc: "Execute full automated test suite, mobile responsive verification, Lighthouse latency tuning, and formal handover to production.",
-    gate: "Gate 5: Delivery Acceptance (Step 7) and Final Settlement (Step 8).",
-  },
-];
+const DEFAULT_PHASES = Array.from({ length: 5 }, (_, i) => ({ phase: `Phase ${i + 1}`, title: "", desc: "", gate: "" }));
 
 function getInitialProposalValues(engagement: ClientEngagement) {
   const meta = (engagement.metadata || {}) as Record<string, any>;
@@ -119,34 +52,28 @@ function getInitialProposalValues(engagement: ClientEngagement) {
     savedProposal.subtotal ||
     meta.contract_subtotal ||
     meta.subtotal ||
-    meta.contract_value ||
-    meta.budget_range ||
     "0";
   const subtotalInput = String(initialSubtotal).replace(/[^0-9.]/g, "") || "0";
 
-  const executiveSummary =
-    savedProposal.executiveSummary ||
-    `Logic Intelligence Technologies (LIT) is pleased to submit this comprehensive Project Proposal and Commercial Quotation to ${engagement.company_name}. Following our review of your Step 1 Enterprise Deployment Checklist and Step 1 Discovery inputs, this document formalizes our architectural approach, work breakdown structure, technology stack, and commercial terms.`;
+  const executiveSummary = savedProposal.executiveSummary || "";
 
-  const engagementVision =
-    savedProposal.engagementVision ||
-    `Our mandate is to deliver an enterprise-grade, high-performance web platform built on modern Next.js 15, PostgreSQL (Supabase) with Row-Level Security, an audited direct UPI payment settlement system, and domain-isolated artificial intelligence capabilities for ${engagement.company_name}.`;
+  const engagementVision = savedProposal.engagementVision || "";
 
   const challenge1 =
     savedProposal.challenges?.[0] ||
-    "Existing digital workflows rely on disparate tools with no unified database, leading to data synchronization bottlenecks, slow response times, and poor multi-device usability.";
+    "";
   const challenge2 =
     savedProposal.challenges?.[1] ||
-    "Need for strict credential-free delegated access, database-enforced Row Level Security (RLS), and zero-unauthenticated exposure of sensitive client or proprietary records.";
+    "";
   const challenge3 =
     savedProposal.challenges?.[2] ||
-    "Third-party payment gateways incur high transaction surcharges (2–3%), unpredictable settlement holds, and account freeze risks. A direct, bank-verified UPI settlement architecture is needed.";
+    "";
   const challenge4 =
     savedProposal.challenges?.[3] ||
-    `Demands for immediate, accurate answers to technical and operational queries without exposing ${engagement.company_name}'s private internal documentation to public AI training loops.`;
+    "";
 
-  const deliverables = savedProposal.deliverables || DEFAULT_DELIVERABLES;
-  const phases = savedProposal.phases || DEFAULT_PHASES;
+  const deliverables = savedProposal.deliverables?.length ? savedProposal.deliverables : DEFAULT_DELIVERABLES;
+  const phases = savedProposal.phases?.length ? savedProposal.phases : DEFAULT_PHASES;
 
   return {
     proposalRef,
@@ -237,7 +164,12 @@ function ProposalBuilderModalDialog({
 
   const handleSave = async (releaseToClient: boolean) => {
     if (parsedSubtotal <= 0) {
-      setError("Please provide a valid positive subtotal amount.");
+      setError("Please enter the agreed price.");
+      return;
+    }
+    const written = deliverables.filter((d: { title: string }) => d.title.trim());
+    if (releaseToClient && (!executiveSummary.trim() || written.length === 0)) {
+      setError("Before you release the proposal, write the summary and at least one deliverable for this client.");
       return;
     }
 
@@ -251,9 +183,9 @@ function ProposalBuilderModalDialog({
       subtotal: parsedSubtotal,
       executiveSummary,
       engagementVision,
-      challenges: [challenge1, challenge2, challenge3, challenge4],
-      deliverables,
-      phases,
+      challenges: [challenge1, challenge2, challenge3, challenge4].map((c) => c.trim()).filter(Boolean),
+      deliverables: written,
+      phases: phases.filter((p: { title: string }) => p.title.trim()),
       updatedAt: new Date().toISOString(),
     };
 
@@ -395,7 +327,7 @@ function ProposalBuilderModalDialog({
                   className="text-xs font-semibold text-[#1565C0] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Reset to LIT Baseline</span>
+                  <span>Clear all fields</span>
                 </button>
               </div>
 
@@ -453,7 +385,7 @@ function ProposalBuilderModalDialog({
 
               <div className="space-y-3">
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                  <span className="font-bold text-[#0B2545] block">1. Legacy Fragmentation &amp; Latency</span>
+                  <span className="font-bold text-[#0B2545] block">Need 1</span>
                   <textarea
                     rows={2}
                     value={challenge1}
@@ -463,7 +395,7 @@ function ProposalBuilderModalDialog({
                 </div>
 
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                  <span className="font-bold text-[#0B2545] block">2. Security &amp; Compliance Deficits</span>
+                  <span className="font-bold text-[#0B2545] block">Need 2</span>
                   <textarea
                     rows={2}
                     value={challenge2}
@@ -473,7 +405,7 @@ function ProposalBuilderModalDialog({
                 </div>
 
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                  <span className="font-bold text-[#0B2545] block">3. Payment Intermediaries &amp; Settlement Friction</span>
+                  <span className="font-bold text-[#0B2545] block">Need 3</span>
                   <textarea
                     rows={2}
                     value={challenge3}
@@ -483,7 +415,7 @@ function ProposalBuilderModalDialog({
                 </div>
 
                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                  <span className="font-bold text-[#0B2545] block">4. Demand for AI-Driven Intelligent Support</span>
+                  <span className="font-bold text-[#0B2545] block">Need 4</span>
                   <textarea
                     rows={2}
                     value={challenge4}
@@ -561,7 +493,7 @@ function ProposalBuilderModalDialog({
 
           {activeTab === "roadmap" && (
             <div className="space-y-4">
-              <span className="font-bold text-[#0B2545] text-sm block">Chapter 08 &amp; 09: Implementation Plan &amp; 10-Week Roadmap</span>
+              <span className="font-bold text-[#0B2545] text-sm block">Chapter 08 &amp; 09: Plan</span>
               <div className="space-y-3">
                 {phases.map((p: any, idx: number) => (
                   <div key={idx} className="p-3.5 border border-slate-200 rounded-xl bg-slate-50/70 space-y-2">
@@ -613,13 +545,13 @@ function ProposalBuilderModalDialog({
               <div className="space-y-1">
                 <span className="font-bold text-[#0B2545] text-sm block">Chapter 10 &amp; 11: Commercial Quotation &amp; Milestones</span>
                 <p className="text-slate-500 text-[11px]">
-                  Enter the contract subtotal. 18% statutory GST (9% CGST + 9% SGST) and the two 50/50 payment milestones are automatically calculated:
+                  Enter the agreed price. The two payments of 50% are calculated automatically.
                 </p>
               </div>
 
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <label className="text-xs font-bold text-slate-700 block">
-                  Contract Subtotal Amount (Excluding GST)
+                  Agreed price
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">₹</span>
@@ -651,7 +583,7 @@ function ProposalBuilderModalDialog({
                 </div>
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl col-span-2 sm:col-span-2">
                   <span className="text-[10px] uppercase font-bold text-emerald-800 block">
-                    Total Contract Commitment (Incl. GST)
+                    Total
                   </span>
                   <span className="text-base font-mono font-black text-emerald-700 mt-1 block">
                     {liveFinancials.totalFormatted}

@@ -175,71 +175,7 @@ export default async function GscSiteDetailPage({
         </div>
       </section>
 
-      {/* Index Coverage Matrix */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-lg font-bold text-[var(--lit-navy,#0B2545)]">
-            Index Coverage Breakdown
-          </h2>
-          <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-            Categorization of indexed, excluded, and alternate canonical states for {site.name}.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
-              <span className="font-bold text-xs text-[var(--lit-navy,#0B2545)]">
-                Indexed Public Pages
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Eligible &amp; Crawled
-              </span>
-            </div>
-            <ul className="space-y-2 text-xs">
-              <li className="flex items-center justify-between text-slate-700">
-                <span>Submitted and indexed:</span>
-                <span className="font-mono font-bold text-slate-900">
-                  {isConfigured ? "Live Sync Active" : "Unverified"}
-                </span>
-              </li>
-              <li className="flex items-center justify-between text-slate-700">
-                <span>Self-referential canonicals:</span>
-                <span className="font-mono font-bold text-emerald-700">100% compliant</span>
-              </li>
-              <li className="flex items-center justify-between text-slate-700">
-                <span>Mobile crawler agent:</span>
-                <span className="font-mono text-slate-600">Googlebot Smartphone</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
-              <span className="font-bold text-xs text-[var(--lit-navy,#0B2545)]">
-                Excluded &amp; Protected Pages
-              </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                Intentional Guardrails
-              </span>
-            </div>
-            <ul className="space-y-2 text-xs">
-              <li className="flex items-center justify-between text-slate-700">
-                <span>Protected by 'noindex' header:</span>
-                <span className="font-mono text-slate-800">/admin/*, /api/*, /auth/*</span>
-              </li>
-              <li className="flex items-center justify-between text-slate-700">
-                <span>Alternate page with proper canonical:</span>
-                <span className="font-mono text-emerald-700">0 duplicate collisions</span>
-              </li>
-              <li className="flex items-center justify-between text-slate-700">
-                <span>Disallowed in robots.txt:</span>
-                <span className="font-mono text-slate-600">Verified strict guard</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      
 
       {/* Indexability Errors & Issues Log */}
       <section className="space-y-4">

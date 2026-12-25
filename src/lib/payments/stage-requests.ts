@@ -22,15 +22,16 @@ interface EngagementLike {
 }
 
 /**
- * Contract value (before GST) for an engagement, read from the stage snapshot
- * or engagement metadata. Returns 0 when the project has not been priced yet,
+ * Agreed price (after discount, before GST), read only from the record that LIT keeps.
+ * Data a client can send is never used. Returns 0 when the project has not been priced yet,
  * so we never invent an amount.
  */
-function contractSubtotal(engagement: EngagementLike, snapshot?: Record<string, unknown> | null): number {
+function contractSubtotal(engagement: EngagementLike): number {
   const meta = (engagement.metadata ?? {}) as Record<string, unknown>;
-  const candidate =
-    snapshot?.subtotal ?? meta.contract_subtotal ?? meta.subtotal ?? meta.contract_value ?? null;
-  return calculateEngagementFinancials(candidate).taxableSubtotal;
+  if (meta.paid_in_full === true) return 0;
+  return calculateEngagementFinancials(meta.contract_subtotal ?? meta.subtotal ?? 0, {
+    discountAmount: typeof meta.discount_amount === "number" ? meta.discount_amount : 0,
+  }).taxableSubtotal;
 }
 
 /**
@@ -40,8 +41,7 @@ function contractSubtotal(engagement: EngagementLike, snapshot?: Record<string, 
  */
 export async function ensureStagePaymentRequest(
   engagement: EngagementLike,
-  stage: PaymentStage,
-  snapshot?: Record<string, unknown> | null
+  stage: PaymentStage
 ): Promise<EngagementPaymentRequest | null> {
   const stageNumber = STAGE_NUMBER[stage];
 
@@ -63,11 +63,13 @@ export async function ensureStagePaymentRequest(
     await supabaseAdmin.from("engagement_payment_requests").update({ status: "cancelled" }).eq("id", row.id);
   }
 
-  const subtotal = contractSubtotal(engagement, snapshot);
+  const subtotal = contractSubtotal(engagement);
   if (subtotal <= 0) return null;
 
   const financials = calculateEngagementFinancials(subtotal);
-  const halfPaise = Math.round((subtotal * 100) / 2);
+  // The two halves always add up to the whole price, also for an odd number of paise.
+  const wholePaise = Math.round(subtotal * 100);
+  const halfPaise = stage === "initial-invoice" ? Math.floor(wholePaise / 2) : wholePaise - Math.floor(wholePaise / 2);
 
   const created = await createPaymentRequest({
     proposalId: engagement.proposal_id ?? null,

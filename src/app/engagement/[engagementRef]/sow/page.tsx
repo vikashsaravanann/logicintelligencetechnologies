@@ -1,24 +1,22 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
-import { getEngagementByRef, getStageByKey, getEngagementDocumentLinks } from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
-import StageDocumentCard from '../components/StageDocumentCard';
 import LockedStageCard from '../components/LockedStageCard';
+import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { documentRef, FINISHED_STATUSES, projectPrice, releasedProposal, signedAgreement, sowChapters, WAITING_STATUSES } from '@/lib/engagements/project-record';
+import { canReadContract } from '@/lib/engagements/access';
 import SowStageClient from './SowStageClient';
 
-interface SowPageProps {
-  params: Promise<{ engagementRef: string }>;
-}
+export const dynamic = 'force-dynamic';
 
-export default async function SowStagePage({ params }: SowPageProps) {
+export default async function SowPage({ params }: { params: Promise<{ engagementRef: string }> }) {
   const { engagementRef } = await params;
   const engagement = await getEngagementByRef(engagementRef);
   if (!engagement) notFound();
-
   const isSuperAdmin = await isCurrentUserSuperAdmin();
-  const stage = await getStageByKey(engagement.id, 'sow');
-  if (stage?.status === 'locked') {
+  const stages = await getEngagementStages(engagement.id);
+  const stage = stages.find((s) => s.stage_key === 'sow');
+  if (!stage || stage.status === 'locked') {
     return (
       <div className="space-y-6">
         <StageHeader engagementRef={engagementRef} stageKey="sow" status="locked" isSuperAdmin={isSuperAdmin} />
@@ -26,37 +24,31 @@ export default async function SowStagePage({ params }: SowPageProps) {
       </div>
     );
   }
-
-  const docs = await getEngagementDocumentLinks(engagement.id, 'sow');
-  const sowDoc = docs[0];
+  const proposal = (await canReadContract(engagement)) ? releasedProposal(engagement) : null;
+  const price = projectPrice(engagement, stages);
+  const snap = (stage.snapshot ?? {}) as Record<string, string | undefined>;
+  const state = FINISHED_STATUSES.includes(stage.status) ? 'finished'
+    : WAITING_STATUSES.includes(stage.status) && snap.signedAt ? 'waiting' : 'open';
+  const signed = proposal && state !== 'open' && snap.signerName && snap.signedAt
+    ? { name: snap.signerName, title: snap.signerTitle ?? '', at: snap.signedAt, digest: snap.signatureDigest ?? '' }
+    : null;
+  const frozen = signed ? signedAgreement(stage.snapshot) : null;
 
   return (
     <div className="space-y-6">
-      <StageHeader
-        engagementRef={engagementRef}
-        stageKey="sow"
-        status={stage?.status || 'available'}
-        isSuperAdmin={isSuperAdmin}
-      />
-
-      <StageDocumentCard
-        title={sowDoc?.document_title || "Statement of Work & Master Service Agreement"}
-        filename={sowDoc?.master_id ? `${sowDoc.master_id}-SOW` : "LIT-01 Digital SOW & Service Agreement"}
-        versionLabel={sowDoc?.version_label || "Official Page"}
-        fileUrl={sowDoc?.file_url || "/assets/docs/masters/LIT-01 Digital SOW & Service Agreement"}
-        fileSizeBytes={sowDoc?.file_size_bytes || 620485}
-        sha256={sowDoc?.sha256_hash ?? undefined}
-        requiresSignature={true}
-      />
-
+      <StageHeader engagementRef={engagementRef} stageKey="sow" status={stage.status} isSuperAdmin={isSuperAdmin} />
       <SowStageClient
         engagementRef={engagementRef}
+        reference={documentRef('SOW', engagement.engagement_ref)}
         companyName={engagement.company_name}
         contactName={engagement.contact_name}
         contactEmail={engagement.contact_email}
-        initialStatus={stage?.status}
-        initialData={stage?.snapshot}
-        metadata={engagement.metadata as Record<string, unknown>}
+        chapters={proposal && price.isPriced ? frozen?.chapters ?? sowChapters(engagement, proposal, price) : []}
+        total={frozen?.total ?? price.totalFormatted}
+        deposit={frozen?.deposit ?? price.depositFormatted}
+        settlement={frozen?.settlement ?? price.settlementFormatted}
+        state={state}
+        signed={signed}
       />
     </div>
   );

@@ -274,14 +274,16 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
             .maybeSingle();
           if (eng?.engagement_ref) {
             const { reconcileEngagementStagePayment } = await import("@/lib/engagements/db");
-            await reconcileEngagementStagePayment({
+            const recorded = await reconcileEngagementStagePayment({
               engagementRef: eng.engagement_ref,
               stageKey: req.stage_number === 11 ? "final-payment" : "initial-invoice",
               actorName: "Cashfree (automatic)",
               reconciliationNotes: `Paid online via Cashfree. Order ${order.order_reference}, payment ${order.cashfree_payment_id}.`,
               verifiedAmount: formatPaise(order.total_paise, { decimals: true }),
               transactionRef: order.cashfree_payment_id ?? order.order_reference,
+              issuedDocuments: { invoiceNumber: docs.invoiceNumber, receiptNumber: docs.receiptNumber },
             });
+            if (!recorded.success) throw new Error(`Project step not opened for ${eng.engagement_ref}: ${recorded.error}`);
             return {
               nextSteps: "Your milestone payment is recorded and the next project stage is now open in your client portal.",
               actionLabel: "Open client portal",
@@ -409,11 +411,17 @@ async function openEngagementForOrder(order: PaymentOrderRow): Promise<string | 
       .update({ status: "available", unlocked_at: now, updated_at: now })
       .eq("engagement_id", engagement.id)
       .eq("stage_key", "onboarding");
+    // The plan is paid in full, so there is no final payment later.
+    await supabaseAdmin
+      .from("engagement_stages")
+      .update({ status: "paid", completed_at: now, approved_at: now, updated_at: now })
+      .eq("engagement_id", engagement.id)
+      .eq("stage_key", "final-payment");
     await supabaseAdmin
       .from("client_engagements")
       .update({
         current_stage: "onboarding",
-        metadata: { ...(engagement.metadata ?? {}), created_via: "online_checkout", payment_order: order.order_reference },
+        metadata: { ...(engagement.metadata ?? {}), created_via: "online_checkout", paid_in_full: true, payment_order: order.order_reference },
         updated_at: now,
       })
       .eq("id", engagement.id);

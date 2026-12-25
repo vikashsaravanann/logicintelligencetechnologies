@@ -6,14 +6,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 // The website-development-checklist backs the /checklist lead magnet and is
-// streamed from private/checklist (never a public static asset). The
-// jobs/leadership one-pager is a direct download from public/docs.
+// streamed from private/checklist (never a public static asset).
 const PRIVATE_CHECKLIST_DIR = path.join(rootDir, 'private/checklist');
-const PUBLIC_DOCS_DIR = path.join(rootDir, 'public/docs');
 
 const EXPECTED = [
   { dir: PRIVATE_CHECKLIST_DIR, file: 'website-development-checklist.pdf' },
-  { dir: PUBLIC_DOCS_DIR, file: 'jobs-leadership.pdf' },
 ];
 
 console.log('--- LOGIC INTELLIGENCE TECHNOLOGIES PDF VERIFICATION ---');

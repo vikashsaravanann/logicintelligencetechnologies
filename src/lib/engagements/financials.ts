@@ -1,17 +1,17 @@
 /**
- * LIT Universal Engagement Financials & Statutory GST Engine
- * 
+ * Prices of a client project.
+ *
  * Rules:
- * - Subtotal is the Base Price (e.g. ₹50.00, or Super Admin specified rate).
- * - Statutory GST is 18% (CGST 9% + SGST 9%).
- * - Total Contract Commitment = Subtotal + Total GST.
+ * - Subtotal is the price the Super Admin agreed with the client.
+ * - GST is added only when LIT is registered for it (src/config/tax.ts). Today it is not, so GST is always zero.
+ * - Total = subtotal - discount + GST.
  * - Milestone 1 (Initial Deposit) = 50% of Total Commitment.
  * - Milestone 2 (Final Settlement) = 50% of Total Commitment.
  * - NEVER hardcodes 18 Lakhs or static numbers; dynamically derives all amounts
  *   from Super Admin configuration, budget_range, or proposal metadata.
  */
 
-import { COMPANY } from '@/config/company';
+import { GST_REGISTERED } from '@/config/tax';
 import { ClientEngagement, EngagementStage } from './types';
 
 export interface ScopeQuotationItem {
@@ -140,9 +140,9 @@ export function generateScopeItems(
   }
   return [
     {
-      item: 'Comprehensive Enterprise Architecture & Digital Platform Engineering',
+      item: 'Project work as described in the proposal',
       description:
-        'End-to-end architecture design, implementation, verification, and production deployment per Super Admin approved scope.',
+        'Design, development, testing and launch of the agreed deliverables.',
       qty: 1,
       unitPrice: subtotal,
     },
@@ -178,13 +178,13 @@ export function calculateEngagementFinancials(
   );
   const taxableSubtotal = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
 
-  const gstinConfigured = Boolean(COMPANY.registration.gstin);
+  const gstinConfigured = GST_REGISTERED;
   const gstApplicable =
     normalizedOpts.gstApplicable !== undefined
       ? normalizedOpts.gstApplicable
       : normalizedOpts.customGstRate !== undefined
         ? normalizedOpts.customGstRate > 0
-        : true;
+        : GST_REGISTERED;
 
   const gstRate = gstApplicable ? (normalizedOpts.customGstRate ?? 0.18) : 0;
   const cgstRate = gstRate / 2;
@@ -255,9 +255,7 @@ export function getFinancialsForEngagement(
     metadata.subtotal ??
     proposalSnap.subtotal ??
     (proposalSnap.pricing as Record<string, unknown> | undefined)?.subtotal ??
-    metadata.contract_value ??
-    metadata.budget_range ??
-    0;
+    0; // An estimated budget is never a price.
 
   const customItems = (
     metadata.commercial_items ||
@@ -266,7 +264,7 @@ export function getFinancialsForEngagement(
   ) as ScopeQuotationItem[] | undefined;
 
   const gstApplicable =
-    typeof metadata.gst_applicable === 'boolean'
+    GST_REGISTERED && typeof metadata.gst_applicable === 'boolean'
       ? metadata.gst_applicable
       : undefined;
 

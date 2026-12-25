@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 interface DiscoveryStageClientProps {
   engagementRef: string;
   companyName: string;
+  contactName?: string;
+  contactEmail?: string;
   initialStatus?: string;
   initialData?: Record<string, any>;
 }
@@ -15,6 +17,8 @@ interface DiscoveryStageClientProps {
 export default function DiscoveryStageClient({
   engagementRef,
   companyName,
+  contactName = '',
+  contactEmail: knownEmail = '',
   initialStatus = 'available',
   initialData = {},
 }: DiscoveryStageClientProps) {
@@ -22,48 +26,47 @@ export default function DiscoveryStageClient({
 
   // 1. Organization & Decision-Makers
   const [legalName, setLegalName] = useState(initialData?.legalName || companyName);
-  const [industry, setIndustry] = useState(initialData?.industry || 'Healthcare & Enterprise Technology');
-  const [primaryContact, setPrimaryContact] = useState(initialData?.primaryContact || 'Authorized Representative');
-  const [contactRole, setContactRole] = useState(initialData?.contactRole || 'Director / CTO');
-  const [contactEmail, setContactEmail] = useState(initialData?.contactEmail || 'lead@company.com');
-  const [contactPhone, setContactPhone] = useState(initialData?.contactPhone || '+91 ');
-  const [isSignatory, setIsSignatory] = useState(initialData?.isSignatory !== false);
+  const [industry, setIndustry] = useState(initialData?.industry || '');
+  const [primaryContact, setPrimaryContact] = useState(initialData?.primaryContact || contactName);
+  const [contactRole, setContactRole] = useState(initialData?.contactRole || '');
+  const [contactEmail, setContactEmail] = useState(initialData?.contactEmail || knownEmail);
+  const [contactPhone, setContactPhone] = useState(initialData?.contactPhone || '');
+  const [isSignatory, setIsSignatory] = useState(initialData?.isSignatory === true);
 
   // 2. Project Vision
   const [problemStatement, setProblemStatement] = useState(
-    initialData?.problemStatement ||
-      'Fragmented clinical, billing, and patient records requiring unified enterprise cloud orchestration with strict RLS data security.'
+    initialData?.problemStatement || ''
   );
   const [primaryUser, setPrimaryUser] = useState(
-    initialData?.primaryUser || 'Clinical staff, hospital administrators, billing specialists, and verified patients.'
+    initialData?.primaryUser || ''
   );
   const [successMetrics, setSuccessMetrics] = useState(
-    initialData?.successMetrics || 'Zero data loss, < 50ms edge query latency, 100% test pass rate, and full MSME/regulatory compliance.'
+    initialData?.successMetrics || ''
   );
-  const [targetGeography, setTargetGeography] = useState(initialData?.targetGeography || 'India (Pan-India) & International Enterprise');
-  const [supportedLanguages, setSupportedLanguages] = useState(initialData?.supportedLanguages || 'English, Tamil, Hindi');
+  const [targetGeography, setTargetGeography] = useState(initialData?.targetGeography || '');
+  const [supportedLanguages, setSupportedLanguages] = useState(initialData?.supportedLanguages || '');
 
   // 3. Existing Digital Systems (Credential-Free)
-  const [currentWebsite, setCurrentWebsite] = useState(initialData?.currentWebsite || 'https://');
+  const [currentWebsite, setCurrentWebsite] = useState(initialData?.currentWebsite || '');
   const [registeredDomain, setRegisteredDomain] = useState(initialData?.registeredDomain || '');
-  const [hostingProvider, setHostingProvider] = useState(initialData?.hostingProvider || 'Vercel / Cloudflare');
-  const [databasePlatform, setDatabasePlatform] = useState(initialData?.databasePlatform || 'Supabase PostgreSQL');
+  const [hostingProvider, setHostingProvider] = useState(initialData?.hostingProvider || '');
+  const [databasePlatform, setDatabasePlatform] = useState(initialData?.databasePlatform || '');
   const [migrationNeeds, setMigrationNeeds] = useState(
-    initialData?.migrationNeeds || 'Legacy patient EHR migration & historical billing transaction sync.'
+    initialData?.migrationNeeds || ''
   );
 
   // 4. Requested Capabilities Matrix
   const defaultCapabilities = [
-    { id: 'cap_frontend', name: 'Frontend Web Application (Next.js 15 App Router)', selected: true },
-    { id: 'cap_api', name: 'Custom Backend REST / FHIR Middleware', selected: true },
-    { id: 'cap_admin', name: 'Enterprise Super Admin & Audit Portal', selected: true },
-    { id: 'cap_auth', name: 'Role-Based Access Control (RBAC) & Multi-Factor Auth', selected: true },
-    { id: 'cap_db', name: 'PostgreSQL Relational DB with Row-Level Security (RLS)', selected: true },
-    { id: 'cap_payment', name: 'Online Payments (Cashfree)', selected: true },
-    { id: 'cap_ai', name: 'High-Speed AI Assistant with Domain-Isolated RAG', selected: true },
-    { id: 'cap_analytics', name: 'Edge Telemetry, Audit Logs & Performance Analytics', selected: true },
-    { id: 'cap_mobile', name: 'Responsive Mobile & Tablet Viewport Optimization', selected: true },
-    { id: 'cap_doc', name: 'Automated Cryptographic PDF Invoices & Receipt Generation', selected: true },
+    { id: 'cap_frontend', name: 'Website or web application', selected: false },
+    { id: 'cap_api', name: 'Connection to other systems (API)', selected: false },
+    { id: 'cap_admin', name: 'Admin area', selected: false },
+    { id: 'cap_auth', name: 'Login with different roles', selected: false },
+    { id: 'cap_db', name: 'Database for your own data', selected: false },
+    { id: 'cap_payment', name: 'Online payments', selected: false },
+    { id: 'cap_ai', name: 'AI assistant', selected: false },
+    { id: 'cap_analytics', name: 'Reports and statistics', selected: false },
+    { id: 'cap_mobile', name: 'Mobile app', selected: false },
+    { id: 'cap_doc', name: 'Documents such as invoices and receipts', selected: false },
   ];
   const [capabilities, setCapabilities] = useState<Array<{ id: string; name: string; selected: boolean }>>(
     initialData?.capabilities || defaultCapabilities
@@ -77,40 +80,40 @@ export default function DiscoveryStageClient({
 
   // 5. Users & Permissions
   const [expectedRoles, setExpectedRoles] = useState(
-    initialData?.expectedRoles || 'Super Admin, Department Doctor, Ward Nurse, Pharmacy Head, Lab Tech, Billing Clerk, Patient'
+    initialData?.expectedRoles || ''
   );
-  const [estimatedUsers, setEstimatedUsers] = useState(initialData?.estimatedUsers || '500 - 5,000 active monthly users');
-  const [multiTenantRequired, setMultiTenantRequired] = useState(initialData?.multiTenantRequired !== false);
+  const [estimatedUsers, setEstimatedUsers] = useState(initialData?.estimatedUsers || '');
+  const [multiTenantRequired, setMultiTenantRequired] = useState(initialData?.multiTenantRequired === true);
 
   // 6. Data & Integrations
-  const [dataSensitivity, setDataSensitivity] = useState(initialData?.dataSensitivity || 'High (Healthcare PHI / Financial Records)');
+  const [dataSensitivity, setDataSensitivity] = useState(initialData?.dataSensitivity || '');
   const [thirdPartyTools, setThirdPartyTools] = useState(
-    initialData?.thirdPartyTools || 'Cloudflare DNS, WhatsApp Business API, SMS Gateway, Google Workspace'
+    initialData?.thirdPartyTools || ''
   );
-  const [backupCadence, setBackupCadence] = useState(initialData?.backupCadence || 'Automated Daily Backups with Point-in-Time Recovery');
+  const [backupCadence, setBackupCadence] = useState(initialData?.backupCadence || '');
 
   // 7. Design Direction
-  const [hasBrandAssets, setHasBrandAssets] = useState(initialData?.hasBrandAssets !== false);
-  const [primaryBrandColor, setPrimaryBrandColor] = useState(initialData?.primaryBrandColor || '#0B2545 (Navy) & #1FA9A2 (Teal)');
+  const [hasBrandAssets, setHasBrandAssets] = useState(initialData?.hasBrandAssets === true);
+  const [primaryBrandColor, setPrimaryBrandColor] = useState(initialData?.primaryBrandColor || '');
   const [designInspiration, setDesignInspiration] = useState(
-    initialData?.designInspiration || 'Minimalist, accessible, high-contrast, clinical elegance with Poppins / Inter typography'
+    initialData?.designInspiration || ''
   );
 
   // 8. Constraints & Deadlines
-  const [targetLaunchWindow, setTargetLaunchWindow] = useState(initialData?.targetLaunchWindow || '8 - 10 Weeks');
+  const [targetLaunchWindow, setTargetLaunchWindow] = useState(initialData?.targetLaunchWindow || '');
   const [complianceMandates, setComplianceMandates] = useState(
-    initialData?.complianceMandates || 'HIPAA PHI compliance, MSME statutory alignment, ISO 27001 baseline security'
+    initialData?.complianceMandates || ''
   );
-  const [budgetGuidance, setBudgetGuidance] = useState(initialData?.budgetGuidance || 'Enterprise Bespoke Milestone Tier');
+  const [budgetGuidance, setBudgetGuidance] = useState(initialData?.budgetGuidance || '');
 
   // 9. Technical Consultation Scheduler
-  const [meetingDate, setMeetingDate] = useState(initialData?.meetingDate || '2026-10-22');
-  const [meetingTime, setMeetingTime] = useState(initialData?.meetingTime || '15:00');
+  const [meetingDate, setMeetingDate] = useState(initialData?.meetingDate || '');
+  const [meetingTime, setMeetingTime] = useState(initialData?.meetingTime || '');
   const [meetingAttendees, setMeetingAttendees] = useState(
-    initialData?.meetingAttendees || 'Founder & CTO, Principal Solutions Architect, Lead Full-Stack Engineer'
+    initialData?.meetingAttendees || ''
   );
   const [meetingTopics, setMeetingTopics] = useState(
-    initialData?.meetingTopics || 'Architecture topology verification, RLS schema validation, and SOW milestone scheduling'
+    initialData?.meetingTopics || ''
   );
 
   // 10. Status & Form Submission

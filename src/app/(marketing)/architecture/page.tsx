@@ -17,20 +17,18 @@ import { Metadata } from "next";
 import PageShell from "@/components/layout/page-shell";
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
-import ArchitectureTopologyVisualizer from "./components/ArchitectureTopologyVisualizer";
-import StackConfigurator from "./components/StackConfigurator";
 
 export const metadata: Metadata = {
   title: "Systems Architecture | Logic Intelligence Technologies",
   description:
-    "Explore the cloud infrastructure, edge inference topologies, and zero-persistence security architecture of Logic Intelligence Technologies.",
+    "How Logic Intelligence Technologies builds its websites, apps and AI products: the parts, how a request is handled and how data is protected.",
   alternates: {
     canonical: "/architecture",
   },
   openGraph: {
     title: "Systems Architecture | Logic Intelligence Technologies",
     description:
-      "Enterprise infrastructure blueprints, distributed edge inference topologies, and zero-persistence memory isolation powering real-time enterprise AI.",
+      "The parts of our systems, how a request is handled and how data is protected.",
     images: [
       {
         url: "/assets/og-banner.jpg",
@@ -43,105 +41,46 @@ export const metadata: Metadata = {
 };
 
 const BENCHMARKS = [
-  {
-    label: "Edge Audio Ingestion Latency",
-    value: "< 25ms",
-    note: "Global Anycast median",
-    accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]",
-  },
-  {
-    label: "End-to-End Voice Inference",
-    value: "< 280ms",
-    note: "Speech-to-Speech pipeline",
-    accent: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]",
-  },
-  {
-    label: "High-Availability SLA Target",
-    value: "99.95%",
-    note: "Core infrastructure services",
-    accent: "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]",
-  },
-  {
-    label: "Audio Disk Persistence",
-    value: "0 bytes",
-    note: "100% volatile memory processing",
-    accent: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-  },
+  { value: "HTTPS only", label: "Connections", note: "Unencrypted access is redirected", accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]" },
+  { value: "Row by row", label: "Data access", note: "PostgreSQL row-level security", accent: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]" },
+  { value: "Opt-in", label: "AI training", note: "Off until you turn it on", accent: "bg-[#E8F5E9] text-[#2E7D32] border-[#C8E6C9]" },
+  { value: "Signed", label: "Payments", note: "Confirmed by the payment provider", accent: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]" },
 ];
 
 const PIPELINE_NODES = [
-  {
-    step: "01",
-    title: "Edge Ingestion & Telemetry Node",
-    subtitle: "Global Anycast WebSocket & gRPC",
-    icon: Server,
-    desc: "Raw audio streams and structured telemetry payloads are ingested via secure WebSocket and HTTP/3 edge nodes. Multi-region routing keeps round-trip transmission latency under 25ms globally.",
-    metrics: "< 25ms Edge Latency",
-    accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]",
-  },
-  {
-    step: "02",
-    title: "Stream Parsing & Feature Extraction",
-    subtitle: "Deterministic In-Memory Tokenization",
-    icon: Activity,
-    desc: "Input streams are segmented into micro-frames in volatile RAM. Spectral audio features, semantic tokens, and clinical schema structures are parsed with strict boundary validation before inference dispatch.",
-    metrics: "Volatile Memory Only",
-    accent: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]",
-  },
-  {
-    step: "03",
-    title: "Hybrid Inference & RAG Synthesis",
-    subtitle: "Orchestrated Multi-Model Routing",
-    icon: BrainCircuit,
-    desc: "Dynamic task dispatchers evaluate token intent against deterministic safety gates, enterprise knowledge bases, and domain-adapted foundation models with verified citation validation.",
-    metrics: "Sub-200ms Processing",
-    accent: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-  },
-  {
-    step: "04",
-    title: "Policy Enforcement & Zero-Trust Delivery",
-    subtitle: "Automated Audit Trails & Isolation",
-    icon: ShieldCheck,
-    desc: "Outputs pass through automated PII redaction filters and policy gates before downstream delivery. All audit logs record cryptographic verification without persisting sensitive customer payload data.",
-    metrics: "Zero Disk Persistence",
-    accent: "bg-[#FFF8E1] text-[#B78103] border-[#FFE082]",
-  },
+  { step: "01", title: "The request arrives", subtitle: "Website, app, API or messaging channel", icon: Server,
+    desc: "Every request comes in over HTTPS. Requests are counted per visitor and per key, so that nobody can block the service for others.",
+    metrics: "Rate limits", accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]" },
+  { step: "02", title: "Who is asking?", subtitle: "Sign-in and permissions", icon: ShieldCheck,
+    desc: "The server checks the session or the API key and what this person may do. Input is checked against a fixed structure before anything else happens.",
+    metrics: "Checked on the server", accent: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]" },
+  { step: "03", title: "The work is done", subtitle: "Business rules and AI models", icon: BrainCircuit,
+    desc: "Ordinary software handles prices, bookings and records. AI models answer questions and read documents, with the knowledge that belongs to the task.",
+    metrics: "Rules for facts, AI for language", accent: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]" },
+  { step: "04", title: "The result is saved and sent", subtitle: "Database, messages and records", icon: Activity,
+    desc: "Data is stored in a managed PostgreSQL database. Important actions by administrators are written to an audit log. Failed emails and jobs are tried again.",
+    metrics: "Recorded", accent: "bg-[#FFF8E1] text-[#B78103] border-[#FFE082]" },
 ];
 
 const ARCHITECTURE_SPECIFICATIONS = [
-  {
-    category: "Compute & Execution",
-    icon: Cpu,
-    accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]",
-    points: [
-      "Distributed serverless execution topology with regional autoscaling",
-      "Ephemeral memory-isolated containers preventing cross-tenant leakage",
-      "Dynamic load balancing across geographically diverse inference clusters",
-      "Optimized CUDA and TensorRT model compilation pipelines",
-    ],
-  },
-  {
-    category: "Network & Resilience",
-    icon: Network,
-    accent: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]",
-    points: [
-      "Edge routing across low-latency global Tier-1 network backbones",
-      "Full TLS 1.3 cryptographic cipher enforcement with automated mTLS",
-      "Automated failover with active-active redundant cloud availability zones",
-      "Resilient retry policies with intelligent exponential backoff",
-    ],
-  },
-  {
-    category: "Governance & Privacy",
-    icon: Lock,
-    accent: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]",
-    points: [
-      "Zero customer conversation or clinical data used for foundational model training",
-      "Encrypted data in transit and managed KMS-backed database volumes at rest",
-      "Role-Based Access Control (RBAC) enforced across every microservice API",
-      "Strict compliance alignment with DPDP, GDPR, ISO 27001, and SOC2 principles",
-    ],
-  },
+  { category: "What we build with", icon: Cpu, accent: "bg-[#E7F3FF] text-[#1565C0] border-[#BBDEFB]", points: [
+    "Next.js, React and TypeScript for websites and apps",
+    "Python services for document and voice work",
+    "PostgreSQL for data, Redis for limits and short-lived data",
+    "Managed cloud hosting with a content delivery network",
+  ] },
+  { category: "How we keep it working", icon: Network, accent: "bg-[#E0F2F1] text-[#00796B] border-[#B2DFDB]", points: [
+    "Automatic tests run on every change before it goes live",
+    "Health checks for the website, the database and the services",
+    "Jobs that fail are repeated, and repeated failures raise an alert",
+    "Database changes are kept as versioned scripts",
+  ] },
+  { category: "How we protect data", icon: Lock, accent: "bg-[#EDE7F6] text-[#5E35B1] border-[#D1C4E9]", points: [
+    "Each customer can read only their own records",
+    "Keys and passwords stay on the server and are never sent to the browser",
+    "Chats train our own models only with your permission, which you can withdraw",
+    "Built around the Digital Personal Data Protection Act, 2023",
+  ] },
 ];
 
 export default function ArchitecturePage() {
@@ -163,15 +102,15 @@ export default function ArchitecturePage() {
           <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-4 pb-8 border-b border-[#DFE7EF]">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
               <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-              Distributed Systems Blueprint • Production Architecture
+              How our systems work
             </span>
 
             <h1 className="font-poppins text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
-              Enterprise AI &amp; Cloud Systems Architecture
+              Our architecture, in plain words
             </h1>
 
             <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
-              Engineered for high concurrency, deterministic safety gates, sub-40ms real-time voice intelligence, and zero-persistence memory isolation across automated web agents and clinical platforms.
+              These are the parts behind our website, our products and the systems we build for clients, and what happens to a request from start to finish.
             </p>
           </div>
 
@@ -195,9 +134,6 @@ export default function ArchitecturePage() {
             ))}
           </div>
 
-          {/* Interactive Topology Visualizer */}
-          <ArchitectureTopologyVisualizer />
-
           {/* Section: 4-Stage Ingestion & Processing Topology */}
           <div className="space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -206,11 +142,11 @@ export default function ArchitecturePage() {
                   Execution Flow
                 </p>
                 <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)]">
-                  End-to-End Processing Topology
+                  What happens to a request
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] max-w-md">
-                From raw audio packet reception at the edge to authenticated deterministic response generation.
+                The same four steps apply to a page, an API call and a chat message.
               </p>
             </div>
 
@@ -246,7 +182,7 @@ export default function ArchitecturePage() {
                     </div>
 
                     <div className="pt-4 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
-                      <span>Latency Target</span>
+                      <span>Key point</span>
                       <span className="font-bold text-[var(--lit-navy,#0B2545)]">
                         {node.metrics}
                       </span>
@@ -261,13 +197,13 @@ export default function ArchitecturePage() {
           <div className="space-y-12">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <p className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[var(--lit-teal,#1FA9A2)]">
-                Engineering Standards
+                Our standards
               </p>
               <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[var(--lit-navy,#0B2545)]">
-                Enterprise Resilience &amp; Controls
+                Tools, reliability and data protection
               </h2>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)]">
-                Built on battle-tested distributed protocols ensuring zero-downtime reliability and enterprise privacy compliance.
+                What we use and how we look after it every day.
               </p>
             </div>
 
@@ -312,13 +248,13 @@ export default function ArchitecturePage() {
               <div className="space-y-4 max-w-2xl">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#DFE7EF] bg-white text-[#1565C0] text-xs font-mono font-semibold uppercase">
                   <Lock className="w-3.5 h-3.5" />
-                  <span>Zero-Persistence Architecture</span>
+                  <span>Your data</span>
                 </div>
                 <h2 className="font-poppins text-2xl sm:text-3xl font-bold text-[#121826] tracking-tight">
-                  Complete RAM-Only Audio Stream Isolation
+                  You decide what stays
                 </h2>
                 <p className="text-sm sm:text-base text-[#52677C] leading-relaxed">
-                  Voice streams and sensitive telemetry are processed entirely in volatile memory. No audio bytes or personally identifiable biometric signatures are ever stored to physical disk storage during live inference, which supports data-separation requirements found in DPDP, GDPR and HIPAA.
+                  You can export your Logic Super Intelligence data, turn off the chat history and delete your chats in the settings. The privacy policy lists what we store, why and for how long.
                 </p>
               </div>
 
@@ -341,13 +277,10 @@ export default function ArchitecturePage() {
             </div>
           </div>
 
-          {/* Interactive Stack & Compliance Configurator */}
-          <StackConfigurator />
-
           {/* Canonical CTA */}
           <CTASection
-            title="Architected for Uncompromising Enterprise Standards"
-            subtitle="Schedule an architectural deep dive with our Principal Systems Engineers or request custom deployment documentation."
+            title="Do you want to know more about your own project?"
+            subtitle="Book a consultation. We look at your requirements and explain which setup fits."
             primaryCta={{
               label: "Book Consultation — ₹49",
               href: "/book-consultation",

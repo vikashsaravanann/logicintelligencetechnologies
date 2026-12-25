@@ -41,7 +41,7 @@ export default function NewEngagementForm() {
   const [projectTitle, setProjectTitle] = useState(
     "Enterprise Digital Platform & Cloud Architecture"
   );
-  const [budgetRange, setBudgetRange] = useState("₹15,00,000 - ₹25,00,000");
+  const [budgetRange, setBudgetRange] = useState("");
   const [notes, setNotes] = useState("");
   const [customMessage, setCustomMessage] = useState("");
   const [sendEmailImmediately, setSendEmailImmediately] = useState(true);
@@ -508,13 +508,13 @@ export default function NewEngagementForm() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[var(--lit-navy,#0B2545)] mb-1">
-                    Estimated SOW / Budget Range
+                    Agreed price in rupees (leave empty if not agreed yet)
                   </label>
                   <input
                     type="text"
                     value={budgetRange}
                     onChange={(e) => setBudgetRange(e.target.value)}
-                    placeholder="e.g. ₹15,00,000 - ₹25,00,000"
+                    placeholder="e.g. 75000"
                     className="w-full px-3 py-2 text-xs rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565C0]"
                   />
                 </div>

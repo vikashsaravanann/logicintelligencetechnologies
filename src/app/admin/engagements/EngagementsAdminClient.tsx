@@ -154,8 +154,8 @@ export default function EngagementsAdminClient({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-[#DFE7EF] shadow-xs">
           <span className="text-xs font-semibold text-[#52677C]">Active Engagements</span>
-          <div className="text-2xl font-bold text-[#0B2545] mt-1">{engagements.length}</div>
-          <span className="text-[11px] text-emerald-600 font-medium">100% In-Flight</span>
+          <div className="text-2xl font-bold text-[#0B2545] mt-1">{engagements.filter((e) => e.status === "active").length}</div>
+          <span className="text-[11px] text-slate-500">of {engagements.length} in total</span>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-[#DFE7EF] shadow-xs">

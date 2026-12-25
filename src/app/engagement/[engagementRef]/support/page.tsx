@@ -1,27 +1,22 @@
-import React from 'react';
 import { notFound } from 'next/navigation';
-import {
-  getEngagementByRef,
-  getStageByKey,
-  getEngagementDocumentLinks,
-} from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
 import LockedStageCard from '../components/LockedStageCard';
-import SupportStageClient from './SupportStageClient';
+import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { isStageDone } from '@/lib/engagements/types';
+import SupportStageClient, { type ProjectTicket } from './SupportStageClient';
 
-interface SupportPageProps {
-  params: Promise<{ engagementRef: string }>;
-}
+export const dynamic = 'force-dynamic';
 
-export default async function SupportStagePage({ params }: SupportPageProps) {
+export default async function SupportPage({ params }: { params: Promise<{ engagementRef: string }> }) {
   const { engagementRef } = await params;
   const engagement = await getEngagementByRef(engagementRef);
   if (!engagement) notFound();
-
   const isSuperAdmin = await isCurrentUserSuperAdmin();
-  const stage = await getStageByKey(engagement.id, 'support');
-  if (stage?.status === 'locked') {
+  const stages = await getEngagementStages(engagement.id);
+  const stage = stages.find((s) => s.stage_key === 'support');
+  if (!stage || stage.status === 'locked') {
     return (
       <div className="space-y-6">
         <StageHeader engagementRef={engagementRef} stageKey="support" status="locked" isSuperAdmin={isSuperAdmin} />
@@ -29,27 +24,28 @@ export default async function SupportStagePage({ params }: SupportPageProps) {
       </div>
     );
   }
-
-  const docs = await getEngagementDocumentLinks(engagement.id, 'support');
+  const { data: rows } = await supabaseAdmin
+    .from('support_tickets')
+    .select('ticket_ref, subject, status, severity, created_at')
+    .eq('engagement_id', engagement.id)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  const tickets: ProjectTicket[] = (rows ?? []).map((t) => ({ reference: t.ticket_ref ?? '', subject: t.subject, status: t.status, severity: t.severity, createdAt: t.created_at }));
+  const handover = stages.find((s) => s.stage_key === 'handover');
+  const handedOver = handover && isStageDone(handover.status) ? handover.approved_at ?? handover.completed_at : null;
+  const end = handedOver ? new Date(new Date(handedOver).getTime() + 30 * 86_400_000) : null;
+  const warrantyActive = end !== null && end > new Date();
 
   return (
     <div className="space-y-6">
-      <StageHeader
-        engagementRef={engagementRef}
-        stageKey="support"
-        status={stage?.status || 'available'}
-        isSuperAdmin={isSuperAdmin}
-      />
-
+      <StageHeader engagementRef={engagementRef} stageKey="support" status={stage.status} isSuperAdmin={isSuperAdmin} />
       <SupportStageClient
         engagementRef={engagementRef}
-        engagementId={engagement.id}
-        companyName={engagement.company_name}
         contactName={engagement.contact_name}
         contactEmail={engagement.contact_email}
-        initialStatus={stage?.status}
-        initialData={stage?.snapshot}
-        document={docs[0]}
+        tickets={tickets}
+        warrantyUntil={end?.toISOString() ?? null}
+        warrantyActive={warrantyActive}
       />
     </div>
   );

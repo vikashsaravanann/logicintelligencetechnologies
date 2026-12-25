@@ -33,17 +33,19 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
 
   if (action === 'request_revision') {
     summary = 'Revision requested by client';
-    if (payload.revisionNotes || payload.notes) {
-      details.push({ label: 'Revision Notes', value: String(payload.revisionNotes || payload.notes) });
+    const topic = payload.topic || payload.chapter;
+    if (topic) details.push({ label: 'About', value: String(topic) });
+    if (payload.details || payload.revisionNotes || payload.notes) {
+      details.push({ label: 'Request', value: String(payload.details || payload.revisionNotes || payload.notes) });
     }
     return { summary, details };
   } else if (action === 'ask_question') {
     summary = 'Question / clarification inquiry submitted by client';
-    if (payload.question || payload.notes) {
-      details.push({ label: 'Inquiry', value: String(payload.question || payload.notes) });
+    if (payload.questionText || payload.question || payload.notes) {
+      details.push({ label: 'Question', value: String(payload.questionText || payload.question || payload.notes) });
     }
     return { summary, details };
-  } else if (action === 'decline') {
+  } else if (action === 'decline_proposal' || action === 'decline') {
     summary = 'Declined by client';
     if (payload.notes || payload.reason) {
       details.push({ label: 'Reason', value: String(payload.notes || payload.reason) });
@@ -121,25 +123,25 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
 
     case 'acceptance': {
       summary = 'Commercial proposal digitally accepted';
-      if (payload.signatoryName) {
-        details.push({ label: 'Signatory Name', value: String(payload.signatoryName) });
+      if (payload.signerName) {
+        details.push({ label: 'Signatory Name', value: String(payload.signerName) });
       }
-      if (payload.signatoryEmail) {
-        details.push({ label: 'Signatory Email', value: String(payload.signatoryEmail) });
+      if (payload.contactEmail) {
+        details.push({ label: 'Signatory Email', value: String(payload.contactEmail) });
       }
-      if (payload.signatoryDesignation) {
-        details.push({ label: 'Designation / Title', value: String(payload.signatoryDesignation) });
+      if (payload.signerTitle) {
+        details.push({ label: 'Designation / Title', value: String(payload.signerTitle) });
       }
       break;
     }
 
     case 'sow': {
       summary = 'Statement of Work (SOW) / Agreement digitally signed';
-      if (payload.signatoryName) {
-        details.push({ label: 'Signatory Name', value: String(payload.signatoryName) });
+      if (payload.signerName) {
+        details.push({ label: 'Signatory Name', value: String(payload.signerName) });
       }
-      if (payload.signatoryEmail) {
-        details.push({ label: 'Signatory Email', value: String(payload.signatoryEmail) });
+      if (payload.contactEmail) {
+        details.push({ label: 'Signatory Email', value: String(payload.contactEmail) });
       }
       details.push({ label: 'Terms Assent', value: 'Agreed to Master Services Agreement terms' });
       break;
@@ -169,11 +171,11 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
 
     case 'onboarding': {
       summary = 'Client onboarding questionnaire & credentials intake completed';
-      if (payload.primaryContact) {
-        details.push({ label: 'Technical Contact', value: String(payload.primaryContact) });
+      if (payload.techLeadName) {
+        details.push({ label: 'Technical Contact', value: String(payload.techLeadName) });
       }
-      if (payload.repoUrl) {
-        details.push({ label: 'Repository URL', value: String(payload.repoUrl) });
+      if (payload.githubOrgRepo) {
+        details.push({ label: 'Repository URL', value: String(payload.githubOrgRepo) });
       }
       if (payload.techStack) {
         details.push({ label: 'Tech Stack', value: String(payload.techStack) });
@@ -183,8 +185,8 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
 
     case 'technical-spec': {
       summary = 'Technical Specification Architecture Blueprint approved';
-      if (payload.approvedBy) {
-        details.push({ label: 'Approved By', value: String(payload.approvedBy) });
+      if (payload.approvedByContact) {
+        details.push({ label: 'Approved By', value: String(payload.approvedByContact) });
       }
       if (payload.specVersion) {
         details.push({ label: 'Spec Version', value: String(payload.specVersion) });
@@ -193,9 +195,9 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
     }
 
     case 'development': {
-      summary = 'Sprint milestone update or Change Request (RFC) submitted';
-      if (payload.rfcTitle) {
-        details.push({ label: 'RFC Title', value: String(payload.rfcTitle) });
+      summary = payload.crNumber ? `Change request ${payload.crNumber} received` : 'Update about the development step';
+      if (payload.title) {
+        details.push({ label: 'Change', value: String(payload.title) });
       }
       if (payload.currentSprint) {
         details.push({ label: 'Sprint', value: String(payload.currentSprint) });
@@ -204,20 +206,21 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
     }
 
     case 'delivery-acceptance': {
-      summary = 'Formal Delivery Acceptance sign-off completed';
-      if (payload.acceptedBy) {
-        details.push({ label: 'Accepted By', value: String(payload.acceptedBy) });
+      summary = payload.acceptanceDecision === 'rejected' ? 'Delivery not accepted: defects reported' : payload.acceptanceDecision === 'conditional' ? 'Delivery accepted with open items' : 'Delivery accepted';
+      if (payload.conditionalRemarks) details.push({ label: 'Remarks', value: String(payload.conditionalRemarks) });
+      if (payload.signerName) {
+        details.push({ label: 'Accepted By', value: String(payload.signerName) });
       }
-      if (payload.signoffRole) {
-        details.push({ label: 'Role', value: String(payload.signoffRole) });
+      if (payload.signerRole) {
+        details.push({ label: 'Role', value: String(payload.signerRole) });
       }
       break;
     }
 
     case 'handover': {
       summary = 'Production handover and IP / accounts transfer confirmed';
-      if (payload.confirmedBy) {
-        details.push({ label: 'Confirmed By', value: String(payload.confirmedBy) });
+      if (payload.signerName) {
+        details.push({ label: 'Confirmed By', value: String(payload.signerName) });
       }
       details.push({ label: 'Handover Status', value: 'Repository & infrastructure access accepted' });
       break;
@@ -225,8 +228,8 @@ function extractStageDetails(stageKey: StageKey, payload: Record<string, any>, a
 
     case 'support': {
       summary = 'Support SLA ticket or inquiry submitted';
-      if (payload.ticketTitle) {
-        details.push({ label: 'Ticket Title', value: String(payload.ticketTitle) });
+      if (payload.subject) {
+        details.push({ label: 'Ticket Title', value: String(payload.subject) });
       }
       if (payload.severity) {
         details.push({ label: 'Severity', value: String(payload.severity) });
@@ -289,11 +292,13 @@ export async function notifyStageSubmitted(input: NotifyStageSubmissionInput): P
     subjectPrefix = 'Revision Requested';
   } else if (input.action === 'ask_question') {
     subjectPrefix = 'Question / Inquiry Received';
+  } else if (input.action === 'decline_proposal') {
+    subjectPrefix = 'Proposal Declined';
   } else if (input.action === 'report_payment') {
     subjectPrefix = 'Payment Reported (Pending Verification)';
   }
 
-  const isAdvancing = input.action !== 'request_revision' && input.action !== 'ask_question' && input.action !== 'decline';
+  const isAdvancing = input.action !== 'request_revision' && input.action !== 'ask_question' && input.action !== 'decline_proposal' && input.action !== 'submit_rfc' && input.action !== 'submit_ticket';
   const nextStageTitle = isAdvancing && nextDef ? nextDef.title : undefined;
 
   // 1. Email to Client

@@ -1,9 +1,8 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { getEngagementByRef, getStageByKey, getEngagementDocumentLinks } from '@/lib/engagements/db';
+import { getEngagementByRef, getStageByKey } from '@/lib/engagements/db';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
-import StageDocumentCard from '../components/StageDocumentCard';
 import LockedStageCard from '../components/LockedStageCard';
 import ChecklistStageClient from './ChecklistStageClient';
 
@@ -26,9 +25,6 @@ export default async function ChecklistStagePage({ params }: ChecklistPageProps)
       </div>
     );
   }
-
-  const docs = await getEngagementDocumentLinks(engagement.id, 'checklist');
-  const mainDoc = docs[0];
 
   const snapshot = (stage?.snapshot as Record<string, any>) || {};
   let initialSelectedItems: number[] =
@@ -89,15 +85,6 @@ export default async function ChecklistStagePage({ params }: ChecklistPageProps)
         stageKey="checklist"
         status={stage?.status || 'available'}
         isSuperAdmin={isSuperAdmin}
-      />
-
-      <StageDocumentCard
-        title={mainDoc?.document_title || "Official 50-Point Enterprise Deployment Checklist"}
-        filename={mainDoc?.master_id ? `${mainDoc.master_id}-Checklist` : "LIT-00 Enterprise Readiness Checklist"}
-        versionLabel={mainDoc?.version_label || "Current version"}
-        fileUrl={mainDoc?.file_url || "/assets/docs/LIT-00 Enterprise Readiness Checklist"}
-        fileSizeBytes={mainDoc?.file_size_bytes || 700198}
-        sha256={mainDoc?.sha256_hash ?? undefined}
       />
 
       <ChecklistStageClient

@@ -545,7 +545,7 @@ export const SPEC_SHEETS: Record<string, SpecSheet> = {
       { day: "Day 5", desc: "Runbook and handover" },
     ],
     integrations: ["Vercel, Render, AWS or GCP", "GitHub Actions CI/CD", "Uptime monitoring", "Automated backups"],
-    priceDrivers: ["Multiple services or environments", "Containers and Kubernetes", "Database replication", "24/7 on-call support"],
+    priceDrivers: ["Multiple services or environments", "Containers and Kubernetes", "Database replication", "Faster support times"],
   },
   "custom-saas-development": {
     delivery: "MVP in 8–12 weeks",
