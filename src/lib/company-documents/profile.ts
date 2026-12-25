@@ -6,9 +6,9 @@ import { REPLY_TIME } from "@/config/reply-times";
 import { SUPPORT_LEVELS } from "@/config/support-levels";
 import { table } from "@/lib/pdf/branded/blocks";
 import { emphasise } from "@/lib/pdf/branded/emphasis";
-import { BLACK, BOTTOM, BrandedDocument, CW, L, R, ROW_LINE, TOP } from "@/lib/pdf/branded/document";
+import { BLACK, BrandedDocument, CW, L, R, ROW_LINE, TOP } from "@/lib/pdf/branded/document";
 import { fullDate, hex, wrap } from "@/lib/pdf/branded/kit";
-import { companyDocument, curvedLine } from "./parts";
+import { companyDocument } from "./parts";
 
 /**
  * The profile for clients, partners and institutions, laid out with headings and lines, without boxes. Only public facts;
@@ -28,16 +28,16 @@ const COLUMN = L + 158;
 
 class Profile {
   private section = 0;
-  readonly contents: { title: string; page: number }[] = [];
+  readonly contents: { title: string; about: string; page: number }[] = [];
 
   constructor(readonly r: BrandedDocument) {}
 
   /** A numbered chapter on a new page, with a coloured line across the page. */
-  chapter(title: string, intro: string) {
+  chapter(title: string, about: string, intro: string) {
     const { r } = this;
     r.newPage();
     this.section += 1;
-    this.contents.push({ title, page: r.pages.length });
+    this.contents.push({ title, about, page: r.pages.length });
     r.text(String(this.section).padStart(2, "0"), L, 134, { font: r.f.brandSemi, size: 11, color: BLACK });
     r.text(title, L + 26, 134.4, { font: r.f.title, size: 17, color: BLACK });
     r.box(L, 144, CW, 2.2, { fill: ACCENTS[(this.section - 1) % ACCENTS.length], radius: 1.1 });
@@ -91,19 +91,24 @@ class Profile {
     r.y += 4;
   }
 
-  /** The list of chapters on the second page, written when all page numbers are known. */
+  /** The list of chapters on the second page, spread evenly, written when all page numbers are known. */
   writeContents() {
     const { r } = this;
     const c = r.pages[1];
     r.c = c;
     r.text("Contents", L, 134.4, { font: r.f.title, size: 17, color: BLACK });
     r.box(L, 144, CW, 2.2, { fill: BLUE, radius: 1.1 });
-    this.contents.forEach(({ title, page }, i) => {
-      const y = 182 + i * 34;
-      r.text(String(i + 1).padStart(2, "0"), L, y, { font: r.f.brandSemi, size: 9, color: BLACK });
-      r.text(title, L + 26, y, { font: r.f.semi, size: 10.5, color: BLACK });
-      r.right(String(page), R, y, { font: r.f.semi, size: 10.5, color: BLACK });
-      c.rect(L, y + 12, CW, 0.75, { fill: ROW_LINE });
+    const top = 154;
+    const row = (756 - top) / this.contents.length;
+    this.contents.forEach(({ title, about, page }, i) => {
+      const y = top + i * row;
+      const lines = wrap(about, r.f.regular, 8.6, 400);
+      const text = y + (row - (13 + lines.length * 12)) / 2;
+      r.text(String(i + 1).padStart(2, "0"), L, text + 10, { font: r.f.title, size: 13, color: BLACK });
+      r.text(title, L + 38, text + 9.5, { font: r.f.bold, size: 10.5, color: BLACK });
+      lines.forEach((line, n) => r.text(line, L + 38, text + 24 + n * 12, { font: r.f.regular, size: 8.6, color: BLACK }));
+      r.right(String(page), R, text + 9.5, { font: r.f.bold, size: 10.5, color: BLACK });
+      if (i < this.contents.length - 1) c.rect(L, y + row - 0.4, CW, 0.75, { fill: ROW_LINE });
     });
   }
 }
@@ -115,33 +120,47 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   const r = await companyDocument(null, ["Coimbatore Startup Community", "The Case Company", "Logic Super Intelligence", "Logic Voice", "Groundline", "Health Care", "Campus Drivers"]);
   const p = new Profile(r);
 
-  // ---- Cover
-  r.logo(r.lit, 297.6 - 62, 150, 124);
-  r.centred("COMPANY PROFILE", 297.6, 312, { font: r.f.brandSemi, size: 9.5, color: BLACK, spacing: 2.6 });
-  r.centred("LOGIC INTELLIGENCE TECHNOLOGIES", 297.6, 344, { font: r.f.title, size: 21, color: BLACK, spacing: 0.9 });
-  curvedLine(r, 297.6, 358, 84, BLUE);
-  r.centred("Where logic meets human ingenuity.", 297.6, 386, { font: r.f.brand, size: 12, color: BLACK });
+  // ---- Cover: everything stands on the middle line of the page or in three equal columns.
+  const middle = L + CW / 2;
+  const column = (n: number) => L + (CW / 3) * (n + 0.5);
+  r.logo(r.lit, middle - 58, 128, 116);
+  r.centred("COMPANY PROFILE", middle, 278, { font: r.f.brandSemi, size: 9.5, color: BLACK, spacing: 2.6 });
+  r.centred("LOGIC INTELLIGENCE TECHNOLOGIES", middle, 310, { font: r.f.title, size: 22, color: BLACK, spacing: 0.8 });
+  r.centred("Where logic meets human ingenuity.", middle, 336, { font: r.f.brand, size: 12, color: BLACK });
+  wrap(`A founder-led studio for artificial intelligence and full-stack software in Coimbatore, India. We design, build and look after websites, web applications, AI agents and automation for businesses, and we develop our own products.`, r.f.regular, 9.4, 400)
+    .forEach((line, i) => r.centred(line, middle, 368 + i * 14.5, { font: r.f.regular, size: 9.4, color: BLACK }));
+
+  r.box(L, 436, CW, 2.2, { fill: BLUE, radius: 1.1 });
   const cover: [string, string][] = [
-    ["What we are", "Studio for artificial intelligence and full-stack software"],
-    ["Founded", "7 May 2026"],
-    ["Founder & CEO", COMPANY.founder.name],
-    ["Legal form", "Sole Proprietorship"],
-    ["Udyam (MSME)", COMPANY.registration.msmeUdyamNumber],
-    ["Based in", "Coimbatore, Tamil Nadu, India"],
+    ["FOUNDED", "7 May 2026"],
+    ["FOUNDER & CEO", COMPANY.founder.name],
+    ["LEGAL FORM", "Sole Proprietorship"],
+    ["UDYAM (MSME)", COMPANY.registration.msmeUdyamNumber],
+    ["LOCATION", "Coimbatore, Tamil Nadu, India"],
+    ["WAY OF WORKING", "Online, with clients everywhere"],
   ];
   cover.forEach(([label, value], i) => {
-    const y = 452 + i * 30;
-    r.text(label, 118, y, { font: r.f.regular, size: 9, color: BLACK });
-    r.text(value, 238, y, { font: r.f.semi, size: 9, color: BLACK });
-    r.c.rect(118, y + 11, 359, 0.75, { fill: ROW_LINE });
+    const x = column(i % 3);
+    const y = 468 + Math.floor(i / 3) * 50;
+    r.centred(label, x, y, { font: r.f.brandSemi, size: 6.8, color: BLACK, spacing: 1.1 });
+    r.centred(value, x, y + 16, { font: r.f.bold, size: 9.6, color: BLACK });
   });
-  r.centred("Logic. Intelligence. Scale.", 297.6, 700, { font: r.f.brandSemi, size: 10, color: BLACK, spacing: 0.8 });
-  r.centred(`As of ${fullDate(today)}`, 297.6, 722, { font: r.f.regular, size: 7.6, color: BLACK });
+  r.box(L, 558, CW, 2.2, { fill: BLUE, radius: 1.1 });
+
+  r.centred("WHAT WE DO", middle, 590, { font: r.f.brandSemi, size: 7.6, color: BLACK, spacing: 1.8 });
+  [["Websites and applications", "Websites, online shops, SaaS, CRM and dashboards"], ["AI agents and automation", "WhatsApp, Instagram, Telegram, voice and workflows"], ["Our own products", "Logic Super Intelligence, Logic Voice, Groundline, Health Care, Campus Drivers"]].forEach(([name, text], i) => {
+    r.centred(name, column(i), 614, { font: r.f.bold, size: 9.6, color: BLACK });
+    wrap(text, r.f.regular, 8.2, CW / 3 - 22).forEach((line, n) => r.centred(line, column(i), 630 + n * 12, { font: r.f.regular, size: 8.2, color: BLACK }));
+  });
+
+  r.centred("Logic. Intelligence. Scale.", middle, 708, { font: r.f.brandSemi, size: 10.5, color: BLACK, spacing: 0.8 });
+  r.centred(`${COMPANY.phone}   |   ${COMPANY.email}   |   www.logicintelligencetechnologies.in`, middle, 732, { font: r.f.regular, size: 8.4, color: BLACK });
+  r.centred(`As of ${fullDate(today)}`, middle, 750, { font: r.f.regular, size: 7.6, color: BLACK });
 
   r.newPage(); // The contents are written at the end.
 
   // ---- 1
-  p.chapter("About the company", `${COMPANY.legalName} is a founder-led studio for artificial intelligence and full-stack software in Coimbatore, Tamil Nadu, India. We design, build and look after websites, web applications, AI agents and automation for businesses, and we develop our own products. We work online with clients everywhere.`);
+  p.chapter("About the company", "Who we are, our mission, what we stand for and who we work for", `${COMPANY.legalName} is a founder-led studio for artificial intelligence and full-stack software in Coimbatore, Tamil Nadu, India. We design, build and look after websites, web applications, AI agents and automation for businesses, and we develop our own products. We work online with clients everywhere.`);
   p.heading("Our mission");
   p.paragraph("We want technology to make important work clearer and easier. A business should be able to use modern software and artificial intelligence safely, without hidden costs and without becoming dependent on us.");
   p.heading("What we stand for");
@@ -164,7 +183,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   ]);
 
   // ---- 2
-  p.chapter("Registration and leadership", "The official facts about the company, as they are registered today.");
+  p.chapter("Registration and leadership", "Legal form, Udyam registration, address, founder and official channels", "The official facts about the company, as they are registered today.");
   p.heading("Registration");
   p.entries([
     ["Legal name", COMPANY.legalName],
@@ -189,7 +208,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   ]);
 
   // ---- 3
-  p.chapter("What we do", "Five areas of work. They can be combined in one project.");
+  p.chapter("What we do", "Our five areas of work, how they fit together, and the industries we have prepared solutions for", "Five areas of work. They can be combined in one project.");
   p.entries([
     ["1. Websites, web applications and online shops", "Custom websites, full-stack web applications and shops with online payment. Fast on every phone, easy to find in search engines and simple to update.", "Next.js, React, TypeScript, Tailwind, PostgreSQL / Supabase"],
     ["2. SaaS, CRM, ERP and admin dashboards", "Software for your own processes or as a product for your customers: customers and enquiries, stock and billing, staff and roles, reports, all in one admin area.", "Role-based access, row-level security, subscriptions, exports"],
@@ -207,8 +226,11 @@ export async function profilePdf(today: Date): Promise<Buffer> {
     "Services and small businesses: websites, enquiries, billing and follow-up",
   ]);
 
+  p.heading("How the areas work together", 60);
+  p.paragraph("A clinic, for example, can have a website with online appointments, an agent on WhatsApp that answers questions at night, and a system for patient records and billing. All three use the same data, so that nobody has to type anything twice. You can start with one part and add the others later.");
+
   // ---- 4
-  p.chapter("Services and prices", `These are the starting prices on ${fullDate(today)}. A larger scope is priced in a written quotation. The current list is at www.logicintelligencetechnologies.in/pricing.`);
+  p.chapter("Services and prices", "All services, packages and plans for chatbots and AI agents with their starting prices", `These are the starting prices on ${fullDate(today)}. A larger scope is priced in a written quotation. The current list is at www.logicintelligencetechnologies.in/pricing.`);
   r.y += 4;
   table(r, [{ title: "Service", width: 32, bold: true }, { title: "Included in the starting price", width: 52 }, { title: "From", width: 16, align: "right" }], SERVICE_STARTER_PLANS.map((s) => [s.name, s.baselineScope.join(", "), `${price(s.startingPricePaise)}${s.unit === "month" ? " / month" : ""}`]), 7.8);
   const plans = (rows: [string, RecurringPlan][]) =>
@@ -216,6 +238,12 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.heading("Packages");
   p.entries(PACKAGE_PLANS.map((s) => [s.name, s.baselineScope.join("; "), `From ${price(s.startingPricePaise)}`]));
 
+  p.heading("Which package fits?", 60);
+  p.points([
+    "Digital Launch Pack: for a new business that wants to be found online and receive enquiries",
+    "Business Pro Pack: for a business that takes bookings, sends quotations or accepts payments online",
+    "Enterprise Pack: for an organisation that needs its own platform with several roles and connections",
+  ]);
   p.heading("Chatbots for one or more channels", 120);
   p.paragraph("These plans have a set-up price and a monthly price. Fees of the platforms, such as the conversation fees of Meta, are charged at cost.");
   plans(CHATBOT_CHANNELS.map((x) => [x.name, x]));
@@ -223,6 +251,13 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.heading("AI agents and voice agents", 100);
   plans([...AGENT_PLANS.map((x): [string, RecurringPlan] => [`AI agent: ${x.name}`, x]), ...VOICE_PLANS.map((x): [string, RecurringPlan] => [`Voice agent: ${x.name}`, x])]);
 
+  p.heading("What an AI agent can do for you");
+  p.points([
+    "Answer questions about your services, prices and opening hours from your approved content",
+    "Ask for the name, the phone number and the wish of a customer and save the enquiry",
+    "Take requests for appointments and pass them on to your calendar or your team",
+    "Hand over to a person and remind your team until the customer has an answer",
+  ]);
   p.heading("What a price depends on");
   p.points([
     "The number of pages, functions and user roles",
@@ -240,7 +275,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   ]);
 
   // ---- 6
-  p.chapter("How a project runs", "Every project follows the same four phases. You see the progress in your client portal and approve each step.");
+  p.chapter("How a project runs", "The four phases from the first talk to the handover, and what we check before a system goes live", "Every project follows the same four phases. You see the progress in your client portal and approve each step.");
   p.entries([
     ["1. Discovery and written scope", "We listen to your goals and ask about your processes, your users and your deadline. You receive the scope, the milestones, the price and the timeline in writing. Nothing is built before you agree.", "Result: written quotation and digital agreement"],
     ["2. Working prototype", "You try a first working version on your own phone or computer and tell us what to change. This is cheaper than changes at the end.", "Result: approved prototype"],
@@ -262,7 +297,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.points(["One contact person who can decide", "Texts, pictures, logo and access to existing systems", "Feedback on the prototype and the acceptance of each milestone"]);
 
   // ---- 7
-  p.chapter("Commercial terms", "Clear rules for money and documents, the same for every client.");
+  p.chapter("Commercial terms", "Payment, documents, ownership, maintenance plans and how fast we answer", "Clear rules for money and documents, the same for every client.");
   p.entries([
     ["Payment", "50% in advance, before the work starts, and 50% at the final handover together with the source code. Other milestones can be agreed for large projects. The rules for refunds are at www.logicintelligencetechnologies.in/refund-policy."],
     ["Ways to pay", "Online through Cashfree Payments (UPI, cards, net banking), or by bank transfer against an invoice. We never ask you to pay to a personal account."],
@@ -277,7 +312,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.entries([...SUPPORT_LEVELS.map((s): [string, string] => [s.level, `First answer within ${s.firstAnswer}. ${s.forWhom}.`]), ["New enquiries", `Answer ${REPLY_TIME.enquiry}`]]);
 
   // ---- 8
-  p.chapter("Products and platforms", `These products are built and owned by ${COMPANY.legalName}. They are not separate companies. Each one shows its stage today.`);
+  p.chapter("Products and platforms", "Logic Super Intelligence, Logic Voice, Groundline, Health Care and Campus Drivers", `These products are built and owned by ${COMPANY.legalName}. They are not separate companies. Each one shows its stage today.`);
   p.heading("Logic Super Intelligence", 90);
   p.paragraph("One AI workspace for chats, projects, documents and web research with sources. It works on the web, on phones and on computers, in English, Tamil and Tanglish. Developers use the same models through the API console, the command-line program and MCP connections.");
   p.entries([["Stage", "Available"], ["Address", "www.logicintelligencetechnologies.in/logic"], ["Your data", "Chats are used to improve the models only if a person switches this on. It is off by default."]]);
@@ -292,13 +327,18 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.entries([["Stage", "In active development, as a working prototype"], ["Address", "www.logicintelligencetechnologies.in/groundline"]]);
   p.heading("Health Care", 90);
   p.paragraph("Smart Hospital Platform for clinics and hospitals: appointments, patient records, wards, pharmacy, laboratory and billing in one system, with a workspace for every role. Decision support is always reviewed by a person.");
-  p.entries([["Stage", "In pilot"], ["Address", "healthcare.logicintelligencetechnologies.in"], ...HEALTHCARE_PLANS.map((h): [string, string, string] => { const [name, text, cost] = plan(h); return [`Plan: ${name}`, text, cost]; })]);
+  p.entries([["Stage", "In pilot"], ["Address", "healthcare.logicintelligencetechnologies.in"], ["How it works", "Patients book online or at the front desk. Doctors see history, notes and prescriptions in one place. Pharmacy, billing and claims continue from the same record. The management sees beds, staff and departments on one dashboard."], ["For whom", "Clinics, hospitals and groups with several branches"], ...HEALTHCARE_PLANS.map((h): [string, string, string] => { const [name, text, cost] = plan(h); return [`Plan: ${name}`, text, cost]; })]);
   p.heading("Campus Drivers", 90);
   p.paragraph("A platform for students and colleges: rides and gate drops, group travel and campus events, with a separate app for verified partner drivers and an admin area for safety and payouts. In Tamil and English.");
-  p.entries([["Stage", "In development"]]);
+  p.entries([
+    ["Stage", "In development"],
+    ["Address", "www.logicintelligencetechnologies.in/products/campus-drivers"],
+    ["How it works", "A student books a ride, a gate drop or an event ticket. A verified partner driver accepts it. The trip is followed with safety tools for both sides. The admin area shows trips, checks of drivers and payouts."],
+    ["Parts", "Student app, partner app for drivers, and an admin console with safety centre, coupons and payout ledger"],
+  ]);
 
   // ---- 9
-  p.chapter("Our work", "Examples of systems that we have built or work on.");
+  p.chapter("Our work", "The platform of the Coimbatore Startup Community, The Case Company and our own systems", "Examples of systems that we have built or work on.");
   p.heading("Coimbatore Startup Community: CSC Circle", 100);
   p.paragraph(`${COMPANY.legalName} is the Exclusive / Official Technology Partner of the Coimbatore Startup Community under Agreement CSC-AGR-2026-249A12, effective from 1 November 2026. We built and run its platform.`);
   p.entries([
@@ -313,9 +353,16 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.paragraph("Engineering and improvements for the online shop thecasecompany.in, which sells custom printed mobile covers and cases.");
   p.heading("Our own company platform", 80);
   p.paragraph("The website, the client portal and the admin area of our company are our own work: enquiries, quotations, agreements, payments, invoices, projects and support in one system. New clients can see there how we build.");
+  p.heading("What these projects have in common");
+  p.points([
+    "Payments, documents and messages work together without manual steps",
+    "Every role sees only the information that it needs",
+    "The team of the client manages its own content; we look after the technology",
+    "Changes are tested before they reach the users",
+  ]);
 
   // ---- 10
-  p.chapter("Technology", "We use tools that are widely known, so that other engineers can also continue your system.");
+  p.chapter("Technology", "The tools we use, and how we protect systems and personal data", "We use tools that are widely known, so that other engineers can also continue your system.");
   p.entries([
     ["Websites and applications", "Next.js, React, TypeScript, Tailwind CSS"],
     ["Services and AI", "Python, FastAPI, Node.js, retrieval from your documents (RAG), MCP, language models with open weights"],
@@ -324,6 +371,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
     ["Messages", "WhatsApp Business Cloud API, Instagram Messaging API, Telegram Bot API, email"],
     ["Hosting", "Vercel and Render"],
     ["Quality", "Automatic tests on every change with GitHub Actions, type checks and code rules"],
+    ["Devices", "Phones, tablets and computers with the current versions of Chrome, Safari, Edge and Firefox"],
   ]);
   p.heading("Security and data protection", 100);
   p.entries([
@@ -338,7 +386,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   ]);
 
   // ---- 11
-  p.chapter("Contact", "Tell us what you want to build. You receive an answer from a person, not only from a machine.");
+  p.chapter("Contact", "How to start a project, what happens next, and all ways to reach us", "Tell us what you want to build. You receive an answer from a person, not only from a machine.");
   p.entries([
     ["Start a project", "Book a consultation by video call at www.logicintelligencetechnologies.in/book-consultation, or send your enquiry at www.logicintelligencetechnologies.in/contact."],
     ["Email", `${COMPANY.email}  |  ${COMPANY.emails.vikash}`],
@@ -347,15 +395,17 @@ export async function profilePdf(today: Date): Promise<Buffer> {
     ["LinkedIn", COMPANY.linkedinUrl],
     ["Address", COMPANY.address, "Our services are delivered online."],
   ]);
+  p.heading("What happens after you write to us");
+  p.entries([
+    ["1. Answer", `You receive an answer ${REPLY_TIME.enquiry}.`],
+    ["2. Conversation", "We talk by video call about your goals, your processes and your deadline."],
+    ["3. Written quotation", "You receive the scope, the price and the milestones in writing and can ask for changes."],
+    ["4. Start", "You sign the digital agreement and pay the first milestone. Then the work begins."],
+  ]);
   p.heading("What helps us to answer quickly");
   p.points(["What should the system do, and for whom?", "Which systems do you use today?", "When do you need it, and what budget do you have in mind?"]);
   p.heading("Careers and partnerships");
   p.paragraph("Open roles are at www.logicintelligencetechnologies.in/jobs. For partnerships please write to us by email.");
-  if (r.y + 60 < BOTTOM) {
-    curvedLine(r, 297.6, r.y + 34, 60, BLUE);
-    r.centred("Logic. Intelligence. Scale.", 297.6, r.y + 58, { font: r.f.brandSemi, size: 10, color: BLACK, spacing: 0.8 });
-  }
-
   p.writeContents();
   r.footers("Company Profile");
   r.doc.setTitle(`Company Profile ${COMPANY.legalName}`);
