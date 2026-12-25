@@ -14,25 +14,28 @@ const CATEGORY_ORDER: Array<{
 }> = [
   {
     key: "client_commercial",
-    label: "Client, Commercial & Engagement Agreements (15)",
+    label: "Client, Commercial & Engagement Agreements",
     desc: "Master Services Agreement, Project SOW, Website Terms, Proposal, Onboarding, Tech Spec, Acceptance, Change Request, Maintenance SLA, Hosting & Domain, Code Escrow, Handover Certificate, DPA, NDA & MoU.",
   },
   {
     key: "executive_leadership",
-    label: "Executive, Co-Founder & Leadership Agreements (6)",
-    desc: "Co-Founder Agreement, Executive Leadership Employment, Executive LOI & 90-Day Trial, Equity Commitment, Board Advisor & Executive Non-Solicitation.",
+    label: "Founder, Executive & Leadership Agreements",
+    desc: "President, Founder and CEO Agreement, Co-Founder Agreement, Executive Leadership Employment, Executive LOI & 90-Day Trial, Equity Commitment, Board Advisor & Executive Non-Solicitation.",
   },
   {
     key: "staff_hr",
-    label: "Full-Time Staff & HR Agreements (11)",
+    label: "Full-Time Staff & HR Agreements",
     desc: "Offer Letter, Full-Time Employment, Probation Charter, Employee NDA, IP Assignment, Remote/Device Security, AUP, DPDP Undertaking, POSH, Code of Conduct & Background Verification Consent.",
   },
   {
     key: "contractor_partner",
-    label: "Contractors, Digital Marketing & Intern Agreements (7)",
+    label: "Contractors, Digital Marketing & Intern Agreements",
     desc: "Contractor MSA, Digital Marketing / Social Media Handler, AI Consultant, Internship, Commission Partner, Subcontractor DPA & Exit Release.",
   },
 ];
+
+const EXAMPLE = { referenceCode: "", recipientName: "", recipientEmail: "", recipientOrg: "", recipientRole: "", effectiveDate: "", compensationOrFee: "", customTerms: "" };
+const sectionCount = (item: (typeof ALL_30_AGREEMENTS)[number]) => item.roleSpecificClauses(EXAMPLE).length;
 
 interface AgreementsStudioViewProps {
   agreements: DigitalAgreementRecord[];
@@ -153,7 +156,7 @@ export function AgreementsStudioView({
           return (
             <section key={cat.key} className="space-y-4">
               <div>
-                <h2 className="text-lg font-bold text-[#0B2545]">{cat.label}</h2>
+                <h2 className="text-lg font-bold text-[#0B2545]">{cat.label} ({items.length})</h2>
                 <p className="text-xs text-[#52677C]">{cat.desc}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -168,7 +171,7 @@ export function AgreementsStudioView({
                           {item.code}
                         </span>
                         <span className="font-mono text-[10px] text-[#64748B]">
-                          12 Sections
+                          {sectionCount(item)} sections
                         </span>
                       </div>
                       <h3 className="text-sm font-bold text-[#0B2545]">{item.title}</h3>

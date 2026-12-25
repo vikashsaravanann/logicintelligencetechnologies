@@ -49,6 +49,7 @@ export default function CreateAgreementClient({
   const [error, setError] = useState<string | null>(null);
   const [createdUrl, setCreatedUrl] = useState<string | null>(null);
   const [createdRef, setCreatedRef] = useState<string | null>(null);
+  const [emailed, setEmailed] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -81,6 +82,7 @@ export default function CreateAgreementClient({
       if (!res.ok || !data.ok) {
         setError(data.error || "Failed to dispatch agreement.");
       } else {
+        setEmailed(data.emailed === true);
         setCreatedUrl(data.signUrl);
         setCreatedRef(data.agreement?.reference_code || null);
       }
@@ -115,11 +117,11 @@ export default function CreateAgreementClient({
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-4">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
               <h2 className="text-xl font-bold text-[#121826]">
-                Digital Agreement Created &amp; Dispatched
+                {emailed ? "Agreement Created and Sent" : "Agreement Created"}
               </h2>
               <p className="text-sm text-[#52677C]">
-                Reference <span className="font-mono font-bold text-[#121826]">{createdRef}</span> has been generated
-                {sendEmailNotification ? ` and emailed to ${recipientEmail}` : ""}.
+                Reference <span className="font-mono font-bold text-[#121826]">{createdRef}</span> is ready{emailed ? ` and was emailed to ${recipientEmail}` : ""}.
+                {sendEmailNotification && !emailed ? <strong className="mt-2 block text-amber-800">The email could not be sent. Please open the signing page and share its link with {recipientEmail}.</strong> : null}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <a

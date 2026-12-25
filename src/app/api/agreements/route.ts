@@ -79,8 +79,9 @@ export async function POST(req: NextRequest) {
     const signPath = `/agreement/${rec.secure_token}`;
     const fullUrl = `${COMPANY.websiteUrl.replace(/\/$/, "")}${signPath}`;
 
+    let emailed = false;
     if (d.sendEmailNotification !== false) {
-      await sendEmail({
+      const sent = await sendEmail({
         to: rec.recipient_email,
         bcc: rec.bcc_emails && rec.bcc_emails.length ? rec.bcc_emails : undefined,
         from: "noReply",
@@ -101,10 +102,11 @@ export async function POST(req: NextRequest) {
           compensationOrFee: rec.compensation_or_fee,
           signUrl: fullUrl,
         }),
-      }).catch((err) => console.error("[api/agreements] dispatch email error:", err));
+      }).catch(async (error) => { await recordFailure("agreement email", error); return { success: false }; });
+      emailed = sent.success;
     }
 
-    return NextResponse.json({ ok: true, agreement: rec, signUrl: fullUrl }, { status: 201 });
+    return NextResponse.json({ ok: true, agreement: rec, signUrl: fullUrl, emailed }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create agreement." },

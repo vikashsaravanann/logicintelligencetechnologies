@@ -1,6 +1,7 @@
 import { COMPANY } from "@/config/company";
 import type { AgreementClauseSection } from "./agreement-catalog";
 import { CSC_TECHNOLOGY_PARTNER_AGREEMENT } from "./csc-partner-agreement";
+import { FOUNDER_CEO_AGREEMENT } from "./founder-agreement";
 import { readableDate } from "./readable-date";
 
 export type ExtendedAgreementCategory =
@@ -481,7 +482,8 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
     "Each party retains sole ownership of its pre-existing intellectual property and brand trademarks."
   ),
 
-  // B. Executive, Co-Founder & Leadership Agreements (6)
+  // B. Executive, Co-Founder & Leadership Agreements
+  FOUNDER_CEO_AGREEMENT,
   makeDef(
     "co-founder-agreement", "LIT/11", "DIG-COF", "executive_leadership", "Executive & Leadership",
     "Co-Founder Agreement",
@@ -770,7 +772,7 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
   CSC_TECHNOLOGY_PARTNER_AGREEMENT,
 ];
 
-/** Every agreement template (42). Kept under the original export name for existing imports. */
+/** Every agreement template. Kept under the original export name for existing imports. */
 export const ALL_AGREEMENTS = ALL_30_AGREEMENTS;
 
 export const ALL_30_AGREEMENTS_MAP: Record<string, ExtendedAgreementDefinition> = Object.fromEntries(

@@ -1,6 +1,6 @@
 /**
  * The words that matter in a contract: defined terms, the parties, laws, amounts, shares, dates and time limits.
- * They are bold in the PDF.
+ * They are bold on the signing page and in the PDF. Safe to import from any component.
  */
 const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
 const TERMS = [
@@ -16,6 +16,10 @@ const TERMS = [
   "Arbitration and Conciliation Act, 1996",
   "Digital Personal Data Protection Act, 2023",
   "Income Tax Act, 1961",
+  "Income-tax Act, 2025",
+  "Companies Act, 2013",
+  "Specific Relief Act, 1963",
+  "Foreign Exchange Management Act, 1999",
   "Data Fiduciary",
   "Data Processor",
   "sole and exclusive",
@@ -59,6 +63,7 @@ export interface ClauseParts {
 /** Splits "3.2 Calculation of the Shares: The shares ..." into its number, its title and its text. */
 export function splitClause(clause: string): ClauseParts {
   const [, number = "", rest] = /^(\d+(?:\.\d+)+)?\s*([\s\S]*)$/.exec(clause) ?? ["", "", clause];
-  const titled = /^([^:.]{2,79}[:.])\s+([\s\S]+)$/.exec(rest);
+  // Only a numbered point has a title that ends with a full stop. The first sentence of a paragraph is not a title.
+  const titled = (number ? /^([^:.]{2,79}[:.])\s+([\s\S]+)$/ : /^([^:."(]{2,79}:)\s+([\s\S]+)$/).exec(rest);
   return titled ? { number, title: titled[1], body: titled[2] } : { number, title: "", body: rest };
 }

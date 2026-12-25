@@ -1,6 +1,7 @@
 import "server-only";
 import QRCode from "qrcode";
 import type { AgreementClauseSection } from "@/lib/agreements/agreement-catalog";
+import { clauseItems, sectionNumber, tableFirst } from "@/lib/agreements/clause-items";
 import { BOTTOM, BrandedDocument, builtinLogo, newDocument } from "./branded/document";
 import { certificate, factBoxes, parties, sentence, signatures, SIGNATURE_BOX, subject, table, title } from "./branded/blocks";
 import { fullDate } from "./branded/kit";
@@ -23,6 +24,12 @@ export interface AgreementPdfInput {
   clauses: AgreementClauseSection[];
   /** The Coimbatore Startup Community is the other party: its logo stands beside the company's. */
   withCscLogo?: boolean;
+  /** The logo or photo that the second party added: a round PNG. It stands beside the company's logo on every page. */
+  partyImage?: Buffer | null;
+  /** The position of the person who represents the company. */
+  companyRole?: string;
+  /** The name of the box for the money: "Fee", or "Pay" for leaders and employees. */
+  payLabel?: string;
   signed?: { name: string; role: string; org: string; at: string; hash: string } | null;
 }
 
@@ -39,34 +46,40 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
   const { doc, f, lit } = await newDocument(input);
   const org = input.recipientOrg && input.recipientOrg !== "Individual" ? input.recipientOrg : "";
   const signed = input.signed ?? null;
+  const companyRole = input.companyRole ?? "Founder & CEO";
   const names = [COMPANY, org, input.recipientName, signed?.name ?? ""].filter(Boolean);
-  const r = new BrandedDocument(doc, f, lit, input.withCscLogo ? [await builtinLogo(doc, "csc")] : [], names);
+  const partners = input.withCscLogo ? [await builtinLogo(doc, "csc")] : input.partyImage ? [{ image: await doc.embedPng(new Uint8Array(input.partyImage)), initials: "" }] : [];
+  const r = new BrandedDocument(doc, f, lit, partners, names);
 
   title(r, input.title, input.subtitle);
   parties(r, [
-    { label: "First party", name: COMPANY, lines: ["Represented by Vikash Saravanan", "Founder & CEO", "Coimbatore, Tamil Nadu, India"] },
+    { label: "First party", name: COMPANY, lines: ["Represented by Vikash Saravanan", companyRole, "Coimbatore, Tamil Nadu, India"] },
     { label: "Second party", name: org || input.recipientName, lines: [org ? `Represented by ${input.recipientName}` : "", input.recipientRole, input.recipientEmail] },
   ]);
   subject(r, "Category", input.categoryLabel);
-  factBoxes(r, [["Reference", input.referenceCode], ["Effective date", longDate(input.effectiveDate)], ["Fee", input.compensationOrFee || "As per Schedule A"], ["Status", signed ? "Signed" : "Not Signed Yet"]]);
+  factBoxes(r, [["Reference", input.referenceCode], ["Effective date", longDate(input.effectiveDate)], [input.payLabel ?? "Fee", input.compensationOrFee || "As per Schedule A"], ["Status", signed ? "Signed" : "Not Signed Yet"]]);
 
   for (const clause of input.clauses) {
     const body = r.layoutClause(clause.body);
-    r.heading(`${clause.number}. ${clause.title}`, Math.min(body.height, 400));
+    r.heading(`${sectionNumber(clause)}. ${clause.title}`, Math.min(body.height, 400));
     r.clause(body);
-    clause.bullets?.forEach((item, i) => r.clause(r.layoutClause(/^\d+(\.\d+)+\s/.test(item) ? item : `${clause.number.replace(/\D+$/, "")}.${i + 1} ${item}`)));
-    if (clause.table) {
+    const drawTable = () => {
+      if (!clause.table) return;
+      const { headers, rows } = clause.table;
       r.y += 6;
-      const widths = clause.table.headers.map((h, i) => Math.min(60, Math.max(h.length, ...clause.table!.rows.map((row) => (row[i] ?? "").length), 8)));
-      table(r, clause.table.headers.map((h, i) => ({ title: h, width: widths[i], bold: i === 0 })), clause.table.rows);
-    }
+      const widths = headers.map((h, i) => Math.min(60, Math.max(h.length, ...rows.map((row) => (row[i] ?? "").length), 8)));
+      table(r, headers.map((h, i) => ({ title: h, width: widths[i], bold: i === 0 })), rows);
+    };
+    if (tableFirst(clause)) drawTable();
+    clauseItems(clause).forEach((item) => r.clause(r.layoutClause(item)));
+    if (!tableFirst(clause)) drawTable();
   }
 
   r.heading("Signatures", 40 + SIGNATURE_BOX);
   sentence(r, "By signing, each party confirms that it has read the entire agreement, is authorised to sign it, and agrees to be legally bound by it under Section 10A of the Information Technology Act, 2000 and the Indian Contract Act, 1872.");
   r.y += 9;
   signatures(r, [
-    { party: COMPANY, name: "Vikash Saravanan", role: "Founder & CEO", date: fullDate(input.issuedAt), hint: "Issued digitally by the company" },
+    { party: COMPANY, name: "Vikash Saravanan", role: companyRole, date: fullDate(input.issuedAt), hint: "Issued digitally by the company" },
     {
       party: signed?.org && signed.org !== "Individual" ? signed.org : org || input.recipientName,
       name: signed?.name ?? input.recipientName,
@@ -83,7 +96,7 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
       ["Signed by", [signed.name, signed.role].filter(Boolean).join(", ")],
       ["Signed in with", input.recipientEmail],
       ["Date and time", exactTime(signed.at)],
-      ["Acceptance", `All ${input.clauses.length} clauses were accepted one by one before signing`],
+      ["Acceptance", `All ${input.clauses.length} sections were accepted one by one before signing`],
       ["Seal (SHA-256)", signed.hash],
       ["Check the seal at", VERIFY.replace("https://", "")],
     ], qr);

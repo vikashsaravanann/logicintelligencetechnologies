@@ -155,6 +155,7 @@ const NON_ONBOARDING_AGREEMENT_TYPES = new Set([
   "subcontractor-dpa",
   "exit-settlement-release",
   "csc-technology-partner",
+  "founder-ceo-agreement",
 ]);
 
 /**

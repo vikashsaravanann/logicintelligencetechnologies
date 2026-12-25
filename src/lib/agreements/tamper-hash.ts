@@ -8,7 +8,7 @@ export interface CanonicalAgreementPayload {
   agreementType: string;
   effectiveDate: string;
   recipientEmail: string;
-  clauses: Array<{ id: string; number: string; title: string; body: string }>;
+  clauses: Array<{ id: string; number: string; title: string; body: string; bullets?: string[]; table?: { headers: string[]; rows: string[][] } }>;
 }
 
 export function canonicalizeAgreementJson(payload: CanonicalAgreementPayload): string {
@@ -19,6 +19,9 @@ export function canonicalizeAgreementJson(payload: CanonicalAgreementPayload): s
       id: c.id.trim(),
       number: c.number.trim(),
       title: c.title.trim(),
+      // The points and tables are part of the text, so a change in them must break the seal too.
+      ...(c.bullets?.length ? { points: c.bullets.map((item) => item.trim()) } : {}),
+      ...(c.table ? { table: { headers: c.table.headers, rows: c.table.rows } } : {}),
     })),
     effectiveDate: payload.effectiveDate.trim(),
     recipientEmail: payload.recipientEmail.trim().toLowerCase(),

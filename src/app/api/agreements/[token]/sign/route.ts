@@ -61,7 +61,7 @@ export async function POST(
     const parsed = signSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please provide your full legal name, role, accept each clause and confirm electronic consent." },
+        { error: "Please enter your full legal name and your role, accept every section, and confirm the last box." },
         { status: 400 }
       );
     }
@@ -72,7 +72,7 @@ export async function POST(
     const missing = missingClauseAcceptances(clauses.map((c, idx) => clauseKey(c, idx)), d.acceptedClauseIds);
     if (clauses.length === 0 || missing.length > 0) {
       return NextResponse.json(
-        { error: `Please accept every clause before signing (${missing.length} not accepted yet).`, missingClauseIds: missing },
+        { error: `Please read and accept every section before signing. ${missing.length} ${missing.length === 1 ? "section is" : "sections are"} not accepted yet.`, missingClauseIds: missing },
         { status: 400 },
       );
     }
@@ -88,6 +88,8 @@ export async function POST(
         number: c.number,
         title: c.title,
         body: c.body,
+        bullets: c.bullets,
+        table: c.table,
       })),
     });
 

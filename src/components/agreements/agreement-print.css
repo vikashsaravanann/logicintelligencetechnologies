@@ -36,7 +36,6 @@
   /* Keep each clause on one page when it fits. A clause taller than a page breaks
      only between sub-clauses (4.1, 4.2 ...), never through one, and its card
      border closes on both pages instead of being cut open. */
-  .agreement-clause-card,
   .agreement-audit-certificate {
     break-inside: avoid;
     page-break-inside: avoid;
@@ -48,7 +47,7 @@
   }
   .agreement-subclause,
   .agreement-table tr,
-  .agreement-clause-card > p {
+  .agreement-audit-certificate p {
     break-inside: avoid;
     page-break-inside: avoid;
   }
