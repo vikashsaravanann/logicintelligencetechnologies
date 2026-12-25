@@ -1,6 +1,6 @@
 import "server-only";
 import type { AgreementChapter, ProposalDeliverable, ProposalPhase } from "@/lib/engagements/project-record";
-import { BrandedDocument, NAVY, newDocument, WHITE } from "./branded/document";
+import { BLACK, BrandedDocument, newDocument, SKY_FILL } from "./branded/document";
 import { factBoxes, parties, sentence, signatures, SIGNATURE_BOX, subject, table, title } from "./branded/blocks";
 import { fullDate } from "./branded/kit";
 
@@ -43,9 +43,9 @@ function priceSection(r: BrandedDocument, price: PriceLines) {
   r.facts(price.rows, undefined, true);
   r.y += 6;
   r.ensure(40);
-  r.box(43.1, r.y, 509.3, 30, { fill: NAVY });
-  r.text("TOTAL", 55, r.y + 18.5, { font: r.f.semi, size: 7.5, color: WHITE, spacing: 0.9 });
-  r.right(price.total, 541, r.y + 20, { font: r.f.title, size: 12.5, color: WHITE });
+  r.box(43.1, r.y, 509.3, 30, { fill: SKY_FILL });
+  r.text("TOTAL", 55, r.y + 18.5, { font: r.f.semi, size: 7.5, color: BLACK, spacing: 0.9 });
+  r.right(price.total, 541, r.y + 20, { font: r.f.title, size: 12.5, color: BLACK });
   r.y += 36;
   if (!price.payments.length) return;
   r.heading("Payment schedule", 70);

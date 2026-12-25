@@ -137,5 +137,24 @@ describe("the Founder and CEO Agreement", () => {
     assert.match(source("src/lib/workspaces/role-provisioning.ts"), /NON_ONBOARDING_AGREEMENT_TYPES[\s\S]*?"founder-ceo-agreement"/);
   });
 
+  it("keeps the effective date apart from the day of signing", () => {
+    const early = JSON.stringify(def.roleSpecificClauses({ ...ctx, effectiveDate: "2026-05-07" }));
+    assert.match(early, /takes effect from 7 May 2026/);
+    // Work that was created later must never be stated as a fact of the effective date.
+    assert.doesNotMatch(early, /made on 7 May 2026|on the date of this Agreement/i);
+    assert.match(early, /On the Date of Signature, the work of the Founder/);
+  });
+
   it("is one of the templates", () => assert.ok(ALL_AGREEMENTS.includes(def)));
+});
+
+describe("the colours of the documents", () => {
+  it("all text and the QR code are black, and the old ink blue is gone", () => {
+    for (const file of ["src/lib/pdf/branded/document.ts", "src/lib/pdf/branded/blocks.ts", "src/lib/pdf/agreement-pdf.ts", "src/lib/pdf/quotation-pdf-generator.ts", "src/lib/pdf/proposal-pdf.ts"]) {
+      const code = source(file);
+      assert.doesNotMatch(code, /0b2a5b|\bNAVY\b|color: (?:SKY|WHITE)/, file);
+    }
+    assert.match(source("src/lib/pdf/agreement-pdf.ts"), /dark: "#000000"/);
+    assert.match(source("src/lib/pdf/branded/document.ts"), /Logic Intelligence Technologies, Coimbatore, Tamil Nadu/);
+  });
 });

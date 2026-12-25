@@ -22,9 +22,10 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "parties",
       title: "Parties and Purpose",
-      body: `This President, Founder and CEO Agreement ("Agreement", Reference: ${ctx.referenceCode}) is made on ${date} between ${lit} ("Business"), a micro enterprise registered under Udyam number ${COMPANY.registration.msmeUdyamNumber}, of ${COMPANY.address}, and ${founder} (${ctx.recipientEmail}) ("Founder"), who founded the Business, owns it and leads it as President and Chief Executive Officer.`,
+      body: `This President, Founder and CEO Agreement ("Agreement", Reference: ${ctx.referenceCode}) takes effect from ${date} ("Effective Date"). It is made between ${lit} ("Business"), a micro enterprise registered under Udyam number ${COMPANY.registration.msmeUdyamNumber}, of ${COMPANY.address}, and ${founder} (${ctx.recipientEmail}) ("Founder"), who founded the Business, owns it and leads it as President and Chief Executive Officer.`,
       bullets: [
         "Purpose. This Agreement records in one place who owns the Business, who leads it, how decisions are made, how its work and money are protected, and what happens when it becomes a private limited company.",
+        "Dates. This Agreement applies from the Effective Date. It is signed later, on the date shown in its certificate of electronic signature (\"Date of Signature\"). The facts are stated as they are on the Date of Signature. The words \"today\" and \"so far\" mean this date.",
         "Two capacities. The Founder signs as a person. The Business is represented by the same person, because he is its only owner today. Section {nature} explains what this means in law.",
         "The Company. \"Company\" means the company that will take over the Business under Sections {incorporation} and {transfer}. After the adoption described in Section {nature}, every reference to the Business includes the Company.",
         "Schedules. Schedule A records the particulars. Schedule B lists the points that are still open. Schedule C is the record of the work created so far. All three are part of this Agreement.",
@@ -64,7 +65,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       title: "Appointment as President, Founder and CEO",
       body: `${founder} is the President, Founder and Chief Executive Officer of ${lit}. He holds the first position in the Business.`,
       bullets: [
-        "Founder. The title \"Founder\" describes a fact. It remains his for life, whatever office he holds later. There is no other founder on the date of this Agreement.",
+        "Founder. The title \"Founder\" describes a fact. It remains his for life, whatever office he holds later. There is no other founder on the Date of Signature.",
         "President. As President, he represents the Business to clients, partners, authorities, the press and the public.",
         "Chief Executive Officer. He leads the Business from its start and continues to do so without interruption when the Company takes over.",
         "Other leadership positions. Until he appoints other people in writing, he also carries the duties of the other leadership positions, such as technology, product, operations, finance and marketing.",
@@ -116,7 +117,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "ownership",
       title: "Ownership of the Business Today",
-      body: `The Founder declares that, on ${date}, he is the only owner of the Business.`,
+      body: `The Founder declares that he has been the only owner of the Business since ${date} and still is on the Date of Signature.`,
       bullets: [
         "Sole owner. The Founder owns 100% of the Business and of the Business Assets. No other person holds a share, an option or a right to the profit.",
         "No spoken promises. A share in the Business or in the Company can be promised only in a written agreement that the Founder has signed. Nobody can rely on a spoken promise or on a chat message.",
@@ -144,7 +145,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "incorporation",
       title: "Incorporation as a Private Limited Company",
-      body: "The Founder intends to turn the Business into a private limited company when its income, its clients or its investors make this useful. The Founder decides the date. The steps are:",
+      body: "The Founder intends to turn the Business into a private limited company when its income, its clients or its investors make this useful. He plans this step for 2027, and for 31 December 2028 at the latest. This is a plan, not a promise to others. The steps are:",
       table: {
         headers: ["Step", "What is done", "Companies Act, 2013"],
         rows: [
@@ -306,7 +307,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       title: "Intellectual Property",
       body: "The work of the Founder is the most important asset of the Business. It must belong to the Business without any doubt.",
       bullets: [
-        "Existing work. All Intellectual Property that the Founder has created for the Business before today belongs to the Business. This includes the source code, designs, models, prompts, documents and data of its website and its products.",
+        "Existing work. All Intellectual Property that the Founder has created for the Business up to today belongs to the Business. This includes the source code, designs, models, prompts, documents and data of its website and its products.",
         "Future work. All Intellectual Property that the Founder creates for the Business in future belongs to it from the moment of its creation.",
         "Assignment to the Company. With the transfer in Section {transfer}, the Founder assigns all this Intellectual Property to the Company in a separate signed deed that lists the works, beginning with Schedule C. The assignment is worldwide, for the full term of the rights, and includes every known way of use.",
         "Name of the author. The Founder keeps the right to be named as the author of his work.",
@@ -490,7 +491,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "scheduleA",
       title: "Schedule A: Particulars",
-      body: "These facts are recorded on the date of this Agreement:",
+      body: "These facts are recorded on the Date of Signature:",
       table: {
         headers: ["Particular", "Recorded value"],
         rows: [
@@ -505,7 +506,8 @@ function sections(ctx: AgreementRenderContext): Section[] {
           ["Email of the Founder", ctx.recipientEmail],
           ["Ownership today", "100% of the Business"],
           ["Pay", ctx.compensationOrFee || "As set out in Section {pay}"],
-          ["Date of this Agreement", date],
+          ["Effective Date", date],
+          ["Date of Signature", "The date in the certificate of electronic signature"],
         ],
       },
       mandatoryAck: true,
@@ -513,11 +515,11 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "scheduleB",
       title: "Schedule B: Points to Decide Before Incorporation",
-      body: "Nothing in this list is decided yet. The Founder decides each point in writing before the Company is formed.",
+      body: "These points are not decided finally yet. The Founder decides each of them in writing before the Company is formed.",
       table: {
         headers: ["Point", "Position today", "Advice from"],
         rows: [
-          ["Date of incorporation", "Open", "Chartered accountant"],
+          ["Date of incorporation", "Planned for 2027, and for 31 December 2028 at the latest", "Chartered accountant"],
           ["Private limited company or One Person Company", "Open. This Agreement expects a private limited company", "Company secretary"],
           ["Second member and second director", "Open", "Company secretary"],
           ["Authorised and paid-up capital, and number of Shares", "Open", "Chartered accountant"],
@@ -535,7 +537,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
     {
       key: "scheduleC",
       title: "Schedule C: Record of the Work",
-      body: "On the date of this Agreement, the work of the Founder for the Business includes:",
+      body: "On the Date of Signature, the work of the Founder for the Business includes:",
       table: {
         headers: ["Area", "What has been created"],
         rows: [

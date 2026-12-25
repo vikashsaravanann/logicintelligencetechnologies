@@ -90,7 +90,7 @@ export async function generateAgreementPdf(input: AgreementPdfInput): Promise<Bu
   ]);
 
   if (signed) {
-    const qr = await doc.embedPng(new Uint8Array(await QRCode.toBuffer(`${VERIFY}?hash=${signed.hash}`, { margin: 0, width: 300, color: { dark: "#0b2a5b", light: "#ffffff" } })));
+    const qr = await doc.embedPng(new Uint8Array(await QRCode.toBuffer(`${VERIFY}?hash=${signed.hash}`, { margin: 0, width: 300, color: { dark: "#000000", light: "#ffffff" } })));
     r.heading("Certificate of Electronic Signature", 100);
     certificate(r, [
       ["Signed by", [signed.name, signed.role].filter(Boolean).join(", ")],

@@ -322,7 +322,7 @@ export function AgreementSigning({ agreement, currentUserEmail, loginHref }: { a
               </div>
               <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0 flex-1">
-                  <p className={`${handwriting.className} select-none text-4xl leading-snug text-[#1E3A8A] [overflow-wrap:anywhere] sm:text-5xl`}>{name}</p>
+                  <p className={`${handwriting.className} select-none text-4xl leading-snug text-black [overflow-wrap:anywhere] sm:text-5xl`}>{name}</p>
                   <div aria-hidden className="mt-2 h-0.5 w-full max-w-56 bg-gradient-to-r from-[#0B2545] via-[#0B2545]/60 to-transparent" />
                   <p className="mt-1.5 text-xs font-medium text-[#334155] [overflow-wrap:anywhere]">{[role, org].filter((x) => x.trim()).join(", ")}</p>
                 </div>

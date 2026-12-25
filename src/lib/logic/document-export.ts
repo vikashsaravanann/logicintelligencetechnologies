@@ -327,7 +327,7 @@ const runs = (text: string) => text.split(/\*\*(.+?)\*\*/g).flatMap((part, i) =>
 
 /** A chat answer as a PDF in the company's document design. Tamil is printed with its own font. */
 export async function generatePdfBytes(content: string, title?: string): Promise<{ bytes: Uint8Array; indicNotice: boolean }> {
-  const { BrandedDocument, newDocument, BAND, CW, GREY, INK, L, NAVY, EDGE } = await import("@/lib/pdf/branded/document");
+  const { BrandedDocument, newDocument, BAND, BLACK, CW, L, EDGE, SKY } = await import("@/lib/pdf/branded/document");
   const { table, title: documentTitle } = await import("@/lib/pdf/branded/blocks");
   const blocks = parseMarkdownBlocks(content);
   const opening = blocks[0]?.type === "heading" ? blocks[0] : null;
@@ -341,7 +341,7 @@ export async function generatePdfBytes(content: string, title?: string): Promise
   documentTitle(r, name);
   r.y += 6;
 
-  const lines = (parts: { text: string; strong: boolean }[], x: number, size = 9, leading = 13.4, color = INK, before?: () => void) => {
+  const lines = (parts: { text: string; strong: boolean }[], x: number, size = 9, leading = 13.4, color = BLACK, before?: () => void) => {
     r.rich(parts, size, CW - (x - L)).forEach((line, i) => {
       r.ensure(leading);
       if (i === 0) before?.();
@@ -357,7 +357,7 @@ export async function generatePdfBytes(content: string, title?: string): Promise
       } else {
         r.ensure(34);
         r.y += 5;
-        lines([{ text: plain(b.text), strong: true }], L, 9.5, 14, NAVY);
+        lines([{ text: plain(b.text), strong: true }], L, 9.5, 14, BLACK);
       }
     } else if (b.type === "paragraph") {
       lines(runs(b.text), L);
@@ -365,11 +365,11 @@ export async function generatePdfBytes(content: string, title?: string): Promise
     } else if (b.type === "quote") {
       const top = r.y;
       const pages = r.pages.length;
-      lines(runs(b.text), L + 12, 9, 13.4, GREY);
-      if (pages === r.pages.length) r.c.rect(L, top + 1, 2.25, r.y - top, { fill: NAVY });
+      lines(runs(b.text), L + 12, 9, 13.4, BLACK);
+      if (pages === r.pages.length) r.c.rect(L, top + 1, 2.25, r.y - top, { fill: SKY });
       r.y += 5;
     } else if (b.type === "bullet" || b.type === "numbered") {
-      lines(runs(b.text), L + 18, 9, 13.4, INK, () => r.text(b.type === "bullet" ? "•" : b.num, L + 4, r.y + 10, { font: f.bold, size: 9, color: NAVY }));
+      lines(runs(b.text), L + 18, 9, 13.4, BLACK, () => r.text(b.type === "bullet" ? "•" : b.num, L + 4, r.y + 10, { font: f.bold, size: 9, color: BLACK }));
       r.y += 2;
     } else if (b.type === "code") {
       const code = b.code.split("\n").flatMap((line) => {
@@ -379,7 +379,7 @@ export async function generatePdfBytes(content: string, title?: string): Promise
       for (const { text: line, indent } of code) {
         r.ensure(12);
         r.c.rect(L, r.y, CW, 12.2, { fill: BAND });
-        r.text(line, L + 9 + indent, r.y + 8.8, { font: f.regular, size: 8, color: NAVY });
+        r.text(line, L + 9 + indent, r.y + 8.8, { font: f.regular, size: 8, color: BLACK });
         r.y += 12;
       }
       r.y += 8;

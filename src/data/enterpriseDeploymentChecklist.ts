@@ -2,7 +2,7 @@
  * Canonical 50-Point Enterprise Deployment Checklist Data.
  *
  * Source: LIT_50_Point_Enterprise_Deployment_Checklist.pdf (Version 1.0)
- * SHA-256: c29bab185c54eda6396abe7a3d536db74813dd4070c96512afaed774c1c3b605
+ * SHA-256: c81a9551450c860a7ae41335934668b04402823156866de1d9c40572ac1e0278
  * Scope: 8 Phases, 50 Checkpoints.
  *
  * NOTE: This is the official enterprise engineering protocol, NOT the public
@@ -41,7 +41,7 @@ export const ENTERPRISE_CHECKLIST_METADATA: EnterpriseChecklistMetadata = {
   document_title: "The 50-Point Enterprise Deployment Checklist",
   document_version: "1.0",
   source_file: "LIT_50_Point_Enterprise_Deployment_Checklist.pdf",
-  source_pdf_sha256: "c29bab185c54eda6396abe7a3d536db74813dd4070c96512afaed774c1c3b605",
+  source_pdf_sha256: "c81a9551450c860a7ae41335934668b04402823156866de1d9c40572ac1e0278",
   source_pages: 9,
   phase_count: 8,
   checkpoint_count: 50,

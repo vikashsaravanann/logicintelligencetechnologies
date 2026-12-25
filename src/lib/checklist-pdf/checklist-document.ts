@@ -1,6 +1,6 @@
 import "server-only";
 import { ENTERPRISE_CHECKPOINTS } from "@/data/enterpriseDeploymentChecklist";
-import { BrandedDocument, INK, L, NAVY, newDocument, R, ROW_LINE } from "@/lib/pdf/branded/document";
+import { BLACK, BrandedDocument, L, newDocument, R, ROW_LINE, SKY } from "@/lib/pdf/branded/document";
 import { factBoxes, sentence, table, title } from "@/lib/pdf/branded/blocks";
 import { wrap } from "@/lib/pdf/branded/kit";
 
@@ -42,12 +42,12 @@ export async function generateChecklistPdf(): Promise<{ bytes: Uint8Array; pages
       r.ensure(height);
       if (r.y === 100.5) r.y += 8.5;
       pages[point.number] = r.pages.length;
-      r.box(L + 4, r.y + 7, 11, 11, { stroke: NAVY, radius: 2 });
-      head.forEach((line, i) => r.text(line, TEXT_X, r.y + 16 + i * 11.5, { font: f.bold, size: 8.6, color: NAVY }));
+      r.box(L + 4, r.y + 7, 11, 11, { stroke: SKY, radius: 2 });
+      head.forEach((line, i) => r.text(line, TEXT_X, r.y + 16 + i * 11.5, { font: f.bold, size: 8.6, color: BLACK }));
       let y = r.y + 16 + head.length * 11.5;
       for (const part of parts) {
-        r.text(part.label, TEXT_X, y, { font: f.semi, size: 7.1, color: NAVY });
-        part.lines.forEach((line, i) => r.text(line, TEXT_X + 76, y + i * 10.6, { font: f.regular, size: 7.6, color: INK }));
+        r.text(part.label, TEXT_X, y, { font: f.semi, size: 7.1, color: BLACK });
+        part.lines.forEach((line, i) => r.text(line, TEXT_X + 76, y + i * 10.6, { font: f.regular, size: 7.6, color: BLACK }));
         y += part.lines.length * 10.6 + 3;
       }
       r.y += height;

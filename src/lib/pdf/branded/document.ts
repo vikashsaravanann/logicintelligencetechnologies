@@ -7,8 +7,10 @@ import { emphasise, splitClause, type TextRun } from "./emphasis";
 
 /**
  * The document design of Logic Intelligence Technologies: A4, logos at the top left, the company's address at the top
- * right, navy section headings with a rule, and a footer with the page number. It is the same system as the documents
- * of the Coimbatore Startup Community. Every distance is in points from the top left of the page.
+ * right, section headings with a rule, and a footer with the reference, the logo and the page number. It is the same
+ * layout as the documents of the Coimbatore Startup Community with other colours: all text is black, the page is white,
+ * and light sky blue is used only for lines, boxes and the heads of tables. Every distance is in points from the top
+ * left of the page.
  */
 
 export const W = 594.96;
@@ -19,17 +21,19 @@ export const CW = R - L;
 export const TOP = 100.5;
 export const BOTTOM = 776;
 
-export const NAVY = hex("#0b2a5b");
-export const INK = hex("#1b2433");
-export const MUTED = hex("#6b7686");
-export const GREY = hex("#4a5568");
+/** All text. */
+export const BLACK = hex("#000000");
 export const WHITE = hex("#ffffff");
-export const BAND = hex("#f3f5fa");
-export const BOX = hex("#fafbfd");
-export const EDGE = hex("#e1e5ee");
-export const EDGE_STRONG = hex("#cfd5e1");
-export const ROW_LINE = hex("#e8ebf2");
-const LOGO_RING = hex("#d9dee8");
+/** Lines that stand out, such as the rule below a section heading. */
+export const SKY = hex("#38bdf8");
+/** Boxes that stand out, with black text on them: the head of a table, the status and the total. */
+export const SKY_FILL = hex("#bae6fd");
+export const BAND = hex("#e8f6fe");
+export const BOX = hex("#f6fcff");
+export const EDGE = hex("#c5e8fa");
+export const EDGE_STRONG = hex("#9ddaf7");
+export const ROW_LINE = hex("#d9f0fc");
+const LOGO_RING = hex("#9ddaf7");
 
 export interface DocumentFonts {
   regular: PDFFont;
@@ -55,6 +59,8 @@ export interface Logo {
   image: PDFImage | null;
   initials: string;
 }
+
+const COMPANY_NAME = "LOGIC INTELLIGENCE TECHNOLOGIES";
 
 type Segment = { text: string; font: PDFFont };
 type Word = Segment[];
@@ -115,9 +121,12 @@ export class BrandedDocument {
     this.c = new Canvas(this.doc.addPage([W, H]), H);
     this.pages.push(this.c);
     [this.lit, ...this.partners].forEach((logo, i) => this.logo(logo, 43.1 + i * 52.15, 40.1, 44.4));
-    this.right("LOGIC INTELLIGENCE TECHNOLOGIES", R, 56, { font: this.f.brandSemi, size: 7.5, color: NAVY, spacing: 0.9 });
-    this.right("www.logicintelligencetechnologies.in", R, 67.5, { font: this.f.regular, size: 7, color: MUTED });
-    this.right("hello@logicintelligencetechnologies.in", R, 77.5, { font: this.f.regular, size: 7, color: MUTED });
+    // The three lines are centred below each other, and the block has the same middle as the logos.
+    const name: Style = { font: this.f.brandSemi, size: 7.5, color: BLACK, spacing: 0.9 };
+    const middle = R - spacedWidth(COMPANY_NAME, name) / 2;
+    this.centred(COMPANY_NAME, middle, 53.4, name);
+    this.centred("www.logicintelligencetechnologies.in", middle, 64.6, { font: this.f.regular, size: 7, color: BLACK });
+    this.centred("hello@logicintelligencetechnologies.in", middle, 75.2, { font: this.f.regular, size: 7, color: BLACK });
     this.y = TOP;
   }
 
@@ -161,19 +170,19 @@ export class BrandedDocument {
     });
     if (!logo.image) {
       const fs = size * 0.3;
-      this.centred(logo.initials, x + size / 2, y + size / 2 + fs * 0.36, { font: this.f.title, size: fs, color: NAVY });
+      this.centred(logo.initials, x + size / 2, y + size / 2 + fs * 0.36, { font: this.f.title, size: fs, color: BLACK });
     }
   }
 
-  /** Section heading with its navy rule. Starts a new page when `keep` points of content would not fit below it. */
+  /** Section heading with its rule. Starts a new page when `keep` points of content would not fit below it. */
   heading(title: string, keep: number) {
-    const style: Style = { font: this.f.title, size: 8.625, color: NAVY, spacing: 0.9 };
+    const style: Style = { font: this.f.title, size: 8.625, color: BLACK, spacing: 0.9 };
     const lines = this.wrapSpaced(title.toUpperCase(), style, CW);
     if (this.y + 20.3 + 14.3 + (lines.length - 1) * 12.5 + keep > BOTTOM) this.newPage();
     this.y += this.y === TOP ? 9 : 14.3;
     lines.forEach((line, i) => this.text(line, L, this.y + 9 + i * 12.5, style));
     this.y += 14.3 + (lines.length - 1) * 12.5;
-    this.c.rect(L, this.y, CW, 1.5, { fill: NAVY });
+    this.c.rect(L, this.y, CW, 1.5, { fill: SKY });
     this.y += 6;
   }
 
@@ -196,9 +205,9 @@ export class BrandedDocument {
       this.c = c;
       c.rect(L, 782.25, CW, 0.75, { fill: EDGE });
       this.logo(this.lit, 285.4, 787.1, 24.7);
-      this.centred("Logic Intelligence Technologies, Coimbatore, India", 297.6, 819, { font: this.f.brandSemi, size: 5.625, color: NAVY, spacing: 0.6 });
-      if (left) this.text(left, L, 819, { font: this.f.regular, size: 6, color: MUTED });
-      this.right(`Page ${i + 1} of ${this.pages.length}`, R, 819, { font: this.f.regular, size: 6, color: MUTED });
+      this.centred("Logic Intelligence Technologies, Coimbatore, Tamil Nadu", 297.6, 819, { font: this.f.brandSemi, size: 5.625, color: BLACK, spacing: 0.6 });
+      if (left) this.text(left, L, 819, { font: this.f.regular, size: 6, color: BLACK });
+      this.right(`Page ${i + 1} of ${this.pages.length}`, R, 819, { font: this.f.regular, size: 6, color: BLACK });
     });
   }
 
@@ -239,7 +248,7 @@ export class BrandedDocument {
     return word.flatMap((s) => wrap(s.text, s.font, size, width).map((text) => [{ text, font: s.font }]));
   }
 
-  drawLine(words: Word[], x: number, y: number, size: number, color = INK) {
+  drawLine(words: Word[], x: number, y: number, size: number, color = BLACK) {
     const space = widthOf(" ", this.f.regular, size);
     let cx = x;
     words.forEach((word, index) => {
@@ -264,14 +273,14 @@ export class BrandedDocument {
     this.ensure(height);
     if (this.y === TOP) this.y += 8.5;
     const base = this.y + 13.1;
-    if (number) this.text(number, 47.25, base, { font: this.f.bold, size: BODY, color: NAVY });
+    if (number) this.text(number, 47.25, base, { font: this.f.bold, size: BODY, color: BLACK });
     lines.forEach((line, i) => this.drawLine(line, x, base + i * LINE, BODY));
     this.y += height;
     this.c.rect(L, this.y - 0.75, CW, 0.75, { fill: ROW_LINE });
   }
 
   /** A paragraph with bold parts. */
-  paragraph(parts: TextRun[], size = 7.5, leading = 10.9, color = INK) {
+  paragraph(parts: TextRun[], size = 7.5, leading = 10.9, color = BLACK) {
     const lines = this.rich(parts, size, CW);
     this.ensure(lines.length * leading);
     lines.forEach((line, i) => this.drawLine(line, L, this.y + 8 + i * leading, size, color));
@@ -283,7 +292,7 @@ export class BrandedDocument {
     const lines = this.rich([{ text: `${lead} `, strong: true }, ...emphasise(text)], 7.875, CW - 24);
     const h = lines.length * 11.4 + 11;
     this.c.rect(L, this.y, CW, h, { fill: BAND });
-    this.c.rect(L, this.y, 2.25, h, { fill: NAVY });
+    this.c.rect(L, this.y, 2.25, h, { fill: SKY });
     lines.forEach((line, i) => this.drawLine(line, L + 13, this.y + 14 + i * 11.4, 7.875));
     this.y += h;
   }
@@ -294,8 +303,8 @@ export class BrandedDocument {
       const lines = wrap(value, this.f.regular, 7.5, right - 158);
       const h = lines.length * 10.6 + 6.4;
       this.ensure(h);
-      this.text(label, 52.5, this.y + 11.2, { font: this.f.regular, size: 7.125, color: MUTED });
-      const style: Style = { font: this.f.semi, size: 7.5, color: INK };
+      this.text(label, 52.5, this.y + 11.2, { font: this.f.regular, size: 7.125, color: BLACK });
+      const style: Style = { font: this.f.semi, size: 7.5, color: BLACK };
       lines.forEach((line, i) => (amounts ? this.right(line, 541, this.y + 11.2 + i * 10.6, style) : this.text(line, 150, this.y + 11.2 + i * 10.6, style)));
       this.y += h;
       this.c.rect(L, this.y - 0.75, CW, 0.75, { fill: ROW_LINE });

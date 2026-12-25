@@ -1,6 +1,6 @@
 import { STANDARD_QUOTATION_TERMS } from "@/lib/quotations/pricing";
 import crypto from "crypto";
-import { BrandedDocument, NAVY, newDocument, WHITE } from "./branded/document";
+import { BLACK, BrandedDocument, newDocument, SKY_FILL } from "./branded/document";
 import { factBoxes, parties, sentence, subject, table, title } from "./branded/blocks";
 
 // Verified LIT Corporate Credentials
@@ -198,9 +198,9 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   r.ensure(sums.length * 16 + 60);
   r.facts(sums, undefined, true);
   r.y += 6;
-  r.box(43.1, r.y, 509.3, 30, { fill: NAVY });
-  r.text("TOTAL PAYABLE", 55, r.y + 18.5, { font: f.semi, size: 7.5, color: WHITE, spacing: 0.9 });
-  r.right(formatPaiseToINR(data.totalPayablePaise), 541, r.y + 20, { font: f.title, size: 12.5, color: WHITE });
+  r.box(43.1, r.y, 509.3, 30, { fill: SKY_FILL });
+  r.text("TOTAL PAYABLE", 55, r.y + 18.5, { font: f.semi, size: 7.5, color: BLACK, spacing: 0.9 });
+  r.right(formatPaiseToINR(data.totalPayablePaise), 541, r.y + 20, { font: f.title, size: 12.5, color: BLACK });
   r.y += 36;
   sentence(r, `In words: ${paiseToIndianRupeesWords(data.totalPayablePaise)}`, true);
 
