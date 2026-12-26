@@ -43,3 +43,10 @@ CREATE TABLE IF NOT EXISTS storage.buckets (
 );
 
 GRANT USAGE ON SCHEMA auth, storage, public TO anon, authenticated, service_role;
+
+-- Stand-in for the function that a later migration creates: no super admin in the test database.
+CREATE OR REPLACE FUNCTION public.is_super_admin() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
+
+-- Minimal storage.objects, only so that policies on it can be declared.
+CREATE TABLE IF NOT EXISTS storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text);
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;

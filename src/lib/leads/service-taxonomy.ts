@@ -207,9 +207,9 @@ const CATEGORY_MATCHERS: CategoryMatcher[] = [
   {
     category: "AI_AUTOMATION",
     keywords: [
-      /\b(ai\s*automation|workflow\s*automation|rpa|robotic\s*process\s*automation|zapier|make\.com|n8n|automated\s*pipeline|document\s*parsing|ocr|intelligent\s*automation|data\s*extraction)\b/i,
+      /\b(ai\s*automation|workflow\s*automation|rpa|robotic\s*process\s*automation|zapier|make\.com|automated\s*pipeline|document\s*parsing|ocr|intelligent\s*automation|data\s*extraction)\b/i,
     ],
-    techStackKeywords: ["n8n", "zapier", "make", "make.com", "langchain", "llamaindex", "openrouter", "airflow", "tesseract", "python"],
+    techStackKeywords: ["zapier", "make", "make.com", "langchain", "llamaindex", "openrouter", "airflow", "tesseract", "python"],
     industryKeywords: ["back-office", "finance operations", "legal tech", "insurance processing", "customer operations"],
     directAliases: [
       "ai_automation",
@@ -816,7 +816,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
   AI_AUTOMATION: {
     category: "AI_AUTOMATION",
     displayName: "AI Workflow Automation & RPA",
-    tagline: "Autonomous backend pipelines, automated document parsing, n8n workflows, and hands-free operations.",
+    tagline: "Autonomous backend pipelines, automated document parsing, connected workflows, and hands-free operations.",
     pricingGuidance: {
       startingPrice: "₹18,999",
       startingPriceInINR: 18999,
@@ -829,7 +829,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
         name: "Automated Workflow Pack",
         startingPrice: "₹18,999",
         startingPriceInINR: 18999,
-        description: "Up to 3 multi-step automated workflows (e.g. Lead triage, CRM sync, WhatsApp alerts via n8n).",
+        description: "Up to 3 multi-step automated workflows (e.g. Lead triage, CRM sync, WhatsApp alerts).",
         targetAudience: "Small businesses seeking to eliminate repetitive manual copy-pasting.",
       },
       {
@@ -851,7 +851,7 @@ const SERVICE_OFFER_CATALOG: Record<ServiceCategory, ServiceOfferDetails> = {
     ],
     deliveryTimeline: "5–10 working days for Starter; 2–4 weeks for Document Pipelines",
     technicalScopeHints: [
-      "Self-hosted n8n or Temporal durable execution engine",
+      "Durable workflow engine",
       "LLM vision & structured JSON extraction (OpenAI / Claude / Gemini)",
       "Webhook receivers with automatic retry mechanisms and error dead-letter queues",
       "End-to-end audit logs tracking every processed payload",

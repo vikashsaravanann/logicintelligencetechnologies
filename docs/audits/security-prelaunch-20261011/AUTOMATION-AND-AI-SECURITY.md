@@ -53,9 +53,9 @@ The platform's interactive AI assistant (`src/lib/ai/groq-chatbot.ts`) operates 
 
 ---
 
-## 3. Cryptographically Signed Inbound Webhooks (n8n Integration)
+## 3. Cryptographically Signed Inbound Webhooks
 
-External workflow orchestrators (e.g., n8n) trigger asynchronous events via `/api/automation/callback/route.ts`. The platform enforces cryptographic verification implemented in `src/lib/automation/webhook-signing.ts`:
+External workflow orchestrators trigger asynchronous events via `/api/automation/callback/route.ts`. The platform enforces cryptographic verification implemented in `src/lib/automation/webhook-signing.ts`:
 
 ### Verification Protocol
 

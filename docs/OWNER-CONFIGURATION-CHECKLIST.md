@@ -10,10 +10,10 @@
 
 ## 1. Executive Summary & Compliance Mandate
 
-This checklist specifies the exact manual configuration steps required from the **Executive Project Owner** to authorize, unblock, and securely connect third-party provider accounts (Vercel, Zoho, Render, Supabase, Razorpay, n8n) across all four Logic Intelligence Technologies repositories.
+This checklist specifies the exact manual configuration steps required from the **Executive Project Owner** to authorize, unblock, and securely connect third-party provider accounts (Vercel, Zoho, Render, Supabase, Razorpay) across all four Logic Intelligence Technologies repositories.
 
 > [!CRITICAL]
-> **Zero Secrets Policy:** Never commit secret values, API keys, SMTP passwords, database connection strings, or private tokens to Git repositories or markdown documentation. All secrets must be entered directly into encrypted provider dashboards (GitHub Secrets, Vercel Environment Variables, Render Environment Variables, Supabase Dashboard, or n8n Credentials Vault).
+> **Zero Secrets Policy:** Never commit secret values, API keys, SMTP passwords, database connection strings, or private tokens to Git repositories or markdown documentation. All secrets must be entered directly into encrypted provider dashboards (GitHub Secrets, Vercel Environment Variables, Render Environment Variables or Supabase Dashboard).
 
 ---
 
@@ -108,8 +108,8 @@ For **both** mailboxes independently:
 1. Log in to the respective Zoho account at `accounts.zoho.in`.
 2. Navigate to **Security** -> **App Passwords**.
 3. Click **Generate New Password**:
-   - For `hello`: App Name = `LIT Production - Hello Pool (Vercel & n8n)`
-   - For `no-reply`: App Name = `LIT Production - NoReply Pool (Vercel & n8n)`
+   - For `hello`: App Name = `LIT Production - Hello Pool (Vercel)`
+   - For `no-reply`: App Name = `LIT Production - NoReply Pool (Vercel)`
 4. Copy the 16-character generated application password. (Never use the owner's master login password).
 
 ### 3.4 DNS Deliverability Authentication (SPF, DKIM, DMARC)
@@ -150,33 +150,6 @@ SMTP_SECURE="true"
 SMTP_USER="hello@logicintelligencetechnologies.in"
 SMTP_PASS="<16_CHAR_ZOHO_APP_PASSWORD_HELLO>"
 ```
-
-### 3.6 Central n8n SMTP Credentials Setup
-In the n8n Dashboard (`https://automation.logicintelligencetechnologies.in/`):
-1. Navigate to **Settings** -> **Credentials**.
-2. Click **Add Credential** -> Select **SMTP**:
-   - **Name:** `LIT Zoho SMTP - Hello`
-   - **User:** `hello@logicintelligencetechnologies.in`
-   - **Password:** `<16_CHAR_ZOHO_APP_PASSWORD_HELLO>`
-   - **Host:** `smtppro.zoho.in`
-   - **Port:** `465`
-   - **SSL/TLS:** Enabled
-3. Repeat for No-Reply:
-   - **Name:** `LIT Zoho SMTP - No-Reply`
-   - **User:** `no-reply@logicintelligencetechnologies.in`
-   - **Password:** `<16_CHAR_ZOHO_APP_PASSWORD_NOREPLY>`
-   - **Host:** `smtppro.zoho.in`
-   - **Port:** `465`
-   - **SSL/TLS:** Enabled
-4. Save and run the built-in credential test for both accounts.
-
-### 3.7 Verification via Production Endpoint
-Once configured, execute the non-destructive status probe:
-```bash
-curl -s -H "Authorization: Bearer $ADMIN_SESSION_TOKEN" \
-  https://www.logicintelligencetechnologies.in/api/admin/smtp-verify
-```
-**Pass Criteria:** Returns HTTP 200 with `hello_status: "CONNECTED"` and `noreply_status: "CONNECTED"`.
 
 ---
 
@@ -231,19 +204,7 @@ In the Supabase Dashboard for each project, navigate to **Authentication** -> **
 
 ---
 
-## 7. Section 6: Central n8n Host & Secret Management
-
-1. Access the central n8n instance at `https://automation.logicintelligencetechnologies.in/`.
-2. Confirm Caddy v2 TLS reverse proxy is healthy (SSL certificate valid, HTTP/2 supported).
-3. Confirm API access:
-   - Navigate to **Settings** -> **n8n API**.
-   - Confirm an active API Key exists and is stored securely as `N8N_API_KEY` in deployment tools.
-4. Confirm webhook HMAC verification secret:
-   - Verify that all inbound webhooks from Healthcare (`/outbox`), Corporate (`/leads`), and VoiceShield validate HMAC SHA-256 signatures before executing workflow steps.
-
----
-
-## 8. Owner Sign-Off & Verification Matrix
+## 7. Owner Sign-Off & Verification Matrix
 
 Before granting production release authorization, the owner must complete this checklist:
 
@@ -251,8 +212,7 @@ Before granting production release authorization, the owner must complete this c
 - [ ] **2. GitHub Secrets Configured:** `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` updated on all 4 GitHub repositories.
 - [ ] **3. Zoho HELLO Mailbox Active:** App password generated for `hello@logicintelligencetechnologies.in` and added to Vercel/Render.
 - [ ] **4. Zoho NOREPLY Mailbox Active:** App password generated for `no-reply@logicintelligencetechnologies.in` (exact spelling) and added to Vercel/Render.
-- [ ] **5. n8n SMTP Credentials Saved:** Both Zoho accounts tested green in n8n Credentials Vault.
-- [ ] **6. Render Services Verified:** Auto-deploy active on `main` for services `srv-db3a68vlk1mc739um630`, `srv-daropnvavr4c73fimjvg`, `srv-dagt0u142hec73evfifg`.
-- [ ] **7. Supabase Auth Redirects Updated:** Canonical domain callbacks allowlisted.
-- [ ] **8. Razorpay Gated in Test Mode:** No real charges enabled without explicit release ticket.
-- [ ] **9. Formal Release Sign-Off:** Execute production release command with approved `$RELEASE_ID`.
+- [ ] **5. Render Services Verified:** Auto-deploy active on `main` for services `srv-db3a68vlk1mc739um630`, `srv-daropnvavr4c73fimjvg`, `srv-dagt0u142hec73evfifg`.
+- [ ] **6. Supabase Auth Redirects Updated:** Canonical domain callbacks allowlisted.
+- [ ] **7. Razorpay Gated in Test Mode:** No real charges enabled without explicit release ticket.
+- [ ] **8. Formal Release Sign-Off:** Execute production release command with approved `$RELEASE_ID`.

@@ -61,13 +61,6 @@ const KNOWN_REDIRECTS = new Map([
   ['/profile', '/settings'],
   ['/admin/leads', '/admin/intake'],
   ['/admin/ai-leads', '/admin/intake'],
-  ['/admin/outreach', '/admin/emails'],
-  ['/admin/outreach/studio', '/admin/emails'],
-  ['/admin/outreach/queue', '/admin/emails'],
-  ['/admin/outreach/suppression', '/admin/emails'],
-  ['/admin/outreach/analytics', '/admin/emails'],
-  ['/admin/outreach/playbook', '/admin/emails'],
-  ['/admin/outreach/compliance', '/admin/emails'],
 ]);
 
 function isResolvableRoute(target) {
@@ -140,12 +133,6 @@ const CANONICAL_LINKS_TO_CHECK = [
   '/admin/ai-leads',
   '/admin/bookings',
   '/admin/outreach',
-  '/admin/outreach/studio',
-  '/admin/outreach/queue',
-  '/admin/outreach/suppression',
-  '/admin/outreach/analytics',
-  '/admin/outreach/playbook',
-  '/admin/outreach/compliance',
   '/admin/clients',
   '/admin/engagements',
   '/admin/proposals',

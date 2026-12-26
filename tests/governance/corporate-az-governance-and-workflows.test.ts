@@ -511,7 +511,7 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
     });
 
     it('Case 18: Canonical service catalog keeps FE-01 at ₹50,000 and every other starting price unset or positive (all editable by Super Admin)', () => {
-      expect(CANONICAL_SERVICES_CATALOG.length).toBe(83);
+      expect(CANONICAL_SERVICES_CATALOG.length).toBe(84);
       const fe01 = CANONICAL_SERVICES_CATALOG.find((c) => c.service_code === 'FE-01');
       expect(fe01).toBeDefined();
       expect(fe01?.default_unit_price_paise).toBe(5000000);

@@ -59,7 +59,7 @@ The following environment variables represent the server-side configuration sche
 - `UPSTASH_REDIS_REST_TOKEN`: Bearer authentication token for Upstash Redis. Enforces sliding window rate limits.
 
 ### Integrations, Outbound Communications & Webhooks
-- `AUTOMATION_WEBHOOK_SECRET`: Pre-shared symmetric secret used to compute and verify HMAC-SHA256 signatures for inbound n8n automation callbacks.
+- `AUTOMATION_WEBHOOK_SECRET`: Pre-shared symmetric secret used to compute and verify HMAC-SHA256 signatures for inbound automation callbacks.
 - `RESEND_API_KEY`: Transactional email delivery service token.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`: Fallback direct SMTP configuration for corporate notifications.
 - `CRON_SECRET`: Bearer token required to trigger scheduled maintenance tasks (`/api/cron/*`).
@@ -79,5 +79,5 @@ To prevent accidental production dispatches during local development or staging 
 1. **Vault Storage:** Production secrets must be stored in encrypted infrastructure vaults (e.g., AWS Secrets Manager, GCP Secret Manager, or Vercel Encrypted Environment Variables).
 2. **Zero `.env` Commits:** Verified that `.env`, `.env.local`, `.env.production`, and `.env.production.local` are strictly ignored by `.gitignore`.
 3. **Rotation Protocol:**
-   - In the event of suspected compromise, rotate `AUTOMATION_WEBHOOK_SECRET` and update n8n webhook nodes immediately.
+   - In the event of suspected compromise, rotate `AUTOMATION_WEBHOOK_SECRET` and update every sender immediately.
    - Groq API keys and Supabase service role keys can be rotated without service downtime by staging secondary keys prior to revoking primary keys.

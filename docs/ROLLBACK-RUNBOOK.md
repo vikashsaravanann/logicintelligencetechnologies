@@ -15,14 +15,13 @@ When a critical defect, security breach, or operational failure is detected foll
 ```mermaid
 flowchart TD
     DET["Incident Detected\n(Smoke test fail, Sentry alert, Owner report)"] --> TRIAGE{"Triage Severity"}
-    TRIAGE -->|Sev-1: Security/Privacy/Data Loss| ROLL["IMMEDIATE 4-LAYER ROLLBACK"]
+    TRIAGE -->|Sev-1: Security/Privacy/Data Loss| ROLL["IMMEDIATE 3-LAYER ROLLBACK"]
     TRIAGE -->|Sev-2: Service/Payment/Auth Outage| COMP["TARGETED COMPONENT ROLLBACK"]
     TRIAGE -->|Sev-3: Non-Blocking / Visual Defect| FWD["FORWARD HOTFIX VIA PR"]
 
-    ROLL --> L1["1. Pause Central n8n Workflows"]
-    L1 --> L2["2. Instant Vercel Frontend Rollback"]
-    L2 --> L3["3. Revert Render Backend Container"]
-    L3 --> L4["4. Assess Database Compatibility (Forward-Fix vs PITR)"]
+    ROLL --> L2["1. Instant Vercel Frontend Rollback"]
+    L2 --> L3["2. Revert Render Backend Container"]
+    L3 --> L4["3. Assess Database Compatibility (Forward-Fix vs PITR)"]
     L4 --> POST["Issue Incident Post-Mortem"]
 ```
 
@@ -30,7 +29,7 @@ flowchart TD
 
 | Severity Level | Definition | Impact Thresholds | Required Action |
 |---|---|---|---|
-| **Sev-1 (Critical)** | Compromise of security, cross-tenant confidentiality, data integrity, or total platform failure. | - Cross-tenant data leakage between hospital tenants or user accounts.<br>- Unauthenticated access to clinical records or admin routes.<br>- Live credentials / service keys exposed in client bundles.<br>- Rapid data corruption or destructive database mutation.<br>- Outbound email loop blasting duplicate messages to customers. | **Immediate Full Rollback.** Initiate Layer 1-4 procedures within 5 minutes. No waiting for patch code. |
+| **Sev-1 (Critical)** | Compromise of security, cross-tenant confidentiality, data integrity, or total platform failure. | - Cross-tenant data leakage between hospital tenants or user accounts.<br>- Unauthenticated access to clinical records or admin routes.<br>- Live credentials / service keys exposed in client bundles.<br>- Rapid data corruption or destructive database mutation.<br>- Outbound email loop blasting duplicate messages to customers. | **Immediate Full Rollback.** Initiate Layer 1-3 procedures within 5 minutes. No waiting for patch code. |
 | **Sev-2 (High)** | Degradation of core business functions without cross-tenant security compromise. | - HTTP 500 error rate exceeding 1% over a 5-minute rolling window.<br>- Inability to sign in across Passkey, Google OAuth, or password auth.<br>- Failure of hospital commercial funnel (`/organization-store` -> `/cart`).<br>- Real-time audio STT stream failure affecting all users.<br>- Background Render service crash-looping. | **Targeted Component Rollback.** Roll back affected frontend or backend service to prior immutable deployment ID. |
 | **Sev-3 (Medium)** | Minor functional impairment or non-blocking UI/UX regression. | - Visual layout defects on non-critical pages.<br>- Non-blocking analytics telemetry dropped.<br>- Slow response times (< 5000ms) without outright timeout.<br>- Unapproved workflow pending manual activation. | **Forward Fix via Expedited PR.** Do not roll back entire release if core platform is stable. |
 
@@ -40,31 +39,7 @@ flowchart TD
 
 When a rollback is triggered, execute operations in order from outermost automation/traffic layers down to core data stores to prevent state corruption:
 
-### Layer 1: Pause Central n8n Automation Workflows (Immediate)
-
-Pausing active automation workflows halts any queued tasks from dispatching incorrect webhook payloads or generating duplicate customer emails.
-
-1. **Deactivate High-Impact Workflows via n8n API:**
-   ```bash
-   # Deactivate affected workflows using central n8n API
-   N8N_URL="https://automation.logicintelligencetechnologies.in"
-
-   # Fetch active workflows
-   curl -s -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows" | jq '.data[] | {id: .id, name: .name, active: .active}'
-
-   # Immediately deactivate outbox and notification workflows
-   for WF_ID in $AFFECTED_WORKFLOW_IDS; do
-     echo "Deactivating workflow $WF_ID..."
-     curl -s -X POST -H "X-N8N-API-KEY: $N8N_API_KEY" "$N8N_URL/api/v1/workflows/$WF_ID/deactivate"
-   done
-   ```
-
-2. **Purge Volatile Retry Queues:**
-   Inspect and clear stuck execution queues in n8n Dashboard to avoid retry storms against rolled-back backends.
-
----
-
-### Layer 2: Vercel Frontend Instant Rollback (< 15 Seconds)
+### Layer 1: Vercel Frontend Instant Rollback (< 15 Seconds)
 
 Vercel provides instant traffic rerouting to previously deployed immutable build artifacts with zero build delay.
 
@@ -109,7 +84,7 @@ vercel rollback <PRIOR_KNOWN_GOOD_DEPLOYMENT_ID> --token "$VERCEL_TOKEN" --yes
 
 ---
 
-### Layer 3: Render Backend Container Rollback
+### Layer 2: Render Backend Container Rollback
 
 Render web services maintain immutable Docker container images from previous builds.
 
@@ -145,7 +120,7 @@ curl -s -X POST "https://api.render.com/v1/services/$SERVICE_ID/deploys/$TARGET_
 
 ---
 
-### Layer 4: Supabase Database Strategy (Forward-Fix vs PITR)
+### Layer 3: Supabase Database Strategy (Forward-Fix vs PITR)
 
 > [!WARNING]
 > **Destructive Database Rollback Guard:** Never execute blind `supabase db reset` or restore a full database backup over an active production system that has continued to accept user writes, customer bookings, or payments during the incident window.
@@ -206,7 +181,6 @@ Immediately following execution of the rollback procedures, perform the followin
 | **HLT** | Landing & Render API | `curl -sI https://healthcare.logicintelligencetechnologies.in`<br>`curl -s https://lit-smart-hospital-api.onrender.com/healthz` | HTTP 200, FastAPI returns `{"status": "healthy"}` |
 | **LV** | Voice Assistant & Backend | `curl -s https://logicvoice-backend.onrender.com/health` | HTTP 200 `{"status": "ok"}` |
 | **VS** | SOC App & Backend | `curl -s https://voiceshield-sih-2026.onrender.com/health` | HTTP 200 `{"status": "healthy"}` |
-| **n8n** | Automation Queue | `curl -sI https://automation.logicintelligencetechnologies.in/` | HTTP 200 via Caddy; zero failed webhook storm |
 
 ---
 

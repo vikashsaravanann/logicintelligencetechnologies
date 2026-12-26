@@ -79,7 +79,6 @@ route,file,dynamic,area,status,redirect,coverage,error
 /admin/automations/executions/[id],src/app/admin/automations/executions/[id]/page.tsx,True,Admin,,,Source inventory only; browser session required,
 /admin/automations/executions,src/app/admin/automations/executions/page.tsx,False,Admin,307,https://www.logicintelligencetechnologies.in/login?next=%2Fadmin%2Fautomations%2Fexecutions,HTTP response only; rendering/actions unverified,
 /admin/automations/governance,src/app/admin/automations/governance/page.tsx,False,Admin,307,https://www.logicintelligencetechnologies.in/login?next=%2Fadmin%2Fautomations%2Fgovernance,HTTP response only; rendering/actions unverified,
-/admin/automations/n8n,src/app/admin/automations/n8n/page.tsx,False,Admin,307,https://www.logicintelligencetechnologies.in/login?next=%2Fadmin%2Fautomations%2Fn8n,HTTP response only; rendering/actions unverified,
 /admin/automations,src/app/admin/automations/page.tsx,False,Admin,307,https://www.logicintelligencetechnologies.in/login?next=%2Fadmin%2Fautomations,HTTP response only; rendering/actions unverified,
 /admin/automations/reports,src/app/admin/automations/reports/page.tsx,False,Admin,307,https://www.logicintelligencetechnologies.in/login?next=%2Fadmin%2Fautomations%2Freports,HTTP response only; rendering/actions unverified,
 /admin/automations/schedules,src/app/admin/automations/schedules/page.tsx,False,Admin,307,https://www.logicintelligencetechnologies.in/login?next=%2Fadmin%2Fautomations%2Fschedules,HTTP response only; rendering/actions unverified,

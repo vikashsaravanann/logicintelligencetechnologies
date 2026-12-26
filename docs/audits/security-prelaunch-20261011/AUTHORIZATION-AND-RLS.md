@@ -26,7 +26,7 @@ The platform defines a strict separation between corporate staff and external cl
           │                   │                   │
 ┌─────────▼─────────┐ ┌───────▼─────────┐ ┌───────▼─────────┐
 │    operations     │ │     support     │ │    developer    │
-│(Leads, onboarding)│ │(Tickets, booking│ │(Automations, n8n│
+│(Leads, onboarding)│ │(Tickets, booking│ │  (Automations)  │
 └─────────┬─────────┘ └───────┬─────────┘ └───────┬─────────┘
           │                   │                   │
           └───────────────────┼───────────────────┘

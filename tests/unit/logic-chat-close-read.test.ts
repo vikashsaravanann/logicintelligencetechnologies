@@ -98,7 +98,3 @@ test("Groundline reads pictures with the same models as Logic chat", () => {
   assert.match(src, /VISION_MODELS = \[logicModel\("swift"\)\.visionEngine/);
   assert.doesNotMatch(src, /llama-4/);
 });
-
-test("starting a campaign again never restarts a person already in it", () => {
-  assert.match(readFileSync("src/lib/outreach/campaigns.ts", "utf8"), /ignoreDuplicates: true/);
-});

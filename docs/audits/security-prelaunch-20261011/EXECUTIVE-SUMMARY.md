@@ -13,7 +13,7 @@
 
 Logic Intelligence Technologies operates an enterprise-grade digital platform delivering AI engineering, high-throughput cloud infrastructure, sovereign compliance architectures, and specialized defense-grade advisory services.
 
-This audit represents an exhaustive Phase 1 & 2 Security and Pre-Launch Quality Assessment covering all **112+ routes**, public marketing surfaces, authenticated client workspaces, internal administrative controls, Groq-only AI chatbot pipelines, dual-suppression outbound communication guards, n8n webhook integrations, and Supabase Row Level Security (RLS) policies.
+This audit represents an exhaustive Phase 1 & 2 Security and Pre-Launch Quality Assessment covering all **112+ routes**, public marketing surfaces, authenticated client workspaces, internal administrative controls, Groq-only AI chatbot pipelines, dual-suppression outbound communication guards, webhook integrations, and Supabase Row Level Security (RLS) policies.
 
 ### Core Metrics Summary
 
@@ -78,7 +78,7 @@ Outreach capabilities (`src/lib/outreach/send-guard.ts` and `src/lib/outreach/ca
 5. **Fail-Closed Guarantee:** If database connectivity is degraded or suppression status is ambiguous, dispatch is aborted immediately.
 
 ### E. Cryptographically Signed Automation Webhooks
-Inbound n8n automation callbacks (`src/app/api/automation/callback/route.ts`) enforce cryptographic integrity:
+Inbound automation callbacks (`src/app/api/automation/callback/route.ts`) enforce cryptographic integrity:
 - Request headers must include an HMAC-SHA256 signature calculated over `${timestamp}.${eventId}.${rawBody}`.
 - Signatures are verified using `crypto.timingSafeEqual()` to eliminate timing attack vectors.
 - A 300-second timestamp drift tolerance mitigates replay attacks.

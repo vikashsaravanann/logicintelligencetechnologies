@@ -10,7 +10,7 @@
 
 ## 1. System Architecture & Scope
 
-Logic Intelligence Technologies operates four distinct web properties deployed across specialized cloud infrastructure providers. Release operations coordinate across all four source repositories, independent database projects, auto-deploying container backends on Render, edge frontends on Vercel, and a centralized automation engine on n8n.
+Logic Intelligence Technologies operates four distinct web properties deployed across specialized cloud infrastructure providers. Release operations coordinate across all four source repositories, independent database projects, auto-deploying container backends on Render and edge frontends on Vercel.
 
 ```mermaid
 flowchart TD
@@ -44,10 +44,6 @@ flowchart TD
         F4["VS: prj_53MedG4EWhy7ztFbmEQ20Mf75dZM\nvoiceshield.logicintelligencetechnologies.in"]
     end
 
-    subgraph N8N["Central n8n Automation Engine"]
-        N8NH["Host: automation.logicintelligencetechnologies.in\nReverse Proxy: Caddy v2 TLS\nTwo Zoho Mailboxes: hello@ & no-reply@"]
-    end
-
     R1 --> CI1
     R2 --> CI1
     R3 --> CI1
@@ -56,7 +52,6 @@ flowchart TD
     CI1 --> DB
     DB --> RENDER
     RENDER --> VERCEL
-    VERCEL --> N8N
 ```
 
 ### 1.1 Infrastructure & Resource Registry
@@ -78,13 +73,13 @@ In compliance with release engineering policies, all changes must observe clear 
 |---|---|---|
 | **Release Lead / Orchestrator** (`A00`) | Directs overall release timeline, acquires distributed release lock, executes dry-runs, and collates post-deployment evidence. | Runs `litctl` CLI; coordinates engineering agents. |
 | **Frontend & Telemetry Specialist** (`Antigravity IDE`) | Validates web UI builds, responsive routing, corporate `/admin` release telemetry, client bundles, and E2E browser smoke tests. | Approves frontend promotions; maintains runbooks. |
-| **Backend & Orchestration Specialist** (`Claude Code`) | Validates FastAPI & Next.js API adapters, health probes, zero-PHI HMAC outbox, and n8n workflow definitions. | Verifies Render services and n8n webhook contracts. |
+| **Backend & Orchestration Specialist** (`Claude Code`) | Validates FastAPI & Next.js API adapters, health probes, and zero-PHI HMAC outbox. | Verifies Render services. |
 | **Database & Security Specialist** (`Codex`) | Verifies SQL migration safety, RLS tenant isolation, backup integrity, and secrets sanitization. | Approves schema changes; validates PITR backups. |
 | **Infrastructure & CI/CD Specialist** (`Antigravity CLI`) | Validates GitHub Actions, Vercel tokens, Render auto-deploys, and DNS/SSL configurations. | Executes infrastructure commands; updates manifests. |
 | **Executive Project Owner** (`Human`) | Explicit production release sign-off, financial gateway activation, and customer communications sign-off. | Approves PR merges to `main` and production deployments. |
 
 > [!IMPORTANT]
-> **Production Mutation Gate:** No engineering agent or automated system has authorization to execute live production deployments, apply database migrations, or activate high-risk n8n workflows without an explicit, recorded approval token and approved release identifier (`RELEASE_ID`).
+> **Production Mutation Gate:** No engineering agent or automated system has authorization to execute live production deployments, or apply database migrations without an explicit, recorded approval token and approved release identifier (`RELEASE_ID`).
 
 ---
 
@@ -111,10 +106,7 @@ The universal deployment release directed acyclic graph (DAG) must be executed s
 [PHASE F: Four-Website Feature Smoke Tests & Health Probes]
        │
        ▼
-[PHASE G: Central n8n Automation Reconciliation & Activation]
-       │
-       ▼
-[PHASE H: 30-Minute Canary Observation & Signed Release Report]
+[PHASE G: 30-Minute Canary Observation & Signed Release Report]
 ```
 
 ---
@@ -151,7 +143,6 @@ The universal deployment release directed acyclic graph (DAG) must be executed s
    - Verify GitHub CLI authentication: `gh auth status`
    - Verify Vercel token permissions: Confirm token has access to team `team_mmKBzYcmZkj4Y6aELMLU3Jen`
    - Verify Render workspace: Confirm access to workspace `tea-d9vchsu7bikc73d6srv0`
-   - Verify n8n host reachability: `curl -sI https://automation.logicintelligencetechnologies.in/`
 
 ---
 
@@ -304,45 +295,12 @@ Verify specific feature requirements:
 
 ---
 
-### Phase G: Central n8n Automation Reconciliation & Activation
-
-The centralized n8n automation engine operates at `https://automation.logicintelligencetechnologies.in/`.
-
-1. **Workflow Reconciliation by Canonical ID:**
-   Reconcile local workflow definitions with deployed workflows. Deduplicate file aliases (e.g., `HC-001.json` vs `HC-001-emergency-routing.json`) using canonical IDs.
-
-2. **Stage and Upsert Approved Definitions:**
-   Execute safe workflow push script without blind activation:
-   ```bash
-   node /Users/vikash/lit-infrastructure/logicintelligencetechnologies/scripts/push-all-n8n-workflows.mjs --diff-only
-   ```
-
-3. **Risk Tier Activation Gating:**
-   - **Tier 1 (Read-Only Sentinels - OPS-01..04):** Safe to activate immediately.
-   - **Tier 2 (Internal Admin Alerts - LIT-01, HC-004, HC-010, HC-012):** Activate after verifying email transport.
-   - **Tier 3 (Client Transactional Alerts):** Activate only after smoke test passes.
-   - **Tier 4 (High-Impact External Outbound & Financials):** REMAINS INACTIVE until separate campaign authorization.
-
-   ```bash
-   # Activate only approved safe workflows
-   node /Users/vikash/lit-infrastructure/logicintelligencetechnologies/scripts/activate-safe-n8n-workflows.mjs
-   ```
-
-4. **Verify Zoho Dual-Mailbox SMTP Deliverability:**
-   Confirm both credentials function independently:
-   - Credential 1: `hello@logicintelligencetechnologies.in` (Business / Leads / Support)
-   - Credential 2: `no-reply@logicintelligencetechnologies.in` (Transactional / System Notices)
-   - Send controlled test email via authenticated POST `/api/admin/smtp-verify`
-
----
-
-### Phase H: 30-Minute Canary Observation & Signed Report
+### Phase G: 30-Minute Canary Observation & Signed Report
 
 1. **Canary Observation Window (30 Minutes):**
    - Monitor Sentry / Vercel error rates for 5xx spikes (Threshold: < 0.1%)
    - Monitor Render container CPU / Memory utilization
    - Inspect Supabase connection pool usage (Threshold: < 70% of max pool)
-   - Verify n8n execution log: zero uncaught retry loops or dead-letter queue overflow.
 
 2. **Generate Signed Release Report:**
    Compile all deployment evidence into `release/` and archive:
@@ -350,7 +308,6 @@ The centralized n8n automation engine operates at `https://automation.logicintel
    - Vercel Deployment IDs
    - Render Deployment IDs
    - Applied Migration Versions
-   - Active n8n Workflow Inventory
    - Smoke Test Execution Logs
 
 ---
@@ -375,14 +332,10 @@ litctl deploy all --environment production --manifest ops/deployments.production
 # 5. Query live deployment status
 litctl status all --release "$RELEASE_ID"
 
-# 6. Reconcile n8n workflows
-litctl workflows diff --environment production --readonly
-litctl workflows deploy --environment production --release "$RELEASE_ID" --approved-only
-
-# 7. Execute emergency rollback if needed
+# 6. Execute emergency rollback if needed
 litctl rollback --release "$RELEASE_ID" --component all --dry-run
 litctl rollback --release "$RELEASE_ID" --component all --execute
 
-# 8. Export signed release report
+# 7. Export signed release report
 litctl report --release "$RELEASE_ID" --output reports/
 ```

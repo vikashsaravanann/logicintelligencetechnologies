@@ -35,7 +35,6 @@ Every web application and backend service exposes machine-readable health probes
 | **HP-LV-02** | Logic Voice Render Backend | `https://logicvoice-backend.onrender.com/health` | `GET` | `200 OK` | < 2500ms (Cold: 15s) | JSON: `{status: "ok", version: "...", database: "connected"}` |
 | **HP-VS-01** | VoiceShield Edge Frontend | `https://voiceshield.logicintelligencetechnologies.in/api/health` | `GET` | `200 OK` | < 1200ms | JSON: `{status: "ok", totalLatencyMs: number, services: [...]}` |
 | **HP-VS-02** | VoiceShield FastAPI Backend | `https://voiceshield-sih-2026.onrender.com/health` | `GET` | `200 OK` | < 2500ms (Cold: 15s) | JSON: `{status: "healthy", device: "cpu", fp16: false}` |
-| **HP-N8N-01** | Central n8n Host Liveness | `https://automation.logicintelligencetechnologies.in/healthz` | `GET` | `200 OK` | < 1000ms | Caddy v2 / n8n status |
 
 ---
 
@@ -65,7 +64,7 @@ Every web application and backend service exposes machine-readable health probes
 - **Assertions:**
   - Status code: `HTTP 200 OK` with JSON envelope `{ "success": true, "leadId": "..." }`.
   - Database Verification: Exactly ONE record persisted in Supabase `contact_leads`. No duplicate inserts.
-  - Subsystem Integrity: Outbox record staged; email is routed through approved dual-pool sender without double-sending through both web frontend and n8n webhook.
+  - Subsystem Integrity: Outbox record staged; email is routed through approved dual-pool sender once.
 
 #### Test CORP-03: Admin Authentication & RBAC Authorization
 - **Action 1 (Unauthenticated):** GET `/admin/command-center` without session cookies.
@@ -110,7 +109,7 @@ Every web application and backend service exposes machine-readable health probes
 - **Action:** Trigger an internal clinical notification event (e.g., appointment scheduled).
 - **Assertions:**
   - Outbox payload contains only: `event_id`, `event_type`, `tenant_id`, `recipient_id_hash`, `timestamp`, and `hmac_signature`.
-  - Zero patient identifiers, names, clinical diagnoses, or prescription details flow into n8n payloads or logs.
+  - Zero patient identifiers, names, clinical diagnoses, or prescription details flow into outbox payloads or logs.
   - Webhook delivery returns `HTTP 200` and updates outbox row to `dispatched`.
 
 #### Test HLT-04: 2-in-1 AI Voice & Chat Companion Verification
@@ -218,7 +217,7 @@ flowchart LR
 3. **Negative Test NEG-03 (Unauthenticated Admin Release Telemetry):**
    - Query: `GET /api/admin/release/telemetry` without valid admin JWT.
    - Expected Result: `HTTP 401 Unauthorized` or `HTTP 403 Forbidden`. No infrastructure metadata disclosed.
-4. **Negative Test NEG-04 (Duplicate n8n Email Webhook):**
+4. **Negative Test NEG-04 (Duplicate Email Event):**
    - Query: Submit identical event payload with matching `event_id` within 60 seconds.
    - Expected Result: First call returns `200 Dispatched`; second call returns `200 Idempotent_Duplicate_Ignored`. Exactly one email reaches SMTP outbox.
 
@@ -239,8 +238,7 @@ const PROBES = [
   { name: "LV Web Rewrite", url: "https://logicvoice.logicintelligencetechnologies.in/health", expectStatus: 200 },
   { name: "LV Backend", url: "https://logicvoice-backend.onrender.com/health", expectStatus: 200 },
   { name: "VS Web", url: "https://voiceshield.logicintelligencetechnologies.in/api/health", expectStatus: 200 },
-  { name: "VS Backend", url: "https://voiceshield-sih-2026.onrender.com/health", expectStatus: 200 },
-  { name: "Central n8n", url: "https://automation.logicintelligencetechnologies.in/healthz", expectStatus: 200 }
+  { name: "VS Backend", url: "https://voiceshield-sih-2026.onrender.com/health", expectStatus: 200 }
 ];
 
 async function probe(target) {

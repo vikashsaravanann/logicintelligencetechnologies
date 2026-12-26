@@ -44,11 +44,9 @@ BEGIN
   SELECT count(*) INTO n FROM public.onboarding_submissions WHERE session_id IS NOT NULL AND user_id IS NULL;
   IF n <> 1 THEN RAISE EXCEPTION 'expected one ownerless submission, got %', n; END IF;
 
-  -- project advanced + event emitted
+  -- project advanced
   SELECT count(*) INTO n FROM public.projects WHERE id = proj AND lifecycle_status = 'onboarding_received';
   IF n <> 1 THEN RAISE EXCEPTION 'project not advanced to onboarding_received'; END IF;
-  SELECT count(*) INTO n FROM public.automation_events WHERE event_type = 'onboarding.submitted';
-  IF n <> 1 THEN RAISE EXCEPTION 'onboarding.submitted event not emitted'; END IF;
 
   -- second consume of the same token is rejected (single use)
   SELECT public.consume_onboarding_session(h, '{}'::jsonb, 'iphash') INTO res;

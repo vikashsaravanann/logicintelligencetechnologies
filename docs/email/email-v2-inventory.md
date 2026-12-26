@@ -1,6 +1,6 @@
 # LIT Enterprise Email Template Inventory & Design System v2
 
-This document provides the authoritative cross-site catalog of every approved email template, event trigger, recipient audience, sender address, and delivery contract across Logic Intelligence Technologies (Corporate LIT), LIT Smart Hospital Platform, Logic Voice, VoiceShield, and n8n orchestration.
+This document provides the authoritative cross-site catalog of every approved email template, event trigger, recipient audience, sender address, and delivery contract across Logic Intelligence Technologies (Corporate LIT), LIT Smart Hospital Platform, and Logic Voice.
 
 ---
 
@@ -61,7 +61,6 @@ This document provides the authoritative cross-site catalog of every approved em
 | `hospital_account_activation`| LIT-HEALTH | Healthcare Staff / Admin | `no-reply@logicintelligencetechnologies.in` | `support@...` | `Activate your hospital platform account` | `/auth/activate?token=...` | Security | NONE (Strictly zero clinical data) | VERIFIED |
 | `logic_voice_incident_alert`| LIT-VOICE | Platform Admin | `alerts@logicintelligencetechnologies.in` | `alerts@...` | `[Logic Voice] Security/Latency alert: {event}` | `/admin/voice-metrics` | Security | NONE | VERIFIED |
 | `voiceshield_anomaly_alert`| VOICESHIELD | Security Ops | `security@logicintelligencetechnologies.in` | `security@...` | `[VoiceShield] Synthetic Voice Detection Anomaly` | `/admin/voiceshield/forensics` | Security | NONE (Audio waveforms/hash only) | VERIFIED |
-| `n8n_lead_sync_alert` | N8N | CRM Ops | `system@logicintelligencetechnologies.in` | `system@...` | `[n8n] Lead Ingestion & Verification Notice` | `/admin/emails/n8n` | Operational | NONE | VERIFIED |
 
 ---
 

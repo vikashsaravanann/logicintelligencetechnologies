@@ -83,15 +83,9 @@ export const CAPABILITIES = [
   "checklists.read",
   "checklists.write",
   "checklists.send",
-  "automations.read",
-  "automations.retry",
-  "automations.sync",
-  "automations.manage",
   "approvals.decide",
   "seo.read",
   "seo.manage",
-  "cdn.read",
-  "cdn.manage",
   "status.read",
   "analytics.read",
   "audit.read",
@@ -169,9 +163,7 @@ const OPERATIONS: readonly Capability[] = [
   "documents.read", "documents.upload", "documents.review", "documents.download",
   "onboarding.manage",
   "checklists.read", "checklists.write", "checklists.send",
-  "automations.read", "automations.retry", "automations.manage",
   "seo.read", "seo.manage",
-  "cdn.read", "cdn.manage",
   "status.read", "analytics.read",
 ];
 
@@ -195,9 +187,7 @@ const DEVELOPER: readonly Capability[] = [
   "tasks.manage",
   "projects.assigned.read",
   "status.read",
-  "automations.read", "automations.retry", "automations.manage",
   "seo.read", "seo.manage",
-  "cdn.read", "cdn.manage",
   "clients.read",
   "documents.read",
   "checklists.read",
@@ -211,9 +201,7 @@ const VIEWER: readonly Capability[] = [
   "proposals.read",
   "clients.read",
   "checklists.read",
-  "automations.read",
   "seo.read",
-  "cdn.read",
   // read-only: documents metadata but NOT documents.download
 ];
 

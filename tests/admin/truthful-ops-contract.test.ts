@@ -54,12 +54,6 @@ test("AdminTriggers carries no prefilled demo invoice data", () => {
   assert.doesNotMatch(src, /₹1,500\.00/);
 });
 
-test("outreach attribution comes from the session, never body.actor", () => {
-  const src = read("src/app/api/admin/outreach/campaigns/route.ts");
-  assert.doesNotMatch(src, /body\.actor/);
-  assert.match(src, /auth\.email \?\? auth\.userId/);
-});
-
 test("support reply is persisted to the ticket thread", () => {
   const src = read("src/app/admin/actions.ts");
   assert.match(src, /support_ticket_messages/);

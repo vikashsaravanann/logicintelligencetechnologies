@@ -6,11 +6,11 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatIST } from "@/lib/format/datetime";
 import { DOCUMENT_TYPES, getDocumentType } from "@/config/documents";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { Files, FileText, CheckCircle2, AlertCircle, Cpu, Layers, ArrowRight, ShieldCheck } from "lucide-react";
+import { Files, FileText, CheckCircle2, AlertCircle, Layers, ArrowRight, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Managed Document Vault | Admin | Logic Intelligence Technologies",
-  description: "Standard document registry, cryptographic version ledger, and background render jobs.",
+  description: "Standard document registry and cryptographic version ledger.",
   robots: {
     index: false,
     follow: false,
@@ -28,38 +28,20 @@ const DOC_TONE: Record<string, string> = {
   void: "border-rose-200 bg-rose-50 text-rose-800",
 };
 
-const JOB_TONE: Record<string, string> = {
-  queued: "border-slate-200 bg-slate-50 text-slate-700",
-  claimed: "border-blue-200 bg-blue-50 text-blue-800",
-  rendering: "border-blue-200 bg-blue-50 text-blue-800",
-  succeeded: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  failed: "border-rose-200 bg-rose-50 text-rose-800",
-  dead_letter: "border-rose-200 bg-rose-50 text-rose-800",
-};
-
 export default async function DocumentsPage() {
   await requireCapabilityPage("documents.read", "/admin/documents");
 
-  const [docsRes, jobsRes] = await Promise.all([
-    supabaseAdmin
-      .from("client_documents")
-      .select("id, doc_type, reference, title, status, created_at")
-      .order("created_at", { ascending: false })
-      .limit(200),
-    supabaseAdmin
-      .from("document_render_jobs")
-      .select("id, status, attempts, error, created_at")
-      .order("created_at", { ascending: false })
-      .limit(20),
-  ]);
+  const docsRes = await supabaseAdmin
+    .from("client_documents")
+    .select("id, doc_type, reference, title, status, created_at")
+    .order("created_at", { ascending: false })
+    .limit(200);
 
   const docs = docsRes.data ?? [];
-  const jobs = jobsRes.data ?? [];
 
   const totalDocs = docs.length;
   const issuedCount = docs.filter((d) => d.status === "issued").length;
   const inReviewCount = docs.filter((d) => d.status === "in_review" || d.status === "draft").length;
-  const jobsCount = jobs.length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -70,7 +52,7 @@ export default async function DocumentsPage() {
       />
 
       {/* KPI Tiles */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
@@ -119,23 +101,6 @@ export default async function DocumentsPage() {
               {docsRes.error ? "—" : issuedCount}
             </span>
             <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">Production documents</p>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-              Render Queue
-            </span>
-            <span className="p-1.5 rounded-lg border border-purple-200 bg-purple-50 text-purple-700">
-              <Cpu className="w-3.5 h-3.5" />
-            </span>
-          </div>
-          <div className="mt-4">
-            <span className="text-3xl font-extrabold font-mono tracking-tight text-purple-700">
-              {jobsRes.error ? "—" : jobsCount}
-            </span>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">Background jobs tracked</p>
           </div>
         </div>
       </div>
@@ -270,76 +235,6 @@ export default async function DocumentsPage() {
                   <tr>
                     <td colSpan={6} className="px-5 py-12 text-center text-sm text-[var(--lit-text-muted,#52677C)]">
                       No documents registered in vault yet.
-                    </td>
-                  </tr>
-                ) : null}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      {/* Render Jobs Section */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2">
-          <span className="p-1 rounded-md bg-purple-50 border border-purple-200 text-purple-700">
-            <Cpu className="w-3.5 h-3.5" />
-          </span>
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)]">
-            Background Render Jobs ({jobs.length})
-          </h2>
-        </div>
-
-        {jobsRes.error ? (
-          <div
-            className="rounded-2xl border border-rose-200 bg-rose-50/80 p-5 text-sm text-rose-800 shadow-2xs flex items-center gap-2"
-            role="alert"
-          >
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span>Could not load background render jobs.</span>
-          </div>
-        ) : (
-          <div className="overflow-x-auto rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
-            <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] border-b border-[var(--lit-border-light,#DFE7EF)]">
-                <tr>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Attempts</th>
-                  <th className="px-5 py-3.5">Error Message</th>
-                  <th className="px-5 py-3.5">Created Timestamp</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
-                {jobs.map((j) => (
-                  <tr key={j.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-bold uppercase tracking-wider font-mono ${
-                          JOB_TONE[j.status] ?? JOB_TONE.queued
-                        }`}
-                      >
-                        {j.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-[var(--lit-navy,#0B2545)]">
-                      {j.attempts}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[var(--lit-text-muted,#52677C)]">
-                      {j.error ? (
-                        <span className="text-rose-600 font-mono text-xs">{j.error}</span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-[var(--lit-text-muted,#52677C)]">
-                      {formatIST(j.created_at, "datetime")}
-                    </td>
-                  </tr>
-                ))}
-                {jobs.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-12 text-center text-sm text-[var(--lit-text-muted,#52677C)]">
-                      No active background render jobs.
                     </td>
                   </tr>
                 ) : null}

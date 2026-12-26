@@ -4,7 +4,7 @@
  *
  * Verifies all 52 findings (AUTH01-AUTH16, BILL01-BILL06, MAIL01-MAIL04, PDF01-PDF04,
  * FORMS01-FORMS06, WS01-WS05, NAV01-NAV04, UI01-UI02, OPS01-OPS02, QA01-QA03)
- * and all 194 application routes from MASTER_ROUTE_COVERAGE.csv using representative inputs.
+ * and all application routes from MASTER_ROUTE_COVERAGE.csv using representative inputs.
  */
 
 import test, { describe, it } from "node:test";
@@ -674,7 +674,7 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/products/groundline",
   "/products/voice-shield",
   "/profile",
-  // Round 7: unused n8n automation console, Edge CDN and AI Visibility admin pages deleted.
+  // Round 7: unused automation console, Edge CDN and AI Visibility admin pages deleted.
   "/admin/automations",
   "/admin/automations/approvals",
   "/admin/automations/catalog",
@@ -685,7 +685,6 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/admin/automations/executions",
   "/admin/automations/executions/[id]",
   "/admin/automations/governance",
-  "/admin/automations/n8n",
   "/admin/automations/reports",
   "/admin/automations/schedules",
   "/admin/automations/site-health",
@@ -696,9 +695,9 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/admin/command-center/visibility",
 ]);
 
-describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (193 Routes)", () => {
-  it("Inventory contains all 193 routes from MASTER_ROUTE_COVERAGE.csv and all files exist (or are intentionally pruned/redirected)", () => {
-    assert.ok(parsedRoutes.length >= 193, `Expected >= 193 routes, found ${parsedRoutes.length}`);
+describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (192 Routes)", () => {
+  it("Inventory contains all 192 routes from MASTER_ROUTE_COVERAGE.csv and all files exist (or are intentionally pruned/redirected)", () => {
+    assert.ok(parsedRoutes.length >= 192, `Expected >= 192 routes, found ${parsedRoutes.length}`);
 
     for (const r of parsedRoutes) {
       assert.ok(r.route, "Route path must be defined");

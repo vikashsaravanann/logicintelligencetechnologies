@@ -1,16 +1,8 @@
 {
   "crons": [
     {
-      "path": "/api/cron/weekly-recognition",
-      "schedule": "0 9 * * 1"
-    },
-    {
       "path": "/api/cron/email-outbox",
       "schedule": "0 0 * * *"
-    },
-    {
-      "path": "/api/cron/outreach-followups",
-      "schedule": "0 4 * * *"
     },
     {
       "path": "/api/cron/cashfree-reconcile",

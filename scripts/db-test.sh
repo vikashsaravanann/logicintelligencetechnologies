@@ -75,6 +75,14 @@ for pass in 1 2; do
   done
 done
 
+# The clean-up of 27 December 2026 removes tables that the older migrations build,
+# so it runs after them. It must also survive a second run.
+for pass in 1 2; do
+  for m in "$ROOT"/supabase/migrations/20261227*.sql; do
+    EXEC_CMD "$m"
+  done
+done
+
 for a in "$ROOT"/tests/db/*.assert.sql; do
   [ -e "$a" ] || continue
   echo "• assert $(basename "$a")"

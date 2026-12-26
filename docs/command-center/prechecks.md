@@ -12,7 +12,6 @@ test baseline (`tests/db/01_live_baseline.sql`). No data invented.
 - `bookings.status` — (0 rows; default `Scheduled`)
 - `support_tickets.status` — Open: 7 (default `Open`)
 - `support_tickets.priority` — Low: 7 (default `Medium`)
-- `support_tickets.source` — n8n-webhook: 7 (default `web-form`)
 - `support_ticket_messages.sender_type` — (0 rows; default `client`, column NOT NULL; `sender_name` also NOT NULL)
 - `contact_leads.project_type` — "VoiceShield Access Request": 2
 - `contact_leads.pipeline_stage` — "Access Granted": 1, new_lead: 1 (default `new_lead`)

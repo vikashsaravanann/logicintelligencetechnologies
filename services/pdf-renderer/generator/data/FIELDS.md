@@ -191,7 +191,7 @@ Use these keys in your client JSON. `Name` fills every occurrence; `Name#3` fill
 | 07 Technology Stack | `FastAPI / Node.js#1` |
 | 07 Technology Stack | `Supabase PostgreSQL#1` |
 | 07 Technology Stack | `Vercel / Render#1` |
-| 07 Technology Stack | `n8n / Playwright#1` |
+| 07 Technology Stack | `Scheduled jobs / Playwright#1` |
 | 10 Commercial Proposal | `Description#1` |
 | 10 Commercial Proposal | `₹ / $#1` |
 | 10 Commercial Proposal | `Description#2` |
@@ -288,7 +288,7 @@ Use these keys in your client JSON. `Name` fills every occurrence; `Name#3` fill
 | 06 Frontend Architecture | `Server components, React Query#1` |
 | 06 Frontend Architecture | `Vercel#1` |
 | 07 Backend Architecture | `Next.js route handlers / FastAPI / Node.js#1` |
-| 07 Backend Architecture | `n8n / queue / cron#1` |
+| 07 Backend Architecture | `Queue / cron#1` |
 | 07 Backend Architecture | `Provider, structured JSON output, retries#1` |
 | 07 Backend Architecture | `Vercel / Render / GCP VM#1` |
 | 08 Database Architecture | `profiles#1` |
@@ -592,7 +592,7 @@ Use these keys in your client JSON. `Name` fills every occurrence; `Name#3` fill
 | 02 Covered Systems | `Database#1` |
 | 02 Covered Systems | `Supabase#1` |
 | 02 Covered Systems | `Automations#1` |
-| 02 Covered Systems | `n8n / Render#1` |
+| 02 Covered Systems | `Vercel / Render#1` |
 | 03 Included Services | `__ hours#1` |
 | 03 Included Services | `Monthly#1` |
 | 05 Support Channels | `Ticket portal#1` |

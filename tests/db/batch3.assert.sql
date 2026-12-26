@@ -95,10 +95,6 @@ BEGIN
   SELECT public.record_contract_signature(ctr, h2, 'Jane Doe', 'jane@acme.test', 'acme/contracts/sow.pdf', 'manual_upload', a_author, 'jane@x', 'req-3') INTO res;
   IF (res->>'reason') <> 'already_signed_other_hash' THEN RAISE EXCEPTION 'different-hash not rejected: %', res; END IF;
 
-  -- contract.signed automation event was emitted exactly once
-  SELECT count(*) INTO n FROM public.automation_events WHERE event_type = 'contract.signed';
-  IF n <> 1 THEN RAISE EXCEPTION 'expected one contract.signed event, got %', n; END IF;
-
   -- ── document transitions + four-eyes ───────────────────────────────────────
   SELECT public.transition_document(doc, 'in_review', a_author, 'a@x', 'r1') INTO res;
   IF (res->>'ok') <> 'true' THEN RAISE EXCEPTION 'draft->in_review failed: %', res; END IF;
@@ -113,13 +109,6 @@ BEGIN
   IF (res->>'ok') <> 'true' THEN RAISE EXCEPTION 'approved->draft should be allowed: %', res; END IF;
   SELECT public.transition_document(doc, 'issued', a_other, 'b@x', 'r5') INTO res;
   IF (res->>'reason') <> 'illegal_transition' THEN RAISE EXCEPTION 'draft->issued should be illegal: %', res; END IF;
-
-  -- ── render job claim ───────────────────────────────────────────────────────
-  INSERT INTO public.document_render_jobs (document_id) VALUES (doc);
-  SELECT count(*) INTO n FROM public.claim_render_job();
-  IF n <> 1 THEN RAISE EXCEPTION 'claim_render_job did not return the queued job'; END IF;
-  SELECT count(*) INTO n FROM public.claim_render_job();
-  IF n <> 0 THEN RAISE EXCEPTION 'claim_render_job returned an already-claimed job'; END IF;
 
   -- ── storage bucket is private, pdf-only ────────────────────────────────────
   SELECT count(*) INTO n FROM storage.buckets WHERE id = 'lit-documents' AND public = false;

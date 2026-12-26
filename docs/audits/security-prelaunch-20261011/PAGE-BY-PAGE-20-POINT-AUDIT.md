@@ -186,7 +186,7 @@ Every view and functional surface within the Logic Intelligence Technologies rep
 
 ### Check 20: Webhook & Integration Integrity
 - **Status:** **PASS**
-- **Evaluation Criteria:** Cryptographic signature validation on external webhooks (n8n, payment, or automation callbacks), replay attack prevention, payload size limits, and constant-time signature verification.
+- **Evaluation Criteria:** Cryptographic signature validation on external webhooks (payment or automation callbacks), replay attack prevention, payload size limits, and constant-time signature verification.
 - **Audit Findings:**
   - `src/lib/automation/webhook-signing.ts` and `src/app/api/automation/callback/route.ts` enforce HMAC-SHA256 signatures (`X-Automation-Signature: v1=<hex>`).
   - Signature is computed over `${timestamp}.${eventId}.${rawBody}`.

@@ -53,7 +53,7 @@ export const LOGIC_SKILLS: readonly LogicSkill[] = [
     category: "Agents",
     description: "Designs an AI agent: tools, memory, loop and the right framework.",
     instructions:
-      "Help design AI agents. Start by checking whether a single model call or a fixed workflow is enough; recommend an agent only when the task is open-ended. Then define: goal, tools (name, inputs, outputs), memory, stopping rules, error handling and evaluation. Compare frameworks only when relevant (for example LangGraph, CrewAI, OpenAI Agents SDK, Google ADK, Pydantic AI, smolagents, n8n, Dify, Flowise, MCP servers) and say why one fits. Give a minimal working skeleton.",
+      "Help design AI agents. Start by checking whether a single model call or a fixed workflow is enough; recommend an agent only when the task is open-ended. Then define: goal, tools (name, inputs, outputs), memory, stopping rules, error handling and evaluation. Compare frameworks only when relevant (for example LangGraph, CrewAI, OpenAI Agents SDK, Google ADK, Pydantic AI, smolagents, Dify, Flowise, MCP servers) and say why one fits. Give a minimal working skeleton.",
     starter: "I want an agent that can:",
     default_model: "apex",
   },

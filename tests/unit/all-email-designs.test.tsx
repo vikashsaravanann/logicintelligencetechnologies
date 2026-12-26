@@ -38,7 +38,8 @@ function assertReadable(html: string, key: string) {
 }
 
 test("every registered email has the one design: readable text, the company's header and the website's footer", async () => {
-  assert.ok(Object.keys(EMAIL_TEMPLATE_REGISTRY).length >= 80);
+  // 79 since the old outreach mail and the weekly mass mail were removed (27 December 2026).
+  assert.ok(Object.keys(EMAIL_TEMPLATE_REGISTRY).length >= 79);
   for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY)) {
     const html = await render(definition.getElement());
     assertReadable(html, key);

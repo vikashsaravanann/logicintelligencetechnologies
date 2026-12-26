@@ -24,7 +24,7 @@ export default function LogicVoiceIntegrationsPage() {
             { icon: Code2, title: "Code repositories", body: "Read pull requests, check results and commit history.", tag: "OAuth · read scopes" },
             { icon: CalendarDays, title: "Google Calendar", body: "Find free time and create events after you confirm.", tag: "Approval required" },
             { icon: Database, title: "Supabase / PostgreSQL", body: "Look up records and explain queries through a read-only role.", tag: "Read-only role" },
-            { icon: Webhook, title: "n8n automation", body: "Trigger multi-step automations with signed requests.", tag: "Signed webhooks" },
+            { icon: Webhook, title: "Workflow automation", body: "Trigger multi-step automations with signed requests.", tag: "Signed webhooks" },
             { icon: MessageCircle, title: "Slack and Discord", body: "Draft channel messages and summarise unread threads.", tag: "Approval required" },
             { icon: Ticket, title: "Jira and Linear", body: "Create issues, update status and check sprint priorities.", tag: "Approval required" },
           ]}

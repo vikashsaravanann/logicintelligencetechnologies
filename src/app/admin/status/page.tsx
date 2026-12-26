@@ -86,21 +86,20 @@ function StatusTile({ icon, title, value, state, hint }: { icon: ReactNode; titl
 
 export default async function StatusPage() {
   await requireCapabilityPage("status.read", "/admin/status");
-  const [results, db, redis, ops, deadOutboxRes, deadAutoRes, killSwitch, outboxQueue, failuresRes, dayRes] = await Promise.all([
+  const [results, db, redis, ops, deadOutboxRes, killSwitch, outboxQueue, failuresRes, dayRes] = await Promise.all([
     checkAllServices(),
     checkDatabase(),
     checkRedis(),
     getHourlyOpsSnapshot(),
     supabaseAdmin.from("email_outbox").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
-    supabaseAdmin.from("automation_events").select("id", { count: "exact", head: true }).in("status", ["failed", "dead_letter"]),
     getAiKillSwitchStatus(),
     getOutboxQueueMetrics(),
     supabaseAdmin.from("app_errors").select("id, area, message, created_at").order("created_at", { ascending: false }).limit(20),
     supabaseAdmin.from("app_errors").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 86_400_000).toISOString()),
   ]);
   const failures = (failuresRes.data ?? []) as Array<{ id: number; area: string; message: string; created_at: string }>;
-  const deadKnown = !deadOutboxRes.error && !deadAutoRes.error;
-  const deadCount = (deadOutboxRes.count ?? 0) + (deadAutoRes.count ?? 0);
+  const deadKnown = !deadOutboxRes.error;
+  const deadCount = deadOutboxRes.count ?? 0;
   const dayFailures = dayRes.error ? null : dayRes.count ?? 0;
   const overall = overallState(results);
   const config = runConfigChecks();
@@ -139,7 +138,7 @@ export default async function StatusPage() {
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatusTile icon={<Database className="h-4 w-4 text-blue-600" />} title="Database" value={db.state === "PASS" && db.latencyMs !== undefined ? `${db.latencyMs} ms` : "No answer"} state={db.state} hint="Time for one question to Supabase" />
         <StatusTile icon={<Globe className="h-4 w-4 text-emerald-600" />} title="Redis" value={redis.latencyMs !== null ? `${redis.latencyMs} ms` : "No answer"} state={redis.state} hint={ops.redisConfigured ? `${ops.requestsLastHour} requests, ${ops.errorsLastHour} errors this hour` : "Limits and short-term storage"} />
-        <StatusTile icon={<Server className="h-4 w-4 text-purple-600" />} title="Failed emails and jobs" value={deadKnown ? String(deadCount) : "Unknown"} state={!deadKnown || deadCount > 0 ? "FAIL" : "PASS"} hint="Not delivered after every attempt" />
+        <StatusTile icon={<Server className="h-4 w-4 text-purple-600" />} title="Failed emails" value={deadKnown ? String(deadCount) : "Unknown"} state={!deadKnown || deadCount > 0 ? "FAIL" : "PASS"} hint="Not delivered after every attempt" />
         <StatusTile icon={<ShieldCheck className="h-4 w-4 text-emerald-600" />} title="Problems in 24 hours" value={dayFailures === null ? "Unknown" : String(dayFailures)} state={dayFailures === 0 ? "PASS" : "FAIL"} hint="Listed below under recorded failures" />
       </section>
 

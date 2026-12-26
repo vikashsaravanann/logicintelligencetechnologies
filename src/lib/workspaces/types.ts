@@ -92,12 +92,6 @@ export const MODULE_CAPABILITIES: { id: string; label: string; description: stri
     defaultRoles: ["admin", "operations", "developer", "support"],
   },
   {
-    id: "automations.read",
-    label: "Operational Automations",
-    description: "Monitor health and execution of system workflows without commercial privileges",
-    defaultRoles: ["admin", "operations"],
-  },
-  {
     id: "leads.read",
     label: "Leads & Intake Inquiries",
     description: "View website and intake inquiries within assigned scope",

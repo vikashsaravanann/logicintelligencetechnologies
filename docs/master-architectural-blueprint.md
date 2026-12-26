@@ -14,18 +14,16 @@ Logic Intelligence Technologies operates strictly on a Parent-First Model. The p
 
 ### Commercial Package Matrix
 1. Digital Launch Pack (₹18,999+): Production-grade Next.js frontend, 99/100 Core Web Vitals, basic payment gateways, and schema-driven SEO.
-2. Business Pro CRM Pack (₹1,18,999+): Full-stack authenticated portal, Supabase RLS database schema, and n8n-automated invoice and lead triage pipelines.
+2. Business Pro CRM Pack (₹1,18,999+): Full-stack authenticated portal, Supabase RLS database schema, and automated invoice and lead triage pipelines.
 3. Custom Enterprise RAG (₹1,50,000+): Vectorized semantic search (pgvector), sub-400ms voice pipelines, and zero-retention compliance systems backed by 31-point guaranteed SOWs.
 
-## 2. REVISED 4-PILLAR MODERN ENGINEERING FRAMEWORK
+## 2. REVISED 3-PILLAR MODERN ENGINEERING FRAMEWORK
 1. Frontend UI Engine: Lovable.dev (Pro Tier - $25/mo)
    - Scope: UI/UX scaffolding, automated Next.js 16 layouts, Supabase schema binding, and direct commits to GitHub repositories.
 2. Deep Engineering IDE: Cursor IDE (Free BYOK Tier - $0/mo)
    - Scope: Python 3.11+, FastAPI WebSockets, pgvector query logic, and sub-400ms streaming audio handling. Powered by custom Google Cloud API keys without subscription overhead.
 3. Operations & Strategy: Runable (Pro Tier - $20/mo)
    - Scope: Automated SOW creation, Notetaker meeting extraction, brand voice control, and omni-channel distribution.
-4. Autonomous Automation Fabric: n8n (Self-Hosted Docker VPS - ~$7/mo)
-   - Scope: Central webhook broker, WhatsApp/Telegram bot orchestration, database synchronization, and uptime monitoring without per-task fees.
 
 ## 3. INTEGRATED CLOUD & INTELLIGENCE RUNTIME
 - Primary Project: `lucid-focus-vt8c4`
@@ -45,7 +43,6 @@ Logic Intelligence Technologies operates strictly on a Parent-First Model. The p
 ## 4. FINANCIAL BUDGET AUDIT
 - Lovable Pro: $25.00 / month
 - Runable Pro: $20.00 / month
-- Self-Hosted n8n VPS: ~$7.00 / month
 - Cursor IDE: $0.00 / month (Free BYOK configuration)
 - Google Cloud Agent Platform: $0.00 / month (Fully funded via ₹28,797 balance)
-- Total Out-of-Pocket Infrastructure Spend: ~$52.00 USD / month.
+- Total Out-of-Pocket Infrastructure Spend: ~$45.00 USD / month.

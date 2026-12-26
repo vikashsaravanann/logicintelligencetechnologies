@@ -297,7 +297,7 @@ def proposal(d):
         ["Backend", "[FastAPI / Node.js]", "Typed APIs and background processing"],
         ["Database", "[Supabase PostgreSQL]", "Relational data with row-level security"],
         ["Hosting", "[Vercel / Render]", "Managed deployments with preview environments"],
-        ["Automation", "[n8n / Playwright]", "Workflow and process automation"],
+        ["Automation", "[Scheduled jobs / Playwright]", "Workflow and process automation"],
         ["CI/CD", "GitHub Actions", "Automated checks on every change"]], [0.18, 0.37, 0.45])
     d.h1(8, "Implementation Plan", keep=180)
     d.steps([("Discover", "Confirm requirements, access and success measures."),
@@ -491,7 +491,7 @@ def techspec(d):
           ["Rendering", "[SSR / SSG / ISR per route]"], ["State & data", "[Server components, React Query]"],
           ["Hosting", "[Vercel]"]])
     d.h1(7, "Backend Architecture")
-    d.kv([["Runtime", "[Next.js route handlers / FastAPI / Node.js]"], ["Background jobs", "[n8n / queue / cron]"],
+    d.kv([["Runtime", "[Next.js route handlers / FastAPI / Node.js]"], ["Background jobs", "[Queue / cron]"],
           ["Validation", "Typed schemas on every input (e.g. Zod / Pydantic)"], ["AI / LLM calls", "[Provider, structured JSON output, retries]"],
           ["Hosting", "[Vercel / Render / GCP VM]"]])
     d.h1(8, "Database Architecture")
@@ -723,7 +723,7 @@ def support(d):
     d.h1(2, "Covered Systems")
     d.table(["System", "Environment", "Platform"], [["[Web application]", "Production", "[Vercel]"],
                                                     ["[Database]", "Production", "[Supabase]"],
-                                                    ["[Automations]", "Production", "[n8n / Render]"]], [0.4, 0.3, 0.3])
+                                                    ["[Automations]", "Production", "[Vercel / Render]"]], [0.4, 0.3, 0.3])
     d.h1(3, "Included Services")
     d.bullets(["Corrective maintenance of defects in covered systems.", "Dependency and framework updates, including security patches.",
                "Monitoring review and incident response per Section 8.", "[__ hours] per month of minor enhancements.",

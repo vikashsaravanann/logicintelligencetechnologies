@@ -118,7 +118,7 @@ Protected by `src/middleware.ts` (`isCompanyOnlyPath`) and `src/lib/auth/require
 | `/admin/ai-leads` | Dynamic `ƒ` | GET | `operations`+ | Groq AI chatbot conversation triage & captured leads. |
 | `/admin/analytics` | Dynamic `ƒ` | GET | `admin`+ | Platform performance, conversion funnels, response times. |
 | `/admin/audit` | Dynamic `ƒ` | GET | `admin`+ | Comprehensive immutable platform audit log. |
-| `/admin/automations` | Dynamic `ƒ` | GET | `developer`+ | n8n workflow monitoring, execution history, webhooks. |
+| `/admin/automations` | Dynamic `ƒ` | GET | `developer`+ | Workflow monitoring, execution history, webhooks. |
 | `/admin/bookings` | Dynamic `ƒ` | GET | `support`+ | Consultation calendar management, reschedule requests. |
 | `/admin/clients` | Dynamic `ƒ` | GET | `admin`+ | Client organization directory, tier assignments. |
 | `/admin/clients/[id]` | Dynamic `ƒ` | GET | `admin`+ | Client organization settings, RLS configuration. |
@@ -169,7 +169,7 @@ Protected by `src/middleware.ts` (`isCompanyOnlyPath`) and `src/lib/auth/require
 | `/api/resources/download` | `POST` | `CLIENT` | Supabase RLS | Client vault PDF retrieval; verifies file ownership. |
 | `/api/proposals/[token]/view` | `GET` | `TOKEN` | Cryptographic Token | Verifies proposal token; records client view timestamp. |
 | `/api/proposals/[token]/approve` | `POST` | `TOKEN` | Cryptographic Token | Digital signature capture; locks proposal against edits. |
-| `/api/automation/callback` | `POST` | `SERVICE` | HMAC-SHA256 v1 | Inbound n8n automation callback; 64KB max, 300s window. |
+| `/api/automation/callback` | `POST` | `SERVICE` | HMAC-SHA256 v1 | Inbound automation callback; 64KB max, 300s window. |
 | `/api/webhooks/signup` | `POST` | `SERVICE` | Webhook Secret | User registration event bridge to CRM pipeline. |
 | `/api/admin/outreach/campaigns` | `GET`/`POST`| `STAFF` | Zod / `admin`+ | Campaign lifecycle; Gate 4 human approval enforcement. |
 | `/api/admin/outreach/leads` | `GET`/`POST`| `STAFF` | Zod / `operations`+ | Outreach prospect management and status updates. |
@@ -179,7 +179,7 @@ Protected by `src/middleware.ts` (`isCompanyOnlyPath`) and `src/lib/auth/require
 | `/api/admin/invoices` | `GET`/`POST`| `STAFF` | `admin`+ | Issues invoices; records offline and Stripe payments. |
 | `/api/cron/email-outbox` | `POST` | `SERVICE` | `CRON_SECRET` | Scheduled outbox worker; enforces rate throttle. |
 | `/api/cron/outreach-followups` | `POST` | `SERVICE` | `CRON_SECRET` | Evaluates reply state before queueing follow-ups. |
-| `/api/cron/automation-retry` | `POST` | `SERVICE` | `CRON_SECRET` | Retries failed n8n automation calls with exp backoff. |
+| `/api/cron/automation-retry` | `POST` | `SERVICE` | `CRON_SECRET` | Retries failed automation calls with exp backoff. |
 | `/api/cron/document-render` | `POST` | `SERVICE` | `CRON_SECRET` | Asynchronous background PDF rendering service. |
 | `/api/cron/weekly-recognition`| `POST` | `SERVICE` | `CRON_SECRET` | Staff recognition digest email compilation. |
 | `/api/health` | `GET` | `PUBLIC` | Edge Cacheable | Aggregated system health status check. |
