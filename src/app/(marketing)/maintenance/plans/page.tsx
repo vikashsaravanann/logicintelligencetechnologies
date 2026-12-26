@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, CreditCard, HelpCircle, ShieldCheck } from 'lucide-react';
 import BackButton from '@/components/navigation/back-button';
+import { RepairBanner } from '@/components/repair/repair-banner';
 import CheckoutDialog, { type CheckoutItem } from '@/components/checkout/checkout-dialog';
 import {
   MAINTENANCE_TIERS,
@@ -176,6 +177,8 @@ export default function PublicMaintenancePlansPage() {
             );
           })}
         </div>
+
+        <RepairBanner className="mx-auto -mt-8 mb-16 max-w-4xl" />
 
         {/* All services table */}
         <section className="mb-20">

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { formatPaise } from "@/config/catalog";
+import { REPAIR_PATH, REPAIR_PAY_AFTER_BELOW_PAISE } from "@/config/website-repair";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
@@ -68,6 +70,11 @@ export default function RefundPolicyPage() {
           <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-3">
             <h2 className="text-lg font-bold text-[#121826]">5. Quality and payment errors</h2>
             <ul className="list-disc space-y-1.5 pl-5 text-xs sm:text-sm leading-relaxed">
+              <li>
+                <strong>Website repairs:</strong> single repairs below {formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)} from our{" "}
+                <Link href={REPAIR_PATH} className="text-[#1565C0] font-semibold underline">repair price list</Link> are
+                paid when they work, so nothing is paid in advance.
+              </li>
               <li>
                 <strong>Work that misses the agreed acceptance criteria:</strong> we fix it first. If a milestone still does
                 not meet the criteria written in your agreement after the fix window, you can choose a proportional refund

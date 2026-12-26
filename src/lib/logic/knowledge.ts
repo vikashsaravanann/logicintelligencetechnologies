@@ -15,6 +15,7 @@ import {
   formatPaise,
   type RecurringPlan,
 } from "@/config/catalog";
+import { WEBSITE_REPAIRS, REPAIR_FIRST_HOUR_PAISE, REPAIR_NEXT_HOUR_PAISE, REPAIR_PAY_AFTER_BELOW_PAISE, REPAIR_PATH } from "@/config/website-repair";
 import { productsData, productHref } from "@/data/productsData";
 import { portfolioProjects } from "@/data/portfolioData";
 import { industriesData } from "@/data/industriesData";
@@ -83,6 +84,8 @@ export function companyDigest(): string {
     `Logic Intelligence Technologies (LIT), ${COMPANY.location.city}, ${COMPANY.location.state}, ${COMPANY.location.country}. MSME Udyam ${COMPANY.registration.msmeUdyamNumber}. Founder & CEO ${FOUNDER.name} (/about/founder; also CTO of the Coimbatore Startup Community). Email ${COMPANY.email}, phone/WhatsApp ${COMPANY.phone}. Payments online through Logic Intelligence Technologies, in INR (with USD equivalents shown for international reference on /pricing); GST is not charged until LIT registers for GST. No free demos, trials or free tiers. Custom written quotations cover all ${CANONICAL_SERVICES_CATALOG.length} billable service items across 20 core services. Contact: /contact. Paid consultation ${p(CONSULTATION_FEE_PAISE)} (/book-consultation). Paid project enquiry ${p(PROJECT_ENQUIRY_FEE_PAISE)}, credited to the first invoice. Agreements carry a SHA-256 fingerprint, verifiable at /verify.`,
     `## Services (${SERVICE_COUNT}) — starting prices; final price comes from a quotation (/pricing)`,
     ...SERVICE_STARTER_PLANS.map((x) => `- ${x.name}: from ${p(x.startingPricePaise)}${x.unit === "month" ? "/month" : ""} (/services/${x.slug}); maintenance ${p(x.maintenance.essential)}–${p(x.maintenance.priority)}/month`),
+    `## Website repair, fixed prices (${REPAIR_PATH}): first hour ${p(REPAIR_FIRST_HOUR_PAISE)}, every further hour ${p(REPAIR_NEXT_HOUR_PAISE)}; below ${p(REPAIR_PAY_AFTER_BELOW_PAISE)} the client pays when it works`,
+    WEBSITE_REPAIRS.map((x) => `${x.problem} ${p(x.pricePaise)}`).join("; "),
     "## Packages",
     ...PACKAGE_PLANS.map((x) => `- ${x.name}: from ${p(x.startingPricePaise)}`),
     `## AI chatbots per channel: ${recurring(CHATBOT_CHANNELS)}`,
@@ -116,7 +119,7 @@ export function companyDigest(): string {
 const TOPICS: Array<[RegExp, LlmsDoc]> = [
   [/\b(api|api[-_\s]?key|lsi_live|cli|mcp|oauth|pkce|sdk|console|docs|developer|install|download|dmg|exe|msi|smartscreen|gatekeeper|unsigned|401|403|405|429|unauthorized|insufficient_scope|econnrefused|stdio|endpoint|curl|logic login|switch-account|install\.sh|npx|pip install|add to home screen|testflight|beta)\b/i, "developer"],
   [/career|job|role|hiring|hire|intern|vacanc|apply|salary|position|opening|work with you|join/i, "careers"],
-  [/pric|cost|fee|rate|budget|quote|quotation|usd|inr|₹|\$|rupee|dollar|maintenance|package|cheap|expens|how much|plan\b|plans\b/i, "pricing"],
+  [/repair|broken|hacked|not (?:open|load|work)ing|security warning|pric|cost|fee|rate|budget|quote|quotation|usd|inr|₹|\$|rupee|dollar|maintenance|package|cheap|expens|how much|plan\b|plans\b/i, "pricing"],
   [/product|logic voice|groundline|health ?care|campus drivers|hospital|clinic|platform/i, "products"],
   [/partner|csc|coimbatore startup|community/i, "partners"],
   [/founder|vikash|ceo|who (runs|started|founded)|owner/i, "founder"],

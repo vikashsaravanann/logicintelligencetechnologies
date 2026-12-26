@@ -47,7 +47,7 @@ export const FOUNDER = {
       'Basic ML modeling',
       'Computer Vision pipelines (YOLOv8)',
       'Automated Dataset Annotation',
-      'n8n Automation workflows'
+      'Workflow automation'
     ],
     networkAndSystems: [
       'Cisco Routers configuration',

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Check, HelpCircle, Shield, Lock, FileCheck, ArrowRight, Search, CalendarCheck } from 'lucide-react';
 import BackButton from '@/components/navigation/back-button';
 import PurchaseActions from '@/components/checkout/purchase-actions';
+import { RepairBanner } from '@/components/repair/repair-banner';
 import {
   PACKAGE_PLANS,
   AGENT_PLANS,
@@ -526,6 +527,8 @@ export default function PricingPage() {
         </section>
 
         {/* Maintenance */}
+        <RepairBanner className="mx-auto -mt-12 mb-24 max-w-4xl" />
+
         <section id="maintenance" className="scroll-mt-32 mb-24">
           <div className="bg-gradient-to-r from-emerald-950 via-[#0B2545] to-[#134074] rounded-3xl p-8 sm:p-10 border border-emerald-500/30 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
             <div className="space-y-2 max-w-2xl">

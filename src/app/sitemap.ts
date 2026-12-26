@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { COMPANY } from '@/config/company';
+import { REPAIR_PATH, CASINO_LINKS_PATH } from '@/config/website-repair';
 import { packagesData } from '@/data/packagesData';
 import { portfolioProjects } from '@/data/portfolioData';
 import { blogPosts } from '@/data/blogData';
@@ -32,6 +33,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/healthcare`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${baseUrl}/partners/csc-circle`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/partners`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}${REPAIR_PATH}`, lastModified: new Date('2026-12-27T00:00:00.000Z'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: `${baseUrl}${CASINO_LINKS_PATH}`, lastModified: new Date('2026-12-27T00:00:00.000Z'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/maintenance/plans`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${baseUrl}/pricing`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/packages`, lastModified: LAST_RELEASE_DATE, changeFrequency: 'monthly', priority: 0.9 },

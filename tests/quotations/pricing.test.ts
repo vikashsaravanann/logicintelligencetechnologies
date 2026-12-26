@@ -30,11 +30,11 @@ import {
 
 describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
   describe("1. Canonical Service Catalog Seed Data Invariants", () => {
-    it("contains exactly 83 technical services across 8 categories (A through H)", () => {
+    it("contains exactly 84 technical services across 8 categories (A through H)", () => {
       assert.equal(
         SERVICE_CATALOG_ITEMS.length,
-        83,
-        "Catalog must contain exactly 83 canonical services"
+        84,
+        "Catalog must contain exactly 84 canonical services"
       );
       assert.equal(
         QUOTATION_CATEGORIES.length,
@@ -63,7 +63,7 @@ describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
       assert.equal(counts["E"], 10, "Category E must have 10 services (AI-01..10)");
       assert.equal(counts["F"], 10, "Category F must have 10 services (CL-01..10)");
       assert.equal(counts["G"], 12, "Category G must have 12 services (IN-01..12)");
-      assert.equal(counts["H"], 8, "Category H must have 8 services (QA-01..08)");
+      assert.equal(counts["H"], 9, "Category H must have 9 services (QA-01..09)");
     });
 
     it("enforces uniqueness of all service codes", () => {
@@ -71,8 +71,8 @@ describe("V6 Quotation & Pricing Engine - Comprehensive Unit Tests", () => {
       const uniqueCodes = new Set(codes);
       assert.equal(
         uniqueCodes.size,
-        83,
-        "All 83 service codes must be strictly unique"
+        84,
+        "All 84 service codes must be strictly unique"
       );
     });
 

@@ -247,6 +247,8 @@ for (const ind of industriesData) {
 const SIMPLE_PAGES: Array<[string, string]> = [
   ["/partners", "Partners"],
   ["/maintenance/plans", "Maintenance Plans"],
+  ["/services/website-repair", "Website Repair"],
+  ["/services/website-repair/casino-links", "Casino Links on Websites"],
   ["/dpa", "Data Processing Addendum"],
   ["/acceptable-use", "Acceptable Use Policy"],
   ["/delivery-policy", "Service Delivery Policy"],

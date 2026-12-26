@@ -60,6 +60,8 @@ export const MORE_NAV_GROUPS: NavGroup[] = [
     label: "SERVICES & PRICING",
     items: [
       { href: "/services", label: "SERVICES", description: "ALL 20 SERVICES WITH STARTING PRICES" },
+      { href: "/services/website-repair", label: "WEBSITE REPAIR", description: "13 REPAIRS WITH A FIXED PRICE" },
+      { href: "/services/website-repair/casino-links", label: "CASINO LINK CHECK", description: "IS YOUR WEBSITE LINKING TO CASINOS?" },
       { href: "/industries", label: "INDUSTRIES", description: "SECTOR EXPERIENCE" },
       { href: "/work", label: "WORK", description: "CASE STUDIES" },
       { href: "/packages", label: "PACKAGES", description: "FIXED-SCOPE BUNDLES" },

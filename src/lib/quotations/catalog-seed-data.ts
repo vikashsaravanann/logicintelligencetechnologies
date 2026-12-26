@@ -2,7 +2,7 @@
  * Canonical Service Catalog Seed Data for V6 Quotation System
  * 
  * Invariants:
- * - 83 technical services across 8 categories (A through H).
+ * - 84 technical services across 8 categories (A through H).
  * - Defaults are starting values only. Admins can change any default in
  *   Admin › Quotations › Catalog, and every line price stays editable while
  *   authoring a quotation.
@@ -10,6 +10,7 @@
  */
 
 import { QuotationCategory, ServiceCatalogItem } from '@/types/quotations';
+import { REPAIR_FIRST_HOUR_PAISE } from '@/config/website-repair';
 
 export const QUOTATION_CATEGORIES: QuotationCategory[] = [
   {
@@ -51,7 +52,7 @@ export const QUOTATION_CATEGORIES: QuotationCategory[] = [
   {
     code: 'G',
     label: 'Integrations, Growth & Business Automations',
-    description: 'Transactional email, WhatsApp messaging, CRM sales pipelines, Cashfree payment integration, omnichannel chatbots and n8n workflow automations.',
+    description: 'Transactional email, WhatsApp messaging, CRM sales pipelines, Cashfree payment integration, omnichannel chatbots and workflow automations.',
     sort_order: 7,
   },
   {
@@ -1115,9 +1116,9 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     service_code: 'IN-06',
     category_code: 'G',
     category_name: 'Integrations, Growth & Business Automations',
-    title: 'n8n Workflow Automation & Integration Orchestration',
+    title: 'Workflow Automation & Integration Orchestration',
     scope_description: 'Versioned workflows, credentials boundaries, retries, audit and operational ownership',
-    deliverables: ['n8n Workflow Blueprint JSON', 'Credential Boundary Isolation Plan', 'Execution Error Alerting Workflow'],
+    deliverables: ['Workflow Blueprint', 'Credential Boundary Isolation Plan', 'Execution Error Alerting Workflow'],
     unit: 'project',
     pricing_type: 'fixed',
     default_unit_price_paise: null,
@@ -1337,6 +1338,21 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     default_unit_price_paise: null,
     is_active: true,
     sort_order: 83,
+    version: 1,
+  },
+  {
+    id: 'seed-qa-09',
+    service_code: 'QA-09',
+    category_code: 'H',
+    category_name: 'Engineering Quality, Launch & Aftercare',
+    title: 'Website Repair (fixed price)',
+    scope_description: 'One repair from the published price list: the fault, the work and the price are named in writing before the start',
+    deliverables: ['The fault repaired on every page', 'Test before and after, with pictures', 'Short note of what was changed'],
+    unit: 'project',
+    pricing_type: 'fixed',
+    default_unit_price_paise: REPAIR_FIRST_HOUR_PAISE,
+    is_active: true,
+    sort_order: 84,
     version: 1,
   },
 ];

@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import ServiceCardAnimation from "@/components/services/service-card-animation";
 import CTASection from "@/components/ui/cta-section";
+import { RepairBanner } from "@/components/repair/repair-banner";
 import LitFilm from "@/components/media/lit-film";
 import LitReelRail from "@/components/media/lit-reel-rail";
 import { SERVICE_COUNT, formatPaise, getServicePlan } from "@/config/catalog";
@@ -279,6 +280,8 @@ export default function ServicesPage() {
             );
           })}
         </div>
+
+        <RepairBanner className="-mt-10 mb-16" />
 
         <LitReelRail
           className="mb-16"

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { formatPaise } from "@/config/catalog";
+import { REPAIR_PATH, REPAIR_PAY_AFTER_BELOW_PAISE } from "@/config/website-repair";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
 export const metadata: Metadata = {
@@ -103,6 +105,17 @@ export default function DeliveryPolicyPage() {
             <p className="text-xs sm:text-sm leading-relaxed">
               If we expect to miss a milestone date we tell you in writing before the date, with the reason and a new
               date. Waiting for content, access or approval from your side pauses the timeline by the same number of days.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-2">
+            <h2 className="text-lg font-bold text-[#121826]">9. Website repairs</h2>
+            <p className="text-xs sm:text-sm leading-relaxed">
+              Single repairs from our{" "}
+              <Link href={REPAIR_PATH} className="text-[#1565C0] font-semibold underline">repair price list</Link> do not go
+              through the nine steps. We name the fault and the price in writing, you agree, and we repair it. Below{" "}
+              {formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)} you pay when the repair works. Larger repairs are paid half before the
+              start and half when they work. This applies to repairs ordered from 27 December 2026.
             </p>
           </div>
 

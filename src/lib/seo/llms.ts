@@ -21,6 +21,7 @@ import {
   formatPaise,
   type RecurringPlan,
 } from "@/config/catalog";
+import { WEBSITE_REPAIRS, REPAIR_FIRST_HOUR_PAISE, REPAIR_NEXT_HOUR_PAISE, REPAIR_PAY_AFTER_BELOW_PAISE, REPAIR_MIN_ORDER_ABROAD_USD, REPAIR_PATH, CASINO_LINKS_PATH } from "@/config/website-repair";
 import { servicesData } from "@/data/servicesData";
 import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
 
@@ -180,6 +181,10 @@ function pricingDoc(): string {
     "## Services",
     ...SERVICE_STARTER_PLANS.map((p) => `- ${p.name}: from ${formatPaise(p.startingPricePaise)}${p.unit === "month" ? "/month" : ""}`),
     "",
+    "## Website repair (fixed prices)",
+    `Page: ${u(REPAIR_PATH)}. The first hour costs ${formatPaise(REPAIR_FIRST_HOUR_PAISE)}, every further hour ${formatPaise(REPAIR_NEXT_HOUR_PAISE)}. Below ${formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)} the client pays when the repair works. Outside India one order costs at least $${REPAIR_MIN_ORDER_ABROAD_USD}.`,
+    ...WEBSITE_REPAIRS.map((r) => `- ${r.problem}: ${formatPaise(r.pricePaise)}. ${r.work}.`),
+    "",
     "## Packages",
     ...PACKAGE_PLANS.map((p) => `- ${p.name}: from ${formatPaise(p.startingPricePaise)}`),
     "",
@@ -324,7 +329,8 @@ export function buildLlmsIndex(): string {
     `- [Company at a Glance](${u("/company/facts")})`,
     `- [Founder — ${FOUNDER.name}](${u("/about/founder")})`,
     `- [Services](${u("/services")})`,
-    `- [Pricing](${u("/pricing")}) · [Maintenance Plans](${u("/maintenance/plans")})`,
+    `- [Pricing](${u("/pricing")}) · [Website Repair Prices](${u(REPAIR_PATH)}) · [Maintenance Plans](${u("/maintenance/plans")})`,
+    `- [Is your website linking to casinos? A two-minute check](${u(CASINO_LINKS_PATH)})`,
     `- [Products](${u("/products")}) · [Groundline](${u("/groundline")}) · [Logic Voice](${u("/logicvoice")}) · [Health Care](${u("/healthcare")}) · [Campus Drivers](${u("/products/campus-drivers")})`,
     `- [Partners — CSC Circle](${u("/partners/csc-circle")})`,
     `- [Work / case studies](${u("/work")})`,
