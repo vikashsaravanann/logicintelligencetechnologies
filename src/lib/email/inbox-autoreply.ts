@@ -9,6 +9,7 @@ import { streamReply } from "@/lib/logic/providers";
 import { clip, companyDigest, topicDetail } from "@/lib/logic/knowledge";
 import { channelLeadSignal } from "@/lib/omnichannel/format";
 import { replySubject, shouldAutoReply } from "./inbox-rules";
+import { leadOf, takeAnswer, takeBounce, writtenLeads } from "@/lib/leads-sheet/inbox";
 
 /**
  * Reads new unread mail in the hello@ inbox through the Zoho Mail API (works
@@ -121,6 +122,10 @@ export async function processInboxAutoReplies(): Promise<{ checked: number; repl
   const list = (await zoho<ZohoListItem[]>(token, `/accounts/${accountId}/messages/view?status=unread&limit=25&sortorder=false`)) ?? [];
   const since = Date.now() - 24 * 60 * 60 * 1000;
   let checked = 0, replied = 0, skipped = 0;
+  const recent = list.some((i) => Number(i.receivedTime ?? 0) >= since);
+  // Answers to the founder's letters. If they cannot be recognised now, nobody gets an automatic reply in this run.
+  const leads = recent ? await writtenLeads().catch(() => null) : [];
+  if (!leads) return { checked: 0, replied: 0, skipped: 0, error: "leads_unavailable" };
   for (const item of list) {
     if (replied >= MAX_PER_RUN) break;
     if (Number(item.receivedTime ?? 0) < since) continue;
@@ -130,6 +135,15 @@ export async function processInboxAutoReplies(): Promise<{ checked: number; repl
     if ((done ?? []).length) continue;
     const from = (item.fromAddress ?? "").toLowerCase();
     const subject = item.subject ?? "";
+    const lead = leadOf(from, leads);
+    if (lead || (leads.length && /^(mailer-daemon|postmaster)@/.test(from))) {
+      const body = await zoho<{ content?: string }>(token, `/accounts/${accountId}/folders/${item.folderId}/messages/${item.messageId}/content`);
+      const text = htmlToText(body?.content ?? "");
+      if (lead) await takeAnswer(lead, text, new Date(Number(item.receivedTime))).catch((e: unknown) => console.warn("[leads] answer not saved", e instanceof Error ? e.message : "unknown"));
+      else await takeBounce(`${subject}\n${text}`, leads).catch(() => false);
+      skipped++;
+      continue;
+    }
     const header = await zoho<{ headerContent?: string }>(token, `/accounts/${accountId}/folders/${item.folderId}/messages/${item.messageId}/header`);
     if (!shouldAutoReply({ from, subject, headers: parseHeaders(header?.headerContent ?? "") })) {
       skipped++;

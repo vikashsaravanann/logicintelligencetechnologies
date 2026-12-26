@@ -4,6 +4,7 @@ import { must } from "@/lib/supabase/read";
 import { isSupabaseLive } from "./config";
 import { normalizeEmail, isValidEmail } from "./validation";
 import { emailLog, maskEmail } from "./logger";
+import { indiaToday } from "@/lib/leads-sheet/logic";
 
 export type SuppressionReason =
   | "unsubscribe"
@@ -13,7 +14,7 @@ export type SuppressionReason =
   | "invalid";
 
 /**
- * Checks suppression across both email_suppressions and lead_suppressions tables.
+ * Is this address on the stop list? One list for everything: email_suppressions.
  */
 export async function isSuppressed(
   email: string,
@@ -24,39 +25,15 @@ export async function isSuppressed(
   if (!isValidEmail(normalized) || !isSupabaseLive()) return false;
 
   try {
-    const [esRes, lsRes] = await Promise.all([
-      supabaseAdmin
-        .from("email_suppressions")
-        .select("reason")
-        .eq("email", normalized)
-        .maybeSingle(),
-      supabaseAdmin
-        .from("lead_suppressions")
-        .select("reason")
-        .eq("email", normalized)
-        .eq("active", true)
-        .limit(1),
-    ]);
-
-    if (esRes.error || lsRes.error) throw new Error((esRes.error ?? lsRes.error)?.message);
-    const esData = esRes.data;
-    const lsData = lsRes.data;
-
-    const hasEs = Boolean(esData);
-    const hasLs = Boolean(lsData && lsData.length > 0);
-
-    if (!hasEs && !hasLs) return false;
+    const { data, error } = await supabaseAdmin
+      .from("email_suppressions")
+      .select("reason")
+      .eq("email", normalized)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data) return false;
     if (category === "marketing") return true;
-
-    const esReason = esData?.reason;
-    const lsReason = lsData?.[0]?.reason;
-    return (
-      esReason === "bounce" ||
-      esReason === "complaint" ||
-      esReason === "invalid" ||
-      lsReason === "bounce" ||
-      lsReason === "complaint"
-    );
+    return data.reason === "bounce" || data.reason === "complaint" || data.reason === "invalid";
   } catch (err) {
     emailLog("warn", "suppression_lookup_failed", {
       recipient: maskEmail(normalized),
@@ -76,7 +53,6 @@ export async function suppressEmail(
   const normalized = normalizeEmail(email);
   if (!isValidEmail(normalized) || !isSupabaseLive()) return false;
   try {
-    // 1. email_suppressions
     await must(supabaseAdmin.from("email_suppressions").upsert(
       {
         email: normalized,
@@ -87,27 +63,15 @@ export async function suppressEmail(
       { onConflict: "email" }
     ));
 
-    // 2. lead_suppressions
-    const leadReason =
-      reason === "bounce" || reason === "complaint"
-        ? reason
-        : reason === "unsubscribe"
-          ? "opt_out"
-          : "manual";
-
-    try {
-      await supabaseAdmin.from("lead_suppressions").insert({
-        email: normalized,
-        reason: leadReason,
-        scope: "global",
-        source: `sync:${source}`,
-        active: true,
-      });
-    } catch {
-      // Conflict or sync trigger handled
+    // The leads sheet in Admin shows the same: nobody writes there again.
+    if (reason !== "invalid") {
+      const answer = reason === "bounce" ? "Came back" : "No";
+      const change = supabaseAdmin.from("outreach_leads").update({ answer, answer_on: indiaToday() }).eq("email", normalized);
+      const { error } = await (answer === "No" ? change : change.is("answer", null));
+      // The stop list above is what counts; the sheet is only a view of it.
+      if (error) emailLog("warn", "leads_sheet_not_updated", { recipient: maskEmail(normalized), message: error.message });
     }
 
-    // 3. Sync to contact_leads
     try {
       await supabaseAdmin
         .from("contact_leads")
@@ -119,7 +83,6 @@ export async function suppressEmail(
       // Non-fatal if contact_leads doesn't have matching row
     }
 
-    // 4. Opt-out from newsletter and profiles
     if (reason === "unsubscribe") {
       await must(supabaseAdmin
         .from("newsletter_subscribers")

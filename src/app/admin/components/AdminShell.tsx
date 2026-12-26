@@ -5,6 +5,7 @@ import { PortalFullScreenShell, type PortalIconKey, type PortalNavGroup } from "
 
 function iconForAdminHref(href: string): PortalIconKey {
   if (href.includes("analytics")) return "line-chart";
+  if (href.includes("leads-sheet")) return "file-spreadsheet";
   if (href.includes("intake") || href.includes("leads")) return "inbox";
   if (href.includes("beta")) return "sparkles";
   if (href.includes("career")) return "briefcase";

@@ -1,0 +1,141 @@
+"use client";
+
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Download, Loader2, Mail, Plus, Redo2, RotateCw, Search, Undo2, X } from "lucide-react";
+import { COLUMNS, csv, show, sortValue } from "@/lib/leads-sheet/columns";
+import { emailStep, todayList } from "@/lib/leads-sheet/logic";
+import { AdminEmpty, adminButton } from "../components/ui";
+import { FilterMenu } from "./FilterMenu";
+import { Grid, type Filters, type Sort } from "./Grid";
+import { LeadPanel } from "./LeadPanel";
+import { Numbers } from "./Numbers";
+import { Today } from "./Today";
+import { Writer } from "./Writer";
+import { useLeads } from "./store";
+
+type Tab = "today" | "all" | "numbers";
+const TABS: ReadonlyArray<[Tab, string]> = [["today", "Today"], ["all", "All leads"], ["numbers", "Numbers"]];
+
+export function LeadsSheet() {
+  const store = useLeads();
+  const { leads, today, error, setError, load, add, undo, redo } = store;
+  const [tab, setTab] = useState<Tab>("today");
+  const [find, setFind] = useState("");
+  const query = useDeferredValue(find.trim().toLowerCase());
+  const [sort, setSort] = useState<Sort | null>(null);
+  const [filters, setFilters] = useState<Filters>({});
+  const [menu, setMenu] = useState<{ key: string; at: { left: number; top: number } } | null>(null);
+  const [aside, setAside] = useState(false);
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const [open, setOpen] = useState<string | null>(null);
+  const [writing, setWriting] = useState<string[] | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const say = useCallback((text: string) => {
+    setNote(text);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setNote(null), Math.max(4000, text.length * 70));
+  }, []);
+  useEffect(() => {
+    // Ctrl+F searches in the sheet, because the browser only finds the rows that are drawn.
+    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && search.current) { e.preventDefault(); search.current.focus(); search.current.select(); } };
+    window.addEventListener("keydown", key);
+    return () => { window.removeEventListener("keydown", key); if (timer.current) clearTimeout(timer.current); };
+  }, []);
+
+  const here = useMemo(() => (leads ?? []).filter((l) => l.archived === aside), [aside, leads]);
+  const rows = useMemo(() => {
+    const active = Object.entries(filters).map(([k, v]) => [COLUMNS.find((c) => c.key === k)!, new Set(v)] as const);
+    const words = query.split(/\s+/).filter(Boolean);
+    const out = here.filter((l) => {
+      if (!active.every(([c, v]) => v.has(show(l, c, today)))) return false;
+      if (!words.length) return true;
+      const text = [l.no, l.name, l.town, l.region, l.trade, l.website, l.email, l.phone, l.phone?.replace(/\D/g, ""), l.contact, l.fault, l.notes, l.answer].join(" ").toLowerCase();
+      return words.every((w) => text.includes(w));
+    });
+    if (!sort) return out;
+    const c = COLUMNS.find((x) => x.key === sort.key)!;
+    return out.map((l) => [sortValue(l, c, today), l] as const).sort(([a, x], [b, y]) => {
+      if (a === b) return x.no - y.no;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return (typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b))) * (sort.down ? -1 : 1);
+    }).map(([, l]) => l);
+  }, [filters, here, query, sort, today]);
+
+  const onCheck = useCallback((ids: string[], on: boolean) => setChecked((s) => { const n = new Set(s); for (const id of ids) if (on) n.add(id); else n.delete(id); return n; }), []);
+  const onWrite = useCallback((id: string) => { setWriting([id]); }, []);
+  const chosen = useMemo(() => (leads ?? []).filter((l) => checked.has(l.id)), [checked, leads]);
+  const letters = chosen.filter((l) => emailStep(l)).map((l) => l.id);
+  const due = useMemo(() => (leads ? todayList(leads, today).due.length : 0), [leads, today]);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const closePanel = useCallback(() => setOpen(null), []);
+  const closeWriter = useCallback(() => setWriting(null), []);
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([csv(rows, COLUMNS, today)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `LIT-leads-${today}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+
+  return (
+    <div className={tab === "all" ? "flex h-[calc(100dvh-150px)] min-h-[460px] flex-col gap-3" : "space-y-4"}>
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Views" className="flex gap-1 rounded-2xl bg-[var(--lit-cloud,#F1F5F9)] p-1">
+          {TABS.map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`h-9 rounded-xl px-3.5 text-[13px] font-semibold ${tab === id ? "bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)]"}`}>
+              {label}{id === "today" && due ? <span className="ml-1.5 rounded-full bg-[#1565C0] px-1.5 py-0.5 text-[10px] text-white">{due}</span> : null}
+            </button>
+          ))}
+        </div>
+        {tab === "all" && leads ? (
+          <>
+            <label className="relative min-w-[180px] flex-1 sm:max-w-xs"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--lit-text-muted,#52677C)]" aria-hidden /><input ref={search} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search" aria-label="Search in all leads" className="h-10 w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)] pl-9 pr-3 text-sm text-[var(--lit-navy,#0B2545)] outline-none focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15" /></label>
+            <span className="flex items-center gap-1">
+              <button type="button" onClick={undo} disabled={!store.canUndo} aria-label="Undo" title="Undo (Ctrl+Z)" className={adminButton("ghost", "md", "px-2.5")}><Undo2 className="h-4 w-4" aria-hidden /></button>
+              <button type="button" onClick={redo} disabled={!store.canRedo} aria-label="Redo" title="Redo (Ctrl+Y)" className={adminButton("ghost", "md", "px-2.5")}><Redo2 className="h-4 w-4" aria-hidden /></button>
+              <button type="button" onClick={download} aria-label="Download this list for Excel" title="Download this list for Excel" className={adminButton("ghost", "md", "px-2.5")}><Download className="h-4 w-4" aria-hidden /></button>
+              <button type="button" onClick={() => setAdding(true)} className={adminButton("secondary")}><Plus className="h-4 w-4" aria-hidden />New row</button>
+            </span>
+            {letters.length ? <button type="button" onClick={() => setWriting(letters)} className={adminButton("primary")}><Mail className="h-4 w-4" aria-hidden />Write to {letters.length}</button> : null}
+          </>
+        ) : null}
+      </div>
+      {tab === "all" && leads && (Object.keys(filters).length || checked.size || aside || here.length !== leads.length) ? (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--lit-text-muted,#52677C)]">
+          {Object.entries(filters).map(([k, v]) => <button key={k} type="button" onClick={() => setFilters((f) => { const n = { ...f }; delete n[k]; return n; })} className="inline-flex h-7 items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 font-semibold text-[#1565C0]">{COLUMNS.find((c) => c.key === k)?.title}: {v.length === 1 ? v[0] || "(empty)" : `${v.length} entries`}<X className="h-3 w-3" aria-hidden /><span className="sr-only">Remove this filter</span></button>)}
+          {checked.size ? <button type="button" onClick={() => setChecked(new Set())} className="inline-flex h-7 items-center gap-1 rounded-full bg-slate-100 px-2.5 font-semibold text-slate-700">{checked.size} chosen<X className="h-3 w-3" aria-hidden /><span className="sr-only">Choose nothing</span></button> : null}
+          <button type="button" onClick={() => setAside(!aside)} aria-pressed={aside} className="inline-flex h-7 items-center rounded-full px-2.5 font-semibold underline-offset-2 hover:underline">{aside ? "Back to all leads" : `Put aside (${leads.length - here.length})`}</button>
+        </div>
+      ) : null}
+      {error ? <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800"><span>{error}</span><span className="flex gap-1"><button type="button" onClick={() => void load()} className={adminButton("danger", "sm")}><RotateCw className="h-3.5 w-3.5" aria-hidden />Load again</button><button type="button" aria-label="Hide this message" onClick={() => setError(null)} className="rounded-lg p-2"><X className="h-3.5 w-3.5" aria-hidden /></button></span></div> : null}
+      {!leads ? (error ? null : <p role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-[var(--lit-text-muted,#52677C)]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Loading the leads</p>)
+        : !leads.length ? <AdminEmpty title="The sheet is empty" body="Add the first business with “New row” in the view “All leads”." />
+          : tab === "today" ? <Today leads={leads} today={today} onOpen={setOpen} onWrite={setWriting} />
+            : tab === "numbers" ? <Numbers leads={leads} today={today} />
+              : <Grid store={store} rows={rows} checked={checked} onCheck={onCheck} onOpen={setOpen} onWrite={onWrite} sort={sort} onSort={setSort} filters={filters} onFilter={(key, r) => setMenu({ key, at: { left: r.left, top: r.bottom + 6 } })} say={say} />}
+      {menu && leads ? <FilterMenu key={menu.key} column={menu.key} at={menu.at} leads={here} today={today} chosen={filters[menu.key]} onClose={closeMenu} onChange={(v) => setFilters((f) => { const n = { ...f }; if (v) n[menu.key] = v; else delete n[menu.key]; return n; })} /> : null}
+      {adding ? <NewRow onClose={() => setAdding(false)} onAdd={async (name) => { const id = await add(name); setAdding(false); if (id) { setOpen(id); say("The row was added. Fill in the details on the right."); } }} /> : null}
+      {open ? <LeadPanel store={store} id={open} onClose={closePanel} onWrite={(id) => { setOpen(null); setWriting([id]); }} say={say} /> : null}
+      {writing ? <Writer store={store} ids={writing} onClose={closeWriter} say={say} /> : null}
+      {note ? <p role="status" className="pointer-events-none fixed bottom-5 left-1/2 z-[90] w-max max-w-[92vw] -translate-x-1/2 rounded-2xl bg-[#0B2545] px-4 py-2.5 text-[13px] font-medium text-white shadow-xl">{note}</p> : null}
+    </div>
+  );
+}
+
+function NewRow({ onClose, onAdd }: { onClose: () => void; onAdd: (name: string) => Promise<void> }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0B2545]/30 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <form role="dialog" aria-modal="true" aria-label="New row" className="w-full max-w-sm rounded-3xl bg-[var(--lit-white,#FFFFFF)] p-5 shadow-2xl" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }} onSubmit={(e) => { e.preventDefault(); if (!name.trim() || busy) return; setBusy(true); void onAdd(name.trim().slice(0, 200)); }}>
+        <label className="block text-sm font-semibold text-[var(--lit-navy,#0B2545)]">Name of the business<input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-transparent px-3 text-sm font-normal outline-none focus:border-[#1565C0] focus:ring-2 focus:ring-[#1565C0]/15" /></label>
+        <div className="mt-4 flex justify-end gap-2"><button type="button" onClick={onClose} className={adminButton("ghost")}>Cancel</button><button type="submit" disabled={!name.trim() || busy} className={adminButton("primary")}>Add row</button></div>
+      </form>
+    </div>
+  );
+}

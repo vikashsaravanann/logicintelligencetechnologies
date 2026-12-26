@@ -149,10 +149,12 @@ export function getSmtpFromAddress(sender: SenderKey = "noReply"): string {
       `"${COMPANY.displayName}" <${COMPANY.emails.noReply}>`
     );
   }
-  return (
-    process.env.SMTP_HELLO_FROM ||
-    `"${COMPANY.displayName}" <${COMPANY.emails.hello}>`
-  );
+  const from = process.env.SMTP_HELLO_FROM || `"${COMPANY.displayName}" <${COMPANY.emails.hello}>`;
+  // Personal letters show the founder's name. The address stays the mailbox that signs in, as Zoho requires.
+  if (sender === "vikash") {
+    return `"${COMPANY.founder.name} · ${COMPANY.displayName}" <${from.match(/<([^>]+)>/)?.[1] ?? COMPANY.emails.hello}>`;
+  }
+  return from;
 }
 
 export function hasSenderCredentials(sender: SenderKey): boolean {

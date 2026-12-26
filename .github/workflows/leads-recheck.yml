@@ -1,0 +1,38 @@
+name: LIT — Leads Recheck
+
+# On the 1st and the 15th: opens every website of Admin › Leads Sheet again and
+# writes "Still there", "Repaired", "Not clear" or "Does not open" into the sheet.
+# This repository is public: the log shows only numbers, and nothing is uploaded.
+
+on:
+  schedule:
+    - cron: "40 20 1,15 * *" # 02:10 IST on the following day
+  workflow_dispatch:
+
+concurrency:
+  group: leads-recheck
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  recheck:
+    name: Look at every website again
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SECRET: ${{ secrets.CRON_SECRET || secrets.OUTBOX_DRAIN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the browser control (Chrome is already on this machine)
+        run: |
+          mkdir -p "$RUNNER_TEMP/recheck" && cp -r scripts/leads-recheck scripts/leads-recheck.mjs "$RUNNER_TEMP/recheck/"
+          cd "$RUNNER_TEMP/recheck" && npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.66.1
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Look at every website
+        run: cd "$RUNNER_TEMP/recheck" && node leads-recheck.mjs

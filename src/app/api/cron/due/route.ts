@@ -3,7 +3,9 @@ import { getGoogleHealth } from "@/lib/google/health";
 import { runHandoffReminders } from "@/lib/omnichannel/channels";
 import { ensureIceBreakers, getInstagramHealth } from "@/lib/omnichannel/instagram-health";
 import { isScheduledCall } from "@/lib/ops/cron-auth";
+import { blockedBy } from "@/lib/ops/domain-reputation";
 import { runDueJobs, type DueJob } from "@/lib/ops/due-jobs";
+import { recordFailure } from "@/lib/ops/failure";
 import { deleteOldLogs } from "@/lib/ops/retention";
 import { calculate72hSlot, executeCycle } from "@/lib/seo/scheduler";
 import { ALL_SITE_CODES, CANONICAL_GSC_SITES, submitSitemap } from "@/lib/seo/gsc-client";
@@ -35,6 +37,17 @@ const JOBS: ReadonlyArray<DueJob> = [
       const broken = Object.entries(states).filter(([, state]) => state !== "OK").map(([name]) => name);
       if (broken.length) throw new Error(`Not working: ${broken.join(", ")}. Open Admin, SEO or Integrations to reconnect.`);
       return "all connected";
+    },
+  },
+  {
+    name: "our-domain",
+    everyMinutes: 3 * 24 * 60 - 60,
+    // A block needs a letter to the filter, not a red job every day: the founder gets a message, the run stays green.
+    run: async () => {
+      const names = await blockedBy();
+      if (!names.length) return "not blocked by any filter";
+      await recordFailure("Our domain is blocked", new Error(`${names.join(", ")} show a warning instead of our website. Ask Spamhaus and Cisco Talos to remove the entry, and send no letters until then.`));
+      return `blocked by ${names.join(", ")}`;
     },
   },
   {

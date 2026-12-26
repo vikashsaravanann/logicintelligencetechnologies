@@ -50,7 +50,8 @@ interface SendEmailOptions {
   /** Hidden copies. Kept on the outbox row so retries include them. */
   bcc?: string | string[];
   subject: string;
-  react: React.ReactElement;
+  /** The template. Not needed together with `prebuilt`. */
+  react?: React.ReactElement;
   replyTo?: string;
   from: keyof typeof COMPANY.emails | string;
   attachments?: EmailAttachment[];
@@ -62,8 +63,8 @@ interface SendEmailOptions {
   correlationId?: string;
   allowFallbackSender?: boolean;
   listUnsubscribeEmail?: string;
-  countryCode?: string;
-  campaignId?: string;
+  /** Finished HTML and text for mails that are edited by hand in Admin. `react` is then not rendered. */
+  prebuilt?: { html: string; text: string };
 }
 
 function getSenderKeyFromEmail(email: string): SenderKey {
@@ -150,8 +151,7 @@ export async function sendEmail({
   correlationId,
   allowFallbackSender = true,
   listUnsubscribeEmail,
-  countryCode,
-  campaignId,
+  prebuilt,
 }: SendEmailOptions): Promise<EmailResponse> {
   const recipients = parseRecipientList(to);
   const bccRecipients = bcc ? parseRecipientList(bcc).filter((b) => !recipients.includes(b)) : [];
@@ -191,7 +191,6 @@ export async function sendEmail({
 
   if (category === "marketing") {
     const kept: string[] = [];
-    const { evaluateOutreachEligibility } = await import("@/lib/outreach/eligibility");
     for (const recipient of recipients) {
       if (await isSuppressed(recipient, "marketing")) {
         emailLog("info", "suppressed", {
@@ -200,30 +199,12 @@ export async function sendEmail({
         });
         continue;
       }
-
-      const check = await evaluateOutreachEligibility({
-        email: recipient,
-        category: "marketing",
-        countryCode: countryCode || null,
-        campaignId: campaignId || null,
-        channel: "email",
-      });
-
-      if (!check.eligible) {
-        emailLog("warn", "outreach_compliance_gate_blocked", {
-          recipient: maskEmail(recipient),
-          subject: safeSubject,
-          state: check.state,
-          reasons: check.reason_codes,
-        });
-      } else {
-        kept.push(recipient);
-      }
+      kept.push(recipient);
     }
     if (!kept.length) {
       return {
         success: true,
-        message: "Recipient blocked by compliance policy or suppression",
+        message: "This address asked for no more emails",
         status: "suppressed",
         skipped: true,
       };
@@ -259,8 +240,9 @@ export async function sendEmail({
   let html = "";
   let text = "";
   try {
-    html = await render(react);
-    text = await render(react, { plainText: true });
+    if (!prebuilt && !react) throw new Error("The email has no content");
+    html = prebuilt?.html ?? (await render(react!));
+    text = prebuilt?.text ?? (await render(react!, { plainText: true }));
   } catch (renderErr) {
     const classified = classifyEmailError(renderErr);
     return {

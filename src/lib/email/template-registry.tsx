@@ -18,7 +18,6 @@ import MaintenanceRenewalEmail from "@/emails/maintenance-renewal-email";
 import NewLeadNotificationEmail from "@/emails/new-lead-notification-email";
 import NewsletterConfirmationEmail from "@/emails/newsletter-confirmation-email";
 import NewsletterDoubleOptinEmail from "@/emails/newsletter-double-optin-email";
-import OutreachSequenceEmail from "@/emails/outreach-sequence-email";
 import PasswordResetEmail from "@/emails/password-reset-email";
 import PaymentReceivedEmail from "@/emails/payment-received-email";
 import PaymentVerifiedDualDocumentEmail from "@/emails/payment-verified-dual-document-email";
@@ -26,7 +25,6 @@ import ProjectDeliveredEmail from "@/emails/project-delivered-email";
 import ProjectKickoffEmail from "@/emails/project-kickoff-email";
 import ProposalSentEmail from "@/emails/proposal-sent-email";
 import TestimonialRequestEmail from "@/emails/testimonial-request-email";
-import WeeklyRecognitionEmail from "@/emails/weekly-recognition-email";
 import WelcomeEmail from "@/emails/welcome-email";
 import OnboardingInvitationEmail from "@/emails/onboarding-invitation-email";
 import QuotationEmail from "@/emails/quotation-email";
@@ -505,20 +503,6 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       />
     ),
   },
-  "outreach-sequence": {
-    key: "outreach-sequence",
-    name: "Outreach Sequence",
-    category: "commercial",
-    description: "Direct relationship development email sent to verified enterprise executives.",
-    defaultSender: "vikash@logicintelligencetechnologies.in",
-    replyTo: "vikash@logicintelligencetechnologies.in",
-    subject: "Enterprise Voice Systems Architecture",
-    getElement: () => (
-      <OutreachSequenceEmail
-        bodyHtml="<p>Following up on our discussion regarding autonomous voice agent infrastructure for enterprise workflows.</p>"
-      />
-    ),
-  },
   "checklist-download": {
     key: "checklist-download",
     name: "Checklist PDF Delivery",
@@ -578,21 +562,6 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
       <JobApplicationEmail
         fullName="Priya Sharma"
         role="Principal Speech AI Engineer"
-      />
-    ),
-  },
-  "weekly-recognition": {
-    key: "weekly-recognition",
-    name: "Weekly Internal Recognition",
-    category: "hr",
-    description: "Internal company announcement recognizing engineering and operational achievements.",
-    defaultSender: "team@logicintelligencetechnologies.in",
-    replyTo: "team@logicintelligencetechnologies.in",
-    subject: "Weekly recognition: Arjun Dev",
-    getElement: () => (
-      <WeeklyRecognitionEmail
-        fullName="Arjun Dev"
-        detail="Outstanding contribution to low-latency streaming speech pipeline."
       />
     ),
   },

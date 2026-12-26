@@ -19,6 +19,7 @@ import {
 } from "@/lib/email/outbox";
 import { classifyEmailError } from "@/lib/email/errors";
 import { isSuppressed } from "@/lib/email/suppression";
+import { buildOneClickUnsubscribeUrl } from "@/lib/email/unsubscribe";
 import { isEmailDryRun, isSupabaseLive, SEND_MAIL_TIMEOUT_MS } from "@/lib/email/config";
 import { emailLog, maskEmail } from "@/lib/email/logger";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -58,7 +59,9 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** The queue stores the short name ("hello"), older rows a full address. */
 function senderFromAddress(from: string): SenderKey {
+  if (Object.hasOwn(COMPANY.emails, from)) return from as SenderKey;
   const normalized = from.toLowerCase().replace(/.*</, "").replace(/>.*/, "").trim();
   for (const [key, value] of Object.entries(COMPANY.emails)) {
     if (value.toLowerCase() === normalized) return key as SenderKey;
@@ -199,6 +202,7 @@ export async function GET(request: Request) {
       }
 
       const transporter = getSmtpTransporter(sender);
+      const unsubscribe = row.category === "marketing" ? buildOneClickUnsubscribeUrl(row.recipient.split(",")[0]) : undefined;
       const result = await withTimeout(
         transporter.sendMail({
           from: getSmtpFromAddress(sender),
@@ -211,6 +215,9 @@ export async function GET(request: Request) {
           text: row.text ?? undefined,
           replyTo: row.reply_to ?? COMPANY.emails.support,
           attachments: attachments && attachments.length > 0 ? attachments : undefined,
+          headers: unsubscribe
+            ? { "List-Unsubscribe": `<${unsubscribe}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
+            : undefined,
         }),
         SEND_MAIL_TIMEOUT_MS
       );

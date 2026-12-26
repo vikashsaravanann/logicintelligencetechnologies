@@ -33,8 +33,6 @@ const nextConfig: NextConfig = {
       { source: '/admin/contracts', destination: '/admin/proposals', permanent: false },
       { source: '/admin/leads', destination: '/admin/intake', permanent: false },
       { source: '/admin/ai-leads', destination: '/admin/intake', permanent: false },
-      { source: '/admin/outreach/:path*', destination: '/admin/emails', permanent: false },
-      { source: '/admin/outreach', destination: '/admin/emails', permanent: false },
     ];
   },
 
@@ -162,6 +160,14 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Content-Type', value: 'text/plain; charset=utf-8' },
           { key: 'Cache-Control', value: 'public, max-age=300, must-revalidate' },
+        ],
+      },
+      {
+        // Mail programs load the fonts of our letters from another origin.
+        source: '/email-assets/fonts/:path*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
         ],
       },
       {

@@ -36,6 +36,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { label: "All Form Submissions", href: "/admin/intake", capability: "leads.read",
         match: (p) => startsWith("/admin/intake")(p) || startsWith("/admin/leads")(p) },
+      { label: "Leads Sheet", href: "/admin/leads-sheet", capability: "outreach.read", match: startsWith("/admin/leads-sheet") },
       { label: "Beta Requests", href: "/admin/beta-requests", capability: "leads.read", match: startsWith("/admin/beta-requests") },
       { label: "Careers Applications", href: "/admin/careers", capability: "leads.read", match: startsWith("/admin/careers") },
       { label: "Bookings", href: "/admin/bookings", capability: "bookings.read", match: startsWith("/admin/bookings") },
