@@ -8,6 +8,10 @@ on:
   schedule:
     - cron: "40 20 1,15 * *" # 02:10 IST on the following day
   workflow_dispatch:
+    inputs:
+      limit:
+        description: "Only the first websites (empty: all)"
+        default: ""
 
 concurrency:
   group: leads-recheck
@@ -23,6 +27,7 @@ jobs:
     timeout-minutes: 90
     env:
       SECRET: ${{ secrets.CRON_SECRET || secrets.OUTBOX_DRAIN_SECRET }}
+      LIMIT: ${{ inputs.limit }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

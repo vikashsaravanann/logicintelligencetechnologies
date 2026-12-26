@@ -6,7 +6,7 @@ Everything on this page works today. The old workflow server, its workflows and 
 | --- | --- | --- | --- |
 | LIT — Core CI & Quality Gate | Every push | GitHub Actions, `ci.yml` | Types, lint, wording, tests, build |
 | LIT — Production Deployment | After a green gate on `main` | GitHub Actions, `deploy-production.yml` | Builds on GitHub and publishes to Vercel |
-| LIT — Scheduled Operations | Planned twice an hour, but GitHub really runs it only a few times a day | GitHub Actions, `scheduled-ops.yml` | Sends queued emails, then runs what is due: reminders, connection check, inbox, sitemaps, search check, clean-up of old logs |
+| LIT — Scheduled Operations | Planned twice an hour, but GitHub really runs it only a few times a day | GitHub Actions, `scheduled-ops.yml` | Sends queued emails, then runs what is due: reminders, connection check, a look whether filters block our own domain, sitemaps, search check, clean-up of old logs. The email queue also reads the inbox |
 | Email queue, payment check | Once a day | Vercel Cron, `vercel.json` | A second safety net for emails, and Cashfree orders compared with our own |
 | LIT — Leads Recheck | On the 1st and the 15th | GitHub Actions, `leads-recheck.yml` | Opens every website of Admin › Leads Sheet again and writes the result into the sheet |
 | LIT — Logic Auto-Learning, GPU Fine-tune | Every week | GitHub Actions, `logic-auto-learning.yml`, `logic-gpu-finetune.yml` | Trains with chats whose owners agreed |
