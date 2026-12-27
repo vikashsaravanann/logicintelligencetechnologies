@@ -44,8 +44,8 @@ describe("the documents about the company", () => {
       const value = new RegExp(`--${token}:\\s*(#[0-9A-Fa-f]{6})`).exec(css)?.[1];
       assert.ok(value && book.includes(`{ name: "${name}", hex: "${value.toUpperCase()}"`), `${name} is ${value} on the website`);
     }
-    const { EMAIL } = require("../../emails/components/email-styles") as typeof import("../../emails/components/email-styles");
-    for (const value of [EMAIL.colors.sky, EMAIL.colors.skyFill, EMAIL.colors.band]) assert.ok(book.includes(value.toUpperCase()), value);
+    const { LOOKS } = require("../../emails/components/email-looks") as typeof import("../../emails/components/email-looks");
+    for (const look of Object.values(LOOKS)) for (const value of [look.ground, look.strong]) assert.ok(book.includes(value.toUpperCase()), value);
   });
 
   it("calculates the contrast of two colours correctly", () => {

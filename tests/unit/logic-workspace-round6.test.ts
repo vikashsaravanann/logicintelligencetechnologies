@@ -1,3 +1,4 @@
+import { finishEmail } from "../../src/lib/email/finish-email";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { render } from "@react-email/components";
@@ -49,18 +50,15 @@ test("models only use engines the Groq account allows", () => {
 
 const OLD_DARK_BLUES = /#(16134A|3A2BDF|1E40AF|0B2545|3B82F6|1E1B72|2E2B5C|5A4DF0)\b/i;
 
-test("every email: the company's palette and typography, the website footer and zero forbidden branding", async () => {
+test("every email: the design of LIT Template Two, Three or Four, the footer, and zero forbidden branding", async () => {
   const keys = Object.keys(EMAIL_TEMPLATE_REGISTRY);
   assert.ok(keys.length >= 40, `expected the full registry, got ${keys.length}`);
   for (const key of keys) {
-    const html = await render(EMAIL_TEMPLATE_REGISTRY[key].getElement());
+    const html = finishEmail(await render(EMAIL_TEMPLATE_REGISTRY[key].getElement()));
     assert.ok(!OLD_DARK_BLUES.test(html), `${key} still uses an old dark-blue colour`);
-    assert.ok(/Poppins/.test(html) && /Inter/.test(html), `${key} is missing the company's typefaces`);
-    assert.ok(!/#E26045|#F5D5D9|#3B251B/i.test(html), `${key} still contains a colour of the old designs`);
-    assert.ok(/#38BDF8/i.test(html), `${key} is missing the light sky blue of the company's documents`);
-    assert.ok(/LOGIC (INTELLIGENCE TECHNOLOGIES|SUPER INTELLIGENCE)/.test(html), `${key} is missing the name in capitals`);
-    for (const p of ["Stay Connected", "Engineering Systems That Scale", "LOGIC. INTELLIGENCE. SCALE.", "Health Care", "Book Consultation"]) assert.ok(html.includes(p), `${key} is missing ${p} from the website footer`);
-    assert.ok(/All rights reserved/.test(html), `${key} is missing the footer`);
+    assert.ok(/LIT (DM Sans|Poppins|Instrument)/.test(html), `${key} is missing the typefaces of the templates`);
+    assert.ok(!/#38BDF8|#BAE6FD|#9DDAF7|#E26045|#F5D5D9|#3B251B/i.test(html), `${key} still contains a colour of the old designs`);
+    for (const p of ["Eachanari, Coimbatore", "All rights reserved", "Book Consultation"]) assert.ok(html.includes(p), `${key} is missing ${p} in the footer`);
     assert.ok(!/Private Limited|Pvt\.? Ltd|VoiceShield/i.test(html), `${key} contains forbidden brand text`);
   }
 });

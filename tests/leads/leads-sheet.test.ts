@@ -108,7 +108,7 @@ const assets = "https://www.logicintelligencetechnologies.in/email-assets", unsu
 const make = (id: (typeof TEMPLATES)[number]["id"], l = lead(), values: Record<string, string> = {}, step: 1 | 4 = 1) => renderLetter(id, { base: letterBase(l, step), values, pictures: {}, assets, unsubscribe });
 
 test("every letter carries sender, address and the way out, and stays small enough for Gmail", () => {
-  assert.deepEqual(TEMPLATES.map((t) => t.name), ["LIT Template One", "LIT Template Two", "LIT Template Three", "LIT Template Four", "Simple letter"]);
+  assert.deepEqual(TEMPLATES.map((t) => t.name), ["LIT Template Two", "LIT Template Three", "LIT Template Four", "Simple letter"]);
   for (const t of TEMPLATES) {
     const l = make(t.id);
     for (const part of [l.html, l.text]) for (const must of [unsubscribe, "Eachanari, Coimbatore", "Vikash Saravanan", "hello@logicintelligencetechnologies.in"]) assert.ok(part.includes(must), `${t.name}: ${must}`);
@@ -140,8 +140,7 @@ test("names and typed texts cannot bring code into a letter", () => {
 
 test("every picture of the templates exists, and the numbers are true", () => {
   for (const t of TEMPLATES) for (const m of make(t.id).html.matchAll(/https:\/\/www\.logicintelligencetechnologies\.in\/(email-assets\/[^"')\s]+)/g)) assert.ok(existsSync(`public/${m[1]}`), `${t.name}: ${m[1]}`);
-  assert.equal(WEBSITE_REPAIRS.length, 13); // "13 repairs" in LIT Template One and Three
-  assert.ok(make("one", lead({ country: "IE", price_now: "$25" })).html.includes("fixed prices in dollars"));
+  assert.equal(WEBSITE_REPAIRS.length, 13); // "13 repairs" in LIT Template Three
   assert.ok(!make("two", lead({ country: "IE", price_now: "$25" })).html.includes("₹"));
   assert.ok(!make("three", lead({ country: "IE", price_now: "$25" })).html.includes("₹"));
 });

@@ -1,12 +1,12 @@
 /**
  * Draws the parts of a letter that need the fonts of the design: headlines,
- * the labels on a photo, tilted cards, the phone. Browser only. The result is a
+ * tilted cards, the phone. Browser only. The result is a
  * sharp picture (twice the size), which looks the same in every mail program.
  */
 import type { Art, Card, FontName, HeadStyle, Picture, Slot } from "./kit";
 
 const FILES: Record<FontName, { file: string; weight: string; use: number }> = {
-  Manrope: { file: "manrope", weight: "200 800", use: 500 }, Poppins: { file: "poppins-500", weight: "500", use: 500 }, "DM Sans": { file: "dm-sans", weight: "300 700", use: 500 },
+  Poppins: { file: "poppins-500", weight: "500", use: 500 }, "DM Sans": { file: "dm-sans", weight: "300 700", use: 500 },
   Newsreader: { file: "newsreader", weight: "300", use: 300 }, "Instrument Serif": { file: "instrument-serif", weight: "400", use: 400 }, "Instrument Serif Italic": { file: "instrument-serif-italic", weight: "400", use: 400 }, "La Belle Aurore": { file: "la-belle-aurore", weight: "400", use: 400 },
 };
 const SCALE = 2;
@@ -49,31 +49,16 @@ export function toBlob(c: HTMLCanvasElement, jpeg = false): Promise<Blob> {
   return new Promise((ok, bad) => c.toBlob((b) => (b ? ok(b) : bad(new Error("The picture could not be made"))), jpeg ? "image/jpeg" : "image/png", 0.86));
 }
 
-interface Glyphs { text: string; font: FontName; size: number; color: string; track: number; mixed: boolean; accent: boolean }
-// Capitals mixed with enlarged small letters, as in the design of Template One.
-const SMALL = "AENRU";
-const RATIO = 0.72 / 0.54;
+interface Glyphs { text: string; font: FontName; size: number; color: string; track: number }
 function setFont(x: CanvasRenderingContext2D, f: FontName, size: number, weight = FILES[f].use): void {
   x.font = `${weight} ${size}px ${family(f)}`;
 }
 /** Draws (or only measures) one piece of a line; returns its width. */
-function piece(x: CanvasRenderingContext2D, g: Glyphs, left: number, base: number, draw: boolean, outline?: string): number {
-  if (g.mixed && /[A-Z]{2,}/.test(g.text)) {
-    let at = left;
-    for (const ch of g.text) {
-      const low = SMALL.includes(ch);
-      const caps = /[A-Z0-9?!]/.test(ch);
-      setFont(x, g.font, low ? g.size * RATIO : g.size, low ? 480 : caps ? 690 : 560);
-      if (draw) { x.fillStyle = g.color; x.fillText(low ? ch.toLowerCase() : ch, at, base); }
-      at += x.measureText(low ? ch.toLowerCase() : ch).width + g.size * g.track * (ch === " " ? 0 : 1);
-    }
-    return at - left;
-  }
+function piece(x: CanvasRenderingContext2D, g: Glyphs, left: number, base: number, draw: boolean): number {
   setFont(x, g.font, g.size);
   x.letterSpacing = `${(g.size * g.track).toFixed(2)}px`;
   const w = x.measureText(g.text).width;
   if (draw) {
-    if (outline) { x.strokeStyle = outline; x.lineWidth = g.size * 0.17; x.lineJoin = "round"; x.strokeText(g.text, left, base); }
     x.fillStyle = g.color;
     x.fillText(g.text, left, base);
   }
@@ -87,7 +72,7 @@ function pieces(line: string, s: HeadStyle, size: number, count: { n: number }):
     const accent = part.length > 2 && part.startsWith("*") && part.endsWith("*");
     const a = accent ? s.accent : undefined;
     const color = accent ? (s.accent2 && count.n++ % 2 === 1 ? s.accent2 : a?.color ?? s.color) : s.color;
-    for (const w of (accent ? part.slice(1, -1) : part).split(/(\s+)/).filter(Boolean)) out.push({ text: w, font: a?.font ?? s.font, size: (a?.size ?? s.size) * k, color, track: a?.track ?? (a?.font ? 0 : s.track ?? 0), mixed: !!s.mixed, accent });
+    for (const w of (accent ? part.slice(1, -1) : part).split(/(\s+)/).filter(Boolean)) out.push({ text: w, font: a?.font ?? s.font, size: (a?.size ?? s.size) * k, color, track: a?.track ?? (a?.font ? 0 : s.track ?? 0) });
   }
   return out;
 }
@@ -123,26 +108,6 @@ async function head(value: string, w: number, s: HeadStyle, assets: string): Pro
   const squeeze = s.squeeze ?? 1;
   const tilt = ((s.tilt ?? 0) * Math.PI) / 180;
   const max = (w - Math.abs(Math.sin(tilt)) * 40) / squeeze;
-  if (s.over) {
-    // "WEBSITE *check*": the second word stands small on the lower edge of the first.
-    const small = /\*([^*]+)\*/.exec(value)?.[1]?.trim() ?? "";
-    const big = value.replace(/\*[^*]*\*/g, "").trim() || small;
-    let size = s.size;
-    const g = (): Glyphs => ({ text: big, font: s.font, size, color: s.color, track: s.track ?? 0, mixed: true, accent: false });
-    while (size > 24 && piece(m, g(), 0, 0, false) > w - 4) size -= 2;
-    const k = size / s.size;
-    const over = s.over.size * k;
-    const h = Math.ceil(size * 0.86 + (small ? over * 0.8 : over * 0.1));
-    const { c, x } = board(w, h);
-    const bw = piece(x, g(), 0, 0, false);
-    piece(x, g(), (w - bw) / 2, size * 0.8, true);
-    if (small) {
-      const sg: Glyphs = { text: small, font: s.font, size: over, color: s.color, track: -0.05, mixed: false, accent: true };
-      const sw = piece(x, sg, 0, 0, false);
-      piece(x, sg, (w - bw) / 2 + bw * 0.53 - sw / 2, size * 0.8 + over * 0.55, true, s.over.ground);
-    }
-    return { c, w, h };
-  }
   let size = s.size;
   let laid = lay(m, value, s, size, max);
   while (size > 16 && (!laid.fits || laid.lines.length > value.split("\n").length + 2)) { size -= 1; laid = lay(m, value, s, size, max); }
@@ -172,26 +137,6 @@ function cover(x: CanvasRenderingContext2D, im: HTMLImageElement, l: number, t: 
   const k = Math.max(w / im.naturalWidth, h / im.naturalHeight);
   const sw = w / k, sh = h / k;
   x.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) * top, sw, sh, l, t, w, h);
-}
-
-async function tags(value: string, a: Extract<Art, { draw: "tags" }>, assets: string): Promise<HTMLCanvasElement> {
-  await loadFont("Manrope", assets);
-  const im = await loadImage(a.photo);
-  const { c, x } = board(a.w, a.h);
-  x.fillStyle = "#FEFBF4"; x.fillRect(0, 0, a.w, a.h);
-  const pw = 320;
-  x.save(); round(x, (a.w - pw) / 2, 0, pw, a.h, 24); x.clip(); cover(x, im, (a.w - pw) / 2, 0, pw, a.h, 0.3); x.restore();
-  const [first = "", second = ""] = value.split("\n").map((l) => l.trim());
-  const label = (t: string, side: "l" | "r", y: number, deg: number) => {
-    if (!t) return;
-    x.save(); setFont(x, "Manrope", 16.5, 500); x.letterSpacing = "-0.5px";
-    const w = x.measureText(t).width + 42;
-    x.translate(side === "l" ? w / 2 + 3 : a.w - w / 2 - 3, y); x.rotate((deg * Math.PI) / 180);
-    round(x, -w / 2, -20, w, 40, 20); x.fillStyle = "#5C67FF"; x.fill(); x.fillStyle = "#FFFFFF"; x.fillText(t, -w / 2 + 21, 6); x.restore();
-  };
-  label(first, "l", 34, -10);
-  label(second, "r", 236, 5);
-  return c;
 }
 
 async function phone(value: string, a: Extract<Art, { draw: "phone" }>, assets: string): Promise<HTMLCanvasElement> {
@@ -265,7 +210,7 @@ export async function drawSlot(slot: Slot, assets: string): Promise<{ blob: Blob
     const r = await head(slot.value, a.w, a.style, assets);
     return { blob: await toBlob(r.c), w: r.w, h: r.h };
   }
-  const c = a.draw === "tags" ? await tags(slot.value, a, assets) : a.draw === "phone" ? await phone(slot.value, a, assets) : await cards(slot.value, a, assets);
+  const c = a.draw === "phone" ? await phone(slot.value, a, assets) : await cards(slot.value, a, assets);
   // A photo without see-through parts is much smaller as JPEG.
   return { blob: await toBlob(c, a.draw !== "cards"), w: a.w, h: a.h };
 }

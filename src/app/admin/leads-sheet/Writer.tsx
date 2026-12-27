@@ -31,7 +31,7 @@ export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: st
   const { db, leads, today, save, take } = store;
   const [queue] = useState(ids);
   const [index, setIndex] = useState(0);
-  const [template, setTemplate] = useState<TemplateId>(() => { const t = read<string>(CHOSEN, "one"); return TEMPLATES.some((x) => x.id === t) ? (t as TemplateId) : "one"; });
+  const [template, setTemplate] = useState<TemplateId>(() => { const t = read<string>(CHOSEN, "two"); return TEMPLATES.some((x) => x.id === t) ? (t as TemplateId) : "two"; });
   const [pins, setPins] = useState<Record<string, Texts>>(() => read(PINS, {}));
   const [typed, setTyped] = useState<Record<string, Texts>>({});
   const [photos, setPhotos] = useState<Record<string, Record<string, Made>>>({});

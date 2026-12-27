@@ -14,7 +14,7 @@ export default function AdminGenericEmail({ message }: AdminGenericEmailProps) {
       design="notification"
       preview="Message from Logic Intelligence Technologies"
       eyebrow="Notice"
-      title="A message from Logic Intelligence Technologies"
+      title="A message for you"
       action={{ label: "Open the Admin Area", href: "https://www.logicintelligencetechnologies.in/admin" }}
     >
       <EmailContent>

@@ -142,7 +142,7 @@ export default function ContactSalesPage() {
       </aside>
 
       {/* Form */}
-      <main className="flex min-h-dvh flex-col px-5 py-8 sm:px-10 lg:px-14 lg:py-10 xl:px-20">
+      <main id="main-content" className="flex min-h-dvh flex-col px-5 py-8 sm:px-10 lg:px-14 lg:py-10 xl:px-20">
         <div className="flex items-center justify-between lg:hidden">
           <Link href="/console" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-slate-600">
             <ArrowLeft className="h-3.5 w-3.5" /> Console

@@ -1,4 +1,4 @@
-# LIT Template One to Four: where the pictures come from
+# LIT Template Two to Four: where the pictures come from
 
 The pictures stand in `public/email-assets/lit-templates/`, the fonts in `public/email-assets/fonts/`.
 
@@ -6,7 +6,7 @@ The pictures stand in `public/email-assets/lit-templates/`, the fonts in `public
 - **People:** all other persons are generated pictures (Canva AI, December 2026). They are not real people.
 - **Objects and rooms:** the photos in the table. All are CC0 (public domain).
 - **Drawings, stickers, stamps, folders:** made for these templates.
-- **Fonts:** DM Sans, Instrument Serif, La Belle Aurore, Manrope, Newsreader and Poppins, all under the SIL Open Font License.
+- **Fonts:** DM Sans, Instrument Serif, La Belle Aurore, Newsreader and Poppins, all under the SIL Open Font License.
 
 | Name | Title | Collection | Page |
 | --- | --- | --- | --- |

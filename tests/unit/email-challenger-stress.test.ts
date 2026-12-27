@@ -18,6 +18,7 @@ import { chromium } from "@playwright/test";
 
 // Local imports via require to respect server-only stub
 const { EMAIL_TEMPLATE_REGISTRY } = require("../../src/lib/email/template-registry");
+const { finishEmail } = require("../../src/lib/email/finish-email");
 const {
   isPdfBuffer,
   preparePdfAttachment,
@@ -30,9 +31,9 @@ const root = process.cwd();
 const CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // =============================================================================
-// CHALLENGE 1: Empirical Verification of 320px Viewport Zero Horizontal Overflow
+// CHALLENGE 1: every email on a small phone, a phone and a laptop, with all pictures blocked
 // =============================================================================
-test("CHALLENGE 1: 320px viewport zero horizontal overflow on email headers", async (t) => {
+test("CHALLENGE 1: every email fits, can be read, and has curved boxes without outlines at 320, 390 and 760px", async (t) => {
   let browser;
   try {
     browser = await chromium.launch({
@@ -46,41 +47,64 @@ test("CHALLENGE 1: 320px viewport zero horizontal overflow on email headers", as
   }
 
   try {
-    const context = await browser.newContext({
-      viewport: { width: 320, height: 800 },
-      deviceScaleFactor: 1,
-    });
+    const context = await browser.newContext({ deviceScaleFactor: 1 });
+    // Many mail programs block pictures: the emails must work without them.
+    await context.route(/^https?:/, (route) => route.abort());
     const page = await context.newPage();
 
     const documents: Array<[string, string]> = [];
     for (const name of ["confirmation", "recovery", "invite", "magic_link"]) documents.push([name, fs.readFileSync(path.join(root, `supabase/templates/${name}.html`), "utf8")]);
-    for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY) as Array<[string, { getElement: () => React.ReactElement }]>) documents.push([key, await render(definition.getElement())]);
+    for (const [key, definition] of Object.entries(EMAIL_TEMPLATE_REGISTRY) as Array<[string, { getElement: () => React.ReactElement }]>) documents.push([key, finishEmail(await render(definition.getElement()))]);
 
-    for (const [key, html] of documents) {
-      await page.setContent(html.replace(/<link[^>]+fonts\.googleapis[^>]*>/, ""), { waitUntil: "domcontentloaded" });
+    const faults: string[] = [];
+    for (const [key, html] of documents) for (const width of [320, 390, 760]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.setContent(html, { waitUntil: "domcontentloaded" });
+      await page.evaluate("globalThis.__name = (f) => f"); // the test runner wraps named functions with this helper
       const seen = await page.evaluate(() => {
-        const inner = document.querySelector(".lit-page")!;
-        const style = getComputedStyle(inner);
-        const area = inner.getBoundingClientRect();
-        const left = area.left + parseFloat(style.paddingLeft);
-        const right = area.right - parseFloat(style.paddingRight);
-        const boxes = [...inner.querySelectorAll("table")].filter((table) => parseFloat(getComputedStyle(table).borderTopWidth) > 0);
-        const wordmark = document.querySelector(".lit-wordmark")!;
-        const logo = document.querySelector(".lit-logo")!.getBoundingClientRect();
+        const light = (color: string) => {
+          const [r, g, b] = color.match(/[\d.]+/g)!.slice(0, 3).map((v) => Number(v) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const clear = "rgba(0, 0, 0, 0)";
+        const pale: string[] = [], broken: string[] = [];
+        const walker = document.createTreeWalker(document.querySelector("[data-look]")!, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.nodeValue!.replace(/[\s\u00a0]+/g, " ").trim(), parent = node.parentElement!;
+          if (!text || !parent.getClientRects().length || parent.tagName === "STYLE") continue;
+          const style = getComputedStyle(parent), size = parseFloat(style.fontSize);
+          if (size < 2) continue;
+          let ground: Element | null = parent;
+          while (ground && getComputedStyle(ground).backgroundColor === clear) ground = ground.parentElement;
+          const a = light(style.color), b = light(ground ? getComputedStyle(ground).backgroundColor : "rgb(255, 255, 255)");
+          const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          if (contrast < (size >= 24 ? 3 : 4.5)) pale.push(`${text.slice(0, 30)} (${contrast.toFixed(1)})`);
+          for (const match of node.nodeValue!.matchAll(/logic.intelligence.technologies/gi)) {
+            const range = document.createRange(); range.setStart(node, match.index); range.setEnd(node, match.index + match[0].length);
+            if (new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size > 1) broken.push(text.slice(0, 40));
+          }
+        }
+        const inner = document.querySelector(".lit-page")!, area = inner.getBoundingClientRect(), pad = getComputedStyle(inner);
+        const left = area.left + parseFloat(pad.paddingLeft), right = area.right - parseFloat(pad.paddingRight);
+        const boxes = [...inner.querySelectorAll(".lit-box")].filter((box) => !box.closest(".lit-fact"));
+        const outlined = [...document.querySelectorAll("table, td, div")].filter((e) => { const s = getComputedStyle(e); return parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0; });
         return {
-          width: document.documentElement.scrollWidth,
-          logoCentre: logo.x + logo.width / 2,
-          wordmarkHeight: wordmark.getBoundingClientRect().height,
+          width: document.documentElement.scrollWidth, pale, broken, outlined: outlined.length,
+          wordmark: document.querySelector(".lit-wordmark")!.getBoundingClientRect().height,
           uneven: boxes.filter((box) => Math.abs(box.getBoundingClientRect().left - left) > 1 || Math.abs(box.getBoundingClientRect().right - right) > 1).length,
-          square: boxes.filter((box) => parseFloat(getComputedStyle(box).borderTopLeftRadius) < 10).length,
+          square: [...inner.querySelectorAll(".lit-box")].filter((box) => parseFloat(getComputedStyle(box).borderTopLeftRadius) < 10).length,
         };
       });
-      assert.ok(seen.width <= 320, `${key}: wider than a small phone (${seen.width}px)`);
-      assert.ok(Math.abs(seen.logoCentre - 160) <= 6, `${key}: the logo is not in the middle (${seen.logoCentre})`);
-      assert.ok(seen.wordmarkHeight <= 25, `${key}: the name needs two lines`);
-      assert.equal(seen.uneven, 0, `${key}: the boxes do not have the same width`);
-      assert.equal(seen.square, 0, `${key}: a box has no curved corners`);
+      const where = `${key} at ${width}px`;
+      if (seen.width > width) faults.push(`${where}: too wide (${seen.width}px)`);
+      if (seen.pale.length) faults.push(`${where}: hard to read: ${seen.pale.join(", ")}`);
+      if (seen.broken.length) faults.push(`${where}: the company name needs two lines: ${seen.broken.join(", ")}`);
+      if (seen.wordmark > 60) faults.push(`${where}: the name in the header needs two lines`);
+      if (seen.outlined) faults.push(`${where}: ${seen.outlined} boxes have an outline`);
+      if (seen.uneven) faults.push(`${where}: ${seen.uneven} boxes do not have the same width`);
+      if (seen.square) faults.push(`${where}: ${seen.square} boxes have no curved corners`);
     }
+    assert.deepEqual(faults, []);
 
     await page.close();
     await context.close();

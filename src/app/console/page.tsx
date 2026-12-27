@@ -59,7 +59,7 @@ export default async function ConsolePage() {
   const walletBalancePaise = (walletRow?.prepaid_balance_paise ?? 0) + (walletRow?.promo_balance_paise ?? 0);
 
   return (
-    <main className="min-h-screen bg-[var(--lit-bg,#FFFFFF)] text-[var(--lit-ink,#121826)]">
+    <main id="main-content" className="min-h-screen bg-[var(--lit-bg,#FFFFFF)] text-[var(--lit-ink,#121826)]">
       <ConsoleClient
         userId={user.id}
         userEmail={user.email ?? ""}

@@ -49,7 +49,7 @@ export function ProductIntro() {
         </Reveal>
       </div>
       <div className="mx-auto mt-8 max-w-6xl text-center">
-        <Link href="/groundline/workflow" className="inline-flex items-center gap-2 text-sm font-semibold text-gl-navy hover:text-gl-purple-accent">
+        <Link href="/groundline/how-it-works" className="inline-flex items-center gap-2 text-sm font-semibold text-gl-navy hover:text-gl-purple-accent">
           See the complete workflow <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

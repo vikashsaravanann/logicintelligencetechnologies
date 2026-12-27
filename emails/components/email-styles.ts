@@ -1,38 +1,38 @@
 import { COMPANY } from "@/config/company";
+import { TOKEN } from "./email-looks";
 
 /**
- * The look of every email, the same as the company's PDF documents: a white page, black text, and light sky blue only for
- * lines, boxes and buttons. Text is always dark on a light background and never lies on a picture, because many mail apps
- * remove background pictures or block all pictures.
+ * The values that all parts of an email share. Colours and fonts are
+ * placeholders: `finishEmail` puts in those of the design in which the email is
+ * sent (LIT Template Two, Three or Four). No box has an outline.
  */
-const SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const BLACK = "#000000";
-
 export const EMAIL = {
   siteUrl: COMPANY.websiteUrl,
   company: COMPANY.displayName,
   supportEmail: COMPANY.supportEmail,
   colors: {
-    text: BLACK,
-    page: "#FFFFFF",
-    /** Lines that stand out, such as the rule below a heading. */
-    sky: "#38BDF8",
-    /** Boxes and buttons that stand out. */
-    skyFill: "#BAE6FD",
-    band: "#E8F6FE",
-    box: "#F6FCFF",
-    edge: "#9DDAF7",
-    line: "#D9F0FC",
-    successFill: "#E7F8EE",
-    successEdge: "#8AD8AC",
-    warningFill: "#FFF6DB",
-    warningEdge: "#F0CB62",
-    alertFill: "#FDECEA",
-    alertEdge: "#F0A79F",
+    text: TOKEN.text,
+    /** Titles and headings. */
+    strong: TOKEN.strong,
+    page: TOKEN.paper,
+    /** The short line below a heading. */
+    accent: TOKEN.accent,
+    button: TOKEN.button,
+    buttonText: TOKEN.buttonText,
+    /** Boxes, notices, lines between rows, round numbers. */
+    box: TOKEN.box,
+    band: TOKEN.band,
+    line: TOKEN.line,
+    step: TOKEN.step,
+    successFill: "#DDF3E4",
+    warningFill: "#FFEFC2",
+    alertFill: "#FBDDD9",
+    footText: TOKEN.footText,
+    footStrong: TOKEN.footStrong,
   },
-  /** Every box has the same width and the same curved corners. */
+  /** Every box has the same curved corners. */
   radius: "16px",
-  font: SANS,
-  titleFont: `Poppins, ${SANS}`,
+  font: TOKEN.font,
+  titleFont: TOKEN.titleFont,
   mono: "'Courier New', ui-monospace, Menlo, Consolas, monospace",
 } as const;

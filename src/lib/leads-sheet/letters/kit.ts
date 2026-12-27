@@ -1,5 +1,5 @@
 /**
- * Building blocks of the letter templates (LIT Template One to Four and the
+ * Building blocks of the letter templates (LIT Template Two to Four and the
  * simple letter). Plain functions without React or server code: the browser
  * uses them for the live preview, the server for the email that is sent.
  *
@@ -17,19 +17,14 @@ export interface HeadStyle {
   /** Second accent colour for every other *word*. */
   accent2?: string;
   align?: "left" | "center";
-  /** Template One: capitals mixed with enlarged small letters. */
-  mixed?: boolean;
-  /** Template One: the *word* stands small over the lower edge of the big one. */
-  over?: { size: number; ground: string };
   /** Horizontal squeeze, 1 = none. */
   squeeze?: number;
   tilt?: number;
 }
-export type FontName = "Manrope" | "Poppins" | "DM Sans" | "Newsreader" | "Instrument Serif" | "Instrument Serif Italic" | "La Belle Aurore";
+export type FontName = "Poppins" | "DM Sans" | "Newsreader" | "Instrument Serif" | "Instrument Serif Italic" | "La Belle Aurore";
 export interface Card { fill: string; ink: string; tilt: number; icon?: string }
 export type Art =
   | { draw: "head"; w: number; style: HeadStyle }
-  | { draw: "tags"; w: number; h: number; photo: string }
   | { draw: "phone"; w: number; h: number; photo: string }
   | { draw: "cards"; w: number; h: number; look: "stats" | "notes"; cards: Card[] };
 
@@ -149,7 +144,6 @@ export const table = (w: number, inner: string, style = "", cls = "fluid") => `<
 export const row = (inner: string, style = "", attrs = "") => `<tr><td align="center" ${attrs} style="${style}">${inner}</td></tr>`;
 
 const FACE: Record<string, [string, string, string][]> = {
-  one: [["LIT Manrope", "manrope", "200 800"]],
   two: [["LIT DM Sans", "dm-sans", "300 700"], ["LIT Newsreader", "newsreader", "300"]],
   three: [["LIT Poppins", "poppins-400", "400"], ["LIT Poppins", "poppins-500", "500"], ["LIT Poppins", "poppins-600", "600"], ["LIT Instrument", "instrument-serif", "400"]],
   four: [["LIT Instrument", "instrument-serif", "400"]],

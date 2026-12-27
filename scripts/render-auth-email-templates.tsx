@@ -10,7 +10,7 @@ import { EmailBody, EmailCard, EmailContent, EmailMuted, EmailNotice } from "../
 import { EmailButton } from "../emails/components/email-button";
 import { EMAIL } from "../emails/components/email-styles";
 import { COMPANY } from "../src/config/company";
-import { oneLineName } from "../src/lib/brand-name";
+import { finishEmail } from "../src/lib/email/finish-email";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATE_DIRECTORY = path.join(ROOT, "supabase", "templates");
@@ -115,7 +115,7 @@ function verifyHtml(html: string, template: AuthTemplate, original: string): voi
   assert.ok(!html.includes("auth-template.invalid"), `${template.filename}: sentinel URL leaked`);
   assert.match(html, /<!DOCTYPE html/i);
   assert.match(html, /<html[^>]*lang="en"/);
-  assert.match(html, /LOGIC SUPER INTELLIGENCE/);
+  assert.match(html, /Logic Super Intelligence/);
   assert.match(html, /UDYAM-TN-03-0345274/);
   assert.ok(!html.includes("Manage preferences or unsubscribe"), "Auth emails must not include a marketing unsubscribe footer");
   assert.doesNotMatch(html, /<svg\b|<script\b|data:|cid:|vladaremizova|zinzindesign|zinamia|Private Limited/i);
@@ -123,7 +123,7 @@ function verifyHtml(html: string, template: AuthTemplate, original: string): voi
 
   for (const match of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
     const value = match[1];
-    if (value === CONFIRMATION_URL || value.startsWith("mailto:")) continue;
+    if (value === CONFIRMATION_URL || /^(mailto|tel):/.test(value)) continue;
     assert.equal(new URL(value).protocol, "https:", `${template.filename}: non-HTTPS URL ${value}`);
     if (match[0].startsWith('src="https://www.logicintelligencetechnologies.in/')) {
       const rel = value.replace("https://www.logicintelligencetechnologies.in", "").split("?")[0];
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
       const original = await readFile(outputPath, "utf8");
       const renderedHtml = await render(<AuthEmail template={template} />);
       assert.equal(renderedHtml.split(SENTINEL_URL).length - 1, 3, `${template.filename}: sentinel count mismatch`);
-      const html = `${oneLineName(renderedHtml.split(SENTINEL_URL).join(CONFIRMATION_URL).trim())}\n`;
+      const html = `${finishEmail(renderedHtml.split(SENTINEL_URL).join(CONFIRMATION_URL).trim())}\n`;
       verifyHtml(html, template, original);
       if (checkOnly) assert.equal(original, html, `${template.filename}: stale generated HTML; run npm run emails:auth`);
       return { template, original, html, outputPath };

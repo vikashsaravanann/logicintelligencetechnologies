@@ -1,22 +1,20 @@
 /** The letters of Admin › Leads Sheet. */
 import { COMPANY } from "@/config/company";
 import { Ctx, plain, type Letter, type LetterBase, type LetterInput } from "./kit";
-import { one } from "./one";
 import { two } from "./two";
 import { three } from "./three";
 import { four } from "./four";
 import { simple } from "./simple";
 import { draft, paidAfterwards, showDay, type Lead, type MessageStep } from "../logic";
 
-export type TemplateId = "one" | "two" | "three" | "four" | "simple";
+export type TemplateId = "two" | "three" | "four" | "simple";
 export const TEMPLATES: ReadonlyArray<{ id: TemplateId; name: string; note: string }> = [
-  { id: "one", name: "LIT Template One", note: "Purple panel, orange buttons, circles" },
   { id: "two", name: "LIT Template Two", note: "Pink frame, handwriting, stickers" },
   { id: "three", name: "LIT Template Three", note: "Blue frame, warm photos, wine red" },
   { id: "four", name: "LIT Template Four", note: "Brown frame, folders, stamps" },
   { id: "simple", name: "Simple letter", note: "Looks like a mail from person to person" },
 ];
-const RENDER: Record<TemplateId, (ctx: Ctx) => string> = { one, two, three, four, simple };
+const RENDER: Record<TemplateId, (ctx: Ctx) => string> = { two, three, four, simple };
 export const isTemplate = (id: string): id is TemplateId => Object.hasOwn(RENDER, id);
 
 /** The facts of one business, ready for every template. */

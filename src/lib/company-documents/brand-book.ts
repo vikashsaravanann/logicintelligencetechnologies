@@ -49,6 +49,17 @@ const PAPER: Swatch[] = [
   { name: "Band", hex: "#E8F6FE", use: "Boxes, notices" },
   { name: "Black", hex: "#000000", use: "All text" },
 ];
+/** The main colours of the three email designs (emails/components/email-looks.ts). */
+const MAIL: Swatch[] = [
+  { name: "Pink", hex: "#FFCFED", use: "Design Two" },
+  { name: "Lime", hex: "#D4EC70", use: "Design Two" },
+  { name: "Wine", hex: "#641A33", use: "Design Two" },
+  { name: "Air", hex: "#B1C9E1", use: "Design Three" },
+  { name: "Plum", hex: "#4B1219", use: "Design Three" },
+  { name: "Clay", hex: "#816655", use: "Design Four" },
+  { name: "Cloud", hex: "#CCE1FC", use: "Design Four" },
+  { name: "Brown", hex: "#502D1A", use: "Design Four" },
+];
 const ACCENT: Swatch[] = [
   { name: "Azure Blue", hex: "#0B94DE", use: "Icons and lines" },
   { name: "Bright Turquoise", hex: "#45D9D2", use: "Chapter lines" },
@@ -321,7 +332,7 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
   p.group("Where the logo stands", [
     ["Website", "At the left of the menu bar, and in the white card of the footer with name, place and Udyam number"],
     ["PDF documents", "At the top left of every page, in the middle of the footer, and large on a cover"],
-    ["Emails", "At the top left, opposite the name and the address of the company"],
+    ["Emails", "At the top left, with the name of the company beside it on one line"],
     ["Social profiles", "As the profile picture. The round logo fills the circle, without a coloured background."],
     ["Apps and browser", "The complete round logo on white, as a PNG of 180 to 512 px"],
     ["Print in one colour", "Only in black or in navy, and only after the approval of the founder"],
@@ -343,9 +354,10 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
     r.c.rect(L + 16, top + 13, width, 24, { stroke: EDGE_STRONG, strokeWidth: 0.75 });
   });
   p.paragraph("The last part is for one accent: turquoise, teal or a light tint. A page never shows all accents together.");
-  swatches("Light tints for boxes and labels", TINTS, 4, 34);
-  swatches("Documents and emails", PAPER, 4, 34);
-  swatches("Accents of covers and chapters", ACCENT, 4, 34);
+  swatches("Light tints for boxes and labels", TINTS, 4, 16);
+  swatches("PDF documents", PAPER, 4, 16);
+  swatches("The three email designs", MAIL, 8, 16);
+  swatches("Accents of covers and chapters", ACCENT, 4, 16);
   {
     const pairs: [string, string, string, string][] = [
       ["Ink on White", "#121826", "#FFFFFF", "Headings and text"], ["Deep Navy on White", "#0B2545", "#FFFFFF", "Headings, second button"], ["Royal Blue on White", "#1565C0", "#FFFFFF", "Links and labels"], ["Muted on White", "#52677C", "#FFFFFF", "Descriptions"],
@@ -366,9 +378,8 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
       });
       p.grid(top, 4 * row, 2, 4);
     });
-    p.paragraph("The number is the contrast according to WCAG 2, calculated from the values above. Normal text needs 4.5 or more, large text and icons need 3.");
+    p.paragraph("The number is the contrast (WCAG 2). Normal text needs 4.5 or more, large text and icons need 3. The CMYK values are calculated: ask the printer for a proof, because blue tones change on paper.");
   }
-  p.paragraph("For print, the CMYK values follow from the RGB values by calculation. Ask the printer for a proof, because blue tones change on paper.");
 
   // ---- 5
   p.chapter("Typography", "The three fonts of the website, shown with their letters, and the fonts of documents and emails. With the exact sizes, weights and line heights of headings, text, labels and menus as they stand on the live pages.", "Three fonts are enough for the website. All of them are free fonts from Google Fonts with an open licence.");
@@ -413,6 +424,7 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
     });
   }
   p.group("Documents and emails", [
+    ["Emails", "Titles in Newsreader or Instrument Serif, text in DM Sans, Poppins or Helvetica, a greeting in La Belle Aurore"],
     ["Poppins Bold", "Titles and headings of sections, in black"],
     ["Inter", "All text, tables and amounts. The rupee sign and all numbers are easy to read."],
     ["Montserrat", "Only for the name of the company at the top and in the footer"],
@@ -461,7 +473,7 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
       ["Main action", "Book Consultation", { fill: navy, text: WHITE, radius: 15 }, "Navy, full curve"],
       ["In sections", "View Pricing", { fill: hex("#121826"), text: WHITE, radius: 7.5 }, "Ink, corners of 12 px"],
       ["Second action", "Explore Our Work", { fill: WHITE, stroke: hex("#CBD5E1"), text: navy, radius: 15 }, "White with a line"],
-      ["Emails and PDFs", "Review & Sign", { fill: hex("#BAE6FD"), stroke: SKY, text: BLACK, radius: 15 }, "Sky, black text"],
+      ["PDF documents", "Review & Sign", { fill: hex("#BAE6FD"), stroke: SKY, text: BLACK, radius: 15 }, "Sky, black text"],
     ];
     samples.forEach(([title, label, style, use], i) => {
       pill(mid(i) - 52, top + 16, 104, 30, label, { ...style, size: 8.2 });
@@ -633,7 +645,7 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
   ]);
 
   // ---- 9
-  p.chapter("Documents and emails", "The common design of agreements, quotations, reports and emails: header, footer, lines, boxes and QR codes. With the parts that every document carries, and the two documents that keep their own design.", "A document of the company is recognised at once: white paper, black text, light sky blue lines and the round logo.");
+  p.chapter("Documents and emails", "The common design of agreements, quotations, reports and emails: header, footer, lines, boxes and QR codes. With the parts that every document carries, and the two documents that keep their own design.", "A PDF of the company is recognised at once: white paper, black text, light sky blue lines and the round logo. Emails have three designs of their own.");
   p.group("PDF documents", [
     ["Paper", "A4, white from edge to edge, without coloured bars at the top or at the bottom"],
     ["Header", "The logos at the left. The name, the website and the email address at the right, centred below each other."],
@@ -646,10 +658,10 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
     ["Exception", "Invoices and receipts keep their own design in black and white"],
   ]);
   p.group("Emails", [
-    ["Frame", "One white frame, 640 px wide, with a thin sky blue line and curved corners"],
-    ["Order", "Logo and address, title, important facts in one box, text, one button, footer of the website"],
-    ["Boxes", "All boxes have the same width and corners of 16 px. Titles inside are centred."],
-    ["Contrast", "Black text on white. Text never lies on a picture, because many mail programs hide pictures."],
+    ["Three designs", "Two (pink): welcome and onboarding. Three (blue): payments and documents. Four (brown): sign-in and notices."],
+    ["Order", "Logo and name, title with a picture, important facts, text, one button, address and links"],
+    ["Boxes", "All boxes have the same width and corners of 16 px, never an outline. Titles inside are centred."],
+    ["Contrast", "Dark text on a light ground. Behind text on a photo there is always a plain dark colour, because many mail programs hide pictures."],
     ["Sender", `${COMPANY.legalName}, with ${COMPANY.email} as the address for answers`],
     ["Subject", "The result and the reference, for example: Your quotation LIT-QT-2026-0001 is ready"],
   ]);
@@ -701,7 +713,7 @@ export async function brandBookPdf(today: Date): Promise<Buffer> {
     await p.framed("use-email.jpg", L + phone + 18, top, mail, height, 10);
     const x = L + phone + 18 + mail + 20;
     let y = top;
-    for (const [name, text] of [["Phone", "The same order as on a large screen. Labels in JetBrains Mono, titles in Poppins, rounded buttons that a thumb can reach."], ["Email", "Black on white, the facts in one box, one button in sky blue. The names in this example are sample data."]] as const) {
+    for (const [name, text] of [["Phone", "The same order as on a large screen. Labels in JetBrains Mono, titles in Poppins, rounded buttons that a thumb can reach."], ["Email", "Design Three: a warm photo, the facts in blue boxes, one button in wine red. The names in this example are sample data."]] as const) {
       r.text(name, x, y + 9, { font: r.f.bold, size: 8.8, color: BLACK });
       const lines = wrap(text, r.f.regular, 8.4, R - x);
       lines.forEach((line, i) => r.text(line, x, y + 22 + i * 12, small(8.4)));
