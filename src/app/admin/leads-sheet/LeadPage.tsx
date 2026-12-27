@@ -19,12 +19,13 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour:
 const moment = (iso: string) => `${new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}, ${clock(iso)}`;
 const MUTED = "text-[var(--lit-text-muted,#52677C)]", NAVY = "text-[var(--lit-navy,#0B2545)]", LINE = "border-[var(--lit-border-light,#DFE7EF)]";
 
-function Card({ title, action, className = "", children }: { title: string; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
+/** `middle` only for two short cards next to each other; everything else starts below its title. */
+function Card({ title, action, className = "", middle = false, children }: { title: string; action?: React.ReactNode; className?: string; middle?: boolean; children: React.ReactNode }) {
   return (
     <section className={`flex flex-col rounded-3xl border ${LINE} bg-[var(--lit-white,#FFFFFF)] p-5 ${className}`}>
       <h3 className={`text-center text-base font-bold ${NAVY}`}>{title}</h3>
       {action ? <div className="mt-2 flex justify-center">{action}</div> : null}
-      <div className={`mt-3 flex flex-1 flex-col justify-center gap-3 text-center text-[15px] leading-relaxed ${NAVY}`}>{children}</div>
+      <div className={`mt-3 flex flex-1 flex-col ${middle ? "justify-center" : ""} gap-3 text-center text-[15px] leading-relaxed ${NAVY}`}>{children}</div>
     </section>
   );
 }
@@ -171,7 +172,7 @@ export function LeadPage({ store, orderStore, id, queue, onGo, onClose, toLetter
             </div>
           </section>
 
-          <Card title="What is wrong" className="order-2 lg:order-none">
+          <Card title="What is wrong" middle className="order-2 lg:order-none">
             <p className="text-lg font-bold">{lead.fault ?? "Nothing is written down yet."}</p>
             {lead.seen ? <p>{lead.seen}</p> : null}
             {lead.effect ? <p className={MUTED}>{lead.effect}</p> : null}
@@ -186,7 +187,7 @@ export function LeadPage({ store, orderStore, id, queue, onGo, onClose, toLetter
               ) : <Loader2 className={`mx-auto h-5 w-5 animate-spin ${MUTED}`} aria-label="Loading the picture" />}
             </Card>
           ) : null}
-          <Card title={india ? "Say this on the phone" : "How to contact them"} className="order-1 lg:order-none" action={india && lead.say_tanglish ? <button type="button" aria-pressed={tanglish} onClick={() => setTanglish(!tanglish)} className={adminButton(tanglish ? "info" : "secondary", "sm")}>{tanglish ? "Tanglish" : "English"}: change</button> : null}>
+          <Card title={india ? "Say this on the phone" : "How to contact them"} middle className="order-1 lg:order-none" action={india && lead.say_tanglish ? <button type="button" aria-pressed={tanglish} onClick={() => setTanglish(!tanglish)} className={adminButton(tanglish ? "info" : "secondary", "sm")}>{tanglish ? "Tanglish" : "English"}: change</button> : null}>
             {india ? <p className="text-balance text-lg leading-relaxed">{sentence ? `“${sentence}”` : "Greet them, say who you are, and tell them what you saw on their website."}</p> : <p>Write first, do not call first. In this country a first call is not usual, and in some places not allowed.</p>}
           </Card>
           <Card title="Price and quotation" className="order-4 lg:order-none">
@@ -201,7 +202,7 @@ export function LeadPage({ store, orderStore, id, queue, onGo, onClose, toLetter
               {order && !["held", "ask", "stopped"].includes(order.status) ? <button type="button" onClick={() => copy(link(order), "The link was")} className={adminButton("secondary")}><Copy className="h-4 w-4" aria-hidden />Copy the link</button> : null}
             </div>
           </Card>
-          {lead.intake || (order?.kind === "repair" && ["sent", "accepted", "repaired"].includes(order.status)) ? <Card title="The repair" className="order-4 lg:order-none"><RepairCard key={`fix-${lead.id}-${order?.id}-${order?.status}`} db={db} lead={lead} order={order} act={orderStore.act} say={say} /></Card> : null}
+          {lead.intake || (order?.kind === "repair" && ["sent", "accepted", "repaired"].includes(order.status)) ? <Card title="The repair" className="order-4 lg:order-none lg:col-span-2"><RepairCard key={`fix-${lead.id}-${order?.id}-${order?.status}`} db={db} lead={lead} order={order} act={orderStore.act} say={say} /></Card> : null}
           <Card title="Whom to ask for" className="order-5 lg:order-none">
             {lead.story ? <p>{lead.story}</p> : null}
             <dl className="text-sm">{facts.map(([k, v]) => <div key={k} className={`grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-t py-2 ${LINE}`}><dt className={`text-right ${MUTED}`}>{k}</dt><dd className="min-w-0 break-words text-left font-medium">{v}</dd></div>)}</dl>

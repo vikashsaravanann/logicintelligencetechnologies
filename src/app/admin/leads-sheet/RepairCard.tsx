@@ -31,7 +31,7 @@ function Files({ db, files }: { db: LeadStore["db"]; files: string[] }) {
 export function RepairCard({ db, lead, order: o, act, say }: { db: LeadStore["db"]; lead: Lead; order: ServiceOrder | null; act: OrderStore["act"]; say: (t: string) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
-  const [open, setOpen] = useState<"bigger" | "cannot" | null>(null);
+  const [open, setOpen] = useState<"bigger" | "cannot" | "early" | null>(null);
   useEffect(() => {
     if (!sure) return;
     const t = setTimeout(() => setSure(null), 6000);
@@ -52,10 +52,11 @@ export function RepairCard({ db, lead, order: o, act, say }: { db: LeadStore["db
   const icon = (key: string, i: React.ReactNode) => (busy === key ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : i);
   const label = (key: string, words: string) => (sure === key ? "Press again to send" : words);
   const field = (name: string, title: string, value = "", rows = 2) => <label className={`block text-xs font-semibold ${MUTED}`}>{title}<textarea name={name} rows={rows} maxLength={900} defaultValue={value} className={`${BOX} mt-1 resize-y text-center font-normal`} /></label>;
-  const r = o ? reportOf(o) : null, waiting = o?.change && !o.change.answer;
+  const r = o ? reportOf(o) : null, waiting = o?.change && !o.change.answer, report = o && !waiting && (o.status === "accepted" || (o.status === "sent" && open === "early"));
 
   return (
-    <div className="space-y-4">
+    <div className={`grid gap-6 ${o && running ? "lg:grid-cols-2" : ""}`}>
+     <div className="min-w-0 space-y-4">
       {lines.length ? <dl className="text-sm">{lines.map(([k, v]) => <div key={k} className={`grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-t py-2 ${LINE}`}><dt className={`text-right ${MUTED}`}>{k}</dt><dd className="min-w-0 break-words text-left font-medium">{v}</dd></div>)}</dl> : <p className={MUTED}>They have not told us anything about the website yet. They do it on their page.</p>}
       {intake.files?.length ? <Files db={db} files={intake.files} /> : null}
 
@@ -73,12 +74,15 @@ export function RepairCard({ db, lead, order: o, act, say }: { db: LeadStore["db
       ) : null}
       {o?.change ? <p className="rounded-2xl bg-[var(--lit-cloud,#F1F5F9)] px-4 py-3 text-sm"><strong>New price {changePrice(o.change)}:</strong> {waiting ? "they have not answered yet. Please wait with the work." : o.change.answer === "yes" ? "they said yes." : "they said no."}</p> : null}
 
+     </div>
+     <div className="min-w-0 space-y-4">
       <details className={`rounded-2xl border ${LINE} px-4 py-3`} open={o?.status === "accepted"}>
         <summary className="cursor-pointer text-sm font-bold">How to work on this website</summary>
         <div className="mt-3 space-y-3 text-left text-sm leading-relaxed">{workSteps(intake).map((g) => <div key={g.title}><p className="font-semibold">{g.title}</p><ol className="mt-1 list-decimal space-y-1 pl-5">{g.steps.map((s) => <li key={s} className="break-words">{s}</li>)}</ol></div>)}</div>
       </details>
 
-      {o && running && !waiting ? (
+      {o?.status === "sent" && open !== "early" ? <button type="button" onClick={() => setOpen("early")} className={adminButton("secondary", "sm", "mx-auto")}><Wrench className="h-3.5 w-3.5" aria-hidden />It is repaired already</button> : null}
+      {o && report ? (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); void run("repaired", { do: "repaired", id: o.id, report: { copy: text(f, "copy"), wrong: text(f, "wrong"), changed: text(f, "changed"), preview: text(f, "preview") } }, "Noted as repaired."); }}>
           {field("copy", "Where the copy of the old state lies (only for you)", o.report.copy, 1)}
           {field("wrong", "What was wrong (they see it)", r?.wrong)}
@@ -110,6 +114,7 @@ export function RepairCard({ db, lead, order: o, act, say }: { db: LeadStore["db
           <button type="submit" disabled={!!busy} className={adminButton("danger")}>{icon("cannot", <Ban className="h-4 w-4" aria-hidden />)}{label("cannot", "Tell them, nothing to pay")}</button>
         </form>
       ) : null}
+     </div>
     </div>
   );
 }

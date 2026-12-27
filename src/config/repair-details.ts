@@ -23,6 +23,9 @@ const STEPS: Record<string, readonly string[]> = {
   broken: LINKS, nav404: LINKS, http404: LINKS, cert_expired: CERTIFICATE, cert_name: CERTIFICATE, cert_self: CERTIFICATE, only_http: CERTIFICATE, lorem: TEXTS, desc_sample: TEXTS, nodesc: TEXTS, text: TEXTS, title: TEXTS, tpl: TEXTS,
   down: DOWN, email_as_page: LINK, mail_broken: LINK, mail_other: LINK, mail_sample: LINK, mail_text: LINK, tel_country: LINK, tel_length: LINK, tel_other: LINK, tel_sample: LINK, tel_second: LINK, wa_broken: LINK, mail_dead: MAIL,
   form_vendor: FORM, noindex: GOOGLE, old_wp: WORDPRESS, slow: SPEED, spam: CLEAN, unstyled: LAYOUT, wide: LAYOUT,
+  // the faults of the price list, as customers choose them in our form
+  "contact-link": LINK, "email-address": MAIL, "shared-links": LINKS, "sample-text": TEXTS, "broken-links": LINKS, "contact-form": FORM, "security-warning": CERTIFICATE, "not-on-google": GOOGLE,
+  "phone-layout": LAYOUT, "slow-page": SPEED, "old-wordpress": WORDPRESS, "website-down": DOWN, "casino-links": CLEAN,
 };
 export const repairSteps = (faultKey: string | null | undefined): string[] => [...(STEPS[faultKey ?? ""] ?? [COPY, "We repair the fault and check the pages around it.", TEST, PROOF])];
 

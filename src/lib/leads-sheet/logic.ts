@@ -76,6 +76,8 @@ export function nextStep(l: Lead, today: string): NextStep {
   if (l.answer === "Later") return { kind: "again", text: "Talk again", due: l.again_on ?? addDays(l.answer_on ?? today, 30) };
   if (l.quote_on) return { kind: "quote", text: "Ask about the quotation", due: l.again_on ?? addDays(l.quote_on, 3) };
   if (l.answer === "Send it") return { kind: "price", text: "Send the picture and the price", due: l.answer_on ?? today };
+  // Somebody who came with our form "Please look at my website".
+  if (l.intake && l.answer === "Other answer") return { kind: "price", text: "Look at the website, then send the price", due: l.again_on ?? l.answer_on ?? today };
   if (l.answer === "Other answer") return { kind: "reply", text: "Reply to the answer", due: l.again_on ?? l.answer_on ?? today };
   if (l.answer === "Came back") return { kind: "other-way", text: l.phone ? "Email came back: call or use the form" : "Email came back: use the form", due: l.again_on ?? l.answer_on ?? today };
   if (gone(l)) return { kind: "repaired", text: "Fault is gone: no message", due: null };

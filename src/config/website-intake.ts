@@ -15,7 +15,7 @@ export const INVITE_GITHUB = "vikashsaravanann";
 
 export const BUILT = {
   wordpress: "WordPress",
-  code: "Own code (HTML, PHP, React, Next.js)",
+  code: "Own code (React, PHP)",
   shopify: "Shopify",
   wix: "Wix",
   builder: "Another website builder",
@@ -39,7 +39,7 @@ export const CODE = {
   gitlab: "GitLab",
   bitbucket: "Bitbucket",
   folder: "Only a folder or a ZIP file",
-  none: "There are no files, we use a website builder",
+  none: "No files, it is a builder",
   unknown: "I do not know",
 } as const;
 export const DOMAIN = {

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/PortalThemeSwitch";
+import { AdminPageHeader } from "../components/ui";
 import { EmailNavTabs } from "../emails/components/EmailNavTabs";
 import {
   EMAIL_TEMPLATE_REGISTRY,
@@ -51,16 +51,8 @@ export default async function EmailPreviewPage() {
   };
 
   return (
-    <PortalThemeRoot className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] py-10 px-4 sm:px-6 lg:px-8 text-[var(--lit-ink,#121826)]">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <AdminBackLink href="/admin/emails" label="Back to Emails" />
-          <PortalThemePill />
-        </div>
-        <div className="text-center">
-          <h1 className="text-2xl sm:text-3xl font-black text-[var(--lit-navy,#0B2545)] tracking-tight">Template previews</h1>
-          <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">Every email that the website can send ({initialTemplates.length}), with invented details.</p>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-6">
+        <AdminPageHeader back={<AdminBackLink href="/admin/emails" label="Emails" />} title="Template previews" description={`Every email that the website can send (${initialTemplates.length}), with invented details.`} />
 
         <EmailNavTabs />
 
@@ -68,7 +60,6 @@ export default async function EmailPreviewPage() {
           initialTemplates={initialTemplates}
           initialPreview={initialPreview}
         />
-      </div>
-    </PortalThemeRoot>
+    </div>
   );
 }

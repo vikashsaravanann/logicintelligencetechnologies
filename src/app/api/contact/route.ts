@@ -165,58 +165,65 @@ export async function POST(req: Request) {
       }
     }
 
-    await notifyFounder(
+    // The alert and the two emails go out at the same time: the visitor does not wait for one after the other.
+    const alert = notifyFounder(
       { kind: "lead", name: fullName, email, phone: phone || null, company: companyName || null, topic: repair ? `Website repair: ${repair.url}, ${getWebsiteRepair(repair.problem ?? "")?.problem ?? repair.what?.slice(0, 120)}` : projectType },
       `lead:${idemBase}`,
     );
 
-    try {
-      const emailResult = await sendEmail({
-        to: getLeadNotificationRecipients(),
-        from: "noReply",
-        replyTo: email,
-        subject: `New contact message (${projectType}) from ${fullName}`,
-        category: "transactional",
-        eventType: "contact-internal",
-        templateKey: "new-lead-notification-email",
-        idempotencyKey: `contact:${idemBase}:internal`,
-        react: React.createElement(NewLeadNotificationEmail, {
-          fullName,
-          email,
-          phone: phone || "N/A",
-          companyName: companyName || "N/A",
-          service: projectType,
-          requirements: `Budget: ${budgetRange || "n/a"} | Timeline: ${timeline || "n/a"}\n\n${description || ""}`,
-          submissionDate: new Date().toISOString(),
-        }),
-      });
-      if (!emailResult.success) {
-        console.error("[Email Error] Internal notification failed:", emailResult.message);
+    const internal = async () => {
+      try {
+        const emailResult = await sendEmail({
+          to: getLeadNotificationRecipients(),
+          from: "noReply",
+          replyTo: email,
+          subject: `New contact message (${projectType}) from ${fullName}`,
+          category: "transactional",
+          eventType: "contact-internal",
+          templateKey: "new-lead-notification-email",
+          idempotencyKey: `contact:${idemBase}:internal`,
+          react: React.createElement(NewLeadNotificationEmail, {
+            fullName,
+            email,
+            phone: phone || "N/A",
+            companyName: companyName || "N/A",
+            service: projectType,
+            requirements: repair ? description : `Budget: ${budgetRange || "n/a"} | Timeline: ${timeline || "n/a"}\n\n${description || ""}`,
+            submissionDate: new Date().toISOString(),
+          }),
+        });
+        if (!emailResult.success) {
+          console.error("[Email Error] Internal notification failed:", emailResult.message);
+        }
+      } catch (emailErr) {
+        console.error("[Email Error] Internal notification exception:", emailErr);
       }
-    } catch (emailErr) {
-      console.error("[Email Error] Internal notification exception:", emailErr);
-    }
+    };
 
-    try {
-      const emailResult = await sendEmail({
-        to: email,
-        from: "hello",
-        subject: "We received your request — Logic Intelligence Technologies",
-        category: "transactional",
-        eventType: "contact-confirmation",
-        templateKey: "lead-confirmation-email",
-        idempotencyKey: `contact:${idemBase}:customer`,
-        react: React.createElement(LeadConfirmationEmail, {
-          fullName,
-          service: projectType,
-        }),
-      });
-      if (!emailResult.success) {
-        console.error("[Email Error] User confirmation failed:", emailResult.message);
+    const customer = async () => {
+      try {
+        const emailResult = await sendEmail({
+          to: email,
+          from: "hello",
+          subject: "We have received your message",
+          category: "transactional",
+          eventType: "contact-confirmation",
+          templateKey: "lead-confirmation-email",
+          idempotencyKey: `contact:${idemBase}:customer`,
+          react: React.createElement(LeadConfirmationEmail, {
+            fullName,
+            service: projectType,
+          }),
+        });
+        if (!emailResult.success) {
+          console.error("[Email Error] User confirmation failed:", emailResult.message);
+        }
+      } catch (emailErr) {
+        console.error("[Email Error] User confirmation exception:", emailErr);
       }
-    } catch (emailErr) {
-      console.error("[Email Error] User confirmation exception:", emailErr);
-    }
+    };
+
+    await Promise.all([alert, internal(), customer()]);
 
     return NextResponse.json({
       success: true,

@@ -6,7 +6,8 @@ import { actionButton, adminButton } from "@/components/portal/ui";
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Copy, Check, Mail, Send, ExternalLink, Loader2, CheckCircle2, AlertCircle, FileEdit, Bell } from 'lucide-react';
-import { ClientEngagement, ClientIdentityChangeRequest } from '@/lib/engagements/types';
+import { ClientEngagement, ClientIdentityChangeRequest, ENGAGEMENT_STEP_COUNT, stepForStage } from '@/lib/engagements/types';
+import { getFinancialsForEngagement } from '@/lib/engagements/financials';
 import { generatePortalEmailCopyText } from '@/lib/engagements/share';
 import { IssueEngagementModal } from './components/IssueEngagementModal';
 import { SendNotificationModal } from './components/SendNotificationModal';
@@ -426,21 +427,21 @@ export default function EngagementsAdminClient({
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#0B2545]">
-                      Lifecycle Milestone Progress
+                      Progress
                     </span>
                     <span className="text-[#1565C0] font-bold">
-                      Step 4 of 9 (46% Completed)
+                      Step {stepForStage(eng.current_stage).step} of {ENGAGEMENT_STEP_COUNT}: {stepForStage(eng.current_stage).title}
                     </span>
                   </div>
 
                   {/* Progress bar */}
                   <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                    <div className="h-full bg-linear-to-r from-[#1565C0] to-[#1FA9A2] rounded-full transition-all duration-500 w-[46%]" />
+                    <div className="h-full bg-linear-to-r from-[#1565C0] to-[#1FA9A2] rounded-full transition-all duration-500" style={{ width: `${Math.round(((stepForStage(eng.current_stage).step - 1) / ENGAGEMENT_STEP_COUNT) * 100)}%` }} />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Primary Contact:</span>
+                      <span className="text-slate-500 block text-[11px]">Contact:</span>
                       <span className="font-medium text-[#0B2545]">{eng.contact_name}</span>
                     </div>
                     <div>
@@ -450,9 +451,9 @@ export default function EngagementsAdminClient({
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block text-[11px]">Contract Value:</span>
+                      <span className="text-slate-500 block text-[11px]">Price:</span>
                       <span className="font-medium text-emerald-700 font-mono">
-                        {(eng.metadata?.budget_range as string) || 'Pending Commercial Approval'}
+                        {getFinancialsForEngagement(eng).totalFormatted}
                       </span>
                     </div>
                   </div>

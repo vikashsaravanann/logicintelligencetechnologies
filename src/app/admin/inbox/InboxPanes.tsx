@@ -101,8 +101,9 @@ function Controls({ chat, team, pauseAction, assignAction, place }: { chat: Chat
   return side ? <>{assign}{pause}</> : <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">{assign}{pause}</div>;
 }
 
-const Card = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className={`flex flex-col gap-2 p-4 ${PANE} !overflow-y-auto`}>
+/** `middle`: only a number, so it stands in the centre of its box. */
+const Card = ({ title, middle, children }: { title: string; middle?: boolean; children: ReactNode }) => (
+  <section className={`flex flex-col gap-2 p-4 ${PANE} !overflow-y-auto ${middle ? "items-center justify-center text-center" : ""}`}>
     <h2 className={`text-xs font-bold uppercase tracking-wider ${NAVY}`}>{title}</h2>
     {children}
   </section>
@@ -232,9 +233,9 @@ export function InboxPanes({ basePath, chats, selected, messages, team, viewerId
           </>
         ) : (
           <>
-            <Card title="Chats"><p className={`text-2xl font-bold ${NAVY}`}>{chats.length}</p></Card>
-            <Card title="Waiting for a person"><p className={`text-2xl font-bold ${NAVY}`}>{chats.filter((c) => waitingHours(c, now) !== null).length}</p></Card>
-            <Card title="Team is replying"><p className={`text-2xl font-bold ${NAVY}`}>{chats.filter((c) => c.ai_paused).length}</p></Card>
+            <Card title="Chats" middle><p className={`text-3xl font-bold ${NAVY}`}>{chats.length}</p></Card>
+            <Card title="Waiting for a person" middle><p className={`text-3xl font-bold ${NAVY}`}>{chats.filter((c) => waitingHours(c, now) !== null).length}</p></Card>
+            <Card title="Team is replying" middle><p className={`text-3xl font-bold ${NAVY}`}>{chats.filter((c) => c.ai_paused).length}</p></Card>
           </>
         )}
       </div>

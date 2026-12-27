@@ -92,7 +92,7 @@ export async function quoteForLead(lead: Lead, from: From, opts: { sendNow?: boo
     customer_name: personOf(lead.contact) ?? lead.name, company_name: lead.name, customer_email: lead.email, customer_phone: lead.whatsapp || lead.phone, country: lead.country,
     title: website ? `New website for ${lead.name}` : `Website repair for ${lead.name}`,
     facts: ([["Website", lead.website], ["What is wrong", lead.fault, [lead.seen, lead.effect].filter(Boolean).join(" ") || undefined]] as Array<[string, string | null, string?]>).filter((f): f is [string, string, string?] => !!f[1]),
-    work, steps: opts.work ? [] : website ? [...(getServicePlan(website) ?? getPackagePlan(website))!.baselineScope] : repairSteps(lead.fault_key),
+    work, steps: opts.work ? [] : website ? [...(getServicePlan(website) ?? getPackagePlan(website))!.baselineScope] : repairSteps(lead.fault_key ?? lead.intake?.problem),
     duration: opts.work ? null : typicalTime(lead.duration, extraTime(lead.intake ?? {}).reduce((n, x) => n + x.hours, 0)), hours: opts.work || website ? null : plannedHours(lead.duration), intake: lead.intake ?? {}, picture, total_paise: total, first_paise: india ? firstPart(total) : 0, price_text: india ? null : lead.price_now,
     why: opts.pricePaise ? `Price from the founder: ${formatPaise(total)}` : whyRepair(lead), send_at: later(opts.sendNow ? 0 : HOLD_MINUTES),
   });

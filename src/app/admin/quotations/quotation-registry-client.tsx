@@ -304,7 +304,7 @@ export function QuotationRegistryClient({
                       </div>
                       <div className="mt-1 flex items-center gap-1.5">
                         {getStatusBadge(q.status)}
-                        <span className="text-[11px] font-mono text-slate-400">v{q.version_number}</span>
+                        {q.version_number > 1 ? <span className="text-[11px] text-slate-500">changed {q.version_number - 1} ×</span> : null}
                       </div>
                     </td>
 
