@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Loader2, Menu, X } from "lucide-react";
 import { getClientSupabase } from "@/lib/supabase/client";
 import { COMPANY } from "@/config/company";
+import { requestAccessEmail } from "@/lib/auth/email-access-client";
 
 function GoogleIcon() {
   return (
@@ -77,18 +78,10 @@ export function ConsoleLanding() {
     setBusy(true);
     setError(null);
     try {
-      const supabase = getClientSupabase();
-      const { error: err } = await supabase.auth.signInWithOtp({
-        email: clean,
-        options: { shouldCreateUser: true },
-      });
-      if (err) {
-        setError(err.message);
-      } else {
-        setOtpSent(true);
-      }
-    } catch {
-      setError("Network error sending email code.");
+      await requestAccessEmail("code", clean);
+      setOtpSent(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The code could not be sent.");
     } finally {
       setBusy(false);
     }

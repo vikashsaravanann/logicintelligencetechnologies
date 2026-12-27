@@ -18,6 +18,6 @@ All company emails have the design of LIT Template Two, Three or Four, the same 
 
 Previews: `/admin/email-preview` (`src/lib/email/template-registry.tsx`). A new template needs an entry there.
 
-Sign-in emails: `npm run emails:auth` writes `supabase/templates/*.html`. They become active only when the same text is saved in the Supabase dashboard under Authentication, Emails.
+Password and sign-in emails: the website sends them itself (`src/app/api/auth/email-access/route.ts`), because on the free plan Supabase only sends its own standard texts. `npm run emails:auth` also writes the four texts for Supabase (`supabase/templates/*.html`); they are used only if somebody enters an SMTP server in the Supabase dashboard.
 
 Tests: `tests/unit/all-email-designs.test.tsx` and `tests/unit/email-challenger-stress.test.ts` (width, contrast, name on one line, equal boxes, curved corners, no outline at 320, 390 and 760 pixels, with all pictures blocked).

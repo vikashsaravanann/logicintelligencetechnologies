@@ -21,6 +21,7 @@ import {
   startDesktopLoopbackOAuthListener,
 } from "./useDesktopShell";
 import type { LogicThemeMode } from "../logic-theme";
+import { requestAccessEmail } from "@/lib/auth/email-access-client";
 
 const HERO_PORTRAIT_VIDEOS = [
   { src: "/videos/portrait/r1-preview.mp4", poster: "/videos/posters/r1.jpg", label: "Architecture & Code" },
@@ -178,12 +179,7 @@ export function DesktopLogin({
     setBusy(true);
     setError(null);
     try {
-      const supabase = getClientSupabase();
-      const { error: otpErr } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: { shouldCreateUser: true },
-      });
-      if (otpErr) throw otpErr;
+      await requestAccessEmail("code", email);
       setOtpSent(true);
     } catch (err) {
       triggerSensory("error");

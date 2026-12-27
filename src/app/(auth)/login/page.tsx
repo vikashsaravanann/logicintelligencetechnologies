@@ -21,6 +21,7 @@ import { getClientSupabase } from "@/lib/supabase/client";
 import { BetaRequestModal, type BetaModalTarget } from "@/components/shared/BetaRequestModal";
 import { LoginShowcase } from "./components/LoginShowcase";
 import { LoginPlans } from "./components/LoginPlans";
+import { requestAccessEmail } from "@/lib/auth/email-access-client";
 
 type Mode = "signin" | "signup" | "forgot" | "verify";
 
@@ -214,10 +215,7 @@ export default function LoginPage() {
     setServerError(null);
     setServerSuccess(null);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-      });
-      if (error) throw error;
+      await requestAccessEmail("reset", email);
       setServerSuccess("If that email is registered, a reset link is on its way. Check inbox and spam.");
     } catch (err: unknown) {
       const message = errorText(err, "Could not send reset email.");
