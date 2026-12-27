@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays, chatPatch, chatStep, doubles, draft, emailStep, isFresh, nextStep, paidAfterwards, tally, todayList, weeks, type Lead } from "@/lib/leads-sheet/logic";
 import { COLUMNS, alongWith, csv, letter, parse, parseDay, show } from "@/lib/leads-sheet/columns";
-import { bouncedAddress, ownWords, readAnswer } from "@/lib/leads-sheet/answers";
+import { bouncedAddress, mobileIn, ownWords, readAnswer } from "@/lib/leads-sheet/answers";
 import { TEMPLATES, letterBase, renderLetter } from "@/lib/leads-sheet/letters";
 import { WEBSITE_REPAIRS } from "@/config/website-repair";
 import { existsSync, readFileSync } from "node:fs";
@@ -181,4 +181,23 @@ test("names and addresses cannot be pulled into the next row, and answers come i
   assert.ok(route.indexOf('requireCapabilityApi(request, "outreach.manage")') > 0 && route.indexOf('requireCapabilityApi(request, "outreach.manage")') < route.indexOf("await processInboxAutoReplies()"), "only the founder may start it");
   const chat = read("src/lib/omnichannel/channels.ts");
   assert.ok(chat.indexOf("await leadAnswer(msg)") > chat.indexOf("await handleFounderCommand(msg)"), "the founder himself is never taken for a lead");
+});
+
+test("a mobile number in an answer is found, but never our own from the quoted letter", () => {
+  const own = "+91 70000 00000";
+  assert.equal(mobileIn("Yes, please send.\n\nRavi\nMobile: 98765 43210\n\nOn Mon, 28 Dec 2026, Vikash wrote:\n> +91 70000 00000", own), "+91 98765 43210");
+  assert.equal(mobileIn("Call me on +91-9876543210", own), "+91 98765 43210");
+  assert.equal(mobileIn("Yes\n--\nRavi, 098765 43210", own), "+91 98765 43210");
+  assert.equal(mobileIn("Is 70000 00000 your number?", own), null);
+  assert.equal(mobileIn("Order 20261227001 and pin 641021", own), null);
+  assert.equal(mobileIn("Yes\n> call 98765 43210", own), null);
+});
+
+test("chats of interested people become rows, and the founder can ask for his leads", () => {
+  const read = (f: string) => readFileSync(f, "utf8");
+  const chat = read("src/lib/omnichannel/channels.ts"), inbox = read("src/lib/leads-sheet/inbox.ts");
+  assert.ok(chat.indexOf("if (!signal.qualified) return;") < chat.indexOf("await addChatLead("), "chit-chat makes no row");
+  assert.match(inbox, /ignoreDuplicates: true/, "one row for each chat");
+  assert.match(inbox, /lead\.id\.startsWith\("chat-"\)[\s\S]{0,260}return null;/, "people who wrote first keep the assistant");
+  assert.match(read("src/lib/omnichannel/founder.ts"), /sheetDigest\(now\)/);
 });

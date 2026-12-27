@@ -651,6 +651,14 @@ async function raiseEnquiryIfInterested(msg: InboundMessage): Promise<void> {
     console.warn("[omnichannel] enquiry insert failed", leadError.message);
     return;
   }
+  // The same person as a row in the leads sheet, so that no follow-up is forgotten.
+  try {
+    const { addChatLead } = await import("@/lib/leads-sheet/inbox");
+    await addChatLead({ channel: msg.channel, chatId: msg.chatId, name: who, phone: signal.phone ?? (msg.channel === "whatsapp" ? `+${msg.chatId}` : null), email: signal.email ?? null, topic: signal.topic ?? "Chat", words: inbound.slice(-3).join(" / ") }, new Date());
+  } catch (error) {
+    const { recordFailure } = await import("@/lib/ops/failure");
+    await recordFailure("leads sheet: new chat", error);
+  }
   const { notifyFounder } = await import("./founder");
   await notifyFounder(
     { kind: "lead", name: who, email: signal.email ?? "not shared yet", phone: signal.phone, topic: `${signal.topic} (via ${CHANNEL_NAME[msg.channel]})` },

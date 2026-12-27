@@ -17,5 +17,6 @@ test("reports missing setting names per channel, with the Instagram secret fallb
     ["telegram", true, []],
     ["whatsapp", true, []],
     ["instagram", false, ["INSTAGRAM_ACCESS_TOKEN"]],
+    ["founder", false, ["FOUNDER_WHATSAPP_NUMBER", "FOUNDER_ALERT_TEMPLATE"]],
   ]);
 });

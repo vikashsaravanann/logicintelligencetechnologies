@@ -11,6 +11,17 @@ export function ownWords(text: string): string {
   }
   return lines.join("\n").trim();
 }
+/** A mobile number in the answer or in the signature below it, but never in the quoted letter: that one is ours. */
+export function mobileIn(text: string, own: string): string | null {
+  const lines: string[] = [];
+  for (const line of text.replace(/\r/g, "").split("\n")) {
+    if (/^\s*>/.test(line) || /^\s*(on .{6,120} wrote:?|-+ ?original message ?-+|---- on .+)\s*$/i.test(line)) break;
+    lines.push(line);
+  }
+  const ours = own.replace(/\D/g, "").slice(-10);
+  for (const m of lines.join("\n").matchAll(/(?<![\d+])(?:\+?91[\s-]?|0)?([6-9]\d{4})[\s-]?(\d{5})(?!\d)/g)) if (m[1] + m[2] !== ours) return `+91 ${m[1]} ${m[2]}`;
+  return null;
+}
 export function readAnswer(text: string): Answer {
   const t = ownWords(text).toLowerCase().replace(/[*_"'“”‘’]/g, "").replace(/\s+/g, " ").trim();
   if (/^(hi|hello|dear|vanakkam)?[^a-z]{0,3}(no|nope|no thanks?|no thank you|not interested|stop|unsubscribe|remove (me|us)|please (stop|remove)|vend(aa|a)m|do not (write|contact|mail|email))\b(?! (problem|issue|worries))/.test(t) || /\b(not interested|unsubscribe|remove (me|us|my|our)|do(n't| not) (contact|email|mail|write to) (me|us))\b/.test(t)) return "No";
