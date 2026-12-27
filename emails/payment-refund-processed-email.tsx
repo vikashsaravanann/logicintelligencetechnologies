@@ -29,7 +29,7 @@ export default function PaymentRefundProcessedEmail({
     >
       <EmailContent>
         <EmailGreeting name={recipientName} />
-        <EmailBody>Your refund for the order <strong>{orderRef}</strong> is complete on our side. Cashfree sends the money back to the way you paid.</EmailBody>
+        <EmailBody>Your refund for the order <strong>{orderRef}</strong> is complete on our side. The money goes back to the way you paid.</EmailBody>
         <EmailInfoGrid>
           <EmailInfoRow label="Order" value={orderRef} />
           <EmailInfoRow label="Amount" value={refundAmount} />

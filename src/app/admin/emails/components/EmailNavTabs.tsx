@@ -16,13 +16,13 @@ export function EmailNavTabs() {
   const tabs = [
     { name: "Overview", href: "/admin/emails", icon: BarChart3 },
     { name: "Compose", href: "/admin/emails/new", icon: Send },
-    { name: "Mailboxes & Identity", href: "/admin/emails/mailboxes", icon: Mail },
-    { name: "Outbox Queue", href: "/admin/emails/outbox", icon: Inbox },
+    { name: "Mailboxes & Identities", href: "/admin/emails/mailboxes", icon: Mail },
+    { name: "Outbox", href: "/admin/emails/outbox", icon: Inbox },
     { name: "Template Previews", href: "/admin/email-preview", icon: FileText },
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-2 mb-8">
+    <nav aria-label="Emails" className="flex flex-wrap items-center gap-2">
       {tabs.map((tab) => {
         const isActive = pathname === tab.href;
         const Icon = tab.icon;
@@ -31,6 +31,7 @@ export function EmailNavTabs() {
           <Link
             key={tab.href}
             href={tab.href}
+            aria-current={isActive ? "page" : undefined}
             className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
               isActive
                 ? "bg-[var(--lit-navy,#0B2545)] text-white shadow-xs"
@@ -42,6 +43,6 @@ export function EmailNavTabs() {
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

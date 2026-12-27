@@ -71,7 +71,7 @@ export function SendNotificationModal({
 
   if (!isOpen || !engagement) return null;
 
-  const defaultActionUrl = `/client/notifications?ref=${encodeURIComponent(engagement.engagement_ref)}`;
+  const defaultActionUrl = `/engagement/${encodeURIComponent(engagement.engagement_ref)}`;
 
   const handleApplyTemplate = (tpl: typeof TEMPLATES[0]) => {
     setTitle(tpl.title);

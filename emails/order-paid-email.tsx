@@ -31,7 +31,7 @@ export default function OrderPaidEmail({
   gst = "₹7.47",
   amountPaid = "₹49.00",
   paymentDate = "13 December 2026",
-  paymentReference = "Cashfree payment ID",
+  paymentReference = "Payment ID",
   invoiceNumber = "LIT-INV-2026-ABC123",
   receiptNumber = "LIT-REC-2026-ABC123",
   nextSteps = "Our team will contact you within one business day to begin.",

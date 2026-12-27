@@ -4,20 +4,20 @@ import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
-import { formatIST } from "@/lib/format/datetime";
 import { formatPaise } from "@/config/catalog";
 import {
+  AdminCard,
   AdminEmpty,
   AdminPageHeader,
-  AdminPill,
   AdminSearch,
   AdminStat,
-  AdminTable,
   AdminTabs,
   adminButton,
-  statusTone,
-  type AdminColumn,
 } from "@/components/portal/ui";
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
+import { linkEngagementClient } from "./actions";
+import { ClientsList } from "./ClientsList";
+import { buildClientRows } from "./overview";
 import { AdminBackLink } from "../components/AdminBackLink";
 
 export const metadata: Metadata = {
@@ -26,18 +26,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-interface ClientRow {
-  id: string;
-  client_code: string;
-  legal_name: string;
-  display_name: string | null;
-  contact_email: string | null;
-  status: string;
-  created_at: string;
-  projects: number;
-  paidPaise: number;
-}
 
 const STATUSES = [
   { id: "all", label: "All" },
@@ -55,88 +43,42 @@ export default async function ClientsPage({
   await requireCapabilityPage("clients.read", "/admin/clients");
   const { status = "all", q = "" } = await searchParams;
 
-  const [{ data, error }, engagements, orders] = await Promise.all([
+  const [{ data, error }, projects, orders, paymentSteps] = await Promise.all([
     supabaseAdmin
       .from("clients")
-      .select("id, client_code, legal_name, display_name, contact_email, status, created_at")
+      .select("id, client_code, legal_name, display_name, contact_name, contact_email, status, created_at")
       .not("is_fixture", "is", true)
       .order("created_at", { ascending: false })
       .limit(500),
-    must(supabaseAdmin.from("client_engagements").select("client_id")),
-    must(supabaseAdmin.from("payment_orders").select("client_id, total_paise").eq("status", "paid")),
+    must(supabaseAdmin.from("client_engagements").select("id, client_id, company_name, contact_email, contact_phone, status, current_stage, created_at, updated_at").order("created_at", { ascending: false }).limit(1000)),
+    must(supabaseAdmin.from("payment_orders").select("client_id, customer_email, total_paise, paid_at").eq("status", "paid").limit(5000)),
+    must(supabaseAdmin.from("engagement_stages").select("engagement_id, snapshot").in("stage_key", ["initial-invoice", "final-payment"]).eq("status", "verified").limit(2000)),
   ]);
 
-  const projectsBy = new Map<string, number>();
-  for (const e of engagements ?? []) {
-    if (e.client_id) projectsBy.set(e.client_id, (projectsBy.get(e.client_id) ?? 0) + 1);
-  }
-  const paidBy = new Map<string, number>();
-  for (const o of orders ?? []) {
-    if (o.client_id) paidBy.set(o.client_id, (paidBy.get(o.client_id) ?? 0) + Number(o.total_paise));
-  }
-
-  const all: ClientRow[] = (data ?? []).map((c) => ({
-    ...c,
-    projects: projectsBy.get(c.id) ?? 0,
-    paidPaise: paidBy.get(c.id) ?? 0,
-  }));
+  const all = buildClientRows(data ?? [], projects ?? [], orders ?? [], paymentSteps ?? []);
+  const unlinked = (projects ?? []).filter((p) => !p.client_id);
   const needle = q.trim().toLowerCase();
   const rows = all.filter(
     (c) =>
       (status === "all" || c.status === status) &&
       (!needle ||
-        [c.legal_name, c.display_name, c.contact_email, c.client_code].some((v) => v?.toLowerCase().includes(needle)))
+        [c.name, c.business, c.email, c.phone, c.code].some((v) => v?.toLowerCase().includes(needle)))
   );
   const count = (s: string) => all.filter((c) => c.status === s).length;
   const totalPaid = all.reduce((sum, c) => sum + c.paidPaise, 0);
 
-  const columns: AdminColumn<ClientRow>[] = [
-    {
-      label: "Client",
-      cell: (c) => (
-        <div className="min-w-0">
-          <Link href={`/admin/clients/${c.id}`} className="font-semibold text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0]">
-            {c.legal_name}
-          </Link>
-          <p className="mt-0.5 font-mono text-[11px] text-[var(--lit-text-muted,#52677C)]">{c.client_code}</p>
-        </div>
-      ),
-    },
-    {
-      label: "Email",
-      cell: (c) =>
-        c.contact_email ? (
-          <a href={`mailto:${c.contact_email}`} className="break-all text-xs text-[var(--lit-text-muted,#52677C)] hover:text-[#1565C0]">
-            {c.contact_email}
-          </a>
-        ) : (
-          <span className="text-xs text-slate-400">—</span>
-        ),
-    },
-    { label: "Status", cell: (c) => <AdminPill tone={statusTone(c.status)}>{c.status}</AdminPill> },
-    { label: "Projects", cell: (c) => <span className="tabular-nums">{c.projects}</span> },
-    { label: "Paid", cell: (c) => <span className="tabular-nums">{c.paidPaise ? formatPaise(c.paidPaise) : "—"}</span> },
-    { label: "Since", cell: (c) => <span className="text-xs text-[var(--lit-text-muted,#52677C)]">{formatIST(c.created_at, "date")}</span> },
-    {
-      label: "Actions",
-      align: "right",
-      cell: (c) => (
-        <Link href={`/admin/clients/${c.id}`} className={adminButton("secondary", "sm")}>
-          Open
-        </Link>
-      ),
-    },
-  ];
-
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Command Center" />}
         title="Clients"
-        description="Every client account, its projects and what it has paid. Accounts are created when a client pays online or accepts a quotation."
+        description="Every client, their projects, the step they are on and what they have paid."
         actions={
           <>
             <ExportButtons kind="clients" />
+            <Link href="/admin/engagements/new" className={adminButton("primary")}>
+              New engagement
+            </Link>
             <Link href="/admin/engagements" className={adminButton("secondary")}>
               Engagements
             </Link>
@@ -151,7 +93,7 @@ export default async function ClientsPage({
         <AdminStat label="Active clients" value={error ? "—" : count("active")} href="/admin/clients?status=active" tone="good" />
         <AdminStat label="Prospects" value={error ? "—" : count("prospect")} href="/admin/clients?status=prospect" />
         <AdminStat label="Total clients" value={error ? "—" : all.length} />
-        <AdminStat label="Paid online" value={error ? "—" : formatPaise(totalPaid)} hint="All paid Cashfree orders" href="/admin/payments" />
+        <AdminStat label="Paid" value={error ? "—" : formatPaise(totalPaid)} hint="Online and recorded by you" href="/admin/payments" />
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -167,18 +109,40 @@ export default async function ClientsPage({
         <AdminSearch placeholder="Search name, email or code" defaultValue={q} keep={{ status }} />
       </div>
 
+      {unlinked.length ? (
+        <AdminCard title="Projects without a client record">
+          <ul className="space-y-3">
+            {unlinked.map((p) => (
+              <li key={p.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <Link href={`/admin/engagements/${p.id}`} className="min-w-0 break-words text-sm text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0]">
+                  <span className="font-semibold">{p.company_name}</span> · {p.contact_email}
+                </Link>
+                <form action={linkEngagementClient}>
+                  <input type="hidden" name="engagementId" value={p.id} />
+                  <button type="submit" className={adminButton("primary", "sm")}>
+                    <FormPendingSpinner />
+                    Link now
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </AdminCard>
+      ) : null}
+
       {error ? (
-        <AdminEmpty title="Clients could not be loaded" body="The database did not respond. Refresh the page; if it keeps failing, check System Status." />
+        <AdminEmpty title="Clients could not be loaded" body="The database did not respond. Refresh the page. If it keeps failing, check System Status." />
       ) : (
-        <AdminTable
+        <ClientsList
           rows={rows}
-          columns={columns}
-          rowKey={(c) => c.id}
           empty={
-            <AdminEmpty
-              title={needle || status !== "all" ? "No clients match this filter" : "No clients yet"}
-              body="A client account is created automatically when someone pays online or accepts a quotation."
-            />
+            needle || status !== "all"
+              ? { title: "No clients match this filter", body: "Try another word or choose All." }
+              : {
+                  title: "No clients yet",
+                  body: "A client appears here by itself when a project is opened for an email address: by you, or when somebody pays online for a plan. Capital letters in the address do not matter.",
+                  action: <Link href="/admin/engagements/new" className={adminButton("primary")}>New engagement</Link>,
+                }
           }
         />
       )}

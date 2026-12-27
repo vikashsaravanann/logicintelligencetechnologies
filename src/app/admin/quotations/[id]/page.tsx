@@ -2,6 +2,10 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { getQuotationDetails } from "@/lib/quotations/service";
+import { projectMissing } from "@/lib/engagements/from-quotation";
+import { adminButton } from "@/components/portal/ui";
+import { FormPendingSpinner } from "@/components/ui/form-pending-spinner";
+import { createProjectFromQuotation } from "./project-actions";
 import { QuotationDetailClient } from "./quotation-detail-client";
 
 export const dynamic = "force-dynamic";
@@ -41,5 +45,21 @@ export default async function AdminQuotationDetailPage(props: PageProps) {
     notFound();
   }
 
-  return <QuotationDetailClient initialData={data} />;
+  return (
+    <div className="space-y-4">
+      {(await projectMissing(data.quotation)) ? (
+        <div role="alert" className="mx-auto flex max-w-7xl flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+          <p>The client accepted this quotation, but the project is not open yet.</p>
+          <form action={createProjectFromQuotation} className="shrink-0">
+            <input type="hidden" name="quotationId" value={data.quotation.id} />
+            <button type="submit" className={adminButton("primary", "md", "w-full")}>
+              <FormPendingSpinner />
+              Create the project
+            </button>
+          </form>
+        </div>
+      ) : null}
+      <QuotationDetailClient initialData={data} />
+    </div>
+  );
 }

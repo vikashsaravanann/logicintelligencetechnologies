@@ -1,6 +1,7 @@
 import * as React from "react";
 import QuotationEmail from "@/emails/quotation-email";
 import { sendEmail, type EmailResponse } from "@/lib/email/client";
+import { isSupabaseLive } from "@/lib/email/config";
 import { formatPaiseToINR } from "@/lib/quotations/pricing";
 import type { QuotationRecord } from "@/types/quotations";
 
@@ -56,9 +57,17 @@ export async function sendQuotationEmail({
 
   const subject = `Quotation: ${quotation.project_title} — Logic Intelligence Technologies`;
 
+  // The PDF comes with the email. Without it the email still has the link to the same quotation.
+  let pdf: Buffer | null = null;
+  if (isSupabaseLive()) {
+    const res = await fetch(`${baseUrl}/api/documents/quotation/${quotation.secure_token}/pdf`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    if (res?.ok && res.headers.get("content-type")?.includes("pdf")) pdf = Buffer.from(await res.arrayBuffer());
+  }
+
   return sendEmail({
     to: targetEmail,
     subject,
+    ...(pdf ? { attachments: [{ filename: `Quotation-${quotation.quotation_ref}.pdf`, content: pdf, contentType: "application/pdf" }] } : {}),
     react: React.createElement(QuotationEmail, {
       recipientName: quotation.recipient_name || "Client Partner",
       companyName: quotation.company_name || "Your Organization",

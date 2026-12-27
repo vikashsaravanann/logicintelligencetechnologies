@@ -2,17 +2,17 @@ import { notFound } from 'next/navigation';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
 import LockedStageCard from '../components/LockedStageCard';
-import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { getEngagementStages } from '@/lib/engagements/db';
+import { canReadContract, openEngagement } from '@/lib/engagements/access';
 import { FINISHED_STATUSES, projectPrice, releasedProposal, WAITING_STATUSES } from '@/lib/engagements/project-record';
 import { priceLines } from '@/lib/engagements/proposal-document';
-import { canReadContract } from '@/lib/engagements/access';
 import AcceptanceStageClient from './AcceptanceStageClient';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AcceptancePage({ params }: { params: Promise<{ engagementRef: string }> }) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
+  const engagement = await openEngagement(engagementRef);
   if (!engagement) notFound();
   const isSuperAdmin = await isCurrentUserSuperAdmin();
   const stages = await getEngagementStages(engagement.id);

@@ -8,6 +8,7 @@ import {
 } from '@/lib/engagements/financials';
 import { requireCapabilityApi } from '@/lib/auth/session';
 import { recordAdminAction } from '@/lib/admin/audit';
+import { notifyStageChanged } from '@/lib/engagements/stage-notifications';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -120,6 +121,7 @@ export async function POST(req: NextRequest) {
             deposit: financials.depositFormatted,
             settlement: financials.settlementFormatted,
             commercialItems: financials.scopeItems,
+            ...(releaseToClient ? { last_action: 'released' } : {}),
             last_updated_at: now,
           },
           updated_at: now,
@@ -144,6 +146,13 @@ export async function POST(req: NextRequest) {
             { status: 500 }
           );
         }
+      }
+
+      // The client hears of the first release, and of a new one that answers his request. Not of small edits.
+      const released = (engagement.metadata as Record<string, unknown> | null)?.proposal_released === true;
+      const asked = (proposalStage?.snapshot as { last_action?: string } | undefined)?.last_action === 'request_revision';
+      if (releaseToClient && (!released || asked)) {
+        await notifyStageChanged(engagement, 'proposal', 'unlocked');
       }
     }
 

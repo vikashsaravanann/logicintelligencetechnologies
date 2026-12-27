@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
+import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { formatIST } from "@/lib/format/datetime";
 import { formatPaise } from "@/config/catalog";
 import { getDocumentType } from "@/config/documents";
@@ -114,7 +115,18 @@ export default async function ClientDetailPage({ params }: Props) {
   if (!client) notFound();
 
   const engagements = (engagementsRes.data ?? []) as EngagementRow[];
-  const orders = (ordersRes.data ?? []) as OrderRow[];
+  // Payments made with this address before the client record existed belong to this client too.
+  const byEmail = client.contact_email
+    ? await must(
+        supabaseAdmin
+          .from("payment_orders")
+          .select("id, order_reference, item_name, total_paise, status, paid_at, created_at, invoice_id, receipt_id")
+          .is("client_id", null)
+          .ilike("customer_email", exactIlike(client.contact_email))
+          .order("created_at", { ascending: false }),
+      )
+    : [];
+  const orders = [...(ordersRes.data ?? []), ...(byEmail ?? [])] as OrderRow[];
   const contracts = (contractsRes.data ?? []) as ContractRow[];
   const documents = (documentsRes.data ?? []) as DocumentRow[];
   const paidTotal = orders.filter((o) => o.status === "paid").reduce((s, o) => s + Number(o.total_paise), 0);
@@ -124,7 +136,7 @@ export default async function ClientDetailPage({ params }: Props) {
   if (client.contact_email) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const db = supabaseAdmin as any;
-    const prof = await must(db.from("profiles").select("id").ilike("email", client.contact_email.replace(/[\\%_]/g, (c: string) => `\\${c}`)).limit(1).maybeSingle());
+    const prof = await must(db.from("profiles").select("id").ilike("email", exactIlike(client.contact_email)).limit(1).maybeSingle());
     if (prof?.id) {
       const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
       const [usage, { count: chats }, { count: down }, { count: up }] = await Promise.all([
@@ -291,7 +303,7 @@ export default async function ClientDetailPage({ params }: Props) {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid auto-rows-fr grid-cols-2 gap-3 xl:grid-cols-4">
         <AdminStat label="Projects" value={engagements.length} />
         <AdminStat label="Paid online" value={formatPaise(paidTotal)} tone={paidTotal ? "good" : "default"} />
         <AdminStat label="Contracts" value={contracts.length} hint={`${contracts.filter((c) => c.status === "signed").length} signed`} />
@@ -318,7 +330,7 @@ export default async function ClientDetailPage({ params }: Props) {
         </AdminCard>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 2xl:grid-cols-2">
         <AdminCard title="Contracts">
           <AdminTable rows={contracts} columns={contractCols} rowKey={(c) => c.id} empty={<AdminEmpty title="No contracts on file" />} />
         </AdminCard>

@@ -263,7 +263,7 @@ export async function POST(
           return NextResponse.json(
             {
               success: false,
-              error: `Payment stages (${stageKey}) cannot be marked verified via generic stage action. Online payments are confirmed automatically by Cashfree; offline transfers are reconciled via /api/admin/payments/reconcile.`,
+              error: `Payment stages (${stageKey}) cannot be marked verified via generic stage action. Online payments are confirmed automatically; offline transfers are reconciled via /api/admin/payments/reconcile.`,
             },
             { status: 400 }
           );
@@ -293,6 +293,12 @@ export async function POST(
         },
         { status: 400 }
       );
+    }
+
+    // A project from an accepted quotation within the founder's limit goes on to the first payment by itself.
+    if (verifiedActorRole === 'client' && stageKey === 'sow' && action === 'sign_sow') {
+      const { confirmSignedAgreement } = await import('@/lib/engagements/from-quotation');
+      await confirmSignedAgreement(ref);
     }
 
     return NextResponse.json(result, { status: 200 });
@@ -349,7 +355,7 @@ export async function PATCH(
         return NextResponse.json(
           {
             success: false,
-            error: `Payment stages (${stageKey}) cannot be marked verified via generic status override. Online payments are confirmed automatically by Cashfree; offline transfers are reconciled via /api/admin/payments/reconcile.`,
+            error: `Payment stages (${stageKey}) cannot be marked verified via generic status override. Online payments are confirmed automatically; offline transfers are reconciled via /api/admin/payments/reconcile.`,
           },
           { status: 400 }
         );

@@ -31,7 +31,7 @@ Through your engagement portal you can follow every step of the project:
 1. Requirements: your checklist and discovery answers
 2. Quotation & acceptance: review the itemised quote and accept it
 3. Agreement: sign online; the signed document gets a SHA-256 verification code
-4. Advance payment: pay online through Cashfree; your invoice and receipt are emailed automatically
+4. Advance payment: online payment; your invoice and receipt are emailed automatically
 5. Onboarding & technical plan: share access details securely; we confirm the build plan
 6. Development & milestones: track progress and request changes
 7. Delivery & acceptance: review the delivered work
@@ -42,7 +42,7 @@ ABOUT YOUR CLIENT WORKSPACE:
 Your workspace dashboard provides continuous access to deliverables, progress, change requests, invoices and project documents.
 
 PAYMENTS & REGISTRATION:
-- All payments are made online through Cashfree Payments. Every payment gets an invoice and a receipt automatically.
+- All payments are made by online payment. Every payment gets an invoice and a receipt automatically.
 - MSME registered enterprise: ${COMPANY.registration.msmeUdyamNumber} (Eachanari, Coimbatore, Tamil Nadu).
 
 If you have any questions or require revisions, please reply directly to this email or visit your portal at ${portalUrl}.

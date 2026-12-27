@@ -17,7 +17,7 @@ export interface AdminNewOrderEmailProps {
   adminUrl?: string;
 }
 
-/** Internal alert: a client has paid online through Cashfree. */
+/** Internal alert: a client has paid online. */
 export default function AdminNewOrderEmail({
   orderReference = "LIT-ORD-20261213-ABCD1234",
   purposeLabel = "Service starting plan",
@@ -27,7 +27,7 @@ export default function AdminNewOrderEmail({
   customerEmail = "client@example.com",
   customerPhone = "+91 90000 00000",
   companyName,
-  paymentReference = "Cashfree payment ID",
+  paymentReference = "Payment ID",
   adminUrl = "https://www.logicintelligencetechnologies.in/admin/orders",
 }: AdminNewOrderEmailProps) {
   return (
@@ -39,7 +39,7 @@ export default function AdminNewOrderEmail({
       title="New paid order"
     >
       <EmailContent>
-        <EmailBody>A client has paid online through Cashfree. The invoice and the receipt were sent to the client. Please check the order and start the next step.</EmailBody>
+        <EmailBody>A client has paid online. The invoice and the receipt were sent to the client. Please check the order and start the next step.</EmailBody>
         <EmailInfoGrid>
           <EmailInfoRow label="Order" value={orderReference} />
           <EmailInfoRow label="Type" value={purposeLabel} />

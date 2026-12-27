@@ -7,9 +7,8 @@ import { requireCapabilityAction } from "@/lib/auth/session";
 import { recordAdminAction } from "@/lib/admin/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
-import { sendChannelMessage } from "@/lib/omnichannel/channels";
 import { notifyStaff } from "@/lib/staff/notifications";
-import { formatForChannel } from "@/lib/omnichannel/format";
+import { sendTeamReply } from "./send-reply";
 
 const CHANNEL_NAMES = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram" } as const;
 
@@ -27,8 +26,7 @@ export async function replyInChannel(formData: FormData): Promise<void> {
     .safeParse({ channel: formData.get("channel"), chatId: formData.get("chatId"), content: formData.get("content") });
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Invalid message");
   const { channel, chatId, content } = parsed.data;
-  // Same styling as the AI's replies; also keeps Telegram's HTML mode safe for "<" and "&".
-  const sent = await sendChannelMessage(channel, chatId, formatForChannel(content, channel));
+  const { ok: sent, providerId } = await sendTeamReply(channel, chatId, content);
   const { error: logError } = await supabaseAdmin.from("channel_messages").insert({
     channel,
     chat_id: chatId,
@@ -36,6 +34,7 @@ export async function replyInChannel(formData: FormData): Promise<void> {
     body: content,
     status: sent ? "sent" : "failed",
     sent_by: session.userId,
+    provider_id: providerId,
   });
   if (logError) console.error("[inbox] reply not saved to the chat:", logError.message);
   if (sent) {

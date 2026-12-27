@@ -32,6 +32,7 @@ import {
   markOutboxSent,
   recordAttempt,
 } from "./outbox";
+import { keepFiles } from "./attachments";
 import { finishEmail } from "./finish-email";
 import { buildOneClickUnsubscribeUrl } from "./unsubscribe";
 import { emailLog, maskEmail } from "./logger";
@@ -57,6 +58,8 @@ interface SendEmailOptions {
   from: keyof typeof COMPANY.emails | string;
   attachments?: EmailAttachment[];
   attachmentRefs?: AttachmentRef[];
+  /** Other readers whom everybody sees. */
+  cc?: string | string[];
   category?: EmailCategory;
   idempotencyKey?: string;
   eventType?: string;
@@ -138,6 +141,7 @@ function adminSafeEmailError(
  */
 export async function sendEmail({
   to,
+  cc,
   bcc,
   subject,
   react,
@@ -155,7 +159,8 @@ export async function sendEmail({
   prebuilt,
 }: SendEmailOptions): Promise<EmailResponse> {
   const recipients = parseRecipientList(to);
-  const bccRecipients = bcc ? parseRecipientList(bcc).filter((b) => !recipients.includes(b)) : [];
+  const ccRecipients = cc ? parseRecipientList(cc).filter((c) => !recipients.includes(c)) : [];
+  const bccRecipients = bcc ? parseRecipientList(bcc).filter((b) => !recipients.includes(b) && !ccRecipients.includes(b)) : [];
   if (!recipients.length) {
     return {
       success: false,
@@ -270,7 +275,7 @@ export async function sendEmail({
       `send_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
     correlationId,
     attachmentRefs,
-    templateData: bccRecipients.length ? { bcc: bccRecipients } : undefined,
+    templateData: ccRecipients.length || bccRecipients.length ? { ...(ccRecipients.length ? { cc: ccRecipients } : {}), ...(bccRecipients.length ? { bcc: bccRecipients } : {}) } : undefined,
   };
   const { isQStashPublishConfigured } = await import("@/lib/qstash/client");
   if (isQStashPublishConfigured() && !attachments?.length) {
@@ -337,6 +342,7 @@ export async function sendEmail({
       transporter.sendMail({
         from: fromAddress,
         to: recipients,
+        cc: ccRecipients.length ? ccRecipients : undefined,
         bcc: bccRecipients.length ? bccRecipients : undefined,
         subject: safeSubject,
         html,
@@ -361,6 +367,13 @@ export async function sendEmail({
     return { messageId: (info as { messageId?: string }).messageId ?? "" };
   };
 
+
+  /** Before another try the PDF files are kept with the row. When that is not possible, there is no other try: it would arrive without its file. */
+  const failed = async (id: string, count: number, why: ReturnType<typeof classifyEmailError>): Promise<EmailDeliveryStatus> => {
+    const pdfs = (attachments ?? []).filter((a) => a.contentType === "application/pdf" || a.filename.toLowerCase().endsWith(".pdf"));
+    const safe = !why.retryable || !pdfs.length || attachmentRefs?.length || (await keepFiles(id, pdfs));
+    return markOutboxFailure(id, count, safe ? why : { ...why, retryable: false, message: `${why.message} (not tried again: the file could not be kept)` });
+  };
 
   try {
     try {
@@ -422,7 +435,7 @@ export async function sendEmail({
         } catch (fallbackErr) {
           const fb = classifyEmailError(fallbackErr);
           const status: EmailDeliveryStatus = outbox?.id
-            ? await markOutboxFailure(outbox.id, 2, fb)
+            ? await failed(outbox.id, 2, fb)
             : fb.retryable
               ? "retrying"
               : "failed";
@@ -445,7 +458,7 @@ export async function sendEmail({
       }
 
       const status: EmailDeliveryStatus = outbox?.id
-        ? await markOutboxFailure(outbox.id, 1, classified)
+        ? await failed(outbox.id, 1, classified)
         : classified.retryable
           ? "retrying"
           : "failed";

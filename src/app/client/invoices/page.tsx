@@ -261,7 +261,7 @@ export default async function ClientInvoicesPage() {
             <span className="font-mono uppercase font-bold text-[10px] text-[var(--lit-navy,#0B2545)] block mb-1">
               How to pay
             </span>
-            <p className="text-[var(--lit-ink,#121826)] font-medium">Online through Cashfree</p>
+            <p className="text-[var(--lit-ink,#121826)] font-medium">Online payment</p>
             <p className="text-[11px] mt-0.5">UPI, cards, net banking and wallets. Your receipt is emailed automatically.</p>
           </div>
           <div className="p-3 rounded-xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)]">

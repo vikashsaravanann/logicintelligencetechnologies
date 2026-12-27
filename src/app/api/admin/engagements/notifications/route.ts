@@ -3,13 +3,19 @@ import { NextRequest, NextResponse } from "next/server";
 import * as React from "react";
 import { createClientNotification } from "@/lib/client-portal/v4-actions";
 import { sendEmail } from "@/lib/email/send-email";
-import AdminGenericEmail from "@/emails/admin-generic-email";
+import OperationalNoticeEmail from "@/emails/operational-notice-email";
+import { requireCapabilityApi } from "@/lib/auth/session";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
   try {
+    // Only the founder writes to clients in the company's name.
+    const auth = await requireCapabilityApi(req, "clients.write");
+    if (!auth.ok) return NextResponse.json({ success: false, error: auth.message }, { status: auth.status });
+
     const body = await req.json().catch(() => ({}));
     const {
       engagementRef,
@@ -39,11 +45,8 @@ export async function POST(req: NextRequest) {
     ];
     const safeCategory = validCategories.includes(category) ? category : "message";
 
-    const defaultActionUrl = engagementRef
-      ? `/client/notifications?ref=${encodeURIComponent(engagementRef)}`
-      : `/client/notifications`;
-
-    const defaultActionLabel = actionLabel || "View Notification";
+    const projectPage = engagementRef ? `/engagement/${encodeURIComponent(String(engagementRef).trim())}` : "/client/dashboard";
+    const defaultActionLabel = actionLabel || "Open my project";
 
     const created = await createClientNotification({
       clientEmail: clientEmail.trim().toLowerCase(),
@@ -51,7 +54,7 @@ export async function POST(req: NextRequest) {
       title: title.trim(),
       message: message.trim(),
       category: safeCategory as any,
-      actionUrl: actionUrl ? actionUrl.trim() : defaultActionUrl,
+      actionUrl: safeNextPath(actionUrl, projectPage),
       actionLabel: defaultActionLabel,
       metadata: {
         dispatched_by: "Admin Control Center",
@@ -70,19 +73,14 @@ export async function POST(req: NextRequest) {
     let emailSent = false;
     if (sendEmailAlert) {
       try {
-        const portalUrl = actionUrl || (engagementRef
-          ? `https://www.logicintelligencetechnologies.in/client/notifications?ref=${encodeURIComponent(engagementRef)}`
-          : `https://www.logicintelligencetechnologies.in/client/notifications`);
-
-        const emailBody = `${title}\n\n${message}\n\nYou can review this notification directly in your secure client workspace:\n${portalUrl}`;
-
-        await sendEmail({
+        const sent = await sendEmail({
           to: clientEmail.trim().toLowerCase(),
-          subject: `[Workspace Notification] ${title}`,
+          subject: `${title.trim()} | Logic Intelligence Technologies`,
           from: "hello",
           category: "operational",
-          react: React.createElement(AdminGenericEmail, { message: emailBody }),
+          react: React.createElement(OperationalNoticeEmail, { title: title.trim(), text: message.trim(), brandLogo: "lit", actionUrl: projectPage, actionLabel: "Open my project" }),
         });
+        if (!sent.success) throw new Error(sent.message);
         emailSent = true;
       } catch (emailErr) {
         console.warn("[Admin Notification API] Email dispatch non-critical error:", emailErr);

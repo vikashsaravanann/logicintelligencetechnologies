@@ -14,7 +14,7 @@ export interface EmailButtonProps {
 export function EmailButton({ href, children, variant = "primary", align = "center", showFallbackUrl = false }: EmailButtonProps) {
   const [fill, ink] = variant === "primary" ? [EMAIL.colors.button, EMAIL.colors.buttonText] : [EMAIL.colors.step, EMAIL.colors.strong];
   return (
-    <div style={{ margin: "20px 0 16px 0", textAlign: align }}>
+    <div style={{ margin: "8px 0 18px 0", textAlign: align }}>
       <table role="presentation" cellPadding={0} cellSpacing={0} align={align} style={align === "center" ? { margin: "0 auto" } : undefined}>
         <tbody>
           <tr>

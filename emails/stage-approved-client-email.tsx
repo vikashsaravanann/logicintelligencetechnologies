@@ -16,6 +16,8 @@ export interface StageApprovedClientEmailProps {
   adminNotes?: string;
 }
 
+const first = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export default function StageApprovedClientEmail({
   recipientName = "there",
   companyName,
@@ -33,24 +35,24 @@ export default function StageApprovedClientEmail({
     <EmailLayout
       brandLogo="lit"
       design="milestone"
-      preview={isFinalCompletion ? `Stage ${approvedStageOrdinal} is approved. Your project is complete.` : `Stage ${approvedStageOrdinal} is approved. Next: ${nextStageTitle}.`}
+      preview={isFinalCompletion ? "Your project is complete." : `Done: ${approvedStageTitle}. Next: ${nextStageTitle}.`}
       eyebrow="Project Progress"
-      title={isFinalCompletion ? "Your project is complete" : "Your stage is approved"}
+      title={isFinalCompletion ? "Your project is complete" : "Your project goes on"}
       facts={[
-        { label: "Project Reference", value: engagementRef },
-        { label: "Organization", value: companyName },
-        { label: "Approved Stage", value: `${approvedStageOrdinal}: ${approvedStageTitle}` },
-        { label: isFinalCompletion ? "Status" : "Next Stage", value: isFinalCompletion ? nextStageTitle : `${nextStageOrdinal}: ${nextStageTitle}` },
+        { label: "Project", value: engagementRef },
+        { label: "Business", value: companyName },
+        { label: "Done", value: first(approvedStageTitle) },
+        { label: isFinalCompletion ? "Status" : "Next", value: isFinalCompletion ? "Complete" : first(nextStageTitle) },
       ]}
     >
       <EmailContent>
         <EmailGreeting name={recipientName} />
         <EmailBody>
-          We have checked and approved your submission for <strong>Stage {approvedStageOrdinal}: {approvedStageTitle}</strong>.{" "}
-          {isFinalCompletion ? "All stages of your project are complete. Your documents and support remain available in your client portal." : "You can now continue with the next stage."}
+          This step of your project is done: <strong>{approvedStageTitle}</strong>.{" "}
+          {isFinalCompletion ? "Your project is complete. Your documents and our support stay on your project page." : <>The next step is <strong>{nextStageTitle}</strong>. You find it on your project page.</>}
         </EmailBody>
         {adminNotes ? <EmailCard title="A note from our team">{adminNotes}</EmailCard> : null}
-        <EmailButton href={nextStageUrl} align="center">{isFinalCompletion ? "Open Client Portal" : `Continue to Stage ${nextStageOrdinal}`}</EmailButton>
+        <EmailButton href={nextStageUrl} align="center">{isFinalCompletion ? "Open my project" : "Open the next step"}</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

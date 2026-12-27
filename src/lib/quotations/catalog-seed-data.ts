@@ -52,7 +52,7 @@ export const QUOTATION_CATEGORIES: QuotationCategory[] = [
   {
     code: 'G',
     label: 'Integrations, Growth & Business Automations',
-    description: 'Transactional email, WhatsApp messaging, CRM sales pipelines, Cashfree payment integration, omnichannel chatbots and workflow automations.',
+    description: 'Transactional email, WhatsApp messaging, CRM sales pipelines, online payment integration, omnichannel chatbots and workflow automations.',
     sort_order: 7,
   },
   {
@@ -517,7 +517,7 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     category_name: 'Backend Applications, APIs & Business Systems',
     title: 'Payment Request & Billing Workflow Engineering',
     scope_description: 'Contract-linked payment requests, request statuses and reconciliation workflow; an online payment gateway is a separate service',
-    deliverables: ['Payment Request Lifecycle Manager', 'Cashfree Webhook Settlement Handler', 'Billing Verification Audit Trail'],
+    deliverables: ['Payment Request Lifecycle Manager', 'Payment Webhook Settlement Handler', 'Billing Verification Audit Trail'],
     unit: 'project',
     pricing_type: 'fixed',
     default_unit_price_paise: null,
@@ -1101,8 +1101,8 @@ export const CANONICAL_SERVICES_CATALOG: ServiceCatalogItem[] = [
     service_code: 'IN-05',
     category_code: 'G',
     category_name: 'Integrations, Growth & Business Automations',
-    title: 'Cashfree Payment Gateway & UPI Checkout Integration',
-    scope_description: 'Online payments through Cashfree (UPI, cards, net banking) with server-priced checkout, signed webhooks and automatic invoices',
+    title: 'Payment Gateway & UPI Checkout Integration',
+    scope_description: 'Online payments (UPI, cards, net banking) with server-priced checkout, signed webhooks and automatic invoices',
     deliverables: ['Server-Priced Checkout', 'Signed Webhook Handler', 'Admin Payments Dashboard'],
     unit: 'project',
     pricing_type: 'fixed',

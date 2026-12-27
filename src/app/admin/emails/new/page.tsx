@@ -1,47 +1,41 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { AdminPageHeader } from "@/app/admin/components/ui";
 import { requireCapabilityPage } from "@/lib/auth/session";
-import { BroadcastForm } from "./broadcast-form";
-import { AdminTriggers } from "../../components/AdminTriggers";
+import { COMPOSE_SENDERS } from "@/lib/email/compose-shared";
+import { getSmtpFromAddress } from "@/lib/email/smtp";
+import { isQStashPublishConfigured } from "@/lib/qstash/client";
 import { AdminBackLink } from "../../components/AdminBackLink";
-import { Mail } from "lucide-react";
+import { AdminTriggers } from "../../components/AdminTriggers";
+import { EmailNavTabs } from "../components/EmailNavTabs";
+import { ComposeClient } from "./compose-client";
 
 export const metadata: Metadata = {
-  title: "Compose Message | Admin | Logic Intelligence Technologies",
-  description: "Compose single-recipient transactional emails or dispatch operational email triggers via SMTP.",
+  title: "Compose | Emails | Admin",
+  robots: { index: false, follow: false },
 };
 
-export default async function NewEmailPage() {
-  await requireCapabilityPage("emails.send", "/admin/emails/new");
+export const dynamic = "force-dynamic";
+
+export default async function ComposePage() {
+  const session = await requireCapabilityPage("emails.send", "/admin/emails/new");
+  // What the reader sees in From. Several names share the mailbox that signs in.
+  const senders = COMPOSE_SENDERS.map((s) => ({ key: s.key, label: s.label, replyTo: s.replyTo, from: getSmtpFromAddress(s.key).replace(/"/g, "") }));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      {/* Navigation & Header */}
-      <div className="pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
-        <AdminBackLink href="/admin/emails" label="Email Activity" />
-        <div className="mt-3 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-blue-200 bg-blue-50 text-[var(--lit-blue,#1565C0)] text-[10px] font-bold uppercase tracking-wider font-mono">
-            <Mail className="w-3 h-3" />
-            Outbox Dispatcher
-          </span>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[var(--lit-text-muted,#52677C)] text-[10px] font-mono font-medium">
-            SMTP & Operational Audit
-          </span>
+    <div className="mx-auto max-w-[1440px] space-y-6">
+      <AdminPageHeader back={<AdminBackLink href="/admin/emails" label="Emails" />} title="Compose" description="Write an email, look at it, then send it." />
+      <EmailNavTabs />
+      <ComposeClient
+        senders={senders}
+        ownEmail={session.email}
+        laterNote={isQStashPublishConfigured() ? "It goes out within about half an hour after this time." : "It goes out at the next mail run after this time. This can take some hours."}
+      />
+      <details className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white">
+        <summary className="cursor-pointer px-5 py-4 text-sm font-bold text-[var(--lit-navy,#0B2545)]">Ready-made system emails</summary>
+        <div className="border-t border-[var(--lit-border-light,#DFE7EF)] p-3 sm:p-5">
+          <AdminTriggers />
         </div>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
-          Compose Message
-        </h1>
-        <p className="text-sm text-[var(--lit-text-muted,#52677C)] mt-1">
-          Single-recipient transactional email via SMTP outbox with cryptographic session audit. Not a mass-marketing blast.
-        </p>
-      </div>
-
-      {/* Broadcast Form Section */}
-      <div className="bg-white border border-[var(--lit-border-light,#DFE7EF)] shadow-xs rounded-2xl p-6 sm:p-8">
-        <BroadcastForm />
-      </div>
-
-      {/* Manual Triggers Section */}
-      <AdminTriggers />
+      </details>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { requireCapabilityApi, getStaffSession } from '@/lib/auth/session';
 import { getVerifiedClientUser } from '@/lib/auth/client-auth';
 import { assertClientEngagementAccess } from '@/lib/auth/client-identity';
 import { recordAdminAction } from '@/lib/admin/audit';
+import { linkClientForEngagement } from '@/lib/engagements/client-link';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -197,7 +198,7 @@ export async function PATCH(req: NextRequest) {
         const { error: engUpdateErr } = await supabaseAdmin
           .from('client_engagements')
           .update({
-            [targetField]: requestRecord.proposed_value,
+            [targetField]: targetField === 'contact_email' ? String(requestRecord.proposed_value).trim().toLowerCase() : requestRecord.proposed_value,
             updated_at: new Date().toISOString(),
           })
           .eq('id', requestRecord.engagement_id);
@@ -207,6 +208,17 @@ export async function PATCH(req: NextRequest) {
             { success: false, error: `Failed to update engagement: ${engUpdateErr.message}` },
             { status: 500 }
           );
+        }
+
+        // A new address belongs to another client record. If linking fails, Admin > Clients still shows the old one.
+        if (targetField === 'contact_email') {
+          const { data: moved } = await supabaseAdmin
+            .from('client_engagements')
+            .select('id, company_name, contact_name, contact_email')
+            .eq('id', requestRecord.engagement_id)
+            .single();
+          const link = moved ? await linkClientForEngagement(moved) : null;
+          if (!link?.ok) return NextResponse.json({ success: false, error: 'The email address was changed, but the client record was not. Please approve this request again.' }, { status: 500 });
         }
       } else {
         // Update inside JSON metadata

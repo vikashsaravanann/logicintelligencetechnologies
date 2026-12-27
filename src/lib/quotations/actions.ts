@@ -178,6 +178,14 @@ export async function acceptQuotationClientAction(
         `quotation-accepted:${quotation.id}`,
       );
     }
+    // The project opens in the same step, also on a second call after a failed one. It never throws.
+    const { openProjectForQuotation } = await import('@/lib/engagements/from-quotation');
+    const project = await openProjectForQuotation(quotation.id);
+    // The chat gets its link to the agreement only now, when the quotation points to its project.
+    if (project.ok ? project.welcomed || (project.leftAlone && !result.alreadyAccepted) : !result.alreadyAccepted) {
+      const { projectNews } = await import('@/lib/orders/service');
+      await projectNews({ quotationId: quotation.id }, 'accepted');
+    }
 
     revalidatePath(`/quotation/${cleanToken}`);
     revalidatePath('/admin/quotations');

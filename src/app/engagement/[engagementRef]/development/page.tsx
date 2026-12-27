@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
 import LockedStageCard from '../components/LockedStageCard';
-import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { getEngagementStages } from '@/lib/engagements/db';
+import { openEngagement } from '@/lib/engagements/access';
 import { isStageDone } from '@/lib/engagements/types';
 import { readPublished } from '@/lib/engagements/project-record';
 import DevelopmentStageClient, { type ChangeRequest } from './DevelopmentStageClient';
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function DevelopmentPage({ params }: { params: Promise<{ engagementRef: string }> }) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
+  const engagement = await openEngagement(engagementRef);
   if (!engagement) notFound();
   const isSuperAdmin = await isCurrentUserSuperAdmin();
   const stages = await getEngagementStages(engagement.id);

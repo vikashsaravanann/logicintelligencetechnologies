@@ -1,7 +1,8 @@
 import React from 'react';
 import { must } from "@/lib/supabase/read";
 import { notFound } from 'next/navigation';
-import { getEngagementByRef, getStageByKey } from '@/lib/engagements/db';
+import { getStageByKey } from '@/lib/engagements/db';
+import { openEngagement } from '@/lib/engagements/access';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import StageHeader from '../components/StageHeader';
 import LockedStageCard from '../components/LockedStageCard';
@@ -13,7 +14,7 @@ interface ChecklistPageProps {
 
 export default async function ChecklistStagePage({ params }: ChecklistPageProps) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
+  const engagement = await openEngagement(engagementRef);
   if (!engagement) notFound();
 
   const isSuperAdmin = await isCurrentUserSuperAdmin();

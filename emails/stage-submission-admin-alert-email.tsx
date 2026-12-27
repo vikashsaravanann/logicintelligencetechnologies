@@ -26,7 +26,6 @@ export default function StageSubmissionAdminAlertEmail({
   contactName,
   contactEmail,
   engagementRef,
-  stageOrdinal,
   stageTitle,
   submittedSummary,
   detailsList = [],
@@ -36,21 +35,21 @@ export default function StageSubmissionAdminAlertEmail({
     <EmailLayout
       brandLogo="lit"
       design="notification"
-      preview={`${companyName} has sent Stage ${stageOrdinal} (${stageTitle}) for review.`}
-      eyebrow="Client Submission"
-      title="A client has sent a stage for review"
+      preview={`${companyName} has sent something: ${stageTitle}.`}
+      eyebrow="Project"
+      title="A client has sent something"
     >
       <EmailContent>
-        <EmailBody>Please check the submission. When you approve it, the client is informed and the next stage opens.</EmailBody>
-        <EmailInfoGrid title="Submission">
+        <EmailBody>Please look at it. When you press “Approve” in Admin, the client is told and the next step opens. A signed agreement for an accepted quotation up to ₹50,000 is confirmed by itself.</EmailBody>
+        <EmailInfoGrid title="What came in">
           <EmailInfoRow label="Company" value={companyName} />
           <EmailInfoRow label="Contact" value={`${contactName} (${contactEmail})`} />
-          <EmailInfoRow label="Project Reference" value={engagementRef} />
-          <EmailInfoRow label="Stage" value={`${stageOrdinal}: ${stageTitle}`} />
+          <EmailInfoRow label="Project" value={engagementRef} />
+          <EmailInfoRow label="Step" value={stageTitle} />
           <EmailInfoRow label="Summary" value={submittedSummary} />
           {detailsList.map((item, index) => <EmailInfoRow key={index} label={item.label} value={item.value} />)}
         </EmailInfoGrid>
-        <EmailButton href={adminPortalUrl} align="center">Review Submission</EmailButton>
+        <EmailButton href={adminPortalUrl} align="center">Open the project</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

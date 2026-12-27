@@ -36,27 +36,27 @@ export default function StageSubmissionClientReceiptEmail({
     <EmailLayout
       brandLogo="lit"
       design="transactional"
-      preview={`We have received your information for Stage ${stageOrdinal}: ${stageTitle}.`}
+      preview={`We have received it: ${stageTitle}.`}
       eyebrow="Project Progress"
-      title="We have received your submission"
+      title="We have received it, thank you"
     >
       <EmailContent>
         <EmailGreeting name={recipientName} />
-        <EmailBody>Thank you. Your information for <strong>Stage {stageOrdinal}: {stageTitle}</strong> is saved.</EmailBody>
-        <EmailInfoGrid title="Your submission">
-          <EmailInfoRow label="Organization" value={companyName} />
-          <EmailInfoRow label="Project Reference" value={engagementRef} />
+        <EmailBody>Thank you. This step of your project has reached us: <strong>{stageTitle}</strong>.</EmailBody>
+        <EmailInfoGrid title="What you sent">
+          <EmailInfoRow label="Business" value={companyName} />
+          <EmailInfoRow label="Project" value={engagementRef} />
           <EmailInfoRow label="Summary" value={submittedSummary} />
           {detailsList.map((item, index) => <EmailInfoRow key={index} label={item.label} value={item.value} />)}
         </EmailInfoGrid>
         <EmailNotice title="What happens next">
           {stageOrdinal === 13
-            ? "We read your feedback. Your support remains available in your client portal."
+            ? "We read your message and write to you. Our support stays open on your project page."
             : nextStageTitle
-              ? `We check your submission and write to you. After the approval, Stage ${stageOrdinal + 1}: ${nextStageTitle} opens in your client portal.`
-              : "We check your submission and write to you."}
+              ? `We look at it and write to you. The next step is ${nextStageTitle}.`
+              : "We look at it and write to you."}
         </EmailNotice>
-        <EmailButton href={portalUrl} align="center">Open Client Portal</EmailButton>
+        <EmailButton href={portalUrl} align="center">Open my project</EmailButton>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

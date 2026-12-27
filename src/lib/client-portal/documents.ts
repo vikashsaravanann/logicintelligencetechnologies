@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { resolveClientIdentity } from "@/lib/auth/client-identity";
 import { getEngagementStages } from "@/lib/engagements/db";
 import { documentRef, releasedProposal } from "@/lib/engagements/project-record";
-import { countCompletedSteps, stepForStage, ENGAGEMENT_STEP_COUNT, type ClientEngagement, type StageKey } from "@/lib/engagements/types";
+import { countCompletedSteps, stepForStage, withoutSettledScoping, ENGAGEMENT_STEP_COUNT, type ClientEngagement, type StageKey } from "@/lib/engagements/types";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DatabaseError } from "@/lib/supabase/read";
@@ -132,7 +132,7 @@ export async function listClientProjects(user: User, known?: ClientEngagement[])
     title: e.project_title || "Project",
     company: e.company_name,
     status: e.status,
-    stepsDone: countCompletedSteps((stages ?? []).filter((s) => s.engagement_id === e.id) as { stage_key: StageKey; status: string }[]),
+    stepsDone: countCompletedSteps(withoutSettledScoping((stages ?? []).filter((s) => s.engagement_id === e.id) as { stage_key: StageKey; status: string }[])),
     stepCount: ENGAGEMENT_STEP_COUNT,
     currentStep: stepForStage(e.current_stage || "checklist").title,
     updatedAt: e.updated_at,

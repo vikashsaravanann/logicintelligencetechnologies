@@ -1,6 +1,7 @@
 import { sendEmail, EmailAttachment, AttachmentRef } from '@/lib/email/send-email';
 import { COMPANY } from '@/config/company';
-import { CANONICAL_13_STAGES, ClientEngagement, StageKey, ORDERED_STAGE_KEYS } from './types';
+import { CANONICAL_13_STAGES, ClientEngagement, PLAIN_STEP, StageKey, ORDERED_STAGE_KEYS } from './types';
+import { emailClient, emailFounder, stepNotice, tellWorkspace } from './announce';
 import { ENTERPRISE_CHECKPOINTS } from '@/data/enterpriseDeploymentChecklist';
 import StageSubmissionClientReceiptEmail, { StageDetailItem } from '../../../emails/stage-submission-client-receipt-email';
 import StageSubmissionAdminAlertEmail from '../../../emails/stage-submission-admin-alert-email';
@@ -268,8 +269,17 @@ export async function notifyStageSubmitted(input: NotifyStageSubmissionInput): P
     console.warn('[stage-notifications] staff notify failed', e);
   }
 
+  if (stageKey === 'sow' && engagement?.id) {
+    const { projectNews } = await import('@/lib/orders/service');
+    await projectNews({ engagementId: engagement.id }, 'signed');
+  }
+
   const stageDef = CANONICAL_13_STAGES[stageKey];
   if (!stageDef) return { clientEmailed: false, adminEmailed: false };
+
+  const notice = stepNotice('submitted', engagement, stageKey);
+  const asked = input.action === 'ask_question' || input.action === 'request_revision';
+  await tellWorkspace(engagement, asked ? { ...notice, title: 'We received your message', message: `Your message about "${stageDef.shortTitle}" reached us. We will write to you.` } : notice);
 
   const currentIndex = ORDERED_STAGE_KEYS.indexOf(stageKey);
   const nextKey = currentIndex >= 0 && currentIndex < ORDERED_STAGE_KEYS.length - 1 ? ORDERED_STAGE_KEYS[currentIndex + 1] : null;
@@ -284,19 +294,16 @@ export async function notifyStageSubmitted(input: NotifyStageSubmissionInput): P
   let clientEmailed = false;
   let adminEmailed = false;
 
-  let subjectPrefix = 'Submission Confirmed';
-  if (input.action === 'request_revision') {
-    subjectPrefix = 'Revision Requested';
-  } else if (input.action === 'ask_question') {
-    subjectPrefix = 'Question / Inquiry Received';
-  } else if (input.action === 'decline_proposal') {
-    subjectPrefix = 'Proposal Declined';
-  } else if (input.action === 'report_payment') {
-    subjectPrefix = 'Payment Reported (Pending Verification)';
-  }
+  // For the client, and for the founder.
+  const [forClient, forFounder] =
+    input.action === 'request_revision' ? ['We have received your wish for a change', 'asks for a change']
+    : input.action === 'ask_question' ? ['We have received your question', 'has a question']
+    : input.action === 'decline_proposal' ? ['You have declined the proposal', 'has declined the proposal']
+    : input.action === 'report_payment' ? ['We check your payment', 'reports a payment, please check it']
+    : ['We have received it', 'has sent something'];
 
   const isAdvancing = input.action !== 'request_revision' && input.action !== 'ask_question' && input.action !== 'decline_proposal' && input.action !== 'submit_rfc' && input.action !== 'submit_ticket';
-  const nextStageTitle = isAdvancing && nextDef ? nextDef.title : undefined;
+  const nextStageTitle = isAdvancing && nextKey ? PLAIN_STEP[nextKey] : undefined;
 
   // 1. Email to Client
   if (engagement.contact_email) {
@@ -304,7 +311,7 @@ export async function notifyStageSubmitted(input: NotifyStageSubmissionInput): P
       const res = await sendEmail({
         to: engagement.contact_email,
         from: 'hello',
-        subject: `LIT | ${subjectPrefix}: Stage ${stageDef.ordinal} - ${stageDef.shortTitle} (${engagement.engagement_ref})`,
+        subject: `${forClient}: ${PLAIN_STEP[stageKey]} (${engagement.engagement_ref})`,
         category: 'transactional',
         eventType: 'client-stage-submission',
         templateKey: 'stage-submission-client-receipt-email',
@@ -313,7 +320,7 @@ export async function notifyStageSubmitted(input: NotifyStageSubmissionInput): P
           companyName: engagement.company_name,
           engagementRef: engagement.engagement_ref,
           stageOrdinal: stageDef.ordinal,
-          stageTitle: stageDef.title,
+          stageTitle: PLAIN_STEP[stageKey],
           submittedSummary: summary,
           detailsList: details,
           portalUrl,
@@ -331,7 +338,7 @@ export async function notifyStageSubmitted(input: NotifyStageSubmissionInput): P
     const adminRes = await sendEmail({
       to: ADMIN_EMAIL,
       from: 'hello',
-      subject: `[ADMIN ALERT] ${engagement.company_name} - ${subjectPrefix}: Stage ${stageDef.ordinal}: ${stageDef.shortTitle}`,
+      subject: `${engagement.company_name} ${forFounder}: ${PLAIN_STEP[stageKey]} (${engagement.engagement_ref})`,
       category: 'transactional',
       eventType: 'admin-stage-submission-alert',
       templateKey: 'stage-submission-admin-alert-email',
@@ -381,6 +388,11 @@ export async function notifyStageApproved(input: NotifyStageApprovalInput): Prom
   const approvedDef = CANONICAL_13_STAGES[approvedStageKey];
   if (!approvedDef || !engagement.contact_email) return { ok: false };
 
+  const paid = approvedStageKey === 'initial-invoice' || approvedStageKey === 'final-payment';
+  const notice = stepNotice(approvedStageKey === 'handover' ? 'completed' : paid ? 'paid' : 'approved', engagement, approvedStageKey, nextStageKey, paid ? undefined : adminNotes);
+  await tellWorkspace(engagement, notice);
+  await emailFounder(engagement, notice);
+
   const isFinalStage = approvedDef.ordinal === 13;
   let nextKey: StageKey | null = null;
   let nextDef = null;
@@ -397,16 +409,23 @@ export async function notifyStageApproved(input: NotifyStageApprovalInput): Prom
     nextDef = nextKey ? CANONICAL_13_STAGES[nextKey] : null;
   }
 
+  // A project from the chat hears there that its next step is ready. A payment has its own message.
+  // After the signature the chat has its message with the way to the first payment already ("signed").
+  if (nextDef && !paid && approvedStageKey !== 'sow' && engagement.id) {
+    const { projectNews } = await import('@/lib/orders/service');
+    await projectNews({ engagementId: engagement.id }, 'milestone', 0, PLAIN_STEP[nextKey!]);
+  }
+
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || COMPANY.websiteUrl).replace(/\/$/, '');
   const nextStageUrl = nextKey
     ? `${siteUrl}/engagement/${engagement.engagement_ref}/${nextKey}`
     : `${siteUrl}/engagement/${engagement.engagement_ref}`;
 
   const subject = isFinalStage
-    ? `LIT | Step 9 Approved · Project Completed & Handed Over (${engagement.engagement_ref})`
+    ? `Your project is complete (${engagement.engagement_ref})`
     : nextDef
-      ? `LIT | Stage ${approvedDef.ordinal} Approved! Unlock Stage ${nextDef.ordinal}: ${nextDef.shortTitle}`
-      : `LIT | Stage ${approvedDef.ordinal} Approved (${engagement.engagement_ref})`;
+      ? `Done: ${PLAIN_STEP[approvedStageKey]}. Next: ${PLAIN_STEP[nextKey!]} (${engagement.engagement_ref})`
+      : `Done: ${PLAIN_STEP[approvedStageKey]} (${engagement.engagement_ref})`;
 
 
   try {
@@ -422,9 +441,9 @@ export async function notifyStageApproved(input: NotifyStageApprovalInput): Prom
         companyName: engagement.company_name,
         engagementRef: engagement.engagement_ref,
         approvedStageOrdinal: approvedDef.ordinal,
-        approvedStageTitle: approvedDef.title,
+        approvedStageTitle: PLAIN_STEP[approvedStageKey],
         nextStageOrdinal: nextDef ? nextDef.ordinal : null,
-        nextStageTitle: nextDef ? nextDef.title : 'Ongoing Technical Support',
+        nextStageTitle: nextKey ? PLAIN_STEP[nextKey] : PLAIN_STEP.support,
         nextStageUrl,
         adminNotes,
       }),
@@ -436,4 +455,19 @@ export async function notifyStageApproved(input: NotifyStageApprovalInput): Prom
     console.warn('[notifyStageApproved] Failed to send approval email:', err);
     return { ok: false };
   }
+}
+
+/** A step was opened or has something new for the client, or the team asks him to change it. */
+export async function notifyStageChanged(engagement: ClientEngagement, stageKey: StageKey, change: 'unlocked' | 'changes' | 'published', note?: string): Promise<void> {
+  const notice = stepNotice(change, engagement, stageKey, null, note);
+  await tellWorkspace(engagement, notice);
+  await emailClient(engagement, notice);
+  await emailFounder(engagement, notice);
+}
+
+/** A new project. The client's email is the invitation, which is sent separately. */
+export async function notifyEngagementCreated(engagement: ClientEngagement): Promise<void> {
+  const notice = stepNotice('created', engagement);
+  await tellWorkspace(engagement, notice);
+  await emailFounder(engagement, notice);
 }

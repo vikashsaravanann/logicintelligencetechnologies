@@ -54,7 +54,7 @@ export default function QuotationEmail({
           <EmailInfoRow label="First payment: 50%" value="After you have signed the agreement and before we start the work" />
           <EmailInfoRow label="Second payment: 50%" value="After you have accepted the result and before the handover" />
         </EmailInfoGrid>
-        <EmailMuted center>You pay online through Cashfree with UPI, card or net banking. The invoice and the receipt come by email. Questions? Reply to this email.</EmailMuted>
+        <EmailMuted center>You pay on our secure payment page with UPI, card or net banking. The invoice and the receipt come by email. Questions? Reply to this email.</EmailMuted>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

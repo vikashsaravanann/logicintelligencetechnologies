@@ -13,9 +13,13 @@ import {
   DONE_STAGE_STATUSES,
   CANONICAL_STAGE_UUIDS,
   CreateEngagementInput,
+  withoutSettledScoping,
+  AFTER_ACCEPTANCE,
 } from './types';
 import { sendEngagementInvitationEmail } from './invitations';
-import { notifyStageSubmitted, notifyStageApproved } from './stage-notifications';
+import { notifyStageSubmitted, notifyStageApproved, notifyStageChanged, notifyEngagementCreated } from './stage-notifications';
+import { linkClientForEngagement } from './client-link';
+import { exactIlike } from '@/lib/supabase/exact-ilike';
 import { calculateEngagementFinancials, getFinancialsForEngagement, validateExplicitSubtotalAmount } from './financials';
 import { clientSafePayload, releasedProposal, sowChapters } from './project-record';
 import { INVOICE_TITLE } from '@/config/tax';
@@ -192,7 +196,7 @@ export async function getEngagementByRef(ref: string): Promise<ClientEngagement 
       if (isUuid(cleanRef)) {
         query = query.or(`engagement_ref.ilike.${cleanRef},id.eq.${cleanRef}`);
       } else {
-        query = query.ilike('engagement_ref', cleanRef);
+        query = query.ilike('engagement_ref', exactIlike(cleanRef));
       }
       const { data, error } = await query.maybeSingle();
 
@@ -671,6 +675,8 @@ export async function submitStageAction(input: {
         .from('client_engagements')
         .update({
           current_stage: furthestStage(engagement.current_stage, nextStageToUnlock || stageKey),
+          // The handover ends the project; support goes on after it.
+          ...(stageKey === 'handover' && DONE_STAGE_STATUSES.includes(newStatus) ? { status: 'completed' } : {}),
           updated_at: new Date().toISOString(),
         })
         .eq('id', engagement.id);
@@ -895,6 +901,12 @@ export async function submitStageAction(input: {
     } catch (notifErr) {
       console.warn('[submitStageAction] Admin approval notification error:', notifErr);
     }
+  } else if (actorRole === 'admin' && newStatus !== currentStage.status && (newStatus === 'changes_requested' || (newStatus === 'available' && currentStage.status === 'locked'))) {
+    try {
+      await notifyStageChanged(engagement, stageKey, newStatus === 'available' ? 'unlocked' : 'changes', payload?.notes);
+    } catch (notifErr) {
+      console.warn('[submitStageAction] Stage change notification error:', notifErr);
+    }
   }
 
 
@@ -926,7 +938,7 @@ export async function getEngagementStages(engagementId: string): Promise<Engagem
 
       if (!error && data) {
         if (data.length > 0) {
-          return data as EngagementStage[];
+          return withoutSettledScoping(data as EngagementStage[]);
         }
         if (engagementId !== FALLBACK_SAMPLE_ENGAGEMENT.id) {
           return [];
@@ -1153,6 +1165,10 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
   error?: string;
   emailDispatched?: boolean;
   emailMessage?: string;
+  /** Set when the project is saved but has no client record. The founder has to be told. */
+  linkError?: string;
+  /** Set when a project with the given id is there already. */
+  duplicate?: boolean;
 }> {
   if (!input.companyName?.trim()) {
     return { success: false, error: 'Organization / Company name is required.' };
@@ -1170,9 +1186,13 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
   const rawBudget = input.budgetRange?.trim();
   // No price entered yet means no price: the portal then shows that it is still being agreed.
   const exactPrice = validateExplicitSubtotalAmount(rawBudget);
-  const financials = calculateEngagementFinancials(exactPrice.ok ? exactPrice.subtotal : 0);
+  const financials = input.price
+    ? calculateEngagementFinancials(input.price.subtotal, { discountAmount: input.price.discountAmount, gstApplicable: input.price.gstApplicable })
+    : calculateEngagementFinancials(exactPrice.ok ? exactPrice.subtotal : 0);
+  const startAt = input.startAt;
 
   const newEngagementRecord = {
+    ...(input.id ? { id: input.id } : {}),
     engagement_ref: engagementRef,
     company_name: input.companyName.trim(),
     contact_name: input.contactName.trim(),
@@ -1180,7 +1200,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
     contact_phone: input.contactPhone?.trim() || null,
     project_title: input.projectTitle?.trim() || `Project for ${input.companyName.trim()}`,
     status: 'active' as const,
-    current_stage: 'checklist' as StageKey,
+    current_stage: (startAt ?? 'checklist') as StageKey,
     notes: input.notes?.trim() || null,
     metadata: {
       budget_range: rawBudget || null,
@@ -1192,6 +1212,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
       commercial_items: financials.scopeItems,
       created_via: 'admin_portal',
       initial_custom_message: input.customMessage?.trim() || null,
+      ...(input.price ? { discount_amount: input.price.discountAmount, gst_applicable: input.price.gstApplicable } : {}),
+      ...(input.metadata || {}),
     },
     created_at: now,
     updated_at: now,
@@ -1208,6 +1230,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
         .single();
 
       if (engError) {
+        if (input.id && engError.code === '23505') return { success: false, duplicate: true, error: 'This project is there already.' };
         console.error('[createEngagement] DB insert failed:', engError);
         return { success: false, error: engError.message };
       }
@@ -1245,24 +1268,25 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
           ordinal: def.ordinal,
           title: def.title,
           summary: def.description,
-          status: isFirst ? ('available' as const) : ('locked' as const),
+          status: (startAt ? AFTER_ACCEPTANCE[key] : isFirst ? 'available' : undefined) ?? ('locked' as StageStatus),
           assigned_owner: 'Logic Intelligence Technologies Staff',
           notes: null,
           prerequisite_stage_key: def.prerequisiteKey,
           prerequisite_description: def.prerequisiteDesc,
           document_master_ref: def.documentMasterRef,
           snapshot: initialSnapshot,
-          unlocked_at: isFirst ? now : null,
-          completed_at: null,
+          unlocked_at: (startAt ? AFTER_ACCEPTANCE[key] : isFirst) ? now : null,
+          completed_at: startAt && AFTER_ACCEPTANCE[key] === 'completed' ? now : null,
           approved_at: null,
           created_at: now,
           updated_at: now,
         };
       });
 
+      // A trigger in the database has already made the 13 steps of this engagement. They are filled in here.
       const { error: stagesError } = await supabaseAdmin
         .from('engagement_stages')
-        .insert(stagesToInsert);
+        .upsert(stagesToInsert, { onConflict: 'engagement_id,stage_key' });
 
       if (stagesError) {
         // Without its steps the client would see an empty project: take the new record back and say so.
@@ -1342,7 +1366,8 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
 
       const { error: docsError } = await supabaseAdmin
         .from('engagement_document_links')
-        .insert(docsToInsert);
+        // A project from a quotation has no checklist.
+        .insert(startAt ? docsToInsert.filter((d) => d.stage_key !== 'checklist') : docsToInsert);
 
       if (docsError) {
         console.warn('[createEngagement] Failed seeding document links:', docsError);
@@ -1362,6 +1387,21 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
       checklist_invitation_id: null,
       ...newEngagementRecord,
     };
+  }
+
+  // The client record comes by itself, and the step "created" reaches the workspace and the founder.
+  let linkError: string | undefined;
+  if (isAdminClientConfigured()) {
+    const link = await linkClientForEngagement(createdEngagement);
+    if (link.ok) createdEngagement = { ...createdEngagement, client_id: link.clientId };
+    else linkError = link.error;
+    if (input.announce !== false) {
+      try {
+        await notifyEngagementCreated(createdEngagement);
+      } catch (notifErr) {
+        console.warn('[createEngagement] notification error:', notifErr);
+      }
+    }
   }
 
   // Handle immediate email dispatch
@@ -1387,6 +1427,7 @@ export async function createEngagement(input: CreateEngagementInput): Promise<{
     engagement: createdEngagement,
     emailDispatched,
     emailMessage,
+    linkError,
   };
 }
 

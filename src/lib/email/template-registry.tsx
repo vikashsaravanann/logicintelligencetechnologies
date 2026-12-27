@@ -43,6 +43,7 @@ import InboxReplyEmail from "@/emails/inbox-reply-email";
 import DigitalAgreementDispatchEmail from "@/emails/digital-agreement-dispatch-email";
 import DigitalAgreementSignedEmail from "@/emails/digital-agreement-signed-email";
 import OrderPaidEmail from "@/emails/order-paid-email";
+import ServiceOrderEmail from "@/emails/service-order-email";
 import PaymentIncompleteEmail from "@/emails/payment-incomplete-email";
 import AdminNewOrderEmail from "@/emails/admin-new-order-email";
 import EmailVerificationCodeEmail from "@/emails/email-verification-code-email";
@@ -94,11 +95,21 @@ export interface TemplateDefinition {
 
 export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
   ...Object.fromEntries(OPERATIONAL_NOTICE_PREVIEWS.map(template => [template.key, template])),
+  "service-order": {
+    key: "service-order",
+    name: "Quotation and Order Page",
+    category: "billing",
+    description: "The picture, the work and the price after a yes, with the PDF and the button to the customer's own page. Also: repaired, reminder, stars.",
+    defaultSender: "vikash@logicintelligencetechnologies.in",
+    replyTo: "hello@logicintelligencetechnologies.in",
+    subject: "The picture and the price for your website",
+    getElement: () => <ServiceOrderEmail />,
+  },
   "order-paid": {
     key: "order-paid",
-    name: "Online Payment Received (Cashfree)",
+    name: "Online Payment Received",
     category: "billing",
-    description: "Sent after Cashfree confirms a payment. Invoice and receipt PDFs attached.",
+    description: "Sent after an online payment is confirmed. Invoice and receipt PDFs attached.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
     subject: "Payment received — Logic Intelligence Technologies",
@@ -106,7 +117,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
   },
   "payment-incomplete": {
     key: "payment-incomplete",
-    name: "Payment Not Completed (Cashfree)",
+    name: "Payment Not Completed",
     category: "billing",
     description: "Sent once when an online payment fails, is cancelled or expires, with a link to try again.",
     defaultSender: "hello@logicintelligencetechnologies.in",
@@ -620,18 +631,18 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Notifies client when a submitted engagement stage is officially verified and approved.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Step 2 Approved: Apex Logistics",
+    subject: "Done: the agreement. Next: the first payment",
     getElement: () => (
       <StageApprovedClientEmail
         recipientName="Marcus Vance"
         companyName="Apex Logistics"
         engagementRef="ENG-2026-LIT-SAMPLE"
         approvedStageOrdinal={4}
-        approvedStageTitle="SOW Execution & Verification"
+        approvedStageTitle="the agreement"
         nextStageOrdinal={5}
-        nextStageTitle="Commercial Invoice & Settlement"
+        nextStageTitle="the first payment"
         nextStageUrl="https://www.logicintelligencetechnologies.in/portal"
-        adminNotes="All statement of work clauses and deliverables verified."
+        adminNotes="Thank you for the quick signature."
       />
     ),
   },
@@ -642,7 +653,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Alerts engineering administrators when a client submits stage artifacts requiring review.",
     defaultSender: "system@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Action Required: Step 2 submitted by Apex Logistics",
+    subject: "Apex Logistics has sent something: the agreement",
     getElement: () => (
       <StageSubmissionAdminAlertEmail
         companyName="Apex Logistics"
@@ -650,8 +661,8 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
         contactEmail="marcus@apexlogistics.com"
         engagementRef="ENG-2026-LIT-SAMPLE"
         stageOrdinal={4}
-        stageTitle="SOW Execution & Verification"
-        submittedSummary="Signed SOW agreement submitted with authorized signature"
+        stageTitle="the agreement"
+        submittedSummary="The signed agreement"
         detailsList={[
           { label: "Document Reference", value: "SOW-2026-APEX-01" },
           { label: "Signatory", value: "Marcus Vance (VP Engineering)" },
@@ -667,21 +678,21 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     description: "Acknowledges receipt of client stage submission with record verification.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Submission Confirmed · Step 2 (SOW Verification)",
+    subject: "We have received it: the agreement",
     getElement: () => (
       <StageSubmissionClientReceiptEmail
         recipientName="Marcus Vance"
         companyName="Apex Logistics"
         engagementRef="ENG-2026-LIT-SAMPLE"
         stageOrdinal={4}
-        stageTitle="SOW Execution & Verification"
-        submittedSummary="Signed SOW agreement received by engineering operations"
+        stageTitle="the agreement"
+        submittedSummary="The signed agreement"
         detailsList={[
           { label: "Document Reference", value: "SOW-2026-APEX-01" },
-          { label: "Status", value: "Queued for Executive Verification" },
+          { label: "Status", value: "We look at it now" },
         ]}
         portalUrl="https://www.logicintelligencetechnologies.in/portal"
-        nextStageTitle="Commercial Invoice & Settlement"
+        nextStageTitle="the first payment"
       />
     ),
   },
@@ -988,7 +999,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     key: "invoice-payment-reminder",
     name: "Invoice Settlement Reminder",
     category: "billing",
-    description: "Friendly Cashfree settlement reminder before an invoice milestone due date.",
+    description: "Friendly payment reminder before an invoice milestone due date.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
     subject: "Invoice payment reminder — Logic Intelligence Technologies",
@@ -1018,7 +1029,7 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     key: "payment-refund-processed",
     name: "Refund Processed Notice",
     category: "billing",
-    description: "Sent when a Cashfree refund is initiated back to the customer's source instrument.",
+    description: "Sent when a refund is started back to the customer's source instrument.",
     defaultSender: "hello@logicintelligencetechnologies.in",
     replyTo: "hello@logicintelligencetechnologies.in",
     subject: "Refund processed — Logic Intelligence Technologies",

@@ -1,6 +1,7 @@
 import { isStageDone } from '@/lib/engagements/types';
 import { notFound } from 'next/navigation';
-import { getEngagementByRef, getStageByKey } from '@/lib/engagements/db';
+import { getStageByKey } from '@/lib/engagements/db';
+import { openEngagement } from '@/lib/engagements/access';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { ensureStagePaymentRequest } from '@/lib/payments/stage-requests';
 import StageHeader from '../components/StageHeader';
@@ -15,7 +16,7 @@ interface PageProps {
 
 export default async function StagePaymentPage({ params }: PageProps) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
+  const engagement = await openEngagement(engagementRef);
   if (!engagement) notFound();
 
   const isSuperAdmin = await isCurrentUserSuperAdmin();

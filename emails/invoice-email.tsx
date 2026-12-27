@@ -37,7 +37,7 @@ export default function InvoiceEmail({
     >
       <EmailContent>
         <EmailGreeting name={fullName} />
-        <EmailBody>Your invoice <strong>{invoiceNumber}</strong> is ready and attached as a PDF. Please pay it by <strong>{dueDate}</strong>. For a payment link from Cashfree, reply to this email.</EmailBody>
+        <EmailBody>Your invoice <strong>{invoiceNumber}</strong> is ready and attached as a PDF. Please pay it by <strong>{dueDate}</strong>. For an online payment link, reply to this email.</EmailBody>
         <EmailButton href={invoiceUrl || EMAIL.siteUrl}>View Invoice</EmailButton>
       </EmailContent>
       <EmailFooter />

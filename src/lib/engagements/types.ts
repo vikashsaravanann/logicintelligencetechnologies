@@ -5,7 +5,7 @@
  * engagement_stages). Clients see them as 9 steps (ENGAGEMENT_STEPS): stages
  * that a client experiences as one action are grouped, and a step is complete
  * when every stage in it is complete. Payments are collected online through
- * Cashfree and verified automatically.
+ * the online payment service and verified automatically.
  */
 
 export type StageKey =
@@ -132,7 +132,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     key: 'initial-invoice',
     title: 'Advance Payment',
     shortTitle: 'Advance Payment (50%)',
-    description: 'Pay the 50% advance online through Cashfree. Payment is confirmed automatically, and your invoice and receipt are emailed.',
+    description: 'Pay the 50% advance by online payment. Payment is confirmed automatically, and your invoice and receipt are emailed.',
     clientActionLabel: 'Pay Advance Online',
     adminActionLabel: 'Review Payment & Tax Documents',
     prerequisiteKey: 'sow',
@@ -197,7 +197,7 @@ export const CANONICAL_13_STAGES: Record<StageKey, StageDefinition> = {
     key: 'final-payment',
     title: 'Final Payment',
     shortTitle: 'Final Payment (50%)',
-    description: 'Pay the remaining 50% online through Cashfree after you accept the delivery. Your invoice and receipt are emailed.',
+    description: 'Pay the remaining 50% by online payment after you accept the delivery. Your invoice and receipt are emailed.',
     clientActionLabel: 'Pay Final Amount Online',
     adminActionLabel: 'Review Payment & Tax Documents',
     prerequisiteKey: 'delivery-acceptance',
@@ -288,6 +288,24 @@ export function stepForStage(key: StageKey): EngagementStep {
 
 export function isStageDone(status: StageStatus | string): boolean {
   return (DONE_STAGE_STATUSES as readonly string[]).includes(status);
+}
+
+/** The first five stages of a project that starts from an accepted quotation: the checklist is never asked. */
+export const AFTER_ACCEPTANCE: Partial<Record<StageKey, StageStatus>> = {
+  checklist: 'not_applicable',
+  discovery: 'not_applicable',
+  proposal: 'completed',
+  acceptance: 'completed',
+  sow: 'available',
+};
+
+/**
+ * An accepted quotation ends the scoping: a project that has one is never asked for the checklist or the discovery
+ * answers again. Accepting marks those two steps in the database, but leaves the checklist open there.
+ */
+export function withoutSettledScoping<T extends { stage_key: StageKey | string; status: StageStatus | string }>(stages: ReadonlyArray<T>): T[] {
+  const accepted = stages.some((s) => s.stage_key === 'acceptance' && isStageDone(s.status));
+  return stages.map((s) => (accepted && (s.stage_key === 'checklist' || s.stage_key === 'discovery') && !isStageDone(s.status) ? { ...s, status: 'not_applicable' } : s));
 }
 
 /** How many of the 9 client steps are fully complete. */
@@ -421,4 +439,29 @@ export interface CreateEngagementInput {
   notes?: string | null;
   sendEmailImmediately?: boolean;
   customMessage?: string | null;
+  /** "sow": the price and the scope are accepted already (a quotation), so the project starts at the agreement. */
+  startAt?: 'sow';
+  /** A fixed id lets the database refuse a second project for the same thing. */
+  id?: string;
+  price?: { subtotal: number; discountAmount: number; gstApplicable: boolean };
+  metadata?: Record<string, unknown>;
+  /** false: the caller sends its own single welcome. */
+  announce?: boolean;
 }
+
+/** The names of the steps in emails and chats, in simple words. */
+export const PLAIN_STEP: Record<StageKey, string> = {
+  checklist: 'your requirements',
+  discovery: 'questions about your project',
+  proposal: 'the proposal',
+  acceptance: 'your OK to the proposal',
+  sow: 'the agreement',
+  'initial-invoice': 'the first payment',
+  onboarding: 'the start of the work',
+  'technical-spec': 'the plan of the work',
+  development: 'the development',
+  'delivery-acceptance': 'your check of the result',
+  'final-payment': 'the second payment',
+  handover: 'the handover',
+  support: 'support',
+};

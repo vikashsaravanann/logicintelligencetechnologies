@@ -58,11 +58,11 @@ export default function SowStageClient(p: Props) {
       )}
       {p.state === 'finished' && (
         <Notice tone="success">
-          The agreement is signed and confirmed by LIT.{' '}
-          <Link href={`/engagement/${p.engagementRef}/initial-invoice`} className="font-semibold underline">Continue to the advance payment</Link>
+          The agreement is signed and confirmed.{' '}
+          <Link href={`/engagement/${p.engagementRef}/initial-invoice`} className="font-semibold underline">Go on to the first payment</Link>
         </Notice>
       )}
-      {p.state === 'waiting' && <Notice tone="success">Thank you. Your signature is recorded. We confirm it and then open the advance payment. We email you when it is ready.</Notice>}
+      {p.state === 'waiting' && <Notice tone="success">Thank you. Your signature is recorded. We confirm it and then open the first payment. We email you when it is ready.</Notice>}
 
       {p.state === 'open' && (
         <Card title="Sign the agreement">

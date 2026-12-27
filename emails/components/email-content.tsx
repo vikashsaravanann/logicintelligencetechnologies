@@ -7,7 +7,7 @@ const text = (extra: React.CSSProperties = {}): React.CSSProperties => ({ margin
 
 /** For templates that lay out a text of their own. */
 export const bodyStyle = text();
-export const softBoxStyle: React.CSSProperties = { backgroundColor: colors.box, borderRadius: EMAIL.radius, padding: "18px 20px", margin: "18px 0" };
+export const softBoxStyle: React.CSSProperties = { backgroundColor: colors.box, borderRadius: EMAIL.radius, padding: "18px 20px", margin: "0 0 18px 0" };
 
 export function EmailContent({ children }: { children: React.ReactNode }) {
   return <div>{children}</div>;
@@ -42,7 +42,7 @@ function Heading({ children }: { children: React.ReactNode }) {
 
 function Box({ children, fill = colors.box }: { children: React.ReactNode; fill?: string }) {
   return (
-    <table role="presentation" className="lit-box" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "18px 0", backgroundColor: fill, borderRadius: EMAIL.radius, borderCollapse: "separate" }}>
+    <table role="presentation" className="lit-box" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "0 0 18px 0", backgroundColor: fill, borderRadius: EMAIL.radius, borderCollapse: "separate" }}>
       <tbody>
         <tr>
           <td {...{ bgcolor: fill }} style={{ padding: "18px 20px", borderRadius: EMAIL.radius, fontFamily: EMAIL.font, fontSize: "15px", lineHeight: "24px", color: colors.text, textAlign: "left", wordBreak: "break-word", overflowWrap: "anywhere" }}>{children}</td>
@@ -153,7 +153,7 @@ export function EmailBulletList({ items }: { items: string[] }) {
 }
 
 /** A picture on its own line. It never carries text that the reader needs. */
-export function EmailPicture({ src, alt, href }: { src: string; alt: string; href?: string }) {
-  const picture = <Img src={src} alt={alt} width={540} style={{ display: "block", width: "100%", maxWidth: "540px", height: "auto", margin: "0 auto", borderRadius: EMAIL.radius }} />;
-  return <div style={{ margin: "20px 0" }}>{href ? <a href={href}>{picture}</a> : picture}</div>;
+export function EmailPicture({ src, alt, href, width = 540 }: { src: string; alt: string; href?: string; width?: number }) {
+  const picture = <Img src={src} alt={alt} width={width} style={{ display: "block", width: "100%", maxWidth: `${width}px`, height: "auto", margin: "0 auto", borderRadius: EMAIL.radius }} />;
+  return <div style={{ margin: "4px 0 20px 0" }}>{href ? <a href={href}>{picture}</a> : picture}</div>;
 }

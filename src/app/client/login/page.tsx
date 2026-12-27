@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
 import { env } from "@/config/env";
+import { safeNextPath } from "@/lib/auth/safe-next";
 
 export const metadata: Metadata = {
   title: "Client Portal Login | Logic Intelligence Technologies",
@@ -23,12 +24,8 @@ type Props = {
  */
 export default async function ClientLoginPage({ searchParams }: Props) {
   const sp = searchParams ? await searchParams : {};
-  let destination = "/client/dashboard";
-  if (sp.next) {
-    destination = sp.next;
-  } else if (sp.ref) {
-    destination = `/client/dashboard?ref=${encodeURIComponent(sp.ref)}`;
-  }
+  // Only a page of our own site: a link to this page must never send somebody elsewhere.
+  const destination = safeNextPath(sp.next, "") || (sp.ref ? `/client/dashboard?ref=${encodeURIComponent(sp.ref)}` : "/client/dashboard");
 
   try {
     const cookieStore = await cookies();

@@ -2,6 +2,7 @@
 
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
+import Link from 'next/link';
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -213,6 +214,12 @@ export function IssueEngagementModal({
                     : "Email invitation queued for manual or auto dispatch."}
                 </p>
               </div>
+              {createdResult.engagement.client_id ? null : (
+                <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                  The project is saved, but it has no client record yet. Open{" "}
+                  <Link href="/admin/clients" className="font-bold underline">Clients</Link> and press &quot;Link now&quot;.
+                </p>
+              )}
 
               {/* Link 1: engagement portal */}
               <div className="p-3.5 rounded-2xl bg-[var(--lit-cloud,#F7F9FC)] border border-[#B9DCFF] space-y-1.5">
@@ -344,7 +351,7 @@ export function IssueEngagementModal({
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Apex Meridian Technologies Pvt Ltd"
+                        placeholder="e.g. Apex Meridian Technologies"
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-[#1565C0]"

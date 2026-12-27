@@ -6,7 +6,7 @@ import type { ClientEngagement, EngagementStage } from './types';
 
 export const PROPOSAL_TERMS = [
   'Acceptance: Accepting this proposal confirms the scope and the price. The Statement of Work that follows contains the full terms.',
-  'Payments: Both payments are made online through Cashfree and confirmed automatically. The invoice and the receipt come by email.',
+  'Payments: Both payments are made by online payment and confirmed automatically. The invoice and the receipt come by email.',
   'Warranty: Defects in the delivered work are corrected without charge for 30 days after the handover.',
   'Changes: Work outside this scope needs a written change request with its own price and schedule.',
 ];

@@ -115,7 +115,7 @@ test("MAIL03: Stage lifecycle notifications never output Stage 14 or premature u
   );
   assert.ok(
     notificationsCode.includes("const isAdvancing = input.action !== 'request_revision'") &&
-      notificationsCode.includes("const nextStageTitle = isAdvancing && nextDef ? nextDef.title : undefined;"),
+      notificationsCode.includes("const nextStageTitle = isAdvancing && nextKey ? PLAIN_STEP[nextKey] : undefined;"),
     "notifyStageSubmitted must not set nextStageTitle on non-advancing actions"
   );
 
@@ -125,8 +125,8 @@ test("MAIL03: Stage lifecycle notifications never output Stage 14 or premature u
     "notifyStageApproved must detect Stage 13 as final milestone"
   );
   assert.ok(
-    notificationsCode.includes("Step 9 Approved · Project Completed & Handed Over"),
-    "notifyStageApproved must use final completion subject (client-facing Step 9 of 9) without a non-existent next stage"
+    notificationsCode.includes("? `Your project is complete (${engagement.engagement_ref})`"),
+    "notifyStageApproved must use a final completion subject without a non-existent next stage"
   );
 
   const receiptTemplate = source("emails/stage-submission-client-receipt-email.tsx");
@@ -135,7 +135,7 @@ test("MAIL03: Stage lifecycle notifications never output Stage 14 or premature u
     "receipt email template must never reference Stage 14"
   );
   assert.ok(
-    /stageOrdinal === 13\s*\?\s*"[^"]*support remains available in your client portal/.test(receiptTemplate),
+    /stageOrdinal === 13\s*\?\s*"[^"]*support stays open on your project page/.test(receiptTemplate),
     "receipt email must explain ongoing support at completion"
   );
 });

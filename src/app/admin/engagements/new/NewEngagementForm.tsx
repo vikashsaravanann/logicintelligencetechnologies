@@ -180,7 +180,7 @@ export default function NewEngagementForm() {
     setContactEmail("");
     setContactPhone("");
     setProjectTitle("Enterprise Digital Platform & Cloud Architecture");
-    setBudgetRange("₹15,00,000 - ₹25,00,000");
+    setBudgetRange("");
     setNotes("");
     setCustomMessage("");
     setSendEmailImmediately(true);
@@ -234,6 +234,16 @@ export default function NewEngagementForm() {
               {createdResult.engagement.engagement_ref}
             </span>
           </div>
+
+          {createdResult.engagement.client_id ? null : (
+            <div role="alert" className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
+              <AlertCircle className="h-5 w-5 shrink-0 text-amber-600" />
+              <span>
+                The project is saved, but it has no client record yet. Open{" "}
+                <Link href="/admin/clients" className="font-bold underline">Clients</Link> and press &quot;Link now&quot;.
+              </span>
+            </div>
+          )}
 
           {/* Quick Summary Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] text-xs">
@@ -417,7 +427,7 @@ export default function NewEngagementForm() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Apex Meridian Technologies Pvt Ltd"
+                    placeholder="e.g. Apex Meridian Technologies"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565C0]"

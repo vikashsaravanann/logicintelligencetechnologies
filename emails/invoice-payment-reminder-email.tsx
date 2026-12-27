@@ -39,7 +39,7 @@ export default function InvoicePaymentReminderEmail({
       <EmailContent>
         <EmailGreeting name={recipientName} />
         <EmailBody>This is a short reminder: the invoice <strong>{invoiceNumber}</strong> for <strong>{projectTitle}</strong> is not paid yet.</EmailBody>
-        <EmailNotice title="How to pay">Pay online through Cashfree with UPI, card or net banking. Your receipt then comes by email.</EmailNotice>
+        <EmailNotice title="How to pay">Pay on our secure payment page with UPI, card or net banking. Your receipt then comes by email.</EmailNotice>
         <EmailButton href={payUrl}>Pay {amountDue}</EmailButton>
       </EmailContent>
     </EmailLayout>

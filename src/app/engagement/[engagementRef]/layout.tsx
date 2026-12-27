@@ -1,12 +1,10 @@
 import React from 'react';
-import { notFound, redirect } from 'next/navigation';
-import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { notFound } from 'next/navigation';
+import { getEngagementStages } from '@/lib/engagements/db';
+import { openEngagement } from '@/lib/engagements/access';
 import { ENGAGEMENT_STEP_COUNT, countCompletedSteps } from '@/lib/engagements/types';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { getStaffSession } from '@/lib/auth/session';
-import { getVerifiedClientUser } from '@/lib/auth/client-auth';
-import { assertClientEngagementAccess } from '@/lib/auth/client-identity';
-import { supabaseAdmin } from '@/lib/supabase/admin';
 import { EngagementPortalShell } from './components/EngagementPortalShell';
 
 export const metadata = {
@@ -25,47 +23,11 @@ interface EngagementLayoutProps {
 
 export default async function EngagementLayout({ children, params }: EngagementLayoutProps) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
-
+  const engagement = await openEngagement(engagementRef);
   if (!engagement) {
     notFound();
   }
-
-  let isAuthorized = false;
   const staff = await getStaffSession();
-  if (staff) {
-    if (staff.role === 'super_admin') {
-      isAuthorized = true;
-    } else {
-      const { data: assignment } = await supabaseAdmin
-        .from('staff_client_assignments')
-        .select('id, expires_at')
-        .eq('staff_user_id', staff.userId)
-        .eq('engagement_id', engagement.id)
-        .eq('status', 'active')
-        .maybeSingle();
-      if (assignment && (!assignment.expires_at || new Date(assignment.expires_at).getTime() > Date.now())) {
-        isAuthorized = true;
-      }
-    }
-  } else {
-    const client = await getVerifiedClientUser();
-    if (client) {
-      const hasAccess = await assertClientEngagementAccess(client.user.id, engagement.id);
-      if (
-        hasAccess ||
-        (engagement.contact_email && engagement.contact_email.toLowerCase() === client.email)
-      ) {
-        isAuthorized = true;
-      }
-    } else {
-      redirect(`/login?next=${encodeURIComponent(`/engagement/${engagementRef}`)}`);
-    }
-  }
-
-  if (!isAuthorized) {
-    notFound();
-  }
 
   const stages = await getEngagementStages(engagement.id);
   const isSuperAdmin = await isCurrentUserSuperAdmin();

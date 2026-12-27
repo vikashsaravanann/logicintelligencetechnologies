@@ -197,7 +197,8 @@ export function calculateEngagementFinancials(
 
   // Exact two-milestone 50% Initial Advance + 50% Final Settlement
   const depositPct = normalizedOpts.customDepositPct ?? 0.5;
-  const depositAmount = Math.round(totalAmount * depositPct * 100) / 100;
+  // Rounded down to the paisa, as the quotation and the payment request do it: the two halves always fit.
+  const depositAmount = Math.floor(Math.round(totalAmount * 100) * depositPct) / 100;
   const settlementAmount = Math.round((totalAmount - depositAmount) * 100) / 100;
 
   const scopeItems = generateScopeItems(subtotal, normalizedOpts.customScopeItems);

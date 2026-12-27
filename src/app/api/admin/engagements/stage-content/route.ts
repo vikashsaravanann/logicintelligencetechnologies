@@ -3,6 +3,7 @@ import { requireCapabilityApi } from '@/lib/auth/session';
 import { recordAdminAction } from '@/lib/admin/audit';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
+import { notifyStageChanged } from '@/lib/engagements/stage-notifications';
 import { isPublishedStage, PUBLISHED_STATUSES, publishedStageSchema } from '@/lib/engagements/project-record';
 
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,12 @@ export async function POST(req: NextRequest) {
     console.error('[stage-content] not saved', error?.message);
     return NextResponse.json({ error: 'The entries could not be saved. Please try again.' }, { status: 500 });
   }
+  // The client hears when an open step first shows something, or shows an answer to what he asked. Not of small edits.
+  const before = (stage.snapshot ?? {}) as { published?: { publishedAt?: string }; last_updated_at?: string; last_action?: string };
+  const waiting = ['available', 'in_progress', 'changes_requested'].includes(stage.status) || before.last_action === 'request_revision';
+  const news = !before.published?.publishedAt || Boolean(before.last_updated_at && before.last_updated_at > before.published.publishedAt);
+  if (waiting && news) await notifyStageChanged(engagement, stageKey, 'published');
+
   await recordAdminAction({
     actor: { userId: auth.session.userId, email: auth.session.email, role: auth.session.role },
     action: 'engagement.stage.publish',

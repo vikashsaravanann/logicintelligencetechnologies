@@ -76,3 +76,21 @@ export async function resolveAndVerifyAttachments(
   return resolved;
 }
 
+/** Keeps the files of an email that will be tried again, so that the second try is complete. False: they could not be kept. */
+export async function keepFiles(outboxId: string, files: readonly EmailAttachment[]): Promise<boolean> {
+  try {
+    const [{ createHash }, { supabaseAdmin }, { DOCUMENTS_BUCKET }] = await Promise.all([import("node:crypto"), import("@/lib/supabase/admin"), import("@/lib/documents/storage")]);
+    const refs: AttachmentRef[] = [];
+    for (const [i, f] of files.entries()) {
+      if (!Buffer.isBuffer(f.content)) return false;
+      const filename = sanitizeFilename(f.filename), storagePath = `email-files/${outboxId}/${i}-${filename}`;
+      const { error } = await supabaseAdmin.storage.from(DOCUMENTS_BUCKET).upload(storagePath, f.content, { contentType: "application/pdf", upsert: true });
+      if (error) return false;
+      refs.push({ storageBucket: DOCUMENTS_BUCKET, storagePath, expectedSha256: createHash("sha256").update(f.content).digest("hex"), filename, contentType: "application/pdf" });
+    }
+    const { error } = await supabaseAdmin.from("email_outbox").update({ attachment_refs: refs }).eq("id", outboxId);
+    return !error;
+  } catch {
+    return false;
+  }
+}

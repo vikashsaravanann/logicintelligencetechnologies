@@ -569,7 +569,7 @@ export default function EngagementDetailAdminClient({
                   {utr || 'Not paid yet'}
                 </span>
                 <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  Paid online through Cashfree
+                  Paid online
                 </span>
               </div>
 
@@ -593,7 +593,7 @@ export default function EngagementDetailAdminClient({
                   {isVerified ? '✓ Paid' : 'Waiting for payment'}
                 </span>
                 <span className="text-[10px] text-slate-500 mt-0.5 block">
-                  Confirmed automatically by Cashfree
+                  Confirmed automatically
                 </span>
               </div>
             </div>
@@ -604,10 +604,10 @@ export default function EngagementDetailAdminClient({
                 <div className="space-y-0.5">
                   <span className="text-xs font-bold text-[#0B2545] flex items-center gap-1.5">
                     <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Record a payment received outside Cashfree</span>
+                    <span>Record a payment received another way</span>
                   </span>
                   <p className="text-[11px] text-slate-600">
-                    Only needed if the client paid another way. Cashfree payments are recorded automatically. This issues the invoice and receipt, unlocks {isInitial ? 'onboarding' : 'handover'}, and emails the client.
+                    Only needed if the client paid another way. Online payments are recorded automatically. This issues the invoice and receipt, unlocks {isInitial ? 'onboarding' : 'handover'}, and emails the client.
                   </p>
                 </div>
                 <button

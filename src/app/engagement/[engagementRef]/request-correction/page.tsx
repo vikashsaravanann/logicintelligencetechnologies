@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getEngagementByRef } from '@/lib/engagements/db';
+import { openEngagement } from '@/lib/engagements/access';
 import RequestCorrectionClient from './RequestCorrectionClient';
 
 export default async function RequestCorrectionPage({
@@ -8,7 +8,7 @@ export default async function RequestCorrectionPage({
   params: Promise<{ engagementRef: string }>;
 }) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
+  const engagement = await openEngagement(engagementRef);
   if (!engagement) notFound();
 
   return (

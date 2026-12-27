@@ -53,7 +53,7 @@ export default function EngagementPortalInvitationEmail({
             ]}
           />
         </EmailCard>
-        <EmailNotice title="Safe payments">You pay only through Cashfree on logicintelligencetechnologies.in. We never ask you to pay to a personal account.</EmailNotice>
+        <EmailNotice title="Safe payments">You pay only on our secure payment page from logicintelligencetechnologies.in. We never ask you to pay to a personal account.</EmailNotice>
       </EmailContent>
       <EmailFooter />
     </EmailLayout>

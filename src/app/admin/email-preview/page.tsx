@@ -7,11 +7,11 @@ import {
   EMAIL_TEMPLATE_REGISTRY,
   renderTemplatePreview,
 } from "@/lib/email/template-registry";
-import { EmailPreviewGallery } from "./EmailPreviewGallery";
+import { EmailPreviewGallery } from "../emails/components/TemplateGallery";
 
 export const metadata: Metadata = {
-  title: "Enterprise Email Template Preview | Admin | Logic Intelligence Technologies",
-  description: "Live preview and link audit harness for all approved enterprise email templates.",
+  title: "Template previews | Admin | Logic Intelligence Technologies",
+  description: "Every email that the website can send, with invented details.",
   robots: {
     index: false,
     follow: false,
@@ -52,25 +52,14 @@ export default async function EmailPreviewPage() {
 
   return (
     <PortalThemeRoot className="min-h-screen bg-[var(--lit-cloud,#F7F9FC)] py-10 px-4 sm:px-6 lg:px-8 text-[var(--lit-ink,#121826)]">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <AdminBackLink href="/admin/emails" label="Back to Emails" />
-            <PortalThemePill />
-          </div>
-          <div className="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 mb-2">
-                Email design system · {initialTemplates.length} templates
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black text-[var(--lit-navy,#0B2545)] tracking-tight">
-                Enterprise Email Template Gallery & QA Preview
-              </h1>
-              <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">
-                Authoritative visual inspection, responsive frame testing, and absolute link validation for all {initialTemplates.length} approved corporate communications.
-              </p>
-            </div>
-          </div>
+      <div className="max-w-7xl mx-auto space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <AdminBackLink href="/admin/emails" label="Back to Emails" />
+          <PortalThemePill />
+        </div>
+        <div className="text-center">
+          <h1 className="text-2xl sm:text-3xl font-black text-[var(--lit-navy,#0B2545)] tracking-tight">Template previews</h1>
+          <p className="mt-1 text-sm text-[var(--lit-text-muted,#52677C)]">Every email that the website can send ({initialTemplates.length}), with invented details.</p>
         </div>
 
         <EmailNavTabs />

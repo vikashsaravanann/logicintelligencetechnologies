@@ -2,8 +2,9 @@ import { adminButton } from "@/components/portal/ui";
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getEngagementByRef, getEngagementStages } from '@/lib/engagements/db';
-import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from '@/lib/engagements/types';
+import { getEngagementStages } from '@/lib/engagements/db';
+import { openEngagement } from '@/lib/engagements/access';
+import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone, stepForStage } from '@/lib/engagements/types';
 import { isCurrentUserSuperAdmin } from '@/lib/auth/is-super-admin';
 import { SuperAdminInspectButton } from '@/components/shared/SuperAdminInspectButton';
 import EngagementVisitAllClient from './EngagementVisitAllClient';
@@ -15,7 +16,7 @@ interface EngagementPageProps {
 
 export default async function EngagementVisitAllPage({ params }: EngagementPageProps) {
   const { engagementRef } = await params;
-  const engagement = await getEngagementByRef(engagementRef);
+  const engagement = await openEngagement(engagementRef);
 
   if (!engagement) {
     notFound();
@@ -52,7 +53,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
             Current Status &amp; Next Action
           </span>
           <p className="text-sm sm:text-base font-bold text-[#0B2545]">
-            Stage {String(nextActionDef.ordinal).padStart(2, '0')}: {nextActionDef.title}
+            Step {stepForStage(nextActionKey).step}: {nextActionDef.title}
           </p>
           <p className="text-xs text-[#475569]">{nextActionDef.description}</p>
         </div>
@@ -97,7 +98,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
                 <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
-                Online payment · Cashfree
+                Online payment
               </span>
             </div>
           </div>
@@ -127,7 +128,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
       </div>
 
       {/* 4 KPI Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <div className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Total Steps</span>
@@ -162,7 +163,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
 
         <div className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Active & Actionable</span>
+            <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Open now</span>
             <span className="p-2 rounded-xl bg-[#E7F3FF] text-[#1565C0]">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -178,7 +179,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
 
         <div className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Gated / Locked</span>
+            <span className="text-xs font-semibold text-[#52677C] uppercase tracking-wider">Locked</span>
             <span className="p-2 rounded-xl bg-slate-100 text-slate-600">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -187,7 +188,7 @@ export default async function EngagementVisitAllPage({ params }: EngagementPageP
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-black text-slate-700">{lockedCount}</span>
-            <span className="text-xs font-medium text-slate-500">Prerequisites</span>
+            <span className="text-xs font-medium text-slate-500">Stages</span>
           </div>
           <p className="mt-1 text-xs text-[#52677C]">Open after the step before</p>
         </div>

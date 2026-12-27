@@ -17,10 +17,11 @@ import {
 } from "lucide-react";
 import { getPortalContext } from "@/lib/client-portal/data";
 import { getEngagementStages } from "@/lib/engagements/db";
-import { ClientEngagement, ENGAGEMENT_STEPS, ENGAGEMENT_STEP_COUNT, countCompletedSteps, isStageDone } from "@/lib/engagements/types";
+import { ClientEngagement, ENGAGEMENT_STEP_COUNT, countCompletedSteps, stepForStage } from "@/lib/engagements/types";
 import { getFinancialsForEngagement } from "@/lib/engagements/financials";
 import { formatINR, formatIST } from "@/lib/format/datetime";
 import { ensureWelcomeEmail } from "@/lib/email/send-welcome";
+import { MilestoneSteps } from "../components/MilestoneSteps";
 
 export const metadata: Metadata = {
   title: "Dashboard | Client Portal | Logic Intelligence Technologies",
@@ -93,21 +94,19 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
       ? 1
       : 0;
 
-  const nextActionStage =
-    stages.find((s) => ["available", "in_progress", "changes_requested"].includes(s.status)) ||
-    stages.find((s) => s.status === "locked") ||
-    stages[0];
+  // Only a step that waits for the client is offered as his next action.
+  const nextActionStage = stages.find((s) => ["available", "in_progress", "changes_requested", "payment_requested", "awaiting_signature"].includes(s.status));
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Welcome & Action Banner */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-[var(--lit-teal,#1FA9A2)] border border-teal-200 font-mono">
               Workspace Active
             </span>
-            <span className="text-xs text-[var(--lit-text-muted,#52677C)]">
+            <span className="min-w-0 break-all text-xs text-[var(--lit-text-muted,#52677C)]">
               Welcome, {portal.user.email}
             </span>
           </div>
@@ -168,17 +167,9 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
               <span>Start a project</span>
             </Link>
           </div>
-          <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ENGAGEMENT_STEPS.map((step) => (
-              <li key={step.step} className="flex gap-3 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)]/60 p-4">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white text-xs font-bold text-[var(--lit-navy,#0B2545)]">{step.step}</span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{step.title}</span>
-                  <span className="mt-0.5 block text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">{step.summary}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-5">
+            <MilestoneSteps />
+          </div>
         </section>
       )}
 
@@ -216,14 +207,14 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--lit-navy,#0B2545)] text-white text-[11px] font-bold font-mono">
-                    {nextActionStage.ordinal}
+                    {stepForStage(nextActionStage.stage_key).step}
                   </span>
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-teal-900">
                     Next Required Action
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-[var(--lit-navy,#0B2545)] font-poppins">
-                  Stage {nextActionStage.ordinal}: {nextActionStage.title}
+                  Step {stepForStage(nextActionStage.stage_key).step}: {nextActionStage.title}
                 </h3>
                 <p className="text-xs text-[var(--lit-text-muted,#52677C)] max-w-xl">
                   {nextActionStage.summary || "Review and complete the requirements for this milestone stage."}
@@ -234,13 +225,13 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                 href={`/engagement/${primaryEngagement.engagement_ref}/${nextActionStage.stage_key}`}
                 className={adminButton("primary", "md", "shrink-0 self-start")}
               >
-                <span>Complete Stage {nextActionStage.ordinal}</span>
+                <span>Open this step</span>
                 <ArrowRight className="w-4 h-4 text-cyan-300" />
               </Link>
             </div>
           )}
 
-          {/* 9-step progress */}
+          {/* The nine steps */}
           <div className="space-y-2 pt-2">
             <div className="flex items-center justify-between text-xs font-mono text-[var(--lit-text-muted,#52677C)]">
               <span>Project progress</span>
@@ -248,29 +239,7 @@ export default async function ClientDashboardPage({ searchParams }: Props) {
                 {completedStagesCount} of {ENGAGEMENT_STEP_COUNT} steps done ({progressPct}%)
               </span>
             </div>
-            <div className="flex items-center gap-1 sm:gap-1.5 w-full overflow-x-auto pb-1">
-              {ENGAGEMENT_STEPS.map((step) => {
-                const own = stages.filter((st) => step.stageKeys.includes(st.stage_key));
-                const isComplete = own.length > 0 && own.every((st) => isStageDone(st.status));
-                const isAvail = own.some((st) => ["available", "in_progress", "changes_requested", "submitted", "under_review"].includes(st.status));
-                const target = own.find((st) => !isStageDone(st.status)) ?? own[0];
-                return (
-                  <Link
-                    key={step.step}
-                    href={`/engagement/${primaryEngagement.engagement_ref}${target ? `/${target.stage_key}` : ""}`}
-                    title={`Step ${step.step}: ${step.title}`}
-                    aria-label={`Step ${step.step}: ${step.title}${isComplete ? " (done)" : isAvail ? " (in progress)" : ""}`}
-                    className={`flex-1 min-w-[20px] h-2.5 rounded-full transition-all ${
-                      isComplete
-                        ? "bg-emerald-500 hover:bg-emerald-600"
-                        : isAvail
-                          ? "bg-teal-500 hover:bg-teal-600 ring-2 ring-teal-200"
-                          : "bg-slate-200 hover:bg-slate-300"
-                    }`}
-                  />
-                );
-              })}
-            </div>
+            <MilestoneSteps engagementRef={primaryEngagement.engagement_ref} stages={stages} />
           </div>
         </div>
       )}

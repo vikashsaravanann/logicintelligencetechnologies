@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { EngagementStage, CANONICAL_13_STAGES, StageKey, StageStatus, stepForStage } from '@/lib/engagements/types';
+import { EngagementStage, CANONICAL_13_STAGES, StageKey, StageStatus, stepForStage, isStageDone } from '@/lib/engagements/types';
 
 interface VisitAllFilterClientProps {
   engagementRef: string;
@@ -28,10 +28,10 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
 
     // Filter tab criteria
     if (filter === 'completed') {
-      const isCompleted = ['completed', 'signed', 'verified', 'paid', 'accepted'].includes(status);
+      const isCompleted = isStageDone(status);
       if (!isCompleted) return false;
     } else if (filter === 'active') {
-      const isActive = ['available', 'in_progress', 'submitted', 'under_review', 'payment_requested', 'verification_pending'].includes(status);
+      const isActive = ['available', 'in_progress', 'changes_requested', 'submitted', 'under_review', 'payment_requested', 'verification_pending'].includes(status);
       if (!isActive) return false;
     } else if (filter === 'locked') {
       if (status !== 'locked') return false;
@@ -99,6 +99,13 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
             Payment pending
           </span>
         );
+      case 'changes_requested':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+            Changes asked
+          </span>
+        );
       case 'locked':
       default:
         return (
@@ -117,10 +124,10 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
       {/* Search & Filter Bar */}
       <div className="bg-white rounded-xl border border-[#DFE7EF] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
           <button
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               filter === 'all'
                 ? 'bg-[#0B2545] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -130,7 +137,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           </button>
           <button
             onClick={() => setFilter('active')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               filter === 'active'
                 ? 'bg-[#1565C0] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -140,7 +147,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           </button>
           <button
             onClick={() => setFilter('completed')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               filter === 'completed'
                 ? 'bg-[#065F46] text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -150,13 +157,13 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           </button>
           <button
             onClick={() => setFilter('locked')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors  ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               filter === 'locked'
                 ? 'bg-slate-700 text-white shadow-2xs'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            Locked (Gated)
+            Locked
           </button>
         </div>
 
@@ -181,7 +188,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
       </div>
 
       {/* Stage cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid auto-rows-fr grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filteredStages.map((key) => {
           const def = CANONICAL_13_STAGES[key];
           const stage = stagesByKey[key];
@@ -191,7 +198,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
           return (
             <div
               key={key}
-              className={`flex flex-col justify-between rounded-2xl border transition-all duration-200 p-6 ${
+              className={`flex min-w-0 flex-col justify-between rounded-2xl border transition-all duration-200 p-5 sm:p-6 ${
                 isLocked
                   ? 'bg-slate-50/80 border-slate-200 opacity-90'
                   : 'bg-white border-[#DFE7EF] shadow-xs hover:shadow-md hover:border-[#1565C0]/40'
@@ -199,7 +206,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
             >
               <div className="space-y-4">
                 {/* Header: Ordinal & Status Badge */}
-                <div className="flex items-start justify-between gap-3 [&>span]:shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-2 [&>span]:shrink-0">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="w-8 h-8 shrink-0 rounded-lg bg-[#0B2545] text-white flex items-center justify-center font-mono font-bold text-xs shadow-2xs">
                       {stepForStage(key).step}
@@ -238,7 +245,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
                       <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                       </svg>
-                      Prerequisite Required
+                      Needed first
                     </div>
                     <p className="leading-normal">{def.prerequisiteDesc}</p>
                   </div>
@@ -261,7 +268,7 @@ export default function VisitAllFilterClient({ engagementRef, stages }: VisitAll
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                       </svg>
-                      <span>View Safe Status & Prerequisites</span>
+                      <span>See what is needed</span>
                     </>
                   ) : (
                     <>

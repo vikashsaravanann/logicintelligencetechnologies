@@ -328,7 +328,7 @@ export default function EngagementHubClient({
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 text-[10px] font-mono font-medium">
               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              Online payments via Cashfree
+              Online payment
             </span>
           </div>
           <h1 className="mt-2 font-poppins text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--lit-navy,#0B2545)]">
@@ -389,7 +389,7 @@ export default function EngagementHubClient({
           },
           {
             label: 'Payments',
-            value: 'Cashfree',
+            value: 'Online',
             color: 'text-purple-700',
           },
         ].map((kpi) => (
@@ -767,7 +767,7 @@ export default function EngagementHubClient({
           </h3>
         </div>
         <p className="text-xs text-[#52677C] leading-relaxed">
-          All client payments are made online through Cashfree Payments (UPI, cards, net banking and wallets). As soon as Cashfree confirms a payment, the invoice and receipt are emailed and the next step unlocks.
+          All client payments are made online (UPI, cards, net banking and wallets). As soon as a payment is confirmed, the invoice and receipt are emailed and the next step unlocks.
         </p>
         <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600 pt-2 border-t border-slate-100">
           <span>
@@ -779,7 +779,7 @@ export default function EngagementHubClient({
           </span>
           <span>·</span>
           <span>
-            Payments: <strong>Cashfree</strong>
+            Payments: <strong>Online</strong>
           </span>
         </div>
       </div>
