@@ -142,7 +142,6 @@ function PlanCard({ plan, group }: { plan: RecurringPlan; group: string }) {
             </Link>
           ) : (
             <PurchaseActions
-              payLabel={`Get ${plan.name} — ${formatPaise(total.totalPaise)}`}
               consultTopic={`${group} — ${plan.name}`}
               item={{
                 purpose: plan.group,
@@ -361,7 +360,6 @@ export default function PricingPage() {
                   </ul>
                   <PurchaseActions
                     className="mt-6"
-                    payLabel={`Pay ${formatPaise(price.totalPaise)}`}
                     consultTopic={p.name}
                     item={{
                       purpose: 'service_starter',
@@ -497,7 +495,6 @@ export default function PricingPage() {
                     <div className="mt-8 pt-6 border-t border-[var(--lit-border-light,#DFE7EF)]">
                       <PurchaseActions
                         layout="stack"
-                        payLabel={`Pay ${formatPaise(price.totalPaise)}`}
                         consultTopic={s.name}
                         item={{
                           purpose: 'service_starter',

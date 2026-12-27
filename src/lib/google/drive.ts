@@ -4,7 +4,7 @@ import { google } from "googleapis";
 import { connectedClient, getConnection } from "./account";
 import { agreementMarkdown, driveFileName, type AgreementRecord } from "./meet-pure";
 
-export type DriveFolder = "Agreements" | "Careers" | "Invoices" | "Receipts";
+export type DriveFolder = "Agreements" | "Careers" | "Invoices" | "Receipts" | "Backups";
 const ROOT = "LIT Records";
 const FOLDER_MIME = "application/vnd.google-apps.folder";
 
@@ -60,4 +60,19 @@ export async function archiveAgreement(rec: AgreementRecord, folder: "Agreements
 export async function archivePaymentDocs(docs: { invoiceNumber: string; receiptNumber: string; invoiceBytes: Uint8Array; receiptBytes: Uint8Array }, customer: string): Promise<void> {
   await saveToDrive("Invoices", driveFileName(docs.invoiceNumber, customer, "pdf"), docs.invoiceBytes, "application/pdf");
   await saveToDrive("Receipts", driveFileName(docs.receiptNumber, customer, "pdf"), docs.receiptBytes, "application/pdf");
+}
+
+/** A copy of the database. Copies older than 60 days go to the trash of Google Drive; only files of this website are touched. */
+export async function saveBackup(name: string, bytes: Uint8Array): Promise<boolean> {
+  if (!(await saveToDrive("Backups", name, bytes, "application/gzip"))) return false;
+  try {
+    const drive = await driveClient();
+    if (!drive) return true;
+    const dir = await findOrCreateFolder(drive, "Backups", await findOrCreateFolder(drive, ROOT, null)), limit = new Date(Date.now() - 60 * 86_400_000).toISOString();
+    const old = await drive.files.list({ q: `'${dir}' in parents and trashed = false and name contains 'LIT-database-' and createdTime < '${limit}'`, fields: "files(id)", pageSize: 50 });
+    for (const f of old.data.files ?? []) if (f.id) await drive.files.update({ fileId: f.id, requestBody: { trashed: true } });
+  } catch (err) {
+    console.warn("[drive] old backups were not cleaned:", err instanceof Error ? err.message : "unknown");
+  }
+  return true;
 }

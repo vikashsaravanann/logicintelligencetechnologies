@@ -21,6 +21,7 @@ import {
   formatPaise,
   type RecurringPlan,
 } from "@/config/catalog";
+import { REPAIR_TERMS } from "@/config/website-intake";
 import { WEBSITE_REPAIRS, REPAIR_FIRST_HOUR_PAISE, REPAIR_NEXT_HOUR_PAISE, REPAIR_PAY_AFTER_BELOW_PAISE, REPAIR_MIN_ORDER_ABROAD_USD, REPAIR_PATH, CASINO_LINKS_PATH } from "@/config/website-repair";
 import { servicesData } from "@/data/servicesData";
 import { QUICK_ANSWERS } from "@/lib/seo/quick-answers";
@@ -183,6 +184,7 @@ function pricingDoc(): string {
     "",
     "## Website repair (fixed prices)",
     `Page: ${u(REPAIR_PATH)}. The first hour costs ${formatPaise(REPAIR_FIRST_HOUR_PAISE)}, every further hour ${formatPaise(REPAIR_NEXT_HOUR_PAISE)}. Below ${formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)} the client pays when the repair works. Outside India one order costs at least $${REPAIR_MIN_ORDER_ABROAD_USD}.`,
+    `How it goes: the form “Please look at my website” on that page, then a picture of the fault, the time and the fixed price. After the yes the client invites us to his hosting; we never need a password. Only a folder or a ZIP file is enough, too. ${REPAIR_TERMS.map((t) => t.text).join(" ")}`,
     ...WEBSITE_REPAIRS.map((r) => `- ${r.problem}: ${formatPaise(r.pricePaise)}. ${r.work}.`),
     "",
     "## Packages",

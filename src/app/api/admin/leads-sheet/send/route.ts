@@ -69,6 +69,9 @@ export async function POST(request: Request) {
     messageId = data.id as string;
   }
 
+  // The founder writes the picture with the price himself: the automatic quotation does not go out as well.
+  if (!test && step === 4) await supabaseAdmin.from("service_orders").update({ status: "stopped" }).eq("lead_id", lead.id).eq("kind", "repair").in("status", ["held", "ask"]);
+
   const result = await sendEmail({
     to, from: "vikash", replyTo: "hello", subject: test ? `[Test] ${letter.subject}` : letter.subject, prebuilt: { html: letter.html, text: letter.text },
     category: test ? "transactional" : "marketing", eventType: test ? "lead-letter-test" : "lead-letter", templateKey: `lit-template-${template}`,

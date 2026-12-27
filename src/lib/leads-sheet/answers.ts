@@ -25,7 +25,7 @@ export function mobileIn(text: string, own: string): string | null {
 export function readAnswer(text: string): Answer {
   const t = ownWords(text).toLowerCase().replace(/[*_"'“”‘’]/g, "").replace(/\s+/g, " ").trim();
   if (/^(hi|hello|dear|vanakkam)?[^a-z]{0,3}(no|nope|no thanks?|no thank you|not interested|stop|unsubscribe|remove (me|us)|please (stop|remove)|vend(aa|a)m|do not (write|contact|mail|email))\b(?! (problem|issue|worries))/.test(t) || /\b(not interested|unsubscribe|remove (me|us|my|our)|do(n't| not) (contact|email|mail|write to) (me|us))\b/.test(t)) return "No";
-  if (/^(hi|hello|dear)?[^a-z]{0,3}(yes|yeah|yep|ya|ok|okay|sure|please send|send|kindly send|go ahead|anupp?u|aamaa?|seri|sari)\b/.test(t)) return "Send it";
+  if (/^(hi|hello|dear)?[^a-z]{0,3}(yes|yeah|yep|ya|ok|okay|sure|please send|send|kindly send|go ahead|proceed|please start|start(?: it| now| please)?|anupp?u|aamaa?|seri|sari)\b/.test(t)) return "Send it";
   if (/\b(next (week|month|year)|later|after (some|a few|the)|not now|busy)\b/.test(t) && t.length < 220) return "Later";
   return "Other answer";
 }

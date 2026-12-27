@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { isOmnichannelChannel, validateOutboundDispatch } from "@/lib/omnichannel/adapters";
-import { handleInbound, metaHandshake, parseInstagram, parseTelegram, parseWhatsApp, verifyInstagramSignature, verifyMetaSignature, verifyTelegram } from "@/lib/omnichannel/channels";
+import { handleInbound, metaHandshake, parseInstagram, parseTelegram, parseWhatsApp, parseWhatsAppStatuses, takeDeliveries, verifyInstagramSignature, verifyMetaSignature, verifyTelegram } from "@/lib/omnichannel/channels";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,8 +39,8 @@ export async function POST(request: Request, context: { params: Promise<{ channe
     } catch {
       return NextResponse.json({ ok: true });
     }
-    const messages = parseWhatsApp(payload);
-    if (messages.length) after(async () => { for (const m of messages) await handleInbound(m); });
+    const messages = parseWhatsApp(payload), reports = parseWhatsAppStatuses(payload).filter((d) => d.status !== "sent");
+    if (messages.length || reports.length) after(async () => { await takeDeliveries(reports); for (const m of messages) await handleInbound(m); });
     return NextResponse.json({ ok: true });
   }
 

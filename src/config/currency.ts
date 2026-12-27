@@ -1,10 +1,10 @@
 /**
  * Display-only USD conversion for the pricing toggle. Payments are always
- * charged in INR through Cashfree; USD is a reference figure.
+ * charged in INR on our secure payment page; USD is a reference figure.
  */
 export const USD_RATE_INR = 85;
 
-export const USD_NOTE = "USD shown for reference at ₹85 = $1. Payments are charged in INR via Cashfree at checkout.";
+export const USD_NOTE = "USD shown for reference at ₹85 = $1. Payments are charged in INR at checkout.";
 
 /** Clean USD price: whole dollars from $50 up, .99 endings below. */
 export function paiseToUsd(paise: number): number {

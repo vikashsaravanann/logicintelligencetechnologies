@@ -7,6 +7,7 @@ export default function FloatingWhatsApp() {
   return (
     <a
       href={whatsappChatUrl()}
+      onClick={(e) => { e.currentTarget.href = whatsappChatUrl(`Hi Logic Intelligence Technologies, I have a question about: ${document.title.split(/\s[|–—]\s/)[0].slice(0, 80)}`); }}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

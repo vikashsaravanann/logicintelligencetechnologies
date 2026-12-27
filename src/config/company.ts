@@ -31,6 +31,8 @@ export const COMPANY = {
   adminEmail: 'admin@logicintelligencetechnologies.in',
   phone: '+91 75500 67712',
   whatsappNumber: '917550067712',
+  /** "Ask for reviews" link of our Google Business Profile. Empty: no button is shown. */
+  googleReviewUrl: '',
   telegramBotUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   telegramUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   instagramUrl: 'https://www.instagram.com/logicintelligencetechnologies/',
@@ -100,4 +102,4 @@ export function whatsappChatUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): str
   return `https://wa.me/${COMPANY.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
-export const LEGAL_LAST_UPDATED = 'December 25, 2026';
+export const LEGAL_LAST_UPDATED = 'December 28, 2026';

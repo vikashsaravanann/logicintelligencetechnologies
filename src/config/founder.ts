@@ -77,7 +77,7 @@ export const FOUNDER = {
       name: 'Logic Intelligence Technologies',
       url: 'https://www.logicintelligencetechnologies.in/',
       description:
-        'The company platform: public website, online payments through Cashfree, client portal, staff workspaces, quotations, digital agreements with SHA-256 verification, and an admin console that runs every client engagement from enquiry to handover.',
+        'The company platform: public website, online payments, client portal, staff workspaces, quotations, digital agreements with SHA-256 verification, and an admin console that runs every client engagement from enquiry to handover.',
       technologies: [
         'Next.js 16',
         'React 19',
@@ -115,8 +115,8 @@ export const FOUNDER = {
       name: 'Coimbatore Startup Community (CSC Circle)',
       url: 'https://www.logicintelligencetechnologies.in/partners/csc-circle',
       description:
-        'The platform of the Coimbatore Startup Community, built and run by LIT as its official technology partner: member onboarding and directory, events with QR passes and check-in, Cashfree payments, digital agreements and a community admin workspace.',
-      technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Row-Level Security', 'Cashfree'],
+        'The platform of the Coimbatore Startup Community, built and run by LIT as its official technology partner: member onboarding and directory, events with QR passes and check-in, online payments, digital agreements and a community admin workspace.',
+      technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Row-Level Security', 'Online payments'],
     },
   ],
   initiatives: [
@@ -125,7 +125,7 @@ export const FOUNDER = {
       organization: 'Coimbatore Startup Community',
       role: 'Official Technology Partner (Logic Intelligence Technologies)',
       description:
-        'Built and runs the community platform: event ticketing with Cashfree payments, QR check-in, member portal, and WhatsApp and email notifications.',
+        'Built and runs the community platform: event ticketing with online payments, QR check-in, member portal, and WhatsApp and email notifications.',
     },
     {
       project: 'Project Bumblebee',

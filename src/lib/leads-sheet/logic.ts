@@ -4,6 +4,8 @@
  * database (outreach_leads), never in this repository.
  */
 import { COMPANY } from "@/config/company";
+import { typicalTime } from "@/config/repair-details";
+import type { Intake } from "@/config/website-intake";
 import { REPAIR_PAY_AFTER_BELOW_PAISE, repairUsd } from "@/config/website-repair";
 
 export const ANSWERS = ["Send it", "Later", "Other answer", "No", "Came back"] as const;
@@ -27,6 +29,8 @@ export interface Lead {
   paid_on: string | null; paid_paise: number | null; again_on: string | null; notes: string | null;
   recheck_on: string | null; recheck: "Still there" | "Repaired" | "Not clear" | "Does not open" | null; recheck_note: string | null;
   archived: boolean; edited: string[]; updated_at: string;
+  /** What the customer wrote in our form "Let us check your website". */
+  intake?: Intake | null;
 }
 
 export function indiaToday(now: Date = new Date()): string {
@@ -109,7 +113,7 @@ export function chatStep(l: Lead): MessageStep | null {
   return l.answer === "Came back" ? 1 : emailStep({ ...l, email: l.email || "-" });
 }
 /** What the sheet writes down when a WhatsApp message goes out. The next step and its date follow from this. */
-export function chatPatch(l: Lead, today: string): Partial<Lead> | null {
+export function chatPatch(l: Lead, today: string): Partial<Omit<Lead, "intake">> | null {
   const step = chatStep(l);
   if (!step) return null;
   if (step === 1) return { first_on: today, way: "WhatsApp", ...(l.answer === "Came back" ? { answer: null, answer_on: null } : {}) };
@@ -163,7 +167,7 @@ export function draft(l: Lead, step: MessageStep, tanglish = false): Draft {
   const pay = paidAfterwards(l.price_now) ? "You pay when the repair works, not before." : "You pay one half before the start and the other half when everything works.";
   return {
     subject: `The picture and the price for ${l.website || "your website"}`,
-    paragraphs: [hello, `Thank you for your answer. The picture shows ${topic}.`, `${l.work_now || "The repair"} costs ${l.price_now || "the price in our quotation"}${l.duration ? ` and takes about ${l.duration}` : ""}. ${pay}`,
+    paragraphs: [hello, `Thank you for your answer. The picture shows ${topic}.`, `${l.work_now || "The repair"} costs ${l.price_now || "the price in our quotation"}.${/^\d/.test(l.duration ?? "") ? ` ${typicalTime(l.duration)}.` : ""} ${pay}`,
       ...(l.price_all && l.work_all ? [`If you want everything repaired at once, it costs ${l.price_all}. ${l.work_all}.`] : []), "Shall I start? I only need a yes from you, and somebody who can give me access to the website."],
   };
 }

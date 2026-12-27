@@ -13,13 +13,15 @@ test("jobs pages refresh at most hourly (a filled role refreshes them on demand)
   assert.match(readFileSync("src/lib/jobs/filled-roles.ts", "utf8"), /revalidatePath\("\/jobs", "layout"\)/);
 });
 
-test("the schedule wakes the site at most every 30 minutes, and no job depends on the minute it starts", () => {
-  const yml = readFileSync(".github/workflows/scheduled-ops.yml", "utf8");
-  const minutes = (/cron:\s*"([\d,]+) \* \* \* \*"/.exec(yml)?.[1] ?? "").split(",").map(Number);
-  assert.equal(minutes.length, 2, "two runs an hour");
-  assert.ok(minutes[1] - minutes[0] >= 30);
+test("one timer every 30 minutes, GitHub only as a second line, and no job depends on the minute it starts", () => {
+  const yml = readFileSync(".github/workflows/scheduled-ops.yml", "utf8"), queue = readFileSync("src/lib/qstash/client.ts", "utf8");
+  assert.match(yml, /cron: "\d+ \*\/4 \* \* \*"/, "GitHub starts runs late, so the queue is the clock and GitHub looks every four hours");
   assert.ok(!/date -u/.test(yml), "GitHub starts runs late, so a clock check would skip almost every one");
   assert.equal(yml.match(/www\.logicintelligencetechnologies\.in\/api/g)?.length, 2, "two calls per run");
+  const crons = [...queue.matchAll(/scheduleId: "([\w-]+)"[^}]*?cron: "([^"]+)"/g)].map((m) => ({ id: m[1], cron: m[2] }));
+  assert.equal(crons.length, 3, "the half-hourly look and two reports for the founder");
+  assert.equal(crons.filter((c) => /^(CRON_TZ=\S+ )?(\*\/30|\d+,\d+) \* \* \* \*$/.test(c.cron)).length, 1, JSON.stringify(crons));
+  assert.equal(crons.filter((c) => /^(CRON_TZ=\S+ )?\d+ \d+ \* \* \*$/.test(c.cron)).length, 2, JSON.stringify(crons));
 });
 
 test("the live board asks for data, not for the whole page, and stops when nobody uses it", () => {

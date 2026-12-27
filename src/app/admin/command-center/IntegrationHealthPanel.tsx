@@ -33,7 +33,7 @@ const LABELS: Record<string, string> = {
   qstash: "Upstash QStash",
   sentry: "Sentry error reports",
   email: "Email outbox",
-  cashfree: "Cashfree",
+  cashfree: "Online payment",
   aiProvider: "AI provider",
   scheduledTasks: "Tasks scheduled by users",
 };

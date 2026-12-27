@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, ListFilter, Mail, PanelRightOpen } from "lucide-react";
+import { ArrowDown, ArrowUp, ListFilter, Mail, Maximize2 } from "lucide-react";
 import { COLUMNS, editText, letter, parse, show, type Column } from "@/lib/leads-sheet/columns";
 import { emailStep, nextStep, type Lead } from "@/lib/leads-sheet/logic";
 import type { LeadStore, Patch } from "./store";
@@ -295,7 +295,7 @@ const Line = memo(function Line({ l, r, y, width, lead, cols, frozen, today, che
       <div className={`sticky left-0 z-[5] flex shrink-0 items-center gap-1.5 border-b border-r bg-[var(--lit-cloud,#F1F5F9)] px-2 ${LINE}`} style={{ width: lead }}>
         <input type="checkbox" aria-label={`Choose ${l.name}`} checked={checked} onChange={(e) => onCheck(e.target.checked)} className="h-4 w-4 shrink-0 accent-[#1565C0]" />
         <span className="hidden flex-1 text-right font-mono text-[10px] text-[var(--lit-text-muted,#52677C)] sm:block">{r + 1}</span>
-        <button type="button" onClick={onOpen} aria-label={`Open ${l.name}`} title="Open" className="ml-auto rounded-md p-1 text-[#1565C0] hover:bg-[#1565C0]/10"><PanelRightOpen className="h-3.5 w-3.5" aria-hidden /></button>
+        <button type="button" onClick={onOpen} aria-label={`Open ${l.name}`} title="Open" className="ml-auto rounded-md p-1 text-[#1565C0] hover:bg-[#1565C0]/10"><Maximize2 className="h-3.5 w-3.5" aria-hidden /></button>
       </div>
       {cols.map((c, i) => {
         const on = i >= s0 && i <= s1, here = i === active;

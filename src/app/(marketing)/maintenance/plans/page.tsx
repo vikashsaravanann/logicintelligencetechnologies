@@ -4,7 +4,7 @@ import { GST_REGISTERED, GST_PRICE_NOTE } from "@/config/tax";
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, CreditCard, HelpCircle, ShieldCheck } from 'lucide-react';
+import { Check, HelpCircle, Lock, ShieldCheck } from 'lucide-react';
 import BackButton from '@/components/navigation/back-button';
 import { RepairBanner } from '@/components/repair/repair-banner';
 import CheckoutDialog, { type CheckoutItem } from '@/components/checkout/checkout-dialog';
@@ -170,8 +170,8 @@ export default function PublicMaintenancePlansPage() {
                   ))}
                 </ul>
                 <button type="button" onClick={() => choose(tier)} className="lit-btn-pay w-full mt-8">
-                  <CreditCard className="w-4 h-4" aria-hidden />
-                  <span>Pay for {t.name}</span>
+                  <Lock className="w-4 h-4" aria-hidden />
+                  <span>Pay {formatPaise(price.totalPaise)} securely</span>
                 </button>
               </div>
             );

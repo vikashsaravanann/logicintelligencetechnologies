@@ -28,7 +28,7 @@ const CORPUS = [
   { source: "policy", title: "Contact & Governance", content: "Talk to a human on the team via WhatsApp/Phone +91 75500 67712 or support email support@logicintelligencetechnologies.in. UDYAM-TN-03-0345274. CSC-AGR-2026-249A12 4.0% + ₹499 optional addon. Verified 20 services.", is_price_constrained: false },
   { source: "services", title: "AI chatbot and RAG assistants", content: "AI chatbot RAG assistant integration for existing sites and custom apps.", is_price_constrained: false },
   { source: "services", title: "Hotel & Hospitality Website Development", content: "Hotel hospitality websites with booking-ready design for hotels resorts homestays.", is_price_constrained: false },
-  { source: "services", title: "E-Commerce Website Development", content: "E-Commerce online store with Cashfree UPI Netbanking Cards payment gateway.", is_price_constrained: false },
+  { source: "services", title: "E-Commerce Website Development", content: "E-Commerce online store with UPI, net banking and card payments.", is_price_constrained: false },
   { source: "portfolio", title: "AI Customer Chat — omnichannel AI chat project", content: "AI Customer Chat project: one AI assistant answering customers on WhatsApp, Instagram, Messenger and the website.", is_price_constrained: false },
   { source: "portfolio", title: "FreshBite — Restaurant Ordering Platform", content: "FreshBite restaurant ordering platform full-stack food ordering payments admin.", is_price_constrained: false },
 ];

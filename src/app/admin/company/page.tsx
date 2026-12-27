@@ -179,7 +179,7 @@ export default async function AdminCompanyPage() {
             <div>
               <h3 className="text-base font-bold text-slate-900">Online payments</h3>
               <p className="text-xs text-slate-500">
-                Every client payment goes through Cashfree. Invoices and receipts are issued automatically when Cashfree confirms a payment.
+                Every client payment is made on our secure payment page. Invoices and receipts are issued automatically when a payment is confirmed.
               </p>
             </div>
           </div>
@@ -196,7 +196,7 @@ export default async function AdminCompanyPage() {
         <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
             <div className="text-xs text-slate-500 font-medium">Payment gateway</div>
-            <div className="text-base font-bold text-slate-900 mt-1">Cashfree Payments</div>
+            <div className="text-base font-bold text-slate-900 mt-1">Online payment (UPI, card, net banking)</div>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
             <div className="text-xs text-slate-500 font-medium">Mode</div>

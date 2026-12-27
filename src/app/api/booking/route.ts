@@ -6,8 +6,9 @@ import { insertLead, type PersistResult } from "@/lib/forms/persist";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
-import { CheckoutError, startCheckout } from "@/lib/payments/start-checkout";
-import { PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
+import { resolveCatalogItem } from "@/config/catalog";
+import { meetingPage } from "@/lib/orders/service";
+import { wantsFounder } from "@/lib/omnichannel/chat-flows-pure";
 import {
   formatConsultationDateTime,
   convertZonedDateTimeToUtcIso,
@@ -119,28 +120,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: stored.message }, { status: 503 });
     }
 
-    // Open the ₹49 Cashfree checkout. The amount comes from the catalogue, not the request.
-    let checkout: Awaited<ReturnType<typeof startCheckout>>;
-    try {
-      checkout = await startCheckout({
-        purpose: "consultation",
-        slug: "consultation",
-        customer: { name, email, phone: phone || "", company },
-        requirements: { summary: notes || undefined, timeline: consultationType },
-        bookingId: stored.id,
-        ip: clientIp(req),
-        userId,
-      });
-    } catch (payErr) {
-      const message =
-        payErr instanceof CheckoutError || payErr instanceof PaymentProviderUnavailableError
-          ? payErr.message
-          : "The payment could not be started. Please try again.";
-      console.error("[Booking API] checkout failed:", payErr);
-      return NextResponse.json({ success: false, message }, { status: 503 });
-    }
-
+    // The customer's own page: all details, the price from the catalogue, and the button to pay. The same page as in a chat.
     const slotFormatted = formatConsultationDateTime(normalizedSlotTime, timezone);
+    let url: string;
+    try {
+      const fee = resolveCatalogItem("consultation", "consultation", {})!.totalPaise;
+      const order = await meetingPage({
+        bookingId: stored.id, name, email, phone: phone || null, company: company || null, topic: consultationType, about: notes || null, when: slotFormatted,
+        minutes: getConsultationDurationMinutes(consultationType), paise: fee, channel: "admin", chatId: null, founder: wantsFounder(notes),
+      });
+      url = `/order/${order.token}`;
+    } catch (pageErr) {
+      console.error("[Booking API] page failed:", pageErr);
+      return NextResponse.json({ success: false, message: "The booking page could not be prepared. Please try again in a minute." }, { status: 503 });
+    }
 
     return NextResponse.json(
       {
@@ -149,9 +142,7 @@ export async function POST(req: NextRequest) {
         bookingId: stored.id,
         status: "Awaiting Payment",
         slotFormatted,
-        orderReference: checkout.orderReference,
-        paymentSessionId: checkout.paymentSessionId,
-        cashfreeMode: checkout.mode,
+        url,
         message: "Your slot is held. Complete the ₹49 consultation payment to confirm it.",
       },
       { status: 201 }

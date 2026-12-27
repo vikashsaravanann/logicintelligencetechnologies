@@ -72,6 +72,10 @@ export interface QuotationPdfData {
 
   milestone1Paise: number;
   milestone2Paise: number;
+  /** Title of the document, when it is not a project. */
+  heading?: string;
+  /** Another payment plan than two halves around an agreement: name, when it is due, paise. */
+  payments?: Array<[name: string, when: string, paise: number]>;
 
   terms?: string[];
   notes?: string;
@@ -166,7 +170,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   const issuer = { ...LIT_QUOTATION_ISSUER, ...data.issuer };
   const r = new BrandedDocument(doc, f, lit, [], ["Logic Intelligence Technologies", data.client.companyName, data.client.contactName].filter(Boolean));
 
-  title(r, "Project Quotation", `Version ${data.versionNumber}`);
+  title(r, data.heading ?? "Project Quotation", data.versionNumber > 1 ? "Changed as you asked" : "");
   parties(r, [
     { label: "Prepared for", name: data.client.companyName || data.client.contactName, lines: [data.client.companyName ? data.client.contactName : "", data.client.contactEmail, data.client.contactPhone ?? "", ...[data.client.billingAddress ?? []].flat(), data.client.cityStatePin ?? ""] },
     { label: "Issued by", name: "Logic Intelligence Technologies", lines: [`MSME Udyam: ${issuer.msmeUdyam ?? issuer.msmeUdyamNumber}`, issuer.registeredAddress, issuer.officialEmail] },
@@ -208,7 +212,7 @@ export async function generateQuotationPdf(data: QuotationPdfData): Promise<Gene
   table(
     r,
     [{ title: "Payment", width: 30, bold: true }, { title: "When it is due", width: 50 }, { title: "Amount", width: 20, align: "right", bold: true }],
-    [
+    data.payments?.map(([name, when, paise]) => [name, when, formatPaiseToINR(paise)]) ?? [
       ["First payment (50%)", "After the agreement is signed and before the work starts", formatPaiseToINR(data.milestone1Paise)],
       ["Second payment (50%)", "After you accept the delivery and before the final handover", formatPaiseToINR(data.milestone2Paise)],
     ],

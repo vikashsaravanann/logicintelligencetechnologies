@@ -24,7 +24,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Payments | Admin | Logic Intelligence Technologies",
-  description: "Every Cashfree payment and every payment link sent to a client.",
+  description: "Every online payment and every payment link sent to a client.",
   robots: { index: false, follow: false },
 };
 
@@ -86,7 +86,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="Payments"
-        description="Every payment made through Cashfree. Paid orders get their invoice and receipt issued and emailed automatically."
+        description="Every online payment. Paid orders get their invoice and receipt issued and emailed automatically."
         actions={
           <>
             <ExportButtons kind="payments" />
@@ -151,7 +151,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
       </div>
 
       {orders.length === 0 ? (
-        <AdminEmpty title="No payments match" body="Change the filters, or wait for the first Cashfree payment." />
+        <AdminEmpty title="No payments match" body="Change the filters, or wait for the first online payment." />
       ) : (
         <>
           <ul className="space-y-3 md:hidden">

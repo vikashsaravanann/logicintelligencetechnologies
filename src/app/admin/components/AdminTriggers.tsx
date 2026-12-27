@@ -129,14 +129,14 @@ export function AdminTriggers() {
         <div>
           <h2 className="text-base sm:text-lg font-bold text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
             <Zap className="w-4 h-4 text-amber-500" />
-            Manual Operational Triggers
+            Send a ready-made email
           </h2>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mt-0.5">
-            Dispatch lifecycle transactional emails directly. Authenticated via active admin session.
+            For special cases: these emails normally go out by themselves.
           </p>
         </div>
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-[var(--lit-text-muted,#52677C)] text-xs font-mono font-medium self-start sm:self-auto">
-          Role-Gated Trigger Action
+          Super Admin only
         </span>
       </div>
 
@@ -388,12 +388,12 @@ export function AdminTriggers() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-white" />
-                <span>Queueing Trigger…</span>
+                <span>Sending</span>
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 text-white" />
-                <span>Dispatch Trigger</span>
+                <span>Send</span>
               </>
             )}
           </button>

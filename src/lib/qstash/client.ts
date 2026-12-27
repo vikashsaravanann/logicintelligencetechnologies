@@ -153,6 +153,26 @@ export async function syncScheduledTask(task: {
   });
 }
 
+/** Jobs that start on the minute, whatever GitHub does: everything that is due, and the founder's two reports. */
+const SCHEDULES = [
+  { scheduleId: "lit-due", path: "/api/jobs/due", cron: "*/30 * * * *", body: {} },
+  { scheduleId: "lit-report-morning", path: "/api/jobs/founder-report", cron: "CRON_TZ=Asia/Kolkata 0 9 * * *", body: { when: "morning" } },
+  { scheduleId: "lit-report-evening", path: "/api/jobs/founder-report", cron: "CRON_TZ=Asia/Kolkata 0 20 * * *", body: { when: "evening" } },
+] as const;
+/** Creates the schedules that are missing or changed. Safe to call every day. */
+export async function ensureSchedules(): Promise<string> {
+  if (!isQStashConfigured() || !client) throw new Error("QStash is not configured");
+  const now = await client.schedules.list();
+  let made = 0;
+  for (const s of SCHEDULES) {
+    const old = now.find((x) => x.scheduleId === s.scheduleId);
+    if (old && old.cron === s.cron && old.destination === qstashJobUrl(s.path) && !old.isPaused) continue;
+    await client.schedules.create({ scheduleId: s.scheduleId, destination: qstashJobUrl(s.path), cron: s.cron, body: JSON.stringify(s.body), headers: { "Content-Type": "application/json" }, retries: 2, timeout: 300 });
+    made++;
+  }
+  return `${SCHEDULES.length} schedules, ${made} new`;
+}
+
 export async function getQStashHealth(): Promise<{
   status: "HEALTHY" | "DEGRADED" | "NOT_CONFIGURED";
   signingKeysConfigured: boolean;

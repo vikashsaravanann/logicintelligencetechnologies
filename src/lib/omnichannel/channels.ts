@@ -12,7 +12,9 @@ import { liveLookupRich, liveNeed } from "@/lib/logic/live-search";
 import { fixSiteLinks, siteLinksPromptLine } from "@/config/site-links";
 import { agreementCheckReply, asksToVerify, extractAgreementCodes, NO_CODE_IN_DOCUMENT } from "./media-pure";
 import { botResumedReply, handoffFallbackReply, handoffNextStep, handoffReply, wantsBot, wantsHuman } from "./handoff-pure";
-import { decideLanguage, LANGUAGE_QUESTION, languageInstruction, languageSavedReply, type ReplyLanguage } from "./language";
+import { decideLanguage, detectLanguage, LANGUAGE_QUESTION, languageInstruction, languageSavedReply, type ReplyLanguage } from "./language";
+import { SECRET_NOTE, secretReply } from "./chat-flows-pure";
+import { looksSecret } from "@/config/website-intake";
 import type { InboundMedia } from "./media";
 
 /**
@@ -32,6 +34,8 @@ export type InboundMessage = {
   externalId: string;
   senderName: string | null;
   text: string;
+  /** The id of a tapped line or button, for example "slot:2". */
+  choice?: string;
   /** Photo, screenshot or document attached to the message. */
   media?: InboundMedia;
 };
@@ -132,7 +136,7 @@ type WhatsAppPayload = {
           type?: string;
           text?: { body?: string };
           button?: { text?: string };
-          interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } };
+          interactive?: { button_reply?: { id?: string; title?: string }; list_reply?: { id?: string; title?: string } };
           image?: WaMedia;
           document?: WaMedia & { filename?: string };
           sticker?: WaMedia;
@@ -178,12 +182,45 @@ export function parseWhatsApp(body: unknown): InboundMessage[] {
           externalId: `wa:${msg.id}`,
           senderName: contact?.profile?.name ?? null,
           text: text.trim(),
+          ...(msg.interactive ? { choice: msg.interactive.list_reply?.id ?? msg.interactive.button_reply?.id } : {}),
           ...(media ? { media } : {}),
         });
       }
     }
   }
   return out;
+}
+
+export type Delivery = { id: string; status: "sent" | "delivered" | "read" | "failed"; error: string | null };
+/** What became of our own messages: Meta reports it for each of them. */
+export function parseWhatsAppStatuses(body: unknown): Delivery[] {
+  const out: Delivery[] = [];
+  const own = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  type Payload = { entry?: Array<{ changes?: Array<{ value?: { metadata?: { phone_number_id?: string }; statuses?: Array<{ id?: string; status?: string; errors?: Array<{ code?: number; title?: string }> }> } }> }> };
+  for (const entry of (body as Payload)?.entry ?? []) {
+    for (const { value } of entry.changes ?? []) {
+      if (!value?.statuses || (own && value.metadata?.phone_number_id && value.metadata.phone_number_id !== own)) continue;
+      for (const st of value.statuses) {
+        if (st.id && (st.status === "sent" || st.status === "delivered" || st.status === "read" || st.status === "failed")) out.push({ id: st.id, status: st.status, error: st.errors?.[0] ? `${st.errors[0].code ?? ""} ${st.errors[0].title ?? ""}`.trim() : null });
+      }
+    }
+  }
+  return out;
+}
+/** Writes "delivered", "read" or "failed" to the message in the history. A lost message to the founder goes to his mailbox instead. */
+export async function takeDeliveries(list: readonly Delivery[]): Promise<void> {
+  for (const d of list) {
+    if (d.status === "sent") continue;
+    const q = db.from("channel_messages").update({ status: d.status }).eq("provider_id", d.id);
+    const { data } = await (d.status === "delivered" ? q.neq("status", "read") : q).select("body, external_id").maybeSingle();
+    const row = data as { body: string; external_id: string | null } | null;
+    if (d.status !== "failed" || !row) continue;
+    console.warn("[whatsapp] not delivered", d.error);
+    if (row.external_id?.startsWith("alert:")) {
+      const { mailFounder } = await import("./founder");
+      await mailFounder(row.body, row.external_id);
+    }
+  }
 }
 
 type InstagramPayload = {
@@ -272,17 +309,29 @@ async function telegramTyping(chatId: string): Promise<void> {
   }).catch(() => null);
 }
 
-async function sendWhatsApp(to: string, text: string): Promise<boolean> {
+type Sent = { ok: boolean; id: string | null };
+const LOST: Sent = { ok: false, id: null };
+/** Hands one message to Meta. The number that comes back finds the delivery report later. */
+export async function postWhatsApp(to: string, message: Record<string, unknown>): Promise<Sent> {
   const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
-  if (!token || !phoneId) return false;
+  if (!token || !phoneId) return LOST;
   const res = await fetch(`https://graph.facebook.com/v23.0/${phoneId}/messages`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { preview_url: false, body: text } }),
+    body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, ...message }),
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
-  return Boolean(res?.ok);
+  if (!res?.ok) return LOST;
+  const body = (await res.json().catch(() => null)) as { messages?: Array<{ id?: string }> } | null;
+  return { ok: true, id: body?.messages?.[0]?.id ?? null };
+}
+const sendWhatsApp = (to: string, text: string) => postWhatsApp(to, { type: "text", text: { preview_url: false, body: text } });
+/** WhatsApp allows our own words only for 24 hours after the last message of the person. */
+export async function whatsAppOpen(chatId: string, now = Date.now()): Promise<boolean> {
+  const { data } = await db.from("channel_messages").select("created_at").eq("channel", "whatsapp").eq("chat_id", chatId).eq("direction", "in").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const last = (data as { created_at?: string } | null)?.created_at;
+  return !!last && now - Date.parse(last) < 24 * 3_600_000 - 60_000;
 }
 
 /**
@@ -311,7 +360,49 @@ export async function sendChannelMessage(channel: LiveChannel, chatId: string, t
   const body = clip(text, MAX_REPLY_CHARS[channel]);
   if (channel === "telegram") return sendTelegram(chatId, body);
   if (channel === "instagram") return sendInstagram(chatId, body);
-  return sendWhatsApp(chatId, body);
+  return (await sendWhatsApp(chatId, body)).ok;
+}
+
+export interface Card { text: string; button?: string; url?: string; picture?: string | null }
+/** One message with an optional picture and a button that opens a page. It is kept in the history of the chat. */
+export async function sendCard(channel: LiveChannel, chatId: string, card: Card): Promise<boolean> {
+  const link = card.url && card.button ? { url: card.url, button: card.button.slice(0, 20) } : null;
+  const text = clip(formatForChannel(card.text, channel), link && channel === "whatsapp" ? 1000 : MAX_REPLY_CHARS[channel] - 200);
+  let sent: Sent;
+  if (channel === "whatsapp") {
+    if (!(await whatsAppOpen(chatId))) return false;
+    sent = link
+      ? await postWhatsApp(chatId, { type: "interactive", interactive: { type: "cta_url", ...(card.picture ? { header: { type: "image", image: { link: card.picture } } } : {}), body: { text }, action: { name: "cta_url", parameters: { display_text: link.button, url: link.url } } } })
+      : await sendWhatsApp(chatId, text);
+    // Without the button the same words still arrive.
+    if (!sent.ok && link) sent = await sendWhatsApp(chatId, `${text}\n\n${link.url}`);
+  } else sent = { ok: await sendChannelMessage(channel, chatId, link ? `${text}\n\n${link.button}: ${link.url}` : text), id: null };
+  await recordMessage({ channel, chat_id: chatId, direction: "out", body: link ? `${text}\n${link.url}` : text, status: sent.ok ? "sent" : "failed", provider_id: sent.id });
+  return sent.ok;
+}
+/** A PDF from our website as a file in the chat (WhatsApp and Telegram). */
+export async function sendFile(channel: LiveChannel, chatId: string, file: { url: string; name: string }): Promise<boolean> {
+  let sent: Sent = LOST;
+  if (channel === "whatsapp") {
+    if (!(await whatsAppOpen(chatId))) return false;
+    sent = await postWhatsApp(chatId, { type: "document", document: { link: file.url, filename: file.name } });
+  } else if (channel === "telegram") {
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+    const res = token ? await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: chatId, document: file.url }), signal: AbortSignal.timeout(20_000) }).catch(() => null) : null;
+    sent = { ok: Boolean(res?.ok), id: null };
+  } else return false;
+  await recordMessage({ channel, chat_id: chatId, direction: "out", body: `📄 ${file.name}`, status: sent.ok ? "sent" : "failed", provider_id: sent.id });
+  return sent.ok;
+}
+/** A question with lines to tap on WhatsApp; numbered lines in the other apps. */
+export async function sendChoices(channel: LiveChannel, chatId: string, text: string, button: string, rows: ReadonlyArray<{ id: string; title: string; description?: string }>): Promise<boolean> {
+  const list = `${text}\n\n${rows.map((r, i) => `${i + 1}. ${r.title}${r.description ? `: ${r.description}` : ""}`).join("\n")}`;
+  if (channel !== "whatsapp") return sendCard(channel, chatId, { text: `${list}\n\nPlease answer with the number.` });
+  if (!(await whatsAppOpen(chatId))) return false;
+  const sent = await postWhatsApp(chatId, { type: "interactive", interactive: { type: "list", body: { text: clip(text, 1000) }, action: { button: button.slice(0, 20), sections: [{ title: button.slice(0, 24), rows: rows.slice(0, 10).map((r) => ({ id: r.id.slice(0, 200), title: r.title.slice(0, 24), ...(r.description ? { description: r.description.slice(0, 72) } : {}) })) }] } } });
+  if (!sent.ok) return sendCard(channel, chatId, { text: `${list}\n\nPlease answer with the number.` });
+  await recordMessage({ channel, chat_id: chatId, direction: "out", body: list, status: "sent", provider_id: sent.id });
+  return true;
 }
 
 const CHANNEL_NAME: Record<LiveChannel, string> = { telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram Direct" };
@@ -326,8 +417,9 @@ const CHANNEL_RULES = (channel: LiveChannel) =>
     "Reply in the same language and style the person uses (English, Tamil or Tanglish).",
     "HUMAN HELP: if someone is frustrated or asks for a person, tell them they can type HUMAN at any time and a LIT team member will reply within 24 hours.",
     "FORMAT: write every rupee price with the ₹ sign (₹25,000, ₹999/month); write links as plain https URLs, never inside <angle brackets>; use **bold** for titles and key words, short bullet lists, and one blank line between sections.",
-    "SALES FLOW: answer exactly what they asked first, then move the conversation forward one step at a time: understand their business and the problem they want solved, ask ONE short question at a time (what they need, who it is for, timeline, budget range), show how LIT solves it with the relevant service and starting price, and when they are interested offer the ₹49 consultation (https://www.logicintelligencetechnologies.in/book-consultation) or a quotation. Never pressure, never invent prices or promises, never say anything is free.",
-    "PROPOSAL → QUOTATION: when someone clearly wants to go ahead with a project, collect their name, business name and email (one question at a time), then tell them a written **proposal** (scope, deliverables and timeline, no prices) will be emailed to them. The system emails the proposal and its link automatically; never paste proposal or quotation links yourself and never put amounts in a proposal. After they have seen the proposal and are happy, ask: \"Shall I send you the quotation with pricing, maintenance plans and the online payment link?\" A yes starts the quotation; it reaches their email within **24 hours**.",
+    "SALES FLOW: answer exactly what they asked first, then move the conversation forward one step at a time: understand their business and the problem they want solved, ask ONE short question at a time (what they need, who it is for, timeline, budget range), show how LIT solves it with the relevant service and starting price, and when they are interested offer a quotation, or a 30-minute meeting for ₹49: tell them to answer MEETING, and the time is arranged right here in the chat. Never pressure, never invent prices or promises, never say anything is free.",
+    "PROPOSAL → QUOTATION: when someone clearly wants to go ahead with a project, collect their name, business name and email (one question at a time), then tell them a written **proposal** (scope, deliverables and timeline, no prices) will be emailed to them. The system emails the proposal and its link automatically; never paste proposal or quotation links yourself and never put amounts in a proposal. After they have seen the proposal and are happy, ask: \"Shall I send you the quotation with pricing, maintenance plans and the online payment link?\" A yes starts the quotation; the system sends it to this chat and to their email, never you.",
+    "WEBSITE REPAIR (something on a website is broken): ask one thing at a time: the address of the website, what is wrong, since when and which error text, a picture if they have one; then what it is built with and which company hosts it (\"I do not know\" is fine). Then say that Vikash looks at the website and sends a picture of the fault, the time and the fixed price, or give the short form: https://www.logicintelligencetechnologies.in/services/website-repair#check. RULES you may state: we never need a password, the customer invites us after his yes; the time starts when we have access; not repaired means nothing to pay; if the work is bigger we ask first; 7 days of support for the same fault are included. If somebody sends a password or a key, tell them to delete the message and to change it, and do not repeat it.",
     "SUPPORT (existing clients): be calm and helpful, collect what went wrong, the website or product, and their email, then point them to https://www.logicintelligencetechnologies.in/support for a ticket; urgent issues are reviewed within **24 hours**.",
     "JOBS / INTERNSHIPS (act as a professional HR executive): thank them for their interest in the specific role, collect name, role, experience/skills, email and resume link if they have one (one or two questions at a time), then confirm with a **What happens next** line: the hiring team reviews every profile and contacts shortlisted candidates within **24–48 hours**; open roles are at https://www.logicintelligencetechnologies.in/jobs. Never promise selection, interviews or salary.",
     "PARTNERSHIP / COLLABORATION: collect name, organisation, what they propose and email, then confirm the founder's office will review and reply within **24–48 hours**.",
@@ -339,7 +431,7 @@ const CHANNEL_RULES = (channel: LiveChannel) =>
   ].filter(Boolean).join("\n");
 
 const GREETING =
-  "Hi! I'm Logic Super Intelligence from Logic Intelligence Technologies, Coimbatore.\n\nAsk me about our services, prices, products (Logic Voice, Groundline, Health Care, Campus Drivers) or anything else. For a project discussion you can book a ₹49 consultation: https://www.logicintelligencetechnologies.in/book-consultation";
+  "Hi! I'm Logic Super Intelligence from Logic Intelligence Technologies, Coimbatore.\n\nAsk me about our services, prices, products (Logic Voice, Groundline, Health Care, Campus Drivers) or anything else. Write MENU for the list of services, or MEETING to talk to our team for 30 minutes (₹49).";
 
 async function history(channel: LiveChannel, chatId: string): Promise<ChatTurn[]> {
   const { data } = await db
@@ -356,7 +448,7 @@ async function history(channel: LiveChannel, chatId: string): Promise<ChatTurn[]
 }
 
 const MEDIA_UNSUPPORTED =
-  "I can read photos, screenshots, PDFs and Word documents. Videos and voice notes aren't supported yet, so please type your question and I'll answer right away.";
+  "I can read photos, screenshots, PDFs and Word documents, and I understand voice messages. I could not use this file, so please type your question and I'll answer right away.";
 const MEDIA_FAILED =
   "I couldn't open that file. Please send it again (photo, screenshot, PDF or Word, up to 10 MB), or type your question.";
 const EMPTY_REPLY =
@@ -370,7 +462,7 @@ async function checkAgreements(codes: readonly string[]): Promise<string | null>
   return agreementCheckReply(checks);
 }
 
-export async function generateChannelReply(msg: InboundMessage, opts: { language?: ReplyLanguage } = {}): Promise<string> {
+export async function generateChannelReply(msg: InboundMessage, opts: { language?: ReplyLanguage; context?: string } = {}): Promise<string> {
   if (/^\/(start|help)\b/i.test(msg.text)) return GREETING;
   const { isFounderInstagram, isFounderWhatsApp } = await import("@/lib/notify/founder-alerts");
   const founder =
@@ -411,6 +503,7 @@ export async function generateChannelReply(msg: InboundMessage, opts: { language
   const need = companyOnly ? null : liveNeed(msg.text);
   const live = need ? await liveLookupRich(msg.text, need).catch(() => ({ text: null, sources: [] })) : null;
   const knowledge = [
+    opts.context ?? "",
     clip(companyDigest(), 3200),
     topicDetail(msg.text, 1400),
     fileBlock,
@@ -450,7 +543,7 @@ export async function generateChannelReply(msg: InboundMessage, opts: { language
 
 // ------------------------------------------------------------------- pipeline
 
-async function recordMessage(row: {
+export async function recordMessage(row: {
   channel: LiveChannel;
   chat_id: string;
   direction: "in" | "out";
@@ -458,6 +551,7 @@ async function recordMessage(row: {
   sender_name?: string | null;
   external_id?: string | null;
   status?: string;
+  provider_id?: string | null;
 }): Promise<boolean> {
   const { error } = await db.from("channel_messages").insert({ ...row, body: clip(row.body, 7900) });
   // 23505 = unique violation: this provider message was already handled.
@@ -507,10 +601,15 @@ async function languageFor(msg: InboundMessage): Promise<{ kind: "ask" } | { kin
   }
 }
 
-async function leadAnswer(msg: InboundMessage): Promise<{ name: string; first: boolean } | null> {
+/** A business that we wrote to: its answer goes into the sheet, and a clear yes, no or "later" starts the next step by itself. */
+async function leadAnswer(msg: InboundMessage): Promise<{ id: string; card: Card | null } | null> {
+  if (msg.channel !== "whatsapp") return null;
   try {
     const { takeChatAnswer } = await import("@/lib/leads-sheet/inbox");
-    return await takeChatAnswer(msg.chatId, msg.text, new Date());
+    const lead = await takeChatAnswer(msg.chatId, msg.text, new Date());
+    if (!lead) return null;
+    const { onAnswer } = await import("@/lib/orders/service");
+    return { id: lead.id, card: await onAnswer(lead.id, msg.text, { channel: "whatsapp", chatId: msg.chatId }) };
   } catch (error) {
     const { recordFailure } = await import("@/lib/ops/failure");
     await recordFailure("leads sheet: WhatsApp answer", error);
@@ -520,11 +619,22 @@ async function leadAnswer(msg: InboundMessage): Promise<{ name: string; first: b
 
 /** Store the message, answer it (unless an admin has taken over the chat) and send the reply. */
 export async function handleInbound(msg: InboundMessage): Promise<void> {
-  const fresh = await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "in", body: msg.text, sender_name: msg.senderName, external_id: msg.externalId });
+  // A password never reaches our database, the sheet or the assistant.
+  const safe = (text: string) => (looksSecret(text) ? SECRET_NOTE : text);
+  const fresh = await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "in", body: safe(msg.text), sender_name: msg.senderName, external_id: msg.externalId });
   if (!fresh) return; // provider retry of a message we already answered
   await db
     .from("channel_chats")
     .upsert({ channel: msg.channel, chat_id: msg.chatId, display_name: msg.senderName, last_message_at: new Date().toISOString() }, { onConflict: "channel,chat_id" });
+  if (msg.media?.kind === "audio") {
+    // A voice message counts like a written one.
+    const { transcribe } = await import("./media");
+    const words = await transcribe(msg.media);
+    if (words) {
+      msg = { ...msg, text: words, media: undefined };
+      await db.from("channel_messages").update({ body: clip(`🎤 ${safe(words)}`, 7900) }).eq("external_id", msg.externalId);
+    }
+  }
   if (msg.channel === "instagram" && !msg.senderName) {
     const { instagramUsername } = await import("./founder");
     const username = await instagramUsername(msg.chatId);
@@ -533,31 +643,32 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
       await db.from("channel_chats").update({ display_name: username }).eq("channel", "instagram").eq("chat_id", msg.chatId);
     }
   }
-  // The founder replying with a Meet link confirms a consultation instead of chatting with the AI.
+  const reply = (card: Card) => sendCard(msg.channel, msg.chatId, card);
+  // The founder gives orders in his own chat. His number never becomes a lead.
   const { handleFounderCommand } = await import("./founder");
   if (await handleFounderCommand(msg)) return;
-  const paused = await humanTakeover(msg.channel, msg.chatId);
-  // An answer to one of our letters belongs into the leads sheet and to the founder, not to the assistant.
-  const answered = msg.channel === "whatsapp" ? await leadAnswer(msg) : null;
-  if (answered) {
-    if (paused || !answered.first) return;
-    const body = formatForChannel("Thank you for your answer. Vikash Saravanan reads it and writes back to you personally.", msg.channel);
-    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
-    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+  const { isFounderChat } = await import("@/lib/notify/founder-alerts");
+  const founder = isFounderChat(msg, process.env);
+  if (!founder && looksSecret(msg.text)) {
+    await reply({ text: secretReply(detectLanguage(msg.text) ?? "english") });
     return;
   }
+  const paused = await humanTakeover(msg.channel, msg.chatId);
+  const lead = founder ? null : await leadAnswer(msg);
   if (paused && wantsBot(msg.text)) {
     await db
       .from("channel_chats")
       .update({ ai_paused: false, handoff_requested_at: null, handoff_answered_at: null, handoff_reminders: 0 })
       .eq("channel", msg.channel)
       .eq("chat_id", msg.chatId);
-    const body = formatForChannel(botResumedReply(msg.text), msg.channel);
-    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
-    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+    await reply({ text: botResumedReply(msg.text) });
     return;
   }
   if (paused) return;
+  if (lead?.card) {
+    await reply(lead.card);
+    return;
+  }
   if (wantsHuman(msg.text)) {
     const requestedAt = new Date();
     await db
@@ -565,9 +676,7 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
       .update({ ai_paused: true, handoff_requested_at: requestedAt.toISOString(), handoff_answered_at: null, handoff_reminders: 0 })
       .eq("channel", msg.channel)
       .eq("chat_id", msg.chatId);
-    const body = formatForChannel(handoffReply(msg.text), msg.channel);
-    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
-    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+    await reply({ text: handoffReply(msg.text) });
     const { notifyFounder } = await import("./founder");
     await notifyFounder(
       { kind: "handoff", channel: CHANNEL_NAME[msg.channel], name: msg.senderName || msg.chatId, message: msg.text },
@@ -582,33 +691,40 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   }
   if (await overLimit(msg.channel, msg.chatId)) return;
   if (msg.channel === "telegram") await telegramTyping(msg.chatId);
+  // Fixed steps: the list of services, arranging or moving a meeting.
+  if (!founder) {
+    try {
+      const { runClientDesk } = await import("./client-desk");
+      if (!lead && (await runClientDesk(msg))) return;
+      const { runChatFlow } = await import("./chat-flows");
+      if (await runChatFlow(msg)) return;
+    } catch (error) {
+      const { recordFailure } = await import("@/lib/ops/failure");
+      await recordFailure(`${CHANNEL_NAME[msg.channel]}: meeting`, error);
+    }
+  }
   // Reply language: mirror the person, ask once if they switch, then keep to their choice.
   const lang = await languageFor(msg);
-  if (lang.kind === "ask" || lang.kind === "saved") {
-    const body = formatForChannel(lang.kind === "ask" ? LANGUAGE_QUESTION : languageSavedReply(lang.language), msg.channel);
-    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
-    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+  if (!lead && (lang.kind === "ask" || lang.kind === "saved")) {
+    await reply({ text: lang.kind === "ask" ? LANGUAGE_QUESTION : languageSavedReply(lang.language) });
     return;
   }
-  let reply: string;
+  let answer: string;
   try {
-    reply = await generateChannelReply(msg, { language: lang.language });
+    const context = lead ? await (await import("@/lib/orders/service")).leadFacts(lead.id) : undefined;
+    answer = await generateChannelReply(msg, { language: "language" in lang ? lang.language : undefined, context });
   } catch (error) {
     console.warn("[omnichannel] reply failed", msg.channel, error instanceof Error ? error.message : "unknown");
     const { recordFailure } = await import("@/lib/ops/failure");
     await recordFailure(`${CHANNEL_NAME[msg.channel]} reply`, error);
-    reply = "Sorry, I'm having trouble answering right now. Please try again in a few minutes, or email hello@logicintelligencetechnologies.in.";
+    answer = "Sorry, I'm having trouble answering right now. Please try again in a few minutes, or email hello@logicintelligencetechnologies.in.";
   }
-  const sent = await sendChannelMessage(msg.channel, msg.chatId, reply);
-  await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: reply, status: sent ? "sent" : "failed" });
+  const sent = msg.channel === "whatsapp" ? await sendWhatsApp(msg.chatId, clip(answer, MAX_REPLY_CHARS.whatsapp)) : { ok: await sendChannelMessage(msg.channel, msg.chatId, answer), id: null };
+  await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: answer, status: sent.ok ? "sent" : "failed", provider_id: sent.id });
+  if (lead || founder) return;
   await raiseEnquiryIfInterested(msg).catch(() => undefined);
   const { advanceDeal } = await import("./deal-flow");
-  await advanceDeal(msg, async (text) => {
-    const body = formatForChannel(text, msg.channel);
-    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
-    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
-    return ok;
-  });
+  await advanceDeal(msg, (text) => reply({ text }));
 }
 
 /**

@@ -270,7 +270,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
                     Next step: first payment (50%)
                   </span>
                   <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                    You pay securely through Cashfree. The invoice and the receipt come by email.
+                    You pay on our secure payment page. The invoice and the receipt come by email.
                   </p>
                 </div>
                 {Number(proposal.pricing) > 0 && proposal.currency === "INR" && <Link

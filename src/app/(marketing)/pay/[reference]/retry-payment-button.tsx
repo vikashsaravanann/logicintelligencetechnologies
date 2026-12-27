@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, RotateCcw } from "lucide-react";
+import { Loader2, Lock } from "lucide-react";
+import { formatPaise } from "@/config/catalog";
 import { openCashfreeCheckout } from "@/lib/payments/client/cashfree-browser";
 
-export default function RetryPaymentButton({ reference }: { reference: string }) {
+export default function RetryPaymentButton({ reference, totalPaise }: { reference: string; totalPaise: number }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,8 +33,8 @@ export default function RetryPaymentButton({ reference }: { reference: string })
   return (
     <div className="flex flex-col items-center gap-2">
       <button type="button" onClick={retry} disabled={busy} className="lit-btn-pay">
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
-        <span>Try payment again</span>
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" aria-hidden />}
+        <span>Pay {formatPaise(totalPaise)} securely</span>
       </button>
       {error ? <p className="text-xs text-rose-600">{error}</p> : null}
     </div>

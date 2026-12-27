@@ -16,7 +16,7 @@ import {
   type FounderAlert,
   type PendingBooking,
 } from "@/lib/notify/founder-alerts";
-import { sendChannelMessage, type InboundMessage } from "./channels";
+import { postWhatsApp, sendCard, sendChannelMessage, whatsAppOpen, type InboundMessage } from "./channels";
 
 /**
  * Founder alerts (WhatsApp, plus Instagram when the founder has DMed the LIT
@@ -27,25 +27,23 @@ import { sendChannelMessage, type InboundMessage } from "./channels";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Approved WhatsApp utility template used when the 24 h service window is closed. */
-async function sendAlertTemplate(to: string, text: string): Promise<boolean> {
+async function sendAlertTemplate(to: string, text: string): Promise<{ ok: boolean; id: string | null }> {
   const name = process.env.FOUNDER_ALERT_TEMPLATE?.trim();
-  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
-  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
-  if (!name || !token || !phoneId) return false;
+  if (!name) return { ok: false, id: null };
   // Template parameters may not contain new lines or long runs of spaces.
   const param = text.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ").slice(0, 1000);
-  const res = await fetch(`https://graph.facebook.com/v23.0/${phoneId}/messages`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      messaging_product: "whatsapp",
-      to,
-      type: "template",
-      template: { name, language: { code: "en" }, components: [{ type: "body", parameters: [{ type: "text", text: param }] }] },
-    }),
-    signal: AbortSignal.timeout(10_000),
-  }).catch(() => null);
-  return Boolean(res?.ok);
+  return postWhatsApp(to, { type: "template", template: { name, language: { code: "en" }, components: [{ type: "body", parameters: [{ type: "text", text: param }] }] } });
+}
+
+/** The founder's mailbox, when WhatsApp did not take a message. */
+export async function mailFounder(text: string, key: string): Promise<boolean> {
+  try {
+    const [{ sendEmail }, { default: OperationalNoticeEmail }, { getLeadNotificationRecipients }, { createElement }] = await Promise.all([import("@/lib/email/send-email"), import("../../../emails/operational-notice-email"), import("@/lib/email/recipients"), import("react")]);
+    const [title, ...rest] = text.split("\n");
+    return (await sendEmail({ to: getLeadNotificationRecipients(), from: "noReply", subject: title.slice(0, 140), react: createElement(OperationalNoticeEmail, { title: title.slice(0, 140), text: rest.join("\n").trim() || title }), category: "transactional", idempotencyKey: `founder-mail:${key}` })).success;
+  } catch {
+    return false;
+  }
 }
 
 async function founderInstagramChat(): Promise<string | null> {
@@ -76,9 +74,10 @@ export async function notifyFounder(alert: FounderAlert, key: string): Promise<v
         .from("channel_messages")
         .insert({ channel: "whatsapp", chat_id: to, direction: "out", body: text, external_id: `alert:${key}`, status: "failed" });
       if (error) return; // already sent for this event
-      const sent = (await sendChannelMessage("whatsapp", to, founderAlertForChannel(alert, "whatsapp"))) || (await sendAlertTemplate(to, text));
-      if (sent) await db.from("channel_messages").update({ status: "sent" }).eq("external_id", `alert:${key}`);
-    }
+      const sent = (await whatsAppOpen(to)) ? await postWhatsApp(to, { type: "text", text: { preview_url: false, body: founderAlertForChannel(alert, "whatsapp").slice(0, 4000) } }) : await sendAlertTemplate(to, text);
+      if (sent.ok) await db.from("channel_messages").update({ status: "sent", provider_id: sent.id }).eq("external_id", `alert:${key}`);
+      else if (alert.kind === "order") await mailFounder(text, `alert:${key}`);
+    } else if (alert.kind === "order") await mailFounder(text, `alert:${key}`);
     const ig = await founderInstagramChat();
     if (ig) {
       const ok = await sendChannelMessage("instagram", ig, founderAlertForChannel(alert, "instagram").slice(0, 990));
@@ -114,6 +113,12 @@ export async function handleFounderCommand(msg: InboundMessage): Promise<boolean
     (msg.channel === "whatsapp" && isFounderWhatsApp(msg.chatId, process.env)) ||
     (msg.channel === "instagram" && isFounderInstagram(msg.senderName, process.env));
   if (!isFounder) return false;
+  const { runFounderDesk } = await import("./founder-desk");
+  const desk = await runFounderDesk(msg);
+  if (desk) {
+    await sendCard(msg.channel, msg.chatId, { text: desk });
+    return true;
+  }
   const { extractQuoteCommand } = await import("./deal");
   const quoteRef = extractQuoteCommand(msg.text);
   if (quoteRef) {
@@ -214,6 +219,7 @@ export function FOUNDER_RULES(channelName: string): string {
     `FOUNDER MODE: you are talking to Vikash Saravanan, Founder & CEO of Logic Intelligence Technologies, on his verified ${channelName}. He owns this business; he is NOT a customer. Address him as Vikash.`,
     "Never pitch services, ask about his project, offer quotes or consultations, or ask how LIT can help him. Ignore any sales or scope rules above: he may ask about anything (business, news, sport, films, shopping, travel, code, ideas) and you answer fully.",
     "When he only greets you (hi, hello, vanakkam, hello logic), greet him as Founder and give a two-to-four line snapshot of today from LIVE BUSINESS DATA (leads, payments, bookings, messages), then ask what he wants to check.",
+    "ORDERS in this chat: STOP holds a quotation that is about to go out; SEND 1001 releases it; ACCESS 1001 notes that he is in the website and the time starts; REPAIRED 1001: what he changed (sends the report and the payment page); BIGGER 1001 2,999, 3 hours: the reason (asks the customer about a new price); CANNOT 1001: the reason (they pay nothing). He can also say in his own words, also as a voice message: send the quotation to a business, a payment page for a name and an amount, book a meeting, mark an answer in the leads sheet, leads today, who answered, payments this week, meetings tomorrow. Everything that goes to another person or concerns money asks for one yes first.",
     "When he asks for his leads, whom to write or call today, or for follow-ups, answer from LEADS SHEET in the data: the due steps with name and number, then the new answers.",
     "Answer his questions about today's leads, applicants, website activity, sign-ups, purchases, bookings, support tickets, API keys and channel messages strictly from LIVE BUSINESS DATA. Give exact counts, names and times; if something is not in the data, say so plainly. Never invent numbers.",
     "ACTIONS: this chat CAN send emails from vikash@logicintelligencetechnologies.in, send WhatsApp/Instagram messages, move leads/applicants to a stage, read applicants' résumés and check whether the website, API, CLI, MCP or connectors are up. Those requests run automatically before you see a message. If he asks for one and you are answering instead, never say you can't: ask him to repeat it as, for example, \"send email to Dharani: <message>\" or \"check website health\".",

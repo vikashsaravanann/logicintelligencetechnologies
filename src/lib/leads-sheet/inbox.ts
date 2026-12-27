@@ -22,39 +22,51 @@ export function leadOf(from: string, leads: Written[]): Written | null {
   const domain = from.slice(from.indexOf("@"));
   return leads.find((l) => l.email.endsWith(domain)) ?? null;
 }
+/** Rows of people who came to us: a chat, a form on our website, or a booked meeting. The others got a letter from us. */
+export const cameToUs = (id: string): boolean => /^(chat|web|meeting)-/.test(id);
 const newer = (l: Pick<Written, "replied_at">, at: Date) => !l.replied_at || Date.parse(l.replied_at) < at.getTime();
 
 /** An answer from a business: written into the sheet, "no" onto the stop list, and the founder gets a message. */
 export async function takeAnswer(l: Omit<Written, "email"> & { email: string | null }, text: string, at: Date, by = ""): Promise<void> {
   if (!newer(l, at)) return;
-  const answer = readAnswer(text), day = indiaToday(at);
+  const day = indiaToday(at);
+  // While we work for this business, "no" and "later" are part of the talk and not an answer to our letter.
+  const { data: running } = await supabaseAdmin.from("service_orders").select("id").eq("lead_id", l.id).in("status", ["accepted", "repaired", "paid"]).limit(1).maybeSingle();
+  const answer = running ? "Send it" : readAnswer(text);
   const words = ownWords(text).replace(/\s+/g, " ").slice(0, 400);
   // A mobile number in an answer by email: from now on the WhatsApp button is there, too.
   const mobile = !by && !l.whatsapp && l.country === "IN" && answer !== "No" ? mobileIn(text, COMPANY.phone) : null;
   const { error } = await supabaseAdmin.from("outreach_leads").update({ ...(mobile ? { whatsapp: mobile } : {}), answer, answer_on: day, replied_at: at.toISOString(), notes: `${showDay(day)}${by ? `, ${by}` : ""}: “${words}”${l.notes ? `\n${l.notes}` : ""}`.slice(0, 4000) }).eq("id", l.id);
   if (error) throw new Error(error.message);
-  if (answer === "No" && l.email) await suppressEmail(l.email, "manual", "answer-no");
-  await notifyFounder({ kind: "lead", name: l.name, email: l.email ?? "", topic: `${by ? `${by} answer` : "Answer"} to your letter: ${answer}. “${words.slice(0, 160)}”${mobile ? `. Mobile number: ${mobile}` : ""}` }, `lead-answer:${l.id}:${at.getTime()}`);
+  // Only for our letters: a customer who asked us himself still gets his invoice after a "no".
+  if (answer === "No" && l.email && !cameToUs(l.id)) await suppressEmail(l.email, "manual", "answer-no");
+  const about = running ? `${by || "Email"}, during the work: “${words.slice(0, 300)}”` : `${by ? `${by} answer` : "Answer"} to your letter: ${answer}. “${words.slice(0, 300)}”${mobile ? `. Mobile number: ${mobile}` : ""}`;
+  await notifyFounder({ kind: "lead", name: l.name, email: l.email ?? "", topic: about }, `lead-answer:${l.id}:${at.getTime()}`);
+  // A clear yes by email starts the quotation, or the work. In a chat the assistant does the same and answers there.
+  if (!by) {
+    const { onAnswer } = await import("@/lib/orders/service");
+    await onAnswer(l.id, text, { channel: "email" });
+  }
 }
 /**
  * A WhatsApp message from a business that we wrote to. It is written into the sheet like an answer by email.
- * `first` is true when this person has not written in the last twelve hours.
  */
-export async function takeChatAnswer(phone: string, text: string, at: Date): Promise<{ name: string; first: boolean } | null> {
+export async function takeChatAnswer(phone: string, text: string, at: Date): Promise<{ id: string; name: string } | null> {
   const digits = phoneDigits(phone).slice(-10);
   if (digits.length < 8) return null;
-  const { data, error } = await supabaseAdmin.from("outreach_leads").select("id, name, email, answer, notes, replied_at, phone, whatsapp").not("first_on", "is", null).eq("archived", false).limit(2000);
+  const { data, error } = await supabaseAdmin.from("outreach_leads").select("id, name, email, answer, notes, replied_at, phone, whatsapp").not("first_on", "is", null).eq("archived", false).limit(3000);
   if (error) throw new Error(error.message);
   const lead = (data ?? []).find((l) => [l.whatsapp, l.phone].some((p) => phoneDigits(p).slice(-10) === digits));
   if (!lead) return null;
   // Somebody who wrote to us first keeps talking to the assistant; the sheet only notes that there is news.
-  if (lead.id.startsWith("chat-")) {
+  // As soon as he has a quotation from us, a "yes" counts here as well.
+  const { data: open } = cameToUs(lead.id) ? await supabaseAdmin.from("service_orders").select("id").eq("lead_id", lead.id).in("kind", ["repair", "project"]).not("status", "in", "(ask,held,paid,stopped)").limit(1).maybeSingle() : { data: null };
+  if (cameToUs(lead.id) && !open) {
     if (!lead.replied_at || at.getTime() - Date.parse(lead.replied_at) > 12 * 3_600_000) await takeAnswer(lead, text, at, "WhatsApp");
     return null;
   }
-  const first = !lead.replied_at || at.getTime() - Date.parse(lead.replied_at) > 12 * 3_600_000;
   await takeAnswer(lead, text, at, "WhatsApp");
-  return { name: lead.name, first };
+  return { id: lead.id, name: lead.name };
 }
 const COUNTRY_OF: ReadonlyArray<[string, string]> = [["91", "IN"], ["971", "AE"], ["353", "IE"], ["65", "SG"], ["60", "MY"], ["94", "LK"], ["61", "AU"], ["64", "NZ"], ["44", "GB"], ["1", "US"]];
 /** Somebody wrote to us in a chat and shows real interest: a new row in the sheet, one for each chat. */

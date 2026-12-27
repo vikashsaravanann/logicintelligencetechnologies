@@ -150,7 +150,7 @@ function buildComprehensiveClauses(
   const governanceRowsByCategory: Record<ExtendedAgreementCategory, string[][]> = {
     client_commercial: [
       ["Milestone & UAT Gate", "Written UAT acceptance within 7 business days", "Portal stage sign-off"],
-      ["Commercial & GST Billing", "GST-ready invoices (no GST until LIT is registered); integer paise ledger", "GSTIN check & Cashfree payment confirmation"],
+      ["Commercial & GST Billing", "GST-ready invoices (no GST until LIT is registered); integer paise ledger", "GSTIN check & online payment confirmation"],
       ["Security & DPDP Scope", "Least-privilege tenant isolation; encrypted transit", "Security audit log"],
       ["Code & Asset Handover", "Full Git/credential handover upon final settlement", "Handover acceptance gate"],
     ],
@@ -267,7 +267,7 @@ function buildComprehensiveClauses(
       id: `${code}-05`,
       number: "05",
       title: "Commercial Terms, Compensation & Tax Compliance",
-      body: `All financial obligations, retainers, salaries, equity grants, or project fees under this Agreement are governed by the agreed schedule: ${ctx.compensationOrFee}. Payments are processed strictly against valid invoices or payroll records in compliance with applicable Indian tax and statutory regulations. Client payments are made through Cashfree Payments or bank transfer against a valid invoice. GST is not charged while Logic Intelligence Technologies is not registered for GST; once registered, GST at the applicable rate is added and shown on every invoice. Refunds follow the published Refund Policy.`,
+      body: `All financial obligations, retainers, salaries, equity grants, or project fees under this Agreement are governed by the agreed schedule: ${ctx.compensationOrFee}. Payments are processed strictly against valid invoices or payroll records in compliance with applicable Indian tax and statutory regulations. Client payments are made on the secure payment page or by bank transfer against a valid invoice. GST is not charged while Logic Intelligence Technologies is not registered for GST; once registered, GST at the applicable rate is added and shown on every invoice. Refunds follow the published Refund Policy.`,
       bullets: commercialBulletsByCategory[category],
     },
     category === "client_commercial"
@@ -766,7 +766,7 @@ export const ALL_30_AGREEMENTS: ExtendedAgreementDefinition[] = [
     "Terms for developers using the Logic Super Intelligence API through the Logic Console: keys, prepaid credits, usage limits and acceptable use.",
     "Developer / Account Owner",
     "These Terms apply to use of the Logic Super Intelligence API and models (Logic Swift 1.0, Logic Core 1.0, Logic Prism 1.0, Logic Forge 1.0 and Logic Apex 1.0) through API keys created in the Logic Console, paid for by the account's plan allowance and prepaid credits.",
-    ["API keys are secret: the account owner keeps them out of public code and is responsible for all use of its keys until a key is revoked.", "Usage is charged per million input and output tokens at the rates shown in the Logic Console when the call is made; the plan's API allowance is used first, then prepaid credits.", "Prepaid credits are paid through Cashfree Payments and are not refundable once used; unused credits are refunded only as set out in the published Refund Policy.", "Rate limits and model access depend on the plan. LIT may suspend keys that are abused, used for unlawful content, or used to build a competing model from LIT's outputs.", "AI outputs can be inaccurate; the account owner reviews outputs before relying on them and is responsible for how they are used."],
+    ["API keys are secret: the account owner keeps them out of public code and is responsible for all use of its keys until a key is revoked.", "Usage is charged per million input and output tokens at the rates shown in the Logic Console when the call is made; the plan's API allowance is used first, then prepaid credits.", "Prepaid credits are paid online and are not refundable once used; unused credits are refunded only as set out in the published Refund Policy.", "Rate limits and model access depend on the plan. LIT may suspend keys that are abused, used for unlawful content, or used to build a competing model from LIT's outputs.", "AI outputs can be inaccurate; the account owner reviews outputs before relying on them and is responsible for how they are used."],
     "LIT keeps all rights in the API, models and Logic Console. Subject to these Terms, the account owner owns the outputs generated for it and may use them commercially."
   ),
   CSC_TECHNOLOGY_PARTNER_AGREEMENT,

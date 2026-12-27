@@ -94,3 +94,24 @@ export async function createMeetForBooking(b: MeetBooking, durationMinutes: numb
   if (!link || !res.data.id) throw new Error("meet_not_created");
   return { link, eventId: res.data.id };
 }
+
+/** What already stands in the founder's calendar, so that no meeting is offered at the same time. */
+export async function busyTimes(from: Date, to: Date): Promise<Array<{ start: number; end: number }>> {
+  const auth = await connectedClient();
+  if (!auth) return [];
+  const calendar = google.calendar({ version: "v3", auth });
+  const { data } = await calendar.events.list({ calendarId: "primary", timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: true, orderBy: "startTime", maxResults: 250 });
+  return (data.items ?? []).filter((e) => e.status !== "cancelled" && e.transparency !== "transparent" && e.start?.dateTime && e.end?.dateTime).map((e) => ({ start: Date.parse(e.start!.dateTime!), end: Date.parse(e.end!.dateTime!) }));
+}
+/** Gives a meeting a new time, or removes it (`to` is null). Google tells the guest. The Meet link stays the same. */
+export async function moveMeet(link: string | null, from: string, to: string | null, minutes: number): Promise<boolean> {
+  const auth = link?.startsWith("https://meet.google.com/") ? await connectedClient() : null;
+  if (!auth) return false;
+  const calendar = google.calendar({ version: "v3", auth }), at = Date.parse(from);
+  const { data } = await calendar.events.list({ calendarId: "primary", timeMin: new Date(at - 60_000).toISOString(), timeMax: new Date(at + 60_000).toISOString(), singleEvents: true, maxResults: 20 });
+  const event = (data.items ?? []).find((e) => meetLinkOf(e) === link);
+  if (!event?.id) return false;
+  if (!to) await calendar.events.delete({ calendarId: "primary", eventId: event.id, sendUpdates: "all" });
+  else await calendar.events.patch({ calendarId: "primary", eventId: event.id, sendUpdates: "all", requestBody: { start: { dateTime: new Date(to).toISOString(), timeZone: "Asia/Kolkata" }, end: { dateTime: new Date(Date.parse(to) + minutes * 60_000).toISOString(), timeZone: "Asia/Kolkata" } } });
+  return true;
+}

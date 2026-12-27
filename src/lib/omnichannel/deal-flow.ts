@@ -17,8 +17,8 @@ import { DEAL_SERVICE_SLUGS, nextDealStep, parseDealAssessment, pinCustomerEmail
  *  1. a short AI check reads the chat and returns the deal stage as JSON;
  *  2. ready + email shared → a scope-only proposal (no amounts) is emailed once;
  *  3. the customer says yes to a quotation → a quotation draft is built from the
- *     public starting prices and the founder approves it from WhatsApp
- *     ("send quote LIT-QT-…"), which emails it with the payment link.
+ *     public starting prices. Up to the limit it goes out after ten minutes unless
+ *     the founder says STOP; above the limit he is asked first, with the reasons.
  * Every step is claimed with a conditional update, so retries never send twice.
  */
 
@@ -188,26 +188,27 @@ async function prepareQuotation(msg: Msg, a: DealAssessment, proposalId: string,
     await supabaseAdmin.from("quotations").delete().eq("id", quote.id).eq("status", "draft");
     return;
   }
+  const { AUTO_LIMIT_PAISE, HOLD_MINUTES } = await import("@/lib/orders/rules");
+  const soon = quote.total_payable_paise <= AUTO_LIMIT_PAISE;
   await send(
     [
       `**Great, your quotation is on its way** 🧾`,
-      `Our team is finalising it now. You'll get it at **${email}** within **24 hours**.`,
-      `**It will include**\n- Pricing for ${a.services.map(serviceName).join(" + ")}\n- Maintenance plan options\n- A secure online payment link (50% advance to start)`,
-      `Anything else you'd like us to add before it goes out?`,
+      soon ? `You get it here and at **${email}** in about **${HOLD_MINUTES} minutes**.` : `Vikash checks it personally. You get it here and at **${email}** within **24 hours**.`,
+      `**It includes**\n- The price for ${a.services.map(serviceName).join(" + ")}\n- A care plan after the launch\n- Online payment: one half before the start, one half when you have accepted the result`,
+      `Is there anything else that we should add?`,
     ].join("\n\n"),
   );
-  const { notifyFounder } = await import("./founder");
-  await notifyFounder(
-    {
-      kind: "quote_ready",
-      reference: quote.quotation_ref,
-      customer: name,
-      email,
-      total: formatPaise(quote.total_payable_paise),
-      services: a.services.map(serviceName).join(", "),
-    },
-    `quote:${quote.id}`,
-  );
+  const { holdProjectQuotation } = await import("@/lib/orders/service");
+  await holdProjectQuotation({
+    id: quote.id, ref: quote.quotation_ref, name, company: String(proposal?.client_company || a.company || "") || null, email, phone: msg.channel === "whatsapp" ? `+${msg.chatId}` : null,
+    paise: quote.total_payable_paise, title: String(proposal?.title || a.services.map(serviceName).join(" + ")).slice(0, 160), channel: msg.channel, chatId: msg.chatId, leadId: await sheetRow(msg),
+    why: [`Need: ${a.need || "not said in detail"}`, a.timeline ? `Time: ${a.timeline}` : "", "Price from our public list:", ...lines.map((l) => `- ${l.title}: ${formatPaise(l.quoted_unit_price_paise)}${l.unit === "month" ? " a month" : ""}`)].filter(Boolean).join("\n"),
+  });
+}
+/** The row of this chat in the leads sheet, if there is one. */
+async function sheetRow(msg: Msg): Promise<string | null> {
+  const { data } = await supabaseAdmin.from("outreach_leads").select("id").eq("id", `chat-${msg.channel}-${msg.chatId}`.toLowerCase().slice(0, 160)).maybeSingle();
+  return data?.id ?? null;
 }
 
 /** Move a chat one step along the sales flow. Never throws. */
@@ -234,6 +235,25 @@ export async function advanceDeal(msg: Msg, send: Send): Promise<void> {
   }
 }
 
+/** Publishes a quotation draft and emails it. Throws when it cannot be sent. */
+export async function publishQuotationById(id: string): Promise<{ url: string; ref: string; to: string; total: string }> {
+  const { data: users } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+  const founderId = users?.users.find((u) => u.email?.toLowerCase() === "createwithvikash@gmail.com")?.id;
+  if (!founderId) throw new Error("I couldn't find your admin account to record the approval. Please send it from Admin → Quotations.");
+  const { getQuotationById, publishQuotation, getQuotationLineItems, logQuotationAudit } = await import("@/lib/quotations/db");
+  const draft = await getQuotationById(id);
+  if (!draft) throw new Error("This quotation no longer exists.");
+  // An earlier try may have published it and failed at the email.
+  const quote = draft.status === "draft" ? await publishQuotation(id, founderId) : draft;
+  const lines = await getQuotationLineItems(quote.id);
+  const { sendQuotationEmail } = await import("@/lib/email/send-quotation-email");
+  const result = await sendQuotationEmail({ quotation: quote, recipientEmail: quote.recipient_email, selectedServicesCount: lines.filter((l) => l.is_selected).length });
+  if (!result.success) throw new Error(`Quotation ${quote.quotation_ref} is published, but the email failed. Send it again from Admin → Quotations.`);
+  await supabaseAdmin.from("quotations").update({ delivery_state: "email_sent", updated_at: new Date().toISOString() }).eq("id", quote.id);
+  await logQuotationAudit(quote.id, "email_sent", founderId, quote.recipient_email, { via: "chat", quotation_ref: quote.quotation_ref });
+  return { url: `${COMPANY.websiteUrl}/quotation/${quote.secure_token}`, ref: quote.quotation_ref, to: quote.recipient_email, total: formatPaise(quote.total_payable_paise) };
+}
+
 /** Founder's "send quote [ref]" reply: publish the quotation and email it with the payment link. */
 export async function publishQuoteFromChat(ref: string): Promise<string> {
   let query = supabaseAdmin.from("quotations").select("id, quotation_ref, status").eq("status", "draft");
@@ -247,27 +267,14 @@ export async function publishQuoteFromChat(ref: string): Promise<string> {
   const { data: rows } = await query.order("created_at", { ascending: false }).limit(1);
   const target = (rows ?? [])[0] as { id: string; quotation_ref: string } | undefined;
   if (!target) return ref === "latest" ? "There's no quotation draft waiting to be sent." : `I couldn't find a draft quotation ${ref}. It may already be sent.`;
-  const { data: users } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
-  const founderEmail = "createwithvikash@gmail.com";
-  const founderId = users?.users.find((u) => u.email?.toLowerCase() === founderEmail)?.id;
-  if (!founderId) return "I couldn't find your admin account to record the approval. Please send it from Admin → Quotations.";
+  const { data: waiting } = await supabaseAdmin.from("service_orders").select("id").eq("quotation_id", target.id).in("status", ["ask", "held", "stopped"]).maybeSingle();
+  if (waiting) {
+    const { sendOrder } = await import("@/lib/orders/service");
+    return (await sendOrder(waiting.id, "founder")) === "sent" ? `✅ Quotation ${target.quotation_ref} is sent.` : `I couldn't send ${target.quotation_ref}. The reason is in the message before.`;
+  }
   try {
-    const { publishQuotation, getQuotationLineItems, logQuotationAudit } = await import("@/lib/quotations/db");
-    const published = await publishQuotation(target.id, founderId);
-    const lines = await getQuotationLineItems(published.id);
-    const { sendQuotationEmail } = await import("@/lib/email/send-quotation-email");
-    const result = await sendQuotationEmail({
-      quotation: published,
-      recipientEmail: published.recipient_email,
-      selectedServicesCount: lines.filter((l) => l.is_selected).length,
-    });
-    if (result.success) {
-      await supabaseAdmin.from("quotations").update({ delivery_state: "email_sent", updated_at: new Date().toISOString() }).eq("id", published.id);
-      await logQuotationAudit(published.id, "email_sent", founderId, published.recipient_email, { via: "whatsapp_founder_command", quotation_ref: published.quotation_ref });
-    }
-    return result.success
-      ? `✅ Quotation ${published.quotation_ref} published and emailed to ${published.recipient_email} (${formatPaise(published.total_payable_paise)}). They can accept, sign and pay online.`
-      : `Quotation ${published.quotation_ref} is published, but the email failed. Resend it from Admin → Quotations.`;
+    const q = await publishQuotationById(target.id);
+    return `✅ Quotation ${q.ref} published and emailed to ${q.to} (${q.total}). They can accept, sign and pay online.`;
   } catch (error) {
     return `I couldn't publish ${target.quotation_ref}: ${error instanceof Error ? error.message.slice(0, 200) : "unknown error"}`;
   }

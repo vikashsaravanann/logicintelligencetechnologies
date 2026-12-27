@@ -1,15 +1,15 @@
 "use client";
 
+import { MEETING_TIMES } from "@/config/booking";
 import { errorText } from "@/lib/ui/error-text";
 import { useEffect, useState } from "react";
-import { Calendar as CalendarIcon, Clock, Globe, CheckCircle2, ShieldCheck, CreditCard, Loader2, Sparkles, Lock } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Globe, CheckCircle2, ShieldCheck, Loader2, Sparkles, Lock } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
 import { trackEvent } from "@/lib/analytics";
 import { AlreadySent } from "@/components/shared/AlreadySent";
 import { convertZonedDateTimeToUtcIso, nextWeekday, slotProblem } from "@/lib/calendar/consultation-ics";
 import { useSentState } from "@/lib/forms/sent-forms";
-import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 
 const CONSULTATION_TYPES = [
   {
@@ -41,20 +41,13 @@ const TIMEZONES = [
   { label: "Gulf Standard Time (GST) UTC+4:00", value: "Asia/Dubai" },
 ];
 
-const AVAILABLE_SLOTS = [
-  "10:00 AM",
-  "11:30 AM",
-  "02:00 PM",
-  "03:30 PM",
-  "05:00 PM",
-  "06:30 PM",
-];
+const AVAILABLE_SLOTS = MEETING_TIMES;
 
 export default function BookConsultationPage() {
   const [selectedType, setSelectedType] = useState(CONSULTATION_TYPES[0]);
   const [selectedTimezone, setSelectedTimezone] = useState(TIMEZONES[0].value);
   const [selectedDate, setSelectedDate] = useState(() => nextWeekday());
-  const [selectedSlot, setSelectedSlot] = useState(AVAILABLE_SLOTS[0]);
+  const [selectedSlot, setSelectedSlot] = useState<string>(AVAILABLE_SLOTS[0]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -67,11 +60,10 @@ export default function BookConsultationPage() {
   const [other, setOther] = useState(false);
   const [already, setAlready] = useState(false);
 
-  // Prefill the topic from service and pricing pages (?topic=...), and warm up the payment SDK.
+  // Prefill the topic from service and pricing pages (?topic=...).
   useEffect(() => {
     const topic = new URLSearchParams(window.location.search).get("topic");
     if (topic) setNotes((prev) => prev || `Interested in: ${topic.slice(0, 120)}\n`);
-    void preloadCashfree();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -107,7 +99,7 @@ export default function BookConsultationPage() {
         setLoading(false);
         return;
       }
-      if (!res.ok || !data.paymentSessionId) {
+      if (!res.ok || !data.url) {
         throw new Error(data.message || data.error || "Failed to schedule booking.");
       }
 
@@ -116,10 +108,8 @@ export default function BookConsultationPage() {
         timezone: selectedTimezone,
       });
 
-      // Hand over to Cashfree for the ₹49 consultation fee. On return the
-      // server verifies the payment and shows /pay/<reference>.
-      const sdkError = await openCashfreeCheckout(data.paymentSessionId, data.cashfreeMode);
-      if (sdkError) throw new Error(sdkError);
+      // Their own page: all details to check, and the button to pay ₹49 at the bottom.
+      window.location.assign(data.url);
     } catch (err: unknown) {
       setError(errorText(err, "Something went wrong. Please try again."));
       setLoading(false);
@@ -396,8 +386,8 @@ export default function BookConsultationPage() {
                     </>
                   ) : (
                     <>
-                      <CreditCard className="w-4 h-4" aria-hidden />
-                      <span>Pay ₹49 &amp; Book</span>
+                      <Lock className="w-4 h-4" aria-hidden />
+                      <span>Pay ₹49 securely</span>
                     </>
                   )}
                 </button>

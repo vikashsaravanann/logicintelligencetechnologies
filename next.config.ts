@@ -216,7 +216,7 @@ const nextConfig: NextConfig = {
       // Signed-in pages and private client links: never stored by any shared cache.
       ...[
         '/profile', '/profile/:path*', '/engagement/:path*', '/quotation/:path*', '/payment/:path*',
-        '/pay/:path*', '/handover/:path*', '/onboard', '/onboard/:path*', '/login', '/reset-password',
+        '/pay/:path*', '/order/:path*', '/handover/:path*', '/onboard', '/onboard/:path*', '/login', '/reset-password',
         '/support/:ticketId', '/enterprise-checklist/:path*', '/booking/:path*',
         '/logic/:path*', '/settings', '/settings/:path*', '/share/:path*',
       ].map((source) => ({

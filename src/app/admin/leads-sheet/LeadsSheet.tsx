@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Loader2, Mail, Plus, Redo2, RotateCw, Search, Undo2, X } from "lucide-react";
 import { COLUMNS, csv, show, sortValue } from "@/lib/leads-sheet/columns";
@@ -7,10 +8,12 @@ import { doubles, emailStep, todayList } from "@/lib/leads-sheet/logic";
 import { AdminEmpty, adminButton } from "../components/ui";
 import { FilterMenu } from "./FilterMenu";
 import { Grid, type Filters, type Sort } from "./Grid";
-import { LeadPanel } from "./LeadPanel";
+import { LeadPage } from "./LeadPage";
 import { Numbers } from "./Numbers";
+import { TestRun } from "./TestRun";
 import { Today } from "./Today";
 import { Writer } from "./Writer";
+import { useOrders } from "./orders";
 import { useLeads } from "./store";
 
 type Tab = "today" | "all" | "numbers";
@@ -27,7 +30,11 @@ export function LeadsSheet() {
   const [menu, setMenu] = useState<{ key: string; at: { left: number; top: number } } | null>(null);
   const [aside, setAside] = useState(false);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
-  const [open, setOpen] = useState<string | null>(null);
+  // The open business stands in the address (?lead=12), so that the Back button of the browser closes the page.
+  const number = useSearchParams().get("lead"), open = number ? leads?.find((l) => String(l.no) === number)?.id ?? null : null;
+  const [trip, setTrip] = useState<{ ids: string[]; letter: boolean }>({ ids: [], letter: false });
+  const pushed = useRef(false);
+  const orderStore = useOrders(store.db);
   const [writing, setWriting] = useState<string[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -82,12 +89,27 @@ export function LeadsSheet() {
   }, [filters, here, query, sort, today]);
 
   const onCheck = useCallback((ids: string[], on: boolean) => setChecked((s) => { const n = new Set(s); for (const id of ids) if (on) n.add(id); else n.delete(id); return n; }), []);
-  const onWrite = useCallback((id: string) => { setWriting([id]); }, []);
+  const show1 = useCallback((id: string | null) => {
+    const no = id ? leads?.find((l) => l.id === id)?.no : null, q = new URLSearchParams(window.location.search);
+    if (no) q.set("lead", String(no)); else q.delete("lead");
+    return `${window.location.pathname}${q.size ? `?${q}` : ""}`;
+  }, [leads]);
+  /** Opens the page of a business. "Next" goes on in the list where it was opened. */
+  const openLead = useCallback((id: string, ids?: string[], letter = false) => {
+    setTrip({ ids: ids?.includes(id) ? ids : [...new Set([id, ...(leads ?? []).filter((l) => !l.archived).map((l) => l.id)])], letter });
+    pushed.current = true;
+    window.history.pushState(null, "", show1(id));
+  }, [leads, show1]);
+  const go = useCallback((id: string) => { setTrip((t) => ({ ...t, letter: false })); window.history.replaceState(null, "", show1(id)); }, [show1]);
+  const closeLead = useCallback(() => { if (pushed.current) { pushed.current = false; window.history.back(); } else window.history.replaceState(null, "", show1(null)); }, [show1]);
   const chosen = useMemo(() => (leads ?? []).filter((l) => checked.has(l.id)), [checked, leads]);
   const letters = chosen.filter((l) => emailStep(l)).map((l) => l.id);
-  const due = useMemo(() => (leads ? todayList(leads, today).due.length : 0), [leads, today]);
+  const list = useMemo(() => rows.map((l) => l.id), [rows]);
+  const openRow = useCallback((id: string) => openLead(id, list), [list, openLead]), writeRow = useCallback((id: string) => openLead(id, list, true), [list, openLead]);
+  const mine = useMemo(() => orderStore.orders.filter((o) => ["ask", "held", "accepted", "repaired"].includes(o.status)), [orderStore.orders]);
+  const due = useMemo(() => (leads ? todayList(leads, today).due.length : 0) + mine.length, [leads, mine, today]);
+  const all = useMemo(() => (leads ?? []).filter((l) => !l.archived).map((l) => l.id), [leads]);
   const closeMenu = useCallback(() => setMenu(null), []);
-  const closePanel = useCallback(() => setOpen(null), []);
   const closeWriter = useCallback(() => setWriting(null), []);
 
   const download = () => {
@@ -137,12 +159,12 @@ export function LeadsSheet() {
       {error ? <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800"><span>{error}</span><span className="flex gap-1"><button type="button" onClick={() => void load()} className={adminButton("danger", "sm")}><RotateCw className="h-3.5 w-3.5" aria-hidden />Load again</button><button type="button" aria-label="Hide this message" onClick={() => setError(null)} className="rounded-lg p-2"><X className="h-3.5 w-3.5" aria-hidden /></button></span></div> : null}
       {!leads ? (error ? null : <p role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-[var(--lit-text-muted,#52677C)]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Loading the leads</p>)
         : !leads.length ? <AdminEmpty title="The sheet is empty" body="Add the first business with “New row” in the view “All leads”." />
-          : tab === "today" ? <Today leads={leads} today={today} onOpen={setOpen} onWrite={setWriting} />
-            : tab === "numbers" ? <Numbers leads={leads} today={today} />
-              : <Grid store={store} rows={rows} checked={checked} onCheck={onCheck} onOpen={setOpen} onWrite={onWrite} sort={sort} onSort={setSort} filters={filters} onFilter={(key, r) => setMenu({ key, at: { left: r.left, top: r.bottom + 6 } })} say={say} />}
+          : tab === "today" ? <Today leads={leads} today={today} orders={mine} act={orderStore.act} say={say} onOpen={openLead} onWrite={(ids) => (ids.length === 1 ? openLead(ids[0], undefined, true) : setWriting(ids))} />
+            : tab === "numbers" ? <div className="space-y-5"><Numbers leads={leads} today={today} /><TestRun store={orderStore} say={say} /></div>
+              : <Grid store={store} rows={rows} checked={checked} onCheck={onCheck} onOpen={openRow} onWrite={writeRow} sort={sort} onSort={setSort} filters={filters} onFilter={(key, r) => setMenu({ key, at: { left: r.left, top: r.bottom + 6 } })} say={say} />}
       {menu && leads ? <FilterMenu key={menu.key} column={menu.key} at={menu.at} leads={here} today={today} chosen={filters[menu.key]} onClose={closeMenu} onChange={(v) => setFilters((f) => { const n = { ...f }; if (v) n[menu.key] = v; else delete n[menu.key]; return n; })} /> : null}
-      {adding ? <NewRow onClose={() => setAdding(false)} onAdd={async (name) => { const id = await add(name); setAdding(false); if (id) { setOpen(id); say("The row was added. Fill in the details on the right."); } }} /> : null}
-      {open ? <LeadPanel store={store} id={open} onClose={closePanel} onWrite={(id) => { setOpen(null); setWriting([id]); }} say={say} /> : null}
+      {adding ? <NewRow onClose={() => setAdding(false)} onAdd={async (name) => { const id = await add(name); setAdding(false); if (id) { openLead(id); say("The row was added. Fill in the details at the bottom."); } }} /> : null}
+      {open ? <LeadPage store={store} orderStore={orderStore} id={open} queue={trip.ids.includes(open) ? trip.ids : all} toLetter={trip.letter} onGo={go} onClose={closeLead} say={say} /> : null}
       {writing ? <Writer store={store} ids={writing} onClose={closeWriter} say={say} /> : null}
       {note ? <p role="status" className="pointer-events-none fixed bottom-5 left-1/2 z-[90] w-max max-w-[92vw] -translate-x-1/2 rounded-2xl bg-[#0B2545] px-4 py-2.5 text-[13px] font-medium text-white shadow-xl">{note}</p> : null}
     </div>

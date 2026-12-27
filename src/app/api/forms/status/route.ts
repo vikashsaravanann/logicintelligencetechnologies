@@ -8,7 +8,7 @@ import { must } from "@/lib/supabase/read";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const Query = z.object({ form: z.enum(["job", "contact", "enquiry", "consultation", "support", "beta"]), id: z.string().uuid() });
+const Query = z.object({ form: z.enum(["job", "contact", "enquiry", "repair", "consultation", "support", "beta"]), id: z.string().uuid() });
 
 /** "waiting", "accepted" or "answered" for one entry. The random number is known only to the browser that sent it; nothing else is told. */
 export async function GET(req: Request) {

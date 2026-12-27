@@ -9,6 +9,8 @@ import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
 import { getLeadNotificationRecipients } from "@/lib/email/recipients";
 import { notifyFounder } from "@/lib/omnichannel/founder";
 import { sanitizePersonName, sanitizeMultilineText } from "@/lib/email/validation";
+import { RepairIntake, intakeLines, storedIntake } from "@/lib/orders/intake";
+import { getWebsiteRepair } from "@/config/website-repair";
 import { hasPaidEnquiry, oneAtATime, sameMessage, unpaidEnquiry } from "@/lib/forms/earlier";
 import { REPLY_TIME } from "@/config/reply-times";
 import { insertLead, type PersistResult } from "@/lib/forms/persist";
@@ -32,6 +34,8 @@ const schema = z.object({
   /** "paid_project" opens a ₹199 Cashfree checkout; "general" is the free form. */
   enquiryType: z.enum(["paid_project", "general"]).optional().default("general"),
   referenceLinks: z.string().max(1000).optional(),
+  /** The form "Please look at my website" on the repair page. */
+  intake: RepairIntake.optional(),
 });
 
 export async function POST(req: Request) {
@@ -59,15 +63,16 @@ export async function POST(req: Request) {
     const companyName = parsed.data.companyName
       ? sanitizePersonName(parsed.data.companyName, 160)
       : "";
-    const projectType = sanitizePersonName(parsed.data.projectType || "General", 80);
+    const repair = parsed.data.intake ? storedIntake(parsed.data.intake) : null;
+    const projectType = repair ? "Website repair" : sanitizePersonName(parsed.data.projectType || "General", 80);
     const budgetRange = parsed.data.budgetRange
       ? sanitizePersonName(parsed.data.budgetRange, 80)
       : "";
     const timeline = parsed.data.timeline
       ? sanitizePersonName(parsed.data.timeline, 80)
       : "";
-    const description = sanitizeMultilineText(parsed.data.description || "", 5000);
-    const enquiryType = parsed.data.enquiryType;
+    const description = sanitizeMultilineText(repair ? intakeLines(repair).map(([k, v]) => `${k}: ${v}`).join("\n") : parsed.data.description || "", 5000);
+    const enquiryType = repair ? "general" : parsed.data.enquiryType;
     const isPaid = enquiryType === "paid_project";
     const referenceLinks = parsed.data.referenceLinks
       ? sanitizeMultilineText(parsed.data.referenceLinks, 1000)
@@ -87,10 +92,11 @@ export async function POST(req: Request) {
       project_type: projectType,
       budget: budgetRange || null,
       timeline: timeline || null,
-      source: isPaid ? "contact-paid-enquiry" : "contact-general",
+      source: isPaid ? "contact-paid-enquiry" : repair ? "website-repair" : "contact-general",
       enquiry_type: enquiryType,
       payment_status: isPaid ? "pending" : null,
       page_url: parsed.data.pageUrl || "/contact",
+      ...(repair ? { intake: repair } : {}),
       message: [
         description || "",
         phone ? `Phone: ${phone}` : "",
@@ -160,7 +166,7 @@ export async function POST(req: Request) {
     }
 
     await notifyFounder(
-      { kind: "lead", name: fullName, email, phone: phone || null, company: companyName || null, topic: projectType },
+      { kind: "lead", name: fullName, email, phone: phone || null, company: companyName || null, topic: repair ? `Website repair: ${repair.url}, ${getWebsiteRepair(repair.problem ?? "")?.problem ?? repair.what?.slice(0, 120)}` : projectType },
       `lead:${idemBase}`,
     );
 

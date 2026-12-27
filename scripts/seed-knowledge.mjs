@@ -131,7 +131,7 @@ const rows = [
     source_id: "ecommerce",
     title: "E-Commerce Website Development",
     content:
-      "E-commerce stores with secure Cashfree payments: UPI, netbanking and cards.",
+      "E-commerce stores with secure online payments: UPI, netbanking and cards.",
     is_price_constrained: false,
     metadata: {},
   },

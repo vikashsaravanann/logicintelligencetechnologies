@@ -8,7 +8,7 @@ const PRIVATE_DISALLOW = [
   '/admin', '/staff', '/client', '/profile', '/settings',
   '/logic/new', '/logic/chat/', '/logic/project/', '/logic/projects', '/logic/plans',
   '/dashboard', '/api/',
-  '/engagement', '/quotation', '/payment', '/pay/', '/proposal', '/agreement',
+  '/engagement', '/quotation', '/payment', '/pay/', '/order/', '/proposal', '/agreement',
   '/handover', '/onboard', '/onboarding', '/enterprise-checklist', '/login',
   '/reset-password', '/auth', '/booking/', '/support/', '/share/',
 ];

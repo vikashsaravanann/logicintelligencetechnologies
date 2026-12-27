@@ -408,7 +408,7 @@ export function getBreadcrumbsForPath(rawPathname: string): BreadcrumbSegment[] 
  */
 /** Private areas never get breadcrumb data: they are not for search engines. */
 const PRIVATE_PREFIXES = [
-  "/admin", "/staff", "/client", "/profile", "/settings", "/logic", "/engagement", "/quotation", "/payment", "/pay",
+  "/admin", "/staff", "/client", "/profile", "/settings", "/logic", "/engagement", "/quotation", "/order", "/payment", "/pay",
   "/proposal", "/agreement", "/handover", "/onboard", "/enterprise-checklist", "/login",
   "/reset-password", "/auth", "/booking",
 ];

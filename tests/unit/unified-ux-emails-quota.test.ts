@@ -67,9 +67,8 @@ test("Logic SI overview, /pricing, quota modals, website checkout, and notificat
   const checkoutDialog = readFileSync(join(ROOT, "src/components/checkout/checkout-dialog.tsx"), "utf8");
   assert.match(checkoutDialog, /Pay \$\{money\(totals\.total\)\} securely/);
 
-  const previewGallery = readFileSync(join(ROOT, "src/app/admin/email-preview/EmailPreviewGallery.tsx"), "utf8");
-  assert.match(previewGallery, /syncIframeHeight/);
-  assert.match(previewGallery, /scrollHeight/);
+  const previewGallery = readFileSync(join(ROOT, "src/app/admin/emails/components/EmailFrame.tsx"), "utf8");
+  assert.match(previewGallery, /setHeight\(next\)/, "the frame is as high as the email");
 
   const plansClient = readFileSync(join(ROOT, "src/app/logic/(workspace)/plans/plans-client.tsx"), "utf8");
   assert.match(plansClient, /URLSearchParams\(window\.location\.search\)\.get\("plan"\)/);

@@ -239,8 +239,8 @@ export async function GET(
         const docReceiptNum = `LIT-REC-${year}-${paymentReq.id.slice(0, 8).toUpperCase()}`;
         const docInvoiceNum = `LIT-INV-${year}-${paymentReq.id.slice(0, 8).toUpperCase()}`;
 
-        const utrRef = attempt?.utr || reconciliation?.bank_credit_reference || "Cashfree";
-        const receivingBank = reconciliation?.receiving_bank_account || "Cashfree Payments";
+        const utrRef = attempt?.utr || reconciliation?.bank_credit_reference || "Online payment";
+        const receivingBank = reconciliation?.receiving_bank_account || "Online payment";
         const paidDate = formatDate(reconciliation?.credited_at || attempt?.created_at || paymentReq.updated_at);
 
         const receiptData: PaymentReceiptData = {
@@ -280,7 +280,7 @@ export async function GET(
           amountPaid: totalINR,
           paymentHistory: [
             {
-              paymentMethod: "Online (Cashfree)",
+              paymentMethod: "Online",
               paymentDate: paidDate,
               utrReference: utrRef,
               receivingBankRef: receivingBank,

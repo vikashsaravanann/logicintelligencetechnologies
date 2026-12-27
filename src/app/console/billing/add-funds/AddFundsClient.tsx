@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BellRing, CheckCircle2, CreditCard, Loader2, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, BellRing, CheckCircle2, CreditCard, Loader2, Lock, ShieldCheck, Wallet } from "lucide-react";
 import { openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 
 export type LedgerRow = {
@@ -107,7 +107,7 @@ export function AddFundsClient(props: {
         await new Promise((r) => setTimeout(r, 1500));
       }
     } catch {
-      setError("Network issue while contacting Cashfree. Please try again.");
+      setError("Network problem while opening the payment. Please try again.");
     }
     setBusy(false);
   }
@@ -183,12 +183,12 @@ export function AddFundsClient(props: {
                 <input value={name} onChange={(e) => setName(e.target.value)} maxLength={100} className={`${inputCls} mt-1`} autoComplete="name" />
               </label>
               <label className="block text-[12.5px] font-medium text-slate-600">
-                Mobile number (for Cashfree)
+                Mobile number (for the payment)
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" inputMode="tel" autoComplete="tel" className={`${inputCls} mt-1`} aria-invalid={phone.trim() !== "" && !phoneOk} />
               </label>
             </div>
             {!phoneOk && (
-              <p className="-mt-2 text-[12px] text-slate-500">{phone.trim() ? "Enter a valid 10-digit mobile number." : "Add your mobile number to continue. Cashfree needs it for the payment."}</p>
+              <p className="-mt-2 text-[12px] text-slate-500">{phone.trim() ? "Enter a valid 10-digit mobile number." : "Add your mobile number to continue. We need it for the payment."}</p>
             )}
 
             <div className="rounded-2xl bg-slate-50 px-4 py-3 text-[13.5px]">
@@ -202,17 +202,17 @@ export function AddFundsClient(props: {
             <button
               type="submit"
               disabled={!amountOk || !phoneOk || busy}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6D4AFF] px-5 text-[14.5px] font-semibold text-white shadow-sm shadow-[#6D4AFF]/30 transition hover:bg-[#5B3BEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#6D4AFF]/45 disabled:shadow-none"
+              className="lit-btn-pay w-full disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-              {busy ? "Opening secure checkout…" : `Pay ${amountOk ? inr(amount * 100, false) : ""} with Cashfree`}
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" aria-hidden />}
+              <span>{busy ? "Opening secure payment…" : amountOk ? `Pay ${inr(amount * 100, false)} securely` : "Pay securely"}</span>
             </button>
 
             <div className="flex items-start justify-center gap-2 text-center text-[12px] text-slate-500">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
               <div>
                 <div className="font-medium text-slate-600">UPI · Visa · Mastercard · RuPay · Net banking · Wallets</div>
-                <div className="mt-0.5 text-slate-400">Card details are entered on Cashfree&apos;s secure page, never stored by LIT.</div>
+                <div className="mt-0.5 text-slate-400">Card details are entered on our secure payment page. LIT never stores them.</div>
               </div>
             </div>
           </form>

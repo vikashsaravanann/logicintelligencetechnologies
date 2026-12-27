@@ -7,6 +7,7 @@ import { streamReply } from "@/lib/logic/providers";
 import { SITE_ORIGIN } from "@/config/site-links";
 import {
   looksLikeFounderAction,
+  needsYes,
   matchPeople,
   parseFounderPlan,
   PLANNER_PROMPT,
@@ -15,6 +16,7 @@ import {
   type PersonRow,
 } from "./founder-actions-pure";
 import type { InboundMessage } from "./channels";
+import { askYes, executeDesk, isDesk, previewDesk } from "./founder-desk";
 
 /**
  * Real actions the founder can ask for from his verified WhatsApp / Instagram:
@@ -34,7 +36,7 @@ async function plan(text: string): Promise<FounderPlan> {
   for await (const ev of streamReply({
     provider: "lit",
     model: m.id,
-    system: PLANNER_PROMPT,
+    system: `${PLANNER_PROMPT}\nNow in India: ${new Date().toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}. Today is ${new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}.`,
     turns: [{ role: "user", content: text.slice(0, 3000) }],
     engines: m.engines,
     effort: "low",
@@ -47,13 +49,11 @@ async function plan(text: string): Promise<FounderPlan> {
 
 async function people(): Promise<PersonRow[]> {
   const since = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
-  const { data } = await supabaseAdmin
-    .from("contact_leads")
-    .select("id, name, email, phone, source, created_at")
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(500);
-  return (data ?? []) as PersonRow[];
+  const [{ data }, { data: sheet }] = await Promise.all([
+    supabaseAdmin.from("contact_leads").select("id, name, email, phone, source, created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+    supabaseAdmin.from("outreach_leads").select("id, name, email, phone, whatsapp, created_at").limit(3000),
+  ]);
+  return [...((data ?? []) as PersonRow[]), ...(sheet ?? []).map((l): PersonRow => ({ id: l.id, name: l.name, email: l.email, phone: l.whatsapp || l.phone, source: "leads sheet", created_at: l.created_at }))];
 }
 
 function whichOne(name: string, rows: readonly PersonRow[]): string {
@@ -230,11 +230,32 @@ async function healthCheck(msg: InboundMessage): Promise<string> {
   return lines.join("\n");
 }
 
-/** Run a founder command if the message is one. Returns the reply, or null to let the normal assistant answer. */
-export async function runFounderAction(msg: InboundMessage): Promise<string | null> {
-  if (!looksLikeFounderAction(msg.text)) return null;
-  const p = await plan(msg.text).catch((): FounderPlan => ({ action: "none" }));
+/** Finds the person first, so that the question before sending shows the real address. A plain text means: not possible, and why. */
+async function preview(p: FounderPlan): Promise<{ plan: FounderPlan; ask: string } | string> {
+  if (isDesk(p)) return previewDesk(p);
+  if (p.action === "send_email") {
+    const found = p.to_email || !p.to_name ? [] : matchPeople(await people(), p.to_name).filter((r) => r.email);
+    if (found.length > 1) return whichOne(p.to_name!, found);
+    const to = p.to_email ?? found[0]?.email;
+    if (!to) return p.to_name ? `**I couldn't find "${p.to_name}"** in the leads, enquiries or applications. Send me the email address.` : "**Who should I email?** Send the name or the email address.";
+    return { plan: { ...p, to_email: to, to_name: p.to_name ?? found[0]?.name ?? null }, ask: `**Shall I send this email to ${p.to_name ?? to}?**\nTo: ${to}\nSubject: ${p.subject}\n\n${p.body.slice(0, 1500)}` };
+  }
+  if (p.action === "send_message") {
+    if (p.channel === "whatsapp" && !waNumber(p.to_phone) && p.to_name) {
+      const found = matchPeople(await people(), p.to_name).filter((r) => waNumber(r.phone));
+      if (found.length > 1) return whichOne(p.to_name, found).replace("full email address", "phone number");
+      if (!found[0]) return `**I couldn't find a WhatsApp number for "${p.to_name}".** Send me the number.`;
+      p = { ...p, to_phone: waNumber(found[0].phone) };
+    }
+    return { plan: p, ask: `**Shall I send this on ${p.channel === "whatsapp" ? "WhatsApp" : "Instagram"} to ${p.to_name ?? p.to_phone}?**\n\n${p.text}` };
+  }
+  return { plan: p, ask: "Shall I do this?" };
+}
+
+/** Does what was planned. Called directly for reports and notes, and after the founder's yes for everything else. */
+export async function execute(p: FounderPlan, msg: InboundMessage): Promise<string> {
   try {
+    if (isDesk(p)) return await executeDesk(p, msg);
     switch (p.action) {
       case "send_email":
         return await sendFounderEmail(p, msg);
@@ -247,10 +268,27 @@ export async function runFounderAction(msg: InboundMessage): Promise<string | nu
       case "health_check":
         return await healthCheck(msg);
       default:
-        return null;
+        return "There is nothing to do.";
     }
   } catch (error) {
-    console.warn("[founder-action] failed", p.action, error instanceof Error ? error.message : "unknown");
-    return `**That ${p.action.replace("_", " ")} didn't complete.** Something failed on our side; please try again in a minute.`;
+    const { recordFailure } = await import("@/lib/ops/failure");
+    await recordFailure(`founder order: ${p.action}`, error);
+    return `**That did not work: ${p.action.replace("_", " ")}.** Something failed on our side; please try again in a minute.`;
+  }
+}
+
+/** Run a founder command if the message is one. Returns the reply, or null to let the normal assistant answer. */
+export async function runFounderAction(msg: InboundMessage): Promise<string | null> {
+  if (!looksLikeFounderAction(msg.text)) return null;
+  const p = await plan(msg.text).catch((): FounderPlan => ({ action: "none" }));
+  if (p.action === "none") return null;
+  if (!needsYes(p)) return execute(p, msg);
+  try {
+    const v = await preview(p);
+    return typeof v === "string" ? v : await askYes(msg, v.plan, v.ask);
+  } catch (error) {
+    const { recordFailure } = await import("@/lib/ops/failure");
+    await recordFailure(`founder order: ${p.action}`, error);
+    return "**I could not prepare this.** Please try again in a minute.";
   }
 }

@@ -128,7 +128,7 @@ export function InAppPlansCheckout({
         mode?: "sandbox" | "production";
       };
       if (!res.ok || !data.paymentSessionId || !data.orderReference) {
-        setError(data.error || "Could not start Cashfree checkout.");
+        setError(data.error || "Could not start the payment.");
         setBusy(false);
         return;
       }
@@ -144,7 +144,7 @@ export function InAppPlansCheckout({
       }
       await verifyAndUnlock(data.orderReference);
     } catch {
-      setError("Network issue while contacting Cashfree. Please try again.");
+      setError("Network problem while opening the payment. Please try again.");
       setBusy(false);
     }
   }
@@ -365,12 +365,12 @@ export function InAppPlansCheckout({
             <button
               type="submit"
               disabled={busy || verifying || !priceBreakdown}
-              className="lit-send-contrast inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-xs font-bold disabled:opacity-50"
+              className="lit-btn-pay w-full whitespace-nowrap disabled:opacity-50"
             >
               {busy || verifying ? (
                 <>
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                  <span className="whitespace-nowrap">{verifying ? "Activating plan live…" : "Opening secure checkout…"}</span>
+                  <span className="whitespace-nowrap">{verifying ? "Activating plan live…" : "Opening secure payment…"}</span>
                 </>
               ) : (
                 <>

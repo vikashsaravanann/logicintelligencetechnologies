@@ -24,16 +24,22 @@ function read<T>(key: string, fallback: T): T {
 function write(key: string, value: unknown): void {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window */ }
 }
+/** What was typed stays while the sheet is open, also after going to another business and back. */
+let kept: Record<string, Texts> = {};
 const wait = (ms: number, signal: AbortSignal) => new Promise<void>((ok) => { const t = setTimeout(ok, ms); signal.addEventListener("abort", () => { clearTimeout(t); ok(); }, { once: true }); });
 
-/** Writes and sends letters: one business, or several one after the other. Every text and every picture can be changed. */
-export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: string[]; onClose: () => void; say: (t: string) => void }) {
+/**
+ * Writes and sends letters. In the page of one business it is a part of that page (`embedded`); for several businesses
+ * it is a window of its own that goes from one to the next. Every text and every picture can be changed.
+ */
+export function Writer({ store, ids, onClose, say, embedded = false }: { store: LeadStore; ids: string[]; onClose: () => void; say: (t: string) => void; embedded?: boolean }) {
   const { db, leads, today, save, take } = store;
-  const [queue] = useState(ids);
+  const [several] = useState(ids);
+  const queue = embedded ? ids : several;
   const [index, setIndex] = useState(0);
   const [template, setTemplate] = useState<TemplateId>(() => { const t = read<string>(CHOSEN, "two"); return TEMPLATES.some((x) => x.id === t) ? (t as TemplateId) : "two"; });
   const [pins, setPins] = useState<Record<string, Texts>>(() => read(PINS, {}));
-  const [typed, setTyped] = useState<Record<string, Texts>>({});
+  const [typed, setTyped] = useState<Record<string, Texts>>(() => kept);
   const [photos, setPhotos] = useState<Record<string, Record<string, Made>>>({});
   const [drawn, setDrawn] = useState<Record<string, Made>>({});
   const [shot, setShot] = useState<{ id: string; url: string; blob: Blob } | null>(null);
@@ -59,12 +65,14 @@ export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: st
     return () => { stop = true; };
   }, [db, lead?.id, lead?.shot]);
   useEffect(() => () => { run.current?.abort(); }, []);
+  useEffect(() => { kept = typed; }, [typed]);
   useEffect(() => {
+    if (embedded) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
     window.addEventListener("keydown", key);
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", key); document.body.style.overflow = ""; };
-  }, [busy, onClose]);
+  }, [busy, embedded, onClose]);
 
   /** Everything that makes up the letter for one business. */
   const compose = useCallback((l: Lead, s: NonNullable<ReturnType<typeof emailStep>>, picture: string | null, pictures: Record<string, Picture>, folder = assets) => {
@@ -156,7 +164,7 @@ export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: st
     }
   }, [compose, db, draw, photos, shot, take, tanglish, template, typed, upload]);
 
-  const next = () => { setProblem(null); if (index < queue.length - 1) setIndex(index + 1); else onClose(); };
+  const next = () => { setProblem(null); if (embedded) return; if (index < queue.length - 1) setIndex(index + 1); else onClose(); };
   const sendOne = async () => {
     if (!lead) return;
     setBusy("send"); setProblem(null);
@@ -227,8 +235,14 @@ export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: st
   const stale = !!lead && step === 1 && !isFresh(lead, today);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Write an email" className="fixed inset-0 z-[60] flex flex-col bg-[var(--lit-white,#FFFFFF)]">
-      <header className="flex flex-wrap items-center gap-2 border-b border-[var(--lit-border-light,#DFE7EF)] px-3 py-2.5 sm:px-5">
+    <div role={embedded ? "group" : "dialog"} aria-modal={embedded ? undefined : true} aria-label="Write an email" className={embedded ? "overflow-hidden rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-white,#FFFFFF)]" : "fixed inset-0 z-[60] flex flex-col bg-[var(--lit-white,#FFFFFF)]"}>
+      <header className={`flex flex-wrap items-center gap-2 border-b border-[var(--lit-border-light,#DFE7EF)] px-3 sm:px-5 ${embedded ? "py-4" : "py-2.5"}`}>
+        {embedded ? (
+          <div className="w-full text-center">
+            <h3 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">{step ? `Write the email: ${STEP_NAME[step].toLowerCase()}` : "Email"}</h3>
+            {lead?.email ? <p className="mt-0.5 break-words text-[13px] text-[var(--lit-text-muted,#52677C)]">To {lead.email}</p> : null}
+          </div>
+        ) : (<>
         <button type="button" onClick={onClose} disabled={!!busy} aria-label="Close" className="rounded-xl p-2 text-[var(--lit-navy,#0B2545)] hover:bg-[var(--lit-cloud,#F1F5F9)] disabled:opacity-40"><X className="h-5 w-5" aria-hidden /></button>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-bold text-[var(--lit-navy,#0B2545)]">{lead?.name ?? "Leads"}</h2>
@@ -241,20 +255,21 @@ export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: st
             <button type="button" aria-label="Next business" disabled={index === queue.length - 1 || !!busy} onClick={() => { setProblem(null); setIndex(index + 1); }} className="rounded-lg p-1.5 hover:bg-[var(--lit-cloud,#F1F5F9)] disabled:opacity-30"><ChevronRight className="h-4 w-4" aria-hidden /></button>
           </span>
         ) : null}
-        <div className="flex w-full gap-1 rounded-xl bg-[var(--lit-cloud,#F1F5F9)] p-1 lg:hidden">
+        </>)}
+        <div className={`w-full gap-1 rounded-xl bg-[var(--lit-cloud,#F1F5F9)] p-1 lg:hidden ${embedded && !letter ? "hidden" : "flex"}`}>
           {(["text", "view"] as const).map((t) => <button key={t} type="button" aria-pressed={side === t} onClick={() => setSide(t)} className={`h-9 flex-1 rounded-lg text-xs font-semibold ${side === t ? "bg-[var(--lit-white,#FFFFFF)] text-[var(--lit-navy,#0B2545)] shadow-sm" : "text-[var(--lit-text-muted,#52677C)]"}`}>{t === "text" ? "Text" : "Preview"}</button>)}
         </div>
       </header>
 
       {!lead || !step || !letter ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
           <p className="max-w-md text-sm text-[var(--lit-navy,#0B2545)]">{lead ? (lead.email ? `${lead.name} gets no email at the moment: the last step is done, or the business has already answered.` : `${lead.name} has no email address. Use the phone or the form on the website.`) : "This business is no longer in the sheet."}</p>
-          <button type="button" onClick={next} className={adminButton("primary")}>{index < queue.length - 1 ? "Next business" : "Close"}</button>
+          {embedded ? null : <button type="button" onClick={next} className={adminButton("primary")}>{index < queue.length - 1 ? "Next business" : "Close"}</button>}
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1">
+        <div className={embedded ? "flex min-h-0 lg:h-[800px]" : "flex min-h-0 flex-1"}>
           <div className={`${side === "text" ? "flex" : "hidden"} min-h-0 w-full flex-col lg:flex lg:w-[440px] lg:shrink-0 lg:border-r lg:border-[var(--lit-border-light,#DFE7EF)]`}>
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
+            <div className={`min-h-0 flex-1 space-y-4 px-4 py-4 sm:px-5 ${embedded ? "lg:overflow-y-auto" : "overflow-y-auto"}`}>
               <fieldset disabled={!!busy} className="space-y-4">
                 <div role="radiogroup" aria-label="Template" className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {TEMPLATES.map((t) => (
@@ -305,7 +320,7 @@ export function Writer({ store, ids, onClose, say }: { store: LeadStore; ids: st
                 <button type="button" aria-pressed={phone} aria-label="Preview on a phone" onClick={() => setPhone(true)} className={`rounded-lg p-1.5 ${phone ? "bg-[var(--lit-cloud,#F1F5F9)] text-[#1565C0]" : "text-[var(--lit-text-muted,#52677C)]"}`}><Smartphone className="h-4 w-4" aria-hidden /></button>
               </span>
             </div>
-            <iframe title="Preview of the letter" sandbox="allow-same-origin" srcDoc={letter.html} className="mx-auto min-h-0 w-full flex-1 border-0 bg-white" style={{ maxWidth: phone ? 390 : undefined }} />
+            <iframe title="Preview of the letter" sandbox="allow-same-origin" srcDoc={letter.html} className={`mx-auto min-h-0 w-full flex-1 border-0 bg-white ${embedded ? "h-[72vh] flex-none lg:h-auto lg:flex-1" : ""}`} style={{ maxWidth: phone ? 390 : undefined }} />
           </div>
         </div>
       )}

@@ -5,6 +5,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { formatPaise } from "@/config/catalog";
+import { SUPPORT_DAYS } from "@/config/website-intake";
 import { REPAIR_PATH, REPAIR_PAY_AFTER_BELOW_PAISE } from "@/config/website-repair";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 
@@ -73,7 +74,9 @@ export default function RefundPolicyPage() {
               <li>
                 <strong>Website repairs:</strong> single repairs below {formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)} from our{" "}
                 <Link href={REPAIR_PATH} className="text-[#1565C0] font-semibold underline">repair price list</Link> are
-                paid when they work, so nothing is paid in advance.
+                paid when they work, so nothing is paid in advance. For larger repairs one half is paid before the start. If we
+                cannot repair the fault, you pay nothing for it, and the first half comes back to you in full. If the same
+                fault comes back within {SUPPORT_DAYS} days, we repair it again without a new invoice.
               </li>
               <li>
                 <strong>Work that misses the agreed acceptance criteria:</strong> we fix it first. If a milestone still does

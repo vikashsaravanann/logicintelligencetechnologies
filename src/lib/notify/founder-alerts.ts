@@ -69,6 +69,7 @@ export type FounderAlert =
   | { kind: "handoff"; channel: string; name: string; message: string; waitingHours?: number }
   | { kind: "staff_work"; name: string; reference: string; staff: string; project: string | null; summary: string; place: string }
   | { kind: "failure"; area: string; message: string }
+  | { kind: "order"; title: string; lines: string[] }
   | { kind: "usage"; message: string };
 
 const line = (label: string, value?: string | null) => (value ? `${label}: ${value}` : "");
@@ -100,6 +101,8 @@ export function founderAlertText(a: FounderAlert): string {
             ? [`🧑‍💻 ${a.name} from ${a.staff}`, line("Number", a.reference), line("Project", a.project), line("About", a.summary.slice(0, 300)), `\nAnswer it in Admin → ${a.place}.`]
           : a.kind === "failure"
             ? [`⚠️ Something failed: ${a.area}`, line("Error", a.message), "\nDetails: Admin → System Status → Failure log."]
+          : a.kind === "order"
+            ? [a.title, ...a.lines]
           : a.kind === "usage"
             ? [`📈 Unusual AI use`, a.message, "\nDetails: Admin → Live AI Activity."]
           : a.kind === "handoff"

@@ -76,10 +76,10 @@ export interface TaxInvoiceData {
 }
 
 export interface PaymentHistoryRecord {
-  paymentMethod: string; // e.g. "Online (Cashfree · UPI)"
+  paymentMethod: string; // e.g. "Online (UPI)"
   paymentDate: string; // e.g. "October 14, 2026"
   utrReference: string; // e.g. "428910398471"
-  receivingBankRef?: string; // e.g. "Cashfree Payments"
+  receivingBankRef?: string; // e.g. "Online payment"
   amountPaid: number;
   receiptNumber: string;
 }
@@ -210,6 +210,16 @@ export function numberToIndianRupeesWords(num: number): string {
     result += " and Paise " + convertTwoDigits(decimalPart);
   }
   return result.trim() + " Only";
+}
+
+/**
+ * Stored payment records may name the payment company. Documents that people read say it in plain words.
+ */
+export function withoutProviderName(text: string): string {
+  return text
+    .replace(/\(Cashfree\s*·\s*/gi, "(")
+    .replace(/\s*\(Cashfree\)/gi, "")
+    .replace(/Cashfree(?: Payments)?/gi, "Online payment");
 }
 
 /** Compute SHA-256 hex digest of bytes */
@@ -1324,7 +1334,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
 
   // Render Payment History Rows
   for (const ph of receiptData.paymentHistory) {
-    const methodLine = `${ph.paymentMethod}${ph.utrReference ? ` (Ref: ${ph.utrReference})` : ""}`;
+    const methodLine = withoutProviderName(`${ph.paymentMethod}${ph.utrReference ? ` (Ref: ${ph.utrReference})` : ""}`);
     page.drawText(methodLine, {
       x: phMethodX,
       y: cursorY,
@@ -1360,7 +1370,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
 
     cursorY -= 10;
     if (ph.receivingBankRef) {
-      page.drawText(`Receiving Account: ${ph.receivingBankRef}`, {
+      page.drawText(`Receiving Account: ${withoutProviderName(ph.receivingBankRef)}`, {
         x: phMethodX,
         y: cursorY,
         size: 7,
@@ -1468,7 +1478,7 @@ export async function generatePaymentReceiptPdf(receiptData: PaymentReceiptData)
     },
   );
   page.drawText(
-    `Registered Location: ${LIT_CREDENTIALS.registeredAddress} · Payment verified with Cashfree Payments.`,
+    `Registered Location: ${LIT_CREDENTIALS.registeredAddress} · Payment verified online.`,
     {
       x: leftMargin,
       y: footerLineY - 21,

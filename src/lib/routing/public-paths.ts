@@ -52,6 +52,8 @@ export const PUBLIC_MARKETING_PREFIXES: readonly string[] = [
   "/handover",
   "/onboard",
   "/onboarding",
+  // the customer's own page for a repair, a meeting or a payment: the secret link is the key (noindex)
+  "/order",
   "/payment",
   "/pricing",
   "/quotation",

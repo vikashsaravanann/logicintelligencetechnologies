@@ -34,7 +34,9 @@ export type PurchasePurpose =
   | "quotation_milestone"
   | "project_enquiry"
   | "logic_plan"
-  | "wallet_topup";
+  | "wallet_topup"
+  | "website_repair"
+  | "custom_payment";
 
 export type BillingCycle = "monthly" | "annual";
 

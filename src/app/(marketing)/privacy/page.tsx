@@ -23,6 +23,12 @@ const DATA_INVENTORY = [
     retention: "24 months from last active communication or until erasure request.",
   },
   {
+    category: "Website Repair",
+    elements: "Website address, description of the fault, pictures and short recordings that you send, name of the hosting company, the person who looks after the website, your permission with date and time. We never ask for passwords.",
+    purpose: "Finding and repairing the reported fault, naming the price, and nothing else. We enter your website only after your permission and with an invitation that you can take back.",
+    retention: "Pictures and recordings 90 days, everything else 24 months from last contact or until erasure request.",
+  },
+  {
     category: "Authenticated Portal Accounts",
     elements: "Verified email address, role assignment (Client / Staff / Admin), session identifiers, MFA metadata, and login audit timestamps.",
     purpose: "Zero-trust authentication, PostgreSQL Row-Level Security (RLS) tenant isolation, and unauthorized access prevention.",

@@ -18,6 +18,13 @@ const ask: Lookup = async (server, name) => {
   return resolver.resolve4(name);
 };
 
+/** Spamhaus decides for most mail servers whether letters land in spam. It answers 127.0.1.x for a listed name and nothing for a clean one. */
+export async function listedAtSpamhaus(domain = OUR_DOMAIN.replace(/^www\./, ""), lookup: Lookup = ask): Promise<boolean> {
+  // Asked at the name servers of Cloudflare: Spamhaus refuses questions that come through the large open ones with 127.255.255.x.
+  const answers = await lookup("1.1.1.1", `${domain}.dbl.spamhaus.org`).catch((): string[] => []);
+  return answers.some((a) => /^127\.0\.1\.\d+$/.test(a));
+}
+
 /** The filters that block us. A filter that does not answer is left out: no answer is not a block. */
 export async function blockedBy(domain = OUR_DOMAIN, lookup: Lookup = ask): Promise<string[]> {
   const answers = await Promise.all(FILTERS.map(async (f) => {

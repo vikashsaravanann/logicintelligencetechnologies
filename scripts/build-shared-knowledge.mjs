@@ -23,6 +23,8 @@ const clean = (t) =>
     .replace(/\bhttps?:\/\/\S+/g, "")
     // The inference provider behind Logic is never named in answers.
     .replace(/\bGroq(?:Cloud| Cloud)?\b/g, "a hosted inference provider")
+    // The payment company is not named either.
+    .replace(/(?<![\w/.-])Cashfree(?![\w/-])/g, "online payment")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 

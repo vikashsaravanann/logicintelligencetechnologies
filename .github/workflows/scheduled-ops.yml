@@ -1,10 +1,10 @@
 name: LIT — Scheduled Operations
 
-# GitHub starts this late and skips runs (often only a few times a day). That is fine: the website remembers when each
-# job last ran and catches up on whatever is due. Reminders that must be on time are sent by QStash instead.
+# The main timer is QStash: it calls /api/jobs/due every half hour on the minute. This run is the second line: it also
+# creates the QStash schedules again if they are missing. The website remembers when each job last ran.
 on:
   schedule:
-    - cron: "7,37 * * * *" # Each run wakes Vercel functions twice (Hobby: 4 h Active CPU in 30 days).
+    - cron: "17 */4 * * *" # Each run wakes Vercel functions twice (Hobby: 4 h Active CPU in 30 days).
   workflow_dispatch:
 
 concurrency:

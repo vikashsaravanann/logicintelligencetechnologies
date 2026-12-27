@@ -19,7 +19,7 @@ const SECURITY_METRICS = [
   { label: "Connections", value: "HTTPS (TLS)", detail: "Every page and every API call" },
   { label: "Data access", value: "Row-level security", detail: "Each account reads only its own records" },
   { label: "AI training", value: "Only if you agree", detail: "Off until you turn it on in the settings" },
-  { label: "Payments", value: "Cashfree", detail: "We never see or store your card number" },
+  { label: "Payments", value: "Secure page", detail: "We never see or store your card number" },
 ];
 
 const SECURITY_PILLARS = [

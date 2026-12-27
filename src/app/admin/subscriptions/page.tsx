@@ -114,7 +114,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
       <AdminPageHeader
         back={<AdminBackLink href="/admin/command-center" label="Dashboard" />}
         title="Subscriptions"
-        description="Maintenance plans, product plans and Logic Super Intelligence plans paid through Cashfree, plus API wallet top-ups and payment methods. Renewal dates are counted from the last payment."
+        description="Maintenance plans, product plans and Logic Super Intelligence plans paid online, plus API wallet top-ups and payment methods. Renewal dates are counted from the last payment."
       />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -238,7 +238,7 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
       <section className="space-y-3">
         <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">How customers pay</h2>
         <p className="text-xs text-slate-500">
-          All paid orders. Cards show the network (Visa, Mastercard, RuPay) for payments made after this update. Cashfree handles card entry; LIT never stores card numbers.
+          All paid orders. Cards show the network (Visa, Mastercard, RuPay) for payments made after this update. Cards are entered on our secure payment page. LIT never stores card numbers.
         </p>
         {methods.length === 0 ? (
           <AdminEmpty title="No paid orders yet" body="Payment methods appear after the first paid order." />

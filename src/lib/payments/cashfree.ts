@@ -56,7 +56,7 @@ async function request<T>(method: "GET" | "POST", path: string, body?: unknown):
   const id = appId();
   const secret = secretKey();
   if (!id || !secret) {
-    throw new Error("Cashfree is not configured. Set CASHFREE_APP_ID and CASHFREE_SECRET_KEY.");
+    throw new Error("Online payment is not set up. Set CASHFREE_APP_ID and CASHFREE_SECRET_KEY.");
   }
   if (!canAttemptCircuit(BREAKER_KEY)) throw new PaymentProviderUnavailableError();
 
@@ -89,7 +89,7 @@ async function request<T>(method: "GET" | "POST", path: string, body?: unknown):
   // A 4xx means the provider is up and our request (or the order) was the problem.
   recordCircuitSuccess(BREAKER_KEY);
   if (!res.ok) {
-    throw new CashfreeApiError(data.message || `Cashfree request failed (${res.status})`, res.status, data.code);
+    throw new CashfreeApiError(data.message || `Payment request failed (${res.status})`, res.status, data.code);
   }
   return data as T;
 }
@@ -204,7 +204,7 @@ export async function runCheckoutSelfTest(siteUrl: string): Promise<CheckoutSelf
     orderCreated: false,
     orderReadBack: false,
   };
-  if (!base.keyConfigured) return { ...base, error: "Cashfree keys are not configured in this environment." };
+  if (!base.keyConfigured) return { ...base, error: "The payment keys are not set in this environment." };
 
   try {
     const orderId = `selftest_${Date.now()}`;
@@ -230,10 +230,10 @@ export async function runCheckoutSelfTest(siteUrl: string): Promise<CheckoutSelf
       orderReadBack: matches,
       orderId: created.order_id,
       status: readBack.order_status,
-      error: matches ? undefined : "The order read back from Cashfree did not match.",
+      error: matches ? undefined : "The order read back from the payment service did not match.",
     };
   } catch (err) {
-    return { ...base, error: err instanceof Error ? err.message : "Cashfree rejected the request." };
+    return { ...base, error: err instanceof Error ? err.message : "The payment service rejected the request." };
   }
 }
 

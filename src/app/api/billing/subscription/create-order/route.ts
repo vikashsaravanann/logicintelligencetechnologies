@@ -17,7 +17,7 @@ const InAppOrderSchema = z.object({
   phone: z
     .string()
     .trim()
-    .min(10, "Please enter a valid 10-digit phone number for Cashfree checkout")
+    .min(10, "Please enter a valid 10-digit phone number for the payment")
     .max(20)
     .regex(/^[+0-9 ()-]+$/, "Please enter a valid phone number"),
   gstin: z.string().trim().max(15).optional().or(z.literal("")),

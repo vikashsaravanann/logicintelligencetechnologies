@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
+  Lock,
   Mail,
   MapPin,
   MessageSquare,
@@ -172,8 +173,8 @@ function PaidEnquiryForm() {
         {error ? <ErrorNote message={error} /> : null}
         <div className="flex flex-col items-center gap-3 pt-2">
           <button type="submit" disabled={busy} className="lit-btn-pay w-full sm:w-auto sm:min-w-[320px] disabled:opacity-60" aria-busy={busy}>{busy ? <Loader2 aria-hidden className="inline-block h-4 w-4 shrink-0 animate-spin align-[-2px] mr-1.5" /> : null}
-            <CreditCard className="w-4 h-4" aria-hidden />
-            <span>{busy ? "Opening secure payment…" : `Pay ${formatPaise(PROJECT_ENQUIRY_FEE_PAISE)} & Submit Enquiry`}</span>
+            {busy ? null : <Lock className="w-4 h-4" aria-hidden />}
+            <span>{busy ? "Opening secure payment…" : `Pay ${formatPaise(PROJECT_ENQUIRY_FEE_PAISE)} securely`}</span>
           </button>
           <p className="text-[11px] text-[#64748B] text-center">Secure payment by Logic&nbsp;Intelligence&nbsp;Technologies · UPI, cards, netbanking · receipt emailed instantly</p>
         </div>

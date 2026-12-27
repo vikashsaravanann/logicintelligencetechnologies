@@ -100,7 +100,7 @@ test("answers from the inbox are understood", () => {
 
 test("prices below ₹5,000 are paid after the repair, also in dollars", () => {
   assert.deepEqual([paidAfterwards("₹999"), paidAfterwards("₹4,999"), paidAfterwards("₹5,000"), paidAfterwards("$25"), paidAfterwards("$59"), paidAfterwards("$120"), paidAfterwards(null)], [true, true, false, true, false, false, false]);
-  assert.match(draft(lead(), 4).paragraphs.join(" "), /costs ₹999 and takes about 1 hour\. You pay when the repair works/);
+  assert.match(draft(lead(), 4).paragraphs.join(" "), /costs ₹999\. Typically 1 to 2 hours\. You pay when the repair works/);
   assert.match(draft(lead({ price_now: "₹25,000" }), 4).paragraphs.join(" "), /one half before the start/);
 });
 
@@ -198,6 +198,6 @@ test("chats of interested people become rows, and the founder can ask for his le
   const chat = read("src/lib/omnichannel/channels.ts"), inbox = read("src/lib/leads-sheet/inbox.ts");
   assert.ok(chat.indexOf("if (!signal.qualified) return;") < chat.indexOf("await addChatLead("), "chit-chat makes no row");
   assert.match(inbox, /ignoreDuplicates: true/, "one row for each chat");
-  assert.match(inbox, /lead\.id\.startsWith\("chat-"\)[\s\S]{0,260}return null;/, "people who wrote first keep the assistant");
+  assert.match(inbox, /cameToUs\(lead\.id\) && !open\)[\s\S]{0,260}return null;/, "people who wrote first keep the assistant until they have a quotation");
   assert.match(read("src/lib/omnichannel/founder.ts"), /sheetDigest\(now\)/);
 });

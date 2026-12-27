@@ -195,7 +195,7 @@ export default async function AdminDashboardPage() {
         <AdminStat
           label="Collected this month"
           value={paidOrdersMonth.error ? "—" : formatPaise(collectedMonth)}
-          hint="Online payments via Cashfree"
+          hint="Paid on our secure payment page"
           href="/admin/payments?status=paid"
           tone="good"
         />
@@ -289,7 +289,7 @@ export default async function AdminDashboardPage() {
           action={<AdminButtonLink href="/admin/payments" size="sm">All payments</AdminButtonLink>}
         >
           {(recentOrders.data || []).length === 0 ? (
-            <AdminEmpty title="No online orders yet" body="Cashfree payments for consultations, plans and quotations appear here." />
+            <AdminEmpty title="No online orders yet" body="Online payments for consultations, plans and quotations appear here." />
           ) : (
             <ul className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
               {(recentOrders.data || []).map((o) => (

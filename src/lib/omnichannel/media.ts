@@ -109,3 +109,22 @@ export async function readInboundMedia(media: InboundMedia): Promise<ReadMedia> 
     return { attachment: null, fileSha256: null, printedCodes: [], error: "read" };
   }
 }
+
+/** A voice message as text: Tamil, Tanglish or English. Null when it cannot be read. */
+export async function transcribe(media: InboundMedia): Promise<string | null> {
+  const key = process.env.GROQ_API_KEY?.trim();
+  if (!key) return null;
+  try {
+    const got = media.id ? await downloadWhatsApp(media.id) : media.url ? await downloadUrl(media.url) : null;
+    if (!got) return null;
+    const type = got.mime || "audio/ogg", form = new FormData();
+    form.append("file", new Blob([new Uint8Array(got.buf)], { type }), `voice.${type.includes("mp4") || type.includes("aac") ? "m4a" : type.includes("mpeg") ? "mp3" : type.includes("wav") ? "wav" : "ogg"}`);
+    form.append("model", "whisper-large-v3");
+    form.append("response_format", "json");
+    const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(25_000) });
+    const text = res.ok ? ((await res.json()) as { text?: string }).text?.trim() : "";
+    return text ? text.slice(0, 3000) : null;
+  } catch {
+    return null;
+  }
+}

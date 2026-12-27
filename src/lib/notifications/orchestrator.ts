@@ -122,7 +122,7 @@ export async function notifyInvoicePaymentReceipt(args: {
     email: args.email,
     category: "billing_quota",
     title: `Payment received · ${args.amountLabel}`,
-    body: `Reference ${args.invoiceRef} has been settled cleanly via Cashfree.`,
+    body: `Reference ${args.invoiceRef} has been paid online.`,
     href: "/settings#billing",
   });
 }

@@ -24,7 +24,8 @@ export function letterBase(lead: Lead, step: MessageStep, tanglish = false, shot
     business: lead.name, website: lead.website || "your website", domain: lead.website || "your website",
     found: "", fault: lead.fault === "Other" || !lead.fault ? "a small fault" : lead.topic ?? lead.fault,
     price: lead.price_now ?? "", duration: lead.duration ?? "", checkedOn: showDay(lead.recheck === "Still there" && lead.recheck_on ? lead.recheck_on : lead.looked_on ?? lead.checked_on) || "this week",
-    message: d.paragraphs.join("\n\n"), subject: d.subject, foreign: lead.country !== "IN", paidAfter: paidAfterwards(lead.price_now), shot, showShot: step === 4 && !!shot,
+    // Whoever answers with a number wants WhatsApp: that is the consent that Meta asks for.
+    message: [...d.paragraphs, ...(lead.country === "IN" && step <= 2 ? [tanglish && step === 1 ? "WhatsApp-la venum-na, unga mobile number-a reply pannunga. Picture anga varum." : "Do you prefer WhatsApp? Answer with your mobile number, and the picture comes there."] : [])].join("\n\n"), subject: d.subject, foreign: lead.country !== "IN", paidAfter: paidAfterwards(lead.price_now), shot, showShot: step === 4 && !!shot,
     answer: step === 4 ? "Yes, please start with the repair." : "Yes, please send me the picture.", button: step === 4 ? "Yes, start" : "Yes, send it",
     source: /openstreetmap/i.test(lead.email_source ?? "") ? "in the public map OpenStreetMap" : lead.website ? `on your website ${lead.website}` : "on your website",
   };

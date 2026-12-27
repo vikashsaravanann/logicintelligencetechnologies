@@ -21,6 +21,7 @@ const ROWS = [
   { data: "Logic Voice audio", kept: "Not stored as a recording", control: "Transcripts and action logs: per client agreement" },
   { data: "Website assistant chats", kept: "Not stored after the conversation ends", control: "Nothing to delete" },
   { data: "Enquiries, consultations and contact forms", kept: "24 months from last contact", control: "Email us to delete earlier" },
+  { data: "Pictures and recordings of a website fault", kept: "90 days", control: "Deleted automatically. Email us to delete earlier" },
   { data: "Account and sign-in records", kept: "While your account is open, plus 3 years of security logs", control: "Settings › Privacy: request account deletion" },
   { data: "Agreements and signed documents", kept: "7 years (contract records)", control: "Legal hold: cannot be deleted early" },
   { data: "Payments, invoices and receipts", kept: "8 years (Indian tax rules)", control: "Legal hold: cannot be deleted early" },

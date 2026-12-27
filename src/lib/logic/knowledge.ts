@@ -15,6 +15,7 @@ import {
   formatPaise,
   type RecurringPlan,
 } from "@/config/catalog";
+import { REPAIR_TERMS } from "@/config/website-intake";
 import { WEBSITE_REPAIRS, REPAIR_FIRST_HOUR_PAISE, REPAIR_NEXT_HOUR_PAISE, REPAIR_PAY_AFTER_BELOW_PAISE, REPAIR_PATH } from "@/config/website-repair";
 import { productsData, productHref } from "@/data/productsData";
 import { portfolioProjects } from "@/data/portfolioData";
@@ -86,6 +87,7 @@ export function companyDigest(): string {
     ...SERVICE_STARTER_PLANS.map((x) => `- ${x.name}: from ${p(x.startingPricePaise)}${x.unit === "month" ? "/month" : ""} (/services/${x.slug}); maintenance ${p(x.maintenance.essential)}–${p(x.maintenance.priority)}/month`),
     `## Website repair, fixed prices (${REPAIR_PATH}): first hour ${p(REPAIR_FIRST_HOUR_PAISE)}, every further hour ${p(REPAIR_NEXT_HOUR_PAISE)}; below ${p(REPAIR_PAY_AFTER_BELOW_PAISE)} the client pays when it works`,
     WEBSITE_REPAIRS.map((x) => `${x.problem} ${p(x.pricePaise)}`).join("; "),
+    `Repair rules: form for a check at ${REPAIR_PATH}#check; no password ever, the customer invites us after his yes (steps for each hosting company stand on his order page; a shared folder or ZIP file is enough when there is no repository); the time starts when we have access; ${REPAIR_TERMS.map((t) => t.text).join(" ")}`,
     "## Packages",
     ...PACKAGE_PLANS.map((x) => `- ${x.name}: from ${p(x.startingPricePaise)}`),
     `## AI chatbots per channel: ${recurring(CHATBOT_CHANNELS)}`,

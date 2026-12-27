@@ -106,7 +106,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
 
   p.list("How the company is led", [
     "The founder decides about strategy, prices and the scope of every project, and signs every agreement of the company",
-    "Payments are made only to the accounts of the company, against an invoice or through Cashfree Payments",
+    "Payments are made only to the accounts of the company, against an invoice or on our secure payment page",
     "Access rights are given for one task and one person, and are taken back when the task ends",
     `The team is growing: ${OPEN_ROLES.length} roles in ${JOB_CATEGORIES.length} areas are open at www.logicintelligencetechnologies.in/jobs. Every new member signs a digital agreement before the first day.`,
   ]);
@@ -224,7 +224,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
   p.chapter("Commercial terms", "How payment in two milestones works, which documents you receive, how changes are priced, and who owns the source code. Also the optional plans for maintenance and care, how fast we answer each kind of request, and the rules for cancellation and refunds.", "Clear rules for money and documents, the same for every client.");
   p.entries([
     ["Payment", "50% in advance, before the work starts, and 50% at the final handover together with the source code. Other milestones can be agreed for large projects. The rules for refunds are at www.logicintelligencetechnologies.in/refund-policy."],
-    ["Ways to pay", "Online through Cashfree Payments (UPI, cards, net banking), or by bank transfer against an invoice. We never ask you to pay to a personal account."],
+    ["Ways to pay", "Online on our secure payment page (UPI, cards, net banking), or by bank transfer against an invoice. We never ask you to pay to a personal account."],
     ["Documents", "Written quotation, digital agreement with a SHA-256 seal, invoice for every milestone and receipt for every payment"],
     ["Changes", "New wishes are written down as a change request with their effect on price and time. We start when you have approved them."],
     ["Ownership", "After the final payment the source code, the design and the rights in your project belong to you. Domain and hosting are registered in your name."],
@@ -326,7 +326,7 @@ export async function profilePdf(today: Date): Promise<Buffer> {
     ["Websites and applications", "Next.js, React, TypeScript, Tailwind CSS"],
     ["Services and AI", "Python, FastAPI, Node.js, retrieval from your documents (RAG), MCP, language models with open weights"],
     ["Data", "Supabase / PostgreSQL with row-level security and pgvector, Redis, QStash"],
-    ["Payments", "Cashfree Payments"],
+    ["Payments", "Online payment (UPI, cards, net banking)"],
     ["Messages", "WhatsApp Business Cloud API, Instagram Messaging API, Telegram Bot API, email"],
     ["Hosting", "Vercel and Render"],
     ["Quality", "Automatic tests on every change with GitHub Actions, type checks and code rules"],

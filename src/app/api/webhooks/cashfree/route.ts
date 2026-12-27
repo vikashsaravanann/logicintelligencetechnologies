@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
   if (insertError) {
     if (insertError.code !== "23505") {
       console.error("[cashfree-webhook] store failed:", insertError.message);
-      await recordFailure("Cashfree webhook (store)", insertError.message);
+      await recordFailure("Payment webhook (store)", insertError.message);
       return NextResponse.json({ ok: false }, { status: 500 });
     }
     const { data: prior } = await supabaseAdmin
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
 
   const paymentId = body.data?.payment?.cf_payment_id;
   if (order.status === "paid" && eventType === "PAYMENT_SUCCESS_WEBHOOK" && paymentId && order.cashfree_payment_id && String(paymentId) !== order.cashfree_payment_id) {
-    await recordFailure("Second payment for one order", `${order.order_reference} was already paid. Please refund Cashfree payment ${paymentId}.`);
+    await recordFailure("Second payment for one order", `${order.order_reference} was already paid. Please refund payment ${paymentId}.`);
   }
 
   try {
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     const message = err instanceof Error ? err.message : "settle failed";
     await markDone(message);
-    await recordFailure("Cashfree webhook (settle)", `${order.order_reference}: ${message}`);
+    await recordFailure("Payment webhook (settle)", `${order.order_reference}: ${message}`);
     inBackground(() => recordApiMetric("webhooks.cashfree", false, Date.now() - started));
     log("error", "cashfree_webhook.settle_failed", { request_id: rid, order_ref: order.order_reference, error: err });
     const retryable = err instanceof PaymentProviderUnavailableError || err instanceof DatabaseError;

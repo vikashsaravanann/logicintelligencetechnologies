@@ -20,7 +20,11 @@ import {
   getWebsiteRepair,
   repairUsd,
 } from "@/config/website-repair";
+import { typicalTime } from "@/config/repair-details";
+import { REPAIR_TERMS, SUPPORT_DAYS } from "@/config/website-intake";
+import { REPLY_TIME } from "@/config/reply-times";
 import { oneLineText } from "@/lib/brand-name";
+import { RepairCheckForm } from "./RepairCheckForm";
 
 export const metadata = pageMetadata({
   path: REPAIR_PATH,
@@ -38,20 +42,26 @@ const ANSWER = {
 };
 
 const STEPS = [
-  { icon: MessageCircle, title: "Send the address", body: "Your website address and one sentence about the problem are enough." },
-  { icon: Eye, title: "We look at it", body: "You get a picture of the fault, the work and the price in writing." },
-  { icon: Wrench, title: "We repair it", body: "We start after your yes and test the page before and after." },
+  { icon: MessageCircle, title: "Tell us what is wrong", body: "Fill in the short form below. We need no password and no access for this." },
+  { icon: Eye, title: "We look at it", body: `You get a picture of the fault, the work, the time and the fixed price in writing ${REPLY_TIME.enquiry}.` },
+  { icon: Wrench, title: "You invite us, we repair it", body: "After your yes you see the short steps for your hosting company. The time starts when we are in. We save a copy first." },
   { icon: Check, title: "You check it", body: `It works? Then you pay. From ${formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)}, half is paid before the start.` },
 ];
 
 const FAQS = [
-  { q: "Can you repair a website that you did not build?", a: "Yes. We repair WordPress websites, websites from a builder such as Wix, and websites written in code. If a repair is not worth it, we say so." },
-  { q: "What happens if the repair takes longer than planned?", a: "You pay the price that we wrote. If we find a second fault, we show it to you first and you decide." },
-  { q: "Do you need my password?", a: "For most repairs we need access to the website or the hosting. Please create a login of its own for us and delete it afterwards. Never send a password on WhatsApp." },
-  { q: "How do I pay?", a: "Online, with a payment link from Logic Intelligence Technologies: UPI, card or net banking. The invoice and the receipt come by email." },
+  { q: "Can you repair a website that you did not build?", a: "Yes. We repair WordPress websites, websites from a builder such as Wix or Shopify, and websites written in code. If a repair is not worth it, we say so." },
+  { q: "Do you need my password?", a: "No, never. After your yes you invite us with your own dashboard, for example at Cloudflare, Vercel, Netlify, Hostinger, GoDaddy, cPanel, WordPress, Wix or Shopify. Your order page shows the exact steps, and also how you take the access back at the end." },
+  { q: "I have only a folder or a ZIP file. Is that enough?", a: "Yes. You share the folder with us, and we compare it with your live website first, because such a folder is often older. This takes about one hour more. The price stays the same. Then we put the website online in the same way as before." },
+  { q: "Somebody else looks after my website. What do I do?", a: "Give us the name and the phone number. We talk to this person and ask for an invitation. You do not have to explain anything technical." },
+  { q: "How long does a repair take?", a: `Most small repairs take a few hours. The price list shows the planned time for each fault. The time starts when we have full access to your website, not when you pay.` },
+  { q: "What happens if the repair takes longer than planned?", a: "You pay the price that we wrote. If the work itself is bigger than we saw at first, we stop, tell you why, and you decide about the new price." },
+  { q: "What happens if you cannot repair it?", a: "Then you pay nothing for it. A part that you have paid already comes back to you in full." },
+  { q: "What happens if the same fault comes back?", a: `${SUPPORT_DAYS} days of support are included. If the same fault comes back in this time, we repair it again without a new invoice.` },
+  { q: "How do I pay?", a: "Online on your own order page at Logic Intelligence Technologies: UPI, card or net banking. The invoice and the receipt come by email." },
   { q: "Is GST added to the price?", a: GST_REGISTERED ? "Yes. 18% GST is added and shown before you pay." : "No. Logic Intelligence Technologies is not registered under GST yet, so the price you see is the price you pay." },
   { q: "What does a repair cost outside India?", a: `The same amount in dollars, but at least $${REPAIR_MIN_ORDER_ABROAD_USD} for one order, because payments from abroad have fees.` },
 ];
+const CHOICES = WEBSITE_REPAIRS.map((r) => ({ slug: r.slug, problem: r.problem, price: formatPaise(r.pricePaise), usd: repairUsd(r.pricePaise), time: r.hours === null ? typicalTime("8 hours") : typicalTime(`${r.hours} hours`) }));
 
 export default function WebsiteRepairPage() {
   const url = `${SITE}${REPAIR_PATH}`;
@@ -98,14 +108,18 @@ export default function WebsiteRepairPage() {
             is what each repair costs. Below {formatPaise(REPAIR_PAY_AFTER_BELOW_PAISE)} you pay when it works.
           </p>
           <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
+            <a href="#check" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#121826] px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E293B]">
+              <Search className="h-4 w-4 text-[#45D9D2]" aria-hidden />
+              <span>Please look at my website</span>
+            </a>
             <a
               href={whatsappChatUrl("Hello LIT, please look at my website: ")}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#121826] px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E293B]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#DFE7EF] bg-white px-6 py-3 text-sm font-semibold text-[var(--lit-navy,#0B2545)] shadow-2xs transition-colors hover:bg-[#F7F9FC]"
             >
-              <MessageCircle className="h-4 w-4 text-[#45D9D2]" aria-hidden />
-              <span>Send us your website address</span>
+              <MessageCircle className="h-4 w-4 text-[#1FA9A2]" aria-hidden />
+              <span>Write on WhatsApp</span>
             </a>
             <a
               href={`mailto:${COMPANY.email}?subject=${encodeURIComponent("Website repair")}`}
@@ -176,7 +190,7 @@ export default function WebsiteRepairPage() {
       <section aria-labelledby="repair-steps" className="border-y border-[#DFE7EF] bg-[#F7F9FC] px-5 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <h2 id="repair-steps" className="mb-8 text-center font-display text-2xl font-bold text-[var(--lit-navy,#0B2545)] sm:text-3xl">How it works</h2>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(({ icon: Icon, title, body }, i) => (
               <li key={title} className="flex flex-col items-center rounded-2xl border border-[#DFE7EF] bg-white p-6 text-center">
                 <span className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#BFE3FA] bg-[#EAF6FF]">
@@ -189,6 +203,28 @@ export default function WebsiteRepairPage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section id="check" aria-labelledby="repair-check" className="mx-auto max-w-4xl scroll-mt-24 px-3 py-14 sm:px-6">
+        <div className="mx-auto mb-8 max-w-2xl px-2 text-center">
+          <h2 id="repair-check" className="font-display text-2xl font-bold text-[var(--lit-navy,#0B2545)] sm:text-4xl">Please look at my website</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--lit-text-muted,#52677C)]">The more you tell us, the faster you get the exact price. Only four fields are required.</p>
+        </div>
+        <RepairCheckForm choices={CHOICES} />
+      </section>
+
+      <section aria-labelledby="repair-rules" className="border-y border-[#DFE7EF] bg-[#F7F9FC] px-5 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <h2 id="repair-rules" className="mb-8 text-center font-display text-2xl font-bold text-[var(--lit-navy,#0B2545)] sm:text-3xl">Our rules for every repair</h2>
+          <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {REPAIR_TERMS.map((t) => (
+              <li key={t.title} className="flex flex-col items-center rounded-2xl border border-[#DFE7EF] bg-white p-6 text-center">
+                <h3 className="text-sm font-bold text-[#121826]">{t.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#52677C] sm:text-[13px]">{t.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -230,8 +266,8 @@ export default function WebsiteRepairPage() {
 
       <CTASection
         title="Something Is Broken?"
-        subtitle="Send us the address of your website. You get a picture of the fault and the exact price in writing."
-        primaryCta={{ label: "Contact Us", href: "/contact" }}
+        subtitle="Tell us the address of your website. You get a picture of the fault and the exact price in writing."
+        primaryCta={{ label: "Please look at my website", href: "/services/website-repair#check" }}
       />
     </div>
   );

@@ -40,6 +40,8 @@ export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
   project_enquiry: "Project enquiry review (₹199)",
   logic_plan: "Logic Super Intelligence plan",
   wallet_topup: "Logic Console API credits",
+  website_repair: "Website repair",
+  custom_payment: "Payment page",
 };
 
 const TN_STATE_CODE = "33";
@@ -152,7 +154,7 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
     status: "paid",
     amountPaid: total,
     amountDue: 0,
-    notes: `Paid online via Cashfree · Payment ID ${order.cashfree_payment_id ?? "—"} · Order ${order.order_reference}`,
+    notes: `Paid online · Payment ID ${order.cashfree_payment_id ?? "—"} · Order ${order.order_reference}`,
   };
 
   const receiptData: PaymentReceiptData = {
@@ -172,10 +174,10 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
     remainingBalance: 0,
     paymentHistory: [
       {
-        paymentMethod: `Online (Cashfree${order.payment_method ? ` · ${order.payment_method}` : ""})`,
+        paymentMethod: `Online${order.payment_method ? ` (${order.payment_method})` : ""}`,
         paymentDate: dateLabel,
         utrReference: order.cashfree_payment_id ?? order.order_reference,
-        receivingBankRef: "Cashfree Payments",
+        receivingBankRef: "Online payment",
         amountPaid: total,
         receiptNumber,
       },
@@ -247,10 +249,18 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
           .eq("id", order.booking_id)
           .neq("status", "Scheduled"));
       }
+      const { recordOrderPayment } = await import("@/lib/orders/service");
+      await recordOrderPayment(order);
       return {
         nextSteps:
           "Your consultation fee is paid. We will confirm your slot and send the Google Meet invitation shortly. After the call we send a written quotation with a secure payment link.",
       };
+    }
+
+    case "website_repair":
+    case "custom_payment": {
+      const { recordOrderPayment } = await import("@/lib/orders/service");
+      return (await recordOrderPayment(order)) ?? { nextSteps: "Your payment is recorded. We contact you about the next step within one business day." };
     }
 
     case "project_enquiry": {
@@ -276,6 +286,8 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
           .select("engagement_id, stage_number")
           .maybeSingle());
         if (req?.engagement_id) {
+          const { projectNews } = await import("@/lib/orders/service");
+          await projectNews({ engagementId: req.engagement_id }, "paid", order.total_paise);
           const eng = await must(supabaseAdmin
             .from("client_engagements")
             .select("engagement_ref")
@@ -286,8 +298,8 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
             const recorded = await reconcileEngagementStagePayment({
               engagementRef: eng.engagement_ref,
               stageKey: req.stage_number === 11 ? "final-payment" : "initial-invoice",
-              actorName: "Cashfree (automatic)",
-              reconciliationNotes: `Paid online via Cashfree. Order ${order.order_reference}, payment ${order.cashfree_payment_id}.`,
+              actorName: "Online payment (automatic)",
+              reconciliationNotes: `Paid online. Order ${order.order_reference}, payment ${order.cashfree_payment_id}.`,
               verifiedAmount: formatPaise(order.total_paise, { decimals: true }),
               transactionRef: order.cashfree_payment_id ?? order.order_reference,
               issuedDocuments: { invoiceNumber: docs.invoiceNumber, receiptNumber: docs.receiptNumber },

@@ -387,7 +387,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
       body: "The Founder keeps the money of the Business in order, so that a client, a bank, an auditor or an investor can check it at any time.",
       bullets: [
         "Separate account. The Founder keeps the money of the Business in its own bank account and does not mix it with private money.",
-        "Client payments. Clients pay through Cashfree Payments or by bank transfer against a valid invoice, and every payment has a receipt.",
+        "Client payments. Clients pay online on the secure payment page or by bank transfer against a valid invoice, and every payment has a receipt.",
         "Books. All income and expenses are recorded with proof, at least once a month.",
         "GST. The Business is not registered for GST today and charges none. It registers as soon as the law requires it.",
         "Returns. Income tax and other returns are filed on time. A chartered accountant checks them.",
@@ -589,7 +589,7 @@ function sections(ctx: AgreementRenderContext): Section[] {
           ["Automation", "Automation workflows for the daily work of the Business"],
           ["Admin Control Center", "Enquiries, clients, projects, quotations, invoices, payments, agreements, messages, analytics and roles"],
           ["Client and staff workspaces", "Separate protected areas for clients and for employees, each with its own rights"],
-          ["Payments", "Online payment through Cashfree, invoices, receipts and their checks"],
+          ["Payments", "Online payment, invoices, receipts and their checks"],
           ["Agreements and documents", "The agreement templates, the digital signing page, the sealed PDF files and the page that checks a seal"],
           ["Data and security", "The structure of the database, access rules, sign-in, limits against misuse, audit records, monitoring and backups"],
           ["Emails and notices", "The design, the texts and the automatic sending of all emails and messages"],

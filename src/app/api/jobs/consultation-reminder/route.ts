@@ -20,7 +20,7 @@ async function handle(request: Request): Promise<Response> {
   const { bookingId, window } = parsed.data;
   const { data: booking, error } = await db
     .from("bookings")
-    .select("id, name, email, slot_time, timezone, status")
+    .select("id, name, email, slot_time, timezone, status, calendar_event_id")
     .eq("id", bookingId)
     .maybeSingle();
   if (error) return NextResponse.json({ error: "Could not load consultation booking" }, { status: 503 });
@@ -42,6 +42,8 @@ async function handle(request: Request): Promise<Response> {
     bookingId: booking.id,
     reminderWindow: window,
   });
+  const { remindMeetingChat } = await import("@/lib/orders/service");
+  await remindMeetingChat(booking.id, booking.calendar_event_id, formatConsultationDateTime(booking.slot_time, booking.timezone || "Asia/Kolkata"), booking.name).catch(() => undefined);
   return NextResponse.json({ ok: true });
 }
 

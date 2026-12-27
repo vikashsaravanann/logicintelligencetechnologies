@@ -45,7 +45,7 @@ export const STAFF_ROLE_PRESETS: Record<string, Omit<StaffRolePreset, "roleId">>
   "co-founder": { department: "Executive Management", systemRole: "admin", modules: [...ENGINEERING, "leads.read", "support.read"], focus: "Product, engineering standards and delivery of every client project." },
   cto: { department: "Executive Management", systemRole: "admin", modules: [...ENGINEERING, "support.read", "seo.read"], focus: "Architecture, security and engineering velocity across all projects." },
   coo: { department: "Operations & Delivery", systemRole: "operations", modules: ["leads.read", "support.read", "invoice.preparation.create", "documents.read"], focus: "Delivery timelines, client operations and team throughput." },
-  cfo: { department: "Executive Management", systemRole: "viewer", modules: ["invoice.preparation.create", "documents.read"], focus: "Invoice preparation and financial documents. Payments are confirmed by Cashfree." },
+  cfo: { department: "Executive Management", systemRole: "viewer", modules: ["invoice.preparation.create", "documents.read"], focus: "Invoice preparation and financial documents. Online payments are confirmed automatically." },
   cbo: { department: "Sales & Growth", systemRole: "operations", modules: SALES, focus: "Pipeline, enquiries and technical quotation drafts." },
   caio: { department: "Engineering", systemRole: "admin", modules: [...ENGINEERING, "support.read"], focus: "AI products, Logic Super Intelligence quality and responsible AI across client projects." },
   cmo: { department: "Sales & Growth", systemRole: "operations", modules: MARKETING, focus: "Brand, SEO and inbound demand." },

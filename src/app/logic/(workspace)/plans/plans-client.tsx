@@ -4,7 +4,7 @@ import { canUseModel } from "@/config/logic-models";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Building2, Check, ChevronDown, Clock, CreditCard, FileCheck, HelpCircle, Lock, MessageSquare, RefreshCw, Shield, Sparkles } from "lucide-react";
+import { ArrowLeft, Building2, Check, ChevronDown, Clock, FileCheck, HelpCircle, Lock, MessageSquare, RefreshCw, Shield, Sparkles } from "lucide-react";
 import CheckoutDialog, { type CheckoutItem } from "@/components/checkout/checkout-dialog";
 import { LOGIC_PLANS, type LogicPlan } from "@/config/logic-plans";
 import { formatPaise, withGst } from "@/config/catalog";
@@ -141,8 +141,8 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
             </Link>
           ) : (
             <button type="button" onClick={() => onBuy(plan)} className="lit-btn-pay w-full">
-              <CreditCard className="w-4 h-4" aria-hidden />
-              <span>{isCurrent ? `Renew ${plan.name} — ${formatPaise(total!)}` : `Get ${plan.name} — ${formatPaise(total!)}`}</span>
+              <Lock className="w-4 h-4" aria-hidden />
+              <span>Pay {formatPaise(total!)} securely</span>
             </button>
           )}
         </div>

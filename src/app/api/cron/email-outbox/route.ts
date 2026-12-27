@@ -207,6 +207,7 @@ export async function GET(request: Request) {
         transporter.sendMail({
           from: getSmtpFromAddress(sender),
           to: row.recipient.split(",").map((r) => r.trim()),
+          cc: Array.isArray((row.template_data as { cc?: unknown } | null)?.cc) ? (row.template_data as { cc: string[] }).cc : undefined,
           bcc: Array.isArray((row.template_data as { bcc?: unknown } | null)?.bcc)
             ? ((row.template_data as { bcc: string[] }).bcc)
             : undefined,

@@ -33,7 +33,7 @@ export function paymentsReport(orders: Row[], labels: Record<string, string>, no
   const byNewest = [...paid].sort((a, b) => str(b.paid_at).localeCompare(str(a.paid_at)));
   return {
     title: "Financial Report",
-    subtitle: `Payments received through Cashfree, up to ${istDate(now.toISOString())}`,
+    subtitle: `Online payments received, up to ${istDate(now.toISOString())}`,
     filename: `LIT-Financial-Report-${fileDay(now)}`,
     facts: [["Paid orders", String(paid.length)], ["Not paid", String(orders.length - paid.length)], ["GST collected", money(gst)], ["Total received", money(total(paid))]],
     summary: paid.length
@@ -50,7 +50,7 @@ export function paymentsReport(orders: Row[], labels: Record<string, string>, no
       rows: byNewest.map((o) => [istDate(o.paid_at), lines(o.customer_name, o.company_name, o.customer_email), lines(purpose(o), o.item_name === purpose(o) ? "" : o.item_name), str(o.order_reference), money(num(o.total_paise))]),
     },
     csv: {
-      headers: ["Order reference", "Status", "Created (IST)", "Paid (IST)", "Service", "Item", "Customer", "Company", "Email", "Phone", "Price (INR)", "GST (INR)", "Total (INR)", "Payment method", "Cashfree order", "Cashfree payment"],
+      headers: ["Order reference", "Status", "Created (IST)", "Paid (IST)", "Service", "Item", "Customer", "Company", "Email", "Phone", "Price (INR)", "GST (INR)", "Total (INR)", "Payment method", "Payment order ID", "Payment ID"],
       rows: orders.map((o) => [str(o.order_reference), str(o.status), istStamp(o.created_at), istStamp(o.paid_at), purpose(o), str(o.item_name), str(o.customer_name), str(o.company_name), str(o.customer_email), str(o.customer_phone), num(o.base_paise) / 100, num(o.gst_paise) / 100, num(o.total_paise) / 100, str(o.payment_method), str(o.cashfree_order_id), str(o.cashfree_payment_id)]),
     },
   };

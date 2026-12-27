@@ -108,6 +108,15 @@ export async function confirmConsultation(booking: any, customMeetingUrl?: strin
     return { ok: false, booking, errorCode: emailRes.errorCode || "email_delivery_failed", message: emailRes.message || "Could not dispatch consultation confirmation email." };
   }
 
+  // Arranged in a chat: the same message there. The email has gone out already, so a failure here stops nothing.
+  try {
+    const { tellMeetingChat } = await import("@/lib/orders/service");
+    await tellMeetingChat(booking.id, meetingUrl, slotFormatted);
+  } catch (error) {
+    const { recordFailure } = await import("@/lib/ops/failure");
+    await recordFailure("meeting: chat message", error);
+  }
+
   let remindersScheduled = false;
   try {
     remindersScheduled = await scheduleConsultationReminders({

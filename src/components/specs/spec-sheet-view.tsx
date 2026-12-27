@@ -73,7 +73,6 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
         <div className="max-w-xl mx-auto">
           <PurchaseActions
             layout="row"
-            payLabel={`Pay ${formatPaise(price.totalPaise)}`}
             consultTopic={title}
             item={{
               purpose: "service_starter",

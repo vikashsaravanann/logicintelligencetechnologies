@@ -90,7 +90,7 @@ export default async function PayStatusPage({ params }: { params: Promise<{ refe
         </dl>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-          {view === "failed" ? <RetryPaymentButton reference={order.order_reference} /> : null}
+          {view === "failed" ? <RetryPaymentButton reference={order.order_reference} totalPaise={order.total_paise} /> : null}
           {view === "processing" ? (
             <Link href={`/pay/${order.order_reference}`} className="lit-btn lit-btn-primary justify-center">
               Refresh status

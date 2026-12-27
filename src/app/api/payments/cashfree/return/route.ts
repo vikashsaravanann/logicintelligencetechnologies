@@ -36,10 +36,12 @@ export async function GET(request: NextRequest) {
     if (status === "paid" && order.purpose === "wallet_topup") {
       return NextResponse.redirect(new URL("/console/billing/add-funds?added=1", request.url), { status: 303, headers: { "Cache-Control": "no-store" } });
     }
+    const token = (order.item_options as { orderToken?: string } | null)?.orderToken;
+    if (token) return NextResponse.redirect(new URL(`/order/${token}`, request.url), { status: 303, headers: { "Cache-Control": "no-store" } });
     return back(request, order.order_reference, status);
   } catch (err) {
     console.error("[cashfree-return] settle failed:", order.order_reference, err);
-    await recordFailure("Cashfree payment return", `${order.order_reference}: ${err instanceof Error ? err.message : String(err)}`);
+    await recordFailure("Online payment return", `${order.order_reference}: ${err instanceof Error ? err.message : String(err)}`);
     return back(request, order.order_reference, "processing");
   }
 }

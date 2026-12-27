@@ -67,7 +67,7 @@ export async function GET(request: Request) {
     } catch (err) {
       summary.errors++;
       console.error("[cron/cashfree-reconcile] settle failed", row.order_reference, err instanceof Error ? err.message : err);
-      await recordFailure("Cashfree nightly reconcile", `${row.order_reference}: ${err instanceof Error ? err.message : String(err)}`);
+      await recordFailure("Nightly payment check", `${row.order_reference}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
