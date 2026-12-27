@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Download, Loader2, Mail, Plus, Redo2, RotateCw, Search, Undo2, X } from "lucide-react";
 import { COLUMNS, csv, show, sortValue } from "@/lib/leads-sheet/columns";
-import { emailStep, todayList } from "@/lib/leads-sheet/logic";
+import { doubles, emailStep, todayList } from "@/lib/leads-sheet/logic";
 import { AdminEmpty, adminButton } from "../components/ui";
 import { FilterMenu } from "./FilterMenu";
 import { Grid, type Filters, type Sort } from "./Grid";
@@ -45,6 +45,21 @@ export function LeadsSheet() {
     window.addEventListener("keydown", key);
     return () => { window.removeEventListener("keydown", key); if (timer.current) clearTimeout(timer.current); };
   }, []);
+
+  // Answers from the mailbox come in when the sheet opens, and every ten minutes while it is on the screen.
+  const [answers, setAnswers] = useState<"reading" | "failed" | string | null>(null);
+  useEffect(() => {
+    let stop = false;
+    const read = async () => {
+      if (document.visibilityState !== "visible") return;
+      setAnswers((a) => a ?? "reading");
+      const ok = await fetch("/api/admin/leads-sheet/refresh", { method: "POST" }).then((r) => r.ok, () => false);
+      if (!stop) setAnswers(ok ? new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "failed");
+    };
+    const first = setTimeout(() => void read(), 1500), every = setInterval(() => void read(), 10 * 60_000);
+    return () => { stop = true; clearTimeout(first); clearInterval(every); };
+  }, []);
+  const twice = useMemo(() => doubles(leads ?? []), [leads]);
 
   const here = useMemo(() => (leads ?? []).filter((l) => l.archived === aside), [aside, leads]);
   const rows = useMemo(() => {
@@ -110,6 +125,13 @@ export function LeadsSheet() {
           {Object.entries(filters).map(([k, v]) => <button key={k} type="button" onClick={() => setFilters((f) => { const n = { ...f }; delete n[k]; return n; })} className="inline-flex h-7 items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 font-semibold text-[#1565C0]">{COLUMNS.find((c) => c.key === k)?.title}: {v.length === 1 ? v[0] || "(empty)" : `${v.length} entries`}<X className="h-3 w-3" aria-hidden /><span className="sr-only">Remove this filter</span></button>)}
           {checked.size ? <button type="button" onClick={() => setChecked(new Set())} className="inline-flex h-7 items-center gap-1 rounded-full bg-slate-100 px-2.5 font-semibold text-slate-700">{checked.size} chosen<X className="h-3 w-3" aria-hidden /><span className="sr-only">Choose nothing</span></button> : null}
           <button type="button" onClick={() => setAside(!aside)} aria-pressed={aside} className="inline-flex h-7 items-center rounded-full px-2.5 font-semibold underline-offset-2 hover:underline">{aside ? "Back to all leads" : `Put aside (${leads.length - here.length})`}</button>
+        </div>
+      ) : null}
+      {leads && answers ? <p role="status" className="text-xs text-[var(--lit-text-muted,#52677C)]">{answers === "reading" ? "Reading the mailbox for answers" : answers === "failed" ? "The mailbox could not be read just now. The next try is in ten minutes." : `Mailbox read at ${answers}. Answers by email and WhatsApp come into the sheet by themselves.`}</p> : null}
+      {tab !== "numbers" && twice.length ? (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+          <span className="min-w-0 flex-1">{twice.slice(0, 3).map((t) => `Rows ${t.rows.join(" and ")} have the same ${t.what} “${t.value}”.`).join(" ")} Was one of them changed by mistake?</span>
+          <button type="button" onClick={() => { setTab("all"); setAside(false); setFilters({}); setFind(twice[0].value); }} className={adminButton("secondary", "sm")}>Show the rows</button>
         </div>
       ) : null}
       {error ? <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800"><span>{error}</span><span className="flex gap-1"><button type="button" onClick={() => void load()} className={adminButton("danger", "sm")}><RotateCw className="h-3.5 w-3.5" aria-hidden />Load again</button><button type="button" aria-label="Hide this message" onClick={() => setError(null)} className="rounded-lg p-2"><X className="h-3.5 w-3.5" aria-hidden /></button></span></div> : null}

@@ -104,6 +104,34 @@ export function emailStep(l: Lead): MessageStep | null {
   if (!l.second_on) return 2;
   return l.third_on ? null : 3;
 }
+/** The step of a message on WhatsApp: the same order as by email, also without an email address or after an email came back. */
+export function chatStep(l: Lead): MessageStep | null {
+  return l.answer === "Came back" ? 1 : emailStep({ ...l, email: l.email || "-" });
+}
+/** What the sheet writes down when a WhatsApp message goes out. The next step and its date follow from this. */
+export function chatPatch(l: Lead, today: string): Partial<Lead> | null {
+  const step = chatStep(l);
+  if (!step) return null;
+  if (step === 1) return { first_on: today, way: "WhatsApp", ...(l.answer === "Came back" ? { answer: null, answer_on: null } : {}) };
+  return { [STEP_COLUMN[step]]: today, ...(step === 4 && l.quote_paise === null ? { quote_paise: rupeesToPaise(l.price_now) } : {}) };
+}
+
+/** Rows that look like the same business: often a name that was overwritten by mistake. */
+export function doubles(leads: Lead[]): Array<{ what: "name" | "email" | "website"; value: string; rows: number[] }> {
+  const out: Array<{ what: "name" | "email" | "website"; value: string; rows: number[] }> = [];
+  for (const what of ["name", "email", "website"] as const) {
+    const seen = new Map<string, { value: string; rows: number[] }>();
+    for (const l of leads) {
+      const value = l[what], key = (value ?? "").toLowerCase().replace(what === "name" ? /[^\p{L}\p{N}]/gu : /\s/g, "");
+      if (!value || key.length < 3 || l.archived) continue;
+      const entry = seen.get(key) ?? { value, rows: [] };
+      entry.rows.push(l.no);
+      seen.set(key, entry);
+    }
+    for (const entry of seen.values()) if (entry.rows.length > 1) out.push({ what, ...entry });
+  }
+  return out;
+}
 export const STEP_NAME: Record<MessageStep, string> = { 1: "First message", 2: "Second message", 3: "Last message", 4: "Picture and price" };
 /** The date column that a sent message fills in. */
 export const STEP_COLUMN: Record<MessageStep, "first_on" | "second_on" | "third_on" | "quote_on"> = { 1: "first_on", 2: "second_on", 3: "third_on", 4: "quote_on" };

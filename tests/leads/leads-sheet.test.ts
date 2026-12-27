@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDays, draft, emailStep, isFresh, nextStep, paidAfterwards, tally, todayList, weeks, type Lead } from "@/lib/leads-sheet/logic";
+import { addDays, chatPatch, chatStep, doubles, draft, emailStep, isFresh, nextStep, paidAfterwards, tally, todayList, weeks, type Lead } from "@/lib/leads-sheet/logic";
 import { COLUMNS, alongWith, csv, letter, parse, parseDay, show } from "@/lib/leads-sheet/columns";
 import { bouncedAddress, ownWords, readAnswer } from "@/lib/leads-sheet/answers";
 import { TEMPLATES, letterBase, renderLetter } from "@/lib/leads-sheet/letters";
 import { WEBSITE_REPAIRS } from "@/config/website-repair";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const TODAY = "2026-12-28";
 // An invented business: real leads never stand in this repository.
@@ -152,4 +152,33 @@ test("the Friday numbers count by week", () => {
   assert.deepEqual([w[0].from, w[0].clients, w[0].received], ["2027-01-04", 1, 99900]);
   assert.deepEqual([tally(ls).written, tally(ls).replies, tally(ls).received], [2, 1, 99900]);
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
+});
+
+test("a message on WhatsApp is written down with its day, and the next step follows", () => {
+  const day = "2026-12-27", first = lead({ email: null, whatsapp: "+91 90000 00001" });
+  assert.equal(chatStep(first), 1);
+  assert.deepEqual(chatPatch(first, day), { first_on: day, way: "WhatsApp" });
+  const second = { ...first, ...chatPatch(first, day)! };
+  assert.equal(chatStep(second), 2);
+  assert.deepEqual(chatPatch(second, "2027-01-01"), { second_on: "2027-01-01" });
+  assert.equal(nextStep(second, day).due, "2027-01-01");
+  assert.deepEqual(chatPatch(lead({ first_on: day, answer: "Came back", answer_on: day }), day), { first_on: day, way: "WhatsApp", answer: null, answer_on: null });
+  assert.equal(chatPatch(lead({ answer: "No" }), day), null, "never after a no");
+  assert.deepEqual(chatPatch(lead({ first_on: day, answer: "Send it", price_now: "₹6,999" }), day), { quote_on: day, quote_paise: 699_900 });
+});
+
+test("the sheet finds rows with the same name, email or website", () => {
+  const rows = [lead({ no: 1, name: "Example Interiors", email: "a@example.test", website: "one.test" }), lead({ no: 2, name: "EXAMPLE  interiors", email: "b@example.test", website: "two.test" }), lead({ no: 3, name: "Other", email: "b@example.test", website: "three.test" })];
+  assert.deepEqual(doubles(rows).map((d) => [d.what, d.rows]), [["name", [1, 2]], ["email", [2, 3]]]);
+  assert.deepEqual(doubles([{ ...rows[0], archived: true }, rows[1]]), []);
+});
+
+test("names and addresses cannot be pulled into the next row, and answers come in by themselves", () => {
+  const read = (f: string) => readFileSync(f, "utf8");
+  assert.match(read("src/app/admin/leads-sheet/Grid.tsx"), /every\(\(c\) => c\.daily\) \? \(\s*<span aria-hidden title="Pull down/);
+  assert.match(read("src/app/admin/leads-sheet/LeadsSheet.tsx"), /\/api\/admin\/leads-sheet\/refresh/);
+  const route = read("src/app/api/admin/leads-sheet/refresh/route.ts");
+  assert.ok(route.indexOf('requireCapabilityApi(request, "outreach.manage")') > 0 && route.indexOf('requireCapabilityApi(request, "outreach.manage")') < route.indexOf("await processInboxAutoReplies()"), "only the founder may start it");
+  const chat = read("src/lib/omnichannel/channels.ts");
+  assert.ok(chat.indexOf("await leadAnswer(msg)") > chat.indexOf("await handleFounderCommand(msg)"), "the founder himself is never taken for a lead");
 });

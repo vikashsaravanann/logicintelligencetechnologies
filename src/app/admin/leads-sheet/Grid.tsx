@@ -265,7 +265,8 @@ export function Grid({ store, rows, checked, onCheck, onOpen, onWrite, sort, onS
                 onTwice={(c) => begin({ r, c })} onCheck={(on) => onCheck([l.id], on)} onOpen={() => onOpen(l.id)} onWrite={() => onWrite(l.id)} />
             );
           })}
-          {rows.length && !edit ? (
+          {/* Only for the daily columns: a name or an address must never slip into the next row by accident. */}
+          {rows.length && !edit && cols.slice(c0, c1 + 1).every((c) => c.daily) ? (
             <span aria-hidden title="Pull down to fill the cells below" onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); dragging.current = "fill"; setFill(r1); }}
               className="absolute z-20 h-2.5 w-2.5 cursor-crosshair touch-none rounded-[2px] border border-white bg-[#1565C0]" style={{ top: HEAD + (r1 + 1) * ROW - 6, left: cols[c1].left + cols[c1].width - 6 }} />
           ) : null}

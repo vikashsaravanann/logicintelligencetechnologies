@@ -507,6 +507,17 @@ async function languageFor(msg: InboundMessage): Promise<{ kind: "ask" } | { kin
   }
 }
 
+async function leadAnswer(msg: InboundMessage): Promise<{ name: string; first: boolean } | null> {
+  try {
+    const { takeChatAnswer } = await import("@/lib/leads-sheet/inbox");
+    return await takeChatAnswer(msg.chatId, msg.text, new Date());
+  } catch (error) {
+    const { recordFailure } = await import("@/lib/ops/failure");
+    await recordFailure("leads sheet: WhatsApp answer", error);
+    return null;
+  }
+}
+
 /** Store the message, answer it (unless an admin has taken over the chat) and send the reply. */
 export async function handleInbound(msg: InboundMessage): Promise<void> {
   const fresh = await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "in", body: msg.text, sender_name: msg.senderName, external_id: msg.externalId });
@@ -526,6 +537,15 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   const { handleFounderCommand } = await import("./founder");
   if (await handleFounderCommand(msg)) return;
   const paused = await humanTakeover(msg.channel, msg.chatId);
+  // An answer to one of our letters belongs into the leads sheet and to the founder, not to the assistant.
+  const answered = msg.channel === "whatsapp" ? await leadAnswer(msg) : null;
+  if (answered) {
+    if (paused || !answered.first) return;
+    const body = formatForChannel("Thank you for your answer. Vikash Saravanan reads it and writes back to you personally.", msg.channel);
+    const ok = await sendChannelMessage(msg.channel, msg.chatId, body);
+    await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body, status: ok ? "sent" : "failed" });
+    return;
+  }
   if (paused && wantsBot(msg.text)) {
     await db
       .from("channel_chats")

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Archive, Check, Copy, ExternalLink, Mail, MessageCircle, Phone, X } from "lucide-react";
 import { COLUMNS, editText, parse } from "@/lib/leads-sheet/columns";
-import { SIGN_OFF, STEP_NAME, callSentence, draft, emailStep, nextStep, phoneDigits, showDay } from "@/lib/leads-sheet/logic";
+import { SIGN_OFF, STEP_NAME, callSentence, chatPatch, chatStep, draft, emailStep, nextStep, phoneDigits, showDay } from "@/lib/leads-sheet/logic";
 import { AdminPill, adminButton } from "../components/ui";
 import type { LeadStore } from "./store";
 
@@ -19,6 +19,7 @@ export function LeadPanel({ store, id, onClose, onWrite, say }: { store: LeadSto
   const [picture, setPicture] = useState<{ id: string; url: string } | null>(null);
   const [sent, setSent] = useState<Sent[]>([]);
   const [tanglish, setTanglish] = useState(false);
+  const [chatted, setChatted] = useState<string | null>(null);
   const box = useRef<HTMLElement>(null);
   const shot = lead?.shot ?? null, changed = lead?.updated_at;
 
@@ -42,7 +43,15 @@ export function LeadPanel({ store, id, onClose, onWrite, say }: { store: LeadSto
 
   const step = nextStep(lead, today), mail = emailStep(lead), india = lead.country === "IN";
   const sentence = callSentence(lead, tanglish);
-  const d = draft(lead, mail ?? 1, tanglish);
+  const d = draft(lead, mail ?? chatStep(lead) ?? 1, tanglish);
+  // The message opens in WhatsApp with one tap; the sheet writes down the day, so that the next step comes by itself.
+  const chat = () => {
+    const patch = chatPatch(lead, today);
+    if (!patch) return;
+    void save([{ id: lead.id, patch }]);
+    setChatted(lead.id);
+    say("Noted: message on WhatsApp today. Did you not send it? Press “Not sent”.");
+  };
   const letter = [...d.paragraphs, SIGN_OFF.join("\n")].join("\n\n");
   const copy = (text: string, what: string) => { void navigator.clipboard.writeText(text).then(() => say(`${what} copied.`), () => say("Copying is not allowed in this browser.")); };
   const put = (key: string, text: string) => {
@@ -83,7 +92,8 @@ export function LeadPanel({ store, id, onClose, onWrite, say }: { store: LeadSto
           <div className="mt-3 flex flex-wrap gap-2">
             {mail ? <button type="button" onClick={() => onWrite(lead.id)} className={adminButton("primary", "sm")}><Mail className="h-3.5 w-3.5" aria-hidden />{STEP_NAME[mail]}</button> : null}
             {lead.phone && india ? <a href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`} className={adminButton("secondary", "sm")}><Phone className="h-3.5 w-3.5" aria-hidden />Call</a> : null}
-            {lead.whatsapp ? <a href={`https://wa.me/${phoneDigits(lead.whatsapp)}?text=${encodeURIComponent(letter)}`} target="_blank" rel="noopener noreferrer" className={adminButton("secondary", "sm")}><MessageCircle className="h-3.5 w-3.5" aria-hidden />WhatsApp</a> : null}
+            {lead.whatsapp ? <a href={`https://wa.me/${phoneDigits(lead.whatsapp)}?text=${encodeURIComponent(letter)}`} target="_blank" rel="noopener noreferrer" onClick={chat} className={adminButton("secondary", "sm")}><MessageCircle className="h-3.5 w-3.5" aria-hidden />WhatsApp</a> : null}
+            {chatted === lead.id ? <button type="button" onClick={() => { store.undo(); setChatted(null); say("The note was taken back."); }} className={adminButton("ghost", "sm")}>Not sent</button> : null}
             {lead.url || lead.website ? <a href={lead.url ?? `https://${lead.website}`} target="_blank" rel="noopener noreferrer nofollow" className={adminButton("secondary", "sm")}><ExternalLink className="h-3.5 w-3.5" aria-hidden />Website</a> : null}
             <button type="button" onClick={() => copy(`${d.subject}\n\n${letter}`, "The message was")} className={adminButton("secondary", "sm")}><Copy className="h-3.5 w-3.5" aria-hidden />Copy message</button>
           </div>
