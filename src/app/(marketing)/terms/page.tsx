@@ -37,7 +37,7 @@ export default function TermsOfServicePage() {
           <p className="text-base leading-relaxed">
             These Terms of Service (&ldquo;Terms&rdquo;) constitute a legally binding agreement between you
             (&ldquo;Client&rdquo;, &ldquo;User&rdquo;, or &ldquo;Organization&rdquo;) and{" "}
-            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, {COMPANY.address}), governing your access to{" "}
+            <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;, {COMPANY.address}), governing your access to{" "}
             <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff portals,
             custom engineering engagements, AI SaaS products (Health Care, Logic Voice, Groundline), and omnichannel
             messaging agents.
@@ -106,7 +106,7 @@ export default function TermsOfServicePage() {
               LIT does not offer free trials, free demos or free prototypes. Published prices are <strong>starting
               prices</strong>; the final price for custom work depends on your requirements and is fixed in your written
               quotation and agreement. A consultation costs <strong>₹49</strong>, paid when you book. All payments are made
-              online through <strong>Logic Intelligence Technologies</strong>; LIT never asks for card or UPI PINs and does not store
+              online through <strong>Logic&nbsp;Intelligence&nbsp;Technologies</strong>; LIT never asks for card or UPI PINs and does not store
               card details. An invoice and payment receipt are emailed automatically once payment is confirmed.
               Ongoing maintenance, response times and small improvements are governed by the active{" "}
               <Link href="/maintenance/plans" className="text-[#1565C0] font-semibold underline">Maintenance Plan</Link>{" "}

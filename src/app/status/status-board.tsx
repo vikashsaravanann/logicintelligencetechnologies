@@ -74,7 +74,7 @@ export function StatusBoard() {
     <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-950 sm:px-8">
       <div className="mx-auto w-full max-w-3xl">
         <p className="text-sm font-semibold tracking-wide text-slate-600">
-          Logic Intelligence Technologies
+          Logic&nbsp;Intelligence&nbsp;Technologies
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Platform status</h1>
         <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">

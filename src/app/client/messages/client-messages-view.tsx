@@ -178,7 +178,7 @@ export default function ClientMessagesView({ userEmail, threadId: knownThread, i
                 </span>
               </div>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                Logic Intelligence Technologies, Coimbatore
+                Logic&nbsp;Intelligence&nbsp;Technologies, Coimbatore
               </p>
             </div>
           </div>

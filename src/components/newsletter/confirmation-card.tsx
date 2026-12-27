@@ -11,7 +11,7 @@ export function ConfirmationCard({ ok, title, text }: { ok: boolean; title: stri
       <section className="mx-auto w-full max-w-lg rounded-3xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-sm sm:p-10">
         <div className="mb-6 flex items-center gap-3 border-b border-[var(--lit-border-light,#DFE7EF)] pb-6">
           <Image src={COMPANY.logoIconPath} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl border border-[var(--lit-border-light,#DFE7EF)] object-cover" />
-          <p className="min-w-0 text-sm font-bold text-[var(--lit-navy,#0B2545)]">{COMPANY.displayName}</p>
+          <p className="min-w-0 text-sm font-bold text-[var(--lit-navy,#0B2545)]">{COMPANY.nameOnOneLine}</p>
         </div>
         <Icon aria-hidden className={`h-10 w-10 ${ok ? "text-[var(--lit-teal-text,#0F766E)]" : "text-amber-600"}`} />
         <h1 className="mt-4 font-poppins text-2xl font-bold text-[var(--lit-navy,#0B2545)]">{title}</h1>

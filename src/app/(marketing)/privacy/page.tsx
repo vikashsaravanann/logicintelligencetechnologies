@@ -6,6 +6,7 @@ import { LegalPageHero } from "@/components/legal/LegalPageHero";
 import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
 import { ProductLegalSection } from "@/components/legal/ProductLegalSection";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — DPDP Act 2023 Compliance | LIT",
@@ -80,7 +81,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <p className="text-base leading-relaxed">
-            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, headquartered at {COMPANY.address}) operates{" "}
+            <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;, headquartered at {COMPANY.address}) operates{" "}
             <span className="font-mono text-xs text-[#121826]">{COMPANY.websiteUrl}</span>, our client/staff/admin
             delivery portals, Health Care clinical software, Logic Voice conversational telephony, Groundline visual
             biometrics, and omnichannel AI agents. We process personal and enterprise data strictly in compliance with
@@ -96,7 +97,7 @@ export default function PrivacyPolicyPage() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs leading-relaxed">
               <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
                 <span className="font-bold text-[#121826] block text-sm">Data Fiduciary (Direct Operations)</span>
-                <p className="mt-1 font-semibold text-[#1565C0]">{COMPANY.legalName}</p>
+                <p className="mt-1 font-semibold text-[#1565C0]">{COMPANY.nameOnOneLine}</p>
                 <p className="mt-1 text-[#475569]">
                   Determines the lawful purposes and means of processing for website inquiries, consultation bookings,
                   commercial quotations, invoicing, and authenticated portal administration.
@@ -156,7 +157,7 @@ export default function PrivacyPolicyPage() {
                     <tr key={row.category}>
                       <td data-label="Category" className="p-4 font-bold text-[#121826] align-top">{row.category}</td>
                       <td data-label="Data processed" className="p-4 align-top">{row.elements}</td>
-                      <td data-label="Lawful purpose" className="p-4 align-top">{row.purpose}</td>
+                      <td data-label="Lawful purpose" className="p-4 align-top">{oneLineText(row.purpose)}</td>
                       <td data-label="Retention" className="p-4 align-top font-mono text-[11px] text-[#52677C]">{row.retention}</td>
                     </tr>
                   ))}
@@ -173,7 +174,7 @@ export default function PrivacyPolicyPage() {
             <p className="text-xs sm:text-sm leading-relaxed">
               LIT hosts application workloads on <strong>Vercel</strong> (global edge compute) and persists relational
               data on <strong>Supabase</strong> (managed PostgreSQL with RLS and encrypted object storage). Online payments
-              are processed through <strong>RBI-authorised payment gateway infrastructure</strong> integrated by Logic Intelligence Technologies; it receives
+              are processed through <strong>RBI-authorised payment gateway infrastructure</strong> integrated by Logic&nbsp;Intelligence&nbsp;Technologies; it receives
               your name, email, phone and the order amount to complete the payment. Emails are sent through{" "}
               <strong>Zoho Mail</strong> over authenticated SMTP with DKIM. Any cross-border processing adheres to DPDP Act 2023 statutory restrictions and contractual
               confidentiality bindings.

@@ -115,7 +115,7 @@ test("full-screen onboarding, preserved splash + launch cue, and 3-beat morph tr
   const splash = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopSplash.tsx"), "utf8");
   assert.doesNotMatch(splash, /Opus 0\.1|Cadence 0\.1|Symphony 0\.1/);
   assert.doesNotMatch(splash, />Click anywhere to continue</);
-  assert.match(splash, /Engineered by Logic Intelligence Technologies/);
+  assert.match(splash, /Engineered by Logic&nbsp;Intelligence&nbsp;Technologies/);
   assert.match(splash, /triggerSensory\("launch"\)/);
 
   const gate = readFileSync(join(ROOT, "src/features/logic-ai/desktop/DesktopGate.tsx"), "utf8");

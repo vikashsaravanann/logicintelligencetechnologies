@@ -9,6 +9,7 @@ import { productsData, PRODUCT_HOME_ROUTES } from "@/data/productsData";
 import { CheckCircle2, Cpu, ArrowRight } from "lucide-react";
 import SafeImage from "@/components/ui/safe-image";
 import CTASection from "@/components/ui/cta-section";
+import { oneLineText } from "@/lib/brand-name";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -140,7 +141,7 @@ export default async function ProductDetailPage({ params }: Props) {
           </p>
 
           <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-4xl font-normal">
-            {prod.description}
+            {oneLineText(prod.description)}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-4">
@@ -220,7 +221,7 @@ export default async function ProductDetailPage({ params }: Props) {
                   className="flex items-start gap-3 text-sm text-[var(--lit-ink,#121826)] p-3 rounded-xl bg-[#F7F9FC] border border-[#DFE7EF]"
                 >
                   <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed font-medium">{f}</span>
+                  <span className="leading-relaxed font-medium">{oneLineText(f)}</span>
                 </div>
               ))}
             </div>

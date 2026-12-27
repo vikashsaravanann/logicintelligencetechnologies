@@ -44,7 +44,7 @@ export function LoginShowcase() {
           Meet Logic Super Intelligence
         </h2>
         <p className="mt-4 text-[16px] leading-relaxed text-[#52677C] sm:text-[18px]">
-          Logic Super Intelligence is an AI assistant built by Logic Intelligence Technologies and grounded to be accurate, transparent, and fast for your best work.
+          Logic Super Intelligence is an AI assistant built by Logic&nbsp;Intelligence&nbsp;Technologies and grounded to be accurate, transparent, and fast for your best work.
         </p>
       </div>
 

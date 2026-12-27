@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocsShell } from "@/app/docs/components/DocsShell";
+import { oneLineText } from "@/lib/brand-name";
 
 const LEGAL: Record<string, { title: string; body: string }> = {
   "refund-policy": {
@@ -35,7 +36,7 @@ export default async function DocsLegalPage({ params }: { params: Promise<{ slug
   return (
     <DocsShell eyebrow="Legal & Disclosures" title={item.title} subtitle="Transparent API & platform commercial terms.">
       <div className="mx-auto max-w-3xl space-y-6">
-        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700">{item.body}</p>
+        <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700">{oneLineText(item.body)}</p>
         <Link href="/refund-policy" className="inline-block text-xs font-semibold text-[#0B94DE] hover:underline">
           View Company Refund Policy →
         </Link>

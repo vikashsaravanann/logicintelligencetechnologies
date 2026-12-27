@@ -63,7 +63,7 @@ export default async function SharedChatPage({ params }: { params: Promise<{ slu
         <SharedChat messages={messages} />
         <div className="mt-10 rounded-[28px] bg-[var(--lit-cloud,#F7F9FC)] p-6 text-center ring-1 ring-black/5">
           <p className="text-[16px] font-semibold text-[var(--lit-ink,#0F172A)]">Continue this conversation</p>
-          <p className="mt-1 text-[14px] text-[var(--lit-text-muted,#52677C)]">Sign in with your Logic Intelligence Technologies account to keep chatting from here.</p>
+          <p className="mt-1 text-[14px] text-[var(--lit-text-muted,#52677C)]">Sign in with your Logic&nbsp;Intelligence&nbsp;Technologies account to keep chatting from here.</p>
           <Link href={`/logic/new?continue=${encodeURIComponent(slug)}`} className="mt-4 inline-flex h-11 items-center rounded-full bg-[#0EA5E9] px-6 text-[14.5px] font-semibold text-white hover:bg-[#0284C7]">
             Continue this chat
           </Link>

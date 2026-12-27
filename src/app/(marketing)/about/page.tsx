@@ -22,6 +22,7 @@ import {
   ArrowRight,
   CheckCircle2,
 } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
@@ -108,7 +109,7 @@ export default function AboutPage() {
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center gap-4">
           <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#1565C0]">
             <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-            Logic Intelligence Technologies · Coimbatore
+            Logic&nbsp;Intelligence&nbsp;Technologies · Coimbatore
           </span>
 
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] leading-[1.08] tracking-tight">
@@ -116,7 +117,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
-            {FOUNDER.companyOverview}
+            {oneLineText(FOUNDER.companyOverview)}
           </p>
         </div>
       </section>
@@ -204,9 +205,9 @@ export default function AboutPage() {
               </span>
 
               <div className="space-y-4 text-sm sm:text-base text-[var(--lit-text-muted)] leading-relaxed">
-                <p>{FOUNDER.shortBio}</p>
+                <p>{oneLineText(FOUNDER.shortBio)}</p>
                 <p className="text-slate-700 font-medium">
-                  At Logic Intelligence Technologies, every system is designed around deterministic principles: strict schema validation, robust microservices, test automation, and measurable operational ROI.
+                  At Logic&nbsp;Intelligence&nbsp;Technologies, every system is designed around deterministic principles: strict schema validation, robust microservices, test automation, and measurable operational ROI.
                 </p>
               </div>
 
@@ -275,7 +276,7 @@ export default function AboutPage() {
                     {item.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-[var(--lit-text-muted)] leading-relaxed">
-                    {item.body}
+                    {oneLineText(item.body)}
                   </p>
                 </div>
               </div>
@@ -315,7 +316,7 @@ export default function AboutPage() {
                     {v.title}
                   </h3>
                   <p className="text-[var(--lit-text-muted)] text-xs sm:text-sm leading-relaxed">
-                    {v.desc}
+                    {oneLineText(v.desc)}
                   </p>
                 </div>
               </div>

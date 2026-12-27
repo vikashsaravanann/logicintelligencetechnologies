@@ -23,7 +23,7 @@ export function PrivateDocumentBrandHeader({
         />
         <div className="text-left">
           <p className="text-base sm:text-lg font-extrabold tracking-tight text-[#121826]">
-            Logic Intelligence Technologies
+            Logic&nbsp;Intelligence&nbsp;Technologies
           </p>
           {subtitle ? (
             <p className="text-xs font-mono text-[#52677C]">{subtitle}</p>

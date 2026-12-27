@@ -315,7 +315,7 @@ export function MessageActions({
               })}
             </ul>
           ) : (
-            <p className="text-[14.5px] text-[var(--lit-text-muted,#52677C)]">This reply was written from the model&apos;s own knowledge and Logic Intelligence Technologies&apos; verified information. No live web sources were used.</p>
+            <p className="text-[14.5px] text-[var(--lit-text-muted,#52677C)]">This reply was written from the model&apos;s own knowledge and Logic&nbsp;Intelligence&nbsp;Technologies&apos; verified information. No live web sources were used.</p>
           )}
         </GlassSheet>
       ) : null}

@@ -6,6 +6,7 @@ import { AppHeader } from "@/features/groundline/components/layout/AppHeader";
 import { ButtonLink } from "@/features/groundline/components/design/Button";
 import { Reveal } from "@/features/groundline/components/design/Reveal";
 import { companyProfile as profile } from "@/features/groundline/content/creator";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "About Groundline",
@@ -28,10 +29,10 @@ export default function AboutPage() {
                 <Building2 className="h-16 w-16" aria-hidden="true" />
               </div>
               <div className="flex flex-col items-center gap-4 md:items-start">
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gl-purple-accent">A Logic Intelligence Technologies product</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gl-purple-accent">A Logic&nbsp;Intelligence&nbsp;Technologies product</span>
                 <h1 className="text-balance text-4xl font-extrabold tracking-tight text-gl-ink sm:text-5xl">About Groundline</h1>
-                <p className="text-lg font-semibold text-gl-navy">Built by {profile.company}</p>
-                <p className="max-w-2xl text-base leading-relaxed text-gl-ink-soft">{profile.introduction}</p>
+                <p className="text-lg font-semibold text-gl-navy">Built by {oneLineText(profile.company)}</p>
+                <p className="max-w-2xl text-base leading-relaxed text-gl-ink-soft">{oneLineText(profile.introduction)}</p>
                 <p className="text-sm text-gl-muted">{profile.location} · Founded by {profile.founder}, {profile.founderTitle}.</p>
                 <div className="flex flex-wrap justify-center gap-3 md:justify-start">
                   <Link href="/about" className="inline-flex items-center gap-2 rounded-full border border-gl-line bg-white px-4 py-2 text-sm font-semibold text-gl-ink hover:bg-gl-cloud">
@@ -74,7 +75,7 @@ export default function AboutPage() {
               </div>
               <ul className="mx-auto mt-6 grid max-w-3xl gap-3 sm:grid-cols-2">
                 {profile.technicalFocus.map((item) => (
-                  <li key={item} className="rounded-2xl bg-white/80 p-4 text-sm leading-relaxed text-gl-ink-soft">{item}</li>
+                  <li key={item} className="rounded-2xl bg-white/80 p-4 text-sm leading-relaxed text-gl-ink-soft">{oneLineText(item)}</li>
                 ))}
               </ul>
             </section>

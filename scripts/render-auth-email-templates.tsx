@@ -10,6 +10,7 @@ import { EmailBody, EmailCard, EmailContent, EmailMuted, EmailNotice } from "../
 import { EmailButton } from "../emails/components/email-button";
 import { EMAIL } from "../emails/components/email-styles";
 import { COMPANY } from "../src/config/company";
+import { oneLineName } from "../src/lib/brand-name";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATE_DIRECTORY = path.join(ROOT, "supabase", "templates");
@@ -146,7 +147,7 @@ async function main(): Promise<void> {
       const original = await readFile(outputPath, "utf8");
       const renderedHtml = await render(<AuthEmail template={template} />);
       assert.equal(renderedHtml.split(SENTINEL_URL).length - 1, 3, `${template.filename}: sentinel count mismatch`);
-      const html = `${renderedHtml.split(SENTINEL_URL).join(CONFIRMATION_URL).trim()}\n`;
+      const html = `${oneLineName(renderedHtml.split(SENTINEL_URL).join(CONFIRMATION_URL).trim())}\n`;
       verifyHtml(html, template, original);
       if (checkOnly) assert.equal(original, html, `${template.filename}: stale generated HTML; run npm run emails:auth`);
       return { template, original, html, outputPath };

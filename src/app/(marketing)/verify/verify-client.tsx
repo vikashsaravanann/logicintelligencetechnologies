@@ -190,7 +190,7 @@ export default function AgreementHashVerifier() {
               <DrawnCheck reduce={reduce} />
               <div className="flex-1 space-y-3">
                 <div>
-                  <p className="text-base font-bold text-emerald-900">Verified — issued by Logic Intelligence Technologies</p>
+                  <p className="text-base font-bold text-emerald-900">Verified — issued by Logic&nbsp;Intelligence&nbsp;Technologies</p>
                   <p className="text-xs text-emerald-800 mt-0.5">This code matches a document in our records exactly.</p>
                 </div>
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">

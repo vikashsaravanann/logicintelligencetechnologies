@@ -13,6 +13,7 @@ import {
   type ServiceStarterPlan,
 } from "@/config/catalog";
 import { STARTER_PAYMENT_TERMS, type SpecSheet } from "@/data/specSheets";
+import { oneLineText } from "@/lib/brand-name";
 
 interface SpecSheetViewProps {
   /** "Package Specifications" or "Service Specifications". */
@@ -52,9 +53,9 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
         </span>
 
         <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] mb-4 tracking-tight leading-[1.08] text-balance">
-          {title}
+          {oneLineText(title)}
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto mb-7 leading-relaxed text-pretty">{subtitle}</p>
+        <p className="text-base sm:text-lg text-slate-600 max-w-3xl mx-auto mb-7 leading-relaxed text-pretty">{oneLineText(subtitle)}</p>
 
         <CurrencyToggle className="mb-5" />
         <div className="mb-2">
@@ -101,8 +102,8 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
                   <CheckCircle2 className="w-5 h-5 text-[#1565C0]" aria-hidden />
                 </span>
                 <span>
-                  <span className="block text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{item.title}</span>
-                  <span className="block text-slate-600 text-sm leading-relaxed mt-1">{item.desc}</span>
+                  <span className="block text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{oneLineText(item.title)}</span>
+                  <span className="block text-slate-600 text-sm leading-relaxed mt-1">{oneLineText(item.desc)}</span>
                 </span>
               </li>
             ))}
@@ -192,7 +193,7 @@ export default function SpecSheetView({ eyebrow, title, subtitle, plan, sheet, h
               </span>
               <span>
                 <strong className="block text-[#1565C0] font-mono text-xs uppercase tracking-wider font-semibold mb-1">{step.day}</strong>
-                <span className="text-slate-700 text-sm leading-relaxed">{step.desc}</span>
+                <span className="text-slate-700 text-sm leading-relaxed">{oneLineText(step.desc)}</span>
               </span>
             </li>
           ))}

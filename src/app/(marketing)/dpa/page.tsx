@@ -36,7 +36,7 @@ export default function DataProcessingAddendumPage() {
           <p className="text-base leading-relaxed">
             This Data Processing Addendum (&ldquo;DPA&rdquo;) forms part of the Master Services Agreement or executed
             Statement of Work between the Client (&ldquo;Data Fiduciary&rdquo;) and{" "}
-            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;, &ldquo;Data Processor&rdquo;). It governs the
+            <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;, &ldquo;Data Processor&rdquo;). It governs the
             processing of personal, clinical, voice, and operational data across Health Care, Logic Voice, Groundline,
             and custom omnichannel AI agents.
           </p>

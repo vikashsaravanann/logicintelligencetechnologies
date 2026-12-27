@@ -13,6 +13,7 @@ import { clampDescription, pageMetadata, pageTitle } from "@/lib/seo/metadata";
 import { jobPostings } from "@/lib/seo/schema";
 import { getFilledRolesMap } from "@/lib/jobs/filled-roles";
 import { RoleCard } from "@/components/jobs/role-card";
+import { oneLineText } from "@/lib/brand-name";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -58,7 +59,7 @@ export default async function JobCategoryPage({ params }: { params: Promise<{ sl
             All teams
           </Link>
           <h1 className="mt-5 text-3xl font-bold tracking-tight text-[#0B2545] sm:text-5xl">{category.label}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg">{category.blurb}</p>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#475569] sm:text-lg">{oneLineText(category.blurb)}</p>
           <p className="mt-4 text-sm font-medium text-[#64748B]">
             {roles.length} {roles.length === 1 ? "role" : "roles"} · {ROLE_WORK_MODE} · {ROLE_LOCATION_NOTE}
           </p>

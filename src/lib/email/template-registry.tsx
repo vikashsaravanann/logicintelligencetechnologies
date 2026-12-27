@@ -1,6 +1,7 @@
 import * as React from "react";
 import { OPERATIONAL_NOTICE_PREVIEWS } from "@/emails/operational-notice-previews";
 import { render } from "@react-email/components";
+import { oneLineName } from "@/lib/brand-name";
 
 // Template Imports
 import AdminGenericEmail from "@/emails/admin-generic-email";
@@ -1162,7 +1163,7 @@ export async function renderTemplatePreview(key: string) {
   }
 
   const el = def.getElement();
-  const html = await render(el);
+  const html = oneLineName(await render(el));
   const plainText = await render(el, { plainText: true });
 
   const linkMatches = html.match(/href="([^"]+)"/g) || [];

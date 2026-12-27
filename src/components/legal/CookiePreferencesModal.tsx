@@ -109,7 +109,7 @@ export function CookiePreferencesModal({ onClose }: { onClose: () => void }) {
         <div className="relative mb-3 flex items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#475569] dark:text-[#94A3B8]">
-              Logic Intelligence Technologies
+              Logic&nbsp;Intelligence&nbsp;Technologies
             </p>
             <h2 id="cookie-prefs-title" className="mt-0.5 text-[19px] font-bold tracking-tight text-[#0B2545] dark:text-white">
               Your Privacy &amp; Cookie Choices
@@ -126,7 +126,7 @@ export function CookiePreferencesModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="relative mb-5 text-[12.5px] leading-relaxed text-[#475569] dark:text-[#94A3B8]">
-          Manage how browser storage and optional cookies are used across Logic Intelligence Technologies and Logic Super Intelligence, aligned with India&apos;s DPDP Act 2023. Read our{" "}
+          Manage how browser storage and optional cookies are used across Logic&nbsp;Intelligence&nbsp;Technologies and Logic Super Intelligence, aligned with India&apos;s DPDP Act 2023. Read our{" "}
           <Link href="/privacy" onClick={onClose} className="font-semibold text-[#1565C0] underline underline-offset-2 hover:opacity-80 dark:text-[#60A5FA]">
             Privacy Policy
           </Link>

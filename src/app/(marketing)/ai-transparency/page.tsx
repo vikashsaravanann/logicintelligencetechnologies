@@ -58,7 +58,7 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         <p>AI can be wrong, out of date or incomplete, and can state wrong things confidently. Always check important information.</p>
         <p>
           AI output from our products is <strong>not</strong> legal, medical, financial, tax or other professional advice. Prices, timelines and scope from
-          Logic Super Intelligence are estimates; only a written quotation or agreement from {COMPANY.legalName} is binding.
+          Logic Super Intelligence are estimates; only a written quotation or agreement from {COMPANY.nameOnOneLine} is binding.
         </p>
       </>
     ),

@@ -1,5 +1,7 @@
 import React from "react";
 import { BackButton } from "@/components/navigation/back-button";
+import { oneLineText } from "@/lib/brand-name";
+import { NameFit } from "@/components/ui/name-fit";
 
 export interface LegalPageHeroProps {
   eyebrow: string;
@@ -24,11 +26,11 @@ export function LegalPageHero({ eyebrow, title, description }: LegalPageHeroProp
             {eyebrow}
           </span>
           <h1 className="max-w-3xl text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
-            {title}
+            <NameFit>{title}</NameFit>
           </h1>
           {description ? (
             <p className="max-w-2xl text-sm sm:text-base text-[#52677C] leading-relaxed">
-              {description}
+              {oneLineText(description)}
             </p>
           ) : null}
         </div>

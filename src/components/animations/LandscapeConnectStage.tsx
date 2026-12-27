@@ -121,7 +121,7 @@ export function LandscapeConnectStage({
         </div>
 
         {/* Wide Horizontal 3-Node Stage (stacks cleanly on phones) */}
-        <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1fr)_minmax(130px,180px)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(130px,180px)_minmax(0,1fr)]">
           {/* Left Node: Client */}
           <motion.div
             initial={false}
@@ -133,7 +133,7 @@ export function LandscapeConnectStage({
               <ClientIcon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
+              <p className="text-[11px] font-semibold uppercase tracking-normal text-[var(--lit-text-muted,#52677C)]">
                 Client Surface
               </p>
               <p className="break-words text-[14.5px] font-semibold text-[var(--lit-ink,#0B2545)]">
@@ -147,7 +147,7 @@ export function LandscapeConnectStage({
 
           {/* Center Flow Conduit (Horizontal on md+, concise pill on mobile) */}
           <div className="relative flex flex-col items-center justify-center py-1">
-            <div className="relative hidden h-10 w-full items-center justify-center md:flex">
+            <div className="relative hidden h-10 w-full items-center justify-center lg:flex">
               <svg viewBox="0 0 180 40" className="h-10 w-full overflow-visible" aria-hidden="true">
                 <defs>
                   <linearGradient id="lit-conduit-grad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -201,14 +201,14 @@ export function LandscapeConnectStage({
             initial={false}
             animate={{ opacity: 1, x: 0 }}
             transition={SPRING_GENTLE}
-            className="lit-liquid-inner flex items-center gap-3.5 rounded-2xl p-4"
+            className="lit-liquid-inner flex flex-col items-start gap-2.5 rounded-2xl p-4 min-[380px]:flex-row min-[380px]:items-center min-[380px]:gap-3.5"
           >
             <div className="shrink-0">
               <LogicOrbLogo size={44} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-                Logic Intelligence Technologies
+              <p className="text-[11px] font-semibold uppercase tracking-normal text-[var(--lit-text-muted,#52677C)]">
+                Logic&nbsp;Intelligence&nbsp;Technologies
               </p>
               <p className="break-words text-[14.5px] font-semibold text-[var(--lit-ink,#0B2545)]">
                 Logic Super Intelligence

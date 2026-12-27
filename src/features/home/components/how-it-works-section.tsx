@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Search, PenTool, Code, Rocket, CheckCircle2 } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
 
 export default function HowItWorksSection() {
   const steps = [
@@ -57,7 +58,7 @@ export default function HowItWorksSection() {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6 relative">
           {steps.map((step, i) => (
             <motion.div
               key={i}
@@ -78,14 +79,14 @@ export default function HowItWorksSection() {
                 </div>
 
                 <h3 className="text-lg font-display font-bold text-[#121826] mb-1.5 group-hover:text-[#1565C0] transition-colors">
-                  {step.title}
+                  {oneLineText(step.title)}
                 </h3>
                 <span className="text-[11px] font-mono text-[#52677C] block mb-3 font-medium">
                   {step.badge}
                 </span>
 
                 <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed mb-6">
-                  {step.desc}
+                  {oneLineText(step.desc)}
                 </p>
               </div>
 

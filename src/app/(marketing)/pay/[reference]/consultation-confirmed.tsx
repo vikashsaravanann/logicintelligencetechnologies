@@ -78,7 +78,7 @@ export default function ConsultationConfirmed({ order, booking }: { order: Payme
             Your consultation is booked, {firstName}
           </h1>
           <p className="lit-confirm-up mt-3 text-sm sm:text-base text-slate-600 max-w-xl mx-auto leading-relaxed" style={{ animationDelay: "1.1s" }}>
-            Thank you for booking with {COMPANY.displayName}. We will send you the Google Meet link shortly.
+            Thank you for booking with {COMPANY.nameOnOneLine}. We will send you the Google Meet link shortly.
           </p>
         </div>
 
@@ -108,7 +108,7 @@ export default function ConsultationConfirmed({ order, booking }: { order: Payme
               ))}
             </dl>
             <p className="mt-4 text-xs text-slate-500 leading-relaxed">
-              Paid securely through Logic Intelligence Technologies. Keep the order number for any questions about this payment.
+              Paid securely through Logic&nbsp;Intelligence&nbsp;Technologies. Keep the order number for any questions about this payment.
             </p>
           </section>
         </div>

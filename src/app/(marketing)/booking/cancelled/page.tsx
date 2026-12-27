@@ -93,7 +93,7 @@ export default function BookingCancelledPage() {
               className="text-xs text-[var(--lit-text-muted,#52677C)] hover:text-[var(--lit-navy,#0B2545)] font-medium inline-flex items-center gap-1.5 transition-colors"
             >
               <Home className="w-3.5 h-3.5" />
-              <span>Return to Logic Intelligence Technologies Home</span>
+              <span>Return to Logic&nbsp;Intelligence&nbsp;Technologies Home</span>
             </Link>
           </div>
         </div>

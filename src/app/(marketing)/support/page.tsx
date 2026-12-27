@@ -8,6 +8,7 @@ import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
 import TicketLookupBar from "./components/TicketLookupBar";
 import InlineTicketForm from "./InlineTicketForm";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "Support | Logic Intelligence Technologies",
@@ -266,10 +267,10 @@ export default function SupportHubPage() {
               {SUPPORT_FAQS.map((faq, idx) => (
                 <div key={idx} className="space-y-2">
                   <h3 className="font-bold text-[var(--lit-navy,#0B2545)] text-base">
-                    {faq.q}
+                    {oneLineText(faq.q)}
                   </h3>
                   <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed font-light">
-                    {faq.a}
+                    {oneLineText(faq.a)}
                   </p>
                 </div>
               ))}

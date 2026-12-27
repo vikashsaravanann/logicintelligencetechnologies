@@ -6,6 +6,7 @@ import { QuickAnswer } from "@/components/seo/quick-answer";
 import { COMPANY } from "@/config/company";
 import { SITE, faqPage, logicSuperIntelligenceNode } from "@/lib/seo/schema";
 import { LogicPublicMotion } from "./LogicPublicMotion";
+import { oneLineText } from "@/lib/brand-name";
 
 const LOGIC_FAQS: Array<{ q: string; a: string }> = [
   {
@@ -53,13 +54,13 @@ export default function LogicPublicOverview() {
         <div className="mt-4 space-y-3">
           {LOGIC_FAQS.map((f) => (
             <details key={f.q} className="rounded-2xl border border-[#DFE7EF] bg-white p-4" open>
-              <summary className="cursor-pointer text-sm font-semibold text-[#0A0A0C]">{f.q}</summary>
-              <p className="mt-2 text-sm leading-relaxed text-[#52677C]">{f.a}</p>
+              <summary className="cursor-pointer text-sm font-semibold text-[#0A0A0C]">{oneLineText(f.q)}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-[#52677C]">{oneLineText(f.a)}</p>
             </details>
           ))}
         </div>
         <p className="mt-8 text-center text-xs text-[#64748B]">
-          Engineered by {COMPANY.legalName} ·{" "}
+          Engineered by {COMPANY.nameOnOneLine} ·{" "}
           <Link href="/ai-transparency" className="text-[#1565C0] hover:underline">AI Transparency</Link> ·{" "}
           <Link href="/privacy" className="text-[#1565C0] hover:underline">Privacy Policy</Link> ·{" "}
           <Link href="/logic/plans" className="text-[#1565C0] hover:underline">Plans &amp; Pricing</Link> ·{" "}

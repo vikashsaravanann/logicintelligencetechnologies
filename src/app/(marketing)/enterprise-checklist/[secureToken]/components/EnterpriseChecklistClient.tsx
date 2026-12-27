@@ -780,8 +780,7 @@ export default function EnterpriseChecklistClient({
                   />
                   <label htmlFor="disclaimer-check" className="cursor-pointer leading-relaxed text-[11px] text-amber-900">
                     <strong className="font-bold text-amber-950">Official Scope Acknowledgment:</strong> I understand that submitting these
-                    selections registers project requirements and requested scope with Logic Intelligence
-                    Technologies. It does not certify that the platform already passes these checkpoints
+                    selections registers project requirements and requested scope with Logic&nbsp;Intelligence&nbsp;Technologies. It does not certify that the platform already passes these checkpoints
                     or constitute a commercial contract.
                   </label>
                 </div>

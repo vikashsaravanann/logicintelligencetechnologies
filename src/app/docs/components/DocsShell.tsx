@@ -1,4 +1,6 @@
 import { StatusPill } from "@/features/groundline/components/design/StatusPill";
+import { oneLineText } from "@/lib/brand-name";
+import { NameFit } from "@/components/ui/name-fit";
 
 export function DocsShell({
   eyebrow,
@@ -19,10 +21,10 @@ export function DocsShell({
           {eyebrow.toUpperCase()}
         </StatusPill>
         <h1 className="mt-4 text-balance text-3xl font-extrabold leading-[1.08] tracking-tight text-gl-ink sm:text-4xl lg:text-5xl">
-          {title}
+          <NameFit>{title}</NameFit>
         </h1>
         <p className="mx-auto mt-3 max-w-3xl text-pretty text-sm leading-relaxed text-gl-ink-soft sm:text-base">
-          {subtitle}
+          {oneLineText(subtitle)}
         </p>
       </header>
 

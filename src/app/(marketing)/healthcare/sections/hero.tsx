@@ -33,7 +33,7 @@ export default function HealthcareHero() {
           >
             <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase text-[#1565C0]">
               <span aria-hidden className="h-px w-6 bg-[#1565C0]/60" />
-              Health Care · A Logic Intelligence Technologies Product
+              Health Care · A Logic&nbsp;Intelligence&nbsp;Technologies Product
             </span>
           </motion.div>
 

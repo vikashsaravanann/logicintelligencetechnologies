@@ -422,7 +422,7 @@ export function DesktopLogin({
       )}
 
       <p className="mt-5 text-center text-[11px] leading-relaxed text-[var(--lit-text-muted,#52677C)]">
-        By continuing, you agree to the {COMPANY.legalName}{" "}
+        By continuing, you agree to the {COMPANY.nameOnOneLine}{" "}
         <Link href="/terms" className="underline hover:text-[var(--lit-ink)]">
           Terms
         </Link>{" "}
@@ -462,7 +462,7 @@ export function DesktopLogin({
             className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-black/10"
           />
           <span className="truncate font-poppins text-sm font-semibold tracking-tight text-[var(--lit-navy,#0B2545)]">
-            {COMPANY.displayName}
+            {COMPANY.nameOnOneLine}
           </span>
         </div>
 
@@ -503,7 +503,7 @@ export function DesktopLogin({
 
           <div className="mt-4 text-center">
             <p className="font-poppins text-xs font-semibold text-[var(--lit-navy,#0B2545)]">
-              Engineered by {COMPANY.displayName}
+              Engineered by {COMPANY.nameOnOneLine}
             </p>
             <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
               {HERO_PORTRAIT_VIDEOS.map((v, idx) => (

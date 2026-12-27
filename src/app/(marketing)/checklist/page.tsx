@@ -6,6 +6,7 @@ import { useState } from "react";
 import { CheckCircle2, ArrowRight, Layers, Bot, Workflow, Shield, Code2, Sparkles, Check } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
 import CTASection from "@/components/ui/cta-section";
+import { oneLineText } from "@/lib/brand-name";
 
 const PHASES = [
   {
@@ -245,7 +246,7 @@ export default function ChecklistLeadMagnet() {
                 {p.title}
               </h3>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed font-sans">
-                {p.body}
+                {oneLineText(p.body)}
               </p>
             </div>
           ))}

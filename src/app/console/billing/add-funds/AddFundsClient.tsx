@@ -132,7 +132,7 @@ export function AddFundsClient(props: {
           </Link>
           <div className="flex items-center gap-2">
             <Image src="/images/logos/circular/lit-company-256.png" alt="Logic Intelligence Technologies" width={28} height={28} className="h-7 w-7 rounded-full" />
-            <span className="hidden text-[13px] font-semibold sm:inline">Logic Intelligence Technologies</span>
+            <span className="hidden text-[13px] font-semibold sm:inline">Logic&nbsp;Intelligence&nbsp;Technologies</span>
           </div>
         </div>
       </header>

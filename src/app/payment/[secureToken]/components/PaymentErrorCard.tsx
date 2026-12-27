@@ -23,7 +23,7 @@ export function PaymentErrorCard({ reason, token }: Props) {
         </div>
 
         <span className="text-xs font-mono font-bold text-[var(--lit-blue,#1565C0)] uppercase tracking-wider block mb-2">
-          LOGIC INTELLIGENCE TECHNOLOGIES · PAYMENT GATEWAY
+          LOGIC&nbsp;INTELLIGENCE&nbsp;TECHNOLOGIES · PAYMENT GATEWAY
         </span>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--lit-navy,#0B2545)] font-poppins tracking-tight">

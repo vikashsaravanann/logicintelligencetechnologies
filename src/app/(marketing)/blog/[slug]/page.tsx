@@ -9,6 +9,7 @@ import ShareButton from "@/components/ui/share-button";
 import BlogHeroConsole from "@/components/blog/blog-hero-console";
 import CTASection from "@/components/ui/cta-section";
 import PageShell from "@/components/layout/page-shell";
+import { oneLineText } from "@/lib/brand-name";
 
 export function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
@@ -95,11 +96,11 @@ export default async function BlogPostPage({
             </div>
 
             <h1 className="font-poppins text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#121826] leading-[1.1] tracking-tight">
-              {post.title}
+              {oneLineText(post.title)}
             </h1>
 
             <p className="text-base sm:text-lg text-[#475569] leading-relaxed">
-              {post.excerpt}
+              {oneLineText(post.excerpt)}
             </p>
           </header>
 
@@ -134,7 +135,7 @@ export default async function BlogPostPage({
                     key={i}
                     className="font-poppins text-xl sm:text-2xl font-bold text-[var(--lit-navy,#0B2545)] mt-8 mb-4 pt-6 border-t border-[var(--lit-border-light,#DFE7EF)] first:border-0 first:pt-0"
                   >
-                    {block.text}
+                    {oneLineText(block.text)}
                   </h2>
                 );
               }
@@ -144,7 +145,7 @@ export default async function BlogPostPage({
                     {block.items.map((item, j) => (
                       <li key={j} className="flex items-start gap-3 text-sm sm:text-base text-[var(--lit-ink,#121826)] leading-relaxed">
                         <span className="w-2 h-2 rounded-full bg-[var(--lit-teal,#1FA9A2)] mt-2 shrink-0" />
-                        <span>{item}</span>
+                        <span>{oneLineText(item)}</span>
                       </li>
                     ))}
                   </ul>
@@ -155,7 +156,7 @@ export default async function BlogPostPage({
                   key={i}
                   className="text-base sm:text-lg text-[var(--lit-ink,#121826)] leading-relaxed font-light my-4"
                 >
-                  {block.text}
+                  {oneLineText(block.text)}
                 </p>
               );
             })}
@@ -176,7 +177,7 @@ export default async function BlogPostPage({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                Leads engineering architecture and client system delivery at Logic Intelligence Technologies. Specializes in distributed cloud infrastructure, resilient workflows, and business software economics.
+                Leads engineering architecture and client system delivery at Logic&nbsp;Intelligence&nbsp;Technologies. Specializes in distributed cloud infrastructure, resilient workflows, and business software economics.
               </p>
             </div>
           </div>
@@ -202,10 +203,10 @@ export default async function BlogPostPage({
                       {related.category}
                     </span>
                     <h4 className="font-poppins text-base font-bold text-[var(--lit-navy,#0B2545)] group-hover:text-[var(--lit-blue,#1565C0)] transition-colors mb-2 leading-snug">
-                      {related.title}
+                      {oneLineText(related.title)}
                     </h4>
                     <p className="text-xs text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                      {related.excerpt}
+                      {oneLineText(related.excerpt)}
                     </p>
                     <div className="mt-4 pt-3 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-xs font-semibold text-[var(--lit-blue,#1565C0)]">
                       <span>Read Guide</span>

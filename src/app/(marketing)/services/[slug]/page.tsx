@@ -14,6 +14,7 @@ import LitReelRail from "@/components/media/lit-reel-rail";
 import { SERVICE_REELS } from "@/config/videos";
 import { getServicePlan } from "@/config/catalog";
 import { getSpecSheet } from "@/data/specSheets";
+import { oneLineText } from "@/lib/brand-name";
 
 // Alias resolution map to handle canonical routes from audit
 const SLUG_ALIASES: Record<string, string> = {
@@ -137,7 +138,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               <div className="space-y-4">
                 {service.description.split("\n\n").map((paragraph, i) => (
                   <p key={i} className="text-base text-slate-700 leading-relaxed">
-                    {paragraph}
+                    {oneLineText(paragraph)}
                   </p>
                 ))}
               </div>
@@ -202,13 +203,13 @@ export default async function ServiceDetailPage({ params }: Props) {
           {service.whyUs && service.whyUs.length > 0 ? (
             <section className="py-8 max-w-5xl mx-auto">
               <h2 className="text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] tracking-tight text-center mb-8">
-                Why Logic Intelligence Technologies
+                Why <span className="lit-name">Logic&nbsp;Intelligence&nbsp;Technologies</span>
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {service.whyUs.map((w) => (
                   <div key={w.title} className={`${card} p-6`}>
                     <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-1.5">{w.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{w.desc}</p>
+                    <p className="text-sm text-slate-600 leading-relaxed">{oneLineText(w.desc)}</p>
                   </div>
                 ))}
               </div>

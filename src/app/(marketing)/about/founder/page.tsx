@@ -23,6 +23,7 @@ import { BackButton } from "@/components/navigation/back-button";
 import { COMPANY } from "@/config/company";
 import { FOUNDER } from "@/config/founder";
 import { SITE, cscNode, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: `${FOUNDER.name}, ${FOUNDER.title} | ${FOUNDER.company}`,
@@ -217,7 +218,7 @@ export default function FounderPage() {
               </div>
 
               <p className="text-base text-[var(--lit-text-muted)] leading-relaxed max-w-xl mb-8">
-                {FOUNDER.executiveOverview} He architects production software, intelligent voice systems, and enterprise healthcare platforms for organizations that require mathematical precision, strict security, and clear execution.
+                {oneLineText(FOUNDER.executiveOverview)} He architects production software, intelligent voice systems, and enterprise healthcare platforms for organizations that require mathematical precision, strict security, and clear execution.
               </p>
 
               <div className="flex flex-wrap gap-3.5 mb-8">
@@ -275,8 +276,8 @@ export default function FounderPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
                   <div className="p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-[#DFE7EF] shadow-lg">
-                    <p className="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-[var(--lit-blue)] mb-1">
-                      Logic Intelligence Technologies
+                    <p className="text-[10px] font-mono font-bold uppercase tracking-normal min-[380px]:tracking-[0.1em] sm:tracking-[0.2em] text-[var(--lit-blue)] mb-1">
+                      Logic&nbsp;Intelligence&nbsp;Technologies
                     </p>
                     <p className="text-sm font-display text-[var(--lit-ink)] font-bold">
                       Founder and Chief Executive Officer · Coimbatore, India
@@ -314,8 +315,8 @@ export default function FounderPage() {
                   <item.icon className="w-5 h-5" aria-hidden />
                 </div>
                 <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-[var(--lit-text-muted)]">{item.label}</p>
-                <p className="text-base font-bold text-[var(--lit-ink)] leading-snug">{item.value}</p>
-                <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{item.note}</p>
+                <p className="text-base font-bold text-[var(--lit-ink)] leading-snug">{oneLineText(item.value)}</p>
+                <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{oneLineText(item.note)}</p>
               </div>
             ))}
           </div>
@@ -327,7 +328,7 @@ export default function FounderPage() {
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           <div className="mb-12 text-center max-w-2xl mx-auto">
             <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold uppercase tracking-widest text-[#0E7A74] bg-[#E6F7F5] border border-[#99E2DA] mb-3">
-              Role at {FOUNDER.company}
+              Role at {oneLineText(FOUNDER.company)}
             </span>
             <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-[var(--lit-ink)] mb-4">
               What He Leads
@@ -344,7 +345,7 @@ export default function FounderPage() {
                 </span>
                 <div>
                   <h3 className="text-base font-bold text-[var(--lit-ink)] mb-1.5">{r.title}</h3>
-                  <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{r.body}</p>
+                  <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{oneLineText(r.body)}</p>
                 </div>
               </div>
             ))}
@@ -435,7 +436,7 @@ export default function FounderPage() {
                 <Award className="w-4 h-4 text-[var(--lit-blue)] shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-[var(--lit-ink)] block font-sans text-sm font-bold">Founder &amp; CEO</strong>
-                  <span>{FOUNDER.company}</span>
+                  <span>{oneLineText(FOUNDER.company)}</span>
                 </div>
               </li>
               <li className="flex gap-3 items-start">
@@ -470,7 +471,7 @@ export default function FounderPage() {
               Architecting Production Software
             </h2>
             {FOUNDER.longBio.split("\n\n").map((para, i) => (
-              <p key={i} className="text-slate-700 leading-relaxed">{para}</p>
+              <p key={i} className="text-slate-700 leading-relaxed">{oneLineText(para)}</p>
             ))}
           </div>
         </div>
@@ -502,7 +503,7 @@ export default function FounderPage() {
                 <h3 className="text-base font-display font-bold tracking-tight text-[var(--lit-ink)] mb-2.5">
                   {item.title}
                 </h3>
-                <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{item.body}</p>
+                <p className="text-sm text-[var(--lit-text-muted)] leading-relaxed">{oneLineText(item.body)}</p>
               </div>
             ))}
           </div>

@@ -3,6 +3,7 @@ import { render } from "@react-email/components";
 import OperationalNoticeEmail, {
   type OperationalNoticeEmailProps,
 } from "../../../emails/operational-notice-email";
+import { oneLineName } from "@/lib/brand-name";
 
 export type { OperationalNoticeEmailProps } from "../../../emails/operational-notice-email";
 
@@ -11,7 +12,7 @@ export async function renderOperationalNoticeEmail(
   props: OperationalNoticeEmailProps,
 ): Promise<{ html: string; text: string }> {
   return {
-    html: await render(<OperationalNoticeEmail {...props} />),
+    html: oneLineName(await render(<OperationalNoticeEmail {...props} />)),
     text: props.text,
   };
 }

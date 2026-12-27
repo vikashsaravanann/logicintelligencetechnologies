@@ -8,6 +8,7 @@ import {
   Terminal,
   Code2,
 } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
 
 export default function WhyUsSection() {
   const points = [
@@ -69,8 +70,8 @@ export default function WhyUsSection() {
                     <point.icon className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-[#121826] font-display font-bold text-sm mb-1">{point.title}</h3>
-                    <p className="text-[#475569] text-xs leading-relaxed">{point.desc}</p>
+                    <h3 className="text-[#121826] font-display font-bold text-sm mb-1">{oneLineText(point.title)}</h3>
+                    <p className="text-[#475569] text-xs leading-relaxed">{oneLineText(point.desc)}</p>
                   </div>
                 </div>
               ))}

@@ -189,7 +189,7 @@ export default function ChecklistStageClient({
             Start Your Project — 50-Point Enterprise Requirements Checklist
           </h1>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Welcome to the Logic Intelligence Technologies engagement onboarding system. This 50-point checklist encompasses all critical layers of modern production engineering: foundational architecture, multi-tenant databases, strict security and Row-Level Security (RLS), custom REST/GraphQL APIs, high-performance web frontends, deterministic AI pipelines, and continuous integration.
+            Welcome to the Logic&nbsp;Intelligence&nbsp;Technologies engagement onboarding system. This 50-point checklist encompasses all critical layers of modern production engineering: foundational architecture, multi-tenant databases, strict security and Row-Level Security (RLS), custom REST/GraphQL APIs, high-performance web frontends, deterministic AI pipelines, and continuous integration.
           </p>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Tell us which engineering, business, and operational capabilities your project requires. You do not need to know every technical term; expand any checkpoint to read what it means and why it matters. Select only the requirements relevant to your initiative. Submitted choices form the foundational basis for Step 1 Discovery and Step 2 Commercial Proposal.

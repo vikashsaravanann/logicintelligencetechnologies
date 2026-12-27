@@ -65,7 +65,7 @@ export default async function ClientDocumentsPage() {
       />
       <p className="flex items-start gap-2 text-xs leading-relaxed text-[var(--lit-text-muted,#52677C)]">
         <Lock aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        Only you and Logic Intelligence Technologies can see this list. Every document checks your sign-in or your personal link before it opens.
+        Only you and Logic&nbsp;Intelligence&nbsp;Technologies can see this list. Every document checks your sign-in or your personal link before it opens.
       </p>
     </div>
   );

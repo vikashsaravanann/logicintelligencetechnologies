@@ -22,14 +22,14 @@ export default function ReferenceHero() {
         </svg>
       </div>
       <div className={styles.heading}>
-        <p className={styles.kicker}>Logic Intelligence Technologies</p>
+        <p className={styles.kicker}>Logic&nbsp;Intelligence&nbsp;Technologies</p>
         <h1 id="reference-home-title">Where logic meets<br /><em>human ingenuity.</em></h1>
         <p className={styles.lede}>We connect ideas, intelligence, and engineering to make the important work feel clearer.</p>
         <div className={styles.actions}>
           <Link className={styles.primary} href="/book-consultation">Book Consultation <small>₹49</small> <ArrowRight size={16} aria-hidden /></Link>
           <Link className={styles.secondary} href="/work"><span><Play size={10} fill="currentColor" aria-hidden /></span> Explore Our Work</Link>
         </div>
-        <p className={styles.reassure}>30-minute call with our team · Paid securely with Logic Intelligence Technologies</p>
+        <p className={styles.reassure}>30-minute call with our team · Paid securely with Logic&nbsp;Intelligence&nbsp;Technologies</p>
       </div>
 
       <div className={styles.stage}>
@@ -67,7 +67,7 @@ export default function ReferenceHero() {
         </div>
       </div>
 
-      <div className={styles.heroBottom}><span>Built in Coimbatore, India</span><span className={styles.bottomLine} /><span>{COMPANY.displayName}</span></div>
+      <div className={styles.heroBottom}><span>Built in Coimbatore, India</span><span className={styles.bottomLine} /><span>{COMPANY.nameOnOneLine}</span></div>
     </section>
   );
 }

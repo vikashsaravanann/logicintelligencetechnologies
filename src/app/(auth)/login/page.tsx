@@ -407,7 +407,7 @@ export default function LoginPage() {
             priority
           />
           <span className="font-poppins text-[14.5px] font-semibold tracking-tight text-[#141413] whitespace-nowrap sm:text-[16px]">
-            {COMPANY.displayName}
+            {COMPANY.nameOnOneLine}
           </span>
         </Link>
         <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
@@ -776,7 +776,7 @@ export default function LoginPage() {
                 <div className="pt-1 text-center text-[12.5px] text-[#52677C]">
                   {mode === "signin" ? (
                     <>
-                      New to {COMPANY.displayName}?{" "}
+                      New to {COMPANY.nameOnOneLine}?{" "}
                       <button
                         type="button"
                         onClick={() => {
@@ -811,7 +811,7 @@ export default function LoginPage() {
             )}
 
             <p className="mt-4 text-center text-[11px] leading-relaxed text-[#64748B]">
-              By continuing, you acknowledge Logic Intelligence Technologies&apos;{" "}
+              By continuing, you acknowledge Logic&nbsp;Intelligence&nbsp;Technologies&apos;{" "}
               <Link href="/terms" className="underline hover:text-[#141413]">
                 Terms
               </Link>{" "}
@@ -852,7 +852,7 @@ export default function LoginPage() {
           {/* Below-video metadata & selector strip — strictly outside video frame so zero overlap/clipping */}
           <div className="relative z-10 mt-5 w-full max-w-lg text-center">
             <p className="font-poppins text-sm font-semibold text-[#141413]">
-              Engineered by {COMPANY.displayName}
+              Engineered by {COMPANY.nameOnOneLine}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               {HERO_VIDEOS.map((v, i) => (

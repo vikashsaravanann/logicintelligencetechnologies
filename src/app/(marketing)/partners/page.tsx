@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Handshake, CalendarCheck } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "Partners | Logic Intelligence Technologies",
@@ -35,7 +36,7 @@ export default function PartnersPage() {
           </span>
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] tracking-tight leading-[1.08]">Who we work with</h1>
           <p className="text-sm sm:text-base text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-            Logic Intelligence Technologies is the technology partner behind these organisations. We build their platforms, run
+            Logic&nbsp;Intelligence&nbsp;Technologies is the technology partner behind these organisations. We build their platforms, run
             them in production and support them over the long term.
           </p>
         </header>
@@ -50,7 +51,7 @@ export default function PartnersPage() {
               </span>
               <h2 className="mt-4 text-2xl font-bold font-display text-[var(--lit-navy,#0B2545)]">{p.name}</h2>
               <p className="text-sm font-semibold text-slate-600">{p.org}</p>
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">{p.summary}</p>
+              <p className="mt-3 text-sm text-slate-600 leading-relaxed">{oneLineText(p.summary)}</p>
               <Link href={`/partners/${p.slug}`} className="lit-btn lit-btn-primary mt-6 inline-flex justify-center w-full sm:w-auto">
                 <span>View Partnership Details</span>
                 <ArrowRight className="w-4 h-4" aria-hidden />
@@ -62,7 +63,7 @@ export default function PartnersPage() {
         <section className="rounded-3xl border border-[#DFE7EF] bg-[#F7F9FC] p-8 text-center">
           <h2 className="text-xl sm:text-2xl font-bold font-display text-[var(--lit-navy,#0B2545)]">Want LIT as your technology partner?</h2>
           <p className="mt-2 text-sm text-[var(--lit-text-muted,#52677C)] max-w-xl mx-auto">
-            Communities, colleges and companies can reach us through the free contact form. Choose &ldquo;Partnership&rdquo; or
+            Communities, colleges and companies can reach us through the contact form. Choose &ldquo;Partnership&rdquo; or
             &ldquo;Technical Partner&rdquo; as the topic.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">

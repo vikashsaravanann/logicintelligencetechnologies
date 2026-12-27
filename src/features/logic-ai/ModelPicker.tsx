@@ -153,7 +153,7 @@ export function ModelPicker({
           </Link>
         );
       })}
-      <p className="px-3 pb-1 pt-2 text-[11px] text-[var(--lit-text-muted,#52677C)]">Built on leading open models by Logic Intelligence Technologies.</p>
+      <p className="px-3 pb-1 pt-2 text-[11px] text-[var(--lit-text-muted,#52677C)]">Built on leading open models by Logic&nbsp;Intelligence&nbsp;Technologies.</p>
     </>
   );
 

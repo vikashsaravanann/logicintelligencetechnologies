@@ -175,7 +175,7 @@ function PaidEnquiryForm() {
             <CreditCard className="w-4 h-4" aria-hidden />
             <span>{busy ? "Opening secure payment…" : `Pay ${formatPaise(PROJECT_ENQUIRY_FEE_PAISE)} & Submit Enquiry`}</span>
           </button>
-          <p className="text-[11px] text-[#64748B] text-center">Secure payment by Logic Intelligence Technologies · UPI, cards, netbanking · receipt emailed instantly</p>
+          <p className="text-[11px] text-[#64748B] text-center">Secure payment by Logic&nbsp;Intelligence&nbsp;Technologies · UPI, cards, netbanking · receipt emailed instantly</p>
         </div>
       </form>
       )}
@@ -227,7 +227,7 @@ function GeneralContactForm() {
     <section id="general" aria-labelledby="general-title" className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-10 scroll-mt-28">
       <div className="text-center max-w-2xl mx-auto mb-8">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-          Free
+          Message us
         </span>
         <h2 id="general-title" className="mt-4 text-2xl sm:text-3xl font-bold text-[#121826]">General, Partnership &amp; Support Messages</h2>
         <p className="mt-2 text-sm text-[#52677C] leading-relaxed">
@@ -307,7 +307,7 @@ export default function ContactPage() {
             Direct Engineering Desk
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#121826] leading-[1.08]">
-            Contact Logic Intelligence Technologies
+            Contact <span className="lit-name">Logic&nbsp;Intelligence&nbsp;Technologies</span>
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl">
             Speak directly with our engineering team in Coimbatore about custom websites, AI SaaS platforms, CRM &amp; SEO systems, or omnichannel chatbots across WhatsApp, Instagram, Messenger, Discord, and Telegram.

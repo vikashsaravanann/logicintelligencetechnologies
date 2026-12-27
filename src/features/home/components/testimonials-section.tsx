@@ -26,7 +26,7 @@ export default function TestimonialsSection() {
 
           {hasTestimonials && (
             <p className="text-[#475569] max-w-2xl mx-auto text-sm sm:text-base">
-              Verified feedback from organizations powered by Logic Intelligence Technologies architectures.
+              Verified feedback from organizations powered by Logic&nbsp;Intelligence&nbsp;Technologies architectures.
             </p>
           )}
         </div>

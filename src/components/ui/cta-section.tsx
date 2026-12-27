@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
+import { NameFit } from "@/components/ui/name-fit";
 
 interface CTASectionProps {
   title?: string;
@@ -35,11 +37,11 @@ export default function CTASection({
         <div className="relative mx-auto w-full overflow-hidden rounded-[2rem] border border-[#ddd7ed] bg-gradient-to-br from-[#f1eafb] via-[#efedf8] to-[#e8f3fc] px-6 py-14 text-center sm:px-10 sm:py-16 md:px-16 md:py-20">
           <div className="relative z-10 mx-auto max-w-6xl">
             <h2 className="mb-6 break-words text-[clamp(2.1rem,5.4vw,4.75rem)] font-bold leading-[1.04] tracking-[-.045em] text-[#171827]">
-              {title}
+              <NameFit>{title}</NameFit>
             </h2>
 
             <p className="mx-auto mb-8 max-w-4xl text-base leading-relaxed text-[#39445a] sm:text-lg md:text-xl">
-              {subtitle}
+              {oneLineText(subtitle)}
             </p>
 
             <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">

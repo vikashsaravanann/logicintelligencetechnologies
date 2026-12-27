@@ -38,7 +38,7 @@ export default async function HandoverPage({ params }: Props) {
             />
             <div>
               <span className="font-poppins font-extrabold text-base sm:text-lg text-[#121826] tracking-tight block leading-tight">
-                Logic Intelligence Technologies
+                Logic&nbsp;Intelligence&nbsp;Technologies
               </span>
               <span className="text-[10px] sm:text-xs font-mono font-medium text-[#52677C]">
                 STAGE 12 · HANDOVER &amp; ASSET TRANSFER

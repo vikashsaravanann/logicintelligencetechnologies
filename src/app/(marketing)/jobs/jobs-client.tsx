@@ -21,6 +21,7 @@ import {
 import { REPLY_TIME } from "@/config/reply-times";
 import { RoleCard } from "@/components/jobs/role-card";
 import type { FilledRoleMember } from "@/lib/jobs/filled-roles";
+import { oneLineText } from "@/lib/brand-name";
 
 const HIRING_PROCESS = [
   {
@@ -82,7 +83,7 @@ export function JobsClient({
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0B2545] leading-[1.14] max-w-3xl mx-auto">
-              Careers at Logic Intelligence Technologies
+              Careers at <span className="lit-name">Logic&nbsp;Intelligence&nbsp;Technologies</span>
             </h1>
 
             <p className="text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl mx-auto">
@@ -180,7 +181,7 @@ export function JobsClient({
                     {n} {n === 1 ? "role" : "roles"}
                   </span>
                   <h3 className="mt-4 text-lg font-bold text-[#0B2545]">{c.label}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#475569]">{c.blurb}</p>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-[#475569]">{oneLineText(c.blurb)}</p>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#6D4AFF]">
                     View roles
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />

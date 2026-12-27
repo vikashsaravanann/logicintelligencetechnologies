@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import BackButton from "@/components/navigation/back-button";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "CSC Circle — Official Technology Partner | LIT",
@@ -120,11 +121,11 @@ export default function CscCirclePartnerPage() {
             <Handshake className="w-4 h-4" aria-hidden /> Official Technology Partner
           </span>
           <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-[#121826] tracking-tight leading-[1.08]">
-            CSC Circle × Logic Intelligence Technologies
+            CSC Circle × <span className="lit-name">Logic&nbsp;Intelligence&nbsp;Technologies</span>
           </h1>
           <p className="text-base sm:text-lg text-[var(--lit-text-muted,#52677C)] leading-relaxed max-w-3xl">
             CSC Circle is the digital home of the Coimbatore Startup Community (CSC), a growing network of founders, students,
-            mentors and builders. Logic Intelligence Technologies is CSC&apos;s official technology partner. We designed, built and
+            mentors and builders. Logic&nbsp;Intelligence&nbsp;Technologies is CSC&apos;s official technology partner. We designed, built and
             run the platform the community uses for membership, events, ticketing and payments.
           </p>
         </header>
@@ -156,13 +157,13 @@ export default function CscCirclePartnerPage() {
                   <span className="w-9 h-9 rounded-xl bg-[#E7F3FF] text-[#1565C0] flex items-center justify-center">
                     <Icon className="w-5 h-5" aria-hidden />
                   </span>
-                  {title}
+                  {oneLineText(title)}
                 </h3>
                 <ul className="space-y-3">
                   {items.map((b) => (
                     <li key={b} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
                       <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" aria-hidden />
-                      <span>{b}</span>
+                      <span>{oneLineText(b)}</span>
                     </li>
                   ))}
                 </ul>
@@ -178,7 +179,7 @@ export default function CscCirclePartnerPage() {
             {HOW.map((step, i) => (
               <li key={step} className="rounded-2xl border border-[#DFE7EF] bg-white p-5 shadow-xs flex flex-col items-center text-center gap-3">
                 <span className="inline-flex w-8 h-8 items-center justify-center rounded-full bg-[#E7F3FF] text-[#1565C0] text-sm font-bold">{i + 1}</span>
-                <span className="text-sm text-slate-700 leading-relaxed">{step}</span>
+                <span className="text-sm text-slate-700 leading-relaxed">{oneLineText(step)}</span>
               </li>
             ))}
           </ol>
@@ -194,7 +195,7 @@ export default function CscCirclePartnerPage() {
               {TRUST.map((t) => (
                 <li key={t} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
                   <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" aria-hidden />
-                  <span>{t}</span>
+                  <span>{oneLineText(t)}</span>
                 </li>
               ))}
             </ul>
@@ -207,7 +208,7 @@ export default function CscCirclePartnerPage() {
               {BENEFITS.map((t) => (
                 <li key={t} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
                   <CheckCircle2 className="w-4 h-4 text-[#1565C0] shrink-0 mt-0.5" aria-hidden />
-                  <span>{t}</span>
+                  <span>{oneLineText(t)}</span>
                 </li>
               ))}
             </ul>

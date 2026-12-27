@@ -146,7 +146,7 @@ export default function InvestorsPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-[#52677C] leading-relaxed max-w-2xl mx-auto">
-              Authoritative operating disclosure for Logic Intelligence Technologies — what we do, how we earn money and how we are organised.
+              Authoritative operating disclosure for Logic&nbsp;Intelligence&nbsp;Technologies — what we do, how we earn money and how we are organised.
             </p>
 
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-1.5 text-xs font-semibold text-amber-800 shadow-2xs">

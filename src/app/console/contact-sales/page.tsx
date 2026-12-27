@@ -138,7 +138,7 @@ export default function ContactSalesPage() {
           ))}
         </ul>
 
-        <p className="mt-auto pt-10 text-[12px] text-white/40">Logic Intelligence Technologies · Coimbatore, India</p>
+        <p className="mt-auto pt-10 text-[12px] text-white/40">Logic&nbsp;Intelligence&nbsp;Technologies · Coimbatore, India</p>
       </aside>
 
       {/* Form */}

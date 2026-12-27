@@ -5,6 +5,7 @@ import { EmailButton } from "./email-button";
 import { EMAIL_DESIGNS, type EmailBrandLogo, type EmailDesign } from "./email-design";
 import { EmailFooter } from "./email-footer";
 import { EMAIL } from "./email-styles";
+import { hasCompanyName } from "@/lib/brand-name";
 
 export interface EmailFact {
   label: string;
@@ -33,7 +34,7 @@ export interface EmailLayoutProps {
 const { colors } = EMAIL;
 const site = COMPANY.websiteUrl;
 const BRANDS = {
-  lit: { logo: `${site}/email-assets/logos/lit-logo.png?v=20261218`, name: "LOGIC INTELLIGENCE TECHNOLOGIES", second: "www.logicintelligencetechnologies.in", third: COMPANY.email },
+  lit: { logo: `${site}/email-assets/logos/lit-company-round.png`, name: "LOGIC INTELLIGENCE TECHNOLOGIES", second: "www.logicintelligencetechnologies.in", third: COMPANY.email },
   "logic-si": { logo: `${site}/email-assets/logos/logic-si-logo.png?v=20261218`, name: "LOGIC SUPER INTELLIGENCE", second: "by Logic Intelligence Technologies", third: "www.logicintelligencetechnologies.in" },
 } as const;
 
@@ -45,7 +46,7 @@ function Header({ brandLogo }: { brandLogo: EmailBrandLogo }) {
       <tbody>
         <tr>
           <td className="lit-head" align="left" style={{ verticalAlign: "middle" }}>
-            <a href={site}><Img src={brand.logo} alt={brand.name} width={52} height={52} className="lit-logo" style={{ display: "block", borderRadius: "26px" }} /></a>
+            <a href={site}><Img src={brand.logo} alt={brand.name} width={64} height={64} className="lit-logo" style={{ display: "block", borderRadius: "32px" }} /></a>
           </td>
           <td className="lit-head" align="right" style={{ verticalAlign: "middle" }}>
             <table role="presentation" cellPadding={0} cellSpacing={0} className="lit-brand">
@@ -109,6 +110,8 @@ export function EmailLayout({ children, preview, design = "transactional", brand
             .lit-foot { padding: 24px 16px !important; }
             .lit-col { display: block !important; width: 100% !important; padding: 0 0 22px 0 !important; }
             .lit-title { font-size: 21px !important; line-height: 28px !important; }
+            .lit-title-name { font-size: 18px !important; line-height: 26px !important; }
+            .lit-name { font-size: 16px !important; }
             .lit-head { display: block !important; width: 100% !important; text-align: center !important; }
             .lit-logo { margin: 0 auto 10px auto !important; }
             .lit-brand { margin: 0 auto !important; }
@@ -117,6 +120,13 @@ export function EmailLayout({ children, preview, design = "transactional", brand
             .lit-stack { padding-bottom: 6px !important; }
             .lit-fact { display: block !important; width: auto !important; }
             .lit-fact-line { border-top: 1px solid #D9F0FC !important; }
+          }
+          @media only screen and (max-width: 375px) {
+            .lit-title-name { font-size: 16px !important; line-height: 24px !important; }
+            .lit-name { font-size: 14px !important; }
+          }
+          @media only screen and (max-width: 335px) {
+            .lit-title-name { font-size: 14px !important; line-height: 22px !important; }
           }
         `}</style>
       </Head>
@@ -133,7 +143,7 @@ export function EmailLayout({ children, preview, design = "transactional", brand
                         <Header brandLogo={brandLogo} />
                         <div style={{ margin: "26px 0 22px 0", textAlign: "center" }}>
                           <div style={{ fontFamily: EMAIL.font, fontSize: "12px", lineHeight: "18px", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: colors.text }}>{eyebrow ?? EMAIL_DESIGNS[design]}</div>
-                          <h1 className="lit-title" style={{ margin: "6px 0 0 0", fontFamily: EMAIL.titleFont, fontSize: "24px", lineHeight: "32px", fontWeight: 700, color: colors.text, overflowWrap: "anywhere" }}>{title}</h1>
+                          <h1 className={hasCompanyName(title) ? "lit-title lit-title-name" : "lit-title"} style={{ margin: "6px 0 0 0", fontFamily: EMAIL.titleFont, fontSize: "24px", lineHeight: "32px", fontWeight: 700, color: colors.text, overflowWrap: "anywhere" }}>{title}</h1>
                           <div style={{ width: "64px", height: "3px", margin: "14px auto 0 auto", borderRadius: "3px", backgroundColor: colors.sky, fontSize: "1px", lineHeight: "3px" }}>&nbsp;</div>
                           {intro ? <div style={{ margin: "14px auto 0 auto", maxWidth: "470px", fontFamily: EMAIL.font, fontSize: "15px", lineHeight: "24px", color: colors.text }}>{intro}</div> : null}
                         </div>

@@ -181,7 +181,7 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back
           </button>
-          <span className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">Logic Intelligence Technologies</span>
+          <span className="truncate text-sm font-bold text-[var(--lit-navy,#0B2545)]">Logic&nbsp;Intelligence&nbsp;Technologies</span>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600">
             <Lock className="h-3.5 w-3.5 text-[#6D4AFF]" aria-hidden />
             <span className="hidden min-[400px]:inline">Secure payment</span>
@@ -455,7 +455,7 @@ export default function CheckoutDialog({ item, onClose }: CheckoutDialogProps) {
           </div>
 
           <ul className="space-y-1.5 pb-[env(safe-area-inset-bottom)] text-xs text-slate-600">
-            <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />UPI, cards, netbanking and wallets, processed securely by Logic Intelligence Technologies</li>
+            <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />UPI, cards, netbanking and wallets, processed securely by Logic&nbsp;Intelligence&nbsp;Technologies</li>
             <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#6D4AFF]" aria-hidden />Your invoice and receipt are emailed as soon as payment is confirmed</li>
           </ul>
         </form>

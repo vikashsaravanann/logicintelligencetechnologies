@@ -54,7 +54,7 @@ export default async function UnsubscribePage({
             </span>
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] font-mono">
-                {COMPANY.displayName}
+                {COMPANY.nameOnOneLine}
               </p>
               <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
                 Communications Preference Center
@@ -123,7 +123,7 @@ export default async function UnsubscribePage({
                 Email Preferences
               </h1>
               <p className="text-sm text-[var(--lit-text-muted,#52677C)] leading-relaxed">
-                Please confirm that you want to stop receiving marketing emails, tech digests, and product announcements from Logic Intelligence Technologies.
+                Please confirm that you want to stop receiving marketing emails, tech digests, and product announcements from Logic&nbsp;Intelligence&nbsp;Technologies.
               </p>
               {params.failed === "1" ? (
                 <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">

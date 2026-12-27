@@ -13,7 +13,7 @@ export function LegalContactCard() {
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-[#52677C]">Business</dt>
           <dd>
-            {COMPANY.legalName} (MSME {COMPANY.registration.msmeUdyamNumber})
+            {COMPANY.nameOnOneLine} (MSME {COMPANY.registration.msmeUdyamNumber})
           </dd>
         </div>
         <div>

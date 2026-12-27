@@ -253,7 +253,7 @@ export default async function ClientInvoicesPage() {
             <span className="font-mono uppercase font-bold text-[10px] text-[var(--lit-navy,#0B2545)] block mb-1">
               Billed by
             </span>
-            <p className="text-[var(--lit-ink,#121826)] font-medium">{COMPANY.legalName}</p>
+            <p className="text-[var(--lit-ink,#121826)] font-medium">{COMPANY.nameOnOneLine}</p>
             <p className="text-[11px] mt-0.5">{COMPANY.address}</p>
             <p className="text-[11px] mt-0.5">MSME {COMPANY.registration.msmeUdyamNumber}</p>
           </div>

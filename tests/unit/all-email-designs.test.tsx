@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { render, toPlainText } from "@react-email/components";
 import { EMAIL_TEMPLATE_REGISTRY } from "../../src/lib/email/template-registry";
+import { oneLineName } from "../../src/lib/brand-name";
 
 const root = process.cwd();
 
@@ -44,8 +45,8 @@ test("every registered email has the one design: readable text, the company's he
     const html = await render(definition.getElement());
     assertReadable(html, key);
     assert.match(html, /LOGIC (INTELLIGENCE TECHNOLOGIES|SUPER INTELLIGENCE)/, key);
-    assert.match(html, /\/email-assets\/logos\/(lit-logo|logic-si-logo)\.png/, `${key}: missing header logo`);
-    assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, `${key}: missing footer logo`);
+    assert.match(html, /\/email-assets\/logos\/(lit-company-round|logic-si-logo)\.png/, `${key}: missing header logo`);
+    assert.match(html, /\/email-assets\/logos\/lit-company-round\.png/, `${key}: missing footer logo`);
     assert.match(html, /UDYAM-TN-03-0345274/, `${key}: missing registration`);
     for (const page of ["contact", "book-consultation", "pricing", "privacy", "terms", "refund-policy", "security"]) assert.ok(html.includes(`href="https://www.logicintelligencetechnologies.in/${page}"`), `${key}: missing footer link ${page}`);
     assert.doesNotMatch(html, /<svg\b/i, `${key}: raw SVG tags must not be emitted in email HTML`);
@@ -64,7 +65,8 @@ test("the four sign-in emails have the same design and keep the placeholders of 
     assertReadable(html, name);
     assert.match(html, /LOGIC SUPER INTELLIGENCE/, name);
     assert.match(html, /\/email-assets\/logos\/logic-si-logo\.png/, name);
-    assert.match(html, /\/email-assets\/logos\/lit-circle-footer\.png/, name);
+    assert.match(html, /\/email-assets\/logos\/lit-company-round\.png/, name);
+    assert.equal(html, oneLineName(html), `${name}: the company name can break; run npm run emails:auth`);
     assert.match(html, /UDYAM-TN-03-0345274/, name);
     assert.match(html, /href="\{\{ \.ConfirmationURL \}\}"/, name);
     assert.doesNotMatch(html, /<svg\b|sentinel|example\.com|Headspace|javascript:|vladaremizova|zinzindesign|zinamia|Private Limited/i, name);
@@ -96,4 +98,17 @@ test("shared email modules remain importable by React server pages", () => {
     "await import('./emails/components/email-layout.tsx');",
   ], { cwd: root, encoding: "utf8", timeout: 30_000 });
   assert.equal(result.status, 0, result.stderr || String(result.error ?? "Server import failed"));
+});
+
+test("the company name stays on one line in every email that leaves the house", async () => {
+  // Only the visible text changes: links, picture texts and styles keep their normal spaces.
+  assert.equal(oneLineName('<a href="/?q=Logic Intelligence Technologies" title="Logic Intelligence Technologies">Logic Intelligence Technologies, LOGIC INTELLIGENCE TECHNOLOGIES</a>'), '<a href="/?q=Logic Intelligence Technologies" title="Logic Intelligence Technologies">Logic&nbsp;Intelligence&nbsp;Technologies, LOGIC&nbsp;INTELLIGENCE&nbsp;TECHNOLOGIES</a>');
+  const title = "<title>Logic Intelligence Technologies</title><style>/* Logic Intelligence Technologies */</style>";
+  assert.equal(oneLineName(title), title);
+  assert.equal(oneLineName(oneLineName("Logic Intelligence Technologies")), "Logic&nbsp;Intelligence&nbsp;Technologies");
+  // Every way out uses it: the send function (also for the letters to leads), the notices, and the preview in Admin.
+  for (const file of ["send-email.ts", "render-operational-notice.tsx", "template-registry.tsx"]) {
+    const source = readFileSync(path.join(root, "src/lib/email", file), "utf8");
+    assert.equal((source.match(/await render\(/g) ?? []).length - (source.match(/plainText: true/g) ?? []).length, (source.match(/oneLineName\([^\n]*await render\(/g) ?? []).length, file);
+  }
 });

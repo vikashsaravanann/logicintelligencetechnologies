@@ -9,6 +9,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { whatsappChatUrl } from "@/config/company";
 import { formatPaise } from "@/config/catalog";
 import { CASINO_LINKS_PATH, CASINO_LINK_STUDY, REPAIR_PATH, getWebsiteRepair } from "@/config/website-repair";
+import { oneLineText } from "@/lib/brand-name";
 
 const CLEANUP = getWebsiteRepair("casino-links")!;
 const n = (x: number) => x.toLocaleString("en-IN");
@@ -182,8 +183,8 @@ export default function CasinoLinksPage() {
         <div className="divide-y divide-[#DFE7EF] rounded-2xl border border-[#DFE7EF] bg-white">
           {FAQS.map((f) => (
             <div key={f.q} className="px-5 py-5 sm:px-7">
-              <h3 className="text-sm font-bold text-[#121826] sm:text-base">{f.q}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#52677C]">{f.a}</p>
+              <h3 className="text-sm font-bold text-[#121826] sm:text-base">{oneLineText(f.q)}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#52677C]">{oneLineText(f.a)}</p>
             </div>
           ))}
         </div>

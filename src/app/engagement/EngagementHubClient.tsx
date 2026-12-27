@@ -771,7 +771,7 @@ export default function EngagementHubClient({
         </p>
         <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600 pt-2 border-t border-slate-100">
           <span>
-            Enterprise: <strong>Logic Intelligence Technologies</strong>
+            Enterprise: <strong>Logic&nbsp;Intelligence&nbsp;Technologies</strong>
           </span>
           <span>·</span>
           <span>

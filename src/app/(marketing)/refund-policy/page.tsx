@@ -36,10 +36,10 @@ export default function RefundPolicyPage() {
           </div>
 
           <p className="text-base leading-relaxed">
-            This policy explains refunds and cancellations for everything you buy from <strong>{COMPANY.legalName}</strong>{" "}
+            This policy explains refunds and cancellations for everything you buy from <strong>{COMPANY.nameOnOneLine}</strong>{" "}
             (&ldquo;LIT&rdquo;, MSME Udyam {COMPANY.registration.msmeUdyamNumber}). We do not offer free trials, free demos
             or free prototypes; every service is a paid engagement. All payments are collected online through{" "}
-            <strong>Logic Intelligence Technologies</strong>, and refunds go back to the same card, UPI or bank account you paid from.
+            <strong>Logic&nbsp;Intelligence&nbsp;Technologies</strong>, and refunds go back to the same card, UPI or bank account you paid from.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2 text-xs sm:text-sm leading-relaxed">
@@ -81,7 +81,7 @@ export default function RefundPolicyPage() {
                 or a credit note for that milestone.
               </li>
               <li>
-                <strong>Duplicate or excess payments:</strong> if Logic Intelligence Technologies confirms you were charged twice or more than the
+                <strong>Duplicate or excess payments:</strong> if Logic&nbsp;Intelligence&nbsp;Technologies confirms you were charged twice or more than the
                 order amount, the extra amount is refunded in full without you needing to ask.
               </li>
               <li>
@@ -100,7 +100,7 @@ export default function RefundPolicyPage() {
               </a>{" "}
               or call / WhatsApp <strong>+91 75500 67712</strong> with your order reference (it starts with{" "}
               <code>LIT-ORD-</code>) or invoice number. We reply within 2 business days. Approved refunds are processed by
-              Logic Intelligence Technologies within <strong>5–7 business days</strong> of approval, with a credit note emailed to you. How fast the
+              Logic&nbsp;Intelligence&nbsp;Technologies within <strong>5–7 business days</strong> of approval, with a credit note emailed to you. How fast the
               money shows in your account then depends on your bank.
             </p>
           </div>

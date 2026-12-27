@@ -7,6 +7,7 @@ import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
 import { formatPaise } from "@/config/catalog";
 import { REPAIR_PATH, REPAIR_PAY_AFTER_BELOW_PAISE } from "@/config/website-repair";
 import { LegalContactCard } from "@/components/legal/LegalContactCard";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "Service Delivery Policy | Logic Intelligence Technologies",
@@ -46,22 +47,22 @@ export default function DeliveryPolicyPage() {
           </div>
 
           <p className="text-base leading-relaxed">
-            This policy explains how <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;) delivers paid work. Your
+            This policy explains how <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;) delivers paid work. Your
             signed agreement always takes priority; this page covers anything the agreement does not say.
           </p>
 
           <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
             <h2 className="text-lg font-bold text-[#121826] mb-4">1. The nine steps of every project</h2>
-            <ol className="grid gap-3 sm:grid-cols-3">
+            <ol className="grid gap-3 lg:grid-cols-3">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="rounded-2xl border border-[#DFE7EF] bg-white p-4 text-xs leading-relaxed">
                   <span className="flex items-center gap-2 text-sm font-bold text-[#121826] mb-1">
                     <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1565C0] text-[11px] text-white">
                       {i + 1}
                     </span>
-                    {s.title}
+                    {oneLineText(s.title)}
                   </span>
-                  {s.body}
+                  {oneLineText(s.body)}
                 </li>
               ))}
             </ol>

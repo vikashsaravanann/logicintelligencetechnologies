@@ -2,6 +2,8 @@ export const COMPANY = {
   /** Trading / brand name shown in UI and emails */
   legalName: 'Logic Intelligence Technologies',
   displayName: 'Logic Intelligence Technologies',
+  /** For visible text: the same name with spaces that never break, so it always stands on one line. */
+  nameOnOneLine: 'Logic\u00a0Intelligence\u00a0Technologies',
   /** Entity type for public copy. Matches LEGAL_CONFIG.entityType; the jobs
    *  page states incorporation is still pending, so no company-form suffix. */
   entityType: 'Technology Startup',

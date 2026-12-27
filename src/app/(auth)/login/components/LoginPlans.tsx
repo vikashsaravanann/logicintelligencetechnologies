@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Building2, Check, ChevronDown, ChevronRight, Sparkles, Store } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
 
 const INDIVIDUAL_CARDS = [
   {
@@ -190,7 +191,7 @@ export function LoginPlans({
                   {card.features.map((f) => (
                     <li key={f} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#141413]" />
-                      <span>{f}</span>
+                      <span>{oneLineText(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -230,7 +231,7 @@ export function LoginPlans({
                 ].map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#141413]" />
-                    <span>{f}</span>
+                    <span>{oneLineText(f)}</span>
                   </li>
                 ))}
               </ul>
@@ -273,7 +274,7 @@ export function LoginPlans({
                 ].map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#141413]" />
-                    <span>{f}</span>
+                    <span>{oneLineText(f)}</span>
                   </li>
                 ))}
               </ul>
@@ -288,7 +289,7 @@ export function LoginPlans({
         )}
 
         <p className="mt-6 text-center text-xs text-[#52677C]">
-          *Token consumption limits apply. Prices and plans are governed by Logic Intelligence Technologies Terms.
+          *Token consumption limits apply. Prices and plans are governed by Logic&nbsp;Intelligence&nbsp;Technologies Terms.
         </p>
       </section>
 
@@ -308,14 +309,14 @@ export function LoginPlans({
                   aria-expanded={isOpen}
                   className="flex w-full items-center justify-between gap-4 py-4 text-left text-[15.5px] font-medium text-[#141413] hover:text-[#1565C0]"
                 >
-                  <span>{item.q}</span>
+                  <span>{oneLineText(item.q)}</span>
                   {isOpen ? (
                     <ChevronDown className="h-4 w-4 shrink-0 text-[#52677C]" />
                   ) : (
                     <ChevronRight className="h-4 w-4 shrink-0 text-[#52677C]" />
                   )}
                 </button>
-                {isOpen ? <p className="pb-4 text-[14px] leading-relaxed text-[#52677C]">{item.a}</p> : null}
+                {isOpen ? <p className="pb-4 text-[14px] leading-relaxed text-[#52677C]">{oneLineText(item.a)}</p> : null}
               </div>
             );
           })}

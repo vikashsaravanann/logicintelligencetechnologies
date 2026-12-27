@@ -32,6 +32,7 @@ import {
   markOutboxSent,
   recordAttempt,
 } from "./outbox";
+import { oneLineName } from "@/lib/brand-name";
 import { buildOneClickUnsubscribeUrl } from "./unsubscribe";
 import { emailLog, maskEmail } from "./logger";
 import type {
@@ -241,7 +242,7 @@ export async function sendEmail({
   let text = "";
   try {
     if (!prebuilt && !react) throw new Error("The email has no content");
-    html = prebuilt?.html ?? (await render(react!));
+    html = oneLineName(prebuilt?.html ?? (await render(react!)));
     text = prebuilt?.text ?? (await render(react!, { plainText: true }));
   } catch (renderErr) {
     const classified = classifyEmailError(renderErr);

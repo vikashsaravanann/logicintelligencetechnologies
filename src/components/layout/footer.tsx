@@ -123,7 +123,7 @@ export default function Footer() {
           >
             <h2 className="text-sm font-bold text-[#121826]">Stay Connected</h2>
             <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#52677C] sm:text-sm">
-              Connect with Logic Intelligence Technologies for custom websites, omnichannel AI chatbots (WhatsApp, Instagram, Messenger, Discord, Telegram), and SaaS platforms.
+              Connect with Logic&nbsp;Intelligence&nbsp;Technologies for custom websites, omnichannel AI chatbots (WhatsApp, Instagram, Messenger, Discord, Telegram), and SaaS platforms.
             </p>
             <ul data-testid="footer-social" className="mt-4 flex flex-wrap items-center gap-3">
               {socialButtons.map((item) => {
@@ -168,7 +168,7 @@ export default function Footer() {
               Engineering Systems That Scale
             </h2>
             <p className="mt-2 max-w-md text-xs leading-relaxed text-[#52677C] sm:text-sm">
-              Logic Intelligence Technologies designs and builds production web applications, voice intelligence systems, Health Care platforms, and omnichannel AI agents with zero-trust security, row-level isolation, and predictable milestone delivery.
+              Logic&nbsp;Intelligence&nbsp;Technologies designs and builds production web applications, voice intelligence systems, Health Care platforms, and omnichannel AI agents with zero-trust security, row-level isolation, and predictable milestone delivery.
             </p>
             <p className="mt-3 font-mono text-xs font-semibold tracking-[0.18em] text-[#1565C0] uppercase">
               Logic. Intelligence. Scale.
@@ -190,7 +190,7 @@ export default function Footer() {
                 className="rounded-full border border-[#DFE7EF] bg-white object-cover"
               />
               <p className="mt-3 text-sm font-semibold text-[#121826]">
-                {COMPANY.legalName}
+                {COMPANY.nameOnOneLine}
               </p>
               <p className="mt-1 text-xs text-[#52677C]">
                 {COMPANY.location.addressLine}, {COMPANY.location.city}, {COMPANY.location.state}
@@ -204,7 +204,7 @@ export default function Footer() {
 
         {/* Bottom Copyright Strip */}
         <div className="mt-8 flex flex-col items-center gap-1.5 border-t border-[#DFE7EF] pt-5 text-center text-[10px] leading-relaxed text-[#64748B] sm:flex-row sm:justify-between sm:text-xs">
-          <p>&copy; {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {COMPANY.nameOnOneLine}. All rights reserved.</p>
           <p className="font-mono">
             Engineered in Coimbatore, India &middot; {COMPANY.email}
           </p>

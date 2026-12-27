@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import BlogCardAnimation from "@/components/blog/blog-card-animation";
 import type { BlogPost } from "@/data/blogData";
+import { oneLineText } from "@/lib/brand-name";
 
 interface Props {
   posts: BlogPost[];
@@ -195,12 +196,12 @@ export default function BlogFilterableList({ posts }: Props) {
 
                 <h2 className="font-poppins text-xl sm:text-2xl font-bold text-[var(--lit-navy,#0B2545)] mb-3 leading-snug group-hover:text-[var(--lit-blue,#1565C0)] transition-colors">
                   <Link href={`/blog/${post.slug}`}>
-                    {post.title}
+                    {oneLineText(post.title)}
                   </Link>
                 </h2>
 
                 <p className="text-[var(--lit-text-muted,#52677C)] text-sm leading-relaxed mb-6 flex-grow font-light">
-                  {post.excerpt}
+                  {oneLineText(post.excerpt)}
                 </p>
 
                 <div className="flex items-center justify-between border-t border-[var(--lit-border-light,#DFE7EF)] pt-5 mt-auto">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
 
 export interface FAQItem {
   q: string;
@@ -50,12 +51,12 @@ export default function FAQAccordion({
           </div>
           {title && (
             <h3 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lit-navy,#0B2545)] tracking-tight mb-3">
-              {title}
+              {oneLineText(title)}
             </h3>
           )}
           {subtitle && (
             <p className="text-sm sm:text-base text-[var(--lit-text-muted,#52677C)]">
-              {subtitle}
+              {oneLineText(subtitle)}
             </p>
           )}
         </div>
@@ -75,7 +76,7 @@ export default function FAQAccordion({
                 className="w-full text-left px-6 py-5 flex items-center justify-between gap-4 font-bold text-base text-[var(--lit-navy,#0B2545)] font-display focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1FA9A2]"
                 aria-expanded={isOpen}
               >
-                <span>{item.q}</span>
+                <span>{oneLineText(item.q)}</span>
                 <ChevronDown
                   className={`w-4 h-4 text-[#1FA9A2] shrink-0 transition-transform duration-200 ${
                     isOpen ? "rotate-180" : ""
@@ -84,7 +85,7 @@ export default function FAQAccordion({
               </button>
               {isOpen && (
                 <div className="px-6 pb-6 pt-2 text-sm sm:text-base text-[var(--lit-text-muted,#52677C)] leading-relaxed border-t border-[#DFE7EF]">
-                  {item.a}
+                  {oneLineText(item.a)}
                 </div>
               )}
             </div>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { oneLineText } from "@/lib/brand-name";
 
 /**
  * Centered circular conic-ring orbital loading screen across Mobile, Tablet, Laptop, Desktop and TV viewports:
@@ -48,7 +49,7 @@ export default function LogicLoader({
         </span>
       </div>
       <p className="text-[14px] sm:text-[15px] font-semibold tracking-tight text-[#0B2545] [[data-logic-theme='dark']_&]:text-[#F8FAFC]">
-        {resolvedLabel}
+        {oneLineText(resolvedLabel)}
         <span className="inline-block w-5 text-left after:animate-[lit-ellipsis_1.2s_steps(4,end)_infinite] after:content-['']" />
       </p>
       <style>{`

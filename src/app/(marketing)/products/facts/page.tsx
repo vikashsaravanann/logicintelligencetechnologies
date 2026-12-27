@@ -31,7 +31,7 @@ export default function ProductFactsPage() {
             Public Product Fact Sheet
           </h1>
           <p className="text-[#52677C] text-sm sm:text-base leading-relaxed max-w-2xl">
-            Authoritative technical, legal, and operational disclosures for software platforms developed by Logic Intelligence Technologies.
+            Authoritative technical, legal, and operational disclosures for software platforms developed by Logic&nbsp;Intelligence&nbsp;Technologies.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export default function ProductFactsPage() {
             <p>
               Both <strong className="text-[var(--lit-ink,#121826)] font-semibold">Logic Voice</strong> and{' '}
               <strong className="text-[var(--lit-ink,#121826)] font-semibold">Health Care</strong> are proprietary software platforms wholly engineered and owned by{' '}
-              <strong className="text-[var(--lit-ink,#121826)] font-semibold">Logic Intelligence Technologies</strong>. Neither platform constitutes an independent legal entity, subsidiary, or separate incorporated company.
+              <strong className="text-[var(--lit-ink,#121826)] font-semibold">Logic&nbsp;Intelligence&nbsp;Technologies</strong>. Neither platform constitutes an independent legal entity, subsidiary, or separate incorporated company.
             </p>
           </div>
         </div>

@@ -186,7 +186,7 @@ export function DesktopSplash({
         className="text-center"
       >
         <p className="text-xs font-semibold text-[var(--lit-ink,#121826)]">
-          Engineered by Logic Intelligence Technologies
+          Engineered by Logic&nbsp;Intelligence&nbsp;Technologies
         </p>
       </motion.div>
     </motion.div>

@@ -56,7 +56,7 @@ export default function CookiePolicyPage() {
           </div>
 
           <p className="text-base leading-relaxed">
-            <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;) uses only essential authentication, security, and
+            <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;) uses only essential authentication, security, and
             preference cookies required to operate our website, client/staff portals, and digital agreement workspaces.
             We do not deploy third-party advertising trackers, cross-site fingerprinting scripts, or data-broker pixels.
           </p>

@@ -25,6 +25,7 @@ import {
   type RecurringPlan,
 } from '@/config/catalog';
 import { LOGIC_PLANS } from '@/config/logic-plans';
+import { oneLineText } from '@/lib/brand-name';
 
 const SECTIONS = [
   { id: 'logic-si', label: 'Logic Super Intelligence' },
@@ -77,7 +78,7 @@ function SectionHeading({ id, eyebrow, title, body }: { id: string; eyebrow: str
         </span>
         <div className="h-px flex-1 bg-[var(--lit-border-light,#DFE7EF)]" />
       </div>
-      <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{title}</h2>
+      <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{oneLineText(title)}</h2>
       {body ? <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">{body}</p> : null}
     </div>
   );
@@ -125,7 +126,7 @@ function PlanCard({ plan, group }: { plan: RecurringPlan; group: string }) {
               <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${isPopular ? 'bg-teal-50 text-teal-600' : 'bg-slate-100 text-slate-600'}`}>
                 <Check className="w-2.5 h-2.5" />
               </div>
-              <span className="text-xs sm:text-sm text-slate-700 leading-snug">{feature}</span>
+              <span className="text-xs sm:text-sm text-slate-700 leading-snug">{oneLineText(feature)}</span>
             </li>
           ))}
         </ul>
@@ -215,10 +216,10 @@ export default function PricingPage() {
           <SectionHeading
             id="logic-si-heading"
             eyebrow="Logic Super Intelligence"
-            title="AI Workspace Subscriptions (Free, Plus, Pro, Max, Team & Enterprise)"
+            title="AI Workspace Subscriptions (Included, Plus, Pro, Max, Team & Enterprise)"
             body="Uniting Logic Swift, Core, Prism, Forge and Apex with scanned PDF/exam solving, Tamil & English voice, API access, and transparent token budgets."
           />
-          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
             {LOGIC_PLANS.slice(0, 4).map((p) => {
               const isPopular = Boolean(p.highlight);
               return (
@@ -236,7 +237,7 @@ export default function PricingPage() {
                     </span>
                   ) : null}
                   <div>
-                    <h3 className="text-lg font-bold font-poppins text-[#0A0A0C] text-center">{p.name}</h3>
+                    <h3 className={`${p.id === 'included' ? 'text-[14px]' : 'text-lg'} flex min-h-[2.75rem] items-center justify-center font-bold font-poppins text-[#0A0A0C] text-center`}>{oneLineText(p.name)}</h3>
                     <p className="mt-3 text-center">
                       <span className="text-3xl font-bold font-poppins text-[#0A0A0C]">{p.priceLabel}</span>
                       <span className="block text-[11px] text-slate-500 mt-1">{p.period}</span>
@@ -246,7 +247,7 @@ export default function PricingPage() {
                       {p.features.slice(0, 4).map((f) => (
                         <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
                           <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                          <span>{f}</span>
+                          <span>{oneLineText(f)}</span>
                         </li>
                       ))}
                     </ul>
@@ -259,7 +260,7 @@ export default function PricingPage() {
                         : 'border border-[#CBD5E1] bg-[#F8FAFC] text-[#0A0A0C] hover:bg-[#0A0A0C] hover:text-white'
                     }`}
                   >
-                    {p.id === 'included' ? 'Start Free in /logic' : `Choose ${p.name}`}
+                    {p.id === 'included' ? 'Open Logic' : `Choose ${p.name}`}
                   </Link>
                 </article>
               );
@@ -611,8 +612,8 @@ export default function PricingPage() {
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 text-[#1565C0] group-hover:scale-105 transition-transform">
                   <item.icon className="w-5 h-5 text-[#1565C0]" />
                 </div>
-                <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{item.title}</h3>
-                <p className="text-slate-600 leading-relaxed text-sm">{item.desc}</p>
+                <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{oneLineText(item.title)}</h3>
+                <p className="text-slate-600 leading-relaxed text-sm">{oneLineText(item.desc)}</p>
               </div>
             ))}
           </div>
@@ -630,8 +631,8 @@ export default function PricingPage() {
                 <div className="flex items-start gap-3.5">
                   <HelpCircle className="w-5 h-5 text-[#1565C0] shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{faq.q}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{faq.a}</p>
+                    <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{oneLineText(faq.q)}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{oneLineText(faq.a)}</p>
                   </div>
                 </div>
               </div>

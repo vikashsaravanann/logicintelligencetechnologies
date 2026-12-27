@@ -44,7 +44,7 @@ export default async function StaffAccountSecurityPage() {
           </span>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-              {COMPANY.displayName}
+              {COMPANY.nameOnOneLine}
             </p>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Secure Your Staff Account

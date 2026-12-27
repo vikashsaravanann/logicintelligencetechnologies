@@ -25,7 +25,7 @@ export default async function StaffProfilePage() {
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
             Manage your personal information, professional background and career achievements while
-            official employment details remain secured by Logic Intelligence Technologies.
+            official employment details remain secured by Logic&nbsp;Intelligence&nbsp;Technologies.
           </p>
         </div>
         <Link

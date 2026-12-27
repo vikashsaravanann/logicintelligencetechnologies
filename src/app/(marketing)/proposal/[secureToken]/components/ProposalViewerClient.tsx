@@ -118,7 +118,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
               Prepared By
             </span>
             <span className="text-[var(--lit-navy,#0B2545)] font-bold text-sm block">
-              {COMPANY.legalName}
+              {COMPANY.nameOnOneLine}
             </span>
             <span className="text-[var(--lit-text-muted,#52677C)] block">
               Coimbatore, India
@@ -240,7 +240,7 @@ export default function ProposalViewerClient({ proposal }: Props) {
             Digital Acceptance & Authorization
           </h3>
           <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6 leading-relaxed">
-            By typing your full legal name below and clicking &quot;Accept Proposal&quot;, you record your acceptance of this proposal and authorize Logic Intelligence Technologies to initiate onboarding.
+            By typing your full legal name below and clicking &quot;Accept Proposal&quot;, you record your acceptance of this proposal and authorize Logic&nbsp;Intelligence&nbsp;Technologies to initiate onboarding.
           </p>
 
           {error && (

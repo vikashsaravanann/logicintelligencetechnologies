@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, FileText, Globe, Mic, ShieldCheck, Sparkles }
 import { LogicOrbLogo } from "@/components/shared/LogicOrbLogo";
 import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
 import type { LogicModelId } from "@/config/logic-models";
+import { oneLineText } from "@/lib/brand-name";
 
 type ModelInfo = { id: LogicModelId; label: string; description: string; minPlan: string };
 type PlanInfo = { id: string; name: string; priceLabel: string; period: string; usageLine: string; features: string[]; highlight?: boolean | string };
@@ -65,7 +66,7 @@ export function LogicPublicMotion({
 
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-[#E7F3FF]/90 px-4 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1565C0]">
             <Sparkles className="h-3.5 w-3.5" />
-            Logic Intelligence Technologies · Multimodal Super Intelligence
+            Logic&nbsp;Intelligence&nbsp;Technologies · Multimodal Super Intelligence
           </div>
 
           <motion.h1
@@ -243,7 +244,7 @@ export function LogicPublicMotion({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-[#0A0A0C]">{plan.name}</p>
+                  <p className="text-sm font-bold text-[#0A0A0C]">{oneLineText(plan.name)}</p>
                   {plan.highlight ? (
                     <span className="rounded-full bg-[#0A0A0C] px-2 py-0.5 text-[10px] font-bold text-white">
                       {typeof plan.highlight === "string" ? plan.highlight : "Popular"}
@@ -257,7 +258,7 @@ export function LogicPublicMotion({
                   {plan.features.slice(0, 3).map((f) => (
                     <li key={f} className="flex items-start gap-1.5">
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0EA5E9]" />
-                      <span>{f}</span>
+                      <span>{oneLineText(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -266,7 +267,7 @@ export function LogicPublicMotion({
                 href="/logic/plans"
                 className="mt-5 inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-[#CBD5E1] bg-white text-xs font-semibold text-[#0A0A0C] transition hover:bg-[#0A0A0C] hover:text-white"
               >
-                {plan.id === "included" ? "Start Free" : `Choose ${plan.name}`}
+                {plan.id === "included" ? "Start now" : `Choose ${plan.name}`}
               </Link>
             </div>
           ))}

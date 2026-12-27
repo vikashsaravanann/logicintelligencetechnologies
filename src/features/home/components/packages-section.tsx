@@ -4,6 +4,7 @@ import { Check, ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { packagesData } from "@/data/packagesData";
 import { CurrencyToggle, Price } from "@/components/pricing/currency";
+import { oneLineText } from "@/lib/brand-name";
 
 export default function PackagesSection() {
   return (
@@ -75,7 +76,7 @@ export default function PackagesSection() {
                         className="flex gap-3 items-start text-xs sm:text-sm text-[#121826] leading-relaxed"
                       >
                         <Check className="h-4 w-4 shrink-0 text-[#1565C0] mt-0.5" aria-hidden="true" />
-                        <span>{f.title}</span>
+                        <span>{oneLineText(f.title)}</span>
                       </li>
                     ))}
                     {pkg.inclusions.length > 6 && (

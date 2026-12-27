@@ -9,6 +9,7 @@ import { industriesData, getIndustryVisual } from "@/data/industriesData";
 import { CheckCircle2, AlertTriangle, ShieldCheck, ArrowRight, Layers } from "lucide-react";
 import IndustryHeroConsole from "@/components/industries/industry-hero-console";
 import CTASection from "@/components/ui/cta-section";
+import { oneLineText } from "@/lib/brand-name";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -97,7 +98,7 @@ export default async function IndustryDetailPage({ params }: Props) {
             {ind.subtitle}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight mb-5 leading-[1.08]">
-            {ind.title}
+            {oneLineText(ind.title)}
           </h1>
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl leading-relaxed mb-8">
             {ind.summary}
@@ -154,7 +155,7 @@ export default async function IndustryDetailPage({ params }: Props) {
                   className="flex items-start gap-3 p-3.5 rounded-xl bg-white border border-teal-200/60 text-xs sm:text-sm text-slate-700 shadow-2xs"
                 >
                   <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                  <span className="leading-snug">{s}</span>
+                  <span className="leading-snug">{oneLineText(s)}</span>
                 </div>
               ))}
             </div>
@@ -179,7 +180,7 @@ export default async function IndustryDetailPage({ params }: Props) {
                 className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-5 hover:border-[#1565C0]/40 transition-colors shadow-2xs"
               >
                 <div className="text-[#1565C0] font-mono text-xs font-semibold mb-2">MOD_0{idx + 1}</div>
-                <div className="text-[var(--lit-navy,#0B2545)] font-bold text-sm leading-snug">{f}</div>
+                <div className="text-[var(--lit-navy,#0B2545)] font-bold text-sm leading-snug">{oneLineText(f)}</div>
               </div>
             ))}
           </div>
@@ -202,7 +203,7 @@ export default async function IndustryDetailPage({ params }: Props) {
                 key={idx}
                 className="px-3.5 py-1.5 rounded-lg bg-white border border-[#1565C0]/30 text-[#1565C0] text-xs font-mono font-semibold shadow-2xs"
               >
-                {c}
+                {oneLineText(c)}
               </span>
             ))}
           </div>
@@ -211,7 +212,7 @@ export default async function IndustryDetailPage({ params }: Props) {
         {/* Services for this industry, with starting prices */}
         {(INDUSTRY_SERVICES[ind.slug] ?? []).length > 0 && (
           <section className="mt-16">
-            <h2 className="text-xl sm:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5 text-center">Services for {ind.title}</h2>
+            <h2 className="text-xl sm:text-2xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-5 text-center">Services for {oneLineText(ind.title)}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {(INDUSTRY_SERVICES[ind.slug] ?? []).map((slug) => {
                 const plan = getServicePlan(slug);

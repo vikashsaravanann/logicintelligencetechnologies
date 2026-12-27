@@ -254,7 +254,7 @@ export default function OnboardingStageClient({
           <span className="font-bold block text-sm">Strict Zero-Credential Intake Policy</span>
           <p className="text-slate-600 leading-relaxed">
             <strong>Never enter passwords, API keys, private keys, or security tokens in this portal.</strong>{' '}
-            Logic Intelligence Technologies engineers will never request your account passwords or two-factor authentication codes.
+            Logic&nbsp;Intelligence&nbsp;Technologies engineers will never request your account passwords or two-factor authentication codes.
             All system access must be delegated via authorized IAM team invitations, GitHub invitations to{' '}
             <code className="bg-white/80 px-1 py-0.5 rounded border border-blue-200 text-[#1565C0]">hello@logicintelligencetechnologies.in</code>, or scoped Cloudflare DNS delegation.
           </p>

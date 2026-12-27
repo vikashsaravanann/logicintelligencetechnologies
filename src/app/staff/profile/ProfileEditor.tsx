@@ -260,7 +260,7 @@ export function ProfileEditor({
         </p>
         <p className="text-xs text-slate-500">
           Official employee code, company email, department, job title and system role are
-          maintained by Logic Intelligence Technologies.
+          maintained by Logic&nbsp;Intelligence&nbsp;Technologies.
         </p>
         <div>
           <p className="text-xs font-medium text-slate-500">Profile completion · {completion}%</p>

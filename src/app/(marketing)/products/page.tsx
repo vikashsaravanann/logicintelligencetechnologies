@@ -6,6 +6,7 @@ import Link from "next/link";
 import { productsData, productHref } from "@/data/productsData";
 import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Layers, Cpu, Lock } from "lucide-react";
 import CTASection from "@/components/ui/cta-section";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "Products & Platforms | Logic Intelligence Technologies",
@@ -46,7 +47,7 @@ export default function ProductsPage() {
           </h1>
 
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed mb-2">
-            Logic Intelligence Technologies engineers purpose-built software architectures and autonomous intelligence engines. Each platform operates with strict safety gates, verifiable audit trails, and modular multi-tenant capability.
+            Logic&nbsp;Intelligence&nbsp;Technologies engineers purpose-built software architectures and autonomous intelligence engines. Each platform operates with strict safety gates, verifiable audit trails, and modular multi-tenant capability.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
@@ -147,7 +148,7 @@ export default function ProductsPage() {
                     {prod.tagline}
                   </p>
                   <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6 leading-relaxed">
-                    {prod.description}
+                    {oneLineText(prod.description)}
                   </p>
 
                   {/* Verified Metrics Grid */}
@@ -169,7 +170,7 @@ export default function ProductsPage() {
                     {prod.features.map((f, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs text-[var(--lit-ink,#121826)]">
                         <CheckCircle2 className="w-4 h-4 text-[#1FA9A2] shrink-0 mt-0.5" />
-                        <span className="leading-snug">{f}</span>
+                        <span className="leading-snug">{oneLineText(f)}</span>
                       </div>
                     ))}
                   </div>
@@ -245,14 +246,14 @@ export default function ProductsPage() {
                       {item.name}
                     </h3>
                     <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6 leading-relaxed">
-                      {item.description}
+                      {oneLineText(item.description)}
                     </p>
 
                     <div className="space-y-2 mb-6">
                       {item.features.slice(0, 3).map((f, idx) => (
                         <div key={idx} className="flex items-center gap-2 text-xs text-[var(--lit-ink,#121826)]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#1FA9A2] shrink-0" />
-                          <span>{f}</span>
+                          <span>{oneLineText(f)}</span>
                         </div>
                       ))}
                     </div>

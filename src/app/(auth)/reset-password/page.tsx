@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
             </span>
             <div>
               <p className="text-xs font-semibold tracking-wider uppercase font-mono text-[var(--lit-navy,#0B2545)]">
-                {COMPANY.displayName}
+                {COMPANY.nameOnOneLine}
               </p>
               <p className="text-[10px] text-[var(--lit-text-muted,#52677C)]">
                 Client Portal

@@ -57,9 +57,9 @@ export default function LogicVoiceDocsPage() {
       </nav>
       <div className="mx-auto w-full max-w-5xl space-y-6">
           <DocSection id="quickstart" title="1. Quickstart">
-            <p>Logic Voice is set up for your organisation by Logic Intelligence Technologies. Once your workspace is ready:</p>
+            <p>Logic Voice is set up for your organisation by Logic&nbsp;Intelligence&nbsp;Technologies. Once your workspace is ready:</p>
             <ol className="list-decimal space-y-2 pl-5">
-              <li><strong>Sign in</strong> with your Logic Intelligence Technologies account. Each user gets a private, separated workspace.</li>
+              <li><strong>Sign in</strong> with your Logic&nbsp;Intelligence&nbsp;Technologies account. Each user gets a private, separated workspace.</li>
               <li><strong>Allow the microphone</strong> when your browser asks, and choose your input device and sensitivity in settings.</li>
               <li><strong>Hold <Kbd>Space</Kbd> and speak</strong>, for example: &ldquo;List the pull requests waiting for my review.&rdquo; Logic Voice transcribes it, prepares the action and shows an approval card before anything runs.</li>
             </ol>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LandscapeConnectStage } from "@/components/animations/LandscapeConnectStage";
 import { DocsShell } from "../components/DocsShell";
 import { McpConfigCopy } from "./McpConfigCopy";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   title: "Universal MCP Server & OAuth 2.1 | LIT",
@@ -70,7 +71,7 @@ export default function McpDocsPage() {
           {TOOLS.map(([name, desc]) => (
             <div key={name} className="flex flex-col gap-1 border-b border-[var(--color-gl-line,#DFE7EF)] pb-2.5 last:border-none last:pb-0 sm:flex-row sm:items-baseline sm:gap-4">
               <code className="w-52 shrink-0 font-mono text-xs font-semibold text-gl-navy">{name}</code>
-              <span className="text-xs text-gl-ink-soft">{desc}</span>
+              <span className="text-xs text-gl-ink-soft">{oneLineText(desc)}</span>
             </div>
           ))}
         </div>

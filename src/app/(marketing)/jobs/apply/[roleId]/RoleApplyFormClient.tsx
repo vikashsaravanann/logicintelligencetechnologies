@@ -584,7 +584,7 @@ export function RoleApplyFormClient({
                 />
                 <span className="text-xs text-[#475569] leading-relaxed">
                   I confirm that all details and my attached PDF resume are accurate, and I consent
-                  to Logic Intelligence Technologies processing this application under the DPDP
+                  to Logic&nbsp;Intelligence&nbsp;Technologies processing this application under the DPDP
                   Act, 2023.
                 </span>
               </label>

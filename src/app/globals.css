@@ -28,6 +28,12 @@
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+/* The company name in a large heading: one line, and never wider than a phone screen. */
+.lit-name {
+  white-space: nowrap;
+  font-size: min(1em, 4.8vw);
+}
+
 .lit-loader-bar {
   animation: lit-loader-bar-slide 1s ease-in-out infinite;
   will-change: transform;

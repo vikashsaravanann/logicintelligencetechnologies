@@ -72,7 +72,7 @@ export function ErrorShell({
       <section className="lit-err-card" aria-labelledby="lit-err-title">
         {/* eslint-disable-next-line @next/next/no-img-element -- must render without the Next image loader in global-error */}
         <img className="lit-err-logo" src="/images/logos/circular/lit-company-256.png" alt="Logic Intelligence Technologies" width={56} height={56} />
-        <div className="lit-err-brand">Logic Intelligence Technologies</div>
+        <div className="lit-err-brand">Logic&nbsp;Intelligence&nbsp;Technologies</div>
         <span className="lit-err-code" data-tone={tone}>{code}</span>
         <h1 id="lit-err-title">{title}</h1>
         <p>{message}</p>

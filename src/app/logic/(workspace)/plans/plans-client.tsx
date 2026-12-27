@@ -8,6 +8,7 @@ import { ArrowLeft, Building2, Check, ChevronDown, Clock, CreditCard, FileCheck,
 import CheckoutDialog, { type CheckoutItem } from "@/components/checkout/checkout-dialog";
 import { LOGIC_PLANS, type LogicPlan } from "@/config/logic-plans";
 import { formatPaise, withGst } from "@/config/catalog";
+import { oneLineText } from "@/lib/brand-name";
 
 type Props = {
   current: { planId: string; planName: string; until: string | null; sessionHours: number };
@@ -55,8 +56,8 @@ function SectionHeading({ id, eyebrow, title, body }: { id: string; eyebrow: str
         </span>
         <div className="h-px flex-1 bg-[var(--lit-border-light,#DFE7EF)]" />
       </div>
-      <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{title}</h2>
-      {body ? <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">{body}</p> : null}
+      <h2 className="text-2xl sm:text-3xl font-bold font-poppins text-[var(--lit-navy,#0B2545)]">{oneLineText(title)}</h2>
+      {body ? <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">{oneLineText(body)}</p> : null}
     </div>
   );
 }
@@ -82,7 +83,7 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
       ) : null}
       <div className="p-7 flex flex-col flex-1">
         <div className="text-[10px] font-mono font-semibold tracking-[0.2em] text-[#1565C0] uppercase mb-2 text-center">Logic Super Intelligence</div>
-        <h3 className="flex min-h-[3.5rem] items-center justify-center text-xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2 text-center leading-snug">{plan.name}</h3>
+        <h3 className={`${plan.id === "included" ? "text-[14px]" : "text-xl"} flex min-h-[3.5rem] items-center justify-center font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2 text-center leading-snug`}>{oneLineText(plan.name)}</h3>
         <p className="text-xs sm:text-sm text-slate-600 text-center leading-snug min-h-[3.75rem] mb-4">{plan.tagline}</p>
 
         <div className="flex flex-col items-center gap-1 pb-6 mb-6 border-b border-[var(--lit-border-light,#DFE7EF)] text-center">
@@ -100,7 +101,7 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
               <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${popular ? "bg-teal-50 text-teal-600" : "bg-slate-100 text-slate-600"}`}>
                 <Check className="w-2.5 h-2.5" />
               </div>
-              <span className="text-xs sm:text-sm text-slate-700 leading-snug">{feature}</span>
+              <span className="text-xs sm:text-sm text-slate-700 leading-snug">{oneLineText(feature)}</span>
             </li>
           ))}
         </ul>
@@ -118,7 +119,7 @@ function PlanCard({ plan, isCurrent, onBuy }: { plan: LogicPlan; isCurrent: bool
           <div className="mt-4 space-y-4 rounded-xl bg-[#F5F9FD] border border-[var(--lit-border-light,#DFE7EF)] p-4">
             {plan.specs.map((g) => (
               <div key={g.title}>
-                <p className="text-[10px] font-mono font-bold tracking-[0.16em] uppercase text-[#1565C0] mb-2">{g.title}</p>
+                <p className="text-[10px] font-mono font-bold tracking-[0.16em] uppercase text-[#1565C0] mb-2">{oneLineText(g.title)}</p>
                 <ul className="space-y-1.5">
                   {g.items.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-xs text-slate-700 leading-snug">
@@ -204,7 +205,7 @@ export default function PlansClient({ current, prefill }: Props) {
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold font-poppins text-[#121826] tracking-tight leading-[1.08]">Plans that grow with you</h1>
           <p className="text-sm sm:text-base text-[#52677C] max-w-2xl mx-auto leading-relaxed">
-            Every plan includes Logic Swift, Core, Prism and Forge; Logic Apex 1.0 starts with Pro. All plans come with the verified knowledge of Logic Intelligence Technologies, live web &amp; document OCR search and your account workspace. Paid plans are billed in INR through Logic Intelligence Technologies for 30 days with no auto-debit and activate the moment payment is confirmed.
+            Every plan includes Logic Swift, Core, Prism and Forge; Logic Apex 1.0 starts with Pro. All plans come with the verified knowledge of Logic&nbsp;Intelligence&nbsp;Technologies, live web &amp; document OCR search and your account workspace. Paid plans are billed in INR through Logic&nbsp;Intelligence&nbsp;Technologies for 30 days with no auto-debit and activate the moment payment is confirmed.
           </p>
           <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-[#F5F9FD] px-4 py-1.5 text-xs sm:text-sm text-slate-700">
             <Sparkles className="h-4 w-4 text-[#1FA9A2]" aria-hidden />
@@ -241,7 +242,7 @@ export default function PlansClient({ current, prefill }: Props) {
                   {orgPlan.features.map((f) => (
                     <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
                       <Check className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
-                      <span>{f}</span>
+                      <span>{oneLineText(f)}</span>
                     </li>
                   ))}
                 </ul>
@@ -317,7 +318,7 @@ export default function PlansClient({ current, prefill }: Props) {
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
                   <item.icon className="w-5 h-5 text-[#1565C0]" />
                 </div>
-                <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{item.title}</h3>
+                <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{oneLineText(item.title)}</h3>
                 <p className="text-slate-600 leading-relaxed text-sm">{item.desc}</p>
               </div>
             ))}
@@ -328,7 +329,7 @@ export default function PlansClient({ current, prefill }: Props) {
         <section className="mb-24">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-3">Security &amp; Privacy</h2>
-            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">Your chats stay private to your account. Online payments are processed securely by Logic Intelligence Technologies.</p>
+            <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">Your chats stay private to your account. Online payments are processed securely by Logic&nbsp;Intelligence&nbsp;Technologies.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -340,7 +341,7 @@ export default function PlansClient({ current, prefill }: Props) {
                 <div className="w-12 h-12 rounded-xl bg-[#E7F3FF] border border-[#1565C0]/20 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
                   <item.icon className="w-5 h-5 text-[#1565C0]" />
                 </div>
-                <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{item.title}</h3>
+                <h3 className="text-lg font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{oneLineText(item.title)}</h3>
                 <p className="text-slate-600 leading-relaxed text-sm">{item.desc}</p>
               </div>
             ))}
@@ -359,8 +360,8 @@ export default function PlansClient({ current, prefill }: Props) {
                 <div className="flex items-start gap-3.5">
                   <HelpCircle className="w-5 h-5 text-[#1565C0] shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{faq.q}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{faq.a}</p>
+                    <h3 className="text-base font-bold font-poppins text-[var(--lit-navy,#0B2545)] mb-2">{oneLineText(faq.q)}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{oneLineText(faq.a)}</p>
                   </div>
                 </div>
               </div>
@@ -369,7 +370,7 @@ export default function PlansClient({ current, prefill }: Props) {
         </section>
 
         <p className="text-center text-xs text-slate-500 mt-16 max-w-3xl mx-auto leading-relaxed">
-          All prices are shown in Indian Rupees (INR). GST is not charged until Logic Intelligence Technologies registers for GST. Refunds follow our{" "}
+          All prices are shown in Indian Rupees (INR). GST is not charged until Logic&nbsp;Intelligence&nbsp;Technologies registers for GST. Refunds follow our{" "}
           <Link href="/refund-policy" className="underline hover:text-[#1565C0]">Refund Policy</Link>.
         </p>
       </div>

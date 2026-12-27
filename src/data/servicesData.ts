@@ -249,7 +249,7 @@ export const servicesData = [
     title: "SEO Optimization",
     subtitle: "Rank on Google. Get Organic Traffic. Grow Your Business Without Paying for Ads",
     icon: "Search",
-    description: "SEO (Search Engine Optimization) means optimizing your website so it appears at the top of Google when your customers search for services you offer.\n\nExample: If you run a hotel in Ooty — SEO makes your website appear when someone searches 'hotels in Ooty' or 'best resort near Ooty'.\n\nThis brings you free, high-quality traffic every month — forever — without paying for ads.",
+    description: "SEO (Search Engine Optimization) means optimizing your website so it appears at the top of Google when your customers search for services you offer.\n\nExample: If you run a hotel in Ooty — SEO makes your website appear when someone searches 'hotels in Ooty' or 'best resort near Ooty'.\n\nYou do not pay for these clicks, as you do with ads. Nobody can promise a fixed place on Google, so we show you the numbers from Search Console before and after the work.",
     whatWeBuild: [
       "Technical SEO",
       "On-Page SEO",

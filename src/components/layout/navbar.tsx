@@ -399,7 +399,7 @@ export default function Navbar() {
                     />
                   </div>
                   <span className="text-[15px] font-semibold tracking-tight text-[#0B2545]">
-                    {COMPANY.displayName}
+                    {COMPANY.nameOnOneLine}
                   </span>
                 </div>
                 <button

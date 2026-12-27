@@ -35,7 +35,7 @@ export default function SowStageClient(p: Props) {
     <div className="space-y-6">
       <Card title={`Statement of Work ${p.reference}`} aside={<a href={`/api/engagements/${p.engagementRef}/documents/sow`} className={adminButton('primary', 'sm')}>Download as PDF</a>}>
         <p className="text-sm leading-relaxed text-slate-600">
-          Between <strong>Logic Intelligence Technologies</strong> and <strong>{p.companyName}</strong>. Total: <strong>{p.total}</strong>. Please read every section before you sign.
+          Between <strong>Logic&nbsp;Intelligence&nbsp;Technologies</strong> and <strong>{p.companyName}</strong>. Total: <strong>{p.total}</strong>. Please read every section before you sign.
         </p>
         <ol className="space-y-5">
           {p.chapters.map((c) => (

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Terminal, Activity, FileText } from "lucide-react";
+import { oneLineText } from "@/lib/brand-name";
 
 interface BlogHeroConsoleProps {
   slug: string;
@@ -48,7 +49,7 @@ export default function BlogHeroConsole({
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-3 pt-1">
+        <div className="grid gap-3 pt-1 md:grid-cols-[minmax(300px,1.3fr)_1fr_1fr]">
           {[
             ["WRITTEN BY", "Logic Intelligence Technologies", "Coimbatore, India"],
             ["TOPIC", category, "From our own project work"],
@@ -56,7 +57,7 @@ export default function BlogHeroConsole({
           ].map(([label, value, note]) => (
             <div key={label} className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
               <span className="text-[10px] text-slate-400 block mb-0.5">{label}</span>
-              <span className="text-white font-bold text-sm">{value}</span>
+              <span className="text-white font-bold text-[13px] sm:text-sm">{oneLineText(value)}</span>
               <span className="text-[10px] text-emerald-400 block mt-1">{note}</span>
             </div>
           ))}

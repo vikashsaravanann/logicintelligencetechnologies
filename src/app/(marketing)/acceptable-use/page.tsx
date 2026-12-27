@@ -36,7 +36,7 @@ export default function AcceptableUsePolicyPage() {
 
           <p className="text-base leading-relaxed">
             This Acceptable Use Policy (&ldquo;AUP&rdquo;) applies to every user, client, developer, and organization
-            accessing <strong>{COMPANY.legalName}</strong> (&ldquo;LIT&rdquo;) portals, APIs, Health Care workspaces,
+            accessing <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;) portals, APIs, Health Care workspaces,
             Logic Voice telephony, Groundline, Logic Super Intelligence, and omnichannel messaging integrations.
           </p>
 

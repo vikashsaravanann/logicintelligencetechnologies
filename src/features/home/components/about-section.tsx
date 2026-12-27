@@ -41,7 +41,7 @@ export default function AboutSection() {
             </div>
 
             <p className="text-[#475569] text-base sm:text-lg leading-relaxed">
-              Logic Intelligence Technologies is an AI technology company headquartered in Coimbatore, Tamil Nadu. We deliver genuine systems engineering — eliminating opaque pricing, fragile templates, and superficial sales pitches.
+              Logic&nbsp;Intelligence&nbsp;Technologies is an AI technology company headquartered in Coimbatore, Tamil Nadu. We deliver genuine systems engineering — eliminating opaque pricing, fragile templates, and superficial sales pitches.
             </p>
             <p className="text-[#475569] text-sm sm:text-base leading-relaxed">
               Our engineering process is direct: transparent starting prices, deterministic code, and milestone-based delivery with automatic invoices. From AI voice assistants to hospital clinical platforms, every system is crafted in-house.
@@ -100,7 +100,7 @@ export default function AboutSection() {
                   Legal Corporate Entity
                 </p>
                 <p className="text-sm font-bold text-[#121826]">
-                  {COMPANY.legalName}
+                  {COMPANY.nameOnOneLine}
                 </p>
                 <p className="text-xs text-[#52677C] font-mono">
                   MSME: {COMPANY.registration.msmeUdyamNumber}

@@ -39,6 +39,7 @@ import { RepairBanner } from "@/components/repair/repair-banner";
 import LitFilm from "@/components/media/lit-film";
 import LitReelRail from "@/components/media/lit-reel-rail";
 import { SERVICE_COUNT, formatPaise, getServicePlan } from "@/config/catalog";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/services" },
@@ -233,7 +234,7 @@ export default function ServicesPage() {
                       {svc.subtitle}
                     </p>
                     <p className="text-xs sm:text-sm text-[var(--lit-text-muted,#52677C)] mb-6 leading-relaxed">
-                      {svc.description}
+                      {oneLineText(svc.description)}
                     </p>
                     {(() => {
                       const plan = getServicePlan(svc.slug);

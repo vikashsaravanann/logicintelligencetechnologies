@@ -291,7 +291,7 @@ export function ConsoleLanding() {
           </div>
 
           <p className="mt-4 text-center text-[11px] leading-relaxed text-neutral-500">
-            By continuing, you agree to {COMPANY.displayName}&apos;s{" "}
+            By continuing, you agree to {COMPANY.nameOnOneLine}&apos;s{" "}
             <Link href="/terms" className="underline">
               Terms
             </Link>{" "}
@@ -307,7 +307,7 @@ export function ConsoleLanding() {
       {/* Truthful LIT Ecosystem & Open Standards Compatibility Strip (ZERO fake third-party logos) */}
       <footer className="mx-auto w-full max-w-5xl px-4 pb-8 pt-4 text-center">
         <p className="text-xs font-medium text-neutral-500">
-          Built by {COMPANY.displayName} · Open Developer Ecosystem &amp; Product Family
+          Built by {COMPANY.nameOnOneLine} · Open Developer Ecosystem &amp; Product Family
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-semibold text-neutral-700">
           <Link href="/docs/mcp" className="hover:text-[#6D4AFF]">Universal MCP</Link>

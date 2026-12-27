@@ -120,6 +120,17 @@ test("every letter carries sender, address and the way out, and stays small enou
   }
 });
 
+test("the letters show the full round company logo, and the company name on one line", () => {
+  for (const t of TEMPLATES) {
+    const { html } = make(t.id), visible = html.replace(/<(style|title)[\s\S]*?<\/\1>|<[^>]*>/gi, "\n");
+    assert.doesNotMatch(visible, /logic\s+intelligence\s+technologies/i, `${t.name}: the name can break`);
+    assert.match(visible, /Logic&nbsp;Intelligence&nbsp;Technologies/i, t.name);
+    if (t.id === "simple") continue;
+    assert.match(html, /logos\/lit-company-round\.png/, t.name);
+    assert.match(html, /class="brand"[^>]*white-space:nowrap[^>]*>Logic&nbsp;Intelligence&nbsp;Technologies</i, t.name);
+  }
+});
+
 test("names and typed texts cannot bring code into a letter", () => {
   for (const t of TEMPLATES) {
     const { html } = make(t.id, lead(), { message: "<script>alert(1)</script>\n\n\"><img src=x onerror=1>", title: "<b>x</b>", button: "<i>y</i>" });

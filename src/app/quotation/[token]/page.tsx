@@ -58,7 +58,7 @@ export default async function ClientQuotationPage({ params }: QuotationPageProps
           <h1 className="text-xl font-bold text-slate-900 mb-2">Quotation withdrawn</h1>
           <p className="text-sm text-slate-600 mb-6">
             Quotation <span className="font-mono font-semibold">{quote.quotation_ref}</span> was withdrawn
-            by Logic Intelligence Technologies. Please ask us for a new one.
+            by Logic&nbsp;Intelligence&nbsp;Technologies. Please ask us for a new one.
           </p>
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 mb-6">
             If you have questions, please reach out directly to{" "}

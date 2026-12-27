@@ -35,7 +35,7 @@ export default function AccessibilityPage() {
           </div>
 
           <p className="text-base leading-relaxed">
-            <strong>{COMPANY.legalName}</strong> designs and builds software so every visitor, clinician, enterprise
+            <strong>{COMPANY.nameOnOneLine}</strong> designs and builds software so every visitor, clinician, enterprise
             stakeholder, and administrator — including individuals using screen readers, keyboard-only navigation, or
             assistive technologies — can access our platforms reliably.
           </p>

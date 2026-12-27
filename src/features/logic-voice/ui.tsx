@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { ButtonLink } from "@/features/groundline/components/design/Button";
 import { Reveal } from "@/features/groundline/components/design/Reveal";
 import { StatusPill } from "@/features/groundline/components/design/StatusPill";
+import { oneLineText } from "@/lib/brand-name";
 
 /** Shared building blocks for the Logic Voice pages, in Groundline's design system. */
 
@@ -23,7 +24,7 @@ export function LvHero({
     <section className="pt-14 sm:pt-20">
       <Reveal className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
         <StatusPill tone="blue" className="w-fit">
-          {eyebrow.toUpperCase()}
+          {oneLineText(eyebrow.toUpperCase())}
         </StatusPill>
         <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-tight text-gl-ink sm:text-5xl lg:text-6xl">{title}</h1>
         <p className="max-w-2xl text-pretty text-lg leading-relaxed text-gl-ink-soft">{intro}</p>

@@ -11,6 +11,7 @@ import { SPRING_FLUID } from "@/lib/sensory/motionTokens";
 import { triggerSensory } from "@/lib/sensory/useSensory";
 import { useLogicTheme } from "../logic-theme";
 import { useOpenWebsitePlans } from "../desktop/useDesktopShell";
+import { oneLineText } from "@/lib/brand-name";
 
 type Prefill = { name: string; email: string; phone: string };
 
@@ -223,7 +224,7 @@ export function InAppPlansCheckout({
                 Upgrade your workspace
               </h2>
               <p className="mt-1 text-xs text-[var(--lit-text-muted,#52677C)] sm:text-sm">
-                Instant 30-day access via Logic Intelligence Technologies · Opens full-screen checkout.
+                Instant 30-day access via Logic&nbsp;Intelligence&nbsp;Technologies · Opens full-screen checkout.
               </p>
             </div>
 
@@ -266,7 +267,7 @@ export function InAppPlansCheckout({
                         {plan.features.slice(0, 4).map((f) => (
                           <li key={f} className="flex items-start gap-2">
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                            <span>{f}</span>
+                            <span>{oneLineText(f)}</span>
                           </li>
                         ))}
                       </ul>

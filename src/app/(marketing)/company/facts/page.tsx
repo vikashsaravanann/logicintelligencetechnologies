@@ -19,6 +19,7 @@ import {
 import CTASection from "@/components/ui/cta-section";
 import JsonLd from "@/components/seo/json-ld";
 import { SITE, cscNode, faqPage, founderNode, organizationNode } from "@/lib/seo/schema";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/company/facts" },
@@ -100,7 +101,7 @@ export default function CompanyFactsPage() {
             Company Fact Sheet
           </h1>
           <p className="text-[#52677C] text-sm sm:text-base max-w-2xl leading-relaxed">
-            Verified reference information for Logic Intelligence Technologies — legal identity, executive leadership, flagship AI architectures, and official communication channels.
+            Verified reference information for Logic&nbsp;Intelligence&nbsp;Technologies — legal identity, executive leadership, flagship AI architectures, and official communication channels.
           </p>
         </div>
 
@@ -119,7 +120,7 @@ export default function CompanyFactsPage() {
               <p className="text-xs text-[var(--lit-text-muted)] uppercase tracking-wider font-mono font-semibold">
                 Legal / Display Name
               </p>
-              <p className="text-base text-[var(--lit-ink)] font-bold mt-1">{COMPANY.legalName}</p>
+              <p className="text-[13px] min-[380px]:text-base text-[var(--lit-ink)] font-bold mt-1">{COMPANY.nameOnOneLine}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-[#DFE7EF]">
               <p className="text-xs text-[var(--lit-text-muted)] uppercase tracking-wider font-mono font-semibold">
@@ -173,7 +174,7 @@ export default function CompanyFactsPage() {
                 Mission &amp; Core Focus
               </p>
               <p className="text-sm sm:text-base text-slate-700 mt-1.5 leading-relaxed">
-                Logic Intelligence Technologies is a deep-tech engineering and AI systems company developing production artificial intelligence architectures, enterprise automation, and secure speech intelligence solutions.
+                Logic&nbsp;Intelligence&nbsp;Technologies is a deep-tech engineering and AI systems company developing production artificial intelligence architectures, enterprise automation, and secure speech intelligence solutions.
               </p>
             </div>
           </div>
@@ -194,7 +195,7 @@ export default function CompanyFactsPage() {
                   Founder &amp; Chief Executive Officer
                 </p>
                 <p className="text-2xl text-[var(--lit-ink)] font-display font-extrabold mt-1">{FOUNDER.name}</p>
-                <p className="text-sm text-[var(--lit-text-muted)] mt-0.5">{FOUNDER.title}, Logic Intelligence Technologies</p>
+                <p className="text-sm text-[var(--lit-text-muted)] mt-0.5">{oneLineText(FOUNDER.title)}, Logic&nbsp;Intelligence&nbsp;Technologies</p>
               </div>
               <Link
                 href="/about/founder"
@@ -205,7 +206,7 @@ export default function CompanyFactsPage() {
               </Link>
             </div>
             <p className="text-sm sm:text-base text-[var(--lit-text-muted)] leading-relaxed bg-white p-5 rounded-xl border border-[#DFE7EF]">
-              {FOUNDER.shortBio}
+              {oneLineText(FOUNDER.shortBio)}
             </p>
             <div className="flex flex-wrap gap-2.5">
               <span className="px-3.5 py-1 rounded-full bg-white border border-[#DFE7EF] text-xs font-mono font-semibold text-slate-700">
