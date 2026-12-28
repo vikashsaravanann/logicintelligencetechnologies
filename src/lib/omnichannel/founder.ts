@@ -76,8 +76,11 @@ export async function notifyFounder(alert: FounderAlert, key: string): Promise<v
       if (error) return; // already sent for this event
       const sent = (await whatsAppOpen(to)) ? await postWhatsApp(to, { type: "text", text: { preview_url: false, body: founderAlertForChannel(alert, "whatsapp").slice(0, 4000) } }) : await sendAlertTemplate(to, text);
       if (sent.ok) await db.from("channel_messages").update({ status: "sent", provider_id: sent.id }).eq("external_id", `alert:${key}`);
-      else if (alert.kind === "order") await mailFounder(text, `alert:${key}`);
-    } else if (alert.kind === "order") await mailFounder(text, `alert:${key}`);
+      // WhatsApp takes nothing outside the 24 h window unless an approved template is
+      // switched on, so email is the net under every kind of alert, not only the daily
+      // report. A payment or a failure must never be the thing that nobody was told.
+      else await mailFounder(text, `alert:${key}`);
+    } else await mailFounder(text, `alert:${key}`);
     const ig = await founderInstagramChat();
     if (ig) {
       const ok = await sendChannelMessage("instagram", ig, founderAlertForChannel(alert, "instagram").slice(0, 990));
