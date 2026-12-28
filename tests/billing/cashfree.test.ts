@@ -10,6 +10,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { paidAmountMatches } from "../../src/lib/payments/amount-check";
 const { verifyWebhookSignature, rupeesToPaise, paiseToRupees } = require("../../src/lib/payments/cashfree.ts");
 import {
   CONSULTATION_FEE_PAISE,
@@ -103,8 +104,13 @@ test("CF09 settlement re-checks Cashfree and requires PAID, INR and the exact am
   const src = fs.readFileSync("src/lib/payments/checkout.ts", "utf8");
   assert.ok(src.includes("fetchCashfreeOrder(") && src.includes("fetchCashfreePayments("));
   assert.ok(src.includes('order_status === "PAID"'));
-  assert.ok(src.includes("=== order.total_paise"));
-  assert.ok(src.includes('order_currency === "INR"'));
+  // The amount gate itself is one pure function, proved by behaviour in
+  // tests/unit/paid-amount-matches.test.ts. Here we only hold that settlement
+  // still goes through it rather than marking an order paid on its own.
+  assert.ok(src.includes("paidAmountMatches(cfOrder, success, order.total_paise)"));
+  assert.ok(paidAmountMatches({ order_amount: 100, order_currency: "INR" }, { payment_amount: 100, payment_currency: "INR" }, 10000));
+  assert.ok(!paidAmountMatches({ order_amount: 1, order_currency: "INR" }, { payment_amount: 1, payment_currency: "INR" }, 10000));
+  assert.ok(!paidAmountMatches({ order_amount: 100, order_currency: "USD" }, { payment_amount: 100, payment_currency: "USD" }, 10000));
   // Idempotent: only the first caller flips the row to paid and runs fulfilment.
   assert.ok(src.includes('.neq("status", "paid")'));
 });

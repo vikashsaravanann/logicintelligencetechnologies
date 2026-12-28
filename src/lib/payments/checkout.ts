@@ -25,6 +25,7 @@ import {
   rupeesToPaise,
   type CashfreePayment,
 } from "./cashfree";
+import { paidAmountMatches } from "./amount-check";
 
 export type PaymentOrderStatus = "created" | "active" | "paid" | "failed" | "expired" | "review" | "cancelled";
 
@@ -222,11 +223,7 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
   const success = payments.find((p) => p.payment_status === "SUCCESS");
 
   if (cfOrder.order_status === "PAID" && success) {
-    const amountOk =
-      rupeesToPaise(Number(cfOrder.order_amount)) === order.total_paise &&
-      rupeesToPaise(Number(success.payment_amount)) === order.total_paise &&
-      cfOrder.order_currency === "INR" &&
-      (success.payment_currency ?? "INR") === "INR";
+    const amountOk = paidAmountMatches(cfOrder, success, order.total_paise);
 
     if (!amountOk) {
       await markOrder(order.id, { status: "review", failure_reason: "Paid amount does not match the order total." });
