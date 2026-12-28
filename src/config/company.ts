@@ -32,7 +32,7 @@ export const COMPANY = {
   phone: '+91 75500 67712',
   whatsappNumber: '917550067712',
   /** "Ask for reviews" link of our Google Business Profile. Empty: no button is shown. */
-  googleReviewUrl: '',
+  googleReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJIwxY8bRbqDsRPyQjh6rA_Oo',
   telegramBotUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   telegramUrl: 'https://t.me/LogicIntelligenceTechnologiesbot',
   instagramUrl: 'https://www.instagram.com/logicintelligencetechnologies/',
