@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, Circle, ExternalLink, LifeBuoy, Loader, ShieldCheck } from "lucide-react";
+import { Check, Circle, ExternalLink, LifeBuoy, Loader, ShieldCheck, Star } from "lucide-react";
 import { Steps } from "@/components/glass/AccessParts";
 import { BOX, CARD, HEAD, NUMBER } from "@/components/glass/style";
 import { MAINTENANCE_TIERS, maintenancePrice, type MaintenanceTier } from "@/config/catalog";
+import { COMPANY } from "@/config/company";
 import { removeSteps } from "@/config/website-intake";
 import type { ProgressRow, ProjectView } from "@/lib/projects/view";
 import { dayText, rupees } from "../logic";
@@ -131,6 +132,14 @@ export function HandoverStep({ view, read }: { view: ProjectView; read?: boolean
         </form>
       )}
       {read ? <>{h?.confirmedAt ? <Card title="Your project is finished" text={`You confirmed on ${dayText(h.confirmedAt)} that you have everything. Thank you for your trust.`} /> : null}<Belongs view={view} /></> : null}
+      {/* Only once the client has said he has everything. Asking before that would be asking too early. */}
+      {h?.confirmedAt && COMPANY.googleReviewUrl ? (
+        <section className={`${CARD} text-center`}>
+          <h2 className={HEAD}>Would you tell others how it went?</h2>
+          <p className={`mx-auto mt-1 max-w-xl ${TEXT}`}>A few words on Google help the next business find us. It takes one minute, and you can write whatever you really think.</p>
+          <Row><a href={COMPANY.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="lit-btn lit-btn-primary w-full justify-center"><Star className="h-4 w-4" aria-hidden />Write a review on Google</a></Row>
+        </section>
+      ) : null}
       <section className={`${CARD} text-center`}>
         <h2 className={HEAD}>We stay at your side</h2>
         <p className={`mx-auto mt-1 max-w-xl ${TEXT}`}>Something does not work, or you have a question? Open a ticket. With a care plan we look after everything every month.</p>

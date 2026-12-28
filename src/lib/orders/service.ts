@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import * as React from "react";
+import { COMPANY } from "@/config/company";
 import { GST_REGISTERED } from "@/config/tax";
 import { USD_RATE_INR } from "@/config/currency";
 import { newWebsiteOf, plannedHours, repairSteps, typicalTime } from "@/config/repair-details";
@@ -456,7 +457,8 @@ export async function projectNews(at: { quotationId?: string; engagementId?: str
       accepted: { text: ta ? "Nandri! Quotation accept aagiduchu. Adutha step: agreement-a inga online-la sign pannunga." : "Thank you for accepting the quotation. The next step is the agreement. You can sign it online here.", button: "Sign the agreement", url },
       signed: { text: ta ? "Nandri! Agreement sign aagiduchu. Adutha step first half payment, unga project page-la irukku." : "Thank you, the agreement is signed. The advance payment is open on your project page.", button: "Open my project", url },
       paid: second
-        ? { text: ta ? `Nandri, ${amount} vandhuduchu. Ellam pay aagiduchu. Handover unga project page-la irukku.` : `Thank you, we have received ${amount}. Everything is paid. The handover is on your project page.`, button: "Open my project", url }
+        // Everything is paid and the project is done: the one moment where asking for a review is fair.
+        ? { text: `${ta ? `Nandri, ${amount} vandhuduchu. Ellam pay aagiduchu. Handover unga project page-la irukku.` : `Thank you, we have received ${amount}. Everything is paid. The handover is on your project page.`}${COMPANY.googleReviewUrl ? `\n\n${ta ? "Neenga happy-ah irundha, Google-la oru review podunga. Namma next customer-ku romba help aagum." : "If you are happy with the work, a few words on Google would help the next business find us."}\n${COMPANY.googleReviewUrl}` : ""}`, button: "Open my project", url }
         : { text: ta ? `Nandri, ${amount} vandhuduchu. Unga project start aagiduchu. Invoice-um receipt-um unga email-ku varum.` : `Thank you, we have received ${amount}. Your project has started. The invoice and the receipt come to your email address.`, button: "Open my project", url },
       milestone: { text: ta ? `Unga project-la oru step ready: **${step}**. Paathu, ellam sari-nu sollunga.` : `There is news in your project: **${step}**. Please have a look.`, button: "Open my project", url },
     }[what];

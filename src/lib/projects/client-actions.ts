@@ -8,6 +8,7 @@ import { rateLimit } from '@/lib/ai/rate-limit';
 import { openEngagement, type Viewer } from '@/lib/engagements/access';
 import { confirmSignedAgreement } from '@/lib/engagements/from-quotation';
 import { projectPrice, releasedProposal, sowChapters } from '@/lib/engagements/project-record';
+import { COMPANY } from '@/config/company';
 import { HOST, looksSecret } from '@/config/website-intake';
 import { recordFailure } from '@/lib/ops/failure';
 import { getQuotationById, getQuotationLineItems } from '@/lib/quotations/db';
@@ -204,7 +205,9 @@ const confirmHandover: Action = async (p, body) => {
   return done(p.row.id);
 };
 export async function finished(p: Project, line: string, founder = true): Promise<void> {
-  await tellClient(p.row, { step: 'handover', title: 'Your project is complete', category: 'milestone', key: `finished:${p.steps.handover.updated_at}`, text: 'Thank you for your trust. Your project stays here for you to read at any time. If you need help, press “Support” in your project. A care plan keeps your website safe and up to date.' });
+  // The review is asked for here and in the project itself, never earlier and never twice in the same letter.
+  const review = COMPANY.googleReviewUrl ? ` If you are happy with the work, a few words on Google would help the next business find us: ${COMPANY.googleReviewUrl}` : '';
+  await tellClient(p.row, { step: 'handover', title: 'Your project is complete', category: 'milestone', key: `finished:${p.steps.handover.updated_at}`, text: `Thank you for your trust. Your project stays here for you to read at any time. If you need help, press “Support” in your project. A care plan keeps your website safe and up to date.${review}` });
   if (founder) await tellFounder(p.row, `🏁 The project of ${p.row.company_name} is complete`, [line], `finished:${p.steps.handover.updated_at}`);
 }
 
