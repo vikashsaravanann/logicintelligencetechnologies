@@ -18,13 +18,13 @@ describe("the workspace button beside the profile picture", () => {
 
   it("leads to pages that exist and that need a sign-in", () => {
     for (const { href } of all) {
-      assert.ok(existsSync(`src/app${href}/page.tsx`), href);
+      assert.ok([`src/app${href}/page.tsx`, `src/app${href.replace("/client/", "/client/(workspace)/")}/page.tsx`].some((f) => existsSync(f)), href);
       assert.ok(isProtectedPath(href), href);
     }
   });
 
   it("is the same rule for the client area, for the page after signing in and after a new password", () => {
-    const layout = read("src/app/client/layout.tsx");
+    const layout = read("src/app/client/(workspace)/layout.tsx");
     assert.match(layout, /own\.kind === "client" \? null : own\.href/);
     assert.match(layout, /if \(elsewhere\) redirect\(elsewhere\)/);
     const proxy = read("src/proxy.ts");
@@ -61,17 +61,17 @@ describe("the client workspace", () => {
     assert.equal(shell.match(/openItem\(item\.href\)/g)?.length, 2, "in the side menu and in the phone menu");
   });
 
-  it("shows the milestone journey before and after a project was opened", () => {
-    const dashboard = read("src/app/client/dashboard/page.tsx");
-    assert.equal(dashboard.match(/id="milestones"/g)?.length, 2);
-    assert.match(dashboard, /listClientEngagements\(portal\.user\)/);
-    assert.match(read("src/lib/client-portal/documents.ts"), /known \?\? \(await listClientEngagements\(user\)\)/);
+  it("shows every project with today's step and one button", () => {
+    const dashboard = read("src/app/client/(workspace)/dashboard/page.tsx");
+    assert.match(dashboard, /listMyProjects\(\)/);
+    assert.match(dashboard, /projectPath\(p\.ref, p\.today\.slug\)/);
+    assert.match(dashboard, /todayButton\(p\)/);
   });
 
   it("never shows a failed read as an empty list", () => {
-    for (const file of ["actions", "notifications"]) assert.match(read(`src/app/client/${file}/page.tsx`), /could not be loaded/);
-    assert.match(read("src/app/client/meetings/page.tsx"), /must\(supabaseAdmin/);
-    assert.ok(existsSync("src/app/client/error.tsx"));
+    for (const file of ["actions", "notifications"]) assert.match(read(`src/app/client/(workspace)/${file}/page.tsx`), /could not be loaded/);
+    assert.match(read("src/app/client/(workspace)/meetings/page.tsx"), /must\(supabaseAdmin/);
+    assert.ok(existsSync("src/app/client/(workspace)/error.tsx"));
     assert.doesNotMatch(read("src/lib/client-portal/v4-actions.ts"), /if \(error \|\| !rows\) return \[\]/);
   });
 
@@ -85,16 +85,16 @@ describe("the client workspace", () => {
 
 describe("a project and the workspace of its client", () => {
   it("lead to each other, and never into the admin area", () => {
-    const shell = read("src/app/engagement/[engagementRef]/components/EngagementPortalShell.tsx");
-    assert.match(shell, /isClient \? \[\{ label: "Client Workspace"/);
-    assert.match(read("src/app/engagement/page.tsx"), /redirect\('\/client\/projects'\)/);
-    assert.doesNotMatch(read("src/app/client/actions/page.tsx"), /href="\/engagement"/);
+    const frame = read("src/app/client/projects/components/ProjectFrame.tsx");
+    assert.match(frame, /href="\/client\/dashboard"/);
+    assert.doesNotMatch(frame, /\/admin/);
+    assert.ok(!existsSync("src/app/engagement"), "the old pages are gone, next.config.ts sends their addresses on");
   });
 
   it("is not created without its steps", () => {
     const create = read("src/lib/engagements/db.ts");
-    const failed = create.slice(create.indexOf("if (stagesError)"), create.indexOf("// Seed standard document master links"));
-    assert.match(failed, /delete\(\)\.eq\('id', createdEngagement\.id\)/);
+    const failed = create.slice(create.indexOf("if (stagesError)"), create.indexOf("const documents = "));
+    assert.match(failed, /delete\(\)\.eq\('id', made\.id\)/);
     assert.match(failed, /success: false/);
   });
 });

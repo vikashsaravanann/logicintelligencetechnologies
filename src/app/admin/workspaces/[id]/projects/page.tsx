@@ -8,7 +8,7 @@ import AssignProjectsButton from "@/app/admin/workspaces/components/AssignProjec
 
 export const metadata: Metadata = {
   title: "Assigned Projects | Staff Workspace | Logic Intelligence Technologies",
-  description: "Assigned client engagements and delivery responsibilities.",
+  description: "Assigned projects.",
   robots: {
     index: false,
     follow: false,
@@ -43,7 +43,7 @@ export default async function WorkspaceProjectsPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--lit-border-light,#DFE7EF)]">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-indigo-700" /> Assigned Client Engagements
+            <Briefcase className="w-5 h-5 text-indigo-700" /> Assigned Projects
           </h2>
           <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
             Client projects and technical delivery assignments. Financial data is strictly redacted.
@@ -122,8 +122,8 @@ export default async function WorkspaceProjectsPage({
                     />
                     <span>
                       {eng.canViewTechnicalStages
-                        ? "Authorized to inspect technical lifecycle stages"
-                        : "Technical stage inspection disabled"}
+                        ? "Can see the steps of the project"
+                        : "Cannot see the steps"}
                     </span>
                   </div>
 
@@ -148,8 +148,8 @@ export default async function WorkspaceProjectsPage({
                     />
                     <span>
                       {eng.canPrepareInvoiceRequest
-                        ? "Can submit milestone completion invoice requests"
-                        : "Milestone invoice requests disabled"}
+                        ? "Can ask for an invoice"
+                        : "Cannot ask for an invoice"}
                     </span>
                   </div>
                 </div>

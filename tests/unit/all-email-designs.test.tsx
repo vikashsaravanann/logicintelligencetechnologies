@@ -13,7 +13,7 @@ const root = process.cwd();
 test("every root email is represented in the redesigned preview registry", () => {
   const registrySource = readFileSync(path.join(root, "src/lib/email/template-registry.tsx"), "utf8") + readFileSync(path.join(root, "emails/operational-notice-previews.tsx"), "utf8");
   const templates = readdirSync(path.join(root, "emails")).filter(name => name.endsWith("-email.tsx"));
-  assert.ok(templates.length >= 43, `Expected at least 43 email templates, found ${templates.length}`);
+  assert.ok(templates.length >= 39, `Expected at least 39 email templates, found ${templates.length}`);
   for (const template of templates) {
     assert.ok(registrySource.includes(template.replace(/\.tsx$/, "")), `${template}: missing preview import`);
     const source = readFileSync(path.join(root, "emails", template), "utf8");
@@ -34,8 +34,8 @@ function assertFinished(html: string, key: string) {
 }
 
 test("every registered email has the design of LIT Template Two, Three or Four", async () => {
-  // 79 since the old outreach mail and the weekly mass mail were removed (27 December 2026).
-  assert.ok(Object.keys(EMAIL_TEMPLATE_REGISTRY).length >= 79);
+  // 75 since all news about a project use one design, the operational notice (28 December 2026).
+  assert.ok(Object.keys(EMAIL_TEMPLATE_REGISTRY).length >= 75);
   const looks = new Set<string>();
   for (const key of Object.keys(EMAIL_TEMPLATE_REGISTRY)) {
     const { html } = await renderTemplatePreview(key);

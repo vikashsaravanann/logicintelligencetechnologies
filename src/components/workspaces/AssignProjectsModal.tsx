@@ -188,7 +188,7 @@ export default function AssignProjectsModal({
     setCanPrepareTechnicalQuotation(false);
     setCanPrepareInvoiceRequest(false);
     setCanInviteCollaborators(false);
-    setReason(`Assigned ${staffName || "staff member"} to ${eng.company_name || eng.companyName || "client engagement"}`);
+    setReason(`Assigned ${staffName || "staff member"} to ${eng.company_name || eng.companyName || "a project"}`);
     setExpiresAt("");
     setActiveAction("add");
     setError(null);
@@ -212,7 +212,7 @@ export default function AssignProjectsModal({
     setSelectedEngagement(eng);
     setSelectedAssignment(assign);
     setReassignTargetEngagementId("");
-    setReason(`Reassigning from ${eng.company_name || eng.companyName || "engagement"} due to resource reallocation`);
+    setReason(`Reassigning from ${eng.company_name || eng.companyName || "another project"}`);
     setActiveAction("reassign");
     setError(null);
   };
@@ -414,7 +414,7 @@ export default function AssignProjectsModal({
                   onChange={(e) => setReassignTargetEngagementId(e.target.value)}
                   className="w-full text-xs rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-2.5 text-[var(--lit-ink,#121826)] focus:outline-none focus:border-[var(--lit-teal,#1FA9A2)] shadow-2xs cursor-pointer"
                 >
-                  <option value="">Select target client engagement...</option>
+                  <option value="">Choose a project</option>
                   {engagements
                     .filter((e) => e.id !== selectedEngagement?.id)
                     .map((e) => (
@@ -439,7 +439,7 @@ export default function AssignProjectsModal({
                   >
                     <option value="delivery_engineer">Delivery Engineer (Implementation)</option>
                     <option value="technical_support">Technical Support (Client SLA Owner)</option>
-                    <option value="project_coordinator">Project Coordinator (Milestones)</option>
+                    <option value="project_coordinator">Project Coordinator</option>
                     <option value="operations_prep">Operations Prep (Infrastructure & Security)</option>
                   </select>
                 </div>
@@ -457,8 +457,8 @@ export default function AssignProjectsModal({
                       className="rounded text-[var(--lit-teal,#1FA9A2)] focus:ring-[var(--lit-teal,#1FA9A2)]"
                     />
                     <div>
-                      <p className="font-bold text-[var(--lit-navy,#0B2545)]">Inspect Technical Lifecycle Stages</p>
-                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">View deliverables and specifications (financial stages remain redacted)</p>
+                      <p className="font-bold text-[var(--lit-navy,#0B2545)]">See the steps of the project</p>
+                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">Prices and payments stay hidden</p>
                     </div>
                   </label>
 
@@ -483,8 +483,8 @@ export default function AssignProjectsModal({
                       className="rounded text-[var(--lit-teal,#1FA9A2)] focus:ring-[var(--lit-teal,#1FA9A2)]"
                     />
                     <div>
-                      <p className="font-bold text-[var(--lit-navy,#0B2545)]">Submit Milestone Completion Invoice Requests</p>
-                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">Request milestone invoice preparation upon technical deliverables completion</p>
+                      <p className="font-bold text-[var(--lit-navy,#0B2545)]">Ask for an invoice</p>
+                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">When a part of the work is finished</p>
                     </div>
                   </label>
 
@@ -565,7 +565,7 @@ export default function AssignProjectsModal({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search real client engagements by company or title..."
+                placeholder="Search a business or a project"
                 className="w-full pl-9 pr-4 py-2 text-xs rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white text-[var(--lit-ink,#121826)] focus:outline-none focus:border-[var(--lit-teal,#1FA9A2)] shadow-2xs"
               />
             </div>
@@ -575,24 +575,24 @@ export default function AssignProjectsModal({
               {loading ? (
                 <div className="py-12 text-center text-slate-400">
                   <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[var(--lit-teal,#1FA9A2)]" />
-                  <p className="text-xs">Loading client engagements...</p>
+                  <p className="text-xs">Loading the projects</p>
                 </div>
               ) : filteredEngagements.length === 0 ? (
                 <div className="py-10 px-4 text-center border border-dashed border-[var(--lit-border-light,#DFE7EF)] rounded-xl space-y-2">
                   <p className="text-sm font-semibold text-[var(--lit-navy,#0B2545)]">
-                    No client engagements available for assignment.
+                    There is no project to assign.
                   </p>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">
                     {engagements.length === 0
-                      ? "Create or verify a real client engagement before assigning staff to a project. Demonstration projects cannot be assigned."
-                      : "No client engagements match your search."}
+                      ? "Open a project first. Then you can assign it here."
+                      : "No project fits your search."}
                   </p>
                   {engagements.length === 0 ? (
                     <Link
-                      href="/admin/engagements"
+                      href="/admin/projects"
                       className="inline-flex mt-2 text-xs font-semibold text-[var(--lit-teal,#1FA9A2)] hover:underline"
                     >
-                      Open engagement management →
+                      Open Projects
                     </Link>
                   ) : null}
                 </div>

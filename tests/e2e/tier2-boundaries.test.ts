@@ -328,7 +328,7 @@ describe("Tier 2: Boundary & Corner Cases — Workspaces & Null Safety", () => {
       if (!engagementId) {
         return "CLIENT_DIRECT";
       }
-      return `/admin/engagements/${engagementId.slice(0, 8)}`;
+      return `/admin/projects/${engagementId.slice(0, 8)}`;
     };
 
     assert.doesNotThrow(() => renderProjectLink(clientOnlyAssignment.engagementId));

@@ -13,7 +13,7 @@ How a "yes" becomes a quotation, a payment and a note in the Leads Sheet.
 3. The quotation goes out in the chat (card, picture, PDF) and by email (PDF attached), and the sheet notes it.
 4. Yes again, or the first half paid: the customer lets us in (see below). "REPAIRED 1001: what I changed" in the founder's chat, or "We repaired it" in the sheet, sends the report and the payment page.
 5. Paid: message in the chat, invoice and receipt by email, "Paid" in the sheet, stars after one day, website care after 30 days.
-6. New websites become a real quotation with an agreement (Admin, Quotations). An accepted quotation opens its project at the agreement (`src/lib/engagements/from-quotation.ts`). Up to ₹50,000 the signature opens the first payment by itself, above it the founder confirms the signature.
+6. New websites become a real quotation with an agreement (Admin, Quotations). An accepted quotation opens its project at the agreement (`src/lib/engagements/from-quotation.ts`).
 
 ## A repair on the customer's own server
 One file has every question, every step for each hosting company, the rules and the way back: `src/config/website-intake.ts`. We never ask for a password: the customer invites us.
@@ -23,6 +23,16 @@ One file has every question, every step for each hosting company, the rules and 
 4. Bigger than planned: "The work is bigger" or `BIGGER 1001 2,999, 3 hours: the reason`. The work stops until the customer has decided. `CANNOT 1001: the reason` ends the order without a payment; a paid half is sent back in Admin, Payments.
 5. The end: the report on his page, 7 days of support for the same fault, and the steps to take our access back.
 A password or a key in a form or in a chat is refused and never stored (`looksSecret`). Pictures and recordings are deleted after 90 days.
+
+## A project in nine steps
+`src/lib/projects/steps.ts` is the one list of the steps, their names and addresses. Client: `/client/projects/<ref>/<step>`. Founder: `/admin/projects` or his WhatsApp.
+1. `openProject` (`open.ts`): from the chat, a paid enquiry, the project planner or Admin. One open project for each address and kind. What is known already fills in the form.
+2. The requirements make the quotation from the price list by themselves (`quote.ts`, `price.ts`): up to ₹50,000 after ten minutes, above it the founder is asked. When nothing fits, he makes it in Admin, and publishing it opens step 2.
+3. Accepted, signed (up to ₹50,000 confirmed by itself), first half paid (`paid.ts`), onboarding, "Yes, start", development, ready, accepted, second half paid, handover, "I have everything".
+4. Every move (`engine.ts`) happens only while the step stands where we read it, so a double click or a message that comes twice changes nothing and nobody hears twice. The client gets a workspace notice and one email (`news.ts`), the founder one message.
+5. The price comes only from the accepted quotation. ₹199 of a paid enquiry are taken off the first half, once, as their own line.
+6. The button in an email leads to `/client/enter` and signs the client in with one press (`enter.ts`, key `PROJECT_LINK_SECRET`, seven days). Links in a chat are plain: there he signs in with the code.
+7. Files lie in the private folder `project-files`; every address checks who asks.
 
 ## The chat
 - `handleInbound` (`src/lib/omnichannel/channels.ts`): founder's desk, then answers of leads, clients asking about their own things (`client-desk.ts`), meetings and the service list (`chat-flows.ts`), then the assistant.
@@ -34,4 +44,4 @@ A password or a key in a form or in a chat is refused and never stored (`looksSe
 - Once a week a copy of the database goes to Google Drive, LIT Records / Backups (`src/lib/ops/backup.ts`).
 
 ## Tests
-`tests/unit/orders.test.ts`, `orders-story.test.ts` (the whole way against an invented database), `website-intake.test.ts`, `chat-secrets.test.ts`, `clients-from-quotation.test.ts`, `chat-flows.test.ts`, `repair-details.test.ts`. In Admin, Leads Sheet, Numbers there is a test run with one rupee.
+`tests/unit/orders.test.ts`, `orders-story.test.ts` (the whole way against an invented database), `website-intake.test.ts`, `chat-secrets.test.ts`, `clients-from-quotation.test.ts`, `projects-story.test.ts` (a whole project, each action twice), `chat-flows.test.ts`, `repair-details.test.ts`. In Admin, Leads Sheet, Numbers there is a test run with one rupee.

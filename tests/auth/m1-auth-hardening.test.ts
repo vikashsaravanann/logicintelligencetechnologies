@@ -139,58 +139,7 @@ describe('Milestone 1 (AUTH01 - AUTH16) Auth & Database Hardening Behavioral Tes
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // AUTH05: Engagement Verification & Identity Correction Ownership
-  // ---------------------------------------------------------------------------
-  describe('AUTH05: Engagement Stage and Identity Correction Access Verification', () => {
-    test('Stage route enforces verified caller session and rejects unauthenticated reads/writes', () => {
-      const routePath = path.join(process.cwd(), 'src/app/api/engagements/[ref]/stages/[stageKey]/route.ts');
-      const routeContent = fs.readFileSync(routePath, 'utf8');
-
-      assert.ok(routeContent.includes('getVerifiedClientUser'), 'Must import verified client helper');
-      assert.ok(routeContent.includes('assertClientEngagementAccess'), 'Must assert client engagement access');
-      assert.ok(routeContent.includes('Unauthorized: Authentication or valid bearer token required'), 'GET must reject unauthenticated callers');
-      assert.ok(routeContent.includes('Authentication required to submit stage actions'), 'POST must reject unauthenticated callers');
-    });
-
-    test('Identity correction POST derives caller identity server-side and verifies engagement ownership', () => {
-      const routePath = path.join(process.cwd(), 'src/app/api/engagements/identity-correction/route.ts');
-      const routeContent = fs.readFileSync(routePath, 'utf8');
-
-      assert.ok(!routeContent.includes('requestedBy = requestedBy.trim()'), 'Must not trust caller-supplied requestedBy');
-      assert.ok(routeContent.includes('requested_by: verifiedRequestedBy'), 'Must bind requested_by to server-derived identity');
-      assert.ok(routeContent.includes('Forbidden: You do not have ownership access to this engagement'), 'Must verify caller owns engagement');
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // AUTH06: Allowlist Stage Action Transitions & Service-Layer Capability Checks
-  // ---------------------------------------------------------------------------
-  describe('AUTH06: Stage Transitions Allowlist & Payment Gate Protections', () => {
-    test('Stage route rejects client execution of administrative approval/override actions', () => {
-      const routePath = path.join(process.cwd(), 'src/app/api/engagements/[ref]/stages/[stageKey]/route.ts');
-      const routeContent = fs.readFileSync(routePath, 'utf8');
-
-      assert.ok(routeContent.includes('admin_approve_stage'), 'Must check admin_approve_stage');
-      assert.ok(routeContent.includes('Forbidden: Client session cannot execute administrative actions'), 'Must reject admin actions by clients');
-    });
-
-    test('Stage route strips arbitrary client payload.status mutations', () => {
-      const routePath = path.join(process.cwd(), 'src/app/api/engagements/[ref]/stages/[stageKey]/route.ts');
-      const routeContent = fs.readFileSync(routePath, 'utf8');
-
-      assert.ok(routeContent.includes('delete sanitizedPayload.status'), 'Must strip arbitrary client status jumps');
-    });
-
-    test('Payment stages (initial-invoice, final-payment) cannot be verified via generic stage actions', () => {
-      const routePath = path.join(process.cwd(), 'src/app/api/engagements/[ref]/stages/[stageKey]/route.ts');
-      const routeContent = fs.readFileSync(routePath, 'utf8');
-
-      assert.ok(routeContent.includes("stageKey === 'initial-invoice' || stageKey === 'final-payment'"));
-      assert.ok(routeContent.includes('Payment stages ('));
-      assert.ok(routeContent.includes('reconciled via /api/admin/payments/reconcile'));
-    });
-  });
+  // AUTH05 and AUTH06 (steps of a project, corrections, payments) are tested at the real addresses in project-step-access.test.ts.
 
   // ---------------------------------------------------------------------------
   // AUTH07: Safe Response Shapes & Scoped Data Disclosure

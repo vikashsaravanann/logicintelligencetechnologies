@@ -26,7 +26,7 @@ import {
   type CashfreePayment,
 } from "./cashfree";
 
-export type PaymentOrderStatus = "created" | "active" | "paid" | "failed" | "expired" | "review";
+export type PaymentOrderStatus = "created" | "active" | "paid" | "failed" | "expired" | "review" | "cancelled";
 
 export interface PaymentOrderRow {
   id: string;
@@ -137,9 +137,18 @@ export class AlreadyPaidError extends Error {
   }
 }
 
+/** Cancelled in Admin: nobody can pay it any more. */
+export class CancelledOrderError extends Error {
+  constructor() {
+    super("This payment was cancelled. Please ask us for a new link.");
+    this.name = "CancelledOrderError";
+  }
+}
+
 /** Create (or reuse) the Cashfree order and return its payment session id. */
 export async function ensureCashfreeCheckout(order: PaymentOrderRow): Promise<{ paymentSessionId: string }> {
-  if (order.status === "paid") throw new AlreadyPaidError();
+  if (order.status === "paid" || order.paid_at) throw new AlreadyPaidError();
+  if (order.status === "cancelled") throw new CancelledOrderError();
 
   // Reuse a live session when the order was already created at Cashfree.
   if (order.cashfree_order_id && order.payment_session_id) {
@@ -179,7 +188,7 @@ export async function ensureCashfreeCheckout(order: PaymentOrderRow): Promise<{ 
     .from("payment_orders")
     .update({ cashfree_order_id: cf.order_id, payment_session_id: cf.payment_session_id, status: "active" })
     .eq("id", order.id)
-    .neq("status", "paid"));
+    .not("status", "in", "(paid,cancelled)"));
 
   return { paymentSessionId: cf.payment_session_id };
 }
@@ -204,6 +213,8 @@ export type SettleOutcome = "paid" | "already_paid" | "processing" | "failed" | 
  */
 export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ outcome: SettleOutcome; order: PaymentOrderRow }> {
   if (order.status === "paid") return { outcome: "already_paid", order };
+  // Paid first and cancelled later: the customer has paid, and nothing starts a second time.
+  if (order.status === "cancelled" && order.paid_at) return { outcome: "already_paid", order: { ...order, status: "paid" } };
   if (!order.cashfree_order_id) return { outcome: "processing", order };
 
   const cfOrder = await fetchCashfreeOrder(order.cashfree_order_id);
@@ -223,6 +234,13 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
       return { outcome: "review", order: { ...order, status: "review" } };
     }
 
+    // The window was still open when the order was cancelled: nothing starts, and the founder sends the money back.
+    if (order.status === "cancelled") {
+      await must(supabaseAdmin.from("payment_orders").update({ status: "review", cashfree_payment_id: String(success.cf_payment_id), paid_at: success.payment_completion_time || success.payment_time || new Date().toISOString(), failure_reason: "Paid after it was cancelled. Please send the money back." }).eq("id", order.id).eq("status", "cancelled"));
+      await recordFailure("Payment needs a check", `${order.order_reference}: paid after it was cancelled. Please send the money back.`);
+      return { outcome: "review", order: { ...order, status: "review" } };
+    }
+
     // Conditional update: only the caller that flips the row wins. If it cannot be saved this throws, and Cashfree reports again.
     const flipped = await must(supabaseAdmin
       .from("payment_orders")
@@ -235,7 +253,7 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
         failure_reason: null,
       })
       .eq("id", order.id)
-      .neq("status", "paid")
+      .not("status", "in", "(paid,cancelled)")
       .select("*")
       .maybeSingle());
 
@@ -250,6 +268,9 @@ export async function settleCashfreePayment(order: PaymentOrderRow): Promise<{ o
     });
     return { outcome: "paid", order: paidOrder };
   }
+
+  // Nothing was paid: it stays cancelled, without an email.
+  if (order.status === "cancelled") return { outcome: "failed", order: { ...order, status: "expired" } };
 
   if (cfOrder.order_status === "EXPIRED" || cfOrder.order_status === "TERMINATED") {
     const reason = "The payment window closed before payment.";

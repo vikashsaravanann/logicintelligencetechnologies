@@ -134,7 +134,7 @@ const CANONICAL_LINKS_TO_CHECK = [
   '/admin/bookings',
   '/admin/outreach',
   '/admin/clients',
-  '/admin/engagements',
+  '/admin/projects',
   '/admin/proposals',
   '/admin/quotations',
   '/admin/quotations/catalog',

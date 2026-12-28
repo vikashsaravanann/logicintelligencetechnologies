@@ -17,6 +17,8 @@ import {
 } from "./founder-actions-pure";
 import type { InboundMessage } from "./channels";
 import { askYes, executeDesk, isDesk, previewDesk } from "./founder-desk";
+import { executeProject, hasProject, previewProject } from "./founder-projects";
+import { isProjectPlan, projectOrder } from "./founder-projects-pure";
 
 /**
  * Real actions the founder can ask for from his verified WhatsApp / Instagram:
@@ -231,7 +233,8 @@ async function healthCheck(msg: InboundMessage): Promise<string> {
 }
 
 /** Finds the person first, so that the question before sending shows the real address. A plain text means: not possible, and why. */
-async function preview(p: FounderPlan): Promise<{ plan: FounderPlan; ask: string } | string> {
+async function preview(p: FounderPlan, msg: InboundMessage): Promise<{ plan: FounderPlan; ask: string } | string> {
+  if (isProjectPlan(p)) return previewProject(p, msg);
   if (isDesk(p)) return previewDesk(p);
   if (p.action === "send_email") {
     const found = p.to_email || !p.to_name ? [] : matchPeople(await people(), p.to_name).filter((r) => r.email);
@@ -255,6 +258,7 @@ async function preview(p: FounderPlan): Promise<{ plan: FounderPlan; ask: string
 /** Does what was planned. Called directly for reports and notes, and after the founder's yes for everything else. */
 export async function execute(p: FounderPlan, msg: InboundMessage): Promise<string> {
   try {
+    if (isProjectPlan(p)) return await executeProject(p, msg, (plan, text) => askYes(msg, plan, text));
     if (isDesk(p)) return await executeDesk(p, msg);
     switch (p.action) {
       case "send_email":
@@ -273,22 +277,27 @@ export async function execute(p: FounderPlan, msg: InboundMessage): Promise<stri
   } catch (error) {
     const { recordFailure } = await import("@/lib/ops/failure");
     await recordFailure(`founder order: ${p.action}`, error);
-    return `**That did not work: ${p.action.replace("_", " ")}.** Something failed on our side; please try again in a minute.`;
+    return `**That did not work: ${p.action.replaceAll("_", " ")}.** Something failed on our side; please try again in a minute.`;
   }
 }
 
 /** Run a founder command if the message is one. Returns the reply, or null to let the normal assistant answer. */
 export async function runFounderAction(msg: InboundMessage): Promise<string | null> {
-  if (!looksLikeFounderAction(msg.text)) return null;
-  const p = await plan(msg.text).catch((): FounderPlan => ({ action: "none" }));
-  if (p.action === "none") return null;
-  if (!needsYes(p)) return execute(p, msg);
+  let asked = "plan";
+  const direct = projectOrder(msg.text);
+  if (!direct && !looksLikeFounderAction(msg.text)) return null;
   try {
-    const v = await preview(p);
+    // "Write to Ravi: ..." means the client of a project if there is one, else a person from the leads.
+    const known = direct && (direct.action !== "project_message" || (await hasProject(direct.name)));
+    const p = known ? direct : await plan(msg.text).catch((): FounderPlan => ({ action: "none" }));
+    asked = p.action;
+    if (p.action === "none") return null;
+    if (!needsYes(p)) return await execute(p, msg);
+    const v = await preview(p, msg);
     return typeof v === "string" ? v : await askYes(msg, v.plan, v.ask);
   } catch (error) {
     const { recordFailure } = await import("@/lib/ops/failure");
-    await recordFailure(`founder order: ${p.action}`, error);
+    await recordFailure(`founder order: ${asked}`, error);
     return "**I could not prepare this.** Please try again in a minute.";
   }
 }

@@ -15,6 +15,9 @@ import { insertLead } from "@/lib/forms/persist";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { getStaffSession } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { kindOfEnquiry } from "@/lib/projects/answers";
+import { enterUrl } from "@/lib/projects/enter";
+import { openProject } from "@/lib/projects/open";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -83,6 +86,15 @@ export async function POST(req: Request) {
 
     const idemBase = stored.id;
 
+    // The planner opens his project: step 1 is filled in with the chosen points.
+    let projectUrl: string | undefined;
+    const kind = email && !isLeadMagnet ? kindOfEnquiry(answers[0]) : null;
+    if (email && kind) {
+      const company = answers[1] && answers[1] !== "Not specified" ? answers[1] : null;
+      const project = await openProject({ name: company ?? displayName, business: company, email, kind, source: "form", quiet: true, wish: { points: answers.slice(3) } });
+      if (project.ok) projectUrl = enterUrl({ id: project.id, contact_email: email }, "checklist");
+    }
+
     let customerEmailSent = false;
     if (email) {
       try {
@@ -119,11 +131,11 @@ export async function POST(req: Request) {
           from: "noReply",
           subject: isLeadMagnet
             ? "Your 50-Point Enterprise Deployment Checklist"
-            : "We received your discovery responses",
+            : projectUrl ? "Your project is open" : "We have received your answers",
           category: "transactional",
-          eventType: isLeadMagnet ? "resource-delivery" : "discovery-confirmation",
+          eventType: isLeadMagnet ? "resource-delivery" : "plan-confirmation",
           templateKey: isLeadMagnet ? "checklist-download-email" : "lead-confirmation-email",
-          idempotencyKey: `${isLeadMagnet ? "resource" : "discovery"}:${idemBase}:customer${same ? `:${new Date().toISOString().slice(0, 13)}` : ""}`,
+          idempotencyKey: `${isLeadMagnet ? "resource" : "plan"}:${idemBase}:customer${same ? `:${new Date().toISOString().slice(0, 13)}` : ""}`,
           react: isLeadMagnet
             ? React.createElement(ChecklistDownloadEmail, {
                 fullName: displayName,
@@ -131,7 +143,8 @@ export async function POST(req: Request) {
               })
             : React.createElement(LeadConfirmationEmail, {
                 fullName: displayName,
-                service: "Project Discovery Questionnaire",
+                service: "Your project plan",
+                projectUrl,
               }),
           attachments: attachments.length > 0 ? attachments : undefined,
         });
@@ -152,11 +165,11 @@ export async function POST(req: Request) {
         replyTo: email || undefined,
         subject: isLeadMagnet
           ? `New 50-point checklist download: ${email}`
-          : `New discovery questionnaire: ${email || "Anonymous"}`,
+          : `New project plan: ${email || "Anonymous"}`,
         category: "transactional",
-        eventType: isLeadMagnet ? "resource-internal" : "discovery-internal",
+        eventType: isLeadMagnet ? "resource-internal" : "plan-internal",
         templateKey: isLeadMagnet ? "new-lead-notification-email" : "checklist-submission-email",
-        idempotencyKey: `${isLeadMagnet ? "resource" : "discovery"}:${idemBase}:internal`,
+        idempotencyKey: `${isLeadMagnet ? "resource" : "plan"}:${idemBase}:internal`,
         react: isLeadMagnet
           ? React.createElement(NewLeadNotificationEmail, {
               fullName: displayName,
@@ -186,7 +199,9 @@ export async function POST(req: Request) {
       message: "Digital checklist recorded", 
       leadId: stored.id,
       submissionUuid,
-      emailSent: customerEmailSent 
+      emailSent: customerEmailSent,
+      // His email has the button into the project. Here he signs in with the code.
+      next: projectUrl ? "/client/projects" : null,
     });
   } catch (error) {
     console.error("Checklist API Error:", error);

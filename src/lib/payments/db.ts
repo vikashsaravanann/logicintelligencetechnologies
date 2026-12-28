@@ -50,11 +50,11 @@ export async function getCompanyCredentials(): Promise<CompanyCredentials | null
 }
 
 /**
- * Generates an engagement payment request for Stage 6 or Stage 11.
+ * Makes a payment request for step 4 (first half) or step 8 (second half) of a project.
  */
 export async function createPaymentRequest(input: CreatePaymentRequestInput): Promise<EngagementPaymentRequest> {
-  if (input.stageNumber !== 6 && input.stageNumber !== 11) {
-    throw new Error("Invalid stage number. Dedicated payment requests only apply to Stage 6 or Stage 11.");
+  if (input.stageNumber !== 4 && input.stageNumber !== 8) {
+    throw new Error("A payment request belongs to step 4 or step 8 of a project.");
   }
 
   if (input.subtotalPaise <= 0) {
@@ -81,6 +81,7 @@ export async function createPaymentRequest(input: CreatePaymentRequestInput): Pr
     proposal_id: input.proposalId ?? null,
     contract_id: input.contractId ?? null,
     client_id: input.clientId ?? null,
+    ...(input.engagementId ? { engagement_id: input.engagementId } : {}),
     milestone_index: input.milestoneIndex ?? input.stageNumber,
     stage_number: input.stageNumber,
     milestone_title: input.milestoneTitle.trim(),
@@ -154,7 +155,7 @@ export async function getPaymentRequestByToken(token: string): Promise<PaymentRe
         return hydratePaymentDetails(existingPr as EngagementPaymentRequest);
       }
 
-      // Automatically initialize Stage 6 (50% initial commitment deposit) payment request
+      // The first half of an approved proposal
       // No price, another currency or no acceptance yet: there is nothing to pay.
       const pricing = Number(proposal.pricing);
       if (!(pricing > 0) || (proposal.currency ?? "INR") !== "INR" || proposal.status !== "Approved") return null;
@@ -162,7 +163,7 @@ export async function getPaymentRequestByToken(token: string): Promise<PaymentRe
 
       const created = await createPaymentRequest({
         proposalId: proposal.id,
-        stageNumber: 6,
+        stageNumber: 4,
         milestoneTitle: `Advance payment (50%) — ${proposal.reference ?? proposal.title}`,
         subtotalPaise,
         secureToken: trimmedToken,

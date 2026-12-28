@@ -16,7 +16,7 @@ test("every document seal is the real hash of the file people download", () => {
 });
 
 test("no page or record carries an invented seal", () => {
-  for (const file of ["src/lib/engagements/db.ts", ...["proposal", "checklist", "sow", "acceptance"].map((s) => `src/app/engagement/[engagementRef]/${s}/page.tsx`)]) {
+  for (const file of ["src/lib/engagements/db.ts", "src/lib/projects/view.ts", ...["RequirementsStep", "ContractSteps", "OnboardingStep", "WorkSteps"].map((s) => `src/app/client/projects/components/${s}.tsx`)]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /[0-9a-f]{8,}\.\.\.[a-z]/, file);
   }
 });

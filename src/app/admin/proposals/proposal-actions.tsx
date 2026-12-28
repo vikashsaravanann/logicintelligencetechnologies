@@ -6,13 +6,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { Send, Loader2, CheckCircle2, ExternalLink, FileEdit } from "lucide-react";
 import { toast } from "sonner";
+import { DeleteButton } from "../components/DeleteButton";
 
 interface ProposalActionsProps {
   proposalId: string;
   secureToken: string;
+  name: string;
+  status: string;
 }
 
-export function ProposalActions({ proposalId, secureToken }: ProposalActionsProps) {
+export function ProposalActions({ proposalId, secureToken, name, status }: ProposalActionsProps) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -59,7 +62,7 @@ export function ProposalActions({ proposalId, secureToken }: ProposalActionsProp
       <button
         type="button"
         onClick={handleSendEmail}
-        disabled={sending || sent}
+        disabled={sending || sent || status === "Cancelled"}
         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all shadow-2xs ${
           sent
             ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -85,6 +88,7 @@ export function ProposalActions({ proposalId, secureToken }: ProposalActionsProp
         <span>Portal</span>
         <ExternalLink className="w-3 h-3" />
       </Link>
+      <DeleteButton kind="proposal" id={proposalId} name={name} keep={status === "Approved" ? "signed" : null} />
     </div>
   );
 }

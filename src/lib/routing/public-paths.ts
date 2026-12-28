@@ -65,6 +65,8 @@ export function isPublicPath(path: string): boolean {
   if (p === "/") return true;
   if (p === "/login" || p.startsWith("/login/")) return true;
   if (p === "/client/login" || p.startsWith("/client/login/")) return true;
+  // The button in a project email. The page shows only a name and signs nobody in by itself.
+  if (p === "/client/enter") return true;
   if (p === "/reset-password" || p.startsWith("/reset-password/")) return true;
   if (p.startsWith("/auth/")) return true;
   if (p.startsWith("/api/")) return true;
@@ -102,7 +104,6 @@ export const PROTECTED_PREFIXES: readonly string[] = [
   "/staff",
   "/client",
   "/dashboard",
-  "/engagement",
   "/profile",
   "/settings",
   "/oauth",
@@ -128,7 +129,7 @@ function matchesPrefix(path: string, prefixes: readonly string[]): boolean {
 
 export function isProtectedPath(path: string): boolean {
   const normalized = normalizePath(path.split("?")[0]);
-  if (normalized === "/logic") return false;
+  if (normalized === "/logic" || normalized === "/client/enter") return false;
   if (normalized === "/client/login" || normalized?.startsWith("/client/login/")) {
     return false;
   }

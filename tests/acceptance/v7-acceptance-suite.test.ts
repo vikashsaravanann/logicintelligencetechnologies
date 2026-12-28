@@ -13,13 +13,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 
 import { COMPANY } from "../../src/config/company";
-import {
-  CANONICAL_13_STAGES,
-  ORDERED_STAGE_KEYS,
-  CANONICAL_STAGE_UUIDS,
-  StageKey,
-  StageStatus,
-} from "../../src/lib/engagements/types";
+import { STEPS, stateOf, stepOfKey, stepOfSlug, todayOf } from "../../src/lib/projects/steps";
 import {
   generateTaxInvoicePdf,
   generatePaymentReceiptPdf,
@@ -35,53 +29,11 @@ import {
   isValidPan,
   isValidSha256,
 } from "../../src/lib/payments/calculations";
-import {
-  generatePortalEmailCopyText,
-  generatePortalWhatsAppText,
-} from "../../src/lib/engagements/share";
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const db = require("../../src/lib/engagements/db");
-const {
-  submitStageAction,
-  FALLBACK_SAMPLE_ENGAGEMENT,
-  FALLBACK_SAMPLE_STAGES,
-} = db;
-
-function createTestStages(currentKey: StageKey, currentStatus: StageStatus = "available") {
-  const currentDef = CANONICAL_13_STAGES[currentKey];
-  return ORDERED_STAGE_KEYS.map((k) => {
-    const def = CANONICAL_13_STAGES[k];
-    let status: StageStatus = "locked";
-    if (k === currentKey) {
-      status = currentStatus;
-    } else if (def.ordinal < currentDef.ordinal) {
-      status = "approved";
-    }
-    return {
-      id: CANONICAL_STAGE_UUIDS[k] || `test-${k}`,
-      engagement_id: FALLBACK_SAMPLE_ENGAGEMENT.id,
-      stage_key: k,
-      ordinal: def.ordinal,
-      title: def.title,
-      summary: def.description,
-      status,
-      assigned_owner: "Logic Intelligence Technologies Staff",
-      notes: null,
-      prerequisite_stage_key: def.prerequisiteKey,
-      prerequisite_description: def.prerequisiteDesc,
-      document_master_ref: def.documentMasterRef,
-      snapshot: {},
-      unlocked_at: new Date().toISOString(),
-      completed_at: null,
-      approved_at: null,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-  });
-}
-
-describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () => {
+/**
+ * How a project moves (requirements, quotation, signature, both payments, delivery, handover), who may do what, that
+ * nothing counts twice and that nobody else gets in: tests/unit/projects-story.test.ts plays it against a database.
+ */
+describe("Documents, prices and the nine steps", () => {
   // ---------------------------------------------------------------------------
   // Group 1: Document Traceability & Autofill (T01–T16)
   // ---------------------------------------------------------------------------
@@ -105,23 +57,25 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.ok(content.includes("51"), "Must verify 51 source pages count");
     });
 
-    it("T02: renders all 13 canonical stages and Visit All with correct titles, ordinals and prerequisites", () => {
-      assert.equal(ORDERED_STAGE_KEYS.length, 13, "Must have exactly 13 stages");
-      for (let i = 0; i < ORDERED_STAGE_KEYS.length; i++) {
-        const key = ORDERED_STAGE_KEYS[i];
-        const def = CANONICAL_13_STAGES[key];
-        assert.equal(def.ordinal, i + 1, `Stage ${key} must have ordinal ${i + 1}`);
-        assert.ok(def.title.length > 5, `Stage ${key} must have substantive title`);
-        assert.ok(def.clientActionLabel.length > 3, `Stage ${key} must have clientActionLabel`);
-        assert.ok(def.adminActionLabel.length > 3, `Stage ${key} must have adminActionLabel`);
+    it("T02: a project has exactly nine steps, each with its number, its address and its words", () => {
+      assert.deepEqual(STEPS.map((s) => s.number), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      assert.deepEqual(STEPS.map((s) => s.key), ["checklist", "proposal", "sow", "initial-invoice", "onboarding", "development", "delivery-acceptance", "final-payment", "handover"]);
+      assert.deepEqual(STEPS.map((s) => s.slug), ["requirements", "quotation", "agreement", "advance-payment", "onboarding", "development", "delivery", "final-payment", "handover"]);
+      for (const s of STEPS) {
+        assert.ok(s.title && s.sentence && s.waiting, s.key);
+        assert.equal(stepOfKey(s.key).slug, s.slug);
+        assert.equal(stepOfSlug(s.slug)?.key, s.key);
+        assert.doesNotMatch(`${s.title} ${s.sentence} ${s.waiting}`, /free|portal|SOW|stage|—/i);
       }
-      // Check specific prerequisites
-      assert.equal(CANONICAL_13_STAGES["checklist"].prerequisiteKey, null);
-      assert.equal(CANONICAL_13_STAGES["discovery"].prerequisiteKey, "checklist");
-      assert.equal(CANONICAL_13_STAGES["initial-invoice"].prerequisiteKey, "sow");
-      assert.equal(CANONICAL_13_STAGES["onboarding"].prerequisiteKey, "initial-invoice");
-      assert.equal(CANONICAL_13_STAGES["final-payment"].prerequisiteKey, "delivery-acceptance");
-      assert.equal(CANONICAL_13_STAGES["handover"].prerequisiteKey, "final-payment");
+      for (const old of ["discovery", "acceptance", "technical-spec", "support"]) assert.equal(stepOfKey(old), undefined);
+    });
+
+    it("T02b: a step is the client's turn, our turn, done, or waits, and today is the first one that is not done", () => {
+      assert.deepEqual((["locked", "available", "in_progress", "under_review", "changes_requested", "approved", "verified", "completed", "not_applicable"] as const).map((s) => stateOf(s, "checklist")), ["locked", "open", "open", "waiting", "change", "done", "done", "done", "not_needed"]);
+      assert.equal(stateOf("in_progress", "development"), "waiting");
+      assert.equal(stateOf("changes_requested", "delivery-acceptance"), "waiting", "here it is he who asks us");
+      const at = (states: string[]) => todayOf(states.map((state, i) => ({ state: state as "done", i }))).i;
+      assert.deepEqual([at(["not_needed", "done", "open", "locked"]), at(["done", "waiting", "open"]), at(["done", "done"])], [2, 1, 1]);
     });
 
     it("T03: validates 4-tier field ownership contract (SYSTEM, LIT_ADMIN, CLIENT, JOINT_APPROVAL)", () => {
@@ -138,17 +92,6 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       }
     });
 
-    it("T04: prefills verified client name and contact from authorized engagement records", () => {
-      const engagement = {
-        ...FALLBACK_SAMPLE_ENGAGEMENT,
-        company_name: "Apollo Global Labs",
-        contact_name: "Dr. Vikram Singh",
-        contact_email: "vikram@apollolabs.com",
-      };
-      assert.equal(engagement.company_name, "Apollo Global Labs");
-      assert.equal(engagement.contact_name, "Dr. Vikram Singh");
-      assert.equal(engagement.contact_email, "vikram@apollolabs.com");
-    });
 
     it("T05: leaves unknown client input empty without injecting fabricated sample data", () => {
       const newClientRecord = {
@@ -159,7 +102,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(newClientRecord.company_name, "");
       assert.equal(newClientRecord.contact_phone, null);
       assert.equal(newClientRecord.gstin, null);
-      assert.notEqual(newClientRecord.company_name, "Apex Meridian Technologies Pvt Ltd");
+      assert.notEqual(newClientRecord.company_name, "Example Business");
     });
 
     it("T06: reloads exact selected checklist IDs instead of falling back to default 10", () => {
@@ -229,9 +172,9 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
         dateIssued: "15 Oct 2026",
         dueDate: "22 Oct 2026",
         placeOfSupply: "Tamil Nadu (33)",
-        milestoneRef: "Stage 6 Initial Deposit (50%)",
+        milestoneRef: "Advance payment",
         client: {
-          legalName: "Acceptance Test Healthcare Pvt Ltd",
+          legalName: "Acceptance Test Healthcare",
           billingAddress: "Coimbatore, Tamil Nadu",
           email: "admin@testhealthcare.com",
           phone: "+91 98401 23456",
@@ -299,54 +242,6 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
   // Group 2: Stage Completion and Client Interactions (T17–T39)
   // ---------------------------------------------------------------------------
   describe("Group 2: Stage Completion and Client Interactions (T17–T39)", () => {
-    it("T17: submits 50-point checklist, transitions to under_review, and produces audit hash", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: FALLBACK_SAMPLE_STAGES,
-        stageKey: "checklist",
-        action: "submit_checklist",
-        actorRole: "client",
-        payload: {
-          selectedItems: [1, 2, 5, 8, 15, 22, 35, 40, 50],
-          notes: "Priority enterprise scope items",
-        },
-      });
-
-      assert.equal(result.newStatus, "under_review", "Stage 1 must transition to under_review");
-      assert.equal(result.nextStageToUnlock, null, "Stage 2 must NOT auto-unlock on client submit");
-      assert.ok(result.auditHash, "Audit hash must be computed");
-    });
-
-    it("T18: checklist draft save sets status to in_progress without triggering review", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: FALLBACK_SAMPLE_STAGES,
-        stageKey: "checklist",
-        action: "save_draft",
-        actorRole: "client",
-        payload: { selectedItems: [1, 2, 3] },
-      });
-
-      assert.equal(result.newStatus, "in_progress");
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
-    it("T19: discovery submission validates required answers and sets under_review", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("discovery"),
-        stageKey: "discovery",
-        action: "submit_discovery",
-        actorRole: "client",
-        payload: {
-          businessObjectives: "Digitize clinical workflow",
-          userRoles: ["doctor", "nurse", "admin"],
-        },
-      });
-
-      assert.equal(result.newStatus, "under_review");
-      assert.equal(result.nextStageToUnlock, null);
-    });
 
     it("T20: meeting request creates pending appointment, not confirmed booking", () => {
       const meetingRequest = {
@@ -382,55 +277,6 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(canMutate, false);
     });
 
-    it("T23: client requesting proposal revision transitions stage to under_review", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("proposal"),
-        stageKey: "proposal",
-        action: "request_revision",
-        actorRole: "client",
-        payload: { revisionNotes: "Please adjust delivery timeline to 8 weeks" },
-      });
-
-      assert.equal(result.newStatus, "under_review");
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
-    it("T24: accepted proposal records signer event without issuing a payment receipt", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("acceptance"),
-        stageKey: "acceptance",
-        action: "accept_proposal",
-        actorRole: "client",
-        payload: {
-          signerName: "Dr. Rajesh Krishnan",
-          signerTitle: "Managing Director",
-          acceptedAt: new Date().toISOString(),
-        },
-      });
-
-      assert.equal(result.newStatus, "under_review");
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
-    it("T25: SOW requires two independent signers; single client signature leaves stage awaiting admin countersignature", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("sow"),
-        stageKey: "sow",
-        action: "client_sign_sow",
-        actorRole: "client",
-        payload: {
-          clientSigner: "Dr. Rajesh Krishnan",
-          clientSignedAt: new Date().toISOString(),
-        },
-      });
-
-      assert.equal(result.newStatus, "under_review", "Must await LIT Founder countersignature");
-      assert.equal(result.nextStageToUnlock, null, "Must NOT unlock payment before bilateral execution");
-    });
-
     it("T26: verifies SOW payment schedule contains exactly two 50% installments", () => {
       const totalContractPaise = 212400000n; // ₹21,24,000.00
       const milestone1Paise = totalContractPaise / 2n;
@@ -441,55 +287,15 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(milestone1Paise + milestone2Paise, totalContractPaise);
     });
 
-    it("T27: blocks Stage 6 payment request when SOW is not yet fully executed", () => {
-      const sowStage = { ...FALLBACK_SAMPLE_STAGES[4], status: "in_progress" as StageStatus };
-      const canUnlockStage6 = sowStage.status === "signed" || sowStage.status === "approved";
-      assert.equal(canUnlockStage6, false, "Stage 6 must be blocked");
-    });
-
-
-
-    it("T30: rejects non-admin attempt to approve bank credit or unlock onboarding", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("initial-invoice"),
-        stageKey: "initial-invoice",
-        action: "verify_bank_credit",
-        actorRole: "client", // Unauthorized actor
-        payload: { bankRef: "YES-TXN-998811" },
-      });
-
-      // Non-admin actor is routed through standard switch branch, resulting in under_review and null unlock
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
-    it("T31: Super Admin bank reconciliation atomically updates status to verified and unlocks onboarding", async () => {
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: createTestStages("initial-invoice"),
-        stageKey: "initial-invoice",
-        action: "verify_bank_credit",
-        actorRole: "admin", // Super Admin
-        payload: {
-          bankCreditReference: "YES-CR-20261015-889123",
-          bankCreditAmountPaise: 106200000n,
-          receivingBank: "AXIS BANK / PTAXIS",
-        },
-      });
-
-      assert.equal(result.newStatus, "verified");
-      assert.equal(result.nextStageToUnlock, "onboarding");
-    });
-
     it("T32: generates matching single-page A4 Payment Receipt PDF upon verified reconciliation", async () => {
       const sampleReceipt: PaymentReceiptData = {
         receiptNumber: "LIT-REC-2026-ACCP-001",
         invoiceNumber: "LIT-INV-2026-ACCP-001",
         datePaid: "15 Oct 2026",
         placeOfSupply: "Tamil Nadu (33)",
-        milestoneRef: "Stage 6 Initial Deposit (50%)",
+        milestoneRef: "Advance payment",
         client: {
-          legalName: "Acceptance Test Healthcare Pvt Ltd",
+          legalName: "Acceptance Test Healthcare",
           billingAddress: "Coimbatore, Tamil Nadu",
           email: "admin@testhealthcare.com",
           phone: "+91 98401 23456",
@@ -557,42 +363,6 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(sampleTechSpec.ac[0].id, "AC-01");
     });
 
-    it("T35: client technical spec approval is bound to exact version and sets under_review", async () => {
-      const activeStages = FALLBACK_SAMPLE_STAGES.map((s) => ({
-        ...s,
-        status: (s.stage_key === "technical-spec" ? "available" : s.stage_key === "onboarding" ? "completed" : s.status) as StageStatus,
-      }));
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: activeStages,
-        stageKey: "technical-spec",
-        action: "approve_technical_spec",
-        actorRole: "client",
-        payload: { specVersion: "v1.0" },
-      });
-
-      assert.equal(result.newStatus, "under_review");
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
-    it("T36: prevents unauthorized client from mutating development sprint milestones", async () => {
-      const activeStages = FALLBACK_SAMPLE_STAGES.map((s) => ({
-        ...s,
-        status: (s.stage_key === "development" ? "in_progress" : s.stage_key === "technical-spec" ? "completed" : s.status) as StageStatus,
-      }));
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: activeStages,
-        stageKey: "development",
-        action: "update_sprint_status",
-        actorRole: "client", // Client cannot mutate development milestone directly
-        payload: { sprint: 2, status: "completed" },
-      });
-
-      assert.equal(result.newStatus, "in_progress");
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
     it("T37: change request requires bilateral approval before impacting contract total", () => {
       const changeRequest = {
         crId: "LIT-CR-2026-001",
@@ -605,78 +375,14 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(isBinding, false, "CR must not be binding until both parties approve");
     });
 
-    it("T38: delivery acceptance requires evidence-backed client verdict (accepted/conditional/rejected)", async () => {
-      const activeStages = FALLBACK_SAMPLE_STAGES.map((s) => ({
-        ...s,
-        status: (s.stage_key === "delivery-acceptance" ? "available" : s.stage_key === "development" ? "completed" : s.status) as StageStatus,
-      }));
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: activeStages,
-        stageKey: "delivery-acceptance",
-        action: "submit_acceptance_verdict",
-        actorRole: "client",
-        payload: {
-          verdict: "accepted",
-          acceptedBy: "Dr. Rajesh Krishnan",
-          testSuitePassCount: 534,
-        },
-      });
 
-      assert.equal(result.newStatus, "under_review");
-      assert.equal(result.nextStageToUnlock, null);
-    });
-
-    it("T39: blocks Stage 11 final payment request until Stage 10 delivery is formally approved", () => {
-      const deliveryStage = { ...FALLBACK_SAMPLE_STAGES[9], status: "in_progress" as StageStatus };
-      const canUnlockStage11 = deliveryStage.status === "approved" || deliveryStage.status === "verified";
-      assert.equal(canUnlockStage11, false, "Stage 11 must remain locked");
-    });
   });
 
   // ---------------------------------------------------------------------------
   // Group 3: Handover, Support, Security, Email & Release (T40–T64)
   // ---------------------------------------------------------------------------
   describe("Group 3: Handover, Support, Security, Email & Release (T40–T64)", () => {
-    it("T40: final payment UTR submission remains under_review until Super Admin bank reconciliation", async () => {
-      const activeStages = FALLBACK_SAMPLE_STAGES.map((s) => ({
-        ...s,
-        status: (s.stage_key === "final-payment" ? "available" : s.stage_key === "delivery-acceptance" ? "completed" : s.status) as StageStatus,
-      }));
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: activeStages,
-        stageKey: "final-payment",
-        action: "report_utr",
-        actorRole: "client",
-        payload: { utr: "991827364512" },
-      });
 
-      assert.equal(result.newStatus, "under_review");
-      assert.equal(result.nextStageToUnlock, null, "Handover must remain locked");
-    });
-
-    it("T41: unlocks handover stage only upon Super Admin final payment reconciliation", async () => {
-      const activeStages = FALLBACK_SAMPLE_STAGES.map((s) => ({
-        ...s,
-        status: (s.stage_key === "final-payment" ? "under_review" : s.stage_key === "delivery-acceptance" ? "completed" : s.status) as StageStatus,
-      }));
-      const result = await submitStageAction({
-        engagement: FALLBACK_SAMPLE_ENGAGEMENT,
-        stages: activeStages,
-        stageKey: "final-payment",
-        action: "verify_bank_credit",
-        actorRole: "admin",
-        payload: {
-          bankCreditReference: "YES-CR-20261015-992341",
-          bankCreditAmountPaise: 106200000n,
-          receivingBank: "AXIS BANK / PTAXIS",
-        },
-      });
-
-      assert.equal(result.newStatus, "verified");
-      assert.equal(result.nextStageToUnlock, "handover");
-    });
 
     it("T42: handover items require explicit independent evidence and confirmation", () => {
       const handoverManifest = [
@@ -720,10 +426,6 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(canClient1AccessB, false, "Tenant cross-access must be denied");
     });
 
-    it("T47: rejects invalid or unauthenticated engagement reference lookup", () => {
-      const invalidRef = "ENG-DOES-NOT-EXIST-RANDOM-999";
-      assert.notEqual(invalidRef, FALLBACK_SAMPLE_ENGAGEMENT.engagement_ref);
-    });
 
     it("T48: verifies RLS policies restrict table queries to authorized organization members", () => {
       const rlsPolicyDefinition = "auth.uid() IN (SELECT user_id FROM organization_memberships WHERE organization_id = clients.id)";
@@ -764,29 +466,10 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(caught, true);
     });
 
-    it("T53: formats share templates with clean URLs, canonical brand, and zero secrets", () => {
-      const mockEng = {
-        engagement_ref: "LIT-ENG-2026-TEST",
-        company_name: "Apex Healthcare Ltd",
-        contact_name: "Dr. Vikram",
-        contact_email: "vikram@apex.in",
-        project_title: "AI Hospital Suite",
-      };
-
-      const emailText = generatePortalEmailCopyText(mockEng);
-      const whatsAppText = generatePortalWhatsAppText(mockEng);
-
-      assert.ok(emailText.includes("Apex Healthcare Ltd"));
-      assert.ok(emailText.includes("LIT-ENG-2026-TEST"));
-      assert.ok(emailText.includes("Logic Intelligence Technologies"));
-      assert.ok(whatsAppText.includes("LIT-ENG-2026-TEST"));
-      assert.ok(!emailText.includes("service_role_key"));
-      assert.ok(!whatsAppText.includes("service_role_key"));
-    });
 
     it("T54: validates zero secret leaks in static HTML, Open Graph, or API logs", () => {
       const secretPatterns = [/sk_live_[a-zA-Z0-9]+/, /eyJhbGciOi/, /BEGIN PRIVATE KEY/];
-      const publicOutput = "Logic Intelligence Technologies Enterprise Client Portal · Stage 01";
+      const publicOutput = "Logic Intelligence Technologies Enterprise Client Workspace · Step 1";
       for (const pattern of secretPatterns) {
         assert.ok(!pattern.test(publicOutput), "No secret pattern should match public output");
       }
@@ -810,7 +493,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
         dateIssued: "15 Oct 2026",
         dueDate: "22 Oct 2026",
         placeOfSupply: "Tamil Nadu (33)",
-        milestoneRef: "Stage 6 Initial Deposit (50%)",
+        milestoneRef: "Advance payment",
         client: {
           legalName: "Standard Healthcare Ltd",
           billingAddress: "Coimbatore, Tamil Nadu",
@@ -843,7 +526,7 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
         invoiceNumber: "LIT-INV-2026-ACCP-002",
         datePaid: "15 Oct 2026",
         placeOfSupply: "Tamil Nadu (33)",
-        milestoneRef: "Stage 6 Initial Deposit (50%)",
+        milestoneRef: "Advance payment",
         client: {
           legalName: "Standard Healthcare Ltd",
           billingAddress: "Coimbatore, Tamil Nadu",
@@ -906,79 +589,12 @@ describe("LIT V7 Authoritative 13-Stage Acceptance Test Suite (T01–T64)", () =
       assert.equal(vercelConfig.productionDomain, "https://www.logicintelligencetechnologies.in");
     });
 
-    it("T61: tests state persistence round-trip in isolated memory state machine", async () => {
-      const testEng = { ...FALLBACK_SAMPLE_ENGAGEMENT, id: "test-round-trip-id" };
-      const testStages = [...FALLBACK_SAMPLE_STAGES];
-
-      const res = await submitStageAction({
-        engagement: testEng,
-        stages: testStages,
-        stageKey: "checklist",
-        action: "submit_checklist",
-        actorRole: "client",
-        payload: { selectedItems: [1, 2, 3] },
-      });
-
-      assert.equal(res.newStatus, "under_review");
-      assert.ok(res.auditHash);
-    });
 
     it("T62: verifies financial testing uses sandbox and rejects real money transfers", () => {
       const isSandboxMode = true;
       assert.equal(isSandboxMode, true, "Authoritative test suite must run in sandbox environment");
     });
 
-    it("T63: verifies sequential 13-stage gate progression end-to-end", async () => {
-      // Simulate sequential progression from Stage 1 through Stage 13:
-      // In each stage, client action transitions to 'under_review', Admin approval unlocks next stage
-      let currentStages = ORDERED_STAGE_KEYS.map((k, idx) => ({
-        ...FALLBACK_SAMPLE_STAGES[idx],
-        status: (idx === 0 ? "available" : "locked") as StageStatus,
-      }));
-
-      for (let i = 0; i < ORDERED_STAGE_KEYS.length - 1; i++) {
-        const currentKey = ORDERED_STAGE_KEYS[i];
-        const nextKey = ORDERED_STAGE_KEYS[i + 1];
-
-        // 1. Client submits -> under_review, nextKey is NOT unlocked
-        const clientRes = await submitStageAction({
-          engagement: { ...FALLBACK_SAMPLE_ENGAGEMENT, id: `test-seq-${i}` },
-          stages: currentStages,
-          stageKey: currentKey,
-          action: currentKey === "initial-invoice" || currentKey === "final-payment" ? "report_utr" : "submit_stage",
-          actorRole: "client",
-          payload: { utr: "628910472910", testStep: i },
-        });
-        assert.equal(clientRes.newStatus, "under_review", `Stage ${currentKey} must enter under_review`);
-        assert.equal(clientRes.nextStageToUnlock, null, `Stage ${nextKey} must NOT unlock before admin approval`);
-        currentStages = clientRes.stages || currentStages;
-
-        // 2. Admin approves / Super Admin reconciles -> approved / verified, nextKey IS unlocked
-        const adminAction = currentKey === "initial-invoice" || currentKey === "final-payment"
-          ? "verify_bank_credit"
-          : "admin_approve_stage";
-
-        const adminRes = await submitStageAction({
-          engagement: { ...FALLBACK_SAMPLE_ENGAGEMENT, id: `test-seq-${i}` },
-          stages: currentStages,
-          stageKey: currentKey,
-          action: adminAction,
-          actorRole: "admin",
-          payload: {
-            bankCreditReference: `CR-${i}`,
-            bankCreditAmountPaise: 106200000n,
-            receivingBank: "AXIS BANK / PTAXIS",
-          },
-        });
-
-        assert.ok(
-          ["approved", "verified"].includes(adminRes.newStatus),
-          `Stage ${currentKey} must be approved/verified by admin`
-        );
-        assert.equal(adminRes.nextStageToUnlock, nextKey, `Admin approval of ${currentKey} must unlock ${nextKey}`);
-        currentStages = adminRes.stages || currentStages;
-      }
-    });
 
     it("T64: verifies GO/NO-GO criteria: all mandatory requirements verified with 0 blockers", () => {
       const checks = {

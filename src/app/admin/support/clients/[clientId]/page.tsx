@@ -3,6 +3,8 @@ import { PortalThemePill, PortalThemeRoot } from "@/components/portal-shell/Port
 import React from 'react';
 import Link from 'next/link';
 import { requireCapabilityPage } from '@/lib/auth/session';
+import { ProjectSteps } from '@/components/workspaces/ProjectSteps';
+import { STEPS } from '@/lib/projects/steps';
 import { getRedactedStaffSupportContext } from '@/lib/support/staff-support';
 
 export const dynamic = 'force-dynamic';
@@ -105,7 +107,7 @@ export default async function StaffSupportClientViewPage({
           </p>
           {ctx.client.engagement_ref && (
             <p className="mt-1 text-xs font-mono text-slate-500">
-              Engagement Reference: {ctx.client.engagement_ref} • Stage {ctx.client.current_stage}/13
+              Project {ctx.client.engagement_ref}{ctx.client.current_stage ? `, step ${ctx.client.current_stage} of ${STEPS.length}` : ''}
             </p>
           )}
         </div>
@@ -145,44 +147,12 @@ export default async function StaffSupportClientViewPage({
         </p>
       </section>
 
-      {/* Technical Stages Overview */}
+      {/* Steps */}
       <section className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 space-y-4 shadow-xs">
         <h2 className="text-lg font-bold text-[var(--lit-navy,#0B2545)]">
-          Project Progress (read-only support view)
+          Where the project stands
         </h2>
-        {ctx.technical_stages.length === 0 ? (
-          <p className="text-sm text-[var(--lit-text-muted,#4A607A)]">
-            No stage records loaded for this client identifier yet.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {ctx.technical_stages.map((stage) => (
-              <div
-                key={stage.stage_key}
-                className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-4 space-y-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono text-[var(--lit-teal,#1FA9A2)] font-bold">
-                    Stage {String(stage.stage_number).padStart(2, '0')} • {stage.stage_key}
-                  </span>
-                  <span className="rounded-full border border-[var(--lit-border-light,#DFE7EF)] bg-white px-2.5 py-0.5 text-xs font-mono text-[var(--lit-navy,#0B2545)] font-semibold shadow-2xs">
-                    {stage.status}
-                  </span>
-                </div>
-                <h3 className="text-sm font-semibold text-[var(--lit-navy,#0B2545)]">{stage.display_name}</h3>
-                {stage.is_financial_stage_redacted ? (
-                  <p className="text-xs text-amber-700 font-mono font-medium">
-                    [Commercial Stage Redacted — Super Admin Only]
-                  </p>
-                ) : (
-                  <pre className="text-[11px] text-[var(--lit-text-muted,#4A607A)] overflow-x-auto bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded p-2">
-                    {JSON.stringify(stage.technical_data, null, 2)}
-                  </pre>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+        <ProjectSteps rows={ctx.technical_stages.map((s) => ({ key: s.stage_key, status: s.status }))} />
       </section>
       </main>
     </PortalThemeRoot>

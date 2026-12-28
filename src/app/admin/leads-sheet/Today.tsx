@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 import { Mail, Maximize2, Phone, Send, Wrench } from "lucide-react";
 import { emailStep, nextStep, showDay, todayList, type Lead } from "@/lib/leads-sheet/logic";
-import { price, stateText, type ServiceOrder } from "@/lib/orders/rules";
+import { paidOrder, price, stateText, type ServiceOrder } from "@/lib/orders/rules";
 import { AdminCard, AdminEmpty, AdminPill, adminButton } from "../components/ui";
+import { DeleteButton } from "../components/DeleteButton";
 import type { OrderStore } from "./orders";
 
 /** What to do now: first everything that is due, then the best businesses that nobody has written to yet. */
@@ -22,7 +23,7 @@ export function Today({ leads, today, orders, act, say, onOpen, onWrite }: { lea
               <span className="mt-0.5 block text-[13px] text-[var(--lit-navy,#0B2545)]">{s.text}</span>
               <span className="mt-0.5 block truncate text-xs text-[var(--lit-text-muted,#52677C)]">{[l.town, l.fault, l.price_now].filter(Boolean).join(" · ")}</span>
             </button>
-            <span className="flex shrink-0 gap-2">
+            <span className="flex shrink-0 flex-wrap gap-2">
               {can ? <button type="button" onClick={() => onWrite([l.id])} className={adminButton("primary", "sm")}><Mail className="h-3.5 w-3.5" aria-hidden />Write</button>
                 : l.phone && l.country === "IN" ? <a href={`tel:${l.phone.replace(/[^\d+]/g, "")}`} className={adminButton("secondary", "sm")}><Phone className="h-3.5 w-3.5" aria-hidden />Call</a> : null}
               <button type="button" onClick={() => onOpen(l.id, rows.map((x) => x.id))} className={adminButton("secondary", "sm")}><Maximize2 className="h-3.5 w-3.5" aria-hidden />Open</button>
@@ -46,9 +47,10 @@ export function Today({ leads, today, orders, act, say, onOpen, onWrite }: { lea
                   <span className="flex flex-wrap items-center gap-2"><strong className="text-sm text-[var(--lit-navy,#0B2545)]">{o.company_name || o.customer_name}</strong><AdminPill tone={o.status === "ask" ? "red" : o.status === "accepted" ? "green" : "blue"}>{stateText(o, time)}</AdminPill></span>
                   <span className="mt-0.5 block truncate text-xs text-[var(--lit-text-muted,#52677C)]">{[price(o), o.work].join(" · ")}</span>
                 </button>
-                <span className="flex shrink-0 gap-2">
+                <span className="flex shrink-0 flex-wrap gap-2">
                   {o.status === "ask" || o.status === "held" ? <><button type="button" onClick={() => void press({ do: "send", id: o.id }, "The quotation was sent.")} className={adminButton("primary", "sm")}><Send className="h-3.5 w-3.5" aria-hidden />Send now</button><button type="button" onClick={() => void press({ do: "stop", id: o.id }, "Stopped. Nothing goes out.")} className={adminButton("danger", "sm")}>Stop</button></> : null}
                   {o.status === "accepted" && o.kind === "repair" ? <button type="button" onClick={() => void press({ do: "repaired", id: o.id }, "Noted as repaired. They got the page with the payment.")} className={adminButton("success", "sm")}><Wrench className="h-3.5 w-3.5" aria-hidden />We repaired it</button> : null}
+                  <DeleteButton kind="order" id={o.id} name={o.number} keep={paidOrder(o)} />
                 </span>
               </li>
             ))}

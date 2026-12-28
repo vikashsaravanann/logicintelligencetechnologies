@@ -37,7 +37,6 @@ export default function InitialLoader() {
         pathname?.startsWith("/admin") ||
         pathname?.startsWith("/staff") ||
         pathname?.startsWith("/client") ||
-        pathname?.startsWith("/engagement") ||
         pathname?.startsWith("/settings");
       if (isScopedThemeRoute && isDark) {
         setDarkWorkspace(true);

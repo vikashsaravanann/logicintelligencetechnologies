@@ -3,7 +3,8 @@ import type { User } from "@supabase/supabase-js";
 import { resolveClientIdentity } from "@/lib/auth/client-identity";
 import { getEngagementStages } from "@/lib/engagements/db";
 import { documentRef, releasedProposal } from "@/lib/engagements/project-record";
-import { countCompletedSteps, stepForStage, withoutSettledScoping, ENGAGEMENT_STEP_COUNT, type ClientEngagement, type StageKey } from "@/lib/engagements/types";
+import { countCompletedSteps, withoutSettledScoping, type ClientEngagement } from "@/lib/engagements/types";
+import { STEPS, projectPath, stateOf, todayOf } from "@/lib/projects/steps";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { DatabaseError } from "@/lib/supabase/read";
@@ -12,7 +13,7 @@ export interface ClientDocument {
   id: string;
   name: string;
   reference: string;
-  kind: "Agreement" | "Invoice" | "Receipt" | "Proposal" | "Statement of Work" | "Document";
+  kind: "Agreement" | "Invoice" | "Receipt" | "Quotation" | "Document";
   date: string;
   status: string;
   /** Opens the PDF. Every one of these addresses checks the person again. */
@@ -23,7 +24,7 @@ const verifiedEmail = (user: User) => (user.email && user.email_confirmed_at && 
 
 /**
  * Every document of the signed-in client: agreements sent to their verified email, invoices and receipts,
- * the proposal and statement of work of each project, and files issued in the admin area.
+ * the quotation and the agreement of each project, and files issued in the admin area.
  */
 export async function listClientDocuments(user: User): Promise<{ documents: ClientDocument[]; incomplete: boolean }> {
   const email = verifiedEmail(user);
@@ -60,11 +61,11 @@ export async function listClientDocuments(user: User): Promise<{ documents: Clie
     if (!proposal) continue;
     const at = proposal.issuedOn ?? project.updated_at;
     const path = `/api/engagements/${encodeURIComponent(project.engagement_ref)}/documents`;
-    list.push({ id: `${project.id}-proposal`, name: project.project_title, reference: documentRef("PROP", project.engagement_ref), kind: "Proposal", date: at, status: "Issued", href: `${path}/proposal` });
+    list.push({ id: `${project.id}-proposal`, name: project.project_title, reference: proposal.reference || documentRef("PROP", project.engagement_ref), kind: "Quotation", date: at, status: "Issued", href: `${path}/proposal` });
     const sow = (await getEngagementStages(project.id)).find((s) => s.stage_key === "sow");
     if (sow && sow.status !== "locked") {
       const signedAt = (sow.snapshot as { signedAt?: string } | null)?.signedAt;
-      list.push({ id: `${project.id}-sow`, name: project.project_title, reference: documentRef("SOW", project.engagement_ref), kind: "Statement of Work", date: signedAt ?? sow.updated_at, status: signedAt ? "Signed" : "Waiting for your signature", href: `${path}/sow` });
+      list.push({ id: `${project.id}-sow`, name: project.project_title, reference: documentRef("AGR", project.engagement_ref), kind: "Agreement", date: signedAt ?? sow.updated_at, status: signedAt ? "Signed" : "Waiting for your signature", href: `${path}/sow` });
     }
   }
   return { documents: list.sort((a, b) => String(b.date).localeCompare(String(a.date))), incomplete: errors.length > 0 };
@@ -126,16 +127,9 @@ export async function listClientProjects(user: User, known?: ClientEngagement[])
   if (!projects.length) return [];
   const { data: stages, error: stageError } = await supabaseAdmin.from("engagement_stages").select("engagement_id, stage_key, status").in("engagement_id", projects.map((e) => e.id));
   if (stageError) throw new DatabaseError(stageError.message);
-  return projects.map((e) => ({
-    id: e.id,
-    reference: e.engagement_ref,
-    title: e.project_title || "Project",
-    company: e.company_name,
-    status: e.status,
-    stepsDone: countCompletedSteps(withoutSettledScoping((stages ?? []).filter((s) => s.engagement_id === e.id) as { stage_key: StageKey; status: string }[])),
-    stepCount: ENGAGEMENT_STEP_COUNT,
-    currentStep: stepForStage(e.current_stage || "checklist").title,
-    updatedAt: e.updated_at,
-    href: `/engagement/${encodeURIComponent(e.engagement_ref)}`,
-  }));
+  return projects.map((e) => {
+    const own = withoutSettledScoping(((stages ?? []) as { engagement_id: string; stage_key: string; status: string }[]).filter((s) => s.engagement_id === e.id));
+    const today = todayOf(STEPS.map((s) => ({ title: s.title, state: stateOf(own.find((x) => x.stage_key === s.key)?.status ?? "locked", s.key) })));
+    return { id: e.id, reference: e.engagement_ref, title: e.project_title || "Project", company: e.company_name, status: e.status, stepsDone: countCompletedSteps(own), stepCount: STEPS.length, currentStep: today.title, updatedAt: e.updated_at, href: projectPath(e.engagement_ref) };
+  });
 }

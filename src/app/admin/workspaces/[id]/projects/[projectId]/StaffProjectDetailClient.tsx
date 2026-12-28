@@ -20,13 +20,14 @@ import {
   Loader2,
 } from "lucide-react";
 import { SafeEmployeeWorkspaceDTO } from "@/lib/workspaces/types";
-import { ClientEngagement } from "@/lib/engagements/types";
+import type { StaffProject } from "./steps";
+import { ProjectSteps } from "@/components/workspaces/ProjectSteps";
 import { ProjectTeamMember, ProjectStaffRole } from "@/lib/collaboration/project-collaboration-service";
 
 interface Props {
   workspace: SafeEmployeeWorkspaceDTO;
-  engagement: ClientEngagement;
-  stages: any[];
+  engagement: StaffProject;
+  stages: { key: string; status: string }[];
   teamMembers: ProjectTeamMember[];
   changeRequests: any[];
   initialMessages?: any[];
@@ -154,16 +155,15 @@ export default function StaffProjectDetailClient({
         <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-bold uppercase tracking-wider text-amber-950">
-            LIT Corporate Governance Policy 1 — Commercial Redaction Active
+            Prices are hidden here
           </p>
           <p className="leading-relaxed">
-            Staff delivery views strictly redact <strong>Stage 06 (Advance Invoice)</strong> and{" "}
-            <strong>Stage 11 (Final Payment)</strong>. Commercial contract pricing, invoice totals, and client banking details are restricted to the Founder / Super Admin.
+            Staff see the steps, the team and the messages. The price, the invoices and the payments are only for the founder.
           </p>
         </div>
       </div>
 
-      {/* Engagement Header Card */}
+      {/* Project */}
       <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 space-y-4 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -207,7 +207,7 @@ export default function StaffProjectDetailClient({
             className={tabButtonClass(activeTab === "stages")}
           >
             <Briefcase className="w-3.5 h-3.5" />
-            <span>Client Journey</span>
+            <span>Steps</span>
           </button>
 
           <button
@@ -223,7 +223,7 @@ export default function StaffProjectDetailClient({
             className={tabButtonClass(activeTab === "rfcs")}
           >
             <GitPullRequest className="w-3.5 h-3.5" />
-            <span>Change Requests (RFCs)</span>
+            <span>Change requests</span>
           </button>
 
           <button
@@ -236,119 +236,16 @@ export default function StaffProjectDetailClient({
         </div>
       </div>
 
-      {/* TAB 1: CLIENT JOURNEY */}
+      {/* TAB 1: STEPS */}
       {activeTab === "stages" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
             <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" /> Canonical Technical Lifecycle Gates
+              <Briefcase className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" /> The nine steps
             </h3>
-            <span className="text-xs text-[var(--lit-text-muted,#52677C)]">
-              Stages 6 & 11 Restrict Commercial Billing to Founder
-            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {stages.map((st: any, idx: number) => {
-              const ordinal = st.ordinal || idx + 1;
-              const isRestricted = st.isRestricted || ordinal === 6 || ordinal === 11;
-
-              if (isRestricted) {
-                return (
-                  <div
-                    key={st.key || ordinal}
-                    className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-3 relative overflow-hidden shadow-2xs"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-amber-100 border border-amber-300 text-amber-800 font-bold text-xs flex items-center justify-center font-mono">
-                          {String(ordinal).padStart(2, "0")}
-                        </div>
-                        <div>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                            Founder Governance Gate
-                          </span>
-                          <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">
-                            {st.title || (ordinal === 6 ? "Initial Advance Invoice & Payment" : "Final Balance Invoice & Payment")}
-                          </h4>
-                        </div>
-                      </div>
-
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
-                        <Lock className="w-3 h-3 text-amber-700" />
-                        <span>Restricted</span>
-                      </span>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white border border-amber-200 space-y-1 shadow-2xs">
-                      <p className="text-xs text-amber-950 font-bold">
-                        This stage is restricted to the Founder / Super Admin.
-                      </p>
-                      <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-                        Commercial pricing, bank accounts, and invoice approval are handled exclusively via the Super Admin Command Center.
-                      </p>
-                    </div>
-                  </div>
-                );
-              }
-
-              // Normal Technical Stage
-              const isDone = st.status === "completed" || st.status === "approved" || st.status === "signed";
-              const isInProgress = st.status === "in_progress" || st.status === "submitted";
-
-              return (
-                <div
-                  key={st.key || ordinal}
-                  className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 space-y-3 hover:border-[var(--lit-teal,#1FA9A2)]/40 transition-all shadow-2xs"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center font-mono ${
-                          isDone
-                            ? "bg-emerald-50 border border-emerald-200 text-emerald-700"
-                            : isInProgress
-                            ? "bg-blue-50 border border-blue-200 text-[var(--lit-blue,#1565C0)]"
-                            : "bg-[var(--lit-cloud,#F7F9FC)] border border-[var(--lit-border-light,#DFE7EF)] text-slate-500"
-                        }`}
-                      >
-                        {String(ordinal).padStart(2, "0")}
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-                          {st.badgeText || `Stage ${ordinal}`}
-                        </span>
-                        <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)]">
-                          {st.title || st.shortTitle}
-                        </h4>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                        isDone
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          : isInProgress
-                          ? "bg-blue-50 text-[var(--lit-blue,#1565C0)] border border-blue-200"
-                          : "bg-slate-100 text-slate-700 border-slate-200"
-                      }`}
-                    >
-                      {st.status?.replace("_", " ") || "Scheduled"}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-[var(--lit-text-muted,#52677C)]">
-                    {st.description || st.summary}
-                  </p>
-
-                  <div className="pt-2 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-[11px] text-[var(--lit-text-muted,#52677C)]">
-                    <span>Gate: {st.key}</span>
-                    <span className="text-[var(--lit-teal,#1FA9A2)] font-bold">Technical Review</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <ProjectSteps rows={stages} />
         </div>
       )}
 
@@ -361,7 +258,7 @@ export default function StaffProjectDetailClient({
                 <Users className="w-4 h-4 text-[var(--lit-blue,#1565C0)]" /> Authorized Project Team Members
               </h3>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                Staff members explicitly authorized to collaborate on this engagement.
+                Who works on this project.
               </p>
             </div>
 
@@ -433,10 +330,10 @@ export default function StaffProjectDetailClient({
           <div className="flex items-center justify-between pb-2 border-b border-[var(--lit-border-light,#DFE7EF)]">
             <div>
               <h3 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
-                <GitPullRequest className="w-4 h-4 text-indigo-700" /> Client Change Requests (RFCs)
+                <GitPullRequest className="w-4 h-4 text-indigo-700" /> Change requests
               </h3>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                Scope modifications requested by client. Commercial impact is sanitized.
+                What the client wants to change. Prices are hidden.
               </p>
             </div>
           </div>
@@ -444,7 +341,7 @@ export default function StaffProjectDetailClient({
           {changeRequests.length === 0 ? (
             <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-12 text-center text-[var(--lit-text-muted,#52677C)] space-y-2 shadow-2xs">
               <GitPullRequest className="w-8 h-8 text-slate-300 mx-auto" />
-              <p className="text-xs">No active change requests recorded for this engagement.</p>
+              <p className="text-xs">There are no change requests.</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -459,7 +356,7 @@ export default function StaffProjectDetailClient({
                         RFC #{rfc.id.slice(0, 8)}
                       </span>
                       <h4 className="text-sm font-bold text-[var(--lit-navy,#0B2545)] mt-0.5">
-                        {rfc.title || "Technical Scope Modification"}
+                        {rfc.title || "Change"}
                       </h4>
                     </div>
 
@@ -475,7 +372,7 @@ export default function StaffProjectDetailClient({
                   <div className="pt-2 border-t border-[var(--lit-border-light,#DFE7EF)] flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)]">
                     <span className="flex items-center gap-1.5 text-amber-800">
                       <Lock className="w-3 h-3 text-amber-700" />
-                      <span>Commercial Cost: Restricted to Founder</span>
+                      <span>The price is only for the founder</span>
                     </span>
                     <span>Requested: {formatIST(rfc.created_at, "date")}</span>
                   </div>
@@ -674,7 +571,7 @@ export default function StaffProjectDetailClient({
                     <option value="technical_specialist">Technical Specialist (Architecture / ML)</option>
                     <option value="delivery_engineer">Delivery Engineer (Implementation)</option>
                     <option value="technical_support">Technical Support (Client SLA Owner)</option>
-                    <option value="project_coordinator">Project Coordinator (Milestones)</option>
+                    <option value="project_coordinator">Project Coordinator</option>
                   </select>
                 </div>
 

@@ -1,3 +1,4 @@
+import { stepOfKey } from '@/lib/projects/steps';
 import { newTicketRef } from '@/lib/support/ticket-ref';
 import { must } from "@/lib/supabase/read";
 import { createClient } from '@supabase/supabase-js';
@@ -196,8 +197,10 @@ const FORBIDDEN_KEY_SET = new Set<string>(
 
 const FINANCIAL_STAGE_KEYS = new Set<string>([
   'proposal',
-  'initial_invoice',
-  'final_payment',
+  // The signed agreement holds the whole text with the prices.
+  'sow',
+  'initial-invoice',
+  'final-payment',
 ]);
 
 // In-memory stores for deterministic testing & fallback when DB tables are not yet migrated
@@ -896,7 +899,7 @@ export async function getRedactedStaffSupportContext(params: {
       contactName = engagement.contact_name || contactName;
       contactEmail = engagement.contact_email || contactEmail;
       projectTitle = engagement.project_title || projectTitle;
-      currentStage = typeof engagement.current_stage === 'number' ? engagement.current_stage : 1;
+      currentStage = stepOfKey(String(engagement.current_stage))?.number ?? 1;
       engagementStatus = engagement.status ?? 'active';
 
       // Query client row for authoritative legal_name and contact details (WS05)

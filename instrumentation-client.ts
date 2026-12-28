@@ -15,12 +15,32 @@ function runtimePlatform(): string {
   return "web";
 }
 
+/**
+ * "Reliability and speed reports" in the privacy choices. Off means we send nothing from this
+ * browser, not even an error. A visitor who has made no choice keeps sending, which is what the
+ * cookie policy says. Reading the browser store can fail in private mode, so a failure keeps
+ * the normal behaviour instead of losing every error report.
+ */
+function diagnosticsAllowed(): boolean {
+  try {
+    const raw = window.localStorage.getItem("lit_cookie_preferences_v1");
+    if (!raw) return true;
+    const saved: unknown = JSON.parse(raw);
+    if (saved && typeof saved === "object" && "analytics" in saved) {
+      return (saved as { analytics?: unknown }).analytics !== false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 Sentry.init({
   dsn,
   enabled: Boolean(dsn),
   tunnel: true,
   tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 0,
-  beforeSend: scrubSentryEvent,
+  beforeSend: (event) => (diagnosticsAllowed() ? scrubSentryEvent(event) : null),
   initialScope: { tags: { platform: runtimePlatform(), surface: "web" } },
 });
 

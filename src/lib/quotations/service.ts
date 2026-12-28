@@ -19,6 +19,8 @@ import { calculateDiscount, calculateLineTotal, calculateSubtotal, validatePubli
 /** What the "New quotation" screen sends. */
 export interface CreateQuotationInput {
   clientId?: string | null;
+  /** The project that this quotation is for. Publishing opens its step 2. */
+  engagementId?: string | null;
   companyName: string;
   contactName: string;
   contactEmail: string;
@@ -120,6 +122,7 @@ export async function createQuotation(input: CreateQuotationInput, actor: { user
     const days = Math.min(365, Math.max(1, Math.round(input.validityDays || QUOTATION_VALIDITY_DAYS)));
     let quotation = await createQuotationDraft({
       client_id: input.clientId || null,
+      engagement_id: input.engagementId || null,
       company_name: input.companyName,
       recipient_name: input.contactName || input.companyName,
       recipient_email: input.contactEmail,

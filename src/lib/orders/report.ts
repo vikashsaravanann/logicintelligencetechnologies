@@ -2,7 +2,11 @@ import "server-only";
 import { formatPaise } from "@/config/catalog";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
+import { clientSteps, readProjects } from "@/lib/admin/projects";
+import { MY_TURN, sinceText, stepLabel } from "@/lib/admin/projects-pure";
+import { recordFailure } from "@/lib/ops/failure";
 import { addDays, indiaToday, nextStep, showDay, todayList, type Lead } from "@/lib/leads-sheet/logic";
+import { mondayLessons } from "@/lib/omnichannel/founder-lessons";
 import { slotTitle } from "@/lib/omnichannel/chat-flows-pure";
 import { stateText, type ServiceOrder } from "./rules";
 import { istTime, openOrders, orderUrl } from "./service";
@@ -71,20 +75,26 @@ export async function report(what: Exclude<ReportKind, "lead">, days?: number | 
   }
 }
 
+/** A part of the report that must never stop the rest of it. */
+const safely = <T>(area: string, work: Promise<T[]>): Promise<T[]> => work.catch(async (error) => { await recordFailure(`report: ${area}`, error); return []; });
+
 /** 9:00: what to do today. 20:00: what came in. */
 export async function dailyReport(when: "morning" | "evening"): Promise<{ title: string; lines: string[] }> {
   const today = indiaToday(), [leads, open] = await Promise.all([sheet(), openOrders(["ask", "held", "accepted", "repaired", "sent"])]);
   if (when === "morning") {
+    const mine = (await safely("projects", readProjects())).filter((p) => p.turn === "mine"), now = new Date();
     const { due, next } = todayList(leads, today, 5), meet = await meetings(dayStart(today), dayStart(addDays(today, 1))), work = open.filter((o) => o.status === "accepted" || o.status === "ask");
-    return { title: `☀️ Good morning, Vikash. ${due.length + work.length + meet.length ? "Your day:" : "Nothing is due today."}`, lines: [
+    return { title: `☀️ Good morning, Vikash. ${due.length + work.length + mine.length + meet.length ? "Your day:" : "Nothing is due today."}`, lines: [
       ...(meet.length ? ["", `**Meetings: ${meet.length}**`, ...meet.map(meetingLine)] : []),
-      ...(work.length ? ["", `**Your turn: ${work.length}**`, ...work.slice(0, 10).map(orderLine)] : []),
+      ...(work.length + mine.length ? ["", `**Your turn: ${work.length + mine.length}**`, ...mine.slice(0, 10).map((p) => `- **${p.business}**, ${stepLabel(p.step)}: ${MY_TURN[p.step.key]}, ${sinceText(p.since, now)}`), ...work.slice(0, 10).map(orderLine)] : []),
       "", `**To write or call: ${due.length}**`, ...due.slice(0, 10).map((l) => lineOf(l, today)),
       "", "**Next new businesses**", ...next.map((l) => lineOf(l, today)),
+      ...(await mondayLessons()),
     ] };
   }
   const start = dayStart(today), money = await paid(start), answers = leads.filter((l) => l.answer && l.answer !== "Came back" && l.answer_on === today);
-  const [{ count: letters }, { count: enquiries }, tomorrow] = await Promise.all([
+  const [steps, { count: letters }, { count: enquiries }, tomorrow] = await Promise.all([
+    safely("steps of clients", clientSteps(start)),
     supabaseAdmin.from("outreach_lead_messages").select("id", { count: "exact", head: true }).eq("status", "sent").gte("created_at", start),
     supabaseAdmin.from("contact_leads").select("id", { count: "exact", head: true }).gte("created_at", start),
     meetings(dayStart(addDays(today, 1)), dayStart(addDays(today, 2))),
@@ -92,6 +102,7 @@ export async function dailyReport(when: "morning" | "evening"): Promise<{ title:
   return { title: "🌙 Your day in numbers", lines: [
     `- Letters sent: ${letters ?? 0}`, `- Answers: ${answers.length}`, `- New enquiries: ${enquiries ?? 0}`, `- Paid: ${formatPaise(money.sum)} (${money.rows.length})`,
     ...(answers.length ? ["", "**Answers**", ...answers.slice(0, 8).map((l) => `- **${l.name}**: ${l.answer}`)] : []),
+    ...(steps.length ? ["", `**Steps that clients finished: ${steps.length}**`, ...steps.slice(0, 10).map((s) => `- **${s.business}**: ${s.step}`)] : []),
     ...(open.length ? ["", `**Open orders: ${open.length}**`, ...open.slice(0, 10).map(orderLine)] : []),
     ...(tomorrow.length ? ["", "**Meetings tomorrow**", ...tomorrow.map(meetingLine)] : []),
   ] };

@@ -17,8 +17,8 @@ function isPaymentExpired(expiresAt?: string | null): boolean {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Secure Milestone Payment | Logic Intelligence Technologies",
-    description: "Secure online milestone payment for Logic Intelligence Technologies engagements.",
+    title: "Payment | Logic Intelligence Technologies",
+    description: "Pay one half of your project online.",
     robots: { index: false, follow: false },
     referrer: "no-referrer",
   };

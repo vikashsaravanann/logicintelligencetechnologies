@@ -6,13 +6,14 @@ import { insertLead } from "@/lib/forms/persist";
 import { newTicketRef } from "@/lib/support/ticket-ref";
 import { phoneDigits } from "@/lib/forms/earlier";
 import { siteUrl } from "@/lib/payments/checkout";
-import { CANONICAL_13_STAGES, type StageKey } from "@/lib/engagements/types";
+import { projectPath } from "@/lib/projects/steps";
+import type { StageRecord } from "@/lib/admin/projects-pure";
 import { due, stateText, type ServiceOrder } from "@/lib/orders/rules";
 import { istTime, orderUrl } from "@/lib/orders/service";
 import { sendCard, type InboundMessage } from "./channels";
-import { clientQuestion } from "./client-desk-pure";
+import { clientProjectAnswer, clientQuestion } from "./client-desk-pure";
 
-interface Project { engagement_ref: string; project_title: string | null; current_stage: string; status: string; id: string }
+interface Project { engagement_ref: string; project_title: string | null; status: string; id: string }
 const APPLICATION: Record<string, string> = { new: "is with our team and has not been read yet", contacted: "is being read", qualified: "is being read", shortlisted: "is on the short list", interview: "is at the interview step", hired: "was successful. Congratulations!", won: "was successful. Congratulations!", rejected: "was not successful this time. Thank you for your interest", lost: "was not successful this time. Thank you for your interest" };
 
 /**
@@ -36,7 +37,7 @@ export async function runClientDesk(msg: InboundMessage): Promise<boolean> {
   }
   const [orderRows, projectRows] = await Promise.all([
     must(supabaseAdmin.from("service_orders").select("*").eq("chat_id", msg.chatId).in("status", ["sent", "accepted", "repaired", "paid"]).order("created_at", { ascending: false }).limit(10)),
-    must(supabaseAdmin.from("client_engagements").select("id, engagement_ref, project_title, current_stage, status, contact_phone").ilike("contact_phone", like).order("created_at", { ascending: false }).limit(5)),
+    must(supabaseAdmin.from("client_engagements").select("id, engagement_ref, project_title, status, contact_phone").ilike("contact_phone", like).order("created_at", { ascending: false }).limit(5)),
   ]);
   const orders = ((orderRows ?? []) as ServiceOrder[]).filter((o) => o.kind !== "meeting" || o.status !== "paid"), projects = ((projectRows ?? []) as Array<Project & { contact_phone: string | null }>).filter((p) => same(p.contact_phone));
   if (!orders.length && !projects.length) return false;
@@ -63,8 +64,8 @@ export async function runClientDesk(msg: InboundMessage): Promise<boolean> {
   }
   const p = projects[0], o = orders[0];
   if (p) {
-    const stage = CANONICAL_13_STAGES[p.current_stage as StageKey];
-    return say(`**${p.project_title || "Your project"}**\nStep ${stage?.ordinal ?? "-"} of 13: ${stage?.shortTitle ?? p.current_stage}.\n\nYour project page shows every step and what comes next.`, "Open my project", `${siteUrl()}/engagement/${p.engagement_ref}`);
+    const stages = ((await must(supabaseAdmin.from("engagement_stages").select("engagement_id, stage_key, status, updated_at").eq("engagement_id", p.id).limit(20))) ?? []) as StageRecord[];
+    return say(...clientProjectAnswer(p.project_title, p.status, stages, `${siteUrl()}${projectPath(p.engagement_ref)}`));
   }
   return say(`**${o.title}**\n${o.status === "accepted" ? "We are working on it. You get a message here as soon as it works." : o.status === "paid" ? "Everything is finished and paid. Thank you!" : stateText(o, istTime)}`, "Open my order", orderUrl(o));
 }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { reconcileEngagementStagePayment } from '@/lib/engagements/db';
+import { reconcileEngagementStagePayment } from '@/lib/projects/paid';
 import { requireCapabilityApi } from '@/lib/auth/session';
 import { recordAdminAction } from '@/lib/admin/audit';
 
@@ -19,7 +19,6 @@ export async function POST(req: NextRequest) {
       engagementRef,
       stageKey,
       reconciliationNotes,
-      verifiedAmount,
       transactionRef,
     } = body;
 
@@ -47,11 +46,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const parsedAmount =
-      verifiedAmount !== undefined && verifiedAmount !== null && !isNaN(Number(verifiedAmount)) && Number(verifiedAmount) > 0
-        ? Number(verifiedAmount)
-        : undefined;
-
+    // The amount is never sent in. A bank transfer is recorded for exactly the amount that is
+    // still due on that step, so nobody can mistype rupees for paise.
     const verifiedActor = auth.session.email || auth.session.userId || 'Super Admin';
 
     const result = await reconcileEngagementStagePayment({
@@ -59,7 +55,6 @@ export async function POST(req: NextRequest) {
       stageKey,
       actorName: verifiedActor,
       reconciliationNotes: reconciliationNotes?.trim(),
-      verifiedAmount: parsedAmount,
       transactionRef: transactionRef.trim(),
     });
 
@@ -81,7 +76,6 @@ export async function POST(req: NextRequest) {
         engagementRef,
         stageKey,
         transactionRef: transactionRef.trim(),
-        verifiedAmount: parsedAmount,
         actor: verifiedActor,
       },
       request: req,

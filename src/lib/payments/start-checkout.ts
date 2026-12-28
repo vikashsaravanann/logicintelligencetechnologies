@@ -98,23 +98,31 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartChe
   let paymentRequestId: string | undefined;
   let clientId: string | undefined;
   let engagementId: string | undefined;
+  let creditPaise = 0;
 
   if (input.purpose === "quotation_milestone") {
     const { data: req } = await supabaseAdmin
       .from("engagement_payment_requests")
-      .select("id, client_id, engagement_id, milestone_title, total_payable_paise, cgst_paise, sgst_paise, igst_paise, status, expires_at")
+      .select("id, client_id, engagement_id, milestone_title, total_payable_paise, cgst_paise, sgst_paise, igst_paise, discount_paise, status, expires_at")
       .eq("secure_token", input.paymentToken ?? "")
       .maybeSingle();
     if (!req) throw new CheckoutError("This payment link is not valid.", 404);
     if (req.status === "approved") throw new CheckoutError("This milestone is already paid.", 409);
     if (["cancelled", "rejected"].includes(req.status)) throw new CheckoutError("This payment link is no longer active.", 410);
     if (new Date(req.expires_at).getTime() < Date.now()) throw new CheckoutError("This payment link has expired. Please ask us for a new one.", 410);
+    if (req.engagement_id) {
+      const { data: project, error } = await supabaseAdmin.from("client_engagements").select("status").eq("id", req.engagement_id).maybeSingle();
+      if (error) throw new CheckoutError("The payment could not be opened. Please try again in a minute.", 503);
+      if (project?.status === "cancelled") throw new CheckoutError("This project was cancelled. There is nothing to pay.", 410);
+    }
     const gst = Number(req.cgst_paise) + Number(req.sgst_paise) + Number(req.igst_paise);
     const total = Number(req.total_payable_paise);
     priced = { name: req.milestone_title, basePaise: total - gst, gstPaise: gst, totalPaise: total, slug: `payment-request-${req.id}` };
     paymentRequestId = req.id;
     clientId = req.client_id ?? undefined;
     engagementId = req.engagement_id ?? undefined;
+    // The paid enquiry stands on the invoice as its own line.
+    creditPaise = Number(req.discount_paise ?? 0);
   } else {
     const item = resolveCatalogItem(input.purpose, input.slug, { tier: input.tier, cycle: input.cycle });
     if (!item) throw new CheckoutError("This plan is not available for online payment.", 404);
@@ -143,7 +151,7 @@ export async function startCheckout(input: StartCheckoutInput): Promise<StartChe
     purpose: input.purpose,
     itemSlug: priced.slug,
     itemName: priced.name,
-    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}), ...(input.leadId ? { leadId: input.leadId } : {}), ...(input.userId ? { userId: input.userId } : {}) },
+    itemOptions: { tier: input.tier ?? null, cycle: input.cycle ?? null, ...(addon ? { maintenanceAddon: addon } : {}), ...(creditPaise > 0 ? { creditPaise } : {}), ...(input.leadId ? { leadId: input.leadId } : {}), ...(input.userId ? { userId: input.userId } : {}) },
     basePaise: priced.basePaise,
     gstPaise: priced.gstPaise,
     totalPaise: priced.totalPaise,

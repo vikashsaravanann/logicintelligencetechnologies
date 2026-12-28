@@ -15,7 +15,7 @@ import { FileText, Download, Upload, ShieldCheck, Clock, Hash, Lock, GitBranch, 
 
 export const metadata: Metadata = {
   title: "Document Metadata Inspector | Admin | Logic Intelligence Technologies",
-  description: "Cryptographic inspection, immutable version ledger, and lifecycle status management.",
+  description: "One document with its history and state.",
   robots: {
     index: false,
     follow: false,
@@ -128,7 +128,7 @@ export default async function DocumentDetailPage({ params }: Props) {
             <span className="text-xl font-extrabold font-mono tracking-tight text-[var(--lit-navy,#0B2545)] uppercase">
               {doc.status}
             </span>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">State machine stage</p>
+            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">State</p>
           </div>
         </div>
 

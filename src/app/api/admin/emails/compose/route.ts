@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireCapabilityApi } from "@/lib/auth/session";
 import { cancelScheduled, composeSchema, deliverCompose } from "@/lib/email/compose-send";
-import { sameOrigin } from "./same-origin";
+import { sameOrigin } from "@/lib/security/same-origin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

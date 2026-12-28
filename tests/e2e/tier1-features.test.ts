@@ -694,6 +694,13 @@ const CONSOLIDATED_REDIRECT_ROUTES = new Set([
   "/admin/cdn/cache-jobs",
   "/admin/command-center/visibility",
 ]);
+/**
+ * The inventory is a record of October 2026. Since then the project pages have moved: next.config.ts sends every old
+ * address on, and the pages of the client workspace lie in a group of their own, which does not change their address.
+ */
+const MOVED_AREAS = ["/engagement", "/admin/engagements", "/client/change-requests"];
+const inArea = (route: string, area: string) => route === area || route.startsWith(`${area}/`);
+const PROJECT_PAGES = ["src/app/client/(workspace)/projects/page.tsx", "src/app/client/projects/[ref]/page.tsx", "src/app/client/projects/[ref]/[step]/page.tsx", "src/app/client/projects/[ref]/correction/page.tsx", "src/app/client/projects/[ref]/support/page.tsx", "src/app/admin/projects/page.tsx", "src/app/admin/projects/[id]/page.tsx"];
 
 describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (192 Routes)", () => {
   it("Inventory contains all 192 routes from MASTER_ROUTE_COVERAGE.csv and all files exist (or are intentionally pruned/redirected)", () => {
@@ -702,11 +709,18 @@ describe("Tier 1: Feature Coverage — Full Route Coverage Inventory (192 Routes
     for (const r of parsedRoutes) {
       assert.ok(r.route, "Route path must be defined");
       assert.ok(r.file, `File path must be defined for route ${r.route}`);
-      if (CONSOLIDATED_REDIRECT_ROUTES.has(r.route)) {
+      if (CONSOLIDATED_REDIRECT_ROUTES.has(r.route) || MOVED_AREAS.some((area) => inArea(r.route, area))) {
         continue;
       }
-      const fullPath = repoPath(r.file);
-      assert.ok(fs.existsSync(fullPath), `Route file must exist: ${r.file}`);
+      // One project has its reference in the address now, not its internal id: /client/projects/[ref].
+      const places = [r.file, r.file.replace("src/app/client/", "src/app/client/(workspace)/"), r.file.replace("/client/projects/[id]/", "/client/projects/[ref]/")];
+      assert.ok(places.some((file) => fs.existsSync(repoPath(file))), `Route file must exist: ${r.file}`);
+    }
+    for (const file of PROJECT_PAGES) assert.ok(fs.existsSync(repoPath(file)), `Project page must exist: ${file}`);
+    const config = fs.readFileSync(repoPath("next.config.ts"), "utf8");
+    for (const area of MOVED_AREAS) {
+      assert.ok(config.includes(`"${area}"`) || config.includes(`'${area}'`), `next.config.ts must send ${area} on`);
+      assert.ok(!fs.existsSync(repoPath(`src/app${area}`)), `${area} must not have pages of its own any more`);
     }
   });
 

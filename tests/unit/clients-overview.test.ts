@@ -20,9 +20,9 @@ test("a client row shows the newest project, the money of both ways of paying an
       { engagement_id: "e1", snapshot: { bank_verified: true, reconciled_by: "Cashfree (automatic)", verified_amount: "₹1,000.00" } },
     ],
   );
-  assert.equal(row.engagements, 2);
-  assert.equal(row.current?.engagementId, "e2");
-  assert.equal(row.current?.label, "6/9 Development");
+  assert.equal(row.projects, 2);
+  assert.equal(row.current?.projectId, "e2");
+  assert.equal(row.current?.label, "Step 6 of 9: Development");
   assert.equal(row.phone, "+91 98765 43210");
   assert.equal(row.paidPaise, 100_000 + 3_750_050);
   assert.equal(row.lastActivity, "2026-12-20T00:00:00Z");
@@ -30,7 +30,7 @@ test("a client row shows the newest project, the money of both ways of paying an
 
 test("a client without a project has no step and no money", () => {
   const [row] = buildClientRows([{ ...client, contact_email: null }], [], [{ client_id: null, customer_email: "", total_paise: 5, paid_at: null }]);
-  assert.deepEqual([row.engagements, row.current, row.paidPaise, row.lastActivity], [0, null, 0, client.created_at]);
+  assert.deepEqual([row.projects, row.current, row.paidPaise, row.lastActivity], [0, null, 0, client.created_at]);
 });
 
 test("rupee text becomes exact paise", () => {

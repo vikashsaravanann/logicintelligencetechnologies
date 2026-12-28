@@ -20,6 +20,7 @@ function adminPageRoutes(dir = ADMIN_DIR, segs: string[] = []): string[] {
 
 // Pages intentionally not in the nav, each with a reason.
 const NAV_HIDDEN: Record<string, string> = {
+  "/admin/ai-lab/lessons": "opened from the AI Lab",
   "/admin": "redirects to command-center",
   "/admin/email-preview": "reached from the Emails page (Template Gallery)",
   "/admin/emails/new": "reached from the Emails page",
@@ -29,7 +30,7 @@ const NAV_HIDDEN: Record<string, string> = {
   "/admin/quotations/new": "reached from the Quotations page",
   "/admin/quotations/catalog": "reached from the Quotations page",
   "/admin/quotations/coupons": "reached from the Quotations page",
-  "/admin/engagements/new": "reached from Engagements",
+  "/admin/projects/new": "reached from Projects",
   "/admin/workspaces/new": "reached from Staff Workspaces",
   "/admin/invoices/new": "reached from the Invoices page",
   "/admin/clients/[id]": "reached from Clients",

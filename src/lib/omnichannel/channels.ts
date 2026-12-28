@@ -15,6 +15,7 @@ import { botResumedReply, handoffFallbackReply, handoffNextStep, handoffReply, w
 import { decideLanguage, detectLanguage, LANGUAGE_QUESTION, languageInstruction, languageSavedReply, type ReplyLanguage } from "./language";
 import { SECRET_NOTE, secretReply } from "./chat-flows-pure";
 import { looksSecret } from "@/config/website-intake";
+import { learningWish, withoutNote, wishReply, type Wish } from "@/lib/logic/learning/chats-pure";
 import type { InboundMedia } from "./media";
 
 /**
@@ -418,7 +419,8 @@ const CHANNEL_RULES = (channel: LiveChannel) =>
     "HUMAN HELP: if someone is frustrated or asks for a person, tell them they can type HUMAN at any time and a LIT team member will reply within 24 hours.",
     "FORMAT: write every rupee price with the ₹ sign (₹25,000, ₹999/month); write links as plain https URLs, never inside <angle brackets>; use **bold** for titles and key words, short bullet lists, and one blank line between sections.",
     "SALES FLOW: answer exactly what they asked first, then move the conversation forward one step at a time: understand their business and the problem they want solved, ask ONE short question at a time (what they need, who it is for, timeline, budget range), show how LIT solves it with the relevant service and starting price, and when they are interested offer a quotation, or a 30-minute meeting for ₹49: tell them to answer MEETING, and the time is arranged right here in the chat. Never pressure, never invent prices or promises, never say anything is free.",
-    "PROPOSAL → QUOTATION: when someone clearly wants to go ahead with a project, collect their name, business name and email (one question at a time), then tell them a written **proposal** (scope, deliverables and timeline, no prices) will be emailed to them. The system emails the proposal and its link automatically; never paste proposal or quotation links yourself and never put amounts in a proposal. After they have seen the proposal and are happy, ask: \"Shall I send you the quotation with pricing, maintenance plans and the online payment link?\" A yes starts the quotation; the system sends it to this chat and to their email, never you.",
+    "NEW WEBSITE OR SOFTWARE (a complete website, an online shop, a web app, a mobile app or business software): find out in two or three short questions what they need, then collect their name, business name and email, one question at a time. Then say: their own project page opens now, what they told you is filled in already, they complete it in about three minutes, and after that the quotation with the price comes by itself. The system opens the page and sends the link; never write a link or a total price for the project yourself.",
+    "OTHER SERVICES (SEO, design, logo, hosting, chatbots, AI agents, an API), PROPOSAL → QUOTATION: when someone clearly wants to go ahead, collect their name, business name and email (one question at a time), then tell them a written **proposal** (scope, deliverables and timeline, no prices) will be emailed to them. The system emails the proposal and its link automatically; never paste proposal or quotation links yourself and never put amounts in a proposal. After they have seen the proposal and are happy, ask: \"Shall I send you the quotation with pricing, maintenance plans and the online payment link?\" A yes starts the quotation; the system sends it to this chat and to their email, never you.",
     "WEBSITE REPAIR (something on a website is broken): ask one thing at a time: the address of the website, what is wrong, since when and which error text, a picture if they have one; then what it is built with and which company hosts it (\"I do not know\" is fine). Then say that Vikash looks at the website and sends a picture of the fault, the time and the fixed price, or give the short form: https://www.logicintelligencetechnologies.in/services/website-repair#check. RULES you may state: we never need a password, the customer invites us after his yes; the time starts when we have access; not repaired means nothing to pay; if the work is bigger we ask first; 7 days of support for the same fault are included. If somebody sends a password or a key, tell them to delete the message and to change it, and do not repeat it.",
     "SUPPORT (existing clients): be calm and helpful, collect what went wrong, the website or product, and their email, then point them to https://www.logicintelligencetechnologies.in/support for a ticket; urgent issues are reviewed within **24 hours**.",
     "JOBS / INTERNSHIPS (act as a professional HR executive): thank them for their interest in the specific role, collect name, role, experience/skills, email and resume link if they have one (one or two questions at a time), then confirm with a **What happens next** line: the hiring team reviews every profile and contacts shortlisted candidates within **24–48 hours**; open roles are at https://www.logicintelligencetechnologies.in/jobs. Never promise selection, interviews or salary.",
@@ -444,7 +446,7 @@ async function history(channel: LiveChannel, chatId: string): Promise<ChatTurn[]
   const rows = ((data ?? []) as Array<{ direction: string; body: string }>).reverse();
   // The newest inbound row is the current message; it is added separately.
   rows.pop();
-  return rows.map((r) => ({ role: r.direction === "in" ? "user" : "assistant", content: r.body }));
+  return rows.map((r) => ({ role: r.direction === "in" ? "user" : "assistant", content: withoutNote(r.body) }));
 }
 
 const MEDIA_UNSUPPORTED =
@@ -509,6 +511,8 @@ export async function generateChannelReply(msg: InboundMessage, opts: { language
     fileBlock,
     live ? (live.text ? `LIVE WEB RESULTS (explain in your own words, no links):\n${clip(live.text, 2400)}` : "LIVE WEB RESULTS: the live sources did not respond just now; say you couldn't fetch it this moment and offer to try again.") : "",
   ].filter(Boolean).join("\n\n");
+  // Tone and good answers from earlier chats, without personal data. The founder's own chat does not get them.
+  const lessons = founder ? "" : await import("@/lib/logic/learning/chats").then((m) => m.lessonsFor(msg.text, opts.language)).catch(() => "");
   let extra = [
     CHANNEL_RULES(msg.channel),
     siteLinksPromptLine(),
@@ -517,6 +521,7 @@ export async function generateChannelReply(msg: InboundMessage, opts: { language
       : "",
     images.length ? "The person attached a photo or screenshot: look at it carefully and answer from what it shows. If it is a document, error screen or payment screenshot, read the text in it exactly." : "",
     opts.language ? languageInstruction(opts.language) : "",
+    lessons,
   ].filter(Boolean).join("\n");
   let fullKnowledge = knowledge;
   if (founder) {
@@ -552,6 +557,8 @@ export async function recordMessage(row: {
   external_id?: string | null;
   status?: string;
   provider_id?: string | null;
+  /** Who of the team wrote it by hand. Such answers are the best teachers. */
+  sent_by?: string | null;
 }): Promise<boolean> {
   const { error } = await db.from("channel_messages").insert({ ...row, body: clip(row.body, 7900) });
   // 23505 = unique violation: this provider message was already handled.
@@ -617,6 +624,24 @@ async function leadAnswer(msg: InboundMessage): Promise<{ id: string; card: Card
   }
 }
 
+/** The line "we learn from chats" for the first answer. Empty when the person was told already. It never stops an answer. */
+async function firstNote(msg: InboundMessage, language?: ReplyLanguage): Promise<string> {
+  return import("@/lib/logic/learning/chats").then((m) => m.claimNote(msg, language ?? detectLanguage(msg.text) ?? "english")).catch(() => "");
+}
+async function forgetNote(msg: InboundMessage): Promise<void> {
+  await import("@/lib/logic/learning/chats").then((m) => m.releaseNote(msg)).catch(async (error) => (await import("@/lib/ops/failure")).recordFailure("learning: line not sent", error));
+}
+/** "Stop learning", "start learning" and "forget this", with one sentence as the answer. It is only confirmed when it is really saved. */
+async function takeLearningWish(msg: InboundMessage, wish: Wish, reply: (card: Card) => Promise<boolean>): Promise<void> {
+  try {
+    await (await import("@/lib/logic/learning/chats")).setLearning(msg, wish);
+    await reply({ text: wishReply(wish, detectLanguage(msg.text) ?? "english") });
+  } catch (error) {
+    await (await import("@/lib/ops/failure")).recordFailure("stop learning", error);
+    await reply({ text: "Sorry, I could not save this just now. Please write it once more in a few minutes." });
+  }
+}
+
 /** Store the message, answer it (unless an admin has taken over the chat) and send the reply. */
 export async function handleInbound(msg: InboundMessage): Promise<void> {
   // A password never reaches our database, the sheet or the assistant.
@@ -643,14 +668,32 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
       await db.from("channel_chats").update({ display_name: username }).eq("channel", "instagram").eq("chat_id", msg.chatId);
     }
   }
-  const reply = (card: Card) => sendCard(msg.channel, msg.chatId, card);
+  let founder = true; // until we know better: nobody is told twice, and the founder never
+  /** The first answer to a person ends with one line about learning. A long card gets it as a second message. */
+  const reply = async (card: Card): Promise<boolean> => {
+    const note = founder ? "" : await firstNote(msg), fits = card.text.length + note.length < 700;
+    const sent = await sendCard(msg.channel, msg.chatId, note && fits ? { ...card, text: `${card.text}\n\n${note}` } : card);
+    if (note && !(sent && (fits || (await sendCard(msg.channel, msg.chatId, { text: note }))))) await forgetNote(msg);
+    return sent;
+  };
+  /** After a fixed step that has sent its own message. */
+  const tellAlone = async () => {
+    const note = await firstNote(msg);
+    if (note && !(await sendCard(msg.channel, msg.chatId, { text: note }))) await forgetNote(msg);
+  };
   // The founder gives orders in his own chat. His number never becomes a lead.
   const { handleFounderCommand } = await import("./founder");
   if (await handleFounderCommand(msg)) return;
   const { isFounderChat } = await import("@/lib/notify/founder-alerts");
-  const founder = isFounderChat(msg, process.env);
+  founder = isFounderChat(msg, process.env);
   if (!founder && looksSecret(msg.text)) {
     await reply({ text: secretReply(detectLanguage(msg.text) ?? "english") });
+    return;
+  }
+  // "Stop learning" comes before everything else: it is no answer to a letter and works while a person has taken over.
+  const wish = founder ? null : learningWish(msg.text);
+  if (wish) {
+    await takeLearningWish(msg, wish, reply);
     return;
   }
   const paused = await humanTakeover(msg.channel, msg.chatId);
@@ -695,9 +738,9 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   if (!founder) {
     try {
       const { runClientDesk } = await import("./client-desk");
-      if (!lead && (await runClientDesk(msg))) return;
+      if (!lead && (await runClientDesk(msg))) return await tellAlone();
       const { runChatFlow } = await import("./chat-flows");
-      if (await runChatFlow(msg)) return;
+      if (await runChatFlow(msg)) return await tellAlone();
     } catch (error) {
       const { recordFailure } = await import("@/lib/ops/failure");
       await recordFailure(`${CHANNEL_NAME[msg.channel]}: meeting`, error);
@@ -719,8 +762,11 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
     await recordFailure(`${CHANNEL_NAME[msg.channel]} reply`, error);
     answer = "Sorry, I'm having trouble answering right now. Please try again in a few minutes, or email hello@logicintelligencetechnologies.in.";
   }
+  const note = founder ? "" : await firstNote(msg, "language" in lang ? lang.language : undefined);
+  if (note) answer = `${clip(answer, MAX_REPLY_CHARS[msg.channel] - note.length - 4)}\n\n${note}`;
   const sent = msg.channel === "whatsapp" ? await sendWhatsApp(msg.chatId, clip(answer, MAX_REPLY_CHARS.whatsapp)) : { ok: await sendChannelMessage(msg.channel, msg.chatId, answer), id: null };
   await recordMessage({ channel: msg.channel, chat_id: msg.chatId, direction: "out", body: answer, status: sent.ok ? "sent" : "failed", provider_id: sent.id });
+  if (note && !sent.ok) await forgetNote(msg);
   if (lead || founder) return;
   await raiseEnquiryIfInterested(msg).catch(() => undefined);
   const { advanceDeal } = await import("./deal-flow");

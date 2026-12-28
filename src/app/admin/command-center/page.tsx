@@ -5,16 +5,16 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { paidRevenue, outstandingRevenue, type InvoiceAmountRow } from "@/lib/admin/kpis";
 import { formatINR, formatIST } from "@/lib/format/datetime";
-import { listAllEngagements } from "@/lib/engagements/db";
-import { ENGAGEMENT_STEPS, stepForStage, type StageKey } from "@/lib/engagements/types";
+import { readProjects } from "@/lib/admin/projects";
+import { filterProjects } from "@/lib/admin/projects-pure";
+import { STEPS } from "@/lib/projects/steps";
 import { formatPaise } from "@/config/catalog";
-import { IssueEngagementModal } from "@/app/admin/engagements/components/IssueEngagementModal";
 import { IntegrationHealthPanel } from "./IntegrationHealthPanel";
 import {
   CommandCenterCharts,
   type CategoryBreakdownPoint,
   type DailyOrderPoint,
-  type EngagementStepPoint,
+  type ProjectStepPoint,
 } from "@/components/portal-shell/AdminAnalyticsCharts";
 import {
   AdminButtonLink,
@@ -46,9 +46,6 @@ const PURPOSE_LABEL: Record<string, string> = {
   quotation_milestone: "Quotation payment",
 };
 
-/** Stage statuses that mean the client has done their part and LIT must act. */
-const WAITING_ON_LIT = ["submitted", "under_review"];
-
 export default async function AdminDashboardPage() {
   await requireCapabilityPage("dashboard.view", "/admin/command-center");
 
@@ -68,12 +65,11 @@ export default async function AdminDashboardPage() {
     upcomingCalls,
     openTickets,
     openProblemReports,
-    waitingStages,
     quotesAwaiting,
     failedEmails,
     activeMaintenance,
     latestLeads,
-    engagements,
+    projects,
   ] = await Promise.all([
     supabaseAdmin.from("payment_orders").select("total_paise").eq("status", "paid").gte("paid_at", monthStart),
     supabaseAdmin.from("payment_orders").select("purpose, total_paise, paid_at").eq("status", "paid").gte("paid_at", thirtyDaysAgo),
@@ -89,7 +85,6 @@ export default async function AdminDashboardPage() {
     supabaseAdmin.from("support_tickets").select("id", { count: "exact", head: true }).in("status", ["Open", "open", "In Progress", "in_progress"]),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (supabaseAdmin as any).from("problem_reports").select("id", { count: "exact", head: true }).in("status", ["open", "triaged"]),
-    supabaseAdmin.from("engagement_stages").select("id", { count: "exact", head: true }).in("status", WAITING_ON_LIT),
     supabaseAdmin.from("quotations").select("id", { count: "exact", head: true }).in("status", ["awaiting_founder_review"]),
     supabaseAdmin.from("email_outbox").select("id", { count: "exact", head: true }).eq("status", "failed"),
     supabaseAdmin.from("maintenance_subscriptions").select("id", { count: "exact", head: true }).eq("status", "active"),
@@ -99,7 +94,7 @@ export default async function AdminDashboardPage() {
       .neq("source", "careers")
       .order("created_at", { ascending: false })
       .limit(5),
-    listAllEngagements().catch(() => []),
+    readProjects().catch(() => []),
   ]);
 
   const sum = (rows: { total_paise: number | null }[] | null) => (rows || []).reduce((t, r) => t + (r.total_paise || 0), 0);
@@ -110,11 +105,8 @@ export default async function AdminDashboardPage() {
   const outstanding = outstandingRevenue(invoices);
   const invoicePaid = paidRevenue(invoices);
 
-  const active = engagements.filter((e) => e.status === "active");
-  const byStep = ENGAGEMENT_STEPS.map((s) => ({
-    step: s,
-    count: active.filter((e) => stepForStage((e.current_stage || "checklist") as StageKey).step === s.step).length,
-  }));
+  const active = projects.filter((p) => p.turn === "mine" || p.turn === "client");
+  const byStep = STEPS.map((step) => ({ step, count: active.filter((p) => p.step.key === step.key).length }));
   const maxStep = Math.max(1, ...byStep.map((b) => b.count));
 
   // Build 30-day chart series & category mix strictly from real payment_orders rows.
@@ -146,10 +138,7 @@ export default async function AdminDashboardPage() {
   }
   const dailySeries = Array.from(dailyMap.values());
   const categoryMix = Array.from(catMap.values()).sort((a, b) => b.revenueInr - a.revenueInr);
-  const engagementStepsChart: EngagementStepPoint[] = byStep.map(({ step, count }) => ({
-    step: `S${step.step}`,
-    count,
-  }));
+  const projectSteps: ProjectStepPoint[] = byStep.map(({ step, count }) => ({ step: String(step.number), count }));
 
   const loadErrors = [paidOrdersMonth, paidOrders30, recentOrders, invoicesRes, newEnquiries, upcomingCalls, openTickets].some(
     (r) => r.error,
@@ -157,7 +146,7 @@ export default async function AdminDashboardPage() {
   const n = (r: { count: number | null; error: unknown }) => (r.error ? "—" : String(r.count ?? 0));
 
   const attention = [
-    { label: "Client steps waiting for your review", count: waitingStages.count ?? 0, href: "/admin/engagements" },
+    { label: "Projects that wait for you", count: filterProjects(projects, "mine", "").length, href: "/admin/projects?show=mine" },
     { label: "Quotations waiting for approval", count: quotesAwaiting.count ?? 0, href: "/admin/quotations" },
     { label: "Emails that failed to send", count: failedEmails.count ?? 0, href: "/admin/emails" },
     { label: "Open support tickets", count: openTickets.count ?? 0, href: "/admin/support" },
@@ -172,7 +161,7 @@ export default async function AdminDashboardPage() {
         description="Money in, new demand and the work waiting on you. Everything else is in the menu."
         actions={
           <>
-            <IssueEngagementModal buttonLabel="New engagement" buttonClassName={adminButton("primary")} />
+            <Link href="/admin/projects/new" className={adminButton("primary")}>New project</Link>
             <AdminButtonLink href="/admin/quotations/new" icon={Plus}>
               New quotation
             </AdminButtonLink>
@@ -227,14 +216,14 @@ export default async function AdminDashboardPage() {
           href="/admin/intake?tab=enquiry"
         />
         <AdminStat label="Upcoming calls" value={n(upcomingCalls)} href="/admin/bookings" />
-        <AdminStat label="Active engagements" value={active.length} href="/admin/engagements" />
+        <AdminStat label="Running projects" value={active.length} href="/admin/projects" />
         <AdminStat label="Active maintenance plans" value={n(activeMaintenance)} href="/admin/subscriptions" />
       </section>
 
       <CommandCenterCharts
         dailySeries={dailySeries}
         categoryMix={categoryMix}
-        engagementSteps={engagementStepsChart}
+        projectSteps={projectSteps}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -256,18 +245,18 @@ export default async function AdminDashboardPage() {
         </AdminCard>
 
         <AdminCard
-          title="Active engagements by step"
+          title="Running projects by step"
           className="lg:col-span-2"
-          action={<AdminButtonLink href="/admin/engagements" size="sm">All engagements</AdminButtonLink>}
+          action={<AdminButtonLink href="/admin/projects" size="sm">All projects</AdminButtonLink>}
         >
           {active.length === 0 ? (
-            <AdminEmpty title="No active engagements" body="Create one with “New engagement” or when a client pays a starting plan." />
+            <AdminEmpty title="No project is running" body="Open one with “New project”, or wait until a client asks for a website or software." />
           ) : (
             <ul className="space-y-2">
               {byStep.map(({ step, count }) => (
-                <li key={step.step} className="grid grid-cols-[minmax(0,11rem)_1fr_2rem] items-center gap-3 text-xs">
+                <li key={step.key} className="grid grid-cols-[minmax(0,11rem)_1fr_2rem] items-center gap-3 text-xs">
                   <span className="break-words text-slate-700">
-                    {step.step}. {step.title}
+                    {step.number}. {step.title}
                   </span>
                   <span className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <span

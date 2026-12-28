@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, Clock, FileDown, LifeBuoy, Loader2, Lock, MessageCircle, Star } from "lucide-react";
 import { isInAppBrowser, openCashfreeCheckout, preloadCashfree } from "@/lib/payments/client/cashfree-browser";
 import { AccessCard, DecideCard, PermitCard, Questions, ReportCard, Rules, TakeBackCard, type RepairPage, type Setup } from "./RepairParts";
-import { BOX, CARD, GLASS, HEAD, INPUT, NUMBER } from "./style";
+import { BOX, CARD, GLASS, HEAD, INPUT, NUMBER } from "@/components/glass/style";
 
 type Details = Record<"name" | "email" | "phone" | "company" | "address" | "city" | "state" | "postalCode" | "gstin", string>;
 export interface OrderPage {

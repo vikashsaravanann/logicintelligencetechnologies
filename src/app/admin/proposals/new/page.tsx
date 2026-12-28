@@ -4,7 +4,7 @@ import NewProposalForm from "./proposal-form";
 
 export const metadata: Metadata = {
   title: "Digital Proposal Creator | Admin | Logic Intelligence Technologies",
-  description: "Create and dispatch a new client proposal, SOW, and digital commercial contract.",
+  description: "Write a new proposal for a client.",
   robots: {
     index: false,
     follow: false,

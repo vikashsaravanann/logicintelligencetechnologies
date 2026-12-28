@@ -1,7 +1,7 @@
 /**
  * Dedicated UPI Payment Portal & Company Credentials Type Definitions
  * 
- * Supports Stage 6 (Initial 50% Commitment Deposit) & Stage 11 (Final 50% Delivery Balance)
+ * Supports step 4 (first half) and step 8 (second half) of a project
  * payments, MSME/Udyam enterprise credentials, pure paise monetary math, and immutable audit ledgers.
  */
 
@@ -24,7 +24,8 @@ export type FinancialDocType = 'invoice' | 'receipt';
 
 export type FinancialDocStatus = 'issued' | 'void';
 
-export type PaymentStageNumber = 6 | 11;
+/** The step of the project: 4 is the advance payment, 8 the final payment. */
+export type PaymentStageNumber = 4 | 8;
 
 /**
  * Authoritative enterprise credentials & MSME/Udyam registration details.
@@ -176,6 +177,8 @@ export interface CreatePaymentRequestInput {
   clientId?: string | null;
   milestoneIndex?: number;
   stageNumber: PaymentStageNumber;
+  /** The project that pays. */
+  engagementId?: string | null;
   milestoneTitle: string;
   subtotalPaise: number;
   discountPaise?: number;

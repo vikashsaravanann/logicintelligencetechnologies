@@ -46,7 +46,7 @@ const AVAILABLE_MODULES = [
   { id: "support.read", label: "Support Tickets & Helpdesk", desc: "Access support desk for assigned clients" },
   { id: "support.reply", label: "Support Ticket Responses", desc: "Send verified support responses to assigned clients" },
   { id: "quotation.technical_draft.create", label: "Technical Quote Scoping", desc: "Draft technical requirements without monetary pricing" },
-  { id: "invoice.preparation.create", label: "Invoice Preparation Requests", desc: "Submit delivery milestone invoice requests" },
+  { id: "invoice.preparation.create", label: "Invoice Preparation Requests", desc: "Ask for an invoice when a part is finished" },
   { id: "documents.read", label: "Technical Documents Read", desc: "Access project blueprints and specifications" },
   { id: "documents.upload", label: "Technical Documents Upload", desc: "Upload delivery deliverables and architecture docs" },
   { id: "seo.read", label: "SEO & Search", desc: "See how Google indexes the websites (read-only)" },
@@ -804,17 +804,17 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
             </span>
             <div>
               <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)]">
-                4. Client Engagement Assignments
+                4. Projects
               </h2>
               <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-                Assign this staff member to specific active client engagements. Financial information remains strictly redacted.
+                Choose the projects of this person. Prices and payments stay hidden.
               </p>
             </div>
           </div>
 
           {engagements.length === 0 ? (
             <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-6 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
-              No active client engagements currently registered. Assignments can also be configured later.
+              There is no running project. You can assign projects later.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
@@ -912,7 +912,7 @@ export default function WorkspaceCreationForm({ engagements }: WorkspaceCreation
               </div>
               <div className="flex justify-between py-1.5 border-b border-[var(--lit-border-light,#DFE7EF)]">
                 <span className="text-[var(--lit-text-muted,#52677C)] font-medium">Client Assignments:</span>
-                <span className="font-semibold text-[var(--lit-navy,#0B2545)]">{selectedEngagements.length} engagements</span>
+                <span className="font-semibold text-[var(--lit-navy,#0B2545)]">{selectedEngagements.length} {selectedEngagements.length === 1 ? "project" : "projects"}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-[var(--lit-border-light,#DFE7EF)]">
                 <span className="text-[var(--lit-text-muted,#52677C)] font-medium">Temporary Password:</span>

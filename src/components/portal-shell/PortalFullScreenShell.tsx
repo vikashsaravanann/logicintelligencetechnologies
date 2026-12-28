@@ -42,6 +42,7 @@ import {
   Sparkles,
   Tag,
   Terminal,
+  Trash2,
   Upload,
   User,
   Users,
@@ -88,6 +89,7 @@ export type PortalIconKey =
   | "sparkles"
   | "tag"
   | "terminal"
+  | "trash"
   | "upload"
   | "user"
   | "users"
@@ -128,6 +130,7 @@ const ICON_MAP: Record<PortalIconKey, typeof Circle> = {
   sparkles: Sparkles,
   tag: Tag,
   terminal: Terminal,
+  trash: Trash2,
   upload: Upload,
   user: User,
   users: Users,

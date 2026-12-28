@@ -71,6 +71,8 @@ export function howToPay(o: Pick<ServiceOrder, "kind" | "first_paise" | "total_p
   if (o.country !== "IN" || o.first_paise === 0) return "You pay when the repair works, not before.";
   return `You pay ${formatPaise(o.first_paise)} before the start and ${formatPaise(o.total_paise - o.first_paise)} when everything works.`;
 }
+/** Money came in for it: it can be cancelled, never deleted. */
+export const paidOrder = (o: Pick<ServiceOrder, "status" | "first_paid_at" | "paid_at">) => (o.status === "paid" || o.first_paid_at || o.paid_at ? ("paid" as const) : null);
 /** One line for the founder and the customer about where the order stands. */
 export function stateText(o: ServiceOrder, time: (iso: string) => string): string {
   switch (o.status) {

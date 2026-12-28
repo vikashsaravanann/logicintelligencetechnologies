@@ -7,17 +7,17 @@ import {
   getEngagementStages,
 } from "@/lib/engagements/db";
 import {
-  redactJourneyForStaff,
   redactChangeRequestsForStaff,
 } from "@/lib/engagements/redaction";
 import { getProjectTeamMembers } from "@/lib/collaboration/project-collaboration-service";
 import { listChangeRequests } from "@/lib/client-portal/v4-actions";
 import { listClientMessages } from "@/lib/client-portal/messages";
+import { projectForStaffPage, stepsForStaffPage } from "./steps";
 import StaffProjectDetailClient from "./StaffProjectDetailClient";
 
 export const metadata: Metadata = {
-  title: "Project Delivery Inspection | Staff Workspace | Logic Intelligence Technologies",
-  description: "Assigned client engagement lifecycle gates and engineering collaboration.",
+  title: "Project | Staff Workspace | Logic Intelligence Technologies",
+  description: "The steps, the team and the messages of an assigned project.",
   robots: {
     index: false,
     follow: false,
@@ -63,7 +63,6 @@ export default async function WorkspaceProjectInspectionPage({
   }
 
   const rawStages = await getEngagementStages(engagement.id);
-  const redactedStages = redactJourneyForStaff(rawStages, isSuperAdmin);
 
   const teamMembers = await getProjectTeamMembers(engagement.id);
   const rawProjectRfcs = await listChangeRequests({ engagementRef: engagement.engagement_ref });
@@ -77,8 +76,8 @@ export default async function WorkspaceProjectInspectionPage({
   return (
     <StaffProjectDetailClient
       workspace={workspace}
-      engagement={engagement}
-      stages={redactedStages}
+      engagement={projectForStaffPage(engagement)}
+      stages={stepsForStaffPage(rawStages, isSuperAdmin)}
       teamMembers={teamMembers}
       changeRequests={redactedRfcs}
       initialMessages={threadResult.messages}

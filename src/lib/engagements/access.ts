@@ -1,49 +1,44 @@
 import 'server-only';
 import { cache } from 'react';
-import { redirect } from 'next/navigation';
 import { getStaffSession } from '@/lib/auth/session';
 import { getVerifiedClientUser } from '@/lib/auth/client-auth';
 import { assertClientEngagementAccess } from '@/lib/auth/client-identity';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { must } from '@/lib/supabase/read';
 import { getEngagementByRef } from './db';
 import type { ClientEngagement } from './types';
 
-/** True for the client of this project and for the Super Admin. Staff do not see prices or contracts. */
-export async function canReadContract(engagement: ClientEngagement): Promise<boolean> {
-  const staff = await getStaffSession();
-  if (staff) return staff.role === 'super_admin';
+export interface Viewer { kind: 'client' | 'admin' | 'staff'; userId: string; email: string }
+
+/** The signed-in client, or null. Staff and the Super Admin are never a client here, whatever address they use. */
+async function clientOf(engagement: ClientEngagement): Promise<Viewer | null> {
   const client = await getVerifiedClientUser();
-  if (!client) return false;
-  return Boolean(await assertClientEngagementAccess(client.user.id, engagement.id)) || engagement.contact_email?.toLowerCase() === client.email;
+  if (!client) return null;
+  const his = engagement.contact_email?.trim().toLowerCase() === client.email || (await assertClientEngagementAccess(client.user.id, engagement.id));
+  return his ? { kind: 'client', userId: client.user.id, email: client.email } : null;
 }
 
 /**
- * The project of a portal page, only for someone who may open it: the Super Admin, assigned staff, or the client
- * of this project with a confirmed address. Every page asks for itself, because Next.js can render a page
- * without running its layout again. A visitor who is not signed in is sent to the login page.
+ * Who looks at this project: its client with a confirmed address, the Super Admin, or a staff member who is assigned to
+ * it today. null: nobody who may see it. Every page and every address asks for itself, because Next.js can render a page
+ * without running its layout again.
  */
-export const openEngagement = cache(async (engagementRef: string): Promise<ClientEngagement | null> => {
-  const engagement = await getEngagementByRef(engagementRef);
-  if (!engagement) return null;
-
+export const viewerOf = cache(async (engagement: ClientEngagement): Promise<Viewer | null> => {
   const staff = await getStaffSession();
-  if (staff) {
-    if (staff.role === 'super_admin') return engagement;
-    const { data: assignment } = await supabaseAdmin
-      .from('staff_client_assignments')
-      .select('id, expires_at')
-      .eq('staff_user_id', staff.userId)
-      .eq('engagement_id', engagement.id)
-      .eq('status', 'active')
-      .maybeSingle();
-    const current = assignment && (!assignment.expires_at || new Date(assignment.expires_at).getTime() > Date.now());
-    return current ? engagement : null;
-  }
-
-  const client = await getVerifiedClientUser();
-  if (!client) redirect(`/login?next=${encodeURIComponent(`/engagement/${engagementRef}`)}`);
-  const mayOpen =
-    (await assertClientEngagementAccess(client.user.id, engagement.id)) ||
-    engagement.contact_email?.toLowerCase() === client.email;
-  return mayOpen ? engagement : null;
+  if (!staff) return clientOf(engagement);
+  if (staff.role === 'super_admin') return { kind: 'admin', userId: staff.userId, email: staff.email ?? '' };
+  const mine = ((await must(supabaseAdmin.from('staff_client_assignments').select('id, expires_at').eq('staff_user_id', staff.userId).eq('engagement_id', engagement.id).eq('status', 'active').limit(5))) ?? []) as { expires_at: string | null }[];
+  return mine.some((a) => !a.expires_at || Date.parse(a.expires_at) > Date.now()) ? { kind: 'staff', userId: staff.userId, email: staff.email ?? '' } : null;
 });
+
+/** The project and who looks at it, or null when there is no such project for this person. */
+export const openEngagement = cache(async (ref: string): Promise<{ row: ClientEngagement; viewer: Viewer } | null> => {
+  const row = await getEngagementByRef(ref), viewer = row ? await viewerOf(row) : null;
+  return row && viewer ? { row, viewer } : null;
+});
+
+/** True for the client of this project and for the Super Admin. Staff do not see prices or contracts. */
+export async function canReadContract(engagement: ClientEngagement): Promise<boolean> {
+  const viewer = await viewerOf(engagement);
+  return viewer?.kind === 'client' || viewer?.kind === 'admin';
+}

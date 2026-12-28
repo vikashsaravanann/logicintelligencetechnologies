@@ -1,4 +1,5 @@
 import "server-only";
+import { emptyOldBin } from "@/lib/admin/bin";
 import { getGoogleHealth } from "@/lib/google/health";
 import { runHandoffReminders } from "@/lib/omnichannel/channels";
 import { ensureIceBreakers, getInstagramHealth } from "@/lib/omnichannel/instagram-health";
@@ -8,6 +9,8 @@ import type { DueJob } from "@/lib/ops/due-jobs";
 import { recordFailure } from "@/lib/ops/failure";
 import { deleteOldLogs, deleteOldRepairFiles } from "@/lib/ops/retention";
 import { remindCarePlans, runOrders } from "@/lib/orders/service";
+import { learnFromChats } from "@/lib/logic/learning/chats";
+import { learningNight } from "@/lib/logic/learning/chats-pure";
 import { ensureSchedules } from "@/lib/qstash/client";
 import { calculate72hSlot, executeCycle } from "@/lib/seo/scheduler";
 import { ALL_SITE_CODES, CANONICAL_GSC_SITES, submitSitemap } from "@/lib/seo/gsc-client";
@@ -76,6 +79,7 @@ export const JOBS: ReadonlyArray<DueJob> = [
     everyMinutes: DAY,
     run: async () => `${await deleteOldLogs()} old log entries and ${await deleteOldRepairFiles()} old repair files deleted`,
   },
+  { name: "old-bin", everyMinutes: DAY, run: () => emptyOldBin() },
   {
     name: "search-check",
     everyMinutes: 6 * 60,
@@ -87,4 +91,6 @@ export const JOBS: ReadonlyArray<DueJob> = [
       return `${cycle.results.length} sites checked`;
     },
   },
+  // Every night in India, from 1 January 2027 on. The last one, so that nothing waits for it. The gap is short enough for each night.
+  { name: "learn-from-chats", everyMinutes: 18 * 60, when: learningNight, run: () => learnFromChats() },
 ];

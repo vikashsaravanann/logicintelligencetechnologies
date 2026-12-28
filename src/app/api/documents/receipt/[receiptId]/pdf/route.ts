@@ -248,7 +248,7 @@ export async function GET(
           invoiceNumber: docInvoiceNum,
           datePaid: paidDate,
           placeOfSupply: billing?.place_of_supply || (isInterstate ? "Inter-State Supply" : "Tamil Nadu (Code 33)"),
-          milestoneRef: paymentReq.milestone_title || `Stage ${paymentReq.stage_number || paymentReq.milestone_index || 6} Payment`,
+          milestoneRef: paymentReq.milestone_title || (paymentReq.stage_number === 8 ? 'Final payment' : 'Advance payment'),
           client: {
             legalName: billing?.legal_name || billing?.company_name || billing?.contact_name || "Client",
             attentionName: billing?.contact_name !== billing?.legal_name ? billing?.contact_name : undefined,
@@ -263,7 +263,7 @@ export async function GET(
           items: [
             {
               description: paymentReq.milestone_title || "Project payment",
-              subDescription: `Stage ${paymentReq.stage_number || 6} Payment · Project Milestone Services`,
+              subDescription: `${paymentReq.stage_number === 8 ? 'Final payment' : 'Advance payment'} for your project`,
               quantity: 1,
               unitPrice: subtotalINR,
               taxRatePercent: taxRate,

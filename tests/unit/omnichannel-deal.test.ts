@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseDealAssessment, nextDealStep, quotationLinesFor, extractQuoteCommand } from "../../src/lib/omnichannel/deal";
+import { DEAL_SERVICE_SLUGS, parseDealAssessment, nextDealStep, projectKindOf, quotationLinesFor, extractQuoteCommand } from "../../src/lib/omnichannel/deal";
 
 const ready = {
   stage: "ready_for_proposal",
@@ -27,20 +27,33 @@ test("rejects garbage, bad emails and unknown services", () => {
   assert.deepEqual(bad?.services, ["business-website"]);
 });
 
-test("next step: proposal only once, with an email and a service", () => {
+const small = { ...ready, services: ["seo-optimization"] };
+
+test("a complete website or software opens a project, once, with an email address", () => {
   const a = parseDealAssessment(JSON.stringify(ready))!;
-  assert.equal(nextDealStep(a, {}), "send_proposal");
-  assert.equal(nextDealStep(a, { proposalId: "p1" }), "none");
+  assert.equal(nextDealStep(a, {}), "open_project");
+  assert.equal(nextDealStep(a, { projectId: "e1" }), "none");
   assert.equal(nextDealStep({ ...a, email: null }, {}), "none");
   assert.equal(nextDealStep({ ...a, services: [] }, {}), "none");
   assert.equal(nextDealStep({ ...a, stage: "browsing" }, {}), "none");
+  assert.equal(nextDealStep({ ...a, stage: "interested" }, {}), "none");
+  assert.equal(projectKindOf(["seo-optimization", "ecommerce-website"]), "shop");
+  assert.equal(projectKindOf(["logo-branding"]), null);
 });
 
-test("next step: quotation only after a proposal and an explicit yes", () => {
-  const a = parseDealAssessment(JSON.stringify({ ...ready, stage: "wants_quotation" }))!;
+test("every service of the price list has one clear way", () => {
+  const projects = DEAL_SERVICE_SLUGS.filter((s) => projectKindOf([s]));
+  assert.equal(projects.length, 15);
+  for (const s of ["seo-optimization", "ui-ux-design", "logo-branding", "web-designing", "web-deployment", "cloud-deployment", "api-development", "ai-agents-automation"]) assert.ok(DEAL_SERVICE_SLUGS.includes(s) && !projects.includes(s), s);
+});
+
+test("another service: one proposal, and a quotation only after a clear yes", () => {
+  const a = parseDealAssessment(JSON.stringify(small))!, yes = { ...a, stage: "wants_quotation" as const };
   assert.equal(nextDealStep(a, {}), "send_proposal");
-  assert.equal(nextDealStep(a, { proposalId: "p1" }), "prepare_quotation");
-  assert.equal(nextDealStep(a, { proposalId: "p1", quotationId: "q1" }), "none");
+  assert.equal(nextDealStep(a, { proposalId: "p1" }), "none");
+  assert.equal(nextDealStep(yes, {}), "send_proposal");
+  assert.equal(nextDealStep(yes, { proposalId: "p1" }), "prepare_quotation");
+  assert.equal(nextDealStep(yes, { proposalId: "p1", quotationId: "q1" }), "none");
   assert.equal(nextDealStep({ ...a, stage: "accepted_proposal" }, { proposalId: "p1" }), "none");
 });
 

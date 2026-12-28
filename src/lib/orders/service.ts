@@ -284,8 +284,8 @@ export async function payOrder(order: ServiceOrder, d: Details, ipHash?: string)
     }
     const slug = o.kind === "meeting" ? `meeting-${o.number}`.toLowerCase() : `${o.number}-${want.part}`.toLowerCase();
     const earlier = ((await must(supabaseAdmin.from("payment_orders").select("*").eq("item_slug", slug).order("created_at", { ascending: false }).limit(10))) ?? []) as PaymentOrderRow[];
-    if (earlier.some((p) => p.status === "paid" || p.status === "review")) throw new CheckoutError("We have received your payment already. Thank you.", 409);
-    const customer = { name: d.name, email: d.email, phone: d.phone, company: d.company, gstin: d.gstin }, reuse = earlier.find((p) => p.total_paise === want.paise);
+    if (earlier.some((p) => p.status === "paid" || p.status === "review" || p.paid_at)) throw new CheckoutError("We have received your payment already. Thank you.", 409);
+    const customer = { name: d.name, email: d.email, phone: d.phone, company: d.company, gstin: d.gstin }, reuse = earlier.find((p) => p.total_paise === want.paise && p.status !== "cancelled");
     const gst = GST_REGISTERED ? want.paise - Math.round(want.paise / 1.18) : 0;
     const name = o.kind === "repair" ? `${o.title}${want.part === "first" ? ": first half" : want.part === "rest" ? ": second half" : ""}` : o.title;
     const payment = reuse
@@ -428,37 +428,45 @@ export async function tellMeetingChat(bookingId: string, link: string, when: str
   await sendCard(o.channel, o.chat_id, { ...chatText("confirmed", fresh, await languageOf(o)), url: link });
 }
 
-/** A project from the chat goes on: "accepted" and "signed" come into the chat with the next link, and all steps into the sheet. */
-export async function projectNews(at: { quotationId?: string; engagementId?: string }, what: "accepted" | "signed" | "paid" | "milestone", paise = 0, step = ""): Promise<void> {
+/**
+ * A project goes on: its chat hears about it with the next link, and the sheet too. The chat is the one of its quotation,
+ * or the one that opened the project (metadata.chat). A chat does not prove an email address, so the links are the plain ones.
+ */
+export async function projectNews(at: { quotationId?: string; engagementId?: string }, what: "accepted" | "signed" | "paid" | "milestone", paise = 0, step = "", slug = ""): Promise<void> {
   if (!isSupabaseLive()) return;
   try {
-    let id = at.quotationId ?? null, ref: string | null = null;
-    if (!id && at.engagementId) id = (await must(supabaseAdmin.from("quotations").select("id").eq("engagement_id", at.engagementId).order("created_at", { ascending: false }).limit(1).maybeSingle()))?.id ?? null;
+    let id = at.quotationId ?? null, projectId = at.engagementId ?? null;
+    if (!id && projectId) id = (await must(supabaseAdmin.from("quotations").select("id").eq("engagement_id", projectId).order("created_at", { ascending: false }).limit(1).maybeSingle()))?.id ?? null;
+    if (!projectId && id) projectId = (await must(supabaseAdmin.from("quotations").select("engagement_id").eq("id", id).maybeSingle()))?.engagement_id ?? null;
     const o = id ? ((await must(orders().select("*").eq("quotation_id", id).maybeSingle())) as ServiceOrder | null) : null;
-    if (!o) return;
     const today = indiaToday(), amount = paise ? formatPaise(paise) : "";
-    if (what === "paid") {
-      const { data: l } = o.lead_id ? await supabaseAdmin.from("outreach_leads").select("paid_paise").eq("id", o.lead_id).maybeSingle() : { data: null };
-      await noteInSheet(o, `paid ${amount} for the project`, { paid_on: today, paid_paise: Number(l?.paid_paise ?? 0) + paise });
-    } else if (what !== "milestone") await noteInSheet(o, what === "accepted" ? "quotation accepted" : "agreement signed", what === "accepted" ? { answer: "Send it", answer_on: today } : {});
-    if (what === "accepted" && o.status === "sent") await must(orders().update({ status: "accepted", accepted_at: new Date().toISOString() }).eq("id", o.id));
-    if (!o.chat_id || o.channel === "email" || o.channel === "admin") return;
-    const { data: q } = await supabaseAdmin.from("quotations").select("engagement_id").eq("id", o.quotation_id!).maybeSingle();
-    if (q?.engagement_id) ref = (await supabaseAdmin.from("client_engagements").select("engagement_ref").eq("id", q.engagement_id).maybeSingle()).data?.engagement_ref ?? null;
-    if (!ref) return;
-    const ta = (await languageOf(o)) !== "english", { sendCard } = await import("@/lib/omnichannel/channels"), page = `${siteUrl()}/engagement/${ref}`, name = o.company_name || o.customer_name;
+    if (o) {
+      if (what === "paid") {
+        const { data: l } = o.lead_id ? await supabaseAdmin.from("outreach_leads").select("paid_paise").eq("id", o.lead_id).maybeSingle() : { data: null };
+        await noteInSheet(o, `paid ${amount} for the project`, { paid_on: today, paid_paise: Number(l?.paid_paise ?? 0) + paise });
+      } else if (what !== "milestone") await noteInSheet(o, what === "accepted" ? "quotation accepted" : "agreement signed", what === "accepted" ? { answer: "Send it", answer_on: today } : {});
+      if (what === "accepted" && o.status === "sent") await must(orders().update({ status: "accepted", accepted_at: new Date().toISOString() }).eq("id", o.id));
+    }
+    const p = projectId ? ((await must(supabaseAdmin.from("client_engagements").select("engagement_ref, company_name, contact_name, project_title, metadata").eq("id", projectId).maybeSingle())) as { engagement_ref: string; company_name: string; contact_name: string; project_title: string; metadata: { chat?: { channel: OrderChannel; chatId: string } } | null } | null) : null;
+    const own = p?.metadata?.chat, chat = o?.chat_id && o.channel !== "email" && o.channel !== "admin" ? { channel: o.channel, id: o.chat_id } : own?.chatId ? { channel: own.channel, id: own.chatId } : null;
+    if (!p || !chat || chat.channel === "email" || chat.channel === "admin") return;
+    const ref = p.engagement_ref, name = p.company_name || p.contact_name, second = what === "paid" && slug === "handover";
+    const ta = (await languageOf({ channel: chat.channel, chat_id: chat.id } as ServiceOrder)) !== "english", { sendCard } = await import("@/lib/omnichannel/channels"), page = `${siteUrl()}/client/projects/${ref}`, url = slug ? `${page}/${slug}` : page;
     const card = {
-      accepted: { text: ta ? "Nandri! Quotation accept aagiduchu. Adutha step: agreement-a inga online-la sign pannunga." : "Thank you for accepting the quotation. The next step is the agreement. You can sign it online here.", button: "Sign the agreement", url: `${page}/sow` },
-      signed: { text: ta ? "Nandri! Agreement sign aagiduchu. First half payment-um ella steps-um unga project page-la irukku." : "Thank you, the agreement is signed. The first payment and all further steps are on your project page.", button: "Open my project", url: page },
-      paid: { text: ta ? `Nandri, ${amount} vandhuduchu. Unga project start aagiduchu. Invoice-um receipt-um unga email-ku varum.` : `Thank you, we have received ${amount}. Your project has started. The invoice and the receipt come to your email address.`, button: "Open my project", url: page },
-      milestone: { text: ta ? `Unga project-la oru step ready: **${step}**. Paathu, ellam sari-nu sollunga.` : `A step of your project is ready for you: **${step}**. Please have a look and tell us if everything is right.`, button: "Open my project", url: page },
+      accepted: { text: ta ? "Nandri! Quotation accept aagiduchu. Adutha step: agreement-a inga online-la sign pannunga." : "Thank you for accepting the quotation. The next step is the agreement. You can sign it online here.", button: "Sign the agreement", url },
+      signed: { text: ta ? "Nandri! Agreement sign aagiduchu. Adutha step first half payment, unga project page-la irukku." : "Thank you, the agreement is signed. The advance payment is open on your project page.", button: "Open my project", url },
+      paid: second
+        ? { text: ta ? `Nandri, ${amount} vandhuduchu. Ellam pay aagiduchu. Handover unga project page-la irukku.` : `Thank you, we have received ${amount}. Everything is paid. The handover is on your project page.`, button: "Open my project", url }
+        : { text: ta ? `Nandri, ${amount} vandhuduchu. Unga project start aagiduchu. Invoice-um receipt-um unga email-ku varum.` : `Thank you, we have received ${amount}. Your project has started. The invoice and the receipt come to your email address.`, button: "Open my project", url },
+      milestone: { text: ta ? `Unga project-la oru step ready: **${step}**. Paathu, ellam sari-nu sollunga.` : `There is news in your project: **${step}**. Please have a look.`, button: "Open my project", url },
     }[what];
-    if (await sendCard(o.channel, o.chat_id, card)) return;
-    if (o.channel !== "whatsapp") return;
+    if (await sendCard(chat.channel, chat.id, card)) return;
+    if (chat.channel !== "whatsapp") return;
+    // The templates at Meta hold the address /engagement/<ref>. It leads to the project for ever.
     const { sendTemplate } = await import("@/lib/omnichannel/templates");
-    if (what === "accepted") await sendTemplate(o.chat_id, "agreement", [name, o.title], `${ref}/sow`);
-    if (what === "paid") await sendTemplate(o.chat_id, "started", [name, amount, o.title], ref);
-    if (what === "milestone") await sendTemplate(o.chat_id, "milestone", [name, step], ref);
+    if (what === "accepted") await sendTemplate(chat.id, "agreement", [name, p.project_title], `${ref}/sow`);
+    else if (what === "paid" && !second) await sendTemplate(chat.id, "started", [name, amount, p.project_title], ref);
+    else if (what !== "signed") await sendTemplate(chat.id, "milestone", [name, step || "the handover"], ref);
   } catch (e) {
     await recordFailure(`project news: ${what}`, e);
   }

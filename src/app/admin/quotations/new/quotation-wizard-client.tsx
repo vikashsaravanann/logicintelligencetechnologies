@@ -18,7 +18,10 @@ interface QuotationWizardClientProps {
   availableCoupons: QuotationCoupon[];
   /** Live catalog (database defaults merged over the built-in list). */
   catalog?: ServiceCatalogItem[];
+  /** The project that this quotation is for: fills in the first fields, and the quotation goes to its step 2. */
+  project?: QuotationProject | null;
 }
+export interface QuotationProject { id: string; ref: string; business: string; name: string; email: string; phone: string; title: string; brief: string }
 
 interface LineConfig {
   isSelected: boolean;
@@ -28,20 +31,20 @@ interface LineConfig {
   chargeWaiverReason: string;
 }
 
-export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SERVICES_CATALOG }: QuotationWizardClientProps) {
+export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SERVICES_CATALOG, project = null }: QuotationWizardClientProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Client & Project Information
-  const [companyName, setCompanyName] = useState<string>("");
-  const [contactName, setContactName] = useState<string>("");
-  const [contactEmail, setContactEmail] = useState<string>("");
-  const [contactPhone, setContactPhone] = useState<string>("");
+  const [companyName, setCompanyName] = useState<string>(project?.business ?? "");
+  const [contactName, setContactName] = useState<string>(project?.name ?? "");
+  const [contactEmail, setContactEmail] = useState<string>(project?.email ?? "");
+  const [contactPhone, setContactPhone] = useState<string>(project?.phone ?? "");
   const [billingAddress, setBillingAddress] = useState<string>("");
   const [cityStatePin, setCityStatePin] = useState<string>("");
-  const [projectTitle, setProjectTitle] = useState<string>("");
-  const [projectBrief, setProjectBrief] = useState<string>("");
+  const [projectTitle, setProjectTitle] = useState<string>(project?.title ?? "");
+  const [projectBrief, setProjectBrief] = useState<string>(project?.brief ?? "");
   const [timelineEstimate, setTimelineEstimate] = useState<string>("");
   const [validityDays, setValidityDays] = useState<number>(14);
   const [internalNotes, setInternalNotes] = useState<string>("");
@@ -253,6 +256,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
           appliedCouponCode: selectedCouponCode || null,
           internalNotes,
           publishImmediately,
+          engagementId: project?.id ?? null,
         }),
       });
 
@@ -271,6 +275,7 @@ export function QuotationWizardClient({ availableCoupons, catalog = CANONICAL_SE
 
   return (
     <div className="space-y-8">
+      {project ? <p className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">This quotation belongs to the project <strong>{project.title}</strong> of {project.business}. When you publish it, the client reads and accepts it in the project.</p> : null}
       {/* Step 1: Client Setup */}
       <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">

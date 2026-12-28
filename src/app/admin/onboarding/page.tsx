@@ -22,7 +22,7 @@ import { KeyRound, CheckCircle2, Clock, AlertTriangle, XCircle, FileCheck2, Laye
 
 export const metadata: Metadata = {
   title: "Onboarding Invitations | Admin | Logic Intelligence Technologies",
-  description: "Cryptographic onboarding sessions, single-use token issuance, and intake lifecycle telemetry.",
+  description: "Links for new clients and what they sent.",
   robots: {
     index: false,
     follow: false,
@@ -222,7 +222,7 @@ export default async function OnboardingPage() {
                   <th className="px-6 py-3.5 font-semibold">Associated Client</th>
                   <th className="px-6 py-3.5 font-semibold">Created (IST)</th>
                   <th className="px-6 py-3.5 font-semibold">Expiry (IST)</th>
-                  <th className="px-6 py-3.5 font-semibold text-right">Lifecycle</th>
+                  <th className="px-6 py-3.5 font-semibold text-right">State</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">

@@ -82,6 +82,11 @@ async function downloadUrl(url: string): Promise<{ buf: Buffer; mime: string } |
   return buf ? { buf, mime: (file.headers.get("content-type") ?? "").split(";")[0].trim() } : null;
 }
 
+/** The file itself, as Meta gives it to us. Null when it cannot be fetched or is too large. */
+export async function fetchMedia(media: InboundMedia): Promise<{ buf: Buffer; mime: string } | null> {
+  return media.id ? downloadWhatsApp(media.id) : media.url ? downloadUrl(media.url) : null;
+}
+
 function fileName(media: InboundMedia, mime: string): string {
   const ext = MIME_EXT[mime] ?? (media.kind === "image" || media.kind === "sticker" ? "jpg" : "");
   const given = media.filename?.trim().replace(/[^\w.\- ]+/g, "_").slice(0, 80);
@@ -95,7 +100,7 @@ export async function readInboundMedia(media: InboundMedia): Promise<ReadMedia> 
     if (media.kind === "audio" || media.kind === "video") {
       return { attachment: null, fileSha256: null, printedCodes: [], error: media.kind === "video" ? "video" : "audio" };
     }
-    const got = media.id ? await downloadWhatsApp(media.id) : media.url ? await downloadUrl(media.url) : null;
+    const got = await fetchMedia(media);
     if (!got) return { attachment: null, fileSha256: null, printedCodes: [], error: "download" };
     const mime = media.mime?.split(";")[0].trim() || got.mime;
     const attachment = await readFileBuffer(fileName(media, mime), got.buf, 12_000);
@@ -115,7 +120,7 @@ export async function transcribe(media: InboundMedia): Promise<string | null> {
   const key = process.env.GROQ_API_KEY?.trim();
   if (!key) return null;
   try {
-    const got = media.id ? await downloadWhatsApp(media.id) : media.url ? await downloadUrl(media.url) : null;
+    const got = await fetchMedia(media);
     if (!got) return null;
     const type = got.mime || "audio/ogg", form = new FormData();
     form.append("file", new Blob([new Uint8Array(got.buf)], { type }), `voice.${type.includes("mp4") || type.includes("aac") ? "m4a" : type.includes("mpeg") ? "mp3" : type.includes("wav") ? "wav" : "ogg"}`);

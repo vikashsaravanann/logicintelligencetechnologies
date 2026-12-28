@@ -6,6 +6,7 @@ import { Plus, Receipt, CheckCircle2, Clock, AlertCircle, XCircle, Search, Exter
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatINR, formatIST } from "@/lib/format/datetime";
+import { DeleteButton } from "../components/DeleteButton";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { StaffWorkPanel } from "../components/StaffWorkPanel";
 import { listStaffWork } from "@/lib/staff/work";
@@ -445,6 +446,7 @@ export default async function InvoicesPage({ searchParams }: PageProps) {
                               </button>
                             </form>
                           ) : null}
+                          {(inv.status === "Paid" || inv.paid_at) && inv.status === "Cancelled" ? null : <DeleteButton kind="invoice" id={inv.id} name={inv.invoice_code} keep={inv.status === "Paid" || inv.paid_at ? "paid" : null} />}
                         </div>
                       </td>
                     </tr>

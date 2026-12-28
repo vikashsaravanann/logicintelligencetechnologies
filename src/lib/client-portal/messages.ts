@@ -104,7 +104,9 @@ export async function listClientMessages(
 export async function postClientMessage(
   clientEmail: string,
   content: string,
-  senderName?: string
+  senderName?: string,
+  /** The project that he writes about. Without it: his newest one. */
+  projectId?: string
 ): Promise<ClientChatMessage> {
   const normalizedEmail = clientEmail.trim().toLowerCase();
   const threadId = await getOrCreateThread(normalizedEmail);
@@ -138,7 +140,7 @@ export async function postClientMessage(
   }
 
   try {
-    const eng = await must(supabaseAdmin
+    const eng = projectId ? { id: projectId } : await must(supabaseAdmin
       .from("client_engagements")
       .select("id")
       .ilike("contact_email", exactIlike(normalizedEmail))

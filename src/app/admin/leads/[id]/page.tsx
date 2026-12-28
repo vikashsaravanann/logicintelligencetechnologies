@@ -10,7 +10,7 @@ import { calculateLeadScore } from "@/lib/crm/scoring";
 import { LeadActions } from "./lead-actions";
 import { AnswerApplication } from "../../careers/AnswerApplication";
 import { AdminBackLink } from "../../components/AdminBackLink";
-import { DeleteSubmissionButton } from "../../intake/DeleteSubmissionButton";
+import { DeleteButton } from "../../components/DeleteButton";
 import { formatIST } from "@/lib/format/datetime";
 
 interface Props {
@@ -115,7 +115,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
             <span>Generate Proposal</span>
           </Link>
           {session.role === "super_admin" ? (
-            <DeleteSubmissionButton kind={lead.source === "careers" ? "application" : "lead"} id={lead.id} name={lead.name || "this person"} backTo="/admin/intake" />
+            <DeleteButton kind="enquiry" id={lead.id} name={lead.name || "this person"} keep={lead.payment_status === "paid" ? "paid" : null} backTo={lead.payment_status === "paid" ? undefined : "/admin/intake"} />
           ) : null}
         </div>
       </div>
@@ -141,7 +141,7 @@ export default async function AdminLeadDetailPage({ params }: Props) {
 
         <div className="p-6 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs">
           <span className="text-[11px] font-bold text-[var(--lit-text-muted,#52677C)] uppercase tracking-wider block mb-1">
-            Pipeline Stage
+            Step
           </span>
           <div className="text-2xl font-black text-[var(--lit-navy,#0B2545)] uppercase tracking-tight mt-2">
             {String(lead.pipeline_stage || "new lead").replace(/_/g, " ")}

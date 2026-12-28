@@ -2,7 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { recordFailure } from "@/lib/ops/failure";
 
-export type DueJob = Readonly<{ name: string; everyMinutes: number; run: () => Promise<string> }>;
+export type DueJob = Readonly<{ name: string; everyMinutes: number; run: () => Promise<string>; /** Only at this time. Asked before the database, so that a job which sleeps costs nothing. */ when?: (now: Date) => boolean }>;
 
 /**
  * Runs every job whose waiting time is over. The schedule on GitHub starts late and skips runs, so a job never depends
@@ -11,6 +11,10 @@ export type DueJob = Readonly<{ name: string; everyMinutes: number; run: () => P
 export async function runDueJobs(jobs: ReadonlyArray<DueJob>): Promise<Record<string, string>> {
   const result: Record<string, string> = {};
   for (const job of jobs) {
+    if (job.when && !job.when(new Date())) {
+      result[job.name] = "not now";
+      continue;
+    }
     const { data: due, error } = await supabaseAdmin.rpc("claim_job", { p_name: job.name, p_gap_minutes: job.everyMinutes });
     if (error) {
       result[job.name] = "could not check";

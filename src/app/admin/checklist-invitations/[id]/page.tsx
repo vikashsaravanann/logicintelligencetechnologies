@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ListChecks, FileText, ExternalLink } from "lucide-react";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { DeleteButton } from "../../components/DeleteButton";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { ENTERPRISE_CHECKPOINTS, ENTERPRISE_PHASES } from "@/data/enterpriseDeploymentChecklist";
 import { ChecklistDetailActions } from "./checklist-detail-actions";
@@ -80,6 +81,7 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
           </p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
         {inv.proposal_id && (
           <Link
             href={`/admin/proposals/${inv.proposal_id}`}
@@ -90,6 +92,8 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
         )}
+          <DeleteButton kind="checklist" id={inv.id} name={inv.recipient_company || inv.recipient_name} backTo="/admin/checklist-invitations" />
+        </div>
       </div>
 
       {/* Overview Cards */}
@@ -110,7 +114,7 @@ export default async function ChecklistInvitationDetailPage({ params }: Props) {
 
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 shadow-2xs space-y-1">
           <span className="font-mono text-[10px] uppercase font-bold text-[var(--lit-text-muted,#52677C)] block">
-            Client Interaction Lifecycle
+            What happened
           </span>
           <div className="text-[11px] text-[var(--lit-navy,#0B2545)] space-y-0.5">
             <div>Sent: {inv.sent_at ? formatIST(inv.sent_at, "date") : "Not sent yet"} ({inv.sent_count}x)</div>

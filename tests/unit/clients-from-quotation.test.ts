@@ -5,15 +5,16 @@ import { fakeAdmin, type Tables } from "../fixtures/fake-supabase";
 
 const stub = (path: string, exports: Record<string, unknown>) => { const id = require.resolve(path); require.cache[id] = { id, filename: id, loaded: true, exports } as unknown as NodeJS.Module; };
 stub("server-only", {});
+process.env.PROJECT_LINK_SECRET = "only-for-this-test-and-nothing-else";
 
 const db: Tables = {};
 const failing = new Set<string>();
 const mails: { to: string; subject: string; eventType?: string; templateKey?: string; idempotencyKey?: string }[] = [];
 const alerts: string[] = [];
 const news: { what: string; engagement: unknown }[] = [];
-const ORDERED = ["checklist", "discovery", "proposal", "acceptance", "sow", "initial-invoice", "onboarding", "technical-spec", "development", "delivery-acceptance", "final-payment", "handover", "support"];
+const ORDERED = ["checklist", "proposal", "sow", "initial-invoice", "onboarding", "development", "delivery-acceptance", "final-payment", "handover"];
 
-/** The live database: ids are unique, a trigger makes the 13 steps, a step is there only once, accepting is one function. */
+/** The live database: ids are unique, a trigger makes the nine steps, a step is there only once, accepting is one function. */
 function admin() {
   const fake = fakeAdmin(db, {
     failing,
@@ -99,13 +100,13 @@ describe("an accepted quotation", () => {
     assert.equal(rows("client_engagements").length, 1);
     const e = rows("client_engagements")[0] as any;
     assert.deepEqual([e.contact_email, e.current_stage, e.company_name, rows("quotations")[0].engagement_id], ["asha@example.com", "sow", "Asha Stores", e.id]);
-    assert.deepEqual(ORDERED.slice(0, 6).map((k) => stage(k).status), ["not_applicable", "not_applicable", "completed", "completed", "available", "locked"]);
+    assert.deepEqual(ORDERED.slice(0, 4).map((k) => stage(k).status), ["not_applicable", "completed", "available", "locked"]);
     assert.equal(e.metadata.proposal_released, true);
     assert.deepEqual(e.metadata.proposal_data.deliverables.map((d: any) => d.title), ["Business website"]);
     assert.equal(rows("clients").length, 1);
     assert.equal(e.client_id, rows("clients")[0].id);
     const { getFinancialsForEngagement } = require("../../src/lib/engagements/financials") as typeof import("../../src/lib/engagements/financials");
-    const price = getFinancialsForEngagement(e, rows("engagement_stages") as any);
+    const price = getFinancialsForEngagement(e);
     assert.deepEqual([price.totalAmount, price.depositAmount, price.settlementAmount], [10_000.01, 5_000, 5_000.01]);
     assert.equal(rows("engagement_document_links").some((d) => d.stage_key === "checklist"), false);
   });
@@ -114,12 +115,12 @@ describe("an accepted quotation", () => {
     await Promise.all([open(), open()]);
     await open();
     assert.equal(rows("client_engagements").length, 1);
-    assert.equal(rows("engagement_stages").length, 13);
+    assert.equal(rows("engagement_stages").length, 9);
     assert.equal(rows("clients").length, 1);
     assert.equal(clientMails().length, 1);
-    assert.equal(clientMails()[0].idempotencyKey, `project-open:${QID}`);
+    assert.equal(clientMails()[0].idempotencyKey, `project:${rows("client_engagements")[0].id}:accepted:${QID}`);
     assert.equal(rows("client_notifications").length, 1);
-    assert.match(String(rows("client_notifications")[0].action_url), /\/sow$/);
+    assert.match(String(rows("client_notifications")[0].action_url), /\/client\/projects\/[^/]+\/agreement$/);
   });
 
   it("alerts the founder and leaves the acceptance when the project cannot be made", async () => {
@@ -139,7 +140,7 @@ describe("an accepted quotation", () => {
   });
 
   it("moves a project made by hand past the checklist, and leaves a signed one alone", async () => {
-    const hand = await engagements().createEngagement({ id: "22222222-2222-4222-8222-222222222222", companyName: "Asha Stores", contactName: "Asha", contactEmail: "asha@example.com", sendEmailImmediately: false });
+    const hand = await engagements().createEngagement({ id: "22222222-2222-4222-8222-222222222222", companyName: "Asha Stores", contactName: "Asha", contactEmail: "asha@example.com" });
     rows("quotations")[0].engagement_id = hand.engagement!.id;
     const made = await open();
     assert.ok(made.ok && made.welcomed);
@@ -160,7 +161,6 @@ describe("an accepted quotation", () => {
     assert.equal(await projectMissing({ id: QID, status: "accepted", engagement_id: e.id }), false);
     // What the database function alone writes for a linked quotation: the checklist stays open there.
     stage("checklist").status = "available";
-    stage("discovery").status = "locked";
     const { listClientProjects } = require("../../src/lib/client-portal/documents") as typeof import("../../src/lib/client-portal/documents");
     assert.equal((await listClientProjects({ id: "u" } as never, [e]))[0].stepsDone, 2);
   });
@@ -176,30 +176,27 @@ describe("an accepted quotation", () => {
     assert.equal(rows("client_engagements")[0].contact_email, "asha@example.com");
   });
 
-  it("asks for each half of the quotation in turn, up to the handover", async () => {
+  it("asks for each half of the quotation in turn, to the exact paisa", async () => {
     const made = await open();
     assert.ok(made.ok);
-    const ref = made.engagementRef;
-    const act = async (stageKey: any, action: string, actorRole = "admin", payload: Record<string, unknown> = {}) => {
-      const done = await engagements().submitStageAction({ engagementRef: ref, stageKey, action, payload, actorRole });
-      assert.equal(done.success, true, `${stageKey} ${action}: ${done.error}`);
-    };
     const { ensureStagePaymentRequest } = require("../../src/lib/payments/stage-requests") as typeof import("../../src/lib/payments/stage-requests");
+    const { reconcileEngagementStagePayment } = require("../../src/lib/projects/paid") as typeof import("../../src/lib/projects/paid");
     const pay = async (key: "initial-invoice" | "final-payment") => {
-      const request = await ensureStagePaymentRequest(rows("client_engagements")[0] as any, key);
-      const { formatPaise } = require("../../src/config/catalog") as typeof import("../../src/config/catalog");
-      const paid = await engagements().reconcileEngagementStagePayment({ engagementRef: ref, stageKey: key, verifiedAmount: formatPaise(Number(request!.total_payable_paise), { decimals: true }), issuedDocuments: { invoiceNumber: "I", receiptNumber: "R" }, actorName: "online" });
-      assert.equal(paid.success, true, paid.error);
-      return Number(request!.total_payable_paise);
+      const due = Number((await ensureStagePaymentRequest(rows("client_engagements")[0] as any, key))!.total_payable_paise);
+      const input = { engagementRef: made.engagementRef, stageKey: key, issuedDocuments: { invoiceNumber: "I", receiptNumber: "R" }, actorName: "online" };
+      assert.equal((await reconcileEngagementStagePayment({ ...input, receivedPaise: due + 1 })).success, false);
+      const paid = await reconcileEngagementStagePayment({ ...input, receivedPaise: due });
+      assert.ok(paid.success, JSON.stringify(paid));
+      return due;
     };
-    await act("sow", "sign_sow", "client", { signerName: "Asha" });
-    assert.equal(stage("initial-invoice").status, "locked");
-    await act("sow", "admin_approve_stage");
-    assert.equal(stage("initial-invoice").status, "available");
+    await assert.rejects(pay("initial-invoice"), "not before the signature");
+    Object.assign(stage("sow"), { status: "approved" });
+    Object.assign(stage("initial-invoice"), { status: "available" });
     assert.equal(await pay("initial-invoice"), 500_000);
     assert.equal(stage("onboarding").status, "available");
-    for (const key of ["onboarding", "technical-spec", "development", "delivery-acceptance"]) await act(key, "admin_approve_stage");
-    assert.equal(stage("final-payment").status, "available");
+    assert.equal(stage("final-payment").status, "locked");
+    for (const key of ["onboarding", "development", "delivery-acceptance"]) stage(key).status = "approved";
+    stage("final-payment").status = "available";
     assert.equal(await pay("final-payment"), 500_001);
     assert.equal(stage("handover").status, "available");
   });
@@ -211,8 +208,8 @@ describe("an accepted quotation", () => {
       assert.ok(made.ok);
       const ref = made.engagementRef;
       assert.equal(await confirmSignedAgreement(ref), false, "not before the signature");
-      const signed = await engagements().submitStageAction({ engagementRef: ref, stageKey: "sow", action: "sign_sow", payload: { signerName: "Asha" }, actorRole: "client" });
-      assert.equal(signed.success, true, signed.error);
+      // What the signature of the client writes (the whole way: projects-story.test.ts).
+      Object.assign(stage("sow"), { status: "under_review", snapshot: { signerName: "Asha", signedAt: "2026-12-27T11:00:00Z" } });
       return ref;
     };
     const ref = await sign();

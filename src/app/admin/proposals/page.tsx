@@ -57,6 +57,11 @@ const STATUS_CONFIG: Record<
     badge: "border-emerald-200 bg-emerald-50 text-emerald-800",
     icon: CheckCircle2,
   },
+  Cancelled: {
+    label: "Cancelled",
+    badge: "border-slate-200 bg-slate-100 text-slate-700",
+    icon: XCircle,
+  },
 };
 
 export default async function AdminProposalsPage() {
@@ -243,7 +248,7 @@ export default async function AdminProposalsPage() {
                         {formatIST(p.created_at, "date")}
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <ProposalActions proposalId={p.id} secureToken={p.secure_token} />
+                        <ProposalActions proposalId={p.id} secureToken={p.secure_token} name={p.title} status={p.status} />
                       </td>
                     </tr>
                   );

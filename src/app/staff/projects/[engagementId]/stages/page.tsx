@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaffPortal } from "@/lib/auth/staff-portal";
+import { ProjectSteps } from "@/components/workspaces/ProjectSteps";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
 
 export const dynamic = "force-dynamic";
 
-export default async function StaffStageInspectorPage({
+export default async function StaffProjectStepsPage({
   params,
 }: {
   params: Promise<{ engagementId: string }> | { engagementId: string };
@@ -38,7 +39,7 @@ export default async function StaffStageInspectorPage({
 
   const stages = await must(supabaseAdmin
     .from("engagement_stages")
-    .select("id, stage_key, ordinal, title, status, summary, updated_at")
+    .select("stage_key, status, ordinal")
     .eq("engagement_id", engagementId)
     .order("ordinal", { ascending: true }));
 
@@ -51,39 +52,13 @@ export default async function StaffStageInspectorPage({
         >
           ← Project
         </Link>
-        <h1 className="mt-2 text-xl font-bold text-slate-900">Stage Inspector</h1>
+        <h1 className="mt-2 text-xl font-bold text-slate-900">The nine steps</h1>
         <p className="text-sm text-slate-600">
           {eng.project_title || eng.company_name} · {eng.engagement_ref}
         </p>
-        <p className="mt-1 text-[11px] font-medium uppercase tracking-wide text-teal-800">
-          Staff Technical Inspection — Authorized Project Access · Role {assignment.assignment_role}
-        </p>
       </div>
 
-      <ol className="space-y-2">
-        {(stages || []).map((s) => (
-          <li
-            key={s.id}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-semibold text-slate-900">
-                <span className="mr-2 text-slate-400">{s.ordinal}.</span>
-                {s.title || s.stage_key}
-              </p>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                {s.status}
-              </span>
-            </div>
-            {s.summary ? <p className="mt-1 text-xs text-slate-600">{s.summary}</p> : null}
-          </li>
-        ))}
-        {(!stages || stages.length === 0) && (
-          <li className="rounded-xl border border-dashed border-slate-200 bg-white p-5 text-sm text-slate-500">
-            No stage records yet for this engagement. Stages appear after the engagement lifecycle is provisioned.
-          </li>
-        )}
-      </ol>
+      <ProjectSteps rows={(stages ?? []).map((s) => ({ key: s.stage_key, status: s.status }))} />
     </div>
   );
 }

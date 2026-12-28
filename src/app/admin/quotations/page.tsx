@@ -10,7 +10,7 @@ import { QuotationRegistryClient } from "./quotation-registry-client";
 
 export const metadata: Metadata = {
   title: "Quotations | Admin | Logic Intelligence Technologies",
-  description: "Manage professional IT services quotations, service catalog pricing, dual-milestone splits, and client sign-offs.",
+  description: "Every quotation, its price and its state.",
   robots: {
     index: false,
     follow: false,

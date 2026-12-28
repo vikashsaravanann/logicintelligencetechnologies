@@ -180,13 +180,9 @@ import {
 } from '@/lib/quotations/pricing';
 import { CANONICAL_SERVICES_CATALOG } from '@/lib/quotations/catalog-seed-data';
 import { calculateEngagementFinancials } from '@/lib/engagements/financials';
-import {
-  MASTER_DOCUMENT_FIELD_REGISTRY,
-  getDocumentFieldDefinitions,
-  canActorEditDocumentField,
-  resolveAutoPopulatedDocumentFields,
-} from '@/lib/documents/master-field-registry';
-import { CANONICAL_13_STAGES, ORDERED_STAGE_KEYS } from '@/lib/engagements/types';
+import { STEPS, STEP_KEYS } from '@/lib/projects/steps';
+import { redactJourneyForStaff, redactChangeRequestsForStaff } from '@/lib/engagements/redaction';
+import { sowChapters, releasedProposal } from '@/lib/engagements/project-record';
 
 describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 — 50 Mandatory Cases)', () => {
   // =========================================================================
@@ -1050,109 +1046,67 @@ describe('LIT Corporate A–Z Governance, Security & Workflow Suite (Section 21 
   });
 
   // =========================================================================
-  // 21.6 13-Stage Lifecycle & 7-PDF Master Field Mapping (Cases 43–50)
+  // 21.6 Nine steps, one price, and what staff and clients may change (Cases 43–50)
   // =========================================================================
-  describe('21.6 13-Stage Client Portal Lifecycle & 7-PDF Master Field Registry (Sections 15–17)', () => {
-    it('Case 43: CANONICAL_13_STAGES and ORDERED_STAGE_KEYS define all 13 canonical client lifecycle stages in exact ordinal sequence 1..13', () => {
-      expect(ORDERED_STAGE_KEYS).toHaveLength(13);
-      const ordinals = ORDERED_STAGE_KEYS.map((k) => CANONICAL_13_STAGES[k].ordinal);
-      expect(ordinals).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  describe('21.6 The nine steps of a project, one source of the price, and hidden money (Sections 15–17)', () => {
+    const engagement = { id: 'e', engagement_ref: 'ENG-2026-099', company_name: 'Meridian Logistics', contact_name: 'Arjun Mehta', contact_email: 'arjun@example.com', project_title: 'Tracking portal', status: 'active', metadata: { proposal_released: true, proposal_data: { title: 'Tracking portal', summary: 'A portal.', deliverables: [], phases: [] } } } as any;
+    const price = calculateEngagementFinancials(50000);
+    const chapters = () => sowChapters(engagement, releasedProposal(engagement)!, price);
+    const code = (file: string) => readFileSync(file, 'utf8');
+
+    it('Case 43: a project has exactly nine steps, in one order, for the pages and for the database', () => {
+      expect(STEPS.map((s) => s.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const sql = code('supabase/migrations/20261228020000_nine_project_steps.sql');
+      for (const s of STEPS) assert.match(sql, new RegExp(`'${s.key}', ${s.number}, `), s.key);
+      expect(new Set(STEP_KEYS).size).toBe(9);
     });
 
-    it('Case 44: MASTER_DOCUMENT_FIELD_REGISTRY defines all 7 corporate PDFs (LIT-01..LIT-07) plus LIT-00, LIT-QUOTATION, LIT-INVOICE, and LIT-RECEIPT', () => {
-      const codes = Object.keys(MASTER_DOCUMENT_FIELD_REGISTRY);
-      expect(codes).toEqual(
-        expect.arrayContaining([
-          'LIT-00-CHECKLIST',
-          'LIT-01-SOW',
-          'LIT-02-NDA',
-          'LIT-03-ONBOARDING',
-          'LIT-04-TECH-SPEC',
-          'LIT-05-CHANGE-REQUEST',
-          'LIT-06-HANDOVER',
-          'LIT-07-MAINTENANCE',
-          'LIT-QUOTATION',
-          'LIT-INVOICE',
-          'LIT-RECEIPT',
-        ])
-      );
+    it('Case 44: every step has its own address, title and sentence', () => {
+      expect(new Set(STEPS.map((s) => s.slug)).size).toBe(9);
+      for (const s of STEPS) assert.ok(s.title && s.sentence && s.waiting, s.key);
     });
 
-    it('Case 45: getDocumentFieldDefinitions with redactFinancials=true removes all financialSensitive fields from LIT-01-SOW, LIT-05-CHANGE-REQUEST, and LIT-07-MAINTENANCE', () => {
-      const sowRedacted = getDocumentFieldDefinitions('LIT-01-SOW', { redactFinancials: true });
-      expect(sowRedacted.some((f) => f.key === 'contractSubtotalPaise')).toBe(false);
-      expect(sowRedacted.some((f) => f.key === 'totalContractValuePaise')).toBe(false);
-      expect(sowRedacted.some((f) => f.key === 'scopeOfWorkModules')).toBe(true);
+    it('Case 45: staff see no money in the steps and no price of a change', () => {
+      const rows = STEPS.map((s) => ({ key: s.key, ordinal: s.number, title: s.title, status: 'approved', subtotal: 50000, grandTotal: 50000, invoices: ['LIT-INV-1'] }));
+      assert.doesNotMatch(JSON.stringify(redactJourneyForStaff(rows, false)), /50000|LIT-INV/);
+      expect(redactChangeRequestsForStaff([{ id: 'c', estimated_cost_inr: 75000 }], false)[0].estimated_cost_inr).toBe(null);
     });
 
-    it('Case 46: canActorEditDocumentField enforces super_admin_commercial ownership on SOW pricing and RFC commercial delta', () => {
-      expect(canActorEditDocumentField('LIT-01-SOW', 'contractSubtotalPaise', 'super_admin')).toBe(true);
-      expect(canActorEditDocumentField('LIT-01-SOW', 'contractSubtotalPaise', 'admin')).toBe(false);
-      expect(canActorEditDocumentField('LIT-01-SOW', 'contractSubtotalPaise', 'operations')).toBe(false);
-      expect(canActorEditDocumentField('LIT-05-CHANGE-REQUEST', 'commercialDeltaPaise', 'super_admin')).toBe(true);
-      expect(canActorEditDocumentField('LIT-05-CHANGE-REQUEST', 'commercialDeltaPaise', 'admin')).toBe(false);
+    it('Case 46: the price comes from the quotation only: Admin has no second place to type one', () => {
+      expect(existsSync('src/app/api/admin/engagements')).toBe(false);
+      const orders = code('src/lib/projects/founder-actions.ts');
+      assert.match(orders, /do: z\.literal\('changePrice'\), paise: z\.number\(\)\.int\(\)/);
+      assert.match(orders, /The agreement is signed\. The price can only change before that\./);
+      assert.doesNotMatch(code('src/app/api/admin/payments/reconcile/route.ts'), /verifiedAmount|receivedPaise|amount[^.\n]*body/, 'nobody can type the amount of a bank transfer');
     });
 
-    it('Case 47: canActorEditDocumentField allows lit_staff_technical fields for admin and operations before approval, and locks them after approval', () => {
-      expect(canActorEditDocumentField('LIT-04-TECH-SPEC', 'systemArchitectureOverview', 'operations', false)).toBe(
-        true
-      );
-      expect(canActorEditDocumentField('LIT-04-TECH-SPEC', 'systemArchitectureOverview', 'support', false)).toBe(
-        false
-      );
-      expect(canActorEditDocumentField('LIT-04-TECH-SPEC', 'systemArchitectureOverview', 'operations', true)).toBe(
-        false
-      );
+    it('Case 47: only the Super Admin may set a price, confirm a step or correct who the client is', () => {
+      for (const role of ['admin', 'operations', 'support'] as const) for (const cap of ['engagement.pricing.manage', 'engagement.stage.approve', 'engagement.identity_change.approve', 'payment.verify'] as const) expect(hasCapability(role, cap)).toBe(false);
+      const actions = code('src/app/admin/projects/actions.ts');
+      const exported = actions.match(/export async function \w+/g)!.length;
+      expect(actions.match(/await requireCapabilityAction\(/g)!.length).toBe(exported);
     });
 
-    it('Case 48: system-owned fields (reference IDs, governing law, IP clause) cannot be manually edited by client or staff', () => {
-      expect(canActorEditDocumentField('LIT-02-NDA', 'agreementReference', 'client')).toBe(false);
-      expect(canActorEditDocumentField('LIT-02-NDA', 'governingLawJurisdiction', 'admin')).toBe(false);
-      expect(canActorEditDocumentField('LIT-01-SOW', 'ipAssignmentClause', 'operations')).toBe(false);
+    it('Case 48: the agreement names both sides and the law, and is written by our server, never by a form', () => {
+      const text = chapters().map((c) => `${c.title} ${c.body}`).join(' ');
+      for (const part of ['Meridian Logistics', 'Logic Intelligence Technologies', 'India']) assert.ok(text.includes(part), part);
+      const sign = code('src/lib/projects/client-actions.ts');
+      assert.match(sign, /signedAgreement: \{ chapters: sowChapters\(p\.row, proposal, price\)/);
     });
 
-    it('Case 49: resolveAutoPopulatedDocumentFields populates LIT-01-SOW with client identity, scope modules, and 50%/50% milestones for Super Admin', () => {
-      const populated = resolveAutoPopulatedDocumentFields('LIT-01-SOW', {
-        engagementRef: 'ENG-2026-099',
-        companyName: 'Meridian Logistics Pvt Ltd',
-        contactName: 'Arjun Mehta',
-        contactEmail: 'arjun@meridian.in',
-        approvedScopeModules: ['Frontend — Next.js Enterprise Architecture'],
-        approvedSubtotalPaise: 5000000,
-        approvedGstPaise: 900000,
-        approvedTotalPaise: 5900000,
-      });
-
-      expect(populated.sowReference).toBe('LIT-01-SOW-ENG-2026-099');
-      expect(populated.clientLegalName).toBe('Meridian Logistics Pvt Ltd');
-      expect(populated.contractSubtotalPaise).toBe(5000000);
-      expect(populated.totalContractValuePaise).toBe(5900000);
-      expect(populated.milestone1DepositPaise).toBe(2950000);
-      expect(populated.milestone2SettlementPaise).toBe(2950000);
+    it('Case 49: the agreement carries the total and two equal halves', () => {
+      const text = chapters().map((c) => c.body).join(' ');
+      expect(Math.round(price.depositAmount * 100) + Math.round(price.settlementAmount * 100)).toBe(Math.round(price.totalAmount * 100));
+      assert.ok(text.includes(price.totalFormatted.replace(/\.00$/, '')) || text.includes(price.totalFormatted), 'the total');
+      assert.ok(text.includes(price.depositFormatted.replace(/\.00$/, '')) || text.includes(price.depositFormatted), 'the first half');
     });
 
-    it('Case 50: resolveAutoPopulatedDocumentFields omits all commercial pricing fields when redactFinancials=true (Staff Support View)', () => {
-      const populated = resolveAutoPopulatedDocumentFields(
-        'LIT-01-SOW',
-        {
-          engagementRef: 'ENG-2026-099',
-          companyName: 'Meridian Logistics Pvt Ltd',
-          contactName: 'Arjun Mehta',
-          contactEmail: 'arjun@meridian.in',
-          approvedScopeModules: ['Frontend — Next.js Enterprise Architecture'],
-          approvedSubtotalPaise: 5000000,
-          approvedGstPaise: 900000,
-          approvedTotalPaise: 5900000,
-        },
-        { redactFinancials: true }
-      );
-
-      expect(populated.sowReference).toBe('LIT-01-SOW-ENG-2026-099');
-      expect(populated.clientLegalName).toBe('Meridian Logistics Pvt Ltd');
-      expect(populated.contractSubtotalPaise).toBeUndefined();
-      expect(populated.totalContractValuePaise).toBeUndefined();
-      expect(populated.milestone1DepositPaise).toBeUndefined();
-      expect(populated.milestone2SettlementPaise).toBeUndefined();
-    });
+    // Case 50, that staff never see the quotation, the agreement or the payments, used to be
+    // checked here by searching view.ts for the lines that do it. That proves nothing: the search
+    // still passes if the lines stop working, and it fails if anybody tidies the code. The rule is
+    // proved properly in tests/unit/projects-story.test.ts, which builds a real project, looks at
+    // it as an assigned member of staff and demands that quotation, agreement and the first
+    // payment all come back empty. Please keep that test, not a copy of the source text, as the
+    // guarantee.
   });
 });

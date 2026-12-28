@@ -779,6 +779,10 @@ export async function publishQuotation(
     }
   );
 
+  // The project of this quotation opens its step 2, from wherever the quotation was published.
+  const { quotationPublished } = await import("@/lib/projects/quote");
+  await quotationPublished(quotation.id);
+
   return mapDbRowToQuotation(updatedQuoteData);
 }
 

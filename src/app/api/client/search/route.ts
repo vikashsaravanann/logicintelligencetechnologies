@@ -1,3 +1,4 @@
+import { STEPS, projectPath, stepOfKey } from "@/lib/projects/steps";
 import { listClientDocuments, listClientInvoices } from "@/lib/client-portal/documents";
 import { exactIlike } from "@/lib/supabase/exact-ilike";
 import "server-only";
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 
 export interface SearchResultItem {
   id: string;
-  category: "engagement" | "project" | "approval" | "rfc" | "decision" | "document" | "invoice" | "ticket" | "meeting";
+  category: "project" | "approval" | "decision" | "document" | "invoice" | "ticket" | "meeting";
   title: string;
   snippet?: string;
   link: string;
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
 
     const results: SearchResultItem[] = [];
 
-    // 1. Search Engagements
+    // 1. Projects
     try {
       const { data: engagements } = await supabaseAdmin
         .from("client_engagements")
@@ -58,11 +59,11 @@ export async function GET(req: NextRequest) {
           if (matchTitle || matchRef || matchCompany) {
             results.push({
               id: eng.id,
-              category: "engagement",
+              category: "project",
               title: `${eng.project_title || "Project"} (${eng.engagement_ref})`,
-              snippet: `Stage ${eng.current_stage || 1} · ${eng.company_name || ""}`,
-              link: `/engagement/${eng.engagement_ref}`,
-              statusBadge: `Stage ${eng.current_stage || 1}`,
+              snippet: `${stepOfKey(String(eng.current_stage))?.title ?? "Project"} · ${eng.company_name || ""}`,
+              link: projectPath(eng.engagement_ref),
+              statusBadge: `Step ${stepOfKey(String(eng.current_stage))?.number ?? 1} of ${STEPS.length}`,
             });
           }
         }
@@ -96,34 +97,6 @@ export async function GET(req: NextRequest) {
       }
     } catch (e) {
       console.warn("Search action items query error:", e);
-    }
-
-    // 4. Search Change Requests (RFCs)
-    try {
-      const { data: rfcs } = await supabaseAdmin
-        .from("client_change_requests")
-        .select("id, rfc_ref, title, description, status")
-        .ilike("client_email", exactIlike(email));
-
-      if (Array.isArray(rfcs)) {
-        for (const rfc of rfcs) {
-          const matchTitle = (rfc.title || "").toLowerCase().includes(query);
-          const matchRef = (rfc.rfc_ref || "").toLowerCase().includes(query);
-          const matchDesc = (rfc.description || "").toLowerCase().includes(query);
-          if (matchTitle || matchRef || matchDesc) {
-            results.push({
-              id: rfc.id,
-              category: "rfc",
-              title: `${rfc.rfc_ref}: ${rfc.title}`,
-              snippet: rfc.description,
-              link: "/client/change-requests",
-              statusBadge: rfc.status,
-            });
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Search RFCs query error:", e);
     }
 
     // 5. Search Shared Decisions

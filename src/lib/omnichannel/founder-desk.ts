@@ -14,6 +14,9 @@ import { markRepaired, openOrders, orderUrl, paymentPage, quoteForLead, sendOrde
 import { siteUrl } from "@/lib/payments/checkout";
 import { sendCard, whatsAppOpen, type InboundMessage } from "./channels";
 import { slotTitle } from "./chat-flows-pure";
+import { keepPicture } from "./founder-projects";
+import { PROJECT_HELP } from "./founder-projects-pure";
+import { LESSONS_HELP, runFounderLessons } from "./founder-lessons";
 import { isNo, isYes, matchPeople, waNumber, type FounderPlan, type PersonRow } from "./founder-actions-pure";
 
 /**
@@ -38,8 +41,9 @@ const HELP = [
   "- BIGGER 1001 2,999, 3 hours: the reason. The customer decides about the new price. CANNOT 1001: the reason. Then they pay nothing.",
   "- Payment page for Ravi, 5,000 for a logo, 90000 00001",
   "- Meeting with Ravi on Tuesday at 3, ravi@example.com",
-  "- New project for Ravi Stores: website, 25,000. Send the agreement to Ravi Stores.",
+  ...PROJECT_HELP,
   "- Answer ticket SUP-…: your words. Send an email to Ravi: your words.",
+  LESSONS_HELP,
   "",
   "Voice messages work the same way. Before anything goes to another person, I ask you for one yes.",
 ].join("\n");
@@ -62,6 +66,10 @@ export async function runFounderDesk(msg: InboundMessage): Promise<string | null
     await setQuestion(msg, null);
     return "All right. Nothing was sent.";
   }
+  // A picture may belong to the next sentence: "Ravi 60 percent: ...".
+  await keepPicture(msg, data?.pending);
+  const lesson = await runFounderLessons(msg, data?.pending);
+  if (lesson) return lesson;
   if (/^(help|commands?|what can (i|you) (do|say))[\s?.!]*$/i.test(text)) return HELP;
   const c = founderOrder(text);
   if (!c) return null;
@@ -122,8 +130,8 @@ async function wayTo(phone: string | null, email: string | null): Promise<{ chan
   if (wa && (await whatsAppOpen(wa))) return { channel: "whatsapp", chatId: wa, words: "on WhatsApp" };
   return email ? { channel: "email", chatId: null, words: `by email to ${email}` } : { channel: "admin", chatId: null, words: "as a link that you send yourself" };
 }
-type Desk = Extract<FounderPlan, { action: "lead_answer" | "lead_quote" | "lead_repaired" | "payment_page" | "book_meeting" | "create_engagement" | "send_agreement" | "answer_ticket" | "report" }>;
-export const isDesk = (p: FounderPlan): p is Desk => ["lead_answer", "lead_quote", "lead_repaired", "payment_page", "book_meeting", "create_engagement", "send_agreement", "answer_ticket", "report"].includes(p.action);
+type Desk = Extract<FounderPlan, { action: "lead_answer" | "lead_quote" | "lead_repaired" | "payment_page" | "book_meeting" | "answer_ticket" | "report" }>;
+export const isDesk = (p: FounderPlan): p is Desk => ["lead_answer", "lead_quote", "lead_repaired", "payment_page", "book_meeting", "answer_ticket", "report"].includes(p.action);
 const openOrderOf = async (leadId: string) => (await openOrders(["ask", "held", "sent", "accepted", "repaired"])).find((o) => o.lead_id === leadId && o.kind === "repair") ?? null;
 
 /** What will happen, in words, before the yes. A plain text means: this is not possible, and why. */
@@ -140,17 +148,6 @@ export async function previewDesk(p: Desk): Promise<{ ask: string; plan: Founder
     if (!email) return `**Please send me the email address of ${p.name}.** The invitation goes there.`;
     const note = slotProblem(slot, "Asia/Kolkata");
     return { plan: { ...p, email }, ask: `**Meeting with ${p.name}**\n- ${slotTitle(slot)}, 30 minutes on Google Meet, without a fee\n- Topic: ${p.topic || "your project"}\n- Invitation to ${email}${note ? "\n- This is a weekend." : ""}` };
-  }
-  if (p.action === "create_engagement") {
-    const known = p.email ? null : await oneLead(p.company || p.name), lead = known && typeof known !== "string" ? known : null, email = p.email ?? lead?.email;
-    if (!email) return `**Please send me the email address of ${p.name}.** The client signs in with it and sees the project there.`;
-    const plan = { ...p, email, phone: p.phone ?? lead?.whatsapp ?? lead?.phone ?? null, company: p.company ?? lead?.name ?? null };
-    return { plan, ask: `**New project for ${plan.company || p.name}**\n- ${p.project}${p.amount_rupees ? `, ${formatPaise(Math.round(p.amount_rupees * 100))}` : ""}\n- Contact: ${p.name}, ${email}\n- The client gets the invitation to the project page by email` };
-  }
-  if (p.action === "send_agreement") {
-    const e = await engagementNamed(p.name);
-    if (typeof e === "string") return e;
-    return { plan: { ...p, name: e.engagement_ref }, ask: `**Agreement for ${e.company_name}**\n- ${e.project_title || e.engagement_ref}\n- The link to read and sign goes out ${(await wayTo(e.contact_phone, e.contact_email)).words}` };
   }
   if (p.action === "answer_ticket") {
     const t = await ticketNamed(p.ticket);
@@ -170,14 +167,6 @@ export async function previewDesk(p: Desk): Promise<{ ask: string; plan: Founder
   return { plan: { ...p, name: String(l.no) } as FounderPlan, ask: `**${l.name} said no?**\nThen nobody writes to them again.` };
 }
 
-interface Engagement { id: string; engagement_ref: string; company_name: string; contact_name: string; contact_email: string; contact_phone: string | null; project_title: string | null }
-async function engagementNamed(name: string): Promise<Engagement | string> {
-  const rows = ((await must(supabaseAdmin.from("client_engagements").select("id, engagement_ref, company_name, contact_name, contact_email, contact_phone, project_title, created_at").order("created_at", { ascending: false }).limit(500))) ?? []) as Array<Engagement & { created_at: string }>;
-  const exact = rows.find((r) => r.engagement_ref.toLowerCase() === name.toLowerCase());
-  if (exact) return exact;
-  const words = name.toLowerCase().split(/\s+/), hit = rows.filter((r) => words.every((w) => `${r.company_name} ${r.contact_name} ${r.project_title}`.toLowerCase().includes(w)));
-  return hit.length === 1 ? hit[0] : hit.length ? `**Which project?**\n${hit.slice(0, 8).map((r) => `- ${r.engagement_ref}: ${r.company_name}, ${r.project_title ?? ""}`).join("\n")}` : `**There is no project for "${name}".** Say "create a project for ${name}" first.`;
-}
 interface Ticket { id: string; ticket_ref: string; subject: string; requester_name: string | null; requester_email: string | null; page_url: string | null; message: string | null }
 async function ticketNamed(ref: string): Promise<Ticket | string> {
   const t = (await must(supabaseAdmin.from("support_tickets").select("id, ticket_ref, subject, requester_name, requester_email, page_url, message").ilike("ticket_ref", `%${ref.replace(/[^\w-]/g, "")}`).order("created_at", { ascending: false }).limit(2))) as Ticket[] | null;
@@ -185,23 +174,6 @@ async function ticketNamed(ref: string): Promise<Ticket | string> {
 }
 
 export async function executeDesk(p: Desk, msg: InboundMessage): Promise<string> {
-  if (p.action === "create_engagement") {
-    const { createEngagement } = await import("@/lib/engagements/db");
-    const r = await createEngagement({ companyName: p.company || p.name, contactName: p.name, contactEmail: p.email!, contactPhone: p.phone, projectTitle: p.project, budgetRange: p.amount_rupees ? String(p.amount_rupees) : null, notes: "Created by the founder on WhatsApp", sendEmailImmediately: true });
-    return r.success && r.engagement ? `✅ **The project ${r.engagement.engagement_ref} is open.**\n${r.emailDispatched === false ? "The invitation could not be emailed; please send it from Admin → Engagements." : `The invitation is on its way to ${p.email}.`}\n${siteUrl()}/admin/engagements` : `**The project was not created.** ${r.error ?? "Please try again."}`;
-  }
-  if (p.action === "send_agreement") {
-    const e = await engagementNamed(p.name);
-    if (typeof e === "string") return e;
-    const url = `${siteUrl()}/engagement/${e.engagement_ref}/sow`, way = await wayTo(e.contact_phone, e.contact_email), text = "Your agreement is ready. You can read it and sign it online. It takes a few minutes.";
-    let ok = false;
-    if (way.channel === "whatsapp") ok = await sendCard("whatsapp", way.chatId!, { text: `**Agreement for ${e.project_title || "your project"}**\n${text}`, button: "Open the agreement", url });
-    if (!ok) {
-      const [{ sendEmail }, { default: ServiceOrderEmail }, { createElement }] = await Promise.all([import("@/lib/email/send-email"), import("@/emails/service-order-email"), import("react")]);
-      ok = (await sendEmail({ to: e.contact_email, from: "vikash", replyTo: "hello", subject: `Agreement for ${e.project_title || "your project"}`, category: "transactional", eventType: "service-order", templateKey: "service-order", idempotencyKey: `founder-agreement:${msg.externalId}`, react: createElement(ServiceOrderEmail, { name: e.contact_name, title: "Your agreement is ready", paragraphs: [text, "The work starts after both sides have signed and the first half is paid."], facts: [{ label: "Project", value: e.project_title || e.engagement_ref }], button: "Open the agreement", url, number: e.engagement_ref }) })).success;
-    }
-    return ok ? `✅ **The agreement went out to ${e.contact_name}.**\n${url}` : `**It could not be sent.** Please send this link yourself:\n${url}`;
-  }
   if (p.action === "answer_ticket") {
     const t = await ticketNamed(p.ticket);
     if (typeof t === "string") return t;

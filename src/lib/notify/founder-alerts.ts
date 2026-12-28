@@ -50,8 +50,8 @@ export function founderWhatsApp(env: Readonly<Record<string, string | undefined>
 /** What a client or user can send from the portal and the app, and where it is answered. */
 const CLIENT_REQUESTS = {
   message: { title: "💬 Client message", about: "Message", place: "Messages" },
-  change_request: { title: "📝 Change request", about: "About", place: "Engagements" },
-  correction: { title: "✏️ Correction of client details", about: "Change", place: "Engagements" },
+  change_request: { title: "📝 Change request", about: "About", place: "Projects" },
+  correction: { title: "✏️ Correction of client details", about: "Change", place: "Projects" },
   problem: { title: "🐞 Problem report", about: "Problem", place: "Support" },
   beta: { title: "🧪 Beta request", about: "Product", place: "Beta Requests" },
 } as const;

@@ -28,7 +28,7 @@ export default async function StaffProjectsPage() {
       .in("id", engIds));
     (engs || []).forEach((e) => {
       titleMap.set(e.id, {
-        title: e.project_title || e.company_name || "Engagement",
+        title: e.project_title || e.company_name || "Project",
         ref: e.engagement_ref || "",
       });
     });
@@ -48,7 +48,7 @@ export default async function StaffProjectsPage() {
                     href={`/staff/projects/${a.engagement_id}`}
                     className="block hover:bg-slate-50 -mx-4 -my-3 px-4 py-3 rounded-lg"
                   >
-                    <p className="font-medium text-slate-900">{meta?.title || "Engagement"}</p>
+                    <p className="font-medium text-slate-900">{meta?.title || "Project"}</p>
                     <p className="text-xs text-slate-500">
                       {a.assignment_role}
                       {meta?.ref ? ` · ${meta.ref}` : ""}
@@ -56,7 +56,7 @@ export default async function StaffProjectsPage() {
                   </Link>
                 ) : (
                   <>
-                    <p className="font-medium text-slate-900">{meta?.title || "Engagement"}</p>
+                    <p className="font-medium text-slate-900">{meta?.title || "Project"}</p>
                     <p className="text-xs text-slate-500">{a.assignment_role}</p>
                   </>
                 )}

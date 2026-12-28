@@ -88,7 +88,7 @@ export function RatingSheet({
       <label className="mt-4 flex cursor-pointer items-start gap-3 text-[13px] leading-snug text-[var(--lit-text-muted,#52677C)]">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0EA5E9]" />
         <span>
-          I allow Logic&nbsp;Intelligence&nbsp;Technologies to review this reply and the conversation it came from to improve Logic Super Intelligence. Reviews are done by our team only.
+          I allow Logic&nbsp;Intelligence&nbsp;Technologies to review this reply and the conversation it came from to improve Logic Super Intelligence. Only our own team reads it, and we may keep a short lesson from it with your name and details taken out.
         </span>
       </label>
       {error ? <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">{error}</p> : null}

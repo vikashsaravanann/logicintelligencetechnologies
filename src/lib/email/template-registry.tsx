@@ -31,10 +31,6 @@ import OnboardingInvitationEmail from "@/emails/onboarding-invitation-email";
 import QuotationEmail from "@/emails/quotation-email";
 import ConsultationBookingConfirmationEmail from "@/emails/consultation-booking-confirmation-email";
 import ConsultationRegistrationReceivedEmail from "@/emails/consultation-registration-received-email";
-import EngagementPortalInvitationEmail from "@/emails/engagement-portal-invitation-email";
-import StageApprovedClientEmail from "@/emails/stage-approved-client-email";
-import StageSubmissionAdminAlertEmail from "@/emails/stage-submission-admin-alert-email";
-import StageSubmissionClientReceiptEmail from "@/emails/stage-submission-client-receipt-email";
 import StaffWorkspaceInvitationEmail from "@/emails/staff-workspace-invitation-email";
 import StaffPasswordChangedEmail from "@/emails/staff-password-changed-email";
 import ProjectInvitationEmail from "@/emails/project-invitation-email";
@@ -603,97 +599,6 @@ export const EMAIL_TEMPLATE_REGISTRY: Record<string, TemplateDefinition> = {
     subject: "Scheduled maintenance completed",
     getElement: () => (
       <AdminGenericEmail message="Scheduled maintenance window completed successfully." />
-    ),
-  },
-  "engagement-portal-invitation": {
-    key: "engagement-portal-invitation",
-    name: "Engagement Portal Invitation",
-    category: "lifecycle",
-    description: "Invites client stakeholders to access their dedicated client lifecycle engagement portal.",
-    defaultSender: "hello@logicintelligencetechnologies.in",
-    replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Your Client Lifecycle & Project Portal: Apex Logistics",
-    getElement: () => (
-      <EngagementPortalInvitationEmail
-        recipientName="Marcus Vance"
-        companyName="Apex Logistics"
-        projectTitle="Enterprise AI & Cloud Infrastructure Architecture"
-        engagementRef="ENG-2026-LIT-SAMPLE"
-        portalUrl="https://www.logicintelligencetechnologies.in/engagement/ENG-2026-LIT-SAMPLE"
-        workspaceUrl="https://www.logicintelligencetechnologies.in/client/login?ref=ENG-2026-LIT-SAMPLE"
-      />
-    ),
-  },
-  "stage-approved-client": {
-    key: "stage-approved-client",
-    name: "Stage Approved Client Notification",
-    category: "lifecycle",
-    description: "Notifies client when a submitted engagement stage is officially verified and approved.",
-    defaultSender: "hello@logicintelligencetechnologies.in",
-    replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Done: the agreement. Next: the first payment",
-    getElement: () => (
-      <StageApprovedClientEmail
-        recipientName="Marcus Vance"
-        companyName="Apex Logistics"
-        engagementRef="ENG-2026-LIT-SAMPLE"
-        approvedStageOrdinal={4}
-        approvedStageTitle="the agreement"
-        nextStageOrdinal={5}
-        nextStageTitle="the first payment"
-        nextStageUrl="https://www.logicintelligencetechnologies.in/portal"
-        adminNotes="Thank you for the quick signature."
-      />
-    ),
-  },
-  "stage-submission-admin-alert": {
-    key: "stage-submission-admin-alert",
-    name: "Stage Submission Admin Alert",
-    category: "operational",
-    description: "Alerts engineering administrators when a client submits stage artifacts requiring review.",
-    defaultSender: "system@logicintelligencetechnologies.in",
-    replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "Apex Logistics has sent something: the agreement",
-    getElement: () => (
-      <StageSubmissionAdminAlertEmail
-        companyName="Apex Logistics"
-        contactName="Marcus Vance"
-        contactEmail="marcus@apexlogistics.com"
-        engagementRef="ENG-2026-LIT-SAMPLE"
-        stageOrdinal={4}
-        stageTitle="the agreement"
-        submittedSummary="The signed agreement"
-        detailsList={[
-          { label: "Document Reference", value: "SOW-2026-APEX-01" },
-          { label: "Signatory", value: "Marcus Vance (VP Engineering)" },
-        ]}
-        adminPortalUrl="https://www.logicintelligencetechnologies.in/admin"
-      />
-    ),
-  },
-  "stage-submission-client-receipt": {
-    key: "stage-submission-client-receipt",
-    name: "Stage Submission Client Receipt",
-    category: "lifecycle",
-    description: "Acknowledges receipt of client stage submission with record verification.",
-    defaultSender: "hello@logicintelligencetechnologies.in",
-    replyTo: "hello@logicintelligencetechnologies.in",
-    subject: "We have received it: the agreement",
-    getElement: () => (
-      <StageSubmissionClientReceiptEmail
-        recipientName="Marcus Vance"
-        companyName="Apex Logistics"
-        engagementRef="ENG-2026-LIT-SAMPLE"
-        stageOrdinal={4}
-        stageTitle="the agreement"
-        submittedSummary="The signed agreement"
-        detailsList={[
-          { label: "Document Reference", value: "SOW-2026-APEX-01" },
-          { label: "Status", value: "We look at it now" },
-        ]}
-        portalUrl="https://www.logicintelligencetechnologies.in/portal"
-        nextStageTitle="the first payment"
-      />
     ),
   },
   "staff-workspace-invitation": {

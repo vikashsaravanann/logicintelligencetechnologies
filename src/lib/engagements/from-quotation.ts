@@ -9,11 +9,12 @@ import { TIMELINE_NOT_SET } from '@/lib/quotations/pricing';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { must } from '@/lib/supabase/read';
 import type { QuotationLineItem, QuotationRecord } from '@/types/quotations';
-import { emailClient, emailFounder, stepNotice, tellWorkspace } from './announce';
 import { AUTO_LIMIT_PAISE } from '@/lib/orders/rules';
-import { createEngagement, getEngagementByRef, getStageByKey, submitStageAction } from './db';
+import { loadProject, move, openNext, snap } from '@/lib/projects/engine';
+import { tellClient } from '@/lib/projects/news';
+import { createEngagement, getEngagementByRef } from './db';
 import { calculateEngagementFinancials, getFinancialsForEngagement } from './financials';
-import { AFTER_ACCEPTANCE, type ClientEngagement, type CreateEngagementInput, type StageKey } from './types';
+import { AFTER_ACCEPTANCE, isStageDone, type ClientEngagement, type CreateEngagementInput, type StageKey } from './types';
 
 export type QuotationProject =
   | { ok: true; engagementId: string; engagementRef: string; /** This run told the client. */ welcomed: boolean; /** The project had already gone further and was not touched. */ leftAlone: boolean }
@@ -78,11 +79,6 @@ async function applyAcceptance(engagement: ClientEngagement, quotationId: string
           contract_subtotal: money.subtotal,
           discount_amount: price.discountAmount,
           gst_applicable: price.gstApplicable,
-          contract_value: money.totalFormatted,
-          gst_amount: money.gstFormatted,
-          deposit_amount: money.depositFormatted,
-          settlement_amount: money.settlementFormatted,
-          commercial_items: money.scopeItems,
         },
         updated_at: now,
       })
@@ -92,25 +88,11 @@ async function applyAcceptance(engagement: ClientEngagement, quotationId: string
   );
   if (!claimed?.length) return 'already';
 
-  const snapshots: Partial<Record<StageKey, Record<string, unknown>>> = {
-    proposal: { subtotal: money.subtotalFormatted, totalPayable: money.totalFormatted, deposit: money.depositFormatted, settlement: money.settlementFormatted, commercialItems: money.scopeItems },
-    'initial-invoice': { amount: money.depositFormatted },
-    'final-payment': { amount: money.settlementFormatted },
-  };
   for (const s of stages) {
     const status = AFTER_ACCEPTANCE[s.stage_key as StageKey];
-    const amounts = snapshots[s.stage_key as StageKey];
-    if (!status && !amounts) continue;
-    await must(
-      supabaseAdmin
-        .from('engagement_stages')
-        .update({
-          ...(status ? { status, unlocked_at: now, completed_at: status === 'completed' ? now : null } : {}),
-          ...(amounts ? { snapshot: { ...((s.snapshot as Record<string, unknown>) ?? {}), ...amounts } } : {}),
-          updated_at: now,
-        })
-        .eq('id', s.id),
-    );
+    // Requirements that he has sent stay done; only a project without them shows "Not needed".
+    if (!status || (s.stage_key === 'checklist' && isStageDone(s.status))) continue;
+    await must(supabaseAdmin.from('engagement_stages').update({ status, unlocked_at: now, completed_at: status === 'completed' ? now : null, updated_at: now }).eq('id', s.id));
   }
   return 'applied';
 }
@@ -131,8 +113,6 @@ async function open(quotationId: string): Promise<QuotationProject> {
     const result = await createEngagement({
       id,
       startAt: 'sow',
-      announce: false,
-      sendEmailImmediately: false,
       companyName: quotation.company_name?.trim() || contact,
       contactName: contact,
       contactEmail: quotation.recipient_email,
@@ -143,7 +123,6 @@ async function open(quotationId: string): Promise<QuotationProject> {
       metadata: { created_via: 'accepted_quotation', accepted_quotation_id: quotation.id, proposal_data: proposal, proposal_released: true },
     });
     if (!result.success && !result.duplicate) return { ok: false, error: result.error ?? 'The project could not be created.' };
-    if (result.linkError) await recordFailure('client record of a project', `${quotation.quotation_ref}: ${result.linkError}`);
     made = result.success;
     engagement = await load();
   }
@@ -156,12 +135,7 @@ async function open(quotationId: string): Promise<QuotationProject> {
     const linked = await must(supabaseAdmin.from('quotations').update({ engagement_id: engagement.id }).eq('id', quotation.id).is('engagement_id', null).select('id'));
     tell = Boolean(linked?.length) && applied !== 'left';
   }
-  if (tell) {
-    const notice = stepNotice('accepted', engagement, 'sow');
-    await tellWorkspace(engagement, notice);
-    await emailClient(engagement, notice, `project-open:${quotation.id}`);
-    await emailFounder(engagement, notice);
-  }
+  if (tell) await tellClient(engagement, { step: 'sow', title: 'Thank you for accepting the quotation', text: 'The next step is the agreement. Please read it and sign it online. It takes a few minutes.', key: `accepted:${quotation.id}` });
   return { ok: true, engagementId: engagement.id, engagementRef: engagement.engagement_ref, welcomed: tell, leftAlone: applied === 'left' };
 }
 
@@ -184,15 +158,15 @@ export async function openProjectForQuotation(quotationId: string): Promise<Quot
  */
 export async function confirmSignedAgreement(engagementRef: string): Promise<boolean> {
   try {
-    const engagement = await getEngagementByRef(engagementRef);
-    const quotationId = (engagement?.metadata as { accepted_quotation_id?: string } | null)?.accepted_quotation_id;
-    const quotation = engagement && quotationId ? await getQuotationById(quotationId) : null;
-    if (!engagement || !quotation || quotation.status !== 'accepted' || quotation.total_payable_paise > AUTO_LIMIT_PAISE) return false;
-    if (Math.round(getFinancialsForEngagement(engagement).totalAmount * 100) !== quotation.total_payable_paise) return false;
-    const stage = await getStageByKey(engagement.id, 'sow');
-    if (stage?.status !== 'under_review' || !(stage.snapshot as { signedAt?: string } | null)?.signedAt) return false;
-    const result = await submitStageAction({ engagement, stageKey: 'sow', action: 'admin_approve_stage', payload: {}, actorRole: 'admin', actorId: 'rule: accepted quotation within the automatic limit' });
-    if (!result.success) throw new Error(result.error ?? 'The signature could not be confirmed.');
+    const p = await loadProject(engagementRef);
+    const quotationId = (p?.row.metadata as { accepted_quotation_id?: string } | null)?.accepted_quotation_id;
+    const quotation = p && quotationId ? await getQuotationById(quotationId) : null;
+    if (!p || !quotation || quotation.status !== 'accepted' || quotation.total_payable_paise > AUTO_LIMIT_PAISE) return false;
+    if (Math.round(getFinancialsForEngagement(p.row).totalAmount * 100) !== quotation.total_payable_paise || !snap(p, 'sow').signedAt) return false;
+    const moved = await move(p, { key: 'sow', from: ['under_review'], to: 'approved', by: 'rule: accepted quotation within the limit', action: 'agreement_confirmed' });
+    // An earlier run may have stopped between the two steps.
+    if (moved || p.steps.sow.status === 'approved') await openNext(p.row.id, 'sow');
+    if (!moved) return false;
     return true;
   } catch (error) {
     await recordFailure('signed agreement', `${engagementRef}: ${error instanceof Error ? error.message : String(error)}`);

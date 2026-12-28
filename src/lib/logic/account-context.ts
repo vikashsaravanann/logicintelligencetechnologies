@@ -1,3 +1,4 @@
+import { stepOfKey } from "@/lib/projects/steps";
 import "server-only";
 import { getUserPortalData } from "@/app/(portal)/settings/actions/portal";
 
@@ -34,7 +35,7 @@ export async function accountContext(): Promise<string> {
     list("Invoices", d.invoices, (i) => `${i.invoice_code ?? "Invoice"} — ${i.description ?? ""} — ${i.currency === "INR" || !i.currency ? `₹${i.amount}` : `${i.currency} ${i.amount}`} — ${i.status}${i.due_date ? `, due ${day(i.due_date)}` : ""}`),
     list("Support tickets", d.supportTickets, (t) => `${t.ticket_ref ?? "Ticket"} — "${String(t.subject ?? "").slice(0, 80)}" — ${t.status}, opened ${day(t.created_at)}${t.resolution_notes ? ` — resolution: ${String(t.resolution_notes).slice(0, 120)}` : ""}`),
     list("Projects", d.projects, (p) => `${p.name} (${p.project_code ?? ""}) — ${p.lifecycle_status ?? p.status}${typeof p.progress === "number" ? `, ${p.progress}% done` : ""}${p.due_date ? `, due ${day(p.due_date)}` : ""}`),
-    list("Engagements", d.engagements, (e) => `${e.project_title ?? e.engagement_ref} — stage: ${e.current_stage ?? e.status}`),
+    list("Projects", d.engagements, (e) => `${e.project_title ?? e.engagement_ref} — step: ${stepOfKey(String(e.current_stage))?.title ?? e.status}`),
     list("Quotations", d.quotations, (q) => `${q.quotation_ref} — ${q.project_title} — ${rupees(q.total_payable_paise)} — ${q.status}${q.valid_until ? `, valid until ${day(q.valid_until)}` : ""}`),
     d.onboarding.length ? `Onboarding forms submitted: ${d.onboarding.length} (latest ${day(d.onboarding[0].created_at)}, ${d.onboarding[0].status})` : "Onboarding forms: none",
   ];

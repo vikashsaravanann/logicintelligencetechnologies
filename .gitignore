@@ -109,3 +109,8 @@ apps/logic-mobile/android/.gradle/
 apps/logic-mobile/ios/App/Pods/
 apps/logic-mobile/ios/App/build/
 npm-audit.json
+
+# Local scratch: reports, research notes and test output never belong in the public repo
+reports/
+research_notes/
+test-results/

@@ -14,25 +14,25 @@
 
 | Master Code | Document Title | Uploaded PDF Master | Pages | Lifecycle Stages | Core Purpose |
 |---|---|---|:---:|:---:|---|
-| **LIT / 01** | Statement of Work & Service Agreement | `LIT-01-SOW-Service-Agreement.pdf` | 11 | Stage 5 (SOW) | Binding Master Services Agreement with 23 sections, IP assignment, warranty, and 2-milestone payment schedule. |
+| **LIT / 01** | Statement of Work & Service Agreement | `LIT-01-SOW-Service-Agreement.pdf` | 11 | step "Agreement" (SOW) | Binding Master Services Agreement with 23 sections, IP assignment, warranty, and 2-milestone payment schedule. |
 | **LIT / 02** | Project Proposal & Commercial Quotation | `LIT-02-Proposal-Commercial-Quotation.pdf` | 7 | Stages 3 & 4 | Comprehensive 14-section commercial proposal, itemized pricing, solution architecture, and formal client acceptance. |
-| **LIT / 03** | Client Onboarding & Access Guide | `LIT-03-Client-Onboarding-Guide.pdf` | 6 | Stage 7 | 13-topic technical intake, delegated provider invitation workflow (GitHub, Supabase, Vercel, DNS, Cloud), strict zero-secrets policy. |
-| **LIT / 04** | Project Scope & Technical Specification | `LIT-04-Technical-Specification.pdf` | 10 | Stage 8 | 22-section engineering blueprint, BR-xx, FR-xx, NFR, actual architecture, APIs, schema, and bilateral technical signoff. |
-| **LIT / 05** | Delivery Acceptance Report | `LIT-05-Delivery-Acceptance-Report.pdf` | 6 | Stage 10 | 15-section verification report, evidence-backed PASS/PENDING/FAIL testing results, deployment SHA, outstanding items, and formal client signoff. |
-| **LIT / 06** | Change Request & Additional Work Order | `LIT-06-Change-Request.pdf` | 4 | Stage 9 | 9-section bilateral governed scope change workflow: technical, schedule, and commercial impact assessment. |
-| **LIT / 07** | Maintenance & Support Agreement | `LIT-07-Maintenance-Support-Agreement.pdf` | 7 | Stage 13 | 20-section SLA agreement: covered systems, S1-S4 incident response, maintenance windows, backups, and ticket workflows. |
-| **SOP / 50** | 50-Point Enterprise Deployment Checklist | `LIT_50_Point_Enterprise_Deployment_Checklist.pdf` | 21 | Stage 1 | 8-phase engineering master SOP covering 50 production-grade AI & cloud architecture checkpoints. |
+| **LIT / 03** | Client Onboarding & Access Guide | `LIT-03-Client-Onboarding-Guide.pdf` | 6 | step "Onboarding" | 13-topic technical intake, delegated provider invitation workflow (GitHub, Supabase, Vercel, DNS, Cloud), strict zero-secrets policy. |
+| **LIT / 04** | Project Scope & Technical Specification | `LIT-04-Technical-Specification.pdf` | 10 | step "Onboarding" | 22-section engineering blueprint, BR-xx, FR-xx, NFR, actual architecture, APIs, schema, and bilateral technical signoff. |
+| **LIT / 05** | Delivery Acceptance Report | `LIT-05-Delivery-Acceptance-Report.pdf` | 6 | step "Delivery and acceptance" | 15-section verification report, evidence-backed PASS/PENDING/FAIL testing results, deployment SHA, outstanding items, and formal client signoff. |
+| **LIT / 06** | Change Request & Additional Work Order | `LIT-06-Change-Request.pdf` | 4 | step "Development" | 9-section bilateral governed scope change workflow: technical, schedule, and commercial impact assessment. |
+| **LIT / 07** | Maintenance & Support Agreement | `LIT-07-Maintenance-Support-Agreement.pdf` | 7 | step "Handover and support" | 20-section SLA agreement: covered systems, S1-S4 incident response, maintenance windows, backups, and ticket workflows. |
+| **SOP / 50** | 50-Point Enterprise Deployment Checklist | `LIT_50_Point_Enterprise_Deployment_Checklist.pdf` | 21 | step "Requirements" | 8-phase engineering master SOP covering 50 production-grade AI & cloud architecture checkpoints. |
 
 ---
 
 ## 2. Field Ownership Contract & Permissions
 
-Every persisted field across the 13 stages is strictly classified under one of four authoritative owner tiers:
+Every persisted field across the nine steps is strictly classified under one of four authoritative owner tiers:
 
 1. **`SYSTEM`**:
    - Cryptographically derived, immutable document references (`LIT-SOW-...`, `LIT-PROPOSAL-...`, `LIT-TECHSPEC-...`, `LIT-DELIVERY-...`, `LIT-CR-...`).
    - Server-calculated financial values in integer paise (₹).
-   - Server-computed 50/50 payment milestone splits (Stage 6 and Stage 11).
+   - Server-computed 50/50 payment milestone splits (step "Advance payment" and step "Final payment").
    - Document SHA-256 integrity digests, generation timestamps, and transition timestamps.
    - Bank confirmation dates recorded from Super Admin audited RPC reconciliation events.
    - Deployed commit SHAs, test suite execution counts, and verified build tags.
@@ -82,7 +82,7 @@ Every persisted field across the 13 stages is strictly classified under one of f
 | p. 8 | 10 Acceptance Criteria | Submit, Review, Respond, Resolve, Accept workflow | `LIT_ADMIN` | Clear 5-step visual flow and review window policy | `engagement_stages.snapshot.acceptance_rules` | Section 10 Acceptance Procedure |
 | p. 8 | 11 Commercial Terms | Itemized deliverables, Subtotal, GST, Total | `SYSTEM` + `LIT_ADMIN` | Calculated breakdown from approved Proposal quote | `proposals.total_paise`, snapshot | Section 11 Commercial Terms table |
 | p. 8 | 12 Payment Schedule | **Exactly 2 Milestones (50% / 50%)** | `SYSTEM` | Milestone 1 (50% post-SOW) & Milestone 2 (50% post-Delivery) | `engagement_stages.snapshot.payment_schedule` | Section 12 Payment Schedule (2 Rows) |
-| p. 9 | 13 Change Control | LIT-06 change procedure explainer | `LIT_ADMIN` | Information card linking to Stage 9 Change Request workflow | `engagement_stages.snapshot.change_control` | Section 13 Change Control note |
+| p. 9 | 13 Change Control | LIT-06 change procedure explainer | `LIT_ADMIN` | Information card linking to step "Development" Change Request workflow | `engagement_stages.snapshot.change_control` | Section 13 Change Control note |
 | p. 9 | 14 Intellectual Property | IP assignment upon full settlement clause | `LIT_ADMIN` | Legal accordion explaining IP ownership and open-source licenses | `engagement_stages.snapshot.ip_terms` | Section 14 IP Terms |
 | p. 9 | 15 Confidentiality | Non-disclosure obligations and survival period | `LIT_ADMIN` | Confidentiality terms disclosure card | `engagement_stages.snapshot.confidentiality` | Section 15 Confidentiality |
 | p. 10| 16 Security & Data | Least-privilege, secret hygiene, encrypted data | `LIT_ADMIN` | Security commitment highlights and safe intake rules | `engagement_stages.snapshot.security` | Section 16 Security Standards |
@@ -110,10 +110,10 @@ Every persisted field across the 13 stages is strictly classified under one of f
 | p. 6 | 08 Implementation Plan | Discover, Design, Build, Test, Launch phases | `LIT_ADMIN` | 5-phase delivery roadmap with expected completion gates | `proposals.implementation_plan` | Section 08 Implementation Plan |
 | p. 6 | 09 Timeline | Indicative W1..W10 schedule (tailored per scope) | `LIT_ADMIN` | Visual timeline chart reflecting actual agreed scope | `proposals.timeline_json` | Section 09 Timeline chart |
 | p. 6 | 10 Commercial Quote | Itemized line items, Quantity, Rate, Total | `LIT_ADMIN` + `SYSTEM` | Itemized pricing table; shows coupon discount if applied | `quotation_items`, `proposals.subtotal_paise` | Section 10 Commercial Table |
-| p. 6 | 11 Payment Milestones | **2 Milestones (50% Initial / 50% Final)** | `SYSTEM` | Stage 6 (50% Deposit) & Stage 11 (50% Final Balance) | `proposals.payment_milestones` | Section 11 Payment Schedule |
+| p. 6 | 11 Payment Milestones | **2 Milestones (50% Initial / 50% Final)** | `SYSTEM` | step "Advance payment" (50% Deposit) & step "Final payment" (50% Final Balance) | `proposals.payment_milestones` | Section 11 Payment Schedule |
 | p. 7 | 12 Assumptions | Deliverables limits, client feedback turnaround | `LIT_ADMIN` | Clear list of scope assumptions and client responsibilities | `proposals.assumptions_json` | Section 12 Assumptions callout |
 | p. 7 | 13 Optional Add-ons | Optional enhancements (unpriced unless selected) | `LIT_ADMIN` | Optional services selector (only if approved by LIT) | `proposals.optional_addons_json` | Section 13 Add-ons table |
-| p. 7 | 14 Next Steps | Review → Accept (Stage 4) → SOW (Stage 5) | `SYSTEM` | Clear call-to-action buttons: Accept or Request Changes | UI Flow: Stage 3 to Stage 4 | Section 14 Next Steps |
+| p. 7 | 14 Next Steps | Review → Accept (step "Quotation") → SOW (step "Agreement") | `SYSTEM` | Clear call-to-action buttons: Accept or Request Changes | UI Flow: step "Quotation" to step "Quotation" | Section 14 Next Steps |
 
 ---
 
@@ -134,8 +134,8 @@ Every persisted field across the 13 stages is strictly classified under one of f
 | p. 5 | 09 Integrations | Payment gateway, Email/SMS, WhatsApp, Analytics | `CLIENT` | Provider checklist with team invitation confirmation | `engagement_stages.snapshot.integrations` | Section 09 Integrations table |
 | p. 5 | 10 Security Rules | Least privilege, MFA, secret hygiene | `SYSTEM` | Interactive security compliance checklist | Security verification state | Section 10 Security checklist |
 | p. 5 | 11 Communication | Official emails, project channel, meeting cadence | `LIT_ADMIN` | Display of assigned engineers, channels, and update times | `engagement_stages.snapshot.comm_plan` | Section 11 Communication plan |
-| p. 6 | 12 Delivery Process | Specify → Build → Review → Accept → Handover | `SYSTEM` | Delivery lifecycle overview linked to Stage 8-12 | Lifecycle definition | Section 12 Delivery Process |
-| p. 6 | 13 Support & SLA | Warranty summary and defect reporting guide | `LIT_ADMIN` | Warranty terms recap and links to Stage 13 support | `engagement_stages.snapshot.support_info` | Section 13 Support Overview |
+| p. 6 | 12 Delivery Process | Specify → Build → Review → Accept → Handover | `SYSTEM` | Delivery lifecycle overview linked to step "Onboarding"-12 | Lifecycle definition | Section 12 Delivery Process |
+| p. 6 | 13 Support & SLA | Warranty summary and defect reporting guide | `LIT_ADMIN` | Warranty terms recap and links to step "Handover and support" support | `engagement_stages.snapshot.support_info` | Section 13 Support Overview |
 
 ---
 
@@ -146,7 +146,7 @@ Every persisted field across the 13 stages is strictly classified under one of f
 | p. 1 | Cover Page | Project Scope & Technical Specification | `SYSTEM` + `LIT_ADMIN` | Technical blueprint header with spec reference and version | `engagement_stages.snapshot.tech_spec_ref`| Header & Document Control |
 | p. 2 | Document Control | Document Information & Revision History | `SYSTEM` | Specification version control and revision log | `engagement_stages.snapshot.spec_history` | Page 2 Document Control block |
 | p. 3 | 01 Exec Summary | Application type, Primary users, Hosting, DB, Auth | `LIT_ADMIN` | Executive technical summary card grid | `engagement_stages.snapshot.exec_summary` | Section 01 Exec Summary |
-| p. 3 | 02 Business Reqs | BR-01..BR-xx, Requirement, Priority, Source | `LIT_ADMIN` + `CLIENT` | Business requirements table with traceability to Stage 2 | `engagement_stages.snapshot.business_reqs` | Section 02 Business Reqs |
+| p. 3 | 02 Business Reqs | BR-01..BR-xx, Requirement, Priority, Source | `LIT_ADMIN` + `CLIENT` | Business requirements table with traceability to step "Requirements" | `engagement_stages.snapshot.business_reqs` | Section 02 Business Reqs |
 | p. 3 | 03 Functional Reqs | FR-01..FR-xx, System behavior, Priority, AC ref | `LIT_ADMIN` | Functional requirements table with linked AC IDs | `engagement_stages.snapshot.functional_reqs`| Section 03 Functional Reqs |
 | p. 4 | 04 Non-Functional | Performance, Availability, Security, Accessibility | `LIT_ADMIN` | NFR table with measurable numeric targets | `engagement_stages.snapshot.nfr_targets` | Section 04 NFR table |
 | p. 4 | 05 System Architecture| Comprehensive component & flow architecture | `LIT_ADMIN` | High-resolution architecture blueprint and component inventory | `engagement_stages.snapshot.sys_architecture`| Section 05 Architecture diagram |

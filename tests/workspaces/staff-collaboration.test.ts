@@ -24,6 +24,9 @@ const {
   validateWalletUpload,
 } = require("../../src/lib/workspaces/wallet-service");
 
+const { STEPS } = require("../../src/lib/projects/steps") as typeof import("../../src/lib/projects/steps");
+const { projectForStaffPage, stepsForStaffPage } = require("../../src/app/admin/workspaces/[id]/projects/[projectId]/steps") as typeof import("../../src/app/admin/workspaces/[id]/projects/[projectId]/steps");
+
 const { hashInvitationToken } = require("../../src/lib/collaboration/project-collaboration-service");
 
 const readCode = (relPath: string) => fs.readFileSync(relPath, "utf8");
@@ -119,44 +122,43 @@ test("Staff Document Wallet: enforces owner path prefix and tenant isolation", (
   );
 });
 
-test("13-Stage Redaction Engine: redacts Stage 6 and Stage 11 for non-super-admin staff", () => {
-  const mockStages = [
-    { key: "discovery", ordinal: 2, title: "Discovery & Requirements", description: "Technical scoping", status: "completed" },
-    { key: "initial-invoice", ordinal: 6, title: "Initial 50% Advance", description: "Advance billing of INR 250,000", status: "completed", estimated_cost_inr: 250000 },
-    { key: "technical-spec", ordinal: 8, title: "Technical Specifications", description: "Architecture blueprints", status: "in_progress" },
-    { key: "final-payment", ordinal: 11, title: "Final 50% Deployment Payment", description: "Final milestone invoice", status: "pending", estimated_cost_inr: 250000 },
-    { key: "handover", ordinal: 12, title: "Codebase Handover & IP Assignment", description: "Repository transfer", status: "pending" },
-  ];
-
-  // 1. When viewed by staff (isSuperAdmin = false)
-  const staffView = redactJourneyForStaff(mockStages, false);
-
-  const stage6 = staffView.find((s) => s.key === "initial-invoice");
-  const stage11 = staffView.find((s) => s.key === "final-payment");
-  const stage8 = staffView.find((s) => s.key === "technical-spec");
-
-  assert.ok(stage6, "Stage 6 must exist");
-  assert.strictEqual(stage6.status, "locked", "Stage 6 status must be forced to 'locked' for staff");
-  assert.strictEqual(stage6.description, RESTRICTED_STAGE_PLACEHOLDER, "Stage 6 description must be redacted");
-  assert.strictEqual((stage6 as any).estimated_cost_inr, undefined, "Commercial price must be completely removed");
-
-  assert.ok(stage11, "Stage 11 must exist");
-  assert.strictEqual(stage11.status, "locked", "Stage 11 status must be forced to 'locked' for staff");
-  assert.strictEqual(stage11.description, RESTRICTED_STAGE_PLACEHOLDER, "Stage 11 description must be redacted");
-  assert.strictEqual((stage11 as any).estimated_cost_inr, undefined, "Commercial price must be completely removed");
-
-  assert.ok(stage8, "Technical spec stage must be visible");
-  assert.strictEqual(stage8.status, "in_progress", "Non-financial stages must retain status");
-  assert.strictEqual(stage8.description, "Architecture blueprints", "Non-financial description preserved");
-
-  // 2. When viewed by Super Admin (isSuperAdmin = true)
-  const adminView = redactJourneyForStaff(mockStages, true);
-  const adminStage6 = adminView.find((s) => s.key === "initial-invoice");
-  assert.strictEqual(adminStage6?.status, "completed", "Super Admin sees original stage status");
-  assert.strictEqual(adminStage6?.description, "Advance billing of INR 250,000", "Super Admin sees full commercial description");
+test("Nine steps: staff never see the two payment steps, and every other step keeps its state", () => {
+  const steps = STEPS.map((s) => ({ key: s.key, ordinal: s.number, title: s.title, description: `About ${s.title}`, status: s.number < 6 ? "approved" : s.number === 6 ? "in_progress" : "locked", subtotal: 250000, invoices: ["LIT-INV-1"], estimated_cost_inr: 250000 }));
+  assert.equal(steps.length, 9);
+  const forStaff = redactJourneyForStaff(steps, false);
+  const money = forStaff.filter((s: any) => s.isRestricted).map((s) => s.key);
+  assert.deepEqual(money, ["initial-invoice", "final-payment"], "step 4 and step 8, and only these");
+  for (const s of forStaff as any[]) {
+    if (money.includes(s.key)) {
+      assert.strictEqual(s.status, "locked");
+      assert.strictEqual(s.description, RESTRICTED_STAGE_PLACEHOLDER);
+      assert.doesNotMatch(JSON.stringify(s), /250000|LIT-INV/, "nothing about money is left");
+    } else {
+      const own = steps.find((x) => x.key === s.key)!;
+      assert.deepEqual([s.status, s.description], [own.status, own.description]);
+      assert.deepEqual([s.subtotal, s.invoices], [undefined, undefined]);
+    }
+  }
+  assert.deepEqual(redactJourneyForStaff(steps, true), steps, "the Super Admin sees everything");
 });
 
-test("13-Stage Redaction Engine: redacts commercial cost in RFC change requests", () => {
+test("Nine steps: the page of a staff member gets only the name and the state of a step", () => {
+  // The rows of the database also hold the agreement with its prices, the answers of the client and the payment records.
+  const rows = STEPS.map((s) => ({ id: `r${s.number}`, stage_key: s.key, ordinal: s.number, status: "approved", snapshot: { signedAgreement: { total: "₹2,50,000" }, subtotal: 250000, paid: { reference: "UTR-1" } } }));
+  for (const superAdmin of [false, true]) {
+    const sent = stepsForStaffPage(rows, superAdmin);
+    assert.equal(sent.length, 9);
+    for (const s of sent) assert.deepEqual(Object.keys(s).sort(), ["key", "status"]);
+    assert.doesNotMatch(JSON.stringify(sent), /2,50,000|250000|UTR/);
+  }
+  assert.deepEqual(stepsForStaffPage(rows, false).filter((s) => s.status === "locked").map((s) => s.key), ["initial-invoice", "final-payment"]);
+  const page = readCode("src/app/admin/workspaces/[id]/projects/[projectId]/page.tsx");
+  assert.doesNotMatch(JSON.stringify(projectForStaffPage({ id: "p", engagement_ref: "ENG-1", company_name: "Asha Stores", project_title: "Shop", contact_name: "Asha", contact_email: "asha@example.com", status: "active", metadata: { contract_value: "₹2,50,000" } } as any)), /2,50,000|metadata/);
+  assert.match(page, /engagement=\{projectForStaffPage\(/);
+  assert.match(page, /stages=\{stepsForStaffPage\(/, "never the whole rows");
+});
+
+test("Redaction: hides the commercial cost in RFC change requests", () => {
   const mockRfcs = [
     {
       id: "rfc-123",
@@ -247,10 +249,10 @@ test("Client Portal: delivery team display strictly sanitizes commercial exposur
     "Must export getDeliveryTeamForClientProject helper"
   );
 
-  // The client opens the project page of the engagement; the team is shown there.
-  assert.ok(readCode("src/app/engagement/[engagementRef]/page.tsx").includes("<ProjectTeam engagementId={engagement.id} />"), "The project page must show the team");
-  const team = readCode("src/app/engagement/[engagementRef]/ProjectTeam.tsx");
-  assert.ok(team.includes("getDeliveryTeamForClientProject(engagementId)"));
+  // The client opens the step "Development"; the team is shown there.
+  assert.ok(readCode("src/app/client/projects/[ref]/[step]/page.tsx").includes("<ProjectTeam projectId={view.id} />"), "The project page must show the team");
+  const team = readCode("src/app/client/projects/components/ProjectTeam.tsx");
+  assert.ok(team.includes("getDeliveryTeamForClientProject(projectId)"));
   const fn = serviceCode.slice(serviceCode.indexOf("export async function getDeliveryTeamForClientProject"));
   assert.ok(fn.includes('.eq("engagement_id", engagementId)') && fn.includes("expires_at") && fn.includes('employment_status === "active"'));
   assert.doesNotMatch(fn.slice(0, 2400), /price|paise|amount|email|phone/i);

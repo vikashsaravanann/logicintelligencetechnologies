@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Archive, ArrowLeft, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Copy, ExternalLink, Loader2, Mail, MessageCircle, Phone, Search, Send, Wrench } from "lucide-react";
 import { COLUMNS, editText, parse } from "@/lib/leads-sheet/columns";
 import { SIGN_OFF, STEP_NAME, callSentence, chatPatch, chatStep, draft, emailStep, nextStep, phoneDigits, showDay, type Lead } from "@/lib/leads-sheet/logic";
-import { changePrice, stateText, type ServiceOrder } from "@/lib/orders/rules";
+import { changePrice, paidOrder, stateText, type ServiceOrder } from "@/lib/orders/rules";
+import { DeleteButton } from "../components/DeleteButton";
 import { AdminPill, adminButton } from "../components/ui";
 import { useChat, type OrderStore } from "./orders";
 import type { LeadStore } from "./store";
@@ -200,6 +201,7 @@ export function LeadPage({ store, orderStore, id, queue, onGo, onClose, toLetter
               {order && ["held", "ask"].includes(order.status) ? <><Twice key={`s${order.id}`} label="Send now" sure="Press again to send" icon={<Send className="h-4 w-4" aria-hidden />} onGo={() => act({ do: "send", id: order.id }, "The quotation was sent.")} /><button type="button" onClick={() => void act({ do: "stop", id: order.id }, "Stopped. Nothing goes out.")} className={adminButton("danger")}>Stop</button></> : null}
               {!order || order.status === "stopped" || order.status === "paid" ? (lead.price_now && lead.work_now ? <Twice key={`q${lead.id}`} label="Send the quotation" sure="Press again to send" icon={<Send className="h-4 w-4" aria-hidden />} onGo={() => act({ do: "quote", leadId: lead.id }, "The quotation was sent.")} /> : null) : null}
               {order && !["held", "ask", "stopped"].includes(order.status) ? <button type="button" onClick={() => copy(link(order), "The link was")} className={adminButton("secondary")}><Copy className="h-4 w-4" aria-hidden />Copy the link</button> : null}
+              {order && !(paidOrder(order) && order.status === "stopped") ? <DeleteButton kind="order" id={order.id} name={order.number} keep={paidOrder(order)} /> : null}
             </div>
           </Card>
           {lead.intake || (order?.kind === "repair" && ["sent", "accepted", "repaired"].includes(order.status)) ? <Card title="The repair" className="order-4 lg:order-none lg:col-span-2"><RepairCard key={`fix-${lead.id}-${order?.id}-${order?.status}`} db={db} lead={lead} order={order} act={orderStore.act} say={say} /></Card> : null}
@@ -216,7 +218,7 @@ export function LeadPage({ store, orderStore, id, queue, onGo, onClose, toLetter
           <details className={`order-10 rounded-3xl border ${LINE} bg-[var(--lit-white,#FFFFFF)] p-5 lg:order-none lg:col-span-2`}>
             <summary className={`cursor-pointer text-center text-base font-bold ${NAVY}`}>Change the details</summary>
             <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{BASE.map(input)}</div>
-            <div className="mt-4 flex justify-center"><button type="button" onClick={() => { void save([{ id: lead.id, patch: { archived: !lead.archived } }]); say(lead.archived ? "The business is back in the sheet." : "The business was put aside. You find it under “Put aside”."); if (!lead.archived) onClose(); }} className={adminButton("ghost")}><Archive className="h-4 w-4" aria-hidden />{lead.archived ? "Take back" : "Put aside"}</button></div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2"><button type="button" onClick={() => { void save([{ id: lead.id, patch: { archived: !lead.archived } }]); say(lead.archived ? "The business is back in the sheet." : "The business was put aside. You find it under “Put aside”."); if (!lead.archived) onClose(); }} className={adminButton("ghost")}><Archive className="h-4 w-4" aria-hidden />{lead.archived ? "Take back" : "Put aside"}</button>{lead.paid_paise || mine.some(paidOrder) ? (lead.archived ? null : <DeleteButton kind="lead" id={lead.id} name={lead.name} keep="paid" onDone={onClose} />) : <DeleteButton kind="lead" id={lead.id} name={lead.name} onDone={onClose} />}</div>
           </details>
         </div>
       </div>

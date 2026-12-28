@@ -1,5 +1,5 @@
 /**
- * LIT 13-Stage Journey & Commercial Redaction Engine
+ * What staff may see of a project: never a price, a payment or a contract
  *
  * Implements strict server-side redaction for:
  * 1. Step 4 ('initial-invoice') and Step 8 ('final-payment')
@@ -12,14 +12,14 @@
 import { StageKey } from "@/lib/engagements/types";
 
 export const RESTRICTED_STAGE_KEYS: readonly StageKey[] = [
-  'initial-invoice', // Ordinal 6
-  'final-payment',   // Ordinal 11
+  'initial-invoice', // step 4
+  'final-payment', // step 8
 ] as const;
 
-export const RESTRICTED_STAGE_ORDINALS: readonly number[] = [6, 11] as const;
+export const RESTRICTED_STAGE_ORDINALS: readonly number[] = [4, 8] as const;
 
 export const RESTRICTED_STAGE_PLACEHOLDER =
-  "This stage is restricted to the Founder / Super Admin.";
+  "This step is restricted to the Founder / Super Admin.";
 
 /**
  * Checks if a stage is restricted to Founder / Super Admin.
@@ -62,12 +62,12 @@ export function redactStageForStaff<T extends { key?: string; ordinal?: number; 
 
   if (isRestrictedStage(stageKey) || isRestrictedStage(ordinal)) {
     return {
-      ordinal: stage.ordinal || (stageKey === 'initial-invoice' ? 6 : 11),
+      ordinal: stage.ordinal || (stageKey === 'initial-invoice' ? 4 : 8),
       key: stageKey,
-      title: stage.title || (stageKey === 'initial-invoice' ? 'Initial Advance Invoice & Payment' : 'Final Balance Invoice & Payment'),
-      shortTitle: stage.shortTitle || (stageKey === 'initial-invoice' ? 'Advance Invoice' : 'Balance Invoice'),
+      title: stage.title || (stageKey === 'initial-invoice' ? 'Advance payment' : 'Final payment'),
+      shortTitle: stage.shortTitle || (stageKey === 'initial-invoice' ? 'Advance payment' : 'Final payment'),
       description: RESTRICTED_STAGE_PLACEHOLDER,
-      badgeText: `Stage ${String(stage.ordinal || (stageKey === 'initial-invoice' ? 6 : 11)).padStart(2, '0')} · Restricted`,
+      badgeText: `Step ${String(stage.ordinal || (stageKey === 'initial-invoice' ? 4 : 8)).padStart(2, '0')} · Restricted`,
       isRestricted: true,
       status: 'locked',
       restrictedNotice: RESTRICTED_STAGE_PLACEHOLDER,

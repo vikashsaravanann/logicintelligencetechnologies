@@ -108,11 +108,11 @@ export interface SowPdfInput {
   signed: { name: string; title: string; at: string; digest: string } | null;
 }
 
-/** The statement of work with the same chapters as on the signing page. */
+/** The agreement with the same chapters as on the signing page. */
 export async function generateSowPdf(input: SowPdfInput): Promise<Buffer> {
   const { doc, f, lit } = await newDocument(input);
   const r = new BrandedDocument(doc, f, lit, [], [COMPANY, input.client.company, input.client.contact].filter(Boolean));
-  title(r, "Statement of Work");
+  title(r, "Service Agreement");
   parties(r, [{ ...issuedBy, label: "First party" }, { label: "Second party", name: input.client.company || input.client.contact, lines: [input.client.company ? `Represented by ${input.client.contact}` : "", input.client.email] }]);
   subject(r, "Project", input.projectTitle);
   factBoxes(r, [["Reference", input.reference], ["Date", input.signed ? day(input.signed.at) : "On signing"], ["Total", input.total], ["Status", input.signed ? "Signed" : "Not signed yet"]]);
@@ -132,7 +132,7 @@ export async function generateSowPdf(input: SowPdfInput): Promise<Buffer> {
     r.facts([["Signed by", [input.signed.name, input.signed.title].filter(Boolean).join(", ")], ["Signed in with", input.client.email], ["Time (UTC)", input.signed.at.slice(0, 19).replace("T", " ")], ["Digest (SHA-256)", input.signed.digest]]);
   }
   r.footers(input.reference);
-  doc.setTitle(`Statement of Work ${input.reference}`);
+  doc.setTitle(`Service Agreement ${input.reference}`);
   doc.setAuthor(COMPANY);
   return Buffer.from(await doc.save());
 }

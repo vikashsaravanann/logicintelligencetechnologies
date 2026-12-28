@@ -7,8 +7,8 @@ import { COMPANY } from "@/config/company";
 export function LegalContactCard() {
   const tel = COMPANY.phone.replace(/\s/g, "");
   return (
-    <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 text-sm text-[#334155]">
-      <h2 className="text-base font-bold text-[#0B2545]">Contact for legal and privacy questions</h2>
+    <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-5 text-sm sm:p-8 text-[#334155]">
+      <h2 className="text-lg font-bold text-[#0B2545]">Contact for legal and privacy questions</h2>
       <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wide text-[#52677C]">Business</dt>

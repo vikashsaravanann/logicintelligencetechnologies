@@ -7,6 +7,7 @@
  * and scheduled maintenance operations.
  */
 
+import { STEPS, stateOf, todayOf } from "../../src/lib/projects/steps.ts";
 import test, { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
@@ -17,74 +18,19 @@ import {
   type StaffRole,
 } from "../../src/config/roles.ts";
 
-describe("Tier 4: Scenario 1 — End-to-End Client Onboarding & 13-Stage Project Delivery Lifecycle", () => {
-  it("Executes full client onboarding from intake to stage 13 completion without Stage 14", () => {
-    // Step 1: Initial public intake form submission
-    const intakeSubmission = {
-      fullName: "Vikash Saravanan",
-      companyName: "Acme Enterprises",
-      email: "vikash@acme-enterprises.com",
-      phone: "+919876543210",
-      projectScope: "Full-stack AI automation and ERP workflow modernization",
-      submittedAt: new Date().toISOString(),
-    };
-    assert.ok(intakeSubmission.email.includes("@"));
-
-    // Step 2: 40-question discovery checklist submission
-    const discoveryAnswers = Array.from({ length: 40 }, (_, i) => ({
-      questionIndex: i + 1,
-      answer: `Verified customer requirement for section ${i + 1}`,
-      category: i < 10 ? "security" : i < 25 ? "architecture" : "deliverables",
-    }));
-    assert.equal(discoveryAnswers.length, 40, "All 40 answers must be captured");
-
-    // Step 3: Quotation technical draft created and client engagement initialized
-    const engagement = {
-      id: "eng-acme-2026-001",
-      clientOrgName: intakeSubmission.companyName,
-      contactEmail: intakeSubmission.email,
-      currentStage: 1,
-      stageHistory: [] as Array<{ stage: number; action: string; timestamp: string }>,
-      isCompleted: false,
-    };
-
-    // Step 4: Progression through all 13 stages
-    const stageActions = [
-      { stage: 1, action: "discovery_submitted" },
-      { stage: 2, action: "proposal_accepted" },
-      { stage: 3, action: "initial_payment_verified" },
-      { stage: 4, action: "architecture_signed" },
-      { stage: 5, action: "spec_approved" },
-      { stage: 6, action: "milestone1_delivered" },
-      { stage: 7, action: "interim_acceptance" },
-      { stage: 8, action: "milestone2_delivered" },
-      { stage: 9, action: "qa_signoff" },
-      { stage: 10, action: "delivery_acceptance" },
-      { stage: 11, action: "final_payment_verified" },
-      { stage: 12, action: "handover_completed" },
-      { stage: 13, action: "support_summary_acknowledged" },
-    ];
-
-    for (const sa of stageActions) {
-      engagement.currentStage = sa.stage;
-      engagement.stageHistory.push({
-        stage: sa.stage,
-        action: sa.action,
-        timestamp: new Date().toISOString(),
-      });
+describe("Tier 4: Scenario 1: a project goes through its nine steps and stays readable at the end", () => {
+  it("shows step after step as today's step, and the last one when everything is done", () => {
+    // The real way with a database, money and signatures: tests/unit/projects-story.test.ts.
+    const status = new Map<string, string>(STEPS.map((s, i) => [s.key, i ? "locked" : "available"]));
+    const today = () => todayOf(STEPS.map((s) => ({ ...s, state: stateOf(status.get(s.key)!, s.key) })));
+    for (const step of STEPS) {
+      assert.equal(today().key, step.key);
+      status.set(step.key, "approved");
+      const next = STEPS[step.number];
+      if (next) status.set(next.key, "available");
     }
-
-    assert.equal(engagement.currentStage, 13);
-    assert.equal(engagement.stageHistory.length, 13);
-
-    // Step 5: Engagement marks completed; terminal summary generated; NO Stage 14
-    engagement.isCompleted = true;
-    const getNextStageOrdinal = (current: number) => {
-      if (current >= 13) return null; // Terminal milestone!
-      return current + 1;
-    };
-
-    assert.equal(getNextStageOrdinal(13), null, "Stage 13 is terminal; Stage 14 must never exist");
+    assert.equal(today().key, "handover");
+    assert.equal(STEPS.length, 9);
   });
 });
 

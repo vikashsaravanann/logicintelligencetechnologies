@@ -10,11 +10,6 @@ require.cache[require.resolve("server-only")] = {
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {
-  MASTER_DOCUMENT_FIELD_REGISTRY,
-  getDocumentFieldDefinitions,
-  resolveAutoPopulatedDocumentFields,
-} from "../../src/lib/documents/master-field-registry.ts";
 
 // Require server modules after server-only stub is loaded
 const { resolveAndVerifyAttachments } = require("../../src/lib/email/attachments");
@@ -92,99 +87,33 @@ test("MAIL02: Attachment resolution validates PDF integrity and SHA-256", async 
     "sendEmail must accept and forward attachmentRefs to claimOutbox"
   );
 
-  // db.ts builds durable attachmentRefs for payment verification email
-  const dbCode = source("src/lib/engagements/db.ts");
-  assert.ok(
-    dbCode.includes("emailAttachmentRefs.push({") &&
-      dbCode.includes("storageBucket: DOCUMENTS_BUCKET"),
-    "db.ts must construct durable attachmentRefs with DOCUMENTS_BUCKET"
-  );
+  // The email about a bank transfer carries the invoice and the receipt from our storage, with their fingerprints.
+  const paid = source("src/lib/projects/paid.ts");
+  assert.match(paid, /storageBucket: DOCUMENTS_BUCKET, storagePath: path, expectedSha256: file\.sha256/);
+  assert.match(source("src/lib/projects/news.ts"), /attachmentRefs: news\.attachmentRefs/);
 });
 
 // =============================================================================
-// MAIL03: Truthful Stage Lifecycle Email Delivery
+// MAIL03 & MAIL04: News about a project are awaited, and never stop the step
 // =============================================================================
-test("MAIL03: Stage lifecycle notifications never output Stage 14 or premature unlocks", () => {
-  const notificationsCode = source("src/lib/engagements/stage-notifications.ts");
-
-  // Inquiries and revisions do not advance stage or overwrite summaries
-  assert.ok(
-    notificationsCode.includes("action === 'request_revision'") &&
-      notificationsCode.includes("action === 'ask_question'"),
-    "extractStageDetails must return early on revision/question/decline"
-  );
-  assert.ok(
-    notificationsCode.includes("const isAdvancing = input.action !== 'request_revision'") &&
-      notificationsCode.includes("const nextStageTitle = isAdvancing && nextKey ? PLAIN_STEP[nextKey] : undefined;"),
-    "notifyStageSubmitted must not set nextStageTitle on non-advancing actions"
-  );
-
-  // Stage 13 is the final milestone; never Stage 14
-  assert.ok(
-    notificationsCode.includes("approvedDef.ordinal === 13"),
-    "notifyStageApproved must detect Stage 13 as final milestone"
-  );
-  assert.ok(
-    notificationsCode.includes("? `Your project is complete (${engagement.engagement_ref})`"),
-    "notifyStageApproved must use a final completion subject without a non-existent next stage"
-  );
-
-  const receiptTemplate = source("emails/stage-submission-client-receipt-email.tsx");
-  assert.ok(
-    !receiptTemplate.includes("Stage 14"),
-    "receipt email template must never reference Stage 14"
-  );
-  assert.ok(
-    /stageOrdinal === 13\s*\?\s*"[^"]*support stays open on your project page/.test(receiptTemplate),
-    "receipt email must explain ongoing support at completion"
-  );
-});
-
-// =============================================================================
-// MAIL04: Awaited Durable Notification Executions
-// =============================================================================
-test("MAIL04: Stage notification triggers in db.ts are awaited in try/catch blocks", () => {
-  const dbCode = source("src/lib/engagements/db.ts");
-  assert.ok(
-    dbCode.includes("await notifyStageSubmitted("),
-    "notifyStageSubmitted must be awaited"
-  );
-  assert.ok(
-    dbCode.includes("await notifyStageApproved("),
-    "notifyStageApproved must be awaited"
-  );
-  // Ensure no unawaited floating promise calls remain
-  const unawaitedCalls = dbCode.match(/(?<!await\s+)notifyStageApproved\(/g);
-  assert.equal(
-    unawaitedCalls,
-    null,
-    "No unawaited floating calls to notifyStageApproved are allowed in db.ts"
-  );
+test("MAIL03 & MAIL04: every message about a project is awaited, and a failed one is written down", () => {
+  for (const file of ["paid", "client-actions", "founder-actions", "quote", "open"]) {
+    const loose = source(`src/lib/projects/${file}.ts`).split("\n").filter((line) => /\b(tellClient|tellFounder|tellChat|tellStaff)\(/.test(line) && !/await (tellClient|tellFounder|tellChat|tellStaff)\(/.test(line));
+    assert.deepEqual(loose, [], file);
+  }
+  const news = source("src/lib/projects/news.ts");
+  assert.match(news, /if \(!sent\.success\) throw/);
+  assert.match(news, /catch \(error\) \{\s*await recordFailure\('news to a client of a project', error\)/);
 });
 
 // =============================================================================
 // PDF01 & PDF02: Concurrency Isolation & Storage Persistence
 // =============================================================================
 test("PDF01 & PDF02: Generated stage financial documents are uploaded to storage and financial_documents", () => {
-  const dbCode = source("src/lib/engagements/db.ts");
-
-  // Confirms invoice and receipt PDFs are uploaded to DOCUMENTS_BUCKET
-  assert.ok(
-    dbCode.includes(".from(DOCUMENTS_BUCKET)") &&
-      dbCode.includes("upload(invoiceStoragePath,"),
-    "must upload invoice PDF bytes to DOCUMENTS_BUCKET"
-  );
-  assert.ok(
-    dbCode.includes(".from(DOCUMENTS_BUCKET)") &&
-      dbCode.includes("upload(receiptStoragePath,"),
-    "must upload receipt PDF bytes to DOCUMENTS_BUCKET"
-  );
-
-  // Confirms financial_documents table insertion
-  assert.ok(
-    dbCode.includes(".from('financial_documents').insert({"),
-    "must insert authoritative rows into financial_documents"
-  );
+  const paid = source("src/lib/projects/paid.ts");
+  assert.match(paid, /storage\.from\(DOCUMENTS_BUCKET\)\.upload\(path, content/);
+  assert.match(paid, /from\('financial_documents'\)\.upsert\(\{/);
+  // How it works is tested with a real bank transfer in tests/unit/projects-story.test.ts.
 
   // Concurrency isolation in pdf-renderer
   const docsysCode = source("services/pdf-renderer/generator/docsys.py");
@@ -206,53 +135,6 @@ test("PDF01 & PDF02: Generated stage financial documents are uploaded to storage
     appCode.includes("finally:\n            reset_counts()\n            set_fill({})"),
     "app.py must reset counts and clear fill in finally block"
   );
-});
-
-// =============================================================================
-// PDF03: Synchronized Template IDs in Master Field Registry
-// =============================================================================
-test("PDF03: Master field registry synchronizes LIT-02-PROPOSAL and LIT-05-DELIVERY", () => {
-  const codes = Object.keys(MASTER_DOCUMENT_FIELD_REGISTRY);
-
-  // Assert both Python template keys and existing governance keys exist
-  assert.ok(codes.includes("LIT-02-PROPOSAL"), "must define LIT-02-PROPOSAL");
-  assert.ok(codes.includes("LIT-05-DELIVERY"), "must define LIT-05-DELIVERY");
-  assert.ok(codes.includes("LIT-01-SOW"), "must preserve LIT-01-SOW");
-  assert.ok(codes.includes("LIT-02-NDA"), "must preserve LIT-02-NDA");
-  assert.ok(codes.includes("LIT-05-CHANGE-REQUEST"), "must preserve LIT-05-CHANGE-REQUEST");
-  assert.ok(codes.includes("LIT-06-HANDOVER"), "must preserve LIT-06-HANDOVER");
-
-  // Verify LIT-02-PROPOSAL field definitions and financial redaction
-  const proposalFields = getDocumentFieldDefinitions("LIT-02-PROPOSAL");
-  assert.ok(proposalFields.length >= 8, "LIT-02-PROPOSAL must have complete field spec");
-  const proposalRedacted = getDocumentFieldDefinitions("LIT-02-PROPOSAL", { redactFinancials: true });
-  assert.ok(
-    proposalRedacted.every((f) => !f.financialSensitive),
-    "redactFinancials must strip sensitive pricing fields from LIT-02-PROPOSAL"
-  );
-
-  // Auto-population resolution
-  const context = {
-    engagementRef: "ENG-2026-TEST",
-    companyName: "Acme Healthcare",
-    contactName: "Dr. Jane Doe",
-    contactEmail: "jane@acme.com",
-    approvedSubtotalPaise: 5000000,
-    approvedGstPaise: 900000,
-    approvedTotalPaise: 5900000,
-  };
-
-  const resolvedProposal = resolveAutoPopulatedDocumentFields("LIT-02-PROPOSAL", context);
-  assert.equal(resolvedProposal.proposalReference, "LIT-02-PROPOSAL-ENG-2026-TEST");
-  assert.equal(resolvedProposal.clientLegalName, "Acme Healthcare");
-  assert.equal(resolvedProposal.contractSubtotalPaise, 5000000);
-  assert.equal(resolvedProposal.totalContractValuePaise, 5900000);
-  assert.equal(resolvedProposal.milestone1DepositPaise, 2950000);
-  assert.equal(resolvedProposal.milestone2SettlementPaise, 2950000);
-
-  const resolvedDelivery = resolveAutoPopulatedDocumentFields("LIT-05-DELIVERY", context);
-  assert.equal(resolvedDelivery.deliveryReportRef, "LIT-05-DELIVERY-ENG-2026-TEST");
-  assert.equal(resolvedDelivery.acceptanceCriteriaVerified, true);
 });
 
 // =============================================================================

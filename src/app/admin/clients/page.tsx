@@ -76,11 +76,11 @@ export default async function ClientsPage({
         actions={
           <>
             <ExportButtons kind="clients" />
-            <Link href="/admin/engagements/new" className={adminButton("primary")}>
-              New engagement
+            <Link href="/admin/projects/new" className={adminButton("primary")}>
+              New project
             </Link>
-            <Link href="/admin/engagements" className={adminButton("secondary")}>
-              Engagements
+            <Link href="/admin/projects" className={adminButton("secondary")}>
+              Projects
             </Link>
             <Link href="/admin/payments" className={adminButton("secondary")}>
               Payments
@@ -114,7 +114,7 @@ export default async function ClientsPage({
           <ul className="space-y-3">
             {unlinked.map((p) => (
               <li key={p.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <Link href={`/admin/engagements/${p.id}`} className="min-w-0 break-words text-sm text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0]">
+                <Link href={`/admin/projects/${p.id}`} className="min-w-0 break-words text-sm text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0]">
                   <span className="font-semibold">{p.company_name}</span> · {p.contact_email}
                 </Link>
                 <form action={linkEngagementClient}>
@@ -141,7 +141,7 @@ export default async function ClientsPage({
               : {
                   title: "No clients yet",
                   body: "A client appears here by itself when a project is opened for an email address: by you, or when somebody pays online for a plan. Capital letters in the address do not matter.",
-                  action: <Link href="/admin/engagements/new" className={adminButton("primary")}>New engagement</Link>,
+                  action: <Link href="/admin/projects/new" className={adminButton("primary")}>New project</Link>,
                 }
           }
         />

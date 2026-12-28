@@ -1,6 +1,7 @@
 "use client";
 
 import { adminButton, tabButtonClass } from "@/components/portal/ui";
+import { DeleteButton } from "../../components/DeleteButton";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { COMPANY } from "@/config/company";
@@ -263,6 +264,7 @@ https://www.logicintelligencetechnologies.in`;
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Client Portal</span>
             </a>
+            <DeleteButton kind="quotation" id={quotation.id} name={quotation.quotation_ref} backTo="/admin/quotations" />
           </div>
         </div>
 

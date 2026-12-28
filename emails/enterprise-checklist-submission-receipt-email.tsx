@@ -1,5 +1,6 @@
 import * as React from "react";
 import { EmailContent, EmailGreeting, EmailBody, EmailMuted, EmailNotice, EmailCard, EmailBulletList } from "./components/email-content";
+import { EmailButton } from "./components/email-button";
 import { EmailFooter } from "./components/email-footer";
 import { EmailLayout } from "./components/email-layout";
 
@@ -14,6 +15,8 @@ export interface EnterpriseChecklistSubmissionReceiptEmailProps {
   confirmationReference: string;
   selectedCount: number;
   selectedPoints?: SelectedPointSummary[];
+  /** The project that these points have opened. */
+  projectUrl?: string;
 }
 
 export default function EnterpriseChecklistSubmissionReceiptEmail({
@@ -21,6 +24,7 @@ export default function EnterpriseChecklistSubmissionReceiptEmail({
   confirmationReference,
   selectedCount,
   selectedPoints = [],
+  projectUrl,
 }: EnterpriseChecklistSubmissionReceiptEmailProps) {
   return (
     <EmailLayout
@@ -47,7 +51,8 @@ export default function EnterpriseChecklistSubmissionReceiptEmail({
             />
           </EmailCard>
         ) : null}
-        <EmailNotice title="What happens next">Our team reads your selection. We then contact you to discuss it, or we send you a written proposal.</EmailNotice>
+        <EmailNotice title="What happens next">{projectUrl ? "Your project is open, and your points are filled in already. Please complete it, it takes about three minutes. Then you get the quotation." : "Our team reads your selection and contacts you."}</EmailNotice>
+        {projectUrl ? <EmailButton href={projectUrl} align="center">Open my project</EmailButton> : null}
         <EmailMuted center>Please keep the reference. To change your selection, reply to this email.</EmailMuted>
       </EmailContent>
       <EmailFooter />

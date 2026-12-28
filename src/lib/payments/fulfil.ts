@@ -36,7 +36,7 @@ export const PURPOSE_LABELS: Record<PurchasePurpose, string> = {
   voice_plan: "AI Voice Agent plan",
   chatbot_channel: "AI chatbot channel",
   healthcare_plan: "Health Care plan",
-  quotation_milestone: "Quotation milestone payment",
+  quotation_milestone: "Project payment",
   project_enquiry: "Project enquiry review (₹199)",
   logic_plan: "Logic Super Intelligence plan",
   wallet_topup: "Logic Console API credits",
@@ -122,7 +122,14 @@ async function issueOrderDocuments(order: PaymentOrderRow): Promise<IssuedDocs> 
 
   // A maintenance plan bought with a starting plan is shown as its own invoice line.
   const addon = maintenanceAddonOf(order);
-  const items = addon
+  const credit = Number((order.item_options as { creditPaise?: number } | null)?.creditPaise ?? 0);
+  const rate = GST_REGISTERED ? 18 : 0;
+  const items = credit > 0
+    ? [
+        { description: order.item_name, quantity: 1, unitPrice: (order.base_paise + credit) / 100, taxRatePercent: rate, amount: (order.base_paise + credit) / 100 },
+        { description: "Your paid enquiry, taken off", quantity: 1, unitPrice: -credit / 100, taxRatePercent: rate, amount: -credit / 100 },
+      ]
+    : addon
     ? [
         {
           description: order.item_name.replace(` + ${addon.name}`, ""),
@@ -271,10 +278,10 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
           .update({ payment_status: "paid", payment_order_id: order.id })
           .eq("id", leadId));
       }
-      return {
-        nextSteps:
-          "Your project enquiry is paid and with our engineering desk. Within 1 business day you receive a written scope and estimate. The ₹199 is credited against your first invoice if you go ahead.",
-      };
+      const project = await openEnquiryProject(order, leadId);
+      return project
+        ? { nextSteps: "Your project is open, and what you wrote is filled in already. Please look at it once and send it. Then you get the quotation. The ₹199 are taken off your first payment.", actionLabel: "Open my project", actionUrl: project }
+        : { nextSteps: "Thank you. We read your enquiry and answer you within one business day. The ₹199 are taken off your first payment if you go ahead." };
     }
 
     case "quotation_milestone": {
@@ -286,34 +293,33 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
           .select("engagement_id, stage_number")
           .maybeSingle());
         if (req?.engagement_id) {
-          const { projectNews } = await import("@/lib/orders/service");
-          await projectNews({ engagementId: req.engagement_id }, "paid", order.total_paise);
           const eng = await must(supabaseAdmin
             .from("client_engagements")
-            .select("engagement_ref")
+            .select("id, engagement_ref, contact_email")
             .eq("id", req.engagement_id)
             .maybeSingle());
           if (eng?.engagement_ref) {
-            const { reconcileEngagementStagePayment } = await import("@/lib/engagements/db");
+            const [{ reconcileEngagementStagePayment }, { stageOfRequest }, { enterUrl }] = await Promise.all([import("@/lib/projects/paid"), import("./stage-requests"), import("@/lib/projects/enter")]);
+            const stageKey = stageOfRequest(req.stage_number), first = stageKey === "initial-invoice";
             const recorded = await reconcileEngagementStagePayment({
               engagementRef: eng.engagement_ref,
-              stageKey: req.stage_number === 11 ? "final-payment" : "initial-invoice",
+              stageKey,
               actorName: "Online payment (automatic)",
               reconciliationNotes: `Paid online. Order ${order.order_reference}, payment ${order.cashfree_payment_id}.`,
-              verifiedAmount: formatPaise(order.total_paise, { decimals: true }),
+              receivedPaise: order.total_paise,
               transactionRef: order.cashfree_payment_id ?? order.order_reference,
               issuedDocuments: { invoiceNumber: docs.invoiceNumber, receiptNumber: docs.receiptNumber },
             });
             if (!recorded.success) throw new Error(`Project step not opened for ${eng.engagement_ref}: ${recorded.error}`);
             return {
-              nextSteps: "Your milestone payment is recorded and the next project stage is now open in your client portal.",
-              actionLabel: "Open client portal",
-              actionUrl: `${base}/engagement/${eng.engagement_ref}`,
+              nextSteps: first ? "Your project has started. The next step is the onboarding: your contact person, your texts and pictures, and the access." : "Everything is paid. The handover is open: it shows what belongs to you now.",
+              actionLabel: "Open my project",
+              actionUrl: enterUrl(eng, first ? "onboarding" : "handover"),
             };
           }
         }
       }
-      return { nextSteps: "Your milestone payment is recorded. Your project lead will confirm the next step shortly." };
+      return { nextSteps: "Your payment is recorded. We write to you about the next step within one business day." };
     }
 
     case "wallet_topup": {
@@ -381,64 +387,73 @@ async function runPurposeFollowUp(order: PaymentOrderRow, docs: IssuedDocs): Pro
 
     default: {
       // Starting plans and product plans open a tracked engagement with a client portal.
-      const engagementRef = await openEngagementForOrder(order);
+      const project = await openEngagementForOrder(order);
       const addon = maintenanceAddonOf(order);
       return {
         nextSteps:
-          "Your project is now open. Use the client portal to share your onboarding details; your project lead will then confirm the technical plan and timeline." +
+          "Your project is open. The next step is the onboarding: your contact person, your texts and pictures, and the access. Then you see the plan of the work and we start." +
           (addon ? ` Your ${addon.name} plan starts on the day we hand over your project.` : ""),
-        actionLabel: "Open client portal",
-        actionUrl: `${base}/engagement/${engagementRef}`,
+        actionLabel: "Open my project",
+        actionUrl: (await import("@/lib/projects/enter")).enterUrl(project, "onboarding"),
       };
     }
   }
 }
 
-/** Create the engagement, mark every stage before onboarding as complete, and send the portal invitation. */
-async function openEngagementForOrder(order: PaymentOrderRow): Promise<string> {
-  const { ORDERED_STAGE_KEYS } = await import("@/lib/engagements/types");
-  const engagement = order.engagement_id
-    // An earlier run created the project and was cut off after that. It is finished, never created twice.
-    ? await must(supabaseAdmin.from("client_engagements").select("id, engagement_ref, metadata").eq("id", order.engagement_id).single())
-    : await createEngagementForOrder(order);
+/** A paid enquiry about a website, a shop, an app or software opens its project by itself, with the text of the enquiry. Returns the address for the button in the email. */
+async function openEnquiryProject(order: PaymentOrderRow, leadId: string | undefined): Promise<string | null> {
+  const lead = leadId ? ((await must(supabaseAdmin.from("contact_leads").select("project_type, message, company, timeline").eq("id", leadId).maybeSingle())) as { project_type: string | null; message: string | null; company: string | null; timeline: string | null } | null) : null;
+  const { kindOfEnquiry } = await import("@/lib/projects/answers");
+  const wanted = kindOfEnquiry(lead?.project_type);
+  if (!wanted) return null;
+  const { openProject } = await import("@/lib/projects/open");
+  const said = (order.requirements as { summary?: string; timeline?: string } | null) ?? {};
+  // Our own notes stand below the text of the client ("Phone: …").
+  const what = (lead?.message ?? said.summary ?? "").split(/\n(?=(?:Phone|Budget|Timeline|Type|Links): )/)[0].trim();
+  const r = await openProject({
+    name: order.customer_name, business: order.company_name ?? lead?.company, email: order.customer_email, phone: order.customer_phone, kind: wanted, source: "form",
+    wish: { ...(what ? { what } : {}), ...(lead?.timeline ?? said.timeline ? { timeline: lead?.timeline ?? said.timeline } : {}) },
+    // The email with the invoice has the button into the project already.
+    quiet: true,
+  });
+  if (!r.ok) throw new Error(`The project of the paid enquiry could not be opened: ${r.error}`);
+  // The enquiry belongs to this project: its ₹199 are taken off the first half.
+  await must(supabaseAdmin.from("payment_orders").update({ engagement_id: r.id }).eq("id", order.id).is("engagement_id", null));
+  return (await import("@/lib/projects/enter")).enterUrl({ id: r.id, contact_email: order.customer_email }, "checklist");
+}
 
-  const onboardingIndex = ORDERED_STAGE_KEYS.indexOf("onboarding");
-  const doneKeys = ORDERED_STAGE_KEYS.slice(0, Math.max(onboardingIndex, 0));
-  const now = new Date().toISOString();
-  const metadata = (engagement.metadata ?? {}) as Record<string, unknown>;
-  // Once the client has started, the stages belong to the project team.
-  if (doneKeys.length > 0 && metadata.paid_in_full !== true) {
-    const stages = () => supabaseAdmin.from("engagement_stages");
-    await must(stages().update({ status: "approved", completed_at: now, approved_at: now, unlocked_at: now, updated_at: now }).eq("engagement_id", engagement.id).in("stage_key", doneKeys));
-    await must(stages().update({ status: "available", unlocked_at: now, updated_at: now }).eq("engagement_id", engagement.id).eq("stage_key", "onboarding"));
-    // The plan is paid in full, so there is no final payment later.
-    await must(stages().update({ status: "paid", completed_at: now, approved_at: now, updated_at: now }).eq("engagement_id", engagement.id).eq("stage_key", "final-payment"));
-    await must(supabaseAdmin
-      .from("client_engagements")
-      .update({ current_stage: "onboarding", metadata: { ...metadata, created_via: "online_checkout", paid_in_full: true, payment_order: order.order_reference }, updated_at: now })
-      .eq("id", engagement.id));
+/** A plan that was paid in full on our website: the project starts at the onboarding, and there is no second payment. */
+async function openEngagementForOrder(order: PaymentOrderRow): Promise<{ id: string; contact_email: string }> {
+  type Row = { id: string; contact_email: string; metadata: Record<string, unknown> | null };
+  const read = async (id: string) => (await must(supabaseAdmin.from("client_engagements").select("id, contact_email, metadata").eq("id", id).single())) as Row;
+  // An earlier run created the project and was cut off after that. It is finished, never created twice.
+  const engagement = order.engagement_id ? await read(order.engagement_id) : await createEngagementForOrder(order);
+  const now = new Date().toISOString(), metadata = engagement.metadata ?? {};
+  // Once the client has started, the steps belong to the project team.
+  if (metadata.paid_in_full !== true) {
+    const steps = (keys: string[], status: string, done: boolean) =>
+      must(supabaseAdmin.from("engagement_stages").update({ status, unlocked_at: now, updated_at: now, ...(done ? { completed_at: now, approved_at: now } : {}) }).eq("engagement_id", engagement.id).in("stage_key", keys));
+    await steps(["checklist", "proposal", "sow"], "not_applicable", true);
+    await steps(["initial-invoice", "final-payment"], "paid", true);
+    await steps(["onboarding"], "available", false);
+    await must(supabaseAdmin.from("client_engagements").update({ current_stage: "onboarding", metadata: { ...metadata, paid_in_full: true }, updated_at: now }).eq("id", engagement.id));
   }
-  return engagement.engagement_ref;
+  return engagement;
 }
 
 async function createEngagementForOrder(order: PaymentOrderRow) {
-  const { createEngagement } = await import("@/lib/engagements/db");
-  const requirements = order.requirements as { summary?: string; timeline?: string };
+  const [{ createEngagement }, { getStarterPlan }] = await Promise.all([import("@/lib/engagements/db"), import("@/config/catalog")]);
+  const requirements = order.requirements as { summary?: string; timeline?: string }, plan = getStarterPlan(order.item_slug);
   const result = await createEngagement({
     companyName: order.company_name || order.customer_name,
     contactName: order.customer_name,
     contactEmail: order.customer_email,
     contactPhone: order.customer_phone,
     projectTitle: order.item_name,
-    budgetRange: String(order.base_paise / 100),
-    notes: [`Online order ${order.order_reference}`, requirements.summary, requirements.timeline && `Timeline: ${requirements.timeline}`]
-      .filter(Boolean)
-      .join("\n"),
-    sendEmailImmediately: true,
+    notes: [`Online order ${order.order_reference}`, requirements.summary, requirements.timeline && `Timeline: ${requirements.timeline}`].filter(Boolean).join("\n"),
+    metadata: { created_via: "online_checkout", payment_order: order.order_reference, scope: [{ title: plan?.name ?? order.item_name, deliverables: plan?.baselineScope ?? [] }] },
   });
-  if (!result.success || !result.engagement) {
-    throw new Error(`Engagement could not be created: ${result.error ?? "unknown error"}`);
-  }
+  if (!result.success) throw new Error(`The project could not be created: ${result.error}`);
   // Remembered at once, so that a second run finds it.
   await must(supabaseAdmin.from("payment_orders").update({ engagement_id: result.engagement.id }).eq("id", order.id));
   return result.engagement;

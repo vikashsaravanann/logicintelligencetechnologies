@@ -10,7 +10,6 @@ const PRIVATE_OR_PORTAL_ROOTS = [
   "/admin",
   "/staff",
   "/client",
-  "/engagement",
   "/enterprise-checklist",
   "/proposal",
   "/quotation",

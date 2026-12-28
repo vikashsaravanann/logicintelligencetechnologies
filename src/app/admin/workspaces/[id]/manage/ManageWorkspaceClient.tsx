@@ -237,15 +237,15 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
         </div>
       </div>
 
-      {/* Client Engagements & Assignments */}
+      {/* Projects */}
       <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 space-y-4 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--lit-border-light,#DFE7EF)] pb-4">
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-indigo-700" /> Client Engagements & Assignments
+              <Briefcase className="w-4 h-4 text-indigo-700" /> Projects
             </h3>
             <p className="text-xs text-[var(--lit-text-muted,#52677C)] mt-0.5">
-              Assign this staff member to client engagements, change permissions, or revoke project assignments.
+              Assign projects to this person, change what they may do, or take a project away.
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
         </div>
 
         <div className="flex items-center justify-between text-xs text-[var(--lit-text-muted,#52677C)]">
-          <span>Currently assigned to <strong className="text-[var(--lit-navy,#0B2545)] font-bold">{workspace.assignedEngagements?.length || 0}</strong> client engagement(s)</span>
+          <span>Currently assigned to <strong className="text-[var(--lit-navy,#0B2545)] font-bold">{workspace.assignedEngagements?.length || 0}</strong> {workspace.assignedEngagements?.length === 1 ? "project" : "projects"}</span>
           <a
             href={`/admin/workspaces/${workspace.workspaceId}/projects`}
             className="text-indigo-600 hover:text-indigo-800 font-bold uppercase tracking-wider inline-flex items-center gap-1"
@@ -271,7 +271,7 @@ export default function ManageWorkspaceClient({ workspace }: Props) {
         </div>
       </div>
 
-      {/* Status Lifecycle Governance Card */}
+      {/* Status */}
       <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 space-y-4 shadow-2xs">
         <div className="border-b border-[var(--lit-border-light,#DFE7EF)] pb-3">
           <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--lit-navy,#0B2545)] flex items-center gap-2">

@@ -2,6 +2,40 @@ import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import { aliasRedirects } from './src/config/site-links';
 
+/**
+ * Old project step addresses and the nine steps they belong to today. Kept here, and not
+ * imported from the project code, so that a change in the app can never break a link that
+ * is already printed in an email or in an approved WhatsApp template.
+ */
+const OLD_STEP_TO_NEW: Readonly<Record<string, string>> = {
+  checklist: 'requirements',
+  discovery: 'requirements',
+  'technical-discovery': 'requirements',
+  proposal: 'quotation',
+  acceptance: 'quotation',
+  sow: 'agreement',
+  'initial-invoice': 'advance-payment',
+  'initial-payment': 'advance-payment',
+  onboarding: 'onboarding',
+  'technical-spec': 'onboarding',
+  architecture: 'onboarding',
+  development: 'development',
+  'delivery-acceptance': 'delivery',
+  uat: 'delivery',
+  'final-payment': 'final-payment',
+  handover: 'handover',
+  support: 'support',
+  'sla-support': 'support',
+  'request-correction': 'correction',
+  correction: 'correction',
+};
+
+const PROJECT_STEP_REDIRECTS = Object.entries(OLD_STEP_TO_NEW).map(([oldStep, newStep]) => ({
+  source: `/engagement/:ref/${oldStep}`,
+  destination: `/client/projects/:ref/${newStep}`,
+  permanent: true,
+}));
+
 const canUploadSentrySourceMaps = Boolean(
   process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT,
 );
@@ -17,12 +51,18 @@ const nextConfig: NextConfig = {
       { source: '/profile', destination: '/settings', permanent: true },
       // The old /dashboard portal was a non-functional mock; the real admin
       // tools live under /admin. Route the closest equivalents, then catch-all.
-      // Engagement lifecycle stage route aliases
-      { source: '/engagement/:ref/initial-payment', destination: '/engagement/:ref/initial-invoice', permanent: false },
-      { source: '/engagement/:ref/technical-discovery', destination: '/engagement/:ref/discovery', permanent: false },
-      { source: '/engagement/:ref/architecture', destination: '/engagement/:ref/technical-spec', permanent: false },
-      { source: '/engagement/:ref/uat', destination: '/engagement/:ref/delivery-acceptance', permanent: false },
-      { source: '/engagement/:ref/sla-support', destination: '/engagement/:ref/support', permanent: false },
+      // A project used to have its own portal at /engagement with thirteen steps. It now
+      // lives inside the client workspace and has nine steps. These lines must stay for
+      // ever: links in already approved WhatsApp templates and in sent emails point here.
+      ...PROJECT_STEP_REDIRECTS,
+      // Anything else under an old project link goes to today's step of that project.
+      { source: '/engagement/:ref/:rest*', destination: '/client/projects/:ref', permanent: true },
+      { source: '/engagement/:ref', destination: '/client/projects/:ref', permanent: true },
+      { source: '/engagement', destination: '/client/projects', permanent: true },
+      // Change requests became part of each project. Notices that were sent earlier still link here.
+      { source: '/client/change-requests', destination: '/client/projects', permanent: true },
+      { source: '/admin/engagements/:id', destination: '/admin/projects/:id', permanent: true },
+      { source: '/admin/engagements', destination: '/admin/projects', permanent: true },
       // Direct shortlink & gateway aliases
       { source: '/company', destination: '/company/facts', permanent: true },
       { source: '/download', destination: '/downloads', permanent: true },

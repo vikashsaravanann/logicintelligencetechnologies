@@ -2,6 +2,8 @@ import { adminButton } from "@/components/portal/ui";
 import { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import Link from "next/link";
+import { ChooseBox, ChooseRows, ChosenBar, type BinThing } from "../components/DeleteButton";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { BookingActions } from "./booking-actions";
@@ -80,6 +82,10 @@ export default async function AdminBookingsPage() {
     .order("created_at", { ascending: false });
 
   const bookings = (rawBookings ?? []) as BookingRow[];
+  // Money came in for these: they can be cancelled, not deleted.
+  const paid = new Set(((await must(supabaseAdmin.from("payment_orders").select("booking_id").not("booking_id", "is", null).or("status.in.(paid,review),paid_at.not.is.null").limit(1000))) ?? []).map((o: { booking_id: string | null }) => o.booking_id));
+  const thing = (b: BookingRow): BinThing => ({ kind: "booking", id: b.id, name: b.name });
+  const choices = bookings.filter((b) => !paid.has(b.id)).map(thing);
   const totalCount = bookings.length;
   const scheduledCount = bookings.filter((b) =>
     ["Scheduled", "received", "pending_scheduling"].includes(b.status || "Scheduled")
@@ -206,7 +212,9 @@ export default async function AdminBookingsPage() {
           Could not load consultation bookings from the database.
         </div>
       ) : (
-        <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs overflow-hidden">
+        <ChooseRows>
+        <ChosenBar shown={choices} />
+        <div className="mt-3 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-2xs overflow-hidden">
           <div className="px-6 py-4 border-b border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CalendarCheck2 className="w-4 h-4 text-[var(--lit-teal,#1FA9A2)]" />
@@ -223,6 +231,7 @@ export default async function AdminBookingsPage() {
             <table className="w-full min-w-[840px] text-left text-sm">
               <thead className="bg-[var(--lit-cloud,#F7F9FC)]/60 text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)] border-b border-[var(--lit-border-light,#DFE7EF)]">
                 <tr>
+                  <th className="w-10 py-3.5 pl-6"><ChooseBox things={choices} label="Choose all bookings that can be deleted" /></th>
                   <th className="px-6 py-3.5 font-semibold">Client / Organization</th>
                   <th className="px-6 py-3.5 font-semibold">Format</th>
                   <th className="px-6 py-3.5 font-semibold">Scheduled Slot</th>
@@ -242,6 +251,7 @@ export default async function AdminBookingsPage() {
                       key={b.id}
                       className="hover:bg-[var(--lit-cloud,#F7F9FC)]/60 transition-colors"
                     >
+                      <td className="py-4 pl-6">{paid.has(b.id) ? null : <ChooseBox things={[thing(b)]} label={`Choose the booking of ${b.name}`} />}</td>
                       <td className="px-6 py-4">
                         <div className="font-bold text-sm text-[var(--lit-navy,#0B2545)]">
                           {b.name}
@@ -313,6 +323,7 @@ export default async function AdminBookingsPage() {
                           slotFormatted={formatIST(b.slot_time, "datetime")}
                           rawSlotTime={b.slot_time}
                           meetingUrl={b.calendar_event_id}
+                          keep={paid.has(b.id) ? "paid" : null}
                         />
                       </td>
                     </tr>
@@ -320,7 +331,7 @@ export default async function AdminBookingsPage() {
                 })}
                 {bookings.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-6 py-12 text-center">
+                    <td colSpan={7} className="px-6 py-12 text-center">
                       <div className="max-w-md mx-auto space-y-3">
                         <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-200 text-[var(--lit-teal,#1FA9A2)] flex items-center justify-center mx-auto">
                           <CalendarDays className="w-6 h-6" />
@@ -349,6 +360,7 @@ export default async function AdminBookingsPage() {
             </table>
           </div>
         </div>
+        </ChooseRows>
       )}
     </div>
   );

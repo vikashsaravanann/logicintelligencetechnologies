@@ -9,6 +9,7 @@ import { PURPOSE_LABELS } from "@/lib/payments/fulfil";
 import type { PaymentOrderRow } from "@/lib/payments/checkout";
 import { formatPaise } from "@/config/catalog";
 import { formatIST } from "@/lib/format/datetime";
+import { DeleteButton } from "../components/DeleteButton";
 import { AdminBackLink } from "../components/AdminBackLink";
 import { CashfreeSelfTestButton } from "./selftest-button";
 import {
@@ -30,7 +31,9 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const STATUSES = ["paid", "created", "active", "failed", "expired", "review"] as const;
+const STATUSES = ["paid", "created", "active", "failed", "expired", "review", "cancelled"] as const;
+
+const SEND_BACK = "Paid before it was cancelled. Please send the money back.";
 
 interface Props {
   searchParams: Promise<{ purpose?: string; status?: string; ref?: string }>;
@@ -171,6 +174,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
                   </div>
                   <p className="text-base font-bold tabular-nums">{formatPaise(o.total_paise)}</p>
                 </div>
+                {o.status === "cancelled" && o.paid_at ? <p className="mt-2 text-xs text-amber-800">{SEND_BACK}</p> : null}
                 {o.fulfilment_error ? <p className="mt-2 text-xs text-red-700">Follow-up failed: {o.fulfilment_error}</p> : null}
                 <OrderLinks o={o} />
               </li>
@@ -223,6 +227,7 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
                       <td className="px-4 py-3">
                         <AdminPill tone={statusTone(o.status)}>{o.status}</AdminPill>
                         {o.payment_method ? <p className="mt-1 text-xs text-slate-500">{o.payment_method}</p> : null}
+                        {o.status === "cancelled" && o.paid_at ? <p className="mt-1 text-xs text-amber-800">{SEND_BACK}</p> : null}
                         {o.failure_reason ? <p className="mt-1 text-xs text-red-700">{o.failure_reason}</p> : null}
                         {o.fulfilment_error ? <p className="mt-1 text-xs text-red-700">Follow-up failed: {o.fulfilment_error}</p> : null}
                       </td>
@@ -256,8 +261,8 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
                   <span className="text-sm font-semibold tabular-nums">{formatPaise(l.total_payable_paise)}</span>
                   <AdminPill tone={statusTone(l.status)}>{l.status}</AdminPill>
                   {l.engagement_id ? (
-                    <Link href={`/admin/engagements/${l.engagement_id}`} className={adminButton("secondary", "sm")}>
-                      Engagement
+                    <Link href={`/admin/projects/${l.engagement_id}`} className={adminButton("secondary", "sm")}>
+                      Project
                     </Link>
                   ) : null}
                 </div>
@@ -271,19 +276,21 @@ export default async function AdminPaymentsPage({ searchParams }: Props) {
 }
 
 function OrderLinks({ o }: { o: PaymentOrderRow }) {
+  const keep = o.status === "paid" || o.status === "review" || o.paid_at ? "paid" : null;
   const links: { label: string; href: string }[] = [];
   if (o.invoice_id) links.push({ label: "Invoice", href: `/api/documents/invoice/${o.invoice_id}/pdf` });
   if (o.receipt_id) links.push({ label: "Receipt", href: `/api/documents/receipt/${o.receipt_id}/pdf` });
-  if (o.engagement_id) links.push({ label: "Engagement", href: `/admin/engagements/${o.engagement_id}` });
+  if (o.engagement_id) links.push({ label: "Project", href: `/admin/projects/${o.engagement_id}` });
   if (o.booking_id) links.push({ label: "Booking", href: `/admin/bookings/${o.booking_id}` });
   links.push({ label: "Status page", href: `/pay/${o.order_reference}` });
   return (
-    <div className="mt-3 flex flex-wrap gap-1.5 md:mt-0">
+    <div className="mt-3 flex flex-wrap items-center gap-1.5 md:mt-0">
       {links.map((l) => (
         <a key={l.label} href={l.href} className={adminButton("secondary", "sm")}>
           {l.label}
         </a>
       ))}
+      {keep && o.status === "cancelled" ? null : <DeleteButton kind="payment_order" id={o.id} name={o.order_reference} keep={keep} />}
     </div>
   );
 }

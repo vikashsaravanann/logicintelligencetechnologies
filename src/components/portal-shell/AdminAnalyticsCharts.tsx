@@ -30,7 +30,7 @@ export type CategoryBreakdownPoint = {
   count: number;
 };
 
-export type EngagementStepPoint = {
+export type ProjectStepPoint = {
   step: string;
   count: number;
 };
@@ -67,11 +67,11 @@ const TOOLTIP_STYLE = {
 export function CommandCenterCharts({
   dailySeries,
   categoryMix,
-  engagementSteps,
+  projectSteps,
 }: {
   dailySeries: DailyOrderPoint[];
   categoryMix: CategoryBreakdownPoint[];
-  engagementSteps: EngagementStepPoint[];
+  projectSteps: ProjectStepPoint[];
 }) {
   const [range, setRange] = useState<7 | 14 | 30>(30);
 
@@ -81,7 +81,7 @@ export function CommandCenterCharts({
     [visibleDaily],
   );
   const hasCategoryData = categoryMix.some((c) => c.revenueInr > 0 || c.count > 0);
-  const hasStepData = engagementSteps.some((s) => s.count > 0);
+  const hasStepData = projectSteps.some((s) => s.count > 0);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -162,7 +162,7 @@ export function CommandCenterCharts({
         <div className="mb-4 flex items-center gap-2">
           <BarChart3 className="h-4 w-4 shrink-0 text-[#1FA9A2]" aria-hidden />
           <h2 className="text-[15px] font-semibold text-[var(--lit-navy,#0B2545)]">
-            {hasCategoryData ? "30D Revenue by Category" : "Engagement Stage Distribution"}
+            {hasCategoryData ? "Received in 30 days, by kind" : "Running projects by step"}
           </h2>
         </div>
 
@@ -210,18 +210,18 @@ export function CommandCenterCharts({
         ) : hasStepData ? (
           <div className="h-60 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={engagementSteps} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <BarChart data={projectSteps} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.22)" />
                 <XAxis dataKey="step" tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} tickLine={false} axisLine={false} width={30} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="count" name="Engagements" fill="#1FA9A2" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Projects" fill="#1FA9A2" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : (
           <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)]/50 px-4 text-center text-xs text-[var(--lit-text-muted,#52677C)]">
-            No paid orders or active engagements recorded yet. Mix &amp; pipeline breakdown will chart automatically.
+            No paid orders and no running projects yet.
           </div>
         )}
       </section>

@@ -163,9 +163,10 @@ export function CookiePreferencesModal({ onClose }: { onClose: () => void }) {
 
           <label className="flex cursor-pointer items-start justify-between gap-3 rounded-2xl border border-[#DFE7EF] bg-white/85 p-3.5 shadow-[0_2px_8px_rgba(11,37,69,0.03)] transition hover:border-[#BFD3EA] hover:bg-white dark:border-[#27272D] dark:bg-[#181920]/85 dark:hover:border-white/25 dark:hover:bg-[#1C1D25]">
             <div>
-              <div className="text-[13.5px] font-semibold text-[#0B2545] dark:text-white">Reliability &amp; Latency Diagnostics</div>
+              <div className="text-[13.5px] font-semibold text-[#0B2545] dark:text-white">Reliability and speed reports</div>
               <div className="mt-0.5 text-[12px] leading-snug text-[#475569] dark:text-[#94A3B8]">
-                First-party error and response-speed metrics (no third-party ad trackers).
+                If something breaks on a page, your browser tells us so that we can repair it. Turn
+                it off and this browser sends nothing. No advertising trackers, ever.
               </div>
             </div>
             <input

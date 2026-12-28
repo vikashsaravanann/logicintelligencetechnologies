@@ -43,7 +43,10 @@ export async function sendQuotationEmail({
     "https://www.logicintelligencetechnologies.in"
   ).replace(/\/$/, "");
 
-  const quotationUrl = `${baseUrl}/quotation/${quotation.secure_token}`;
+  // The quotation of a project opens in the project, with one press and without a code.
+  const quotationUrl = quotation.engagement_id && targetEmail.toLowerCase() === quotation.recipient_email.trim().toLowerCase()
+    ? (await import("@/lib/projects/enter")).enterUrl({ id: quotation.engagement_id, contact_email: targetEmail }, "proposal")
+    : `${baseUrl}/quotation/${quotation.secure_token}`;
 
   const validUntilFormatted = quotation.valid_until
     ? new Date(quotation.valid_until).toLocaleDateString("en-IN", {

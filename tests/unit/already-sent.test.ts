@@ -103,7 +103,6 @@ describe("every other form", () => {
       ["src/app/api/support/route.ts", "openTicket(", 'insertLead("support_tickets"'],
       ["src/app/api/checklist/route.ts", "earlier", 'insertLead("checklist_leads"'],
       ["src/app/api/beta-requests/route.ts", "earlier.status", '.upsert(payload'],
-      ["src/app/api/client/change-requests/route.ts", "r.status", "createChangeRequest({"],
       ["src/app/api/logic/problem-reports/route.ts", "if (same)", ".insert({"],
     ];
     for (const [file, check, store] of order) {

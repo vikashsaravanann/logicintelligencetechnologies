@@ -288,7 +288,7 @@ export async function updateActionItemStatus(
   return !error && Boolean(data?.length);
 }
 
-// ── 3. Change Requests (RFCs) ────────────────────────────────────────────────
+// ── 3. Earlier change requests: only to read. A new wish comes with the project itself (src/lib/projects/client-actions.ts). ──
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const toChangeRequest = (r: any): ClientChangeRequest => ({
@@ -316,66 +316,6 @@ export async function listChangeRequests(filter: { clientEmail?: string; engagem
   if (filter.clientEmail) query = query.eq("client_email", filter.clientEmail.trim().toLowerCase());
   if (filter.engagementRef) query = query.eq("engagement_ref", filter.engagementRef);
   return ((await must(query)) ?? []).map(toChangeRequest);
-}
-
-export async function createChangeRequest(payload: {
-  clientEmail: string;
-  engagementRef: string;
-  title: string;
-  category: ClientChangeRequest["category"];
-  description: string;
-  justification?: string;
-  impactSummary?: string;
-}): Promise<{ ok: boolean; rfcRef?: string; error?: string }> {
-  const rfcRef = `RFC-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-
-  const { error } = await supabaseAdmin.from("client_change_requests").insert([
-    {
-      rfc_ref: rfcRef,
-      engagement_ref: payload.engagementRef,
-      client_email: payload.clientEmail.trim().toLowerCase(),
-      title: payload.title,
-      category: payload.category,
-      description: payload.description,
-      justification: payload.justification || null,
-      impact_summary: payload.impactSummary || null,
-      status: "submitted",
-    },
-  ]);
-
-  if (error) {
-    console.error("[rfc] not saved:", error.message);
-    return { ok: false, error: "Your change request could not be saved. Please try again." };
-  }
-
-  await createClientNotification({
-    clientEmail: payload.clientEmail,
-    engagementRef: payload.engagementRef,
-    title: `Change Request ${rfcRef} Submitted`,
-    message: `We received your request "${payload.title}" and will review it. The answer will appear here and in your email.`,
-    category: "system",
-    actionUrl: `/client/change-requests`,
-    actionLabel: "View Request",
-  });
-
-  try {
-    const engagement = payload.engagementRef === "GENERAL"
-      ? null
-      : await must(supabaseAdmin.from("client_engagements").select("id").eq("engagement_ref", payload.engagementRef).maybeSingle());
-    const { routeClientRequest } = await import("@/lib/routing/client-request-router");
-    await routeClientRequest({
-      engagementId: engagement?.id ?? null,
-      requestType: "change_request",
-      sourceId: rfcRef,
-      clientEmail: payload.clientEmail,
-      summary: payload.title,
-      projectRef: engagement ? payload.engagementRef : null,
-    });
-  } catch (e) {
-    console.error("[rfc] nobody could be notified:", e instanceof Error ? e.message : e);
-  }
-
-  return { ok: true, rfcRef };
 }
 
 // ── 4. Shared Decisions & Meeting Notes ──────────────────────────────────────

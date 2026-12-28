@@ -11,7 +11,7 @@ function iconForAdminHref(href: string): PortalIconKey {
   if (href.includes("career")) return "briefcase";
   if (href.includes("booking")) return "calendar";
   if (href.includes("clients")) return "users";
-  if (href.includes("engagements")) return "workflow";
+  if (href.includes("projects")) return "workflow";
   if (href.includes("checklist")) return "clipboard";
   if (href.includes("documents")) return "file-text";
   if (href.includes("onboarding")) return "upload";
@@ -30,6 +30,7 @@ function iconForAdminHref(href: string): PortalIconKey {
   if (href.includes("workspaces")) return "folder-kanban";
   if (href.includes("team")) return "shield";
   if (href.includes("audit")) return "lock";
+  if (href.endsWith("/bin")) return "trash";
   return "gauge";
 }
 

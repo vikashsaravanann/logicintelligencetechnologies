@@ -56,6 +56,14 @@ export default function RouteTransition() {
       return;
     }
 
+    // The steps of a project change with their own calm movement: no full-screen loader between them.
+    if (pathname?.startsWith("/client/projects/")) {
+      clearTimers();
+      setActive(false);
+      setProgress(0);
+      return;
+    }
+
     clearTimers();
     setActive(true);
     setProgress(16);

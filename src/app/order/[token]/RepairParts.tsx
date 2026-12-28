@@ -2,9 +2,10 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, Copy, ExternalLink, KeyRound, Loader2, PhoneCall } from "lucide-react";
-import { BUILT, CODE, CONSENT, DOMAIN, ENV_RULE, HOST, INVITE_EMAIL, INVITE_GITHUB, REPAIR_TERMS, accessSteps, extraTime, removeSteps, type Group, type Intake } from "@/config/website-intake";
-import { BOX, CARD, HEAD, INPUT, NUMBER } from "./style";
+import { Check, ExternalLink, KeyRound, Loader2, PhoneCall } from "lucide-react";
+import { CONSENT, ENV_RULE, INVITE_EMAIL, INVITE_GITHUB, REPAIR_TERMS, accessSteps, extraTime, removeSteps, type Intake } from "@/config/website-intake";
+import { CopyName, Setups, Steps, type Setup } from "@/components/glass/AccessParts";
+import { BOX, CARD, FIELDS, GRID, HEAD, INPUT } from "@/components/glass/style";
 
 export interface RepairPage {
   intake: Pick<Intake, "built" | "host" | "code" | "domain" | "needBy" | "approver">;
@@ -22,37 +23,9 @@ export interface RepairPage {
   report: { wrong: string; changed: string; preview: string | null; until: string | null; site: string | null } | null;
   takeBack: boolean;
 }
-export type Setup = Pick<Intake, "built" | "host" | "code" | "domain">;
+export type { Setup };
 type Send = (body: Record<string, unknown>) => Promise<unknown>;
-const builder = (s: Setup) => s.built === "shopify" || s.built === "wix" || s.built === "builder";
-const GRID = "mt-4 grid auto-rows-fr gap-3 sm:grid-cols-2";
-/** Two columns; a last field without a neighbour takes the full width. */
-const FIELDS = "mt-5 grid gap-4 sm:grid-cols-2 sm:[&>*:last-child:nth-child(odd)]:col-span-2";
 
-function Choice({ label, options, value, onChange }: { label: string; options: Record<string, string>; value?: string; onChange: (v: string) => void }) {
-  return (
-    <label className="block text-center text-xs font-semibold text-slate-700">{label}
-      <span className="relative block">
-        <select value={value ?? "unknown"} onChange={(e) => onChange(e.target.value)} className={`${INPUT} appearance-none px-9 [text-align-last:center]`}>
-          {Object.entries(options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <ChevronDown className="pointer-events-none absolute bottom-4 right-3.5 h-4 w-4 text-slate-500" aria-hidden />
-      </span>
-    </label>
-  );
-}
-/** Built with, hosted at, files: three short lists. A website builder has everything in one place, so two of them go away. */
-export function Setups({ value, domain, onChange }: { value: Setup; domain: boolean; onChange: (v: Setup) => void }) {
-  const set = (k: keyof Setup) => (v: string) => onChange({ ...value, [k]: v });
-  return (
-    <>
-      <Choice label="What is your website built with?" options={BUILT} value={value.built} onChange={set("built")} />
-      {builder(value) ? null : <Choice label="Which company hosts it?" options={HOST} value={value.host} onChange={set("host")} />}
-      {builder(value) ? null : <Choice label="Where are the files of the website?" options={CODE} value={value.code} onChange={set("code")} />}
-      {domain ? <Choice label="Who can change the address (domain)?" options={DOMAIN} value={value.domain} onChange={set("domain")} /> : null}
-    </>
-  );
-}
 /** Before the start: a few questions so that nobody loses time afterwards. Every answer may stay open. */
 export function Questions({ page, value, onChange, today }: { page: RepairPage; value: Setup; onChange: (v: Setup) => void; today: string }) {
   return (
@@ -93,19 +66,6 @@ export function Rules({ consented }: { consented: boolean }) {
   );
 }
 
-function Steps({ groups }: { groups: Group[] }) {
-  return groups.map((g) => (
-    <div key={g.title} className="mt-6">
-      <h3 className="text-center text-[15px] font-bold text-[var(--lit-navy,#0B2545)]">{g.title}</h3>
-      <ol className={GRID}>{g.steps.map((t, i) => <li key={t} className={`${BOX} ${g.steps.length % 2 && i === g.steps.length - 1 ? "sm:col-span-2" : ""}`}><span aria-hidden className={NUMBER}>{i + 1}</span><span className="break-words">{t}</span></li>)}</ol>
-      {g.role ? <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-relaxed text-slate-600"><strong className="text-[var(--lit-navy,#0B2545)]">Role:</strong> {g.role}</p> : null}
-    </div>
-  ));
-}
-function CopyName({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return <button type="button" onClick={() => void navigator.clipboard.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 2000); }, () => undefined)} className="lit-btn lit-btn-secondary min-w-0 max-w-full justify-center normal-case tracking-normal"><span className="truncate text-sm">{text}</span>{done ? <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden /> : <Copy className="h-4 w-4 shrink-0" aria-hidden />}<span className="sr-only">{done ? "Copied" : "Copy"}</span></button>;
-}
 function useSend(send: Send, done: () => void) {
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);

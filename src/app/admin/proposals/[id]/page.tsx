@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { DeleteButton } from "../../components/DeleteButton";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { formatIST, formatMoney } from "@/lib/format/datetime";
 import {
@@ -11,6 +12,7 @@ import {
   Clock,
   Eye,
   CheckCircle2,
+  XCircle,
   ExternalLink,
   DollarSign,
   Calendar,
@@ -57,6 +59,11 @@ const STATUS_CONFIG: Record<
     label: "Approved",
     badge: "border-emerald-200 bg-emerald-50 text-emerald-800",
     icon: CheckCircle2,
+  },
+  Cancelled: {
+    label: "Cancelled",
+    badge: "border-slate-200 bg-slate-100 text-slate-700",
+    icon: XCircle,
   },
 };
 
@@ -125,6 +132,7 @@ export default async function AdminProposalDetailPage({ params }: Props) {
             <span>Open Public Link</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
+          <DeleteButton kind="proposal" id={proposal.id} name={proposal.title} keep={proposal.status === "Approved" ? "signed" : null} backTo={proposal.status === "Approved" ? undefined : "/admin/proposals"} />
         </div>
       </div>
 
@@ -177,7 +185,7 @@ export default async function AdminProposalDetailPage({ params }: Props) {
             <span className="text-2xl font-extrabold font-mono tracking-tight text-[var(--lit-navy,#0B2545)]">
               {proposal.status}
             </span>
-            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">Lifecycle state</p>
+            <p className="text-[11px] text-[var(--lit-text-muted,#52677C)] mt-1">State</p>
           </div>
         </div>
 

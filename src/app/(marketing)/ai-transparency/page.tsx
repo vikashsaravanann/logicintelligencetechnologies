@@ -1,118 +1,93 @@
+import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageShell } from "@/components/layout/page-shell";
-import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import { LegalContactCard } from "@/components/legal/LegalContactCard";
-import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { LegalFrame, LegalSection, LegalList, LegalLink } from "@/components/legal/LegalFrame";
+import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
-  title: "AI Transparency & Disclaimer | Logic Intelligence Technologies",
+  title: "AI Transparency and Disclaimer | Logic Intelligence Technologies",
   description:
-    "Which AI models power Logic Super Intelligence, Logic Voice, Groundline and our website assistant, how we use your data with them, and the limits of AI output.",
+    "Where Logic Intelligence Technologies uses AI, which kinds of models answer, what is learned from chats, and the limits of AI answers.",
   alternates: { canonical: "/ai-transparency" },
 };
 
-const SECTIONS: { title: string; body: React.ReactNode }[] = [
-  {
-    title: "1. Where we use AI",
-    body: (
-      <ul className="list-disc space-y-2 pl-5">
-        <li><strong>Logic Super Intelligence</strong> (<Link href="/logic/new" className="text-[#1565C0] hover:underline">/logic/new</Link>): a chat assistant for signed-in users.</li>
-        <li><strong>Website assistant</strong>: the chat button at the bottom right of this site.</li>
-        <li><strong>Groundline</strong> (<Link href="/groundline" className="text-[#1565C0] hover:underline">/groundline</Link>): reads visible facts from an image for your typed goal.</li>
-        <li><strong>Logic Voice</strong> (<Link href="/logicvoice" className="text-[#1565C0] hover:underline">/logicvoice</Link>): speech recognition and request understanding for client deployments.</li>
-        <li><strong>Client projects</strong>: chatbots, AI agents and voice agents we build for clients, under each project agreement.</li>
-      </ul>
-    ),
-  },
-  {
-    title: "2. Which models we use",
-    body: (
-      <>
-        <p>
-          By default, Logic Super Intelligence and the website assistant use open-weight large language models run on LIT's managed inference infrastructure. Groundline uses a
-          vision-capable model on the same infrastructure. The exact model can change as better ones become available; Logic Super Intelligence shows which model answered.
-        </p>
-        <p>
-          In Logic Super Intelligence you can instead add your own API key for OpenAI, Anthropic (Claude), Google Gemini, NVIDIA or Groq. When you choose one of those
-          models, your messages go directly from our server to that provider using your key, and that provider&apos;s terms and privacy policy apply.
-        </p>
-      </>
-    ),
-  },
-  {
-    title: "3. How your data is used",
-    body: (
-      <ul className="list-disc space-y-2 pl-5">
-        <li>We send a provider only what is needed to answer your request: your message, recent conversation context, and your Logic Super Intelligence preferences.</li>
-        <li>We do not sell your conversations, images or voice, and we never use them to train third-party AI models. LIT trains its own Logic models only on chats from people who turn on “Use my chats to improve Logic Super Intelligence” (off by default), with personal details removed first.</li>
-        <li>Conversations are stored only if chat history is on (Settings › Privacy). You can export or delete them at any time.</li>
-        <li>Groundline images are not stored after the result is returned.</li>
-      </ul>
-    ),
-  },
-  {
-    title: "4. Limits of AI output",
-    body: (
-      <>
-        <p>AI can be wrong, out of date or incomplete, and can state wrong things confidently. Always check important information.</p>
-        <p>
-          AI output from our products is <strong>not</strong> legal, medical, financial, tax or other professional advice. Prices, timelines and scope from
-          Logic Super Intelligence are estimates; only a written quotation or agreement from {COMPANY.nameOnOneLine} is binding.
-        </p>
-      </>
-    ),
-  },
-  {
-    title: "5. Human control",
-    body: (
-      <p>
-        Our products are designed so a person stays in charge: Logic Voice asks for approval before any action that changes data, Groundline only reads
-        and never acts on other websites, and Logic Super Intelligence only replies in the chat. It does not send emails, make payments or change records for you.
-      </p>
-    ),
-  },
-  {
-    title: "6. Safety rules",
-    body: (
-      <p>
-        Our AI refuses some requests by design, such as medical interpretation in Groundline, and our{" "}
-        <Link href="/acceptable-use" className="text-[#1565C0] hover:underline">Acceptable Use Policy</Link> lists what is not allowed. Daily limits and
-        rate limits protect the service for everyone.
-      </p>
-    ),
-  },
-  {
-    title: "7. Feedback and concerns",
-    body: (
-      <p>
-        Use the thumbs up and down buttons on Logic Super Intelligence replies to tell us when an answer helped or went wrong. For anything else, including a reply you
-        believe is harmful, email <a href={`mailto:${COMPANY.email}`} className="text-[#1565C0] hover:underline">{COMPANY.email}</a>.
-      </p>
-    ),
-  },
-];
+const NAME = COMPANY.nameOnOneLine;
 
 export default function AiTransparencyPage() {
   return (
-    <PageShell>
-      <LegalPageHero
-        eyebrow="Responsible AI"
-        title="AI Transparency & Disclaimer"
-        description="Which AI we use, what happens to your data, and what AI output can and cannot be relied on for."
-      />
-      <section className="bg-white py-14 sm:py-16">
-        <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 text-[#334155] sm:px-6 lg:px-8">
-          <p className="border-b border-[#DFE7EF] pb-4 text-sm font-medium text-[#52677C]">Last updated: {LEGAL_LAST_UPDATED}</p>
-          {SECTIONS.map((s) => (
-            <section key={s.title} className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
-              <h2 className="text-lg font-bold text-[#121826]">{s.title}</h2>
-              <div className="mt-3 space-y-3 text-sm leading-relaxed">{s.body}</div>
-            </section>
-          ))}
-          <LegalContactCard />
-        </div>
-      </section>
-    </PageShell>
+    <LegalFrame eyebrow="Responsible AI" title="AI Transparency and Disclaimer" description="Which AI we use, what happens to your data and what you can rely on.">
+      <LegalSection title="1. Where we use AI">
+        <LegalList
+          items={[
+            <><strong>Logic Super Intelligence</strong> (<LegalLink href="/logic/new">open it</LegalLink>): a chat assistant for signed-in users. The round button at the bottom right of our website opens it.</>,
+            <><strong>Our assistant</strong> answers messages on WhatsApp, Instagram and Telegram. A person can take over.</>,
+            <><strong>Groundline</strong> (<LegalLink href="/groundline">open it</LegalLink>): reads visible facts from a picture for the goal you type.</>,
+            <><strong>Logic Voice</strong> (<LegalLink href="/logicvoice">about it</LegalLink>): speech and request understanding, set up for each client.</>,
+            <><strong>Client projects</strong>: chatbots and AI agents that we build for clients, under each agreement.</>,
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection title="2. Which models answer">
+        <p>
+          {NAME} mainly uses open-weight language models that computing providers run for us. The exact model changes when better ones come out. Logic Super
+          Intelligence shows which of its models answered.
+        </p>
+        <p>
+          In Logic Super Intelligence you can add your own key of an AI provider. When you choose such a model, your messages go from our server to that
+          provider, and its terms and privacy policy apply.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="3. What happens to your data">
+        <LegalList
+          items={[
+            "A model receives what it needs to answer: your message, recent parts of the conversation and, in Logic Super Intelligence, your preferences and attached files.",
+            "We do not sell your chats, pictures or voice.",
+            "A picture sent to Groundline is not stored by Groundline after the answer.",
+            "In Logic Super Intelligence you can stop saving new chats, delete them and export your data in Settings › Logic history.",
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection title="4. What our AI learns from">
+        <p>From 1 January 2027 our assistant learns from finished chats on WhatsApp, Instagram and Telegram, to answer better.</p>
+        <LegalList
+          items={[
+            "A program first removes names, numbers, addresses, passwords and other personal data. A program can miss something.",
+            "Talks inside client projects and documents are never used.",
+            "You are told in the first answer. The words “stop learning” switch it off for your chat, and “start learning” switches it on again. After “forget this” we do not learn from what you have written so far.",
+            "We do not sell this data or give it to others for their own use, and no model of another company is trained with it.",
+          ]}
+        />
+        <p>
+          Logic Super Intelligence for signed-in users keeps its own rule: your chats and the text of attached files train our own models only if you turn on
+          “Use my chats to improve Logic Super Intelligence” in Settings. It is off at first, personal data is removed first and you can turn it off again.
+          A box on a reply rating, if you tick it, lets us review that conversation; a reply you rate as good may then be used as an example. Replies made
+          with your own provider key are not used for training.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="5. Limits of AI answers">
+        <p>AI can be wrong, out of date or incomplete, and can sound sure when it is wrong. Check important information.</p>
+        <p>
+          AI answers are not legal, medical, financial, tax or other professional advice. Prices and times that an assistant names are estimates. A written
+          quotation or agreement from {NAME} is what counts.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="6. People stay in charge">
+        <p>
+          Groundline only reads and does not act on other websites. Logic Voice is designed to ask before an action that changes data. Our AI refuses some
+          requests, and limits protect the service. Our <LegalLink href="/acceptable-use">Acceptable Use Policy</LegalLink> lists what is not allowed.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="7. Feedback and concerns">
+        <p>
+          Rate replies with the thumb buttons in Logic Super Intelligence. For anything else, including an answer you find harmful, write to{" "}
+          <LegalLink href={`mailto:${COMPANY.email}`}>{COMPANY.email}</LegalLink>.
+        </p>
+      </LegalSection>
+    </LegalFrame>
   );
 }

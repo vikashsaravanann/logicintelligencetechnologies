@@ -185,8 +185,8 @@ export default async function AdminSubscriptionsPage({ searchParams }: Props) {
                     Payment
                   </a>
                   {o.engagement_id ? (
-                    <a href={`/admin/engagements/${o.engagement_id}`} className={adminButton("secondary", "sm")}>
-                      Engagement
+                    <a href={`/admin/projects/${o.engagement_id}`} className={adminButton("secondary", "sm")}>
+                      Project
                     </a>
                   ) : null}
                 </div>

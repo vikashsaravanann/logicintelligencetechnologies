@@ -107,7 +107,7 @@ export default async function AnalyticsPage() {
     { label: "Enquiries (forms + chatbot)", count: enquiries },
     { label: "Consultations booked", count: consultsRes.count ?? 0 },
     { label: "Paid orders", count: orders.length },
-    { label: "Engagements started", count: engagementsRes.count ?? 0 },
+    { label: "Projects started", count: engagementsRes.count ?? 0 },
   ];
   const funnelMax = Math.max(1, ...funnel.map((f) => f.count));
 

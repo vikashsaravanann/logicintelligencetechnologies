@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   if (to.length < 11) return no(400, "This business has no WhatsApp number.");
   if (!(await whatsAppOpen(to))) return no(409, "WhatsApp allows your own words only for 24 hours after their last message. Use the button “WhatsApp” above, or write an email.");
   const sent = await postWhatsApp(to, { type: "text", text: { preview_url: false, body: parsed.data.text } });
-  await recordMessage({ channel: "whatsapp", chat_id: to, direction: "out", body: parsed.data.text, status: sent.ok ? "sent" : "failed", provider_id: sent.id });
+  await recordMessage({ channel: "whatsapp", chat_id: to, direction: "out", body: parsed.data.text, status: sent.ok ? "sent" : "failed", provider_id: sent.id, sent_by: auth.session.userId });
   await recordAdminAction({ actor: { userId: auth.session.userId, email: auth.session.email, role: auth.session.role }, action: "leads.whatsapp_answer", capability: "outreach.manage", outcome: sent.ok ? "succeeded" : "failed", request });
   return sent.ok ? NextResponse.json({ ok: true }) : no(502, "WhatsApp did not take the message. Please try again in a minute.");
 }

@@ -24,8 +24,9 @@ const {
 const { getClientNotifications, getUnreadNotificationCount } = require('../../src/lib/client-portal/v4-actions');
 
 // API routes under test
-const stageRoute = require('../../src/app/api/engagements/[ref]/stages/[stageKey]/route');
-const identityCorrectionRoute = require('../../src/app/api/engagements/identity-correction/route');
+const stepRoute = require('../../src/app/api/projects/[ref]/[step]/route');
+const correctionRoute = require('../../src/app/api/projects/[ref]/correction/route');
+const { STEPS } = require('../../src/lib/projects/steps');
 
 describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite', () => {
 
@@ -333,8 +334,8 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
 
 
     test('createPaymentRequest rejects invalid stage numbers and non-positive subtotals', async () => {
-      // Stage numbers other than 6 and 11
-      const invalidStages = [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14, 0, -1];
+      // Money belongs to step 4 and step 8 only. 6 and 11 were the numbers of the old steps.
+      const invalidStages = [1, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 0, -1, 4.5, NaN];
       for (const stg of invalidStages) {
         await assert.rejects(
           async () => {
@@ -345,7 +346,7 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
             });
           },
           (err: Error) => {
-            assert.match(err.message, /Invalid stage number/);
+            assert.match(err.message, /belongs to step 4 or step 8/);
             return true;
           }
         );
@@ -355,7 +356,7 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
       await assert.rejects(
         async () => {
           await createPaymentRequest({
-            stageNumber: 6,
+            stageNumber: 4,
             milestoneTitle: 'Zero Subtotal Payment',
             subtotalPaise: 0,
           });
@@ -451,41 +452,37 @@ describe('Adversarial M1 Authentication & Privilege Escalation Challenge Suite',
   // ===========================================================================
   describe('Challenge 4: API Boundary Defense Against Unauthenticated & Spoofed Requests', () => {
 
-    test('Stage GET and POST endpoints reject unauthenticated and unknown requests', async () => {
-      // 1. Unknown engagement reference returns 404 (not found or unauthorized)
-      const unknownGetReq = new NextRequest('http://localhost:3000/api/engagements/ENG-UNKNOWN/stages/initial-invoice');
-      const unknownGetRes = await stageRoute.GET(unknownGetReq, {
-        params: Promise.resolve({ ref: 'ENG-UNKNOWN', stageKey: 'initial-invoice' }),
-      });
-      assert.strictEqual(unknownGetRes.status, 404);
-      const unknownGetBody = await unknownGetRes.json();
-      assert.match(unknownGetBody.error, /Engagement not found or unauthorized/);
+    const send = (url: string, body: unknown, headers: Record<string, string> = {}) =>
+      new NextRequest(`http://localhost:3000${url}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
 
-      // 2. Existing engagement reference (canonical sample) without authentication returns 401
-      const sampleGetReq = new NextRequest('http://localhost:3000/api/engagements/ENG-2026-LIT-SAMPLE/stages/initial-invoice');
-      const sampleGetRes = await stageRoute.GET(sampleGetReq, {
-        params: Promise.resolve({ ref: 'ENG-2026-LIT-SAMPLE', stageKey: 'initial-invoice' }),
-      });
-      assert.strictEqual(sampleGetRes.status, 401);
-      const sampleGetBody = await sampleGetRes.json();
-      assert.match(sampleGetBody.error, /Unauthorized: Authentication or valid bearer token required/);
-
-      // 3. Existing engagement reference without authentication on POST returns 401
-      const samplePostReq = new NextRequest('http://localhost:3000/api/engagements/ENG-2026-LIT-SAMPLE/stages/initial-invoice', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'submit_billing_details' }),
-      });
-      const samplePostRes = await stageRoute.POST(samplePostReq, {
-        params: Promise.resolve({ ref: 'ENG-2026-LIT-SAMPLE', stageKey: 'initial-invoice' }),
-      });
-      assert.strictEqual(samplePostRes.status, 401);
-      const samplePostBody = await samplePostRes.json();
-      assert.match(samplePostBody.error, /Authentication required to submit stage actions/);
+    test('Every step of a project refuses everybody who is not signed in, and does not say which projects exist', async () => {
+      const answers = new Set<string>();
+      let calls = 0;
+      for (const ref of ['ENG-UNKNOWN', 'ENG-2026-LIT-SAMPLE', '00000000-0000-0000-0000-000000000001']) {
+        for (const { slug } of STEPS) {
+          for (const action of ['send', 'accept', 'sign', 'start', 'confirm', 'message', 'submit_billing_details', 'verify_payment']) {
+            const res = await stepRoute.POST(send(`/api/projects/${ref}/${slug}`, { do: action, name: 'Attacker' }, { 'x-forwarded-for': `10.0.${Math.floor(++calls / 30)}.1` }), { params: Promise.resolve({ ref, step: slug }) });
+            assert.strictEqual(res.status, 401, `${ref} ${slug} ${action}`);
+            answers.add(JSON.stringify(await res.json()));
+          }
+        }
+      }
+      assert.deepStrictEqual([...answers], [JSON.stringify({ ok: false, error: 'Please sign in first.' })], 'The same answer for a known and an unknown project');
     });
 
+    test('A step cannot be read or changed in any other way than with the guarded POST', () => {
+      assert.deepStrictEqual(['GET', 'PUT', 'PATCH', 'DELETE'].filter((method) => method in stepRoute || method in correctionRoute), []);
+    });
 
-
+    test('A forged login token and a request from another website are refused', async () => {
+      const params = { params: Promise.resolve({ ref: 'ENG-2026-LIT-SAMPLE', step: 'advance-payment' }) };
+      const forged = await stepRoute.POST(send('/api/projects/ENG-2026-LIT-SAMPLE/advance-payment', { do: 'message', text: 'x' }, { authorization: 'Bearer forged.token.here', 'x-forwarded-for': '10.9.0.1' }), params);
+      assert.strictEqual(forged.status, 401);
+      const foreign = await stepRoute.POST(send('/api/projects/ENG-2026-LIT-SAMPLE/advance-payment', { do: 'message', text: 'x' }, { origin: 'https://evil.example', host: 'localhost:3000' }), params);
+      assert.strictEqual(foreign.status, 403);
+      const correction = await correctionRoute.POST(send('/api/projects/ENG-2026-LIT-SAMPLE/correction', { wrong: 'a', right: 'b' }, { 'x-forwarded-for': '10.9.0.2' }), { params: Promise.resolve({ ref: 'ENG-2026-LIT-SAMPLE' }) });
+      assert.strictEqual(correction.status, 401);
+    });
   });
 
   // ===========================================================================

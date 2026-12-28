@@ -509,6 +509,12 @@ export async function POST(request: Request) {
     console.warn("[langgraph] workflow fallback:", wfErr instanceof Error ? wfErr.message : "");
   }
 
+  // Good answers from earlier chats of the company, without personal data. Not for the founder, not inside a project or with files.
+  if (!isUnlimitedAccount(user) && !projectId && !files.length && !parsed.data.assistantId && message.length <= 1500) {
+    const lessons = await import("@/lib/logic/learning/chats").then((m) => m.lessonsFor(message)).catch(() => "");
+    if (lessons) extras.push(lessons);
+  }
+
   const extra = extras.join("\n\n");
   if (turns.length) {
     const lastTurn = turns[turns.length - 1];

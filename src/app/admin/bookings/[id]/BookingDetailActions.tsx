@@ -3,10 +3,11 @@
 import { errorText } from "@/lib/ui/error-text";
 import { adminButton } from "@/components/portal/ui";
 import { useState } from "react";
-import { updateBookingStatus, sendAdminEmail, deleteBooking } from "../../actions";
-import { useRouter } from "next/navigation";
+import { updateBookingStatus, sendAdminEmail } from "../../actions";
+import { DeleteButton } from "../../components/DeleteButton";
+import type { KeepReason } from "@/lib/admin/bin-rules";
 import { ConfirmBookingModal } from "../components/ConfirmBookingModal";
-import { Send, Loader2, CheckCircle2, XCircle, Mail, Copy, Check, Trash2 } from "lucide-react";
+import { Send, Loader2, CheckCircle2, XCircle, Mail, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 
 interface BookingDetailActionsProps {
@@ -18,6 +19,8 @@ interface BookingDetailActionsProps {
   consultationType?: string;
   slotFormatted?: string;
   rawSlotTime?: string;
+  /** Paid: it can only be cancelled. */
+  keep: KeepReason | null;
 }
 
 export function BookingDetailActions({
@@ -29,6 +32,7 @@ export function BookingDetailActions({
   consultationType,
   slotFormatted,
   rawSlotTime,
+  keep,
 }: BookingDetailActionsProps) {
   const [updating, setUpdating] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -70,27 +74,6 @@ export function BookingDetailActions({
       toast.error(errorText(err, "Failed to send email"));
     } finally {
       setSendingEmail(false);
-    }
-  };
-
-  const router = useRouter();
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const handleDelete = async () => {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      setTimeout(() => setConfirmDelete(false), 4000);
-      return;
-    }
-    setDeleting(true);
-    try {
-      await deleteBooking(bookingId);
-      toast.success("Booking deleted");
-      router.push("/admin/bookings");
-    } catch (err: unknown) {
-      toast.error(errorText(err, "Failed to delete booking"));
-      setDeleting(false);
-      setConfirmDelete(false);
     }
   };
 
@@ -154,7 +137,7 @@ export function BookingDetailActions({
         </button>
       )}
 
-      {currentStatus !== "Cancelled" && (
+      {currentStatus !== "Cancelled" && !keep && (
         <button
           type="button"
           onClick={() => handleUpdateStatus("Cancelled")}
@@ -170,17 +153,7 @@ export function BookingDetailActions({
         </button>
       )}
 
-      <button
-        type="button"
-        onClick={handleDelete}
-        disabled={deleting}
-        className={adminButton("danger", "sm", confirmDelete ? "bg-rose-600! text-white! border-rose-600! hover:bg-rose-700!" : "")}
-        title={confirmDelete ? "Press again to delete permanently" : "Delete this booking"}
-        aria-live="polite"
-      >
-        {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-        <span>{confirmDelete ? "Press again to delete" : "Delete"}</span>
-      </button>
+      {keep && currentStatus === "Cancelled" ? null : <DeleteButton kind="booking" id={bookingId} name={name} keep={keep} backTo={keep ? undefined : "/admin/bookings"} />}
 
       {/* Modal for Compose Email */}
       {showEmailModal && (

@@ -6,6 +6,7 @@ import { CheckCircle2, Clock, AlertCircle, XCircle, Search, ShieldCheck, Send, F
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
+import { DeleteButton } from "../components/DeleteButton";
 import { AdminBackLink } from "../components/AdminBackLink";
 
 export const metadata: Metadata = {
@@ -288,7 +289,8 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/admin/checklist-invitations/${inv.id}`}
                           className={adminButton("secondary", "sm")}
@@ -296,6 +298,8 @@ export default async function ChecklistInvitationsPage({ searchParams }: PagePro
                           <span>Review</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
+                        <DeleteButton kind="checklist" id={inv.id} name={inv.recipient_company || inv.recipient_name} />
+                        </div>
                       </td>
                     </tr>
                   );

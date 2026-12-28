@@ -185,11 +185,6 @@ const STATIC_REGISTRY: Record<string, BreadcrumbSegment[]> = {
     { name: "Client Workspace", path: "/client/dashboard" },
     { name: "Invoices & Billing", path: "/client/invoices" },
   ],
-  "/client/change-requests": [
-    { name: "Home", path: "/" },
-    { name: "Client Workspace", path: "/client/dashboard" },
-    { name: "Change Requests (RFC)", path: "/client/change-requests" },
-  ],
   "/client/documents": [
     { name: "Home", path: "/" },
     { name: "Client Workspace", path: "/client/dashboard" },
@@ -408,7 +403,7 @@ export function getBreadcrumbsForPath(rawPathname: string): BreadcrumbSegment[] 
  */
 /** Private areas never get breadcrumb data: they are not for search engines. */
 const PRIVATE_PREFIXES = [
-  "/admin", "/staff", "/client", "/profile", "/settings", "/logic", "/engagement", "/quotation", "/order", "/payment", "/pay",
+  "/admin", "/staff", "/client", "/profile", "/settings", "/logic", "/quotation", "/order", "/payment", "/pay",
   "/proposal", "/agreement", "/handover", "/onboard", "/enterprise-checklist", "/login",
   "/reset-password", "/auth", "/booking",
 ];

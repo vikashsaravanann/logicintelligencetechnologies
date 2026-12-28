@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { clientIp, rateLimit } from "@/lib/ai/rate-limit";
-import { AlreadyPaidError, ensureCashfreeCheckout, getOrderByReference } from "@/lib/payments/checkout";
+import { AlreadyPaidError, CancelledOrderError, ensureCashfreeCheckout, getOrderByReference } from "@/lib/payments/checkout";
 import { getCashfreeMode, PaymentProviderUnavailableError } from "@/lib/payments/cashfree";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,8 @@ export async function POST(req: NextRequest) {
   if (!order) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
   if (order.status === "paid") return NextResponse.json({ ok: false, error: "This order is already paid." }, { status: 409 });
   if (order.status === "review") return NextResponse.json({ ok: false, error: "This order is being reviewed by our team." }, { status: 409 });
+
+  if (order.status === "cancelled") return NextResponse.json({ ok: false, error: new CancelledOrderError().message }, { status: 410 });
 
   try {
     const { paymentSessionId } = await ensureCashfreeCheckout(order);

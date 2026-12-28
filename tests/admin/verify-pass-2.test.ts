@@ -166,7 +166,7 @@ describe("a client sees all of their own records and nobody else's", () => {
     assert.match(route, /\.eq\("client_id", clientId\)\.eq\("status", "issued"\)/);
   });
   it("clients read no security promise that the company cannot prove", () => {
-    for (const file of ["src/app/client/documents/page.tsx", "src/app/client/components/ClientPortalShell.tsx", "src/app/client/support/page.tsx"]) {
+    for (const file of ["src/app/client/(workspace)/documents/page.tsx", "src/app/client/components/ClientPortalShell.tsx", "src/app/client/(workspace)/support/page.tsx"]) {
       assert.doesNotMatch(read(file).replace(/\/\\b.*\\b\/i?/g, ""), /SOC-2 Ready|SOC2-ready|Zero-knowledge|Tenant Isolated|HIPAA compliance|Strict HIPAA/, file);
     }
   });

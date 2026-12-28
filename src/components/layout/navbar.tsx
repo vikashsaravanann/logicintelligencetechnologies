@@ -12,15 +12,8 @@ import { PRIMARY_NAV, MORE_NAV_GROUPS, PRIMARY_CTA } from "@/config/navigation";
 import AuthNavControl from "@/components/layout/auth-nav-control";
 import { LogicUserAvatar } from "@/components/shared/LogicUserAvatar";
 import { useAccount } from "@/lib/auth/use-account";
+import { MobileMenuGroups, MenuPageRow, groupIdOfPath, toReadableLabel } from "@/components/layout/mobile-menu-groups";
 import { rememberSettingsReturn } from "@/lib/ui/settings-return";
-
-function toReadableLabel(label: string): string {
-  return label
-    .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .replace(/\b(Ai|Mcp|Cli|Api|Dpa|Dpdp|Sha-256|Saas|Lit)\b/g, (m) => m.toUpperCase())
-    .replace("Csc Circle", "CSC Circle");
-}
 
 const NavLink = ({
   href,
@@ -69,6 +62,7 @@ export default function Navbar() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [drawerQuery, setDrawerQuery] = useState("");
   const [moreQuery, setMoreQuery] = useState("");
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const { user: account, workspace } = useAccount();
   const moreRef = useRef<HTMLDivElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
@@ -84,19 +78,15 @@ export default function Navbar() {
     return PRIMARY_NAV.filter((i) => i.label.toLowerCase().includes(q));
   }, [drawerQuery]);
 
-  const filteredDrawerGroups = useMemo(() => {
+  /** While somebody types: the pages of all groups that match, as one flat list without the ones already above. */
+  const drawerHits = useMemo(() => {
     const q = drawerQuery.trim().toLowerCase();
-    if (!q) return MORE_NAV_GROUPS;
-    return MORE_NAV_GROUPS.map((g) => ({
-      ...g,
-      items: g.items.filter(
-        (i) =>
-          i.label.toLowerCase().includes(q) ||
-          (i.description ?? "").toLowerCase().includes(q) ||
-          g.label.toLowerCase().includes(q),
-      ),
-    })).filter((g) => g.items.length > 0);
-  }, [drawerQuery]);
+    if (!q) return [];
+    const seen = new Set(filteredPrimary.map((i) => i.href));
+    return MORE_NAV_GROUPS.flatMap((g) =>
+      g.items.filter((i) => [i.label, i.description ?? "", g.label].some((t) => t.toLowerCase().includes(q))),
+    ).filter((i) => !seen.has(i.href) && seen.add(i.href));
+  }, [drawerQuery, filteredPrimary]);
 
   const filteredMoreGroups = useMemo(() => {
     const q = moreQuery.trim().toLowerCase();
@@ -146,9 +136,12 @@ export default function Navbar() {
         return;
       }
       if (e.key === "Tab" && isOpen && mobileDrawerRef.current) {
-        const focusables = mobileDrawerRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        );
+        // Links of closed groups are inert: they are no part of the focus circle.
+        const focusables = Array.from(
+          mobileDrawerRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => !el.closest("[inert]"));
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -362,7 +355,11 @@ export default function Navbar() {
                 ref={openTriggerRef}
                 type="button"
                 className="xl:hidden text-[var(--lit-navy)] p-1.5 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors"
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={() => {
+                  // The menu opens with only the group of the present page open.
+                  if (!isOpen) setOpenGroup(groupIdOfPath(MORE_NAV_GROUPS, pathname));
+                  setIsOpen(!isOpen);
+                }}
                 aria-label={isOpen ? "Close menu" : "Open menu"}
                 aria-expanded={isOpen}
                 aria-controls="mobile-menu"
@@ -487,45 +484,27 @@ export default function Navbar() {
                     </div>
                   )}
 
-                  {filteredDrawerGroups.map((group) => (
-                    <div key={group.id}>
-                      <p className="mb-2 px-2 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
-                        {group.label}
-                      </p>
-                      <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
-                        {group.items.map((item, idx) => {
-                          const active = pathname === item.href;
-                          return (
-                            <div key={item.href}>
-                              {idx > 0 && <div className="mx-4 h-px bg-[#E6ECF2]" />}
-                              <Link
-                                href={item.href}
-                                onClick={() => setIsOpen(false)}
-                                aria-current={active ? "page" : undefined}
-                                className={`flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 transition ${
-                                  active
-                                    ? "bg-[#EEF3F8] font-semibold text-[#0B2545]"
-                                    : "text-[#121826] hover:bg-[#F7F9FC]"
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <span className="block truncate text-[14.5px] font-medium leading-snug">
-                                    {toReadableLabel(item.label)}
-                                  </span>
-                                  {item.description && (
-                                    <span className="mt-0.5 block truncate text-[11.5px] font-normal text-[#64748B]">
-                                      {item.description.toLowerCase()}
-                                    </span>
-                                  )}
-                                </div>
-                                <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#64748B] opacity-70" aria-hidden />
-                              </Link>
-                            </div>
-                          );
-                        })}
-                      </div>
+                  {!drawerQuery.trim() ? (
+                    <MobileMenuGroups
+                      groups={MORE_NAV_GROUPS}
+                      openId={openGroup}
+                      onToggle={(id) => setOpenGroup((open) => (open === id ? null : id))}
+                      pathname={pathname}
+                      onNavigate={() => setIsOpen(false)}
+                    />
+                  ) : drawerHits.length > 0 ? (
+                    <div className="overflow-hidden rounded-[26px] border border-[#DFE7EF] bg-white">
+                      {drawerHits.map((item, idx) => (
+                        <div key={item.href} className={idx > 0 ? "border-t border-[#E6ECF2]" : ""}>
+                          <MenuPageRow item={item} active={pathname === item.href} onNavigate={() => setIsOpen(false)} />
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  ) : filteredPrimary.length === 0 ? (
+                    <p role="status" className="px-2 text-sm text-[#64748B]">
+                      No page found. Try another word.
+                    </p>
+                  ) : null}
 
                   {/* Bottom Manage Account Row with Right-Side Circular DP above Book Consultation */}
                   <div className="space-y-3 pt-1 pb-8">

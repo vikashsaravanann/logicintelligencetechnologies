@@ -8,7 +8,7 @@ import { exactIlike } from "@/lib/supabase/exact-ilike";
 import { formatIST } from "@/lib/format/datetime";
 import { formatPaise } from "@/config/catalog";
 import { getDocumentType } from "@/config/documents";
-import { ENGAGEMENT_STEP_COUNT, stepForStage, type StageKey } from "@/lib/engagements/types";
+import { STEPS, stepOfKey } from "@/lib/projects/steps";
 import {
   AdminCard,
   AdminEmpty,
@@ -20,6 +20,7 @@ import {
   statusTone,
   type AdminColumn,
 } from "@/components/portal/ui";
+import { DeleteButton } from "../../components/DeleteButton";
 import { AdminBackLink } from "../../components/AdminBackLink";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +47,7 @@ interface EngagementRow {
   engagement_ref: string;
   project_title: string;
   status: string;
-  current_stage: StageKey;
+  current_stage: string;
   created_at: string;
 }
 interface OrderRow {
@@ -131,6 +132,8 @@ export default async function ClientDetailPage({ params }: Props) {
   const documents = (documentsRes.data ?? []) as DocumentRow[];
   const paidTotal = orders.filter((o) => o.status === "paid").reduce((s, o) => s + Number(o.total_paise), 0);
 
+  const keep = paidTotal ? "paid" : contracts.some((c) => c.status === "signed") ? "signed" : null;
+
   // Logic Super Intelligence activity for this client's sign-in account (counts only — chat text stays private).
   let logicAi: { messages: number; byok: number; chats: number; thumbsUp: number; thumbsDown: number; lastDay: string | null } | null = null;
   if (client.contact_email) {
@@ -162,7 +165,7 @@ export default async function ClientDetailPage({ params }: Props) {
       label: "Project",
       cell: (e) => (
         <div className="min-w-0">
-          <Link href={`/admin/engagements/${e.id}`} className="font-semibold text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0]">
+          <Link href={`/admin/projects/${e.id}`} className="font-semibold text-[var(--lit-navy,#0B2545)] hover:text-[#1565C0]">
             {e.project_title}
           </Link>
           <p className="mt-0.5 font-mono text-[11px] text-[var(--lit-text-muted,#52677C)]">{e.engagement_ref}</p>
@@ -172,10 +175,10 @@ export default async function ClientDetailPage({ params }: Props) {
     {
       label: "Step",
       cell: (e) => {
-        const step = stepForStage(e.current_stage);
+        const step = stepOfKey(e.current_stage) ?? STEPS[0];
         return (
           <span className="text-xs">
-            {step.step}/{ENGAGEMENT_STEP_COUNT} · {step.title}
+            Step {step.number} of {STEPS.length}: {step.title}
           </span>
         );
       },
@@ -186,7 +189,7 @@ export default async function ClientDetailPage({ params }: Props) {
       label: "Actions",
       align: "right",
       cell: (e) => (
-        <Link href={`/admin/engagements/${e.id}`} className={adminButton("secondary", "sm")}>
+        <Link href={`/admin/projects/${e.id}`} className={adminButton("secondary", "sm")}>
           Open
         </Link>
       ),
@@ -299,6 +302,7 @@ export default async function ClientDetailPage({ params }: Props) {
                 Email client
               </a>
             ) : null}
+            {keep && client.status === "closed" ? null : <DeleteButton kind="client" id={client.id} name={client.display_name || client.legal_name} keep={keep} backTo={keep ? undefined : "/admin/clients"} />}
           </>
         }
       />

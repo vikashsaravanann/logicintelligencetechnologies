@@ -1,102 +1,73 @@
+import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageShell } from "@/components/layout/page-shell";
-import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import { LegalContactCard } from "@/components/legal/LegalContactCard";
-import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
+import { LegalFrame, LegalSection, LegalList, LegalTable, LegalLink } from "@/components/legal/LegalFrame";
+import { COMPANY } from "@/config/company";
+import { oneLineText } from "@/lib/brand-name";
 
 export const metadata: Metadata = {
-  title: "Data Control & Retention | Logic Intelligence Technologies",
+  title: "Data Control and Retention | Logic Intelligence Technologies",
   description:
     "How long Logic Intelligence Technologies keeps each kind of data, and how to export or delete your data under India's DPDP Act, 2023.",
   alternates: { canonical: "/data-retention" },
 };
 
-const ROWS = [
-  { data: "Logic Super Intelligence conversations", kept: "Until you delete them, turn off history, or close your account", control: "Settings › Privacy: export, delete all chats, history on/off" },
-  { data: "Logic Super Intelligence settings and preferences", kept: "While your account is open", control: "Settings: every tab can be changed at any time" },
-  { data: "Your own AI provider keys", kept: "Until you remove the key or close your account", control: "Settings › API Keys: remove a key at any time" },
-  { data: "Logic Super Intelligence daily usage counts", kept: "13 months", control: "Shown in Settings › Usage" },
-  { data: "Groundline images", kept: "Not stored: processed for the request, then discarded", control: "Nothing to delete" },
-  { data: "Logic Voice audio", kept: "Not stored as a recording", control: "Transcripts and action logs: per client agreement" },
-  { data: "Website assistant chats", kept: "Not stored after the conversation ends", control: "Nothing to delete" },
-  { data: "Enquiries, consultations and contact forms", kept: "24 months from last contact", control: "Email us to delete earlier" },
-  { data: "Pictures and recordings of a website fault", kept: "90 days", control: "Deleted automatically. Email us to delete earlier" },
-  { data: "Account and sign-in records", kept: "While your account is open, plus 3 years of security logs", control: "Settings › Privacy: request account deletion" },
-  { data: "Agreements and signed documents", kept: "7 years (contract records)", control: "Legal hold: cannot be deleted early" },
-  { data: "Payments, invoices and receipts", kept: "8 years (Indian tax rules)", control: "Legal hold: cannot be deleted early" },
-  { data: "Security and rate-limit logs", kept: "30 to 90 days", control: "Deleted automatically" },
-  { data: "Backup copies of the database", kept: "About 4 weeks", control: "Replaced automatically" },
+/** Data, how long, your control. */
+const ROWS: [string, string, string][] = [
+  ["Logic Super Intelligence chats, files and memories", "Until you delete them or close your account. With history off, new chats are not saved.", "Delete them yourself, or export them in Settings"],
+  ["Logic Super Intelligence settings and usage counts", "While your account is open", "Change settings at any time"],
+  ["Your own AI provider key", "Until you remove it or close your account", "Settings: remove the key"],
+  ["Training examples from Logic Super Intelligence", "Only with your permission. Removed at the next weekly run after you turn the switch off", "Settings: the switch"],
+  ["Chats on WhatsApp, Instagram and Telegram", "Until you ask us to delete them", "Ask us by email or in the chat"],
+  ["Learning notes of our assistant from finished chats, without personal data, from 1 January 2027", "Until we delete them", "Write “stop learning” to switch it off for your chat, or “forget this” to leave out what you have written so far"],
+  ["Pictures for Groundline", "Not stored by Groundline after the answer", "Nothing to delete"],
+  ["Voice input in Logic Super Intelligence", "The sound is turned into text and not saved", "Delete the chat that holds the text"],
+  ["Enquiries, consultations and contact forms", "24 months from the last contact", "Ask us to delete earlier"],
+  ["Pictures and recordings of a website fault", "90 days", "Deleted automatically, or earlier when you ask"],
+  ["Client project records and files", "Until you ask us to delete them", "Ask us by email"],
+  ["Account and sign-in records", "While the account is open. Sign-in history up to 3 years", "Request deletion of the account"],
+  ["Agreements and signed documents", "7 years", "Cannot be deleted earlier"],
+  ["Payments, invoices and receipts", "8 years, as tax rules ask", "Cannot be deleted earlier"],
+  ["Error and technical records", "90 days at the latest", "Deleted automatically"],
+  ["Entries deleted in our admin area", "30 days in a bin, then gone", "Ask us if something was deleted by mistake"],
+  ["Weekly copy of the database", "About 90 days at the longest", "Replaced over time"],
 ];
 
 export default function DataRetentionPage() {
   return (
-    <PageShell>
-      <LegalPageHero
-        eyebrow="Your data, your control"
-        title="Data Control & Retention"
-        description="What we keep, for how long, and how you can export or delete it."
-      />
-      <section className="bg-white py-14 sm:py-16">
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 text-[#334155] sm:px-6 lg:px-8">
-          <p className="border-b border-[#DFE7EF] pb-4 text-sm font-medium text-[#52677C]">Last updated: {LEGAL_LAST_UPDATED}</p>
+    <LegalFrame eyebrow="Your data" title="Data Control and Retention" description="What we keep, for how long, and how you can export or delete it.">
+      <div className="space-y-3">
+        <h2 className="text-lg font-bold text-[#121826]">How long we keep data</h2>
+        <LegalTable head={["Data", "How long we keep it", "Your control"]} rows={ROWS.map((r) => r.map(oneLineText))} />
+        <p className="text-sm leading-relaxed">
+          Deleted data can stay in a backup copy until that copy expires. Paid invoices, receipts and signed agreements are kept as the law asks.
+        </p>
+      </div>
 
-          <div className="overflow-x-auto rounded-3xl border border-[#DFE7EF]">
-            <table className="stack-table w-full text-left text-sm md:min-w-[640px]">
-              <thead className="bg-[#F8FAFC] text-[11px] font-bold uppercase tracking-[0.08em] text-[#52677C]">
-                <tr>
-                  <th className="p-4">Data</th>
-                  <th className="p-4">How long we keep it</th>
-                  <th className="p-4">Your control</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EEF2F6]">
-                {ROWS.map((r) => (
-                  <tr key={r.data}>
-                    <td data-label="Data" className="p-4 align-top font-semibold text-[#121826]">{r.data}</td>
-                    <td data-label="How long we keep it" className="p-4 align-top">{r.kept}</td>
-                    <td data-label="Your control" className="p-4 align-top text-[#52677C]">{r.control}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <LegalSection title="Export your data">
+        <p>
+          Signed in, open <LegalLink href="/settings/privacy">Settings › Logic history</LegalLink> and choose <strong>Export my data</strong>. You get a JSON
+          file with your profile, settings, Logic Super Intelligence chats, support tickets, payments, bookings and invoices.
+        </p>
+      </LegalSection>
 
-          <section className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-[#121826]">Export your data</h2>
-            <p className="mt-3 text-sm leading-relaxed">
-              Signed in? Go to <Link href="/settings/privacy" className="font-semibold text-[#1565C0] hover:underline">Settings › Logic history</Link> and choose
-              <strong> Export my data</strong>. You get a JSON file with your profile, settings, Logic Super Intelligence conversations, support tickets, and payment and
-              booking records straight away.
-            </p>
-          </section>
+      <LegalSection title="Delete your data">
+        <LegalList
+          items={[
+            "Chats: delete one in Logic Super Intelligence, or all of them in Settings › Logic history. This happens at once.",
+            "Your account: choose to delete it in Settings › Logic history. We confirm by email and erase your data within 30 days, except records that the law makes us keep.",
+            <>
+              Without an account: write to <LegalLink href={`mailto:${COMPANY.email}?subject=Data%20request`}>{COMPANY.email}</LegalLink> from the address we
+              know you by, or message {COMPANY.phone}.
+            </>,
+          ]}
+        />
+      </LegalSection>
 
-          <section className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-[#121826]">Delete your data</h2>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">
-              <li><strong>Chats:</strong> delete one conversation from Logic Super Intelligence, or all of them from Settings › Privacy. This happens immediately.</li>
-              <li>
-                <strong>Your account:</strong> choose <strong>Request account deletion</strong> in Settings › Privacy. We confirm by email and erase
-                your data within 30 days, except records we must keep by law (agreements, invoices and payments), which are kept only for the periods above.
-              </li>
-              <li>
-                Not signed in? Email <a href={`mailto:${COMPANY.email}?subject=Data%20request`} className="font-semibold text-[#1565C0] hover:underline">{COMPANY.email}</a>{" "}
-                from the address we know you by.
-              </li>
-            </ul>
-          </section>
-
-          <section className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-[#121826]">Your rights under the DPDP Act, 2023</h2>
-            <p className="mt-3 text-sm leading-relaxed">
-              You can ask for a summary of your data, correction, erasure, and grievance redress, and you can nominate someone to act for you. See our{" "}
-              <Link href="/privacy" className="font-semibold text-[#1565C0] hover:underline">Privacy Policy</Link> for full details and response times.
-            </p>
-          </section>
-
-          <LegalContactCard />
-        </div>
-      </section>
-    </PageShell>
+      <LegalSection title="Your rights">
+        <p>
+          The DPDP Act, 2023 gives you rights over your data. The <LegalLink href="/privacy">Privacy Policy</LegalLink> explains them.
+        </p>
+      </LegalSection>
+    </LegalFrame>
   );
 }

@@ -1,3 +1,6 @@
+import { withoutSettledScoping } from "@/lib/engagements/types";
+import { STEPS, stateOf, todayOf } from "@/lib/projects/steps";
+
 /** What a client asks about his own things. Null: something else, the assistant answers. */
 export type ClientQuestion = "project" | "payment" | "problem" | "application";
 export function clientQuestion(text: string): ClientQuestion | null {
@@ -8,4 +11,14 @@ export function clientQuestion(text: string): ClientQuestion | null {
   if (/\b(problem|issue|complaint|not working|does ?n[o']t work|is down|broken|error|work aagala|prachanai|problem irukku|support ticket|open a ticket)\b/.test(t) && !/\bno (problem|issue)s?\b/.test(t)) return "problem";
   if (/\b(how is|status|state|update|progress|ready|finished|when|eppo|epdi|enna aachu)\b.{0,40}\b(my |our |the |unga |en )?(project|website|site|app|order|repair|work)\b|\b(project|website|order|repair|work)\b.{0,30}\b(status|ready|finished|progress|mudinjidha|mudinjucha|epdi|eppo)\b/.test(t)) return "project";
   return null;
+}
+
+/** "How is my project": the step of today in the words of the project page, whose turn it is, and the button to exactly this step. */
+export function clientProjectAnswer(title: string | null, status: string, stages: ReadonlyArray<{ stage_key: string; status: string }>, page: string): [text: string, button: string, url: string] {
+  const settled = withoutSettledScoping(stages);
+  const name = `**${title || "Your project"}**`, step = todayOf(STEPS.map((s) => ({ ...s, state: stateOf(settled.find((x) => x.stage_key === s.key)?.status ?? "locked", s.key) })));
+  if (status === "completed" || step.state === "done" || step.state === "not_needed") return [`${name}\nAll ${STEPS.length} steps are done. Everything belongs to you, and you can read it at any time.`, "Open my project", page];
+  const where = `${name}\nStep ${step.number} of ${STEPS.length}: ${step.title}.`;
+  if (status === "cancelled" || status === "paused") return [`${where}\n\nThe project stands still at the moment. Write here if you want to go on.`, "Open my project", page];
+  return step.state === "waiting" ? [`${where}\n\nIt is our turn. ${step.waiting}`, "Open my project", `${page}/${step.slug}`] : [`${where}\n\nIt is your turn. ${step.sentence}`, "Open this step", `${page}/${step.slug}`];
 }

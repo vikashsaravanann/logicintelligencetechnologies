@@ -157,8 +157,8 @@ BEGIN
   END IF;
 
   -- Verify linked engagement stage advanced
-  IF NOT EXISTS (SELECT 1 FROM public.client_engagements WHERE id = v_eng_id AND current_stage = 'acceptance') THEN
-    RAISE EXCEPTION 'Client engagement current_stage was not advanced to acceptance';
+  IF NOT EXISTS (SELECT 1 FROM public.client_engagements WHERE id = v_eng_id AND current_stage = 'sow') THEN
+    RAISE EXCEPTION 'Client engagement current_stage was not advanced to the agreement';
   END IF;
 
   RAISE NOTICE 'quotations_v6 assertions passed successfully';

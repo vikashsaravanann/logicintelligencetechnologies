@@ -48,7 +48,7 @@ export default async function StaffLeadsPage() {
                 <th className="px-4 py-3">Contact</th>
                 <th className="px-4 py-3">Interested in</th>
                 <th className="px-4 py-3">Source</th>
-                <th className="px-4 py-3">Stage</th>
+                <th className="px-4 py-3">Step</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

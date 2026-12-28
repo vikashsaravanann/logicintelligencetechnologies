@@ -1,5 +1,5 @@
 /** One row per client for the admin list. Pure: the page reads the tables, this puts them together. */
-import { stepForStage, ENGAGEMENT_STEP_COUNT, type StageKey } from "@/lib/engagements/types";
+import { STEPS, stepOfKey } from "@/lib/projects/steps";
 
 export interface ClientRecord {
   id: string;
@@ -39,9 +39,9 @@ export interface ClientRow {
   email: string | null;
   phone: string | null;
   status: string;
-  engagements: number;
-  /** The newest engagement and the step it is on. */
-  current: { engagementId: string; label: string } | null;
+  projects: number;
+  /** The newest project and the step it is on. */
+  current: { projectId: string; label: string } | null;
   paidPaise: number;
   lastActivity: string;
 }
@@ -76,7 +76,7 @@ export function buildClientRows(
     const ids = new Set(own.map((p) => p.id));
     const byHand = paymentSteps.filter((s) => ids.has(s.engagement_id)).map((s) => handRecordedPaise(s.snapshot));
     const latest = own[0];
-    const step = latest ? stepForStage(latest.current_stage as StageKey) : null;
+    const step = latest ? stepOfKey(latest.current_stage) ?? STEPS[0] : null;
     return {
       id: c.id,
       code: c.client_code,
@@ -85,9 +85,9 @@ export function buildClientRows(
       email: c.contact_email,
       phone: own.find((p) => p.contact_phone)?.contact_phone ?? null,
       status: c.status,
-      engagements: own.length,
+      projects: own.length,
       current: latest && step
-        ? { engagementId: latest.id, label: latest.status === "completed" ? "Completed" : `${step.step}/${ENGAGEMENT_STEP_COUNT} ${step.title}` }
+        ? { projectId: latest.id, label: latest.status === "completed" ? "Completed" : `Step ${step.number} of ${STEPS.length}: ${step.title}` }
         : null,
       paidPaise: paid.reduce((sum, o) => sum + Number(o.total_paise), 0) + byHand.reduce((sum, h) => sum + h.paise, 0),
       lastActivity: newest(c.created_at, ...own.map((p) => p.updated_at), ...paid.map((o) => o.paid_at), ...byHand.map((h) => h.at)),

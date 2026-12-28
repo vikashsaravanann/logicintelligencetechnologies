@@ -65,7 +65,7 @@ describe("page text stays in its place", () => {
 
 describe("the client portal and the website say the same", () => {
   it("answer times come from one place", () => {
-    for (const file of ["src/app/client/support/page.tsx", "src/app/(marketing)/support/page.tsx"]) {
+    for (const file of ["src/app/client/(workspace)/support/page.tsx", "src/app/(marketing)/support/page.tsx"]) {
       assert.match(read(file), /SUPPORT_LEVELS/, file);
       assert.doesNotMatch(read(file), /Hour Response|< ?2 Hours|SLA Tracking|resolution SLAs/, file);
     }
@@ -79,8 +79,8 @@ describe("client projects", () => {
   it("come from the projects the admin creates, not from a table that nothing fills", () => {
     const source = read("src/lib/client-portal/documents.ts");
     assert.match(source, /listClientEngagements[\s\S]*from\("client_engagements"\)[\s\S]*listClientProjects/);
-    for (const file of ["src/app/client/projects/page.tsx", "src/app/client/dashboard/page.tsx", "src/app/api/client/search/route.ts"]) assert.doesNotMatch(read(file), /from\("projects"\)|listOwnRows\(portal, "projects"/, file);
-    assert.match(read("src/app/client/dashboard/page.tsx"), /listClientProjects\(portal\.user, userEngagements\)/);
+    for (const file of ["src/app/client/(workspace)/projects/page.tsx", "src/app/client/(workspace)/dashboard/page.tsx", "src/app/api/client/search/route.ts"]) assert.doesNotMatch(read(file), /from\("projects"\)|listOwnRows\(portal, "projects"/, file);
+    assert.match(read("src/app/client/(workspace)/dashboard/page.tsx"), /listMyProjects\(\)/);
   });
 });
 
@@ -95,7 +95,7 @@ describe("status words are measured", () => {
 
 describe("tables that clients open on a phone", () => {
   it("turn into cards, and every cell with a value names its column", () => {
-    for (const file of ["src/app/client/support/page.tsx", "src/app/client/invoices/page.tsx", "src/app/quotation/[token]/client-quotation-view.tsx", "src/app/admin/quotations/quotation-registry-client.tsx"]) {
+    for (const file of ["src/app/client/(workspace)/support/page.tsx", "src/app/client/(workspace)/invoices/page.tsx", "src/app/quotation/[token]/client-quotation-view.tsx", "src/app/admin/quotations/quotation-registry-client.tsx"]) {
       const source = read(file);
       assert.match(source, /<table className="stack-table /, file);
       const body = source.slice(source.indexOf("<tbody"), source.indexOf("</tbody>"));

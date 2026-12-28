@@ -33,7 +33,7 @@ export interface TaxInvoiceData {
   dateIssued: string; // e.g. "October 14, 2026"
   dueDate: string; // e.g. "October 21, 2026"
   placeOfSupply?: string; // e.g. "Tamil Nadu (Code 33)"
-  milestoneRef?: string; // e.g. "Stage 6: Initial Project Milestone"
+  milestoneRef?: string; // e.g. "Advance payment"
   hsnSacCode?: string; // default "998315"
   
   issuer?: {

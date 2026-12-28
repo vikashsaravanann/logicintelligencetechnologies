@@ -3,19 +3,17 @@
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { requireCapabilityAction } from '@/lib/auth/session';
-import { notifyFounder } from '@/lib/omnichannel/founder';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import {
-  acceptQuotation,
   createCoupon,
   getQuotationByToken,
   getQuotationLineItems,
   logQuotationAudit,
-  submitQuotationRevisionRequest,
   toggleCouponStatus,
   validateCouponCode,
 } from '@/lib/quotations/db';
-import { calculateQuotation, formatPaiseToINR } from '@/lib/quotations/pricing';
+import { calculateQuotation } from '@/lib/quotations/pricing';
+import { acceptAsClient, askChangeAsClient } from '@/lib/quotations/client';
 import type { CreateCouponInput, QuotationCoupon } from '@/types/quotations';
 
 export interface ActionResult<T = any> {
@@ -157,35 +155,16 @@ export async function acceptQuotationClientAction(
     }
 
     const h = await headers();
-    const result = await acceptQuotation({
-      quotationId: quotation.id,
-      secureToken: cleanToken,
-      clientName: clientDetails.clientName.trim(),
-      clientEmail: clientDetails.clientEmail.trim().toLowerCase(),
-      clientDesignation: clientDetails.clientDesignation?.trim(),
-      clientCompany: clientDetails.clientCompany?.trim() || quotation.company_name,
-      expectedTotalPaise: Math.round(clientDetails.totalPaise),
-      ipAddress: (h.get('x-forwarded-for') || h.get('x-real-ip') || '').split(',')[0].trim() || null,
+    const result = await acceptAsClient(quotation, {
+      name: clientDetails.clientName,
+      email: clientDetails.clientEmail,
+      designation: clientDetails.clientDesignation,
+      company: clientDetails.clientCompany,
+      totalPaise: clientDetails.totalPaise,
+      ip: (h.get('x-forwarded-for') || h.get('x-real-ip') || '').split(',')[0].trim() || null,
       userAgent: h.get('user-agent')?.slice(0, 300) || null,
     });
-
-    if (!result.success) {
-      return { success: false, error: result.error || 'Your acceptance could not be saved. Please try again.' };
-    }
-    if (!result.alreadyAccepted) {
-      await notifyFounder(
-        { kind: 'quotation', event: 'accepted', reference: quotation.quotation_ref, customer: `${clientDetails.clientName.trim()}, ${quotation.company_name}`, total: formatPaiseToINR(quotation.total_payable_paise) },
-        `quotation-accepted:${quotation.id}`,
-      );
-    }
-    // The project opens in the same step, also on a second call after a failed one. It never throws.
-    const { openProjectForQuotation } = await import('@/lib/engagements/from-quotation');
-    const project = await openProjectForQuotation(quotation.id);
-    // The chat gets its link to the agreement only now, when the quotation points to its project.
-    if (project.ok ? project.welcomed || (project.leftAlone && !result.alreadyAccepted) : !result.alreadyAccepted) {
-      const { projectNews } = await import('@/lib/orders/service');
-      await projectNews({ quotationId: quotation.id }, 'accepted');
-    }
+    if (!result.ok) return { success: false, error: result.error };
 
     revalidatePath(`/quotation/${cleanToken}`);
     revalidatePath('/admin/quotations');
@@ -222,19 +201,8 @@ export async function requestQuotationRevisionClientAction(
       return { success: false, error: 'Quotation not found.' };
     }
 
-    const result = await submitQuotationRevisionRequest(quotation.id, {
-      name: details.name || quotation.recipient_name,
-      email: details.email || quotation.recipient_email,
-      notes: details.notes.trim(),
-    });
-
-    if (!result.success) {
-      return { success: false, error: result.error || 'Your notes could not be saved. Please try again.' };
-    }
-    await notifyFounder(
-      { kind: 'quotation', event: 'changes', reference: quotation.quotation_ref, customer: `${details.name || quotation.recipient_name}, ${quotation.company_name}`, total: formatPaiseToINR(quotation.total_payable_paise), notes: details.notes.trim() },
-      `quotation-changes:${result.requestId ?? quotation.id}`,
-    );
+    const result = await askChangeAsClient(quotation, details);
+    if (!result.ok) return { success: false, error: result.error };
 
     revalidatePath(`/quotation/${cleanToken}`);
     revalidatePath('/admin/quotations');

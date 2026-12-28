@@ -33,10 +33,10 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
       badge: "Executive & Leadership Workspace",
       headline: "Strategic Delivery, Governance & Agreements",
       summary:
-        "Monitor assigned client engagements, issue binding Digital Agreements, review quotations, and track executive deliverables.",
+        "See your projects, prepare agreements, and look at the quotations.",
       quickActions: [
         { label: "Digital Agreements Studio", href: "/staff/agreements", desc: "Create & dispatch 30-type contracts" },
-        { label: "Client Engagements", href: "/staff/projects", desc: "Review delivery steps" },
+        { label: "Projects", href: "/staff/projects", desc: "Review delivery steps" },
         { label: "Quotations & Commercials", href: "/staff/quotations", desc: "Draft & review commercial quotes" },
         { label: "Leads Pipeline", href: "/staff/leads", desc: "Review incoming enquiries" },
       ],
@@ -63,10 +63,10 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
       badge: "Operations & Delivery Workspace",
       headline: "Execution Pipelines, SLAs & Client Milestones",
       summary:
-        "Coordinate assigned client engagements, manage delivery checklists, and resolve operational bottlenecks.",
+        "Look after your projects and their checklists.",
       quickActions: [
-        { label: "Assigned Engagements", href: "/staff/projects", desc: "Manage active client stages" },
-        { label: "Digital Agreements", href: "/staff/agreements", desc: "Prepare SOW & onboarding docs" },
+        { label: "Assigned Projects", href: "/staff/projects", desc: "See the step of each project" },
+        { label: "Digital Agreements", href: "/staff/agreements", desc: "Prepare agreements" },
         { label: "Support Escalations", href: "/staff/support", desc: "Monitor open client tickets" },
         { label: "My Tasks", href: "/staff/tasks", desc: "Track operational deliverables" },
       ],
@@ -82,7 +82,7 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
       quickActions: [
         { label: "Support Ticket Queue", href: "/staff/support", desc: "Triage & reply to open tickets" },
         { label: "Client Messages", href: "/staff/messages", desc: "Respond to project threads" },
-        { label: "Assigned Projects", href: "/staff/projects", desc: "Inspect client stage context" },
+        { label: "Assigned Projects", href: "/staff/projects", desc: "See the step of each project" },
         { label: "My Tasks", href: "/staff/tasks", desc: "Track follow-up actions" },
       ],
     };
@@ -92,10 +92,10 @@ function getRoleWorkspaceConfig(role: string, department: string): RoleWorkspace
     badge: "Engineering, QA & Design Workspace",
     headline: "Technical Control Room & Assigned Deliverables",
     summary:
-      "Focus on assigned engineering tasks, technical specification stages, and security-compliant delivery.",
+      "Focus on assigned engineering tasks, your projects and secure work.",
     quickActions: [
       { label: "My Assigned Tasks", href: "/staff/tasks", desc: "View sprint tasks & priorities" },
-      { label: "Assigned Project Stages", href: "/staff/projects", desc: "Inspect technical specs & builds" },
+      { label: "Assigned Projects", href: "/staff/projects", desc: "See the step of each project" },
       { label: "Documents", href: "/staff/documents", desc: "Review architecture & spec files" },
       { label: "Security & MFA", href: "/staff/settings/security", desc: "Manage sessions & MFA" },
     ],
@@ -176,14 +176,14 @@ export default async function StaffDashboardPage({
           .select("id, project_title, company_name")
           .in("id", engIds));
         (engs || []).forEach((e) => {
-          titleMap.set(e.id, e.project_title || e.company_name || "Engagement");
+          titleMap.set(e.id, e.project_title || e.company_name || "Project");
         });
       }
       activeAssignments = rows.map((a) => ({
         id: a.id,
         assignment_role: a.assignment_role,
         engagementId: a.engagement_id || null,
-        title: (a.engagement_id && titleMap.get(a.engagement_id)) || "Assigned engagement",
+        title: (a.engagement_id && titleMap.get(a.engagement_id)) || "Assigned project",
       }));
     }
   } catch (e: unknown) {
@@ -317,7 +317,7 @@ export default async function StaffDashboardPage({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-500">No client engagements currently assigned.</p>
+            <p className="text-sm text-slate-500">No project is assigned to you.</p>
           )}
         </section>
 

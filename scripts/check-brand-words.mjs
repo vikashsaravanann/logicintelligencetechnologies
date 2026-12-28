@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const ROOTS = ["src/app/docs", "src/app/console", "src/app/engagement", "src/app/(marketing)", "src/app/groundline", "src/app/logicvoice", "src/app/logic", "src/features/groundline", "src/features/logic-voice", "src/components", "src/config", "src/data", "src/lib/seo", "src/lib/ai"];
+const ROOTS = ["src/app/docs", "src/app/client", "src/app/console", "src/app/client/projects", "src/app/(marketing)", "src/app/groundline", "src/app/logicvoice", "src/app/logic", "src/features/groundline", "src/features/logic-voice", "src/components", "src/config", "src/data", "src/lib/seo", "src/lib/ai"];
 const RULES = [
   { re: /\bPvt\.?\s*Ltd\b|Private Limited/i, why: "company is never 'Pvt Ltd' / 'Private Limited'" },
   { re: /voice ?shield|voice-shield/i, why: "VoiceShield is not on the company website" },
@@ -15,7 +15,7 @@ const RULES = [
   { re: /\bfree (trial|demo)s?\b/i, why: "no free trials or demos", skipIf: /\b(no|not|never|without)\b/i, skipFiles: /jobsRolesData|golden-set/ },
   { re: /Leadership Jobs/, why: "page is called 'Careers'" },
   // The inference provider and its raw model ids stay backend-only. Users' own (BYOK) keys may still name providers.
-  { re: /\bgroq\b|gpt-oss|qwen\/|whisper-large/i, why: "never show the upstream AI provider or engine id", onlyRoots: /^src\/app\/(\(marketing\)|docs|console|engagement|logic|groundline|logicvoice)|^src\/components|^src\/features/, skipIf: /^\s*(\/\/|\*|\/\*)|own (API )?key|provider:|ProviderId|"groq"|'groq'/i },
+  { re: /\bgroq\b|gpt-oss|qwen\/|whisper-large/i, why: "never show the upstream AI provider or engine id", onlyRoots: /^src\/app\/(\(marketing\)|docs|console|logic|groundline|logicvoice)|^src\/components|^src\/features/, skipIf: /^\s*(\/\/|\*|\/\*)|own (API )?key|provider:|ProviderId|"groq"|'groq'/i },
 ];
 const ALLOW_LINE = /Solutions Architect|check-brand-words/;
 

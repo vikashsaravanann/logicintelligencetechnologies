@@ -11,12 +11,12 @@ interface Props {
 }
 
 const inr = (paise: number) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 }).format(paise / 100);
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: paise % 100 ? 2 : 0 }).format(paise / 100);
 
 /**
  * Milestone payment page for quotations and engagements. The amount is fixed
  * by the payment request on the server; the client only confirms details and
- * pays through Cashfree.
+ * pays on our payment page.
  */
 export function PaymentPortalClient({ paymentData }: Props) {
   const { request, billing, documents, company } = paymentData;
@@ -27,7 +27,7 @@ export function PaymentPortalClient({ paymentData }: Props) {
   const gstPaise = request.cgst_paise + request.sgst_paise + request.igst_paise;
   const invoice = documents.find((d) => d.doc_type === "invoice");
   const receipt = documents.find((d) => d.doc_type === "receipt");
-  const stageLabel = request.stage_number === 11 ? "Final payment" : "Advance payment";
+  const stageLabel = request.stage_number === 8 ? "Final payment" : "Advance payment";
 
   function openCheckout() {
     setCheckout({
@@ -67,12 +67,12 @@ export function PaymentPortalClient({ paymentData }: Props) {
         <section className="mt-8 rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 sm:p-8 shadow-sm lit-liquid-glass">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-slate-600">Amount</dt>
-              <dd className="font-semibold text-slate-900">{inr(request.subtotal_paise - request.discount_paise)}</dd>
+              <dt className="text-slate-600">One half of the price</dt>
+              <dd className="font-semibold text-slate-900">{inr(request.subtotal_paise)}</dd>
             </div>
             {request.discount_paise > 0 ? (
               <div className="flex justify-between text-emerald-700">
-                <dt>Discount</dt>
+                <dt>Your paid enquiry</dt>
                 <dd>−{inr(request.discount_paise)}</dd>
               </div>
             ) : null}

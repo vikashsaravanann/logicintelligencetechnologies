@@ -10,15 +10,18 @@ import { clip } from "@/lib/logic/knowledge";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email/send-email";
 import ProposalSentEmail from "@/emails/proposal-sent-email";
-import { DEAL_SERVICE_SLUGS, nextDealStep, parseDealAssessment, pinCustomerEmail, quotationLinesFor, type DealAssessment } from "./deal";
+import { recordFailure } from "@/lib/ops/failure";
+import { DEAL_SERVICE_SLUGS, nextDealStep, parseDealAssessment, pinCustomerEmail, projectKindOf, quotationLinesFor, type DealAssessment } from "./deal";
+import { detectLanguage } from "./language";
 
 /**
  * Chat sales flow, run after each customer reply on WhatsApp, Instagram or Telegram:
  *  1. a short AI check reads the chat and returns the deal stage as JSON;
- *  2. ready + email shared → a scope-only proposal (no amounts) is emailed once;
- *  3. the customer says yes to a quotation → a quotation draft is built from the
- *     public starting prices. Up to the limit it goes out after ten minutes unless
- *     the founder says STOP; above the limit he is asked first, with the reasons.
+ *  2. a complete website or software, and the email address is there → his project opens with everything that he has
+ *     told us. After he has completed the requirements, the quotation comes by itself (src/lib/projects);
+ *  3. another service → a scope-only proposal (no amounts) is emailed once. The customer says yes to a quotation →
+ *     a draft from the public starting prices. Up to the limit it goes out after ten minutes unless the founder
+ *     says STOP; above the limit he is asked first, with the reasons.
  * Every step is claimed with a conditional update, so retries never send twice.
  */
 
@@ -77,6 +80,40 @@ export async function assessTranscript(transcript: string, senderName: string | 
     if (ev.type === "text") text += ev.text;
   }
   return parseDealAssessment(text);
+}
+
+/** Opens the project once and brings the link into the chat. The email with the same link goes out by itself. */
+async function openFromChat(msg: Msg, a: DealAssessment, send: Send): Promise<void> {
+  const name = a.name || msg.senderName || "Client", kind = projectKindOf(a.services)!;
+  const { openProject } = await import("@/lib/projects/open");
+  const r = await openProject({
+    name: clip(name, 120), business: a.company, email: a.email!, phone: msg.channel === "whatsapp" ? `+${msg.chatId}` : null, title: clip(a.company ? `${serviceName(a.services[0])} for ${a.company}` : serviceName(a.services[0]), 160), kind,
+    source: "whatsapp", chat: { channel: msg.channel, chatId: msg.chatId },
+    wish: { what: a.need ? clip(a.need, 1200) : undefined, points: [...a.scope, ...a.deliverables].slice(0, 20), services: [...a.services], timeline: a.timeline ?? undefined },
+  });
+  if (!r.ok) {
+    await recordFailure("project from a chat", new Error(r.error));
+    return;
+  }
+  // Only the first request for this chat says so.
+  const { data: claimed } = await db.from("channel_chats").update({ project_id: r.id, deal_email: a.email }).eq("channel", msg.channel).eq("chat_id", msg.chatId).is("project_id", null).select("chat_id");
+  if (!claimed?.length) return;
+  const ta = await tanglish(msg), points = a.scope.slice(0, 5).map((x) => `- ${x}`).join("\n");
+  const text = ta
+    ? `**Unga project page ready!**\n${points ? `Neenga sonnadhu ellam angeye irukku:\n${points}\n` : ""}\nOru thadava paathu complete pannunga, 3 nimisham pothum. Sign in panna **${a.email}** use pannunga.\n\n**Adutha step:** neenga anuppina piragu quotation price-oda inga-yum email-layum varum.`
+    : `**Your project page is ready.**\n${points ? `What you told me is filled in already:\n${points}\n` : ""}\nPlease look at it once and complete it, it takes about three minutes. Sign in with **${a.email}**.\n\n**What happens next:** as soon as you have sent it, the quotation with the price comes here and by email.`;
+  const { sendCard } = await import("./channels");
+  if (!(await sendCard(msg.channel, msg.chatId, { text, button: ta ? "Open pannunga" : "Open my project", url: r.url }).catch(() => false))) await send(`${text}\n\n${r.url}`);
+  const { notifyFounder } = await import("./founder");
+  await notifyFounder({ kind: "order", title: `🆕 New project: ${a.company || name}`, lines: [a.need ?? serviceName(a.services[0]), `${name}, ${a.email}`, `From ${CHANNEL_NAME[msg.channel]}. Step 1 of 9: he completes his requirements. Then the quotation comes by itself.`] }, `project-chat:${r.id}`);
+}
+async function tanglish(msg: Msg): Promise<boolean> {
+  const [{ data: chat }, { data: last }] = await Promise.all([
+    db.from("channel_chats").select("reply_language").eq("channel", msg.channel).eq("chat_id", msg.chatId).maybeSingle(),
+    db.from("channel_messages").select("body").eq("channel", msg.channel).eq("chat_id", msg.chatId).eq("direction", "in").order("created_at", { ascending: false }).limit(4),
+  ]);
+  const language = (chat as { reply_language?: string | null } | null)?.reply_language ?? ((last ?? []) as Array<{ body: string }>).map((m) => detectLanguage(m.body)).find(Boolean) ?? "english";
+  return language !== "english";
 }
 
 async function sendProposal(msg: Msg, a: DealAssessment, send: Send): Promise<void> {
@@ -218,17 +255,18 @@ export async function advanceDeal(msg: Msg, send: Send): Promise<void> {
     if ((msg.channel === "whatsapp" && isFounderWhatsApp(msg.chatId, process.env)) || (msg.channel === "instagram" && isFounderInstagram(msg.senderName, process.env))) return;
     const { data: chat } = await db
       .from("channel_chats")
-      .select("proposal_id, quotation_id, deal_email")
+      .select("project_id, proposal_id, quotation_id, deal_email")
       .eq("channel", msg.channel)
       .eq("chat_id", msg.chatId)
       .maybeSingle();
-    const state = (chat ?? {}) as { proposal_id?: string | null; quotation_id?: string | null; deal_email?: string | null };
-    if (state.proposal_id && state.quotation_id) return; // flow finished for this chat
+    const state = (chat ?? {}) as { project_id?: string | null; proposal_id?: string | null; quotation_id?: string | null; deal_email?: string | null };
+    if (state.project_id || (state.proposal_id && state.quotation_id)) return; // flow finished for this chat
     const a = await assess(msg);
     if (!a) return;
     await db.from("channel_chats").update({ deal_stage: a.stage }).eq("channel", msg.channel).eq("chat_id", msg.chatId);
-    const step = nextDealStep(a, { proposalId: state.proposal_id, quotationId: state.quotation_id });
-    if (step === "send_proposal") await sendProposal(msg, a, send);
+    const step = nextDealStep(a, { projectId: state.project_id, proposalId: state.proposal_id, quotationId: state.quotation_id });
+    if (step === "open_project") await openFromChat(msg, a, send);
+    else if (step === "send_proposal") await sendProposal(msg, a, send);
     else if (step === "prepare_quotation" && state.proposal_id) await prepareQuotation(msg, a, state.proposal_id, state.deal_email ?? null, send);
   } catch (error) {
     console.warn("[deal] advance failed", error instanceof Error ? error.message : "unknown");

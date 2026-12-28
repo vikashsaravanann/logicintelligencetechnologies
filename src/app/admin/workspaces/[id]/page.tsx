@@ -86,11 +86,11 @@ export default async function WorkspaceOverviewPage({
           </div>
         </div>
 
-        {/* Assigned Engagements Card */}
+        {/* Projects */}
         <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-5 space-y-3 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--lit-text-muted,#52677C)]">
-              Client Engagements
+              Projects
             </span>
             <div className="p-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">
               <Briefcase className="w-4 h-4" />
@@ -209,14 +209,14 @@ export default async function WorkspaceOverviewPage({
             )}
           </div>
 
-          {/* Assigned Client Engagements Preview */}
+          {/* Projects */}
           <div className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-6 space-y-4 shadow-2xs">
             <div className="flex items-center justify-between border-b border-[var(--lit-border-light,#DFE7EF)] pb-4">
               <div className="flex items-center gap-2.5">
                 <span className="p-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700">
                   <Briefcase className="w-4 h-4" />
                 </span>
-                <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Assigned Client Engagements</h2>
+                <h2 className="text-base font-bold text-[var(--lit-navy,#0B2545)]">Assigned Projects</h2>
               </div>
               <div className="flex items-center gap-2">
                 <span className="hidden sm:inline-block text-[11px] text-[var(--lit-text-muted,#52677C)] font-bold uppercase tracking-wider">
@@ -237,9 +237,9 @@ export default async function WorkspaceOverviewPage({
             {workspace.assignedEngagements.length === 0 ? (
               <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)] p-8 text-center space-y-3">
                 <Briefcase className="w-8 h-8 text-slate-400 mx-auto" />
-                <p className="text-xs text-[var(--lit-navy,#0B2545)] font-bold">No client engagements currently assigned</p>
+                <p className="text-xs text-[var(--lit-navy,#0B2545)] font-bold">No project is assigned</p>
                 <p className="text-[11px] text-[var(--lit-text-muted,#52677C)]">
-                  Super Admin assigns delivery engineers and technical leads to specific engagements.
+                  The founder assigns projects here.
                 </p>
                 {session.role === "super_admin" && (
                   <div className="pt-2">
@@ -276,7 +276,7 @@ export default async function WorkspaceOverviewPage({
                     <div className="pt-2 border-t border-[var(--lit-border-light,#DFE7EF)] flex flex-wrap gap-2 text-[10px]">
                       {eng.canViewTechnicalStages && (
                         <span className="px-2 py-0.5 rounded bg-white text-[var(--lit-navy,#0B2545)] border border-[var(--lit-border-light,#DFE7EF)] font-medium">
-                          ✓ Technical Stages
+                          ✓ Steps of the project
                         </span>
                       )}
                       {eng.canPrepareTechnicalQuotation && (
@@ -286,7 +286,7 @@ export default async function WorkspaceOverviewPage({
                       )}
                       {eng.canPrepareInvoiceRequest && (
                         <span className="px-2 py-0.5 rounded bg-white text-[var(--lit-navy,#0B2545)] border border-[var(--lit-border-light,#DFE7EF)] font-medium">
-                          ✓ Milestone Delivery Requests
+                          ✓ Invoice requests
                         </span>
                       )}
                     </div>

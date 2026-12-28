@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { AdminCard, AdminEmpty, AdminPageHeader, AdminStat } from "../components/ui";
+import { AdminButtonLink, AdminCard, AdminEmpty, AdminPageHeader, AdminStat } from "../components/ui";
 import { NeuralNetwork } from "./NeuralNetwork";
 import { loadAiLab } from "./load";
 import { buildTrainingNetwork } from "@/lib/admin/ai-lab-network";
@@ -27,7 +27,7 @@ export default async function AiLabPage() {
   return (
     <div className="space-y-6">
       <AdminBackLink />
-      <AdminPageHeader title="AI Lab" />
+      <AdminPageHeader title="AI Lab" actions={<AdminButtonLink href="/admin/ai-lab/lessons">Lessons from Chats</AdminButtonLink>} />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
         <AdminStat label="Training examples" value={total.toLocaleString("en-IN")} />

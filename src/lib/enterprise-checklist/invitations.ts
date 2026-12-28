@@ -2,6 +2,7 @@ import { ENTERPRISE_CHECKLIST_METADATA } from "@/data/enterpriseDeploymentCheckl
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
+import { recordFailure } from "@/lib/ops/failure";
 import {
   generateChecklistToken,
   hashToken,
@@ -376,67 +377,15 @@ export async function submitChecklistSelections(
     return { ok: false, message: "Could not save selections. Please try again." };
   }
 
-  // Synchronize with linked client engagements if any exist
+  // The chosen points open his project, or go into the one that is open: step 1 is filled in with them.
+  let projectLink: string | null = null;
   try {
-    let engQuery = supabaseAdmin.from("client_engagements").select("id, engagement_ref, current_stage");
-    if (inv.client_id) {
-      engQuery = engQuery.eq("client_id", inv.client_id);
-    } else if (inv.recipient_email) {
-      engQuery = engQuery.eq("contact_email", inv.recipient_email.toLowerCase());
-    }
-
-    const linkedEngagements = await must(engQuery);
-    if (linkedEngagements && linkedEngagements.length > 0) {
-      for (const eng of linkedEngagements) {
-        // Mark checklist stage as submitted
-        await must(supabaseAdmin
-          .from("engagement_stages")
-          .upsert(
-            {
-              engagement_id: eng.id,
-              stage_key: "checklist",
-              ordinal: 1,
-              title: "Enterprise Architecture & SOP Checklist",
-              status: "submitted",
-              completed_at: now,
-              snapshot: {
-                selectedPoints: points,
-                selectedCount: points.length,
-                confirmationReference: finalRef,
-                submittedAt: now,
-                submittedByName: submitterName,
-              },
-              updated_at: now,
-            },
-            { onConflict: "engagement_id,stage_key" }
-          ));
-
-        // Unlock discovery stage (Stage 2)
-        await must(supabaseAdmin
-          .from("engagement_stages")
-          .upsert(
-            {
-              engagement_id: eng.id,
-              stage_key: "discovery",
-              ordinal: 2,
-              title: "Discovery & Requirements Architecture",
-              status: "available",
-              unlocked_at: now,
-              updated_at: now,
-            },
-            { onConflict: "engagement_id,stage_key" }
-          ));
-
-        if (eng.current_stage === "checklist") {
-          await must(supabaseAdmin
-            .from("client_engagements")
-            .update({ current_stage: "discovery", updated_at: now })
-            .eq("id", eng.id));
-        }
-      }
-    }
-  } catch (syncErr) {
-    console.error("[Checklist] Linked engagement sync warning:", syncErr);
+    const { openProject } = await import("@/lib/projects/open");
+    const chosen = ENTERPRISE_CHECKPOINTS.filter((c) => points.includes(c.number)).map((c) => c.title);
+    const project = await openProject({ name: submitterName, business: inv.recipient_company, email: inv.recipient_email, kind: "website", source: "form", quiet: true, wish: { points: chosen, ...(input.clientNotes?.trim() ? { notes: input.clientNotes.trim().slice(0, 3000) } : {}) } });
+    if (project.ok) projectLink = (await import("@/lib/projects/enter")).enterUrl({ id: project.id, contact_email: inv.recipient_email }, "checklist");
+  } catch (projectError) {
+    await recordFailure("project from a checklist", projectError);
   }
 
   // Send client receipt email
@@ -461,6 +410,7 @@ export async function submitChecklistSelections(
         confirmationReference: finalRef,
         selectedCount: points.length,
         selectedPoints: selectedDetails,
+        projectUrl: projectLink ?? undefined,
       }),
     });
   } catch (emailErr) {

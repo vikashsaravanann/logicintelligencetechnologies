@@ -2,17 +2,16 @@
  * Prices of a client project.
  *
  * Rules:
- * - Subtotal is the price the Super Admin agreed with the client.
+ * - Subtotal is the price of the accepted quotation.
  * - GST is added only when LIT is registered for it (src/config/tax.ts). Today it is not, so GST is always zero.
  * - Total = subtotal - discount + GST.
  * - Milestone 1 (Initial Deposit) = 50% of Total Commitment.
  * - Milestone 2 (Final Settlement) = 50% of Total Commitment.
- * - NEVER hardcodes 18 Lakhs or static numbers; dynamically derives all amounts
- *   from Super Admin configuration, budget_range, or proposal metadata.
+ * - The price of a project comes from its accepted quotation and from nothing else.
  */
 
 import { GST_REGISTERED } from '@/config/tax';
-import { ClientEngagement, EngagementStage } from './types';
+import type { ClientEngagement } from './types';
 
 export interface ScopeQuotationItem {
   item: string;
@@ -239,47 +238,11 @@ export function calculateEngagementFinancials(
   };
 }
 
-/**
- * Resolve financials directly from a ClientEngagement and its stages.
- * Never defaults to a fake ₹50 or ₹21.24L fallback if no price is present.
- */
-export function getFinancialsForEngagement(
-  engagement: ClientEngagement,
-  stages?: EngagementStage[]
-): FinancialBreakdown {
-  const metadata = (engagement.metadata || {}) as Record<string, unknown>;
-  const proposalStage = stages?.find((s) => s.stage_key === 'proposal');
-  const proposalSnap = (proposalStage?.snapshot || {}) as Record<string, unknown>;
-
-  const candidate =
-    metadata.contract_subtotal ??
-    metadata.subtotal ??
-    proposalSnap.subtotal ??
-    (proposalSnap.pricing as Record<string, unknown> | undefined)?.subtotal ??
-    0; // An estimated budget is never a price.
-
-  const customItems = (
-    metadata.commercial_items ||
-    proposalSnap.commercialItems ||
-    proposalSnap.scopeItems
-  ) as ScopeQuotationItem[] | undefined;
-
-  const gstApplicable =
-    GST_REGISTERED && typeof metadata.gst_applicable === 'boolean'
-      ? metadata.gst_applicable
-      : undefined;
-
-  const discountAmount =
-    typeof metadata.discount_amount === 'number'
-      ? metadata.discount_amount
-      : typeof proposalSnap.discountAmount === 'number'
-        ? proposalSnap.discountAmount
-        : 0;
-
-  return calculateEngagementFinancials(candidate, {
-    customScopeItems: customItems,
-    gstApplicable,
-    discountAmount,
+/** The agreed price of a project, only from our own record. Without a price the answer says so and never invents one. */
+export function getFinancialsForEngagement(engagement: Pick<ClientEngagement, 'metadata'>): FinancialBreakdown {
+  const meta = (engagement.metadata || {}) as Record<string, unknown>;
+  return calculateEngagementFinancials(meta.contract_subtotal ?? meta.subtotal ?? 0, {
+    gstApplicable: GST_REGISTERED && typeof meta.gst_applicable === 'boolean' ? meta.gst_applicable : undefined,
+    discountAmount: typeof meta.discount_amount === 'number' ? meta.discount_amount : 0,
   });
 }
-

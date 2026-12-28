@@ -14,7 +14,7 @@ const CATEGORY_ORDER: Array<{
 }> = [
   {
     key: "client_commercial",
-    label: "Client, Commercial & Engagement Agreements",
+    label: "Client and Commercial Agreements",
     desc: "Master Services Agreement, Project SOW, Website Terms, Proposal, Onboarding, Tech Spec, Acceptance, Change Request, Maintenance SLA, Hosting & Domain, Code Escrow, Handover Certificate, DPA, NDA & MoU.",
   },
   {

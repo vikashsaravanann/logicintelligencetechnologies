@@ -46,7 +46,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: "Clients",
     items: [
       { label: "Clients", href: "/admin/clients", capability: "clients.read", match: startsWith("/admin/clients") },
-      { label: "Engagements", href: "/admin/engagements", capability: "clients.read", match: startsWith("/admin/engagements") },
+      { label: "Projects", href: "/admin/projects", capability: "clients.read", match: startsWith("/admin/projects") },
       { label: "Checklists", href: "/admin/checklist-invitations", capability: "checklists.read", match: startsWith("/admin/checklist-invitations") },
       { label: "Documents", href: "/admin/documents", capability: "documents.read", match: startsWith("/admin/documents") },
       { label: "Onboarding Invitations", href: "/admin/onboarding", capability: "onboarding.manage", match: startsWith("/admin/onboarding") },
@@ -83,6 +83,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { label: "Staff Workspaces", href: "/admin/workspaces", capability: "team.read", match: startsWith("/admin/workspaces") },
       { label: "Team", href: "/admin/team", capability: "team.read", match: startsWith("/admin/team") },
       { label: "Audit Log", href: "/admin/audit", capability: "audit.read", match: startsWith("/admin/audit") },
+      { label: "Bin", href: "/admin/bin", capability: "approvals.decide", match: startsWith("/admin/bin") },
     ],
   },
 ];

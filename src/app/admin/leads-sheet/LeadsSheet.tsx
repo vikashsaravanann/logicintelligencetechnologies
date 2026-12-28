@@ -5,6 +5,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { Download, Loader2, Mail, Plus, Redo2, RotateCw, Search, Undo2, X } from "lucide-react";
 import { COLUMNS, csv, show, sortValue } from "@/lib/leads-sheet/columns";
 import { doubles, emailStep, todayList } from "@/lib/leads-sheet/logic";
+import { DeleteChosen } from "../components/DeleteButton";
 import { AdminEmpty, adminButton } from "../components/ui";
 import { FilterMenu } from "./FilterMenu";
 import { Grid, type Filters, type Sort } from "./Grid";
@@ -139,6 +140,7 @@ export function LeadsSheet() {
               <button type="button" onClick={() => setAdding(true)} className={adminButton("secondary")}><Plus className="h-4 w-4" aria-hidden />New row</button>
             </span>
             {letters.length ? <button type="button" onClick={() => setWriting(letters)} className={adminButton("primary")}><Mail className="h-4 w-4" aria-hidden />Write to {letters.length}</button> : null}
+            {chosen.length ? <DeleteChosen things={chosen.map((l) => ({ kind: "lead", id: l.id, name: l.name }))} onDone={() => { setChecked(new Set()); void load(); }} /> : null}
           </>
         ) : null}
       </div>

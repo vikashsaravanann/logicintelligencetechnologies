@@ -167,8 +167,6 @@ test("CF14 GST switch: no GSTIN means no GST is charged and invoices are not tax
   assert.equal(consult?.totalPaise, 4900);
   assert.equal(consult?.gstPaise, 0);
   for (const f of [
-    "src/app/api/admin/engagements/pricing/route.ts",
-    "src/app/api/admin/engagements/proposal/route.ts",
     "src/app/api/admin/quotations/[id]/commercial-approve/route.ts",
   ]) {
     assert.ok(fs.readFileSync(f, "utf8").includes("GST_REGISTERED"), `${f} must block GST while unregistered`);

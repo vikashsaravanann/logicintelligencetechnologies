@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { stepOfKey } from "@/lib/projects/steps";
 import { ArrowRight, Briefcase, FileSignature, Layers } from "lucide-react";
 import { EmptyNote, Row, Section, StatusPill, fmtDate, fmtRupees, linkBtn } from "./shared";
 
@@ -36,11 +37,11 @@ export function ProjectsTab({ engagements, projects, quotations }: { engagements
               <Row
                 key={e.id}
                 title={e.project_title || e.company_name || e.engagement_ref}
-                meta={`${e.engagement_ref}${e.current_stage ? ` · Stage: ${e.current_stage.replace(/_/g, " ")}` : ""} · Updated ${fmtDate(e.updated_at || e.created_at)}`}
+                meta={`${e.engagement_ref}${e.current_stage ? ` · ${stepOfKey(e.current_stage)?.title ?? ""}` : ""} · Updated ${fmtDate(e.updated_at || e.created_at)}`}
                 right={
                   <>
                     <StatusPill status={e.status} />
-                    <Link href={`/engagement/${encodeURIComponent(e.engagement_ref)}`} className={linkBtn}>
+                    <Link href={`/client/projects/${encodeURIComponent(e.engagement_ref)}`} className={linkBtn}>
                       Open workspace <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
                   </>

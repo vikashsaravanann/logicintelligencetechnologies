@@ -1,6 +1,7 @@
 "use client";
 
 import { adminButton } from "@/components/portal/ui";
+import { ChooseBox, ChooseRows, ChosenBar, DeleteButton, type BinThing } from "../components/DeleteButton";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,7 +34,7 @@ export function QuotationRegistryClient({
   initialQuotations,
 }: QuotationRegistryClientProps) {
   const router = useRouter();
-  const [quotations, setQuotations] = useState<QuotationRecord[]>(initialQuotations);
+  const quotations = initialQuotations;
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
@@ -141,6 +142,12 @@ export function QuotationRegistryClient({
             <XCircle className="w-3 h-3" /> Expired
           </span>
         );
+      case "revoked":
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300">
+            <XCircle className="w-3 h-3" /> Cancelled
+          </span>
+        );
       default:
         return (
           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-50 text-slate-700">
@@ -162,6 +169,9 @@ export function QuotationRegistryClient({
         return <span className="text-[11px] font-mono text-slate-400 bg-slate-50 px-2 py-0.5 rounded">Not Dispatched</span>;
     }
   };
+
+  const thing = (q: QuotationRecord): BinThing => ({ kind: "quotation", id: q.id, name: q.quotation_ref });
+  const choices = filteredQuotations.map(thing);
 
   return (
     <div className="space-y-6">
@@ -263,11 +273,14 @@ export function QuotationRegistryClient({
       </div>
 
       {/* Quotations Table */}
+      <ChooseRows>
+      <ChosenBar shown={choices} />
       <div className="rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="stack-table w-full text-left text-sm">
             <thead className="bg-slate-50/80 border-b border-[var(--lit-border-light,#DFE7EF)] text-xs font-semibold text-[var(--lit-text-muted,#52677C)] uppercase tracking-wider">
               <tr>
+                <th className="w-10 py-3.5 pl-4"><ChooseBox things={choices} label="Choose all quotations in this list" /></th>
                 <th className="py-3.5 px-4">Quotation</th>
                 <th className="py-3.5 px-4">Client</th>
                 <th className="py-3.5 px-4">Total</th>
@@ -280,7 +293,7 @@ export function QuotationRegistryClient({
             <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
               {filteredQuotations.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     <div className="max-w-xs mx-auto space-y-2">
                       <FileSpreadsheet className="w-8 h-8 text-slate-300 mx-auto" />
                       <p className="font-medium text-slate-700">No quotations found</p>
@@ -297,6 +310,7 @@ export function QuotationRegistryClient({
                     onClick={() => router.push(`/admin/quotations/${q.id}`)}
                     className="hover:bg-slate-50/70 cursor-pointer transition-colors"
                   >
+                    <td data-label="Choose" className="py-4 pl-4"><ChooseBox things={[thing(q)]} label={`Choose ${q.quotation_ref}`} /></td>
                     {/* Reference & Status */}
                     <td data-label="Quotation" className="py-4 px-4 whitespace-nowrap">
                       <div className="font-mono font-bold text-[var(--lit-navy,#0B2545)] text-sm">
@@ -430,6 +444,7 @@ export function QuotationRegistryClient({
                         >
                           <Download className="w-3.5 h-3.5" />
                         </a>
+                        <DeleteButton {...thing(q)} />
                       </div>
                     </td>
                   </tr>
@@ -439,6 +454,7 @@ export function QuotationRegistryClient({
           </table>
         </div>
       </div>
+      </ChooseRows>
     </div>
   );
 }

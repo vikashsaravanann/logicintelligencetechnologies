@@ -54,7 +54,7 @@ test("NAV04: isActiveNav supports URL hash fragments and suppresses base route w
 test("NAV01: Portal Shell and Headers enforce full-screen Settings tokens and clean branding", () => {
   const adminShellPath = path.join(process.cwd(), "src/app/admin/components/AdminShell.tsx");
   const staffShellPath = path.join(process.cwd(), "src/app/staff/components/StaffShell.tsx");
-  const clientLayoutPath = path.join(process.cwd(), "src/app/client/layout.tsx");
+  const clientLayoutPath = path.join(process.cwd(), "src/app/client/(workspace)/layout.tsx");
   const fullScreenShellPath = path.join(process.cwd(), "src/components/portal-shell/PortalFullScreenShell.tsx");
 
   const fullScreenShellContent = fs.readFileSync(fullScreenShellPath, "utf-8");
@@ -110,13 +110,13 @@ test("UI01: Responsive comparison tables implement block md:hidden stacked cards
 
 test("UI02: Truthful database-backed states for SLA, warranty, and zero tickets", () => {
   const supportClientContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/engagement/[engagementRef]/support/SupportStageClient.tsx"),
+    path.join(process.cwd(), "src/app/client/projects/components/ContactPages.tsx"),
     "utf-8"
   );
   assert.doesNotMatch(
     supportClientContent,
     /TKT-LIT-2026-001/,
-    "SupportStageClient must not contain fabricated fallback ticket TKT-LIT-2026-001"
+    "the support page of a project must not contain fabricated fallback ticket TKT-LIT-2026-001"
   );
 
   const queueTableContent = fs.readFileSync(
@@ -134,21 +134,9 @@ test("UI02: Truthful database-backed states for SLA, warranty, and zero tickets"
     "support queue table must render em dash when totalCount is 0"
   );
 
-  const engagementAdminContent = fs.readFileSync(
-    path.join(process.cwd(), "src/app/admin/engagements/[id]/EngagementDetailAdminClient.tsx"),
-    "utf-8"
-  );
-  assert.doesNotMatch(
-    engagementAdminContent,
-    /'Enterprise 24x7 Dedicated SLA'/,
-    "EngagementDetailAdminClient must not claim fake Enterprise 24x7 Dedicated SLA fallback"
-  );
-  assert.doesNotMatch(
-    engagementAdminContent,
-    /'90-Day Post-Launch Warranty Active'/,
-    "EngagementDetailAdminClient must not claim fake 90-Day Post-Launch Warranty fallback"
-  );
-  assert.match(engagementAdminContent, /<StageAnswers snapshot=\{snap\} \/>/, "the admin sees what the client sent, never an invented value");
+  const projectCards = fs.readFileSync(path.join(process.cwd(), "src/app/admin/projects/[id]/cards.tsx"), "utf-8");
+  assert.doesNotMatch(projectCards, /\bSLA\b|warranty/i, "the project page in Admin makes no promise that nobody has given");
+  assert.match(projectCards, /Nothing yet\./, "what the client has not sent is shown as missing, never as an invented value");
 });
 
 test("UX: Root-safe loading screen and accessible feedback animations", () => {
@@ -172,6 +160,6 @@ test("UX: Root-safe loading screen and accessible feedback animations", () => {
     "initial-loader must not contain artificial 550ms setTimeout delay"
   );
 
-  const parts = fs.readFileSync(path.join(process.cwd(), "src/app/engagement/[engagementRef]/components/StageParts.tsx"), "utf-8");
-  assert.match(parts, /role=\{tone === 'error' \? 'alert' : 'status'\}/, "messages of a step must be announced to screen readers");
+  const parts = fs.readFileSync(path.join(process.cwd(), "src/app/client/projects/components/parts.tsx"), "utf-8");
+  assert.ok(/export const Problem[^\n]*role="alert"/.test(parts) && /export const Good[^\n]*role="status"/.test(parts), "messages of a step must be announced to screen readers");
 });

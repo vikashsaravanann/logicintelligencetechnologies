@@ -1,96 +1,79 @@
 import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PageShell } from "@/components/layout/page-shell";
-import { LegalPageHero } from "@/components/legal/LegalPageHero";
-import { COMPANY, LEGAL_LAST_UPDATED } from "@/config/company";
-import { LegalContactCard } from "@/components/legal/LegalContactCard";
+import { LegalFrame, LegalSection, LegalBoxes, LegalTable, LegalLink } from "@/components/legal/LegalFrame";
+import { COMPANY } from "@/config/company";
 
 export const metadata: Metadata = {
   title: "Data Processing Addendum (DPA) | Logic Intelligence Technologies",
   description:
-    "Enterprise Data Processing Addendum governing tenant isolation, zero AI training, DPDP Act 2023 processor obligations, breach notification, and sub-processors.",
+    "How Logic Intelligence Technologies handles personal data for its clients: instructions, protection, sub-processors, incidents, and return and deletion.",
   alternates: { canonical: "/dpa" },
 };
 
+const NAME = COMPANY.nameOnOneLine;
+
+const SUB_PROCESSORS: [string, string][] = [
+  ["Vercel", "Hosting of the website and applications."],
+  ["Supabase", "Database, sign-in and file storage."],
+  ["Cashfree Payments", "Online payments and refunds."],
+  ["Zoho", "Email."],
+  ["Google", "Copies of the database and records in Google Drive, meetings and calendar."],
+  ["Meta and Telegram", "Delivery of messages on their services."],
+  ["AI computing providers", "Running the AI models that answer a request."],
+  ["Upstash", "Request limits and timed jobs."],
+  ["GitHub", "Source code, tests and timed jobs."],
+];
+
 export default function DataProcessingAddendumPage() {
   return (
-    <PageShell>
-      <LegalPageHero
-        eyebrow="Enterprise Data Governance"
-        title="Data Processing Addendum"
-        description="Contractual processor obligations under India's DPDP Act 2023 for enterprise SaaS, Healthcare, and omnichannel AI deployments."
-      />
+    <LegalFrame eyebrow="For our clients" title="Data Processing Addendum" description="The rules for personal data that we handle for a client, under India's DPDP Act, 2023.">
+      <LegalSection title="1. When it applies">
+        <p>
+          This addendum belongs to the agreement between you, the client, and {NAME}. You decide why and how your personal data is used (you are the Data
+          Fiduciary). We handle it for you (we are the Data Processor). It applies to systems, products and messaging assistants that we run for you. If your
+          signed agreement says something else, the agreement comes first.
+        </p>
+      </LegalSection>
 
-      <section className="py-14 sm:py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 text-[#334155]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE7EF] pb-4">
-            <span className="text-sm font-medium text-[#52677C]">
-              Effective Date: {LEGAL_LAST_UPDATED}
-            </span>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
-              DPDP Act 2023 Processor Standard
-            </span>
-          </div>
+      <LegalSection title="2. Your instructions">
+        <p>
+          We use your data only for your project and as you instruct us in writing. We never sell or rent it, use it for advertising or give it to another
+          client. Talks inside client projects and documents are never used to teach our assistant.
+        </p>
+      </LegalSection>
 
-          <p className="text-base leading-relaxed">
-            This Data Processing Addendum (&ldquo;DPA&rdquo;) forms part of the Master Services Agreement or executed
-            Statement of Work between the Client (&ldquo;Data Fiduciary&rdquo;) and{" "}
-            <strong>{COMPANY.nameOnOneLine}</strong> (&ldquo;LIT&rdquo;, &ldquo;Data Processor&rdquo;). It governs the
-            processing of personal, clinical, voice, and operational data across Health Care, Logic Voice, Groundline,
-            and custom omnichannel AI agents.
-          </p>
+      <LegalSection title="3. How we protect it">
+        <LegalBoxes
+          items={[
+            { title: "Separate records", text: "Database rules separate the records of each account, in addition to the checks in the application." },
+            { title: "Encryption", text: "Connections use HTTPS. Our hosting providers encrypt the database and file storage." },
+            { title: "Access", text: "Only people who need the data for your project get it. You give access to your systems by invitation, never by sending a password, and you can take it back." },
+            { title: "Confidentiality", text: "The people who work on your project keep your information secret." },
+          ]}
+        />
+      </LegalSection>
 
-          <div className="rounded-3xl border border-[#DFE7EF] bg-white p-6 sm:p-8 shadow-xs space-y-4">
-            <h2 className="text-lg font-bold text-[#121826]">1. Scope, Purpose &amp; Documented Instructions</h2>
-            <p className="text-xs sm:text-sm leading-relaxed">
-              LIT processes Client Personal Data strictly on documented written instructions from the Client as defined
-              in the executed Quotation, SOW, and Technical Specification. LIT shall never sell, rent, or repurpose
-              Client Data for advertising or cross-tenant model training.
-            </p>
-          </div>
+      <LegalSection title="4. Other processors">
+        <p>You agree that we use these companies. Which of them touch your data depends on what we run for you.</p>
+        <LegalTable head={["Company", "What it does"]} rows={SUB_PROCESSORS} />
+        <p>Accounts registered in your own name, such as your hosting or domain, are your own contracts.</p>
+      </LegalSection>
 
-          <div className="rounded-3xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-[#121826]">2. Technical &amp; Organizational Security Controls</h2>
-            <ul className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
-              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
-                <strong className="block text-[#121826] text-sm mb-1">Database &amp; Storage Isolation</strong>
-                PostgreSQL Row-Level Security (RLS), role-scoped service tokens, AES-256 encryption at rest, and TLS 1.3
-                encryption in transit.
-              </li>
-              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
-                <strong className="block text-[#121826] text-sm mb-1">RAM-Only Voice &amp; Bot Processing</strong>
-                Voice audio sent to Logic Voice is processed for the request and is not stored as raw audio by default.
-              </li>
-              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
-                <strong className="block text-[#121826] text-sm mb-1">Incident &amp; Breach Notification</strong>
-                Verified security incidents affecting Client Data are notified within <strong>24 hours</strong> of
-                confirmation with full root-cause remediation telemetry.
-              </li>
-              <li className="rounded-2xl bg-white p-4 ring-1 ring-[#DFE7EF]">
-                <strong className="block text-[#121826] text-sm mb-1">Return &amp; Erasure on Exit</strong>
-                Upon engagement completion or termination, Client Data is exported cleanly and cryptographically purged
-                from active tenant storage within 30 days.
-              </li>
-            </ul>
-          </div>
+      <LegalSection title="5. Security incidents">
+        <p>When we confirm a security incident that affects your data, we tell you within 24 hours, with what we know and what we do about it.</p>
+      </LegalSection>
 
-          <div className="rounded-2xl border border-[#DFE7EF] bg-[#F8FAFC] p-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs text-[#52677C]">
-              Inspect our{" "}
-              <Link href="/security" className="text-[#1565C0] font-semibold underline">Security Architecture</Link> and{" "}
-              <Link href="/privacy" className="text-[#1565C0] font-semibold underline">Privacy Policy</Link>.
-            </div>
-            <Link
-              href="/contact"
-              className="rounded-xl bg-[#121826] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1E293B] transition-colors"
-            >
-              Request Signed DPA
-            </Link>
-          </div>
-          <LegalContactCard />
-        </div>
-      </section>
-    </PageShell>
+      <LegalSection title="6. End of the work">
+        <p>
+          When the work ends, we give you your data and delete our copy from the running systems within 30 days. Copies in backups
+          are removed as the backups expire, at the latest after about 90 days. Paid invoices, receipts and signed agreements are kept as the law asks.
+        </p>
+      </LegalSection>
+
+      <p className="text-sm">
+        Related: <LegalLink href="/security">Security</LegalLink> · <LegalLink href="/privacy">Privacy Policy</LegalLink> ·{" "}
+        <LegalLink href="/contact">Ask us for a signed copy</LegalLink>
+      </p>
+    </LegalFrame>
   );
 }

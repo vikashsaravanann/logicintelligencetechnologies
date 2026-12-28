@@ -7,10 +7,8 @@ import {
   Search,
   X,
   Loader2,
-  GitBranch,
   Briefcase,
   CheckSquare,
-  FileEdit,
   Calendar,
   FileText,
   Receipt,
@@ -86,14 +84,10 @@ export function ClientSearchBar() {
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
-      case "engagement":
-        return <GitBranch className="w-3.5 h-3.5 text-indigo-600" />;
       case "project":
         return <Briefcase className="w-3.5 h-3.5 text-blue-600" />;
       case "approval":
         return <CheckSquare className="w-3.5 h-3.5 text-teal-600" />;
-      case "rfc":
-        return <FileEdit className="w-3.5 h-3.5 text-amber-600" />;
       case "decision":
         return <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />;
       case "document":
@@ -124,7 +118,8 @@ export function ClientSearchBar() {
             if (results.length > 0) setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Search projects, documents, tasks, RFCs, invoices..."
+          placeholder="Search your workspace"
+          aria-label="Search your workspace"
           className="w-full pl-8 pr-8 py-1.5 rounded-lg border border-[var(--lit-border-light,#DFE7EF)] bg-[var(--lit-cloud,#F7F9FC)]/70 text-xs text-[var(--lit-navy,#0B2545)] placeholder-slate-400 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-[var(--lit-teal,#1FA9A2)] transition-all font-sans"
         />
         {isLoading ? (
@@ -148,7 +143,7 @@ export function ClientSearchBar() {
         <div className="absolute top-full mt-1.5 left-0 right-0 max-h-80 overflow-y-auto rounded-xl border border-[var(--lit-border-light,#DFE7EF)] bg-white shadow-lg z-50 p-1.5 text-xs">
           {results.length === 0 ? (
             <div className="p-3 text-center text-slate-500">
-              {isLoading ? "Searching workspace..." : "No matching items found."}
+              {isLoading ? "Searching" : "Nothing found."}
             </div>
           ) : (
             <div className="space-y-1">

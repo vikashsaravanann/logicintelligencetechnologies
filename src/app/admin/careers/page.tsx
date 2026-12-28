@@ -5,7 +5,7 @@ import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { DeleteSubmissionButton } from "../intake/DeleteSubmissionButton";
+import { DeleteButton } from "../components/DeleteButton";
 import { formatIST } from "@/lib/format/datetime";
 import { AnswerApplication } from "./AnswerApplication";
 import { applicationStatus } from "./answers";
@@ -224,7 +224,7 @@ export default async function AdminCareersPage() {
                       </Link>
                     )}
                     <AnswerApplication id={String(app.id)} name={String(app.name || "this person")} role={String(app.company || "the role")} />
-                    {session.role === "super_admin" ? <DeleteSubmissionButton kind="application" id={String(app.id)} name={String(app.name || "applicant")} /> : null}
+                    {session.role === "super_admin" ? <DeleteButton kind="enquiry" id={String(app.id)} name={String(app.name || "this person")} keep={sentAgreement?.status === "signed" ? "signed" : null} /> : null}
                   </div>
                 </div>
 

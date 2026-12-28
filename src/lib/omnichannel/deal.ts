@@ -118,13 +118,26 @@ export function pinCustomerEmail(a: DealAssessment, customerLines: ReadonlyArray
   return { ...a, email };
 }
 
-export type DealState = Readonly<{ proposalId?: string | null; quotationId?: string | null }>;
-export type DealStep = "none" | "send_proposal" | "prepare_quotation";
+/** A complete website or software is a project: the customer gets his own page with the requirements. The other services keep the short way. */
+export type ProjectKind = "website" | "shop" | "webapp" | "mobile" | "software";
+const PROJECT_KIND: Readonly<Record<string, ProjectKind>> = {
+  "business-website": "website", "hotel-website": "website", "travel-agency-website": "website", "digital-launch-pack": "website", "business-pro-pack": "website",
+  "ecommerce-website": "shop", "full-stack-development": "webapp", "custom-saas-development": "webapp", "mobile-app-development": "mobile",
+  "software-development": "software", "crm-software": "software", "school-management-software": "software", "billing-software": "software", "game-development": "software", "enterprise-pack": "software",
+};
+export const projectKindOf = (services: ReadonlyArray<string>): ProjectKind | null => services.map((s) => PROJECT_KIND[s]).find(Boolean) ?? null;
 
-/** One proposal per chat (needs an email and a service), then one quotation after an explicit yes. */
+export type DealState = Readonly<{ projectId?: string | null; proposalId?: string | null; quotationId?: string | null }>;
+export type DealStep = "none" | "open_project" | "send_proposal" | "prepare_quotation";
+
+/**
+ * Once somebody wants to go ahead and has given an email address: a complete website or software opens a project (the
+ * quotation comes after his requirements), another service gets one proposal and, after a clear yes, one quotation.
+ */
 export function nextDealStep(a: DealAssessment, state: DealState): DealStep {
+  if (state.projectId) return "none";
   const ready = a.stage === "ready_for_proposal" || a.stage === "accepted_proposal" || a.stage === "wants_quotation";
-  if (!state.proposalId) return ready && a.email && a.services.length ? "send_proposal" : "none";
+  if (!state.proposalId) return !ready || !a.email || !a.services.length ? "none" : projectKindOf(a.services) ? "open_project" : "send_proposal";
   if (!state.quotationId && a.stage === "wants_quotation") return "prepare_quotation";
   return "none";
 }

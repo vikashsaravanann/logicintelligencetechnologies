@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { extractMeetLink } from "@/lib/notify/founder-alerts";
 import { requireCapabilityPage } from "@/lib/auth/session";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { must } from "@/lib/supabase/read";
 import { AdminBackLink } from "../../components/AdminBackLink";
 import { formatIST } from "@/lib/format/datetime";
 import { BookingDetailActions } from "./BookingDetailActions";
@@ -93,6 +94,7 @@ export default async function BookingInspectPage({ params }: Props) {
     notFound();
   }
 
+  const paid = await must(supabaseAdmin.from("payment_orders").select("id").eq("booking_id", id).or("status.in.(paid,review),paid_at.not.is.null").limit(1));
   const statusKey = booking.status || "Scheduled";
   const cfg = STATUS_CONFIG[statusKey] ?? STATUS_CONFIG.Scheduled;
   const StatusIcon = cfg.icon;
@@ -144,6 +146,7 @@ export default async function BookingInspectPage({ params }: Props) {
             consultationType={booking.consultation_type}
             slotFormatted={slotFormatted}
             rawSlotTime={booking.slot_time}
+            keep={paid?.length ? "paid" : null}
           />
         </div>
       </div>

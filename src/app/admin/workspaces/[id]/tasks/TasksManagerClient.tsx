@@ -311,7 +311,7 @@ export default function TasksManagerClient({ workspaceId, initialTasks }: Props)
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Conduct Stage 8 technical architecture review"
+                  placeholder="For example: test the order form on a phone"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="w-full bg-white border border-[var(--lit-border-light,#DFE7EF)] rounded-xl px-4 py-2.5 text-xs text-[var(--lit-ink,#121826)] placeholder:text-slate-400 focus:outline-none focus:border-[var(--lit-teal,#1FA9A2)] shadow-2xs"

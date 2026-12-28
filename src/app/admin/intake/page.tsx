@@ -9,8 +9,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isSupabaseLive } from "@/lib/email/config";
 import { formatIST } from "@/lib/format/datetime";
 import { AdminBackLink } from "../components/AdminBackLink";
-import { DeleteSubmissionButton } from "./DeleteSubmissionButton";
-import { DELETABLE, type DeletableKind } from "./deletable";
+import { ChooseBox, ChooseRows, ChosenBar, DeleteButton, type BinThing } from "../components/DeleteButton";
+import type { BinKind, KeepReason } from "@/lib/admin/bin-rules";
 import {
   AdminEmpty,
   AdminPageHeader,
@@ -44,6 +44,8 @@ interface Submission {
   status: string;
   at: string;
   href: string | null;
+  /** Paid: it can only be cancelled. */
+  keep?: KeepReason | null;
 }
 
 const TABS: { id: "all" | Kind; label: string }[] = [
@@ -60,10 +62,11 @@ const TABS: { id: "all" | Kind; label: string }[] = [
 ];
 
 const LIMIT = 150;
-/** "lead-1234…" → the kind and the id, or null for entries that are not deleted here (bookings, tickets, newsletter). */
-const deletable = (key: string): { kind: DeletableKind; id: string } | null => {
-  const kind = key.slice(0, key.indexOf("-"));
-  return kind in DELETABLE ? { kind: kind as DeletableKind, id: key.slice(kind.length + 1) } : null;
+const DELETABLE: Record<string, BinKind> = { lead: "enquiry", ai: "chat_enquiry", checklist: "checklist_form", booking: "booking" };
+/** "lead-1234…" → what goes into the bin, or null for entries that are not deleted here (tickets, newsletter, product sites). */
+const deletable = (i: Submission): BinThing | null => {
+  const start = i.key.slice(0, i.key.indexOf("-")), kind = DELETABLE[start];
+  return kind ? { kind, id: i.key.slice(start.length + 1), name: i.name === "—" ? i.reference : i.name } : null;
 };
 const shortId = (id: unknown) => String(id).slice(0, 8).toUpperCase();
 
@@ -122,6 +125,7 @@ async function loadSubmissions(): Promise<{ items: Submission[]; failed: string[
       status: String(l.pipeline_stage || "new").replace(/_/g, " "),
       at: l.created_at,
       href: `/admin/leads/${l.id}`,
+      keep: l.payment_status === "paid" ? "paid" : null,
     });
   }
 
@@ -237,10 +241,10 @@ export default async function AdminIntakePage({
 }: {
   searchParams: Promise<{ tab?: string; q?: string }>;
 }) {
-  const session = await requireCapabilityPage("leads.read", "/admin/intake");
+  await requireCapabilityPage("leads.read", "/admin/intake");
   const deleteButton = (i: Submission) => {
-    const target = session.role === "super_admin" ? deletable(i.key) : null;
-    return target ? <DeleteSubmissionButton {...target} name={i.name} /> : null;
+    const target = deletable(i);
+    return target && !(i.keep && i.status === "cancelled") ? <DeleteButton {...target} keep={i.keep} /> : null;
   };
   const params = await searchParams;
   const tab = (TABS.find((t) => t.id === params.tab)?.id ?? "all") as "all" | Kind;
@@ -258,6 +262,8 @@ export default async function AdminIntakePage({
     return [i.reference, i.name, i.email, i.company || "", i.summary].some((v) => v.toLowerCase().includes(q));
   });
 
+  const choices = shown.filter((i) => !i.keep).map(deletable).filter((t): t is BinThing => !!t);
+  const box = (i: Submission) => { const t = i.keep ? null : deletable(i); return t ? <ChooseBox things={[t]} label={`Choose ${i.name}, ${i.reference}`} /> : null; };
   const tabHref = (id: string) => `/admin/intake?tab=${id}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
   return (
@@ -316,13 +322,15 @@ export default async function AdminIntakePage({
           body={q ? "Try a different name, email or reference." : "New form submissions appear here the moment they arrive."}
         />
       ) : (
-        <>
+        <ChooseRows>
+          <ChosenBar shown={choices} />
           {/* Phones: one card per submission */}
           <ul className="space-y-3 md:hidden">
             {shown.map((i) => (
               <li key={i.key} className="rounded-2xl border border-[var(--lit-border-light,#DFE7EF)] bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  {box(i)}
+                  <div className="min-w-0 flex-1">
                     <p className="break-words text-sm font-bold text-[var(--lit-navy,#0B2545)]">{i.name}</p>
                     <p className="break-words text-xs text-slate-500">{i.source}</p>
                   </div>
@@ -354,6 +362,7 @@ export default async function AdminIntakePage({
             <table className="w-full min-w-[860px] text-sm">
               <thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500">
                 <tr>
+                  <th scope="col" className="w-10 py-3 pl-4 font-semibold"><ChooseBox things={choices} label="Choose all entries that can be deleted" /></th>
                   <th scope="col" className="px-4 py-3 font-semibold">Who</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Source</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Details</th>
@@ -367,6 +376,7 @@ export default async function AdminIntakePage({
               <tbody className="divide-y divide-[var(--lit-border-light,#DFE7EF)]">
                 {shown.map((i) => (
                   <tr key={i.key} className="align-top hover:bg-slate-50/60">
+                    <td className="py-3 pl-4">{box(i)}</td>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-[var(--lit-navy,#0B2545)]">{i.name}</p>
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-600">
@@ -414,7 +424,7 @@ export default async function AdminIntakePage({
               </tbody>
             </table>
           </div>
-        </>
+        </ChooseRows>
       )}
     </div>
   );

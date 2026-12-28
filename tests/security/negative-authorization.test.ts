@@ -19,7 +19,6 @@ const source = (path: string) => fs.readFileSync(path, "utf8");
 test("S01 Negative Authorization: Client API routes strip and reject spoofed x-client-email headers", () => {
   const clientRoutes = [
     "src/app/api/client/actions/route.ts",
-    "src/app/api/client/change-requests/route.ts",
     "src/app/api/client/decisions/route.ts",
     "src/app/api/client/messages/route.ts",
     "src/app/api/client/notification-preferences/route.ts",
@@ -152,6 +151,13 @@ test("U06 Negative Authorization: a quotation is accepted by one database functi
   assert.match(accept, /clientEmail\?\.trim\(\)/);
   assert.match(accept, /h\.get\('x-forwarded-for'\)/);
   assert.doesNotMatch(accept, /clientDetails\.(ipAddress|userAgent)/);
+  // The page of the quotation and the step of the project share one way, and it ends in the database function.
+  const shared = source("src/lib/quotations/client.ts"), way = shared.slice(shared.indexOf("export async function acceptAsClient"), shared.indexOf("export async function askChangeAsClient"));
+  assert.match(accept, /await acceptAsClient\(quotation,/);
+  assert.match(source("src/lib/projects/client-actions.ts"), /await acceptAsClient\(q, \{ name: a\.data\.name, email: viewer\.email,[^}]*totalPaise: a\.data\.totalPaise/, "in a project the address comes from the session");
+  assert.match(way, /await acceptQuotation\(\{[\s\S]*expectedTotalPaise: Math\.round\(who\.totalPaise\)/);
+  assert.match(way, /if \(!result\.success\) return \{ ok: false/);
+  assert.doesNotMatch(way, /\.from\(|status: 'accepted'/, "no second way that could mark it as accepted");
   const db = source("src/lib/quotations/db.ts");
   const save = db.slice(db.indexOf("export async function acceptQuotation("), db.indexOf("// ── 7. Audit"));
   assert.match(save, /rpc\("accept_quotation_v6"/);
@@ -159,7 +165,7 @@ test("U06 Negative Authorization: a quotation is accepted by one database functi
   assert.match(save, /if \(error \|\| !data\)[\s\S]*success: false/);
   assert.doesNotMatch(save, /\.from\(/, "no second way that could report success without a record");
   // Drafts, withdrawn and old quotations are refused by the database function itself.
-  const sql = fs.readdirSync("supabase/migrations").map((f) => source(`supabase/migrations/${f}`)).filter((t) => /CREATE OR REPLACE FUNCTION public\.accept_quotation_v6/i.test(t)).at(-1) ?? "";
+  const sql = fs.readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort().map((f) => source(`supabase/migrations/${f}`)).filter((t) => /CREATE OR REPLACE FUNCTION public\.accept_quotation_v6/i.test(t)).at(-1) ?? "";
   for (const code of ["INVALID_STATUS", "QUOTATION_EXPIRED", "PRICE_MISMATCH"]) assert.ok(sql.includes(code), code);
 });
 
