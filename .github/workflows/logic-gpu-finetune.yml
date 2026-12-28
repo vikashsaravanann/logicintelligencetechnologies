@@ -107,7 +107,9 @@ jobs:
               shutil.copy(f, R + "/training/data/")
           if not os.path.exists(R + "/training/data/lit_instructions.jsonl"):
               sys.exit("lit_instructions.jsonl not found in the Kaggle dataset")
-          run("pip -q install 'transformers>=4.51' 'peft>=0.13' 'trl>=0.19' 'datasets>=3.0' accelerate")
+          # bitsandbytes lets the 4B base load in 4 bits, which is the only way it fits
+          # on the free T4: at float16 it runs out of memory seconds into training.
+          run("pip -q install 'transformers>=4.51' 'peft>=0.13' 'trl>=0.19' 'datasets>=3.0' accelerate 'bitsandbytes>=0.43'")
           # Kaggle's image ships an old torchao that newer peft refuses to load; LoRA doesn't need it.
           run("pip -q uninstall -y torchao || true")
           run("cd " + R + "/training && python finetune_lora.py --base ${BASE} --epochs 2")

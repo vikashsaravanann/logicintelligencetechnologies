@@ -2,6 +2,8 @@
 
     pip install -e ".[lora]"
     python finetune_lora.py                                  # Qwen3-4B (smarter), one Kaggle T4, ~2-4 h
+                                                             # the base loads in 4 bits (QLoRA) so it fits
+                                                             # in the T4's 14.56 GB; --no-4bit for a big GPU
     python finetune_lora.py --base Qwen/Qwen3-1.7B           # cheaper to serve on a CPU server
     python finetune_lora.py --merge                          # also write the full merged model
 
@@ -39,6 +41,7 @@ def main() -> None:
     p.add_argument("--out", default="checkpoints/logic-lora")
     p.add_argument("--max-steps", type=int, default=-1, help="stop early (smoke tests)")
     p.add_argument("--merge", action="store_true", help="also save the merged full model (large)")
+    p.add_argument("--no-4bit", action="store_true", help="load the base at float16 (needs a big GPU)")
     args = p.parse_args()
 
     import torch
@@ -67,9 +70,37 @@ def main() -> None:
 
     ds = Dataset.from_list(train_rows).map(render, remove_columns=list(train_rows[0].keys()))
     gpu = torch.cuda.is_available()
-    model = AutoModelForCausalLM.from_pretrained(args.base, torch_dtype=torch.float16 if gpu else torch.float32)
-    model.gradient_checkpointing_enable()
-    model.enable_input_require_grads()
+    # A 4B model at half precision needs about 8 GB just to sit there, and the free
+    # Kaggle T4 has 14.56 GB in total: with gradients and activations on top it runs
+    # out of memory a few seconds into training. Loading the frozen base in 4 bits
+    # (QLoRA) cuts that to roughly 2.5 GB and leaves room to train. The adapter
+    # itself is still trained at full precision, so quality is barely affected.
+    quant = None
+    if gpu and not args.no_4bit:
+        try:
+            from transformers import BitsAndBytesConfig
+
+            quant = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                # The T4 has no bfloat16, so compute in float16.
+                bnb_4bit_compute_dtype=torch.float16,
+            )
+        except ImportError:  # bitsandbytes missing: carry on at half precision
+            print("bitsandbytes not installed, loading at float16 instead of 4-bit")
+    model = AutoModelForCausalLM.from_pretrained(
+        args.base,
+        torch_dtype=torch.float16 if gpu else torch.float32,
+        **({"quantization_config": quant, "device_map": {"": 0}} if quant is not None else {}),
+    )
+    if quant is not None:
+        from peft import prepare_model_for_kbit_training
+
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    else:
+        model.gradient_checkpointing_enable()
+        model.enable_input_require_grads()
     model = get_peft_model(
         model,
         LoraConfig(r=args.r, lora_alpha=2 * args.r, lora_dropout=0.05, target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj", "gate_proj"], task_type="CAUSAL_LM"),
